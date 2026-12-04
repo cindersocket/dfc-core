@@ -3740,6 +3740,20 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev3_2k_additional_access_rights.vec",
+      "sha256": "3a964b1ebed704c7b5c54e3c1e76683dce06067eb0f6a81d6cd62929dd0ece34",
+      "size": 4869,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "genuine EV3 2K accepts seven additional access-right sets and rejects eight",
+        "case-id": "hardware-physical-ev3-2k-additional-access-rights",
+        "source": "physical-card-pcsc",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 55
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev3_2k_delegated_same_aid_replacement.vec",
       "sha256": "6902e7e8f54def96508298ed385771671e8bc1aeda12c4a98aaaf80593bb7bc3",
       "size": 1843,
@@ -3751,6 +3765,20 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 12
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_2k_two_app_transaction.vec",
+      "sha256": "93c6b145091a749ae1d53326a92c7a186cf6d97052673b0b932f20338202db4b",
+      "size": 4525,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "genuine EV3 2K commits one transaction across two selected applications",
+        "case-id": "hardware-physical-ev3-2k-two-app-transaction",
+        "source": "physical-card-pcsc",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 55
       }
     },
     {
