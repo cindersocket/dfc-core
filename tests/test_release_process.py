@@ -17,6 +17,8 @@ class ReleaseProcessTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.guide = (ROOT / "RELEASING.md").read_text(encoding="utf-8")
+        cls.preflight = (ROOT / "scripts/release-preflight.sh").read_text(encoding="utf-8")
+        cls.release_workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
 
     def test_requires_the_repository_validation_gates(self) -> None:
         required = (
@@ -29,22 +31,20 @@ class ReleaseProcessTests(unittest.TestCase):
             "python3 tests/test_release_process.py",
             "python3 scripts/check-docs.py",
             "python3 scripts/check-version.py",
-            'TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" python3 scripts/check-cmake-pic.py',
-            (
-                'TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" '
-                "./scripts/check-embedded-footprint.sh"
-            ),
-            "make -C tests test CRYPTO_BACKEND=mbedtls",
-            "make -C tests test CRYPTO_BACKEND=tiny",
+            'TINY_CRYPTO_DIR="$tiny_dir" python3 scripts/check-cmake-pic.py',
+            'TINY_CRYPTO_DIR="$tiny_dir" ./scripts/check-embedded-footprint.sh',
+            "run_unit_profile CRYPTO_BACKEND=mbedtls",
+            "run_unit_profile CRYPTO_BACKEND=tiny",
             "SANITIZE=address,undefined",
             "SANITIZE=memory CC=clang",
             "RELEASE=1",
             "cargo test --workspace",
-            "dotnet test bindings/dotnet/Dfc.sln -c Release",
+            "./scripts/test-dotnet.sh",
         )
+        self.assertEqual(self.guide.count("./scripts/release-preflight.sh"), 1)
         for command in required:
             with self.subTest(command=command):
-                self.assertIn(command, self.guide)
+                self.assertIn(command, self.preflight)
 
     def test_requires_every_ci_job(self) -> None:
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
@@ -58,25 +58,26 @@ class ReleaseProcessTests(unittest.TestCase):
         documented_jobs = set(re.findall(r"^- `([^`]+)`$", documented.group(1), re.MULTILINE))
         self.assertEqual(documented_jobs, workflow_jobs)
 
-    def test_uses_the_cmake_dependency_pin_for_immutable_checkout(self) -> None:
+    def test_uses_one_dependency_pin_for_immutable_checkout(self) -> None:
         cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
-        pin = re.search(r"GIT_TAG ([0-9a-f]{40})", cmake)
-        self.assertIsNotNone(pin)
-        revision = pin.group(1)
+        fetcher = (ROOT / "scripts/fetch-tiny-crypto.sh").read_text(encoding="utf-8")
+        revision = (ROOT / "tiny-crypto-c.rev").read_text(encoding="utf-8").strip()
+        self.assertRegex(revision, r"^[0-9a-f]{40}$")
+        self.assertIn("GIT_TAG ${DFC_TINY_CRYPTO_REVISION}", cmake)
+        self.assertIn('tiny-crypto-c.rev" DFC_TINY_CRYPTO_REVISION', cmake)
         required = (
-            f"tiny_crypto_revision={revision}",
-            "git init dependencies/tiny-crypto-c",
-            (
-                "git -C dependencies/tiny-crypto-c remote add origin "
-                "https://github.com/mistial-dev/tiny-crypto-c.git"
-            ),
-            'git -C dependencies/tiny-crypto-c fetch --depth=1 origin "$tiny_crypto_revision"',
-            'git -C dependencies/tiny-crypto-c checkout --detach "$tiny_crypto_revision"',
-            'test "$(git -C dependencies/tiny-crypto-c rev-parse HEAD)" = "$tiny_crypto_revision"',
+            "revision=$(tr -d '[:space:]' < \"$repo_root/tiny-crypto-c.rev\")",
+            'git init "$tiny_dir"',
+            'git -C "$tiny_dir" remote add origin https://github.com/mistial-dev/tiny-crypto-c.git',
+            'git -C "$tiny_dir" fetch --depth=1 origin "$revision"',
+            'git -C "$tiny_dir" checkout --detach "$revision"',
+            '"$repo_root/scripts/verify-tiny-crypto.sh" "$tiny_dir"',
         )
         for command in required:
             with self.subTest(command=command):
-                self.assertIn(command, self.guide)
+                self.assertIn(command, fetcher)
+        self.assertNotIn(revision, cmake)
+        self.assertNotIn(revision, self.guide)
 
     def test_creates_notes_from_the_reviewed_changelog_section(self) -> None:
         command = 'python3 scripts/release-notes.py "$version" > release-notes.md'
@@ -90,19 +91,28 @@ class ReleaseProcessTests(unittest.TestCase):
         self.assertIn("- Add Java and Android JNI bindings", result.stdout)
 
     def test_requires_signed_tag_source_artifacts_and_github_release(self) -> None:
-        required = (
+        guide_required = (
             "git tag -s -a",
             "git tag -v",
-            "git archive",
-            "python3 scripts/checksums.py create",
             "python3 scripts/checksums.py check",
             "gh workflow run release.yml",
             "publish=true",
             "complete verified artifact bundle",
         )
-        for text in required:
+        for text in guide_required:
             with self.subTest(text=text):
                 self.assertIn(text, self.guide)
+
+        self.assertNotIn("git archive", self.guide)
+        self.assertNotIn("git archive", self.preflight)
+        self.assertEqual(self.release_workflow.count("git archive"), 2)
+        self.assertEqual(self.release_workflow.count("python3 scripts/checksums.py create"), 1)
+
+    def test_preflight_requires_a_clean_checkout_and_defers_linux_only_msan(self) -> None:
+        self.assertIn("git status --porcelain --untracked-files=all", self.preflight)
+        self.assertIn("release preflight requires a clean checkout", self.preflight)
+        self.assertIn("if [[ $(uname -s) == Linux ]]", self.preflight)
+        self.assertIn("MemorySanitizer is enforced by the Linux CI unit matrix.", self.preflight)
 
     def test_defines_the_complete_distribution_policy(self) -> None:
         published = (

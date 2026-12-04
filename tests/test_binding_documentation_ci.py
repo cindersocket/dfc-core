@@ -9,10 +9,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
 DOTNET_SCRIPT = (ROOT / "scripts/test-dotnet.sh").read_text(encoding="utf-8")
+JAVA_SCRIPT = (ROOT / "scripts/test-java.sh").read_text(encoding="utf-8")
 
-JAVA_DOCS = """javadoc -quiet -public -Xdoclint:all -Werror
-          -d build-jni/javadoc
-          bindings/java/src/main/java/com/cindersocket/dfc/*.java"""
+JAVA_DOCS = """javadoc -quiet -public -Xdoclint:all -Werror \\
+    -d "$build_dir/javadoc" \\
+    bindings/java/src/main/java/com/cindersocket/dfc/*.java"""
+JAVA_DOCS_README = JAVA_DOCS.replace('"$build_dir/javadoc"', "build-jni/javadoc")
 ANDROID_DOCS = "./gradlew --no-daemon :dfc:androidJavadocs"
 DOTNET_BUILD = "dotnet test bindings/dotnet/Dfc.sln -c Release"
 DOTNET_TEST_RUNNER = "bash scripts/test-dotnet.sh"
@@ -49,14 +51,17 @@ def job_body(workflow: str, job: str) -> str:
     return match.group("body")
 
 
-def documentation_gate_failures(workflow: str) -> list[str]:
+def documentation_gate_failures(workflow: str, java_script: str = JAVA_SCRIPT) -> list[str]:
     """Report required commands that moved out of or vanished from their job."""
 
     failures: list[str] = []
     for job, commands in JOB_COMMANDS.items():
         body = normalized(job_body(workflow, job))
+        command_source = normalized(java_script) if job == "java" else body
+        if job == "java" and "run: ./scripts/test-java.sh" not in body:
+            failures.append("java: ./scripts/test-java.sh")
         for command in commands:
-            if normalized(command) not in body:
+            if normalized(command) not in command_source:
                 failures.append(f"{job}: {normalized(command)}")
     return failures
 
@@ -70,11 +75,16 @@ class BindingDocumentationCiTests(unittest.TestCase):
             for command in commands:
                 with self.subTest(job=job, command=normalized(command)):
                     body = job_body(WORKFLOW, job)
-                    self.assertIn(command, body)
-                    moved_body = body.replace(command, "", 1)
-                    mutated = WORKFLOW.replace(body, moved_body, 1) + "\n" + command
+                    source = JAVA_SCRIPT if job == "java" else body
+                    self.assertIn(command, source)
+                    moved_source = source.replace(command, "", 1)
+                    mutated = WORKFLOW + "\n" + command
+                    java_script = moved_source if job == "java" else JAVA_SCRIPT
+                    if job != "java":
+                        mutated = WORKFLOW.replace(body, moved_source, 1) + "\n" + command
                     self.assertIn(
-                        f"{job}: {normalized(command)}", documentation_gate_failures(mutated)
+                        f"{job}: {normalized(command)}",
+                        documentation_gate_failures(mutated, java_script),
                     )
 
     def test_removing_any_command_is_rejected(self) -> None:
@@ -82,16 +92,25 @@ class BindingDocumentationCiTests(unittest.TestCase):
             for command in commands:
                 with self.subTest(job=job, command=normalized(command)):
                     body = job_body(WORKFLOW, job)
-                    self.assertIn(command, body)
-                    removed_body = body.replace(command, "", 1)
-                    mutated = WORKFLOW.replace(body, removed_body, 1)
+                    source = JAVA_SCRIPT if job == "java" else body
+                    self.assertIn(command, source)
+                    removed_source = source.replace(command, "", 1)
+                    mutated = WORKFLOW
+                    java_script = removed_source if job == "java" else JAVA_SCRIPT
+                    if job != "java":
+                        mutated = WORKFLOW.replace(body, removed_source, 1)
                     self.assertIn(
-                        f"{job}: {normalized(command)}", documentation_gate_failures(mutated)
+                        f"{job}: {normalized(command)}",
+                        documentation_gate_failures(mutated, java_script),
                     )
+
+    def test_java_script_cannot_be_removed_from_its_job(self) -> None:
+        mutated = WORKFLOW.replace("run: ./scripts/test-java.sh", "run: true", 1)
+        self.assertIn("java: ./scripts/test-java.sh", documentation_gate_failures(mutated))
 
     def test_java_javadocs_are_strict_and_documented_locally(self) -> None:
         readme = normalized((ROOT / "bindings/java/README.md").read_text(encoding="utf-8"))
-        self.assertIn(normalized(JAVA_DOCS), readme)
+        self.assertIn(normalized(JAVA_DOCS_README), readme)
 
     def test_android_javadocs_are_strict_and_documented_locally(self) -> None:
         readme = (ROOT / "bindings/android/README.md").read_text(encoding="utf-8")

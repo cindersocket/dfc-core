@@ -93,11 +93,7 @@ jobs:
           distribution: temurin
           java-version: "17"
       - name: Fetch pinned tiny-crypto-c
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: mistial-dev/tiny-crypto-c
-          ref: 64fccd69ae2405574575f971f8b72f5e3e403f56
-          path: dependencies/tiny-crypto-c
+        uses: ./.github/actions/setup-tiny-crypto
       - name: Build native and JNI libraries
         shell: bash
         run: |

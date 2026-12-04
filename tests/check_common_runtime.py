@@ -54,7 +54,9 @@ def main() -> None:
         "static void put_le32(",
         "static void write_uint32_le(",
     ):
-        require(obsolete_helper not in combined_sources, f"obsolete helper remains: {obsolete_helper}")
+        require(
+            obsolete_helper not in combined_sources, f"obsolete helper remains: {obsolete_helper}"
+        )
 
     with tempfile.TemporaryDirectory() as directory:
         obj = Path(directory) / "dfc_common.o"
@@ -75,7 +77,9 @@ def main() -> None:
             check=True,
         )
         hosted_symbols = symbols(obj, "-u") & STDIO_SYMBOLS
-        require(not hosted_symbols, f"target common code uses hosted symbols: {sorted(hosted_symbols)}")
+        require(
+            not hosted_symbols, f"target common code uses hosted symbols: {sorted(hosted_symbols)}"
+        )
         require(
             "dfc_log_buffer" not in symbols(obj, "-g"),
             "target common object exports dfc_log_buffer",

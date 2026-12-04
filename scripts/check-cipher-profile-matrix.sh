@@ -2,7 +2,8 @@
 set -euo pipefail
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
-tiny_dir=${DFC_TINY_CRYPTO_DIR:-"$repo_root/../../third_party/tiny-crypto-c"}
+tiny_dir=${DFC_TINY_CRYPTO_DIR:-"$repo_root/dependencies/tiny-crypto-c"}
+"$repo_root/scripts/verify-tiny-crypto.sh" "$tiny_dir"
 build_root=$(mktemp -d "${TMPDIR:-/tmp}/dfc-cipher-matrix.XXXXXX")
 trap 'rm -rf "$build_root"' EXIT
 

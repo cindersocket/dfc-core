@@ -1,0 +1,17 @@
+name: Set up tiny-crypto-c
+description: Check out the repository's pinned tiny-crypto-c revision
+inputs:
+  path:
+    description: Destination relative to the workspace
+    required: false
+    default: dependencies/tiny-crypto-c
+runs:
+  using: composite
+  steps:
+    - name: Fetch tiny-crypto-c
+      shell: bash
+      env:
+        DFC_TINY_CRYPTO_PATH: ${{ inputs.path }}
+      run: |
+        set -euo pipefail
+        scripts/fetch-tiny-crypto.sh "$DFC_TINY_CRYPTO_PATH"

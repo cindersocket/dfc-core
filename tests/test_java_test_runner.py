@@ -39,9 +39,7 @@ class JavaTestRunnerTests(unittest.TestCase):
             )
 
     def test_special_entries_name_real_tests(self) -> None:
-        self.assertLessEqual(
-            set(RUNNER.SPECIAL_INVOCATIONS), set(RUNNER.discover_tests())
-        )
+        self.assertLessEqual(set(RUNNER.SPECIAL_INVOCATIONS), set(RUNNER.discover_tests()))
 
 
 if __name__ == "__main__":

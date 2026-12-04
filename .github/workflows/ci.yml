@@ -133,11 +133,7 @@ jobs:
       - name: Install native dependencies
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmbedtls-dev
       - name: Fetch tiny-crypto-c
-        uses: actions/checkout@v7
-        with:
-          repository: mistial-dev/tiny-crypto-c
-          ref: 64fccd69ae2405574575f971f8b72f5e3e403f56
-          path: dependencies/tiny-crypto-c
+        uses: ./.github/actions/setup-tiny-crypto
       - name: Build and inspect source archives
         run: |
           version=2.1.0
@@ -211,11 +207,7 @@ jobs:
           distribution: temurin
           java-version: "21"
       - name: Fetch tiny-crypto-c
-        uses: actions/checkout@v7
-        with:
-          repository: mistial-dev/tiny-crypto-c
-          ref: 64fccd69ae2405574575f971f8b72f5e3e403f56
-          path: dependencies/tiny-crypto-c
+        uses: ./.github/actions/setup-tiny-crypto
       - name: Verify position-independent code selection
         run: TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" python3 scripts/check-cmake-pic.py
 
@@ -228,11 +220,7 @@ jobs:
         with:
           release: "13.3.Rel1"
       - name: Fetch tiny-crypto-c
-        uses: actions/checkout@v7
-        with:
-          repository: mistial-dev/tiny-crypto-c
-          ref: 64fccd69ae2405574575f971f8b72f5e3e403f56
-          path: dependencies/tiny-crypto-c
+        uses: ./.github/actions/setup-tiny-crypto
       - name: Check the full EV3 target footprint
         run: TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" ./scripts/check-embedded-footprint.sh
       - uses: actions/upload-artifact@v7
@@ -276,12 +264,8 @@ jobs:
             install -y --no-install-recommends ${{ matrix.packages }}
       - name: Fetch tiny-crypto-c
         if: matrix.backend == 'tiny'
-        uses: actions/checkout@v7
+        uses: ./.github/actions/setup-tiny-crypto
         timeout-minutes: 5
-        with:
-          repository: mistial-dev/tiny-crypto-c
-          ref: 64fccd69ae2405574575f971f8b72f5e3e403f56
-          path: dependencies/tiny-crypto-c
       - name: Run unit suite
         timeout-minutes: 20
         run: make -C tests test CRYPTO_BACKEND=${{ matrix.backend }} TINY_CRYPTO_DIR=../dependencies/tiny-crypto-c CC=${{ matrix.cc }} SANITIZE=${{ matrix.sanitize }} RELEASE=${{ matrix.release }}
@@ -306,11 +290,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Fetch tiny-crypto-c
-        uses: actions/checkout@v7
-        with:
-          repository: mistial-dev/tiny-crypto-c
-          ref: 64fccd69ae2405574575f971f8b72f5e3e403f56
-          path: dependencies/tiny-crypto-c
+        uses: ./.github/actions/setup-tiny-crypto
       - name: Configure
         shell: bash
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDFC_ROLE=simulator -DDFC_PROFILE=full_ev3 -DDFC_CRYPTO=tiny -DDFC_TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" ${{ matrix.arch }}
@@ -369,11 +349,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Fetch tiny-crypto-c
-        uses: actions/checkout@v7
-        with:
-          repository: mistial-dev/tiny-crypto-c
-          ref: 64fccd69ae2405574575f971f8b72f5e3e403f56
-          path: dependencies/tiny-crypto-c
+        uses: ./.github/actions/setup-tiny-crypto
       - name: Build deliberately mismatched library
         run: |
           cmake -S . -B build-mismatch -DCMAKE_BUILD_TYPE=Release \
@@ -443,35 +419,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential libmbedtls-dev
-      - name: Build JNI
-        run: |
-          cmake -S . -B build-jni -DCMAKE_BUILD_TYPE=Release \
-            -DDFC_BUILD_SHARED=OFF -DDFC_BUILD_TESTS=OFF -DDFC_BUILD_JNI=ON \
-            -DDFC_ROLE=simulator -DDFC_PROFILE=full_ev3 -DDFC_CRYPTO=mbedtls
-          cmake --build build-jni --parallel
-          cmake -S . -B build-jni-mismatch -DCMAKE_BUILD_TYPE=Release \
-            -DDFC_BUILD_SHARED=OFF -DDFC_BUILD_TESTS=OFF -DDFC_BUILD_JNI=ON \
-            -DDFC_ROLE=simulator -DDFC_PROFILE=full_ev3 -DDFC_CRYPTO=mbedtls \
-            -DCMAKE_C_FLAGS=-DDFC_FFI_TEST_LAYOUT_FINGERPRINT_XOR=1
-          cmake --build build-jni-mismatch --parallel
-      - name: Run Java smoke test
-        run: |
-          mkdir -p build-jni/java
-          javac --release 17 -d build-jni/java \
-            bindings/java/src/main/java/com/cindersocket/dfc/*.java \
-            tests/java/*.java \
-            examples/java/DfcTransceiveExample.java
-          python3 scripts/run-java-tests.py \
-            --classes build-jni/java \
-            --native build-jni \
-            --mismatch-native build-jni-mismatch
-          java -Djava.library.path=build-jni -cp build-jni/java DfcTransceiveExample \
-            examples/credentials/v7-minimal.dfc
-      - name: Build strict public Javadocs
-        run: >-
-          javadoc -quiet -public -Xdoclint:all -Werror
-          -d build-jni/javadoc
-          bindings/java/src/main/java/com/cindersocket/dfc/*.java
+      - name: Test Java, JNI, examples, and public documentation
+        run: ./scripts/test-java.sh
 
   android:
     name: Android AAR and sample

@@ -181,9 +181,12 @@ def main() -> None:
         failures.append("tests/dfc-jni/Makefile: Java lifetime test is not executed")
     execution_markers = {
         ".github/workflows/ci.yml": (
-            "tests/java/DfcSecretLifetimeTest.java",
-            "com.cindersocket.dfc.DfcSecretLifetimeTest",
+            "./scripts/test-java.sh",
             ":dfc:testMismatchUnitTest",
+        ),
+        "scripts/test-java.sh": (
+            "tests/java/*.java",
+            "python3 scripts/run-java-tests.py",
         ),
         "scripts/check-release-artifacts.py": (
             '"tests/java/DfcSecretLifetimeTest.java"',

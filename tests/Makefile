@@ -36,7 +36,7 @@ CFLAGS  += -DNDEBUG -O2
 endif
 
 CRYPTO_BACKEND  ?= mbedtls
-TINY_CRYPTO_DIR ?= ../../tiny-crypto-c
+TINY_CRYPTO_DIR ?= ../dependencies/tiny-crypto-c
 
 ifeq ($(CRYPTO_BACKEND),mbedtls)
 CFLAGS  += -DDFC_CRYPTO_BACKEND_MBEDTLS=1
@@ -49,6 +49,9 @@ endif
 else ifeq ($(CRYPTO_BACKEND),tiny)
 ifeq ($(wildcard $(TINY_CRYPTO_DIR)/src/common.c),)
 $(error tiny-crypto-c not found at $(TINY_CRYPTO_DIR); set TINY_CRYPTO_DIR)
+endif
+ifeq ($(shell ../scripts/verify-tiny-crypto.sh $(TINY_CRYPTO_DIR) >/dev/null 2>&1 && echo yes),)
+$(error tiny-crypto-c must match tiny-crypto-c.rev and have clean sources)
 endif
 CFLAGS += -DDFC_CRYPTO_BACKEND_TINY=1 -I$(TINY_CRYPTO_DIR)/src \
 	-DTC_ENABLE_AES=1 -DTC_AES_ENABLE_CBC=1 -DTC_AES_ENABLE_CTR=0 \

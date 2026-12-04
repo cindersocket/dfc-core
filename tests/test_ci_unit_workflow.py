@@ -43,9 +43,7 @@ def matrix_rows(job: str) -> list[tuple[str, ...]]:
     for encoded in re.findall(r"(?m)^          - \{ (?P<row>[^}]+) \}$", job):
         row = {
             key: json.loads(value) if value.startswith('"') else value
-            for key, value in re.findall(
-                r"([a-z]+): (\"(?:[^\"\\]|\\.)*\"|[^,]+)(?:, |$)", encoded
-            )
+            for key, value in re.findall(r"([a-z]+): (\"(?:[^\"\\]|\\.)*\"|[^,]+)(?:, |$)", encoded)
         }
         rows.append(tuple(row[key] for key in MATRIX_KEYS))
     return rows
@@ -60,9 +58,7 @@ class UnitWorkflowTests(unittest.TestCase):
             'check-physical-vectors-append-only.py "origin/${{ github.base_ref }}"',
             text,
         )
-        self.assertIn(
-            'check-physical-vectors-append-only.py "${{ github.event.before }}"', text
-        )
+        self.assertIn('check-physical-vectors-append-only.py "${{ github.event.before }}"', text)
         self.assertNotRegex(text, r"(?m)^\s*if:\s*(?:false|\$\{\{\s*false\s*\}\})\s*$")
         self.assertIn("fetch-depth: 0", text)
 
@@ -87,9 +83,7 @@ class UnitWorkflowTests(unittest.TestCase):
 
     def test_fuzz_job_installs_the_matching_clang_runtime(self) -> None:
         workflow = workflow_text()
-        fuzz = re.search(
-            r"(?ms)^  fuzz:\n(?P<body>.*?)(?=^  [a-z][a-z0-9-]*:\n)", workflow
-        )
+        fuzz = re.search(r"(?ms)^  fuzz:\n(?P<body>.*?)(?=^  [a-z][a-z0-9-]*:\n)", workflow)
 
         self.assertIsNotNone(fuzz)
         self.assertIn("clang libclang-rt-18-dev libmbedtls-dev", fuzz.group("body"))
@@ -145,23 +139,21 @@ class UnitWorkflowTests(unittest.TestCase):
             dotnet_tests,
         )
         self.assertNotIn("Assert.Ignore", dotnet_tests)
-        self.assertIn(
-            "layout mismatch test requires DFC_EXPECT_LAYOUT_MISMATCH=1", dotnet_tests
-        )
+        self.assertIn("layout mismatch test requires DFC_EXPECT_LAYOUT_MISMATCH=1", dotnet_tests)
 
     def test_java_tests_are_discovered_instead_of_listed_in_ci(self) -> None:
         java = workflow_job("java")
+        script = (ROOT / "scripts/test-java.sh").read_text(encoding="utf-8")
 
-        self.assertIn("tests/java/*.java", java)
-        self.assertIn("python3 scripts/run-java-tests.py", java)
-        self.assertNotRegex(java, r"java -[^\n]*Dfc[A-Za-z]+Test")
+        self.assertIn("run: ./scripts/test-java.sh", java)
+        self.assertIn("tests/java/*.java", script)
+        self.assertIn("python3 scripts/run-java-tests.py", script)
+        self.assertNotRegex(java + script, r"java -[^\n]*Dfc[A-Za-z]+Test")
 
     def test_pull_requests_run_once_and_superseded_runs_are_cancelled(self) -> None:
         workflow = workflow_text()
 
-        self.assertIn(
-            "on:\n  push:\n    branches: [master]\n  pull_request:\n", workflow
-        )
+        self.assertIn("on:\n  push:\n    branches: [master]\n  pull_request:\n", workflow)
         self.assertIn(
             "concurrency:\n"
             "  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n"
@@ -218,8 +210,13 @@ class UnitWorkflowTests(unittest.TestCase):
             job,
             r"(?s)- name: Fetch tiny-crypto-c\n"
             r"        if: matrix\.backend == 'tiny'\n"
-            r"        uses: actions/checkout@v7",
+            r"        uses: \./\.github/actions/setup-tiny-crypto",
         )
+        workflow = workflow_text()
+        release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+        self.assertEqual(workflow.count("uses: ./.github/actions/setup-tiny-crypto"), 6)
+        self.assertEqual(release.count("uses: ./.github/actions/setup-tiny-crypto"), 1)
+        self.assertNotIn("repository: mistial-dev/tiny-crypto-c", workflow + release)
 
     def test_apt_waits_are_bounded(self) -> None:
         job = unit_job()
@@ -247,9 +244,7 @@ class UnitWorkflowTests(unittest.TestCase):
     def test_rust_example_command_has_an_unambiguous_default_binary(self) -> None:
         manifest = tomllib.loads(RUST_EXAMPLE_MANIFEST.read_text(encoding="utf-8"))
 
-        self.assertEqual(
-            manifest["package"].get("default-run"), manifest["package"]["name"]
-        )
+        self.assertEqual(manifest["package"].get("default-run"), manifest["package"]["name"])
         self.assertIn(
             "cargo run --manifest-path examples/rust-virtual-picc/Cargo.toml -- "
             "examples/credentials/v7-minimal.dfcb",
@@ -258,7 +253,9 @@ class UnitWorkflowTests(unittest.TestCase):
 
     def test_rust_jobs_use_the_pinned_arm_toolchain(self) -> None:
         workflow = workflow_text()
-        pinned_toolchain = "carlosperate/arm-none-eabi-gcc-action@49f4db4520f840e77ab1e99b24cfac2c540a21b1"
+        pinned_toolchain = (
+            "carlosperate/arm-none-eabi-gcc-action@49f4db4520f840e77ab1e99b24cfac2c540a21b1"
+        )
 
         self.assertEqual(workflow_job("rust").count(pinned_toolchain), 1)
         self.assertEqual(workflow_job("rust-msrv").count(pinned_toolchain), 1)

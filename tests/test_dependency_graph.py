@@ -32,21 +32,19 @@ def repository_manifests() -> set[str]:
         "pyproject.toml",
         "uv.lock",
     }
-    ignored_parts = {
-        ".git",
-        ".cxx",
-        ".venv",
-        ".worktrees",
-        "build",
-        "dist",
-        "node_modules",
-        "target",
-    }
+    tracked = subprocess.run(
+        ["git", "ls-files", "-z"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.split("\0")
     found: set[str] = set()
-    for path in ROOT.rglob("*"):
-        relative = path.relative_to(ROOT)
-        if not path.is_file() or ignored_parts.intersection(relative.parts):
+    for name in tracked:
+        if not name:
             continue
+        relative = Path(name)
+        path = ROOT / relative
         is_workflow = relative.parts[:2] == (
             ".github",
             "workflows",

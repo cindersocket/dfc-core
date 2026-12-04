@@ -23,12 +23,8 @@ class Invocation:
 
 SPECIAL_INVOCATIONS = {
     "DfcAdvancedApiTest": (Invocation("native"),),
-    "DfcJniNarrowingTest": (
-        Invocation("native", ("examples/credentials/v7-minimal.dfc",)),
-    ),
-    "DfcJniReplayRandomTest": (
-        Invocation("native", ("examples/credentials/v7-minimal.dfc",)),
-    ),
+    "DfcJniNarrowingTest": (Invocation("native", ("examples/credentials/v7-minimal.dfc",)),),
+    "DfcJniReplayRandomTest": (Invocation("native", ("examples/credentials/v7-minimal.dfc",)),),
     "DfcJniSmokeTest": (
         Invocation(
             "native",
@@ -42,9 +38,7 @@ SPECIAL_INVOCATIONS = {
         Invocation(),
         Invocation("mismatch", ("native",)),
     ),
-    "DfcReaderHeaderBoundsTest": (
-        Invocation("native", ("examples/credentials/v7-minimal.dfc",)),
-    ),
+    "DfcReaderHeaderBoundsTest": (Invocation("native", ("examples/credentials/v7-minimal.dfc",)),),
     "DfcReplayPlanTest": (Invocation("native", ("tests/replay-plans",)),),
 }
 
@@ -87,9 +81,7 @@ def main() -> None:
     parser.add_argument("--native", type=Path, required=True)
     parser.add_argument("--mismatch-native", type=Path, required=True)
     args = parser.parse_args()
-    run_tests(
-        args.classes.resolve(), args.native.resolve(), args.mismatch_native.resolve()
-    )
+    run_tests(args.classes.resolve(), args.native.resolve(), args.mismatch_native.resolve())
 
 
 if __name__ == "__main__":

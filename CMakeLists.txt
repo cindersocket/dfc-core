@@ -12,6 +12,13 @@
 cmake_minimum_required(VERSION 3.24)
 project(dfc-core VERSION 2.1.0 LANGUAGES C)
 
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/tiny-crypto-c.rev" DFC_TINY_CRYPTO_REVISION LIMIT_COUNT 1)
+string(LENGTH "${DFC_TINY_CRYPTO_REVISION}" DFC_TINY_CRYPTO_REVISION_LENGTH)
+if(NOT DFC_TINY_CRYPTO_REVISION MATCHES "^[0-9a-f]+$" OR
+   NOT DFC_TINY_CRYPTO_REVISION_LENGTH EQUAL 40)
+    message(FATAL_ERROR "tiny-crypto-c.rev must contain one full commit revision")
+endif()
+
 include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
 
@@ -200,7 +207,7 @@ if(DFC_CRYPTO STREQUAL "tiny")
         include(FetchContent)
         FetchContent_Declare(tiny_crypto
             GIT_REPOSITORY https://github.com/mistial-dev/tiny-crypto-c.git
-            GIT_TAG 64fccd69ae2405574575f971f8b72f5e3e403f56
+            GIT_TAG ${DFC_TINY_CRYPTO_REVISION}
             # Only the sources are used, compiled with the macros below.
             SOURCE_SUBDIR _sources_only)
         FetchContent_MakeAvailable(tiny_crypto)
