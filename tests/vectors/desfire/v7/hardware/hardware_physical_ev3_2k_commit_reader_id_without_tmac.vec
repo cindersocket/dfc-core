@@ -1,0 +1,16 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: CommitReaderID without a transaction MAC file is denied
+case-id: hardware-physical-ev3-2k-commit-reader-id-without-tmac
+origin: physical-card
+requires: ev2,transaction-mac
+source: destructive hardware setup and authenticated CommitReaderID
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+exchange native-apdu 90CA000005C7C7C70F8100 => 9100
+exchange native-apdu 905A000003C7C7C700 => 9100
+inject-random 3D68F22D5989FADD6C9EAC116A04D4CB
+inject-random BAED374B
+exchange native-apdu 9071000002000000 => EF6A15249231FE2D1384E4A7EE5642CB91AF
+exchange native-apdu 90AF000020C8A331FF8EDD3DB175E1545DBEFB760BDB7EEF2CA75A244938C6DFBD1A38B2A500 => 25DA2455ABF7902DF52FBFD48F93484B9F0BEC6431BDFFDC212CA16625ED63B49100
+exchange native-apdu 90C800001800112233445566778899AABBCCDDEEFF63FD56A340A798F700 => 919D

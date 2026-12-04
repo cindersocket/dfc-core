@@ -456,6 +456,12 @@ DfcApplication* dfc_credential_create_application_desfire_order(
     const uint8_t aid[3],
     uint8_t key_settings_1,
     uint8_t key_settings_2);
+DfcApplication* dfc_credential_replace_application_desfire_order(
+    DfcCredential* credential,
+    size_t app_index,
+    const uint8_t aid[3],
+    uint8_t key_settings_1,
+    uint8_t key_settings_2);
 bool dfc_credential_delete_application_at(DfcCredential* credential, size_t app_index);
 void dfc_credential_format_picc(DfcCredential* credential);
 

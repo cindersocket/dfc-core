@@ -13,6 +13,10 @@ static size_t aes_init;
 static size_t des_init;
 static size_t fail_at;
 
+void dfc_secure_wipe(void* buffer, size_t length) {
+    memset(buffer, 0, length);
+}
+
 bool dfc_crypto_aes_block_init(DfcCryptoAesBlock* block, const uint8_t* key, size_t key_len) {
     (void)key;
     memset(block, 0, sizeof(*block));

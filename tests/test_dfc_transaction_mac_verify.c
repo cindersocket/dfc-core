@@ -93,7 +93,9 @@ static MunitResult
     munit_assert_size(verifier.input_length, ==, 112);
     munit_assert_uint8(input[64], ==, DFC_CMD_COMMIT_READER_ID);
     munit_assert_memory_equal(sizeof(current_reader), input + 65, current_reader);
-    munit_assert_memory_equal(sizeof(encrypted_previous), input + 96, encrypted_previous);
+    munit_assert_memory_equal(sizeof(encrypted_previous), input + 81, encrypted_previous);
+    for(size_t index = 97; index < 112; index++)
+        munit_assert_uint8(input[index], ==, 0);
     dfc_transaction_mac_verifier_clear(&verifier);
     return MUNIT_OK;
 }

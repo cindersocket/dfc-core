@@ -480,6 +480,11 @@ static void check_get_version_terminal_frame(uint8_t cipher, size_t key_len, con
     static const uint8_t frame_three[] = {
         0x04, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x24};
     const uint8_t* expected_plain[] = {frame_one, frame_two};
+    uint8_t all_frames
+        [sizeof(frame_one) + sizeof(frame_two) + sizeof(frame_three) + DFC_WIRE_MAC_LENGTH];
+    memcpy(all_frames, frame_one, sizeof(frame_one));
+    memcpy(all_frames + sizeof(frame_one), frame_two, sizeof(frame_two));
+    memcpy(all_frames + sizeof(frame_one) + sizeof(frame_two), frame_three, sizeof(frame_three));
     for(size_t i = 0; i < 3; i++) {
         munit_assert_int(
             dfc_virtual_picc_iso_dep_exchange(
@@ -493,16 +498,20 @@ static void check_get_version_terminal_frame(uint8_t cipher, size_t key_len, con
         munit_assert_uint8(response[response_len - 2], ==, 0x91);
         munit_assert_uint8(response[response_len - 1], ==, status);
         if(i < 2) munit_assert_memory_equal(plain_len, response, expected_plain[i]);
-        uint8_t previous_iv[sizeof(reader->iv)];
-        memcpy(previous_iv, reader->iv, sizeof(previous_iv));
-        munit_assert_true(dfc_secure_messaging_update_ev1_command(
-            reader, i == 0 ? DFC_CMD_GET_VERSION : DFC_CMD_ADDITIONAL_FRAME, NULL, 0));
-        munit_assert_memory_not_equal(sizeof(previous_iv), previous_iv, reader->iv);
+        if(i == 0) {
+            munit_assert_true(
+                dfc_secure_messaging_update_ev1_command(reader, DFC_CMD_GET_VERSION, NULL, 0));
+        }
         if(i == 2) {
+            memcpy(
+                all_frames + sizeof(frame_one) + sizeof(frame_two) + sizeof(frame_three),
+                response + plain_len,
+                DFC_WIRE_MAC_LENGTH);
             size_t recovered_len = dfc_secure_messaging_unwrap_ev1_response(
-                reader, status, response, response_len - 2, recovered, sizeof(recovered));
-            munit_assert_size(recovered_len, ==, plain_len);
-            munit_assert_memory_equal(sizeof(frame_three), recovered, frame_three);
+                reader, status, all_frames, sizeof(all_frames), recovered, sizeof(recovered));
+            size_t all_plain_len = sizeof(all_frames) - DFC_WIRE_MAC_LENGTH;
+            munit_assert_size(recovered_len, ==, all_plain_len);
+            munit_assert_memory_equal(all_plain_len, recovered, all_frames);
         }
     }
 

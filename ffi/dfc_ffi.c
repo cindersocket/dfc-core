@@ -25,7 +25,7 @@ uint64_t dfc_ffi_layout_fingerprint(void) {
 
 int32_t dfc_ffi_random_fill(uint8_t* out, size_t len) {
     if(len > 0 && !out) return DFC_FFI_INVALID_ARGUMENT;
-    if(len > 0) dfc_ffi_port_system_random(out, len);
+    if(len > 0 && !dfc_ffi_port_system_random(out, len)) return DFC_FFI_RANDOM_FAILED;
     return DFC_FFI_OK;
 }
 

@@ -174,6 +174,78 @@ DfcApplication* dfc_credential_create_application_desfire_order(
     return app;
 }
 
+DfcApplication* dfc_credential_replace_application_desfire_order(
+    DfcCredential* credential,
+    size_t app_index,
+    const uint8_t aid[3],
+    uint8_t key_settings_1,
+    uint8_t key_settings_2) {
+    if(!credential || app_index >= credential->num_apps) return NULL;
+    DfcApplication* duplicate = dfc_credential_find_application_desfire_order(credential, aid);
+    if(duplicate && dfc_credential_application_index(credential, duplicate) != app_index)
+        return NULL;
+
+    size_t num_keys = key_settings_2 & DFC_NUM_KEYS_MASK;
+    if(num_keys > DFC_EV1_MAX_KEYS_PER_APP || num_keys > DFC_MAX_KEYS) return NULL;
+
+    DfcApplication* app = &credential->apps[app_index];
+    if(!dfc_credential_keys_resize(
+           credential, app, num_keys, dfc_credential_key_length(key_settings_2)))
+        return NULL;
+
+    DfcKeyPoolSize key_offset = app->key_offset;
+    DfcKeyPoolSize key_pool_len = app->key_pool_len;
+    uint8_t key_len = app->key_len;
+#if DFC_ENABLE_KEY_SETS
+    uint8_t key_storage_len = app->key_storage_len;
+    uint16_t key_set_metadata_offset = app->key_set_metadata_offset;
+    uint16_t key_set_metadata_len = app->key_set_metadata_len;
+    uint8_t num_key_sets = app->num_key_sets;
+    uint8_t max_key_size = app->max_key_size;
+    uint8_t key_set_settings = app->key_set_settings;
+#endif
+
+    for(size_t i = 0; i < credential->num_files;) {
+        if(credential->files[i].app_index != app_index) {
+            i++;
+            continue;
+        }
+        dfc_file_release(credential, &credential->files[i]);
+        if(i + 1 < credential->num_files) {
+            memmove(
+                &credential->files[i],
+                &credential->files[i + 1],
+                (credential->num_files - i - 1) * sizeof(DfcFile));
+        }
+        credential->num_files--;
+        memset(&credential->files[credential->num_files], 0, sizeof(DfcFile));
+    }
+
+    dfc_application_clear(app);
+    app->key_offset = key_offset;
+    app->key_pool_len = key_pool_len;
+    app->num_keys = (uint8_t)num_keys;
+    app->key_len = key_len;
+#if DFC_ENABLE_KEY_SETS
+    app->key_storage_len = key_storage_len;
+    app->key_set_metadata_offset = key_set_metadata_offset;
+    app->key_set_metadata_len = key_set_metadata_len;
+    app->num_key_sets = num_key_sets;
+    app->max_key_size = max_key_size;
+    app->key_set_settings = key_set_settings;
+#endif
+    app->aid[0] = aid[2];
+    app->aid[1] = aid[1];
+    app->aid[2] = aid[0];
+    app->key_settings_1 = key_settings_1;
+    app->key_settings_2 = key_settings_2;
+    uint8_t key_type = key_settings_2 & DFC_KEY_TYPE_MASK;
+    app->auth_command = key_type == DFC_KEY_TYPE_AES    ? DFC_CMD_AUTHENTICATE_AES :
+                        key_type == DFC_KEY_TYPE_3K3DES ? DFC_CMD_AUTHENTICATE_ISO :
+                                                          DFC_CMD_AUTHENTICATE_LEGACY;
+    return app;
+}
+
 bool dfc_credential_delete_application_at(DfcCredential* credential, size_t app_index) {
     if(app_index >= credential->num_apps) return false;
 
@@ -1127,6 +1199,7 @@ DfcCredential* dfc_credential_alloc(void) {
 }
 
 bool dfc_credential_clear(DfcCredential* credential) {
+    if(!credential) return false;
     // Whatever the credential held, key material included, is wiped first: this
     // is also how a decoder discards a credential it only partly filled.
     dfc_secure_wipe(credential, sizeof(DfcCredential));
@@ -1144,14 +1217,13 @@ bool dfc_credential_clear(DfcCredential* credential) {
 #endif
     }
     credential->picc_key_offset = DFC_KEY_POOL_NONE;
-    dfc_credential_keys_resize(credential, NULL, 1, 8);
-    return true;
+    return dfc_credential_keys_resize(credential, NULL, 1, 8);
 }
 
 bool dfc_credential_init_factory(DfcCredential* credential) {
     uint8_t uid[DFC_DESFIRE_UID_LEN];
     if(!dfc_random_fill(uid, sizeof(uid))) return false;
-    dfc_credential_clear(credential);
+    if(!dfc_credential_clear(credential)) return false;
 
     credential->uid_len = DFC_DESFIRE_UID_LEN;
     memcpy(credential->uid, uid, sizeof(uid));
@@ -1184,7 +1256,7 @@ bool dfc_credential_init_blank(DfcCredential* credential) {
 }
 
 void dfc_credential_free(DfcCredential* credential) {
-    DFC_ASSERT(credential);
+    if(!credential) return;
     dfc_secure_wipe(credential, sizeof(*credential));
     free(credential);
 }

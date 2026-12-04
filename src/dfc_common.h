@@ -281,6 +281,7 @@ static inline void dfc_write_uint32_le(uint8_t output[4], uint32_t value) {
 
 // Extended application and key-set fields.
 #define DFC_EXTENDED_SETTINGS_KEY_SETS                 0x01
+#define DFC_EXTENDED_SETTINGS_APPLICATION_CAPABILITIES 0x04
 // KeySettings3 Bit4: application deletion with AppMasterKey always enabled.
 #define DFC_EXTENDED_SETTINGS_DELETE_APP_MASTER        0x10
 #define DFC_KEY_SET_NUMBER_MASK                        0x0F

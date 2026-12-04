@@ -247,7 +247,6 @@ static MunitResult
     DfcTextError detail = {0};
     munit_assert_int(
         dfc_text_parse(&credential, MINIMAL, sizeof(MINIMAL) - 1, &detail), ==, DfcTextOk);
-
     DfcFile* value = dfc_credential_create_file(&credential, 0, 2);
     munit_assert_not_null(value);
     value->type = DFC_FILE_TYPE_VALUE;
@@ -512,6 +511,41 @@ static MunitResult test_writer_capacity(const MunitParameter params[], void* dat
     return MUNIT_OK;
 }
 
+static MunitResult
+    test_additional_access_rights_require_v7(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcCredential credential;
+    DfcTextError detail = {0};
+    munit_assert_int(
+        dfc_text_parse(&credential, MINIMAL, sizeof(MINIMAL) - 1, &detail), ==, DfcTextOk);
+    char text[DFC_TEXT_MAX_SIZE];
+    size_t text_len = 0;
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    const char comm_prefix[] = "Application 00 File 00 Communication Settings: ";
+    char* comm = strstr(text, comm_prefix);
+    munit_assert_not_null(comm);
+    memcpy(comm + strlen(comm_prefix), "80", 2);
+    const char access_line[] = "Application 00 File 00 Access Rights: EE EE\n";
+    char* access = strstr(text, access_line);
+    munit_assert_not_null(access);
+    char* insert = access + strlen(access_line);
+    const char extra[] = "Application 00 File 00 Additional Access Rights Count: 1\n"
+                         "Application 00 File 00 Additional Access Rights 00: EE EE\n";
+    size_t tail = text_len - (size_t)(insert - text);
+    munit_assert_size(text_len + sizeof(extra), <, sizeof(text));
+    memmove(insert + sizeof(extra) - 1, insert, tail + 1);
+    memcpy(insert, extra, sizeof(extra) - 1);
+    text_len += sizeof(extra) - 1;
+    char* version = strstr(text, "Version: 7\n");
+    munit_assert_not_null(version);
+    version[strlen("Version: ")] = '6';
+
+    DfcCredential rejected;
+    munit_assert_int(dfc_text_parse(&rejected, text, text_len, &detail), ==, DfcTextMalformed);
+    return MUNIT_OK;
+}
+
 #if DFC_ENABLE_KEY_SETS
 static MunitResult test_mixed_key_set_round_trip(const MunitParameter params[], void* data) {
     (void)params;
@@ -620,6 +654,12 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
     {"/writer-capacity", test_writer_capacity, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/additional-access-rights-require-v7",
+     test_additional_access_rights_require_v7,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
 #if DFC_ENABLE_KEY_SETS
     {"/mixed-key-set-round-trip",
      test_mixed_key_set_round_trip,

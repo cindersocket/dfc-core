@@ -822,6 +822,13 @@ static bool parse_files(P* p, const char* parent, size_t owner) {
         f->access_rights = (uint16_t)((rights[0] << 8) | rights[1]);
 
         if((f->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) != 0) {
+            if(p->format_version < 7) {
+                return fail(
+                    p,
+                    0,
+                    "%s Communication Settings: additional access rights require format 7",
+                    prefix);
+            }
             snprintf(key, sizeof(key), "%s Additional Access Rights Count", prefix);
             uint32_t additional_count = 0;
             bool has_additional_count = false;
@@ -1575,7 +1582,10 @@ static void write_keys(
     const uint8_t* versions = app ? app->key_versions : c->picc_key_versions;
     for(size_t i = 0; i < count; i++) {
         const uint8_t* value = dfc_credential_key_const(c, app, i);
-        if(!value) return;
+        if(!value) {
+            w->overflow = true;
+            return;
+        }
         snprintf(key, sizeof(key), "%s Key %02X", prefix, (unsigned)i);
         w_line_hex(w, key, value, key_len);
         snprintf(key, sizeof(key), "%s Key %02X Version", prefix, (unsigned)i);

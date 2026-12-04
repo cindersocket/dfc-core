@@ -25,7 +25,7 @@ DfcEmulator* dfc_emulator_alloc(DfcCredential* credential) {
 }
 
 void dfc_emulator_free(DfcEmulator* emulator) {
-    DFC_ASSERT(emulator);
+    if(!emulator) return;
 
     dfc_emulator_discard_command_chain(emulator);
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
@@ -635,6 +635,8 @@ void dfc_emulator_retire_authentication(DfcEmulator* emulator) {
     emulator->pending_auth_cipher = 0;
     emulator->pending_auth_key_no = 0;
     emulator->get_version_frame = 0;
+    dfc_secure_wipe(emulator->get_version_ev1_data, sizeof(emulator->get_version_ev1_data));
+    emulator->get_version_ev1_data_len = 0;
     emulator->pending_chain_len = 0;
     emulator->pending_chain_offset = 0;
     emulator->pending_chain_frame = 0;
@@ -714,7 +716,7 @@ void dfc_emulator_select_application(
 }
 
 void dfc_emulator_reset_activation(DfcEmulator* emulator) {
-    DFC_ASSERT(emulator);
+    if(!emulator) return;
 
     dfc_emulator_abort_transaction(emulator);
     DfcCredential* credential = emulator->credential;

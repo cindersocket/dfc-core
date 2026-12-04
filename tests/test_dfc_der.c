@@ -349,6 +349,10 @@ static MunitResult
     munit_assert_uint8(decoded.files[0].additional_access_rights_count, ==, 2);
     munit_assert_uint16(decoded.files[0].additional_access_rights[0], ==, 0x0FFF);
     munit_assert_uint16(decoded.files[0].additional_access_rights[1], ==, 0xF0FF);
+
+    set_encoded_version(encoded, encoded_len, 6);
+    memset(&decoded, 0, sizeof(decoded));
+    munit_assert_int(dfc_der_decode(&decoded, encoded, encoded_len), ==, DfcDerMalformed);
     return MUNIT_OK;
 }
 

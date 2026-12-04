@@ -2266,7 +2266,7 @@ static void assert_sdm_random_failure_is_atomic(bool iso_read) {
     link.credential.card.generation = DfcGenerationEv3;
     file->comm_settings = DFC_COMM_PLAIN;
     file->access_rights = 0xEEEE;
-    if(iso_read) dfc_emulator_retire_authentication(emulator);
+    dfc_emulator_retire_authentication(emulator);
 
     emulator->sdm_read_cache_valid = false;
     emulator->sdm_read_cache_file_number = 0xA5;
@@ -2327,7 +2327,7 @@ static void assert_sdm_random_failure_is_atomic(bool iso_read) {
             link.picc, command, command_len, response, sizeof(response), &response_len),
         ==,
         DfcVirtualPiccStatusOk);
-    size_t expected_response_len = iso_read ? 5 : 13;
+    size_t expected_response_len = 5;
     munit_assert_size(response_len, ==, expected_response_len);
     munit_assert_memory_equal(
         2,

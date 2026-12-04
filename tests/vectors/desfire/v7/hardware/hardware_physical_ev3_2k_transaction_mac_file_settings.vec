@@ -1,0 +1,17 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: Transaction MAC file settings use their dedicated six-byte layout
+case-id: hardware-physical-ev3-2k-transaction-mac-file-settings
+origin: physical-card
+requires: ev2,transaction-mac
+source: destructive hardware setup and authenticated GetFileSettings
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+exchange native-apdu 90CA000005C5C5C50F8100 => 9100
+exchange native-apdu 905A000003C5C5C500 => 9100
+inject-random 2C0E41524FBC5766247A3909B4E10E45
+inject-random 2022B85A
+exchange native-apdu 9071000002000000 => 94F0C52A1AD2D5D13942DCD8136B17DA91AF
+exchange native-apdu 90AF000020C8A331FF8EDD3DB175E1545DBEFB760B02B8936EA74132E3AB1622281D2AFE5C00 => 1F91EF6FC9466D75DCE5A85763CC6CF210D1ECF668E4A03749604A80521474259100
+exchange native-apdu 90CE00002D01000EFF02588A243AAA16E89A2349D7BC2C7F7CDB93265045A4A5FB7EE0807C994F2217D6D26D06EC4A6EFB8000 => 4B6D880FDE9EA53C9100
+exchange native-apdu 90F5000009010DA889193A518DAD00 => 05000EFF020073E16ED40C35DB339100

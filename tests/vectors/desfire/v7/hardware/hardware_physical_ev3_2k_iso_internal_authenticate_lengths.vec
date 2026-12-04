@@ -1,0 +1,48 @@
+# PROVENANCE: measured, not generated. Every response byte below was captured
+# from a genuine DESFire EV3 2K over PC/SC and is an expectation for the
+# emulator. The card was formatted before and after capture, and only published
+# all-zero test keys were used.
+
+name: genuine EV3 2K ISO INTERNAL AUTHENTICATE response lengths
+case-id: hardware-physical-ev3-2k-iso-internal-authenticate-lengths
+origin: physical-card
+source: captured hardware trace
+requires: iso7816-auth
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-key-len: 16
+
+scan
+# One AES application with ISO 7816 authentication enabled.
+exchange native-apdu 90CA000005A1A1A10F8400 => 9100
+exchange native-apdu 905A000003A1A1A100 => 9100
+
+# Omitting Le is rejected.
+inject-random 18DAECFC52EC4328E53CA09B2DEBEAB8
+exchange iso-apdu 0084000010 => 18DAECFC52EC4328E53CA09B2DEBEAB89000
+exchange iso-apdu 0082098020C8A331FF8EDD3DB175E1545DBEFB760B6546DCB1444947DDD52F9F6262995BC2 => 9000
+exchange iso-apdu 0088098010FFEEDDCCBBAA99887766554433221100 => 6C00
+
+# Le 00 requests the maximum response and succeeds.
+inject-random 4B915A0A869697344131CAA885D2B1DC
+exchange iso-apdu 0084000010 => 4B915A0A869697344131CAA885D2B1DC9000
+exchange iso-apdu 0082098020C8A331FF8EDD3DB175E1545DBEFB760BDBC7889E4790ED8C511B3AD4595C9588 => 9000
+inject-random AF8D811F814CC9E58D4CE2E114D4D9F2
+exchange iso-apdu 0088098010FFEEDDCCBBAA9988776655443322110000 => C1C536B69F012B7A1AFDD06CD45AC51AA2DD8D64AA99C40D75BACE7E5B193E7F9000
+
+# The exact 32-byte response length succeeds too.
+inject-random 0AEE40B665BF16E207A2CB19BC0C23B3
+exchange iso-apdu 0084000010 => 0AEE40B665BF16E207A2CB19BC0C23B39000
+exchange iso-apdu 0082098020C8A331FF8EDD3DB175E1545DBEFB760BF0580FFC791F7269C6D2A76313B2E5C3 => 9000
+inject-random 456C0C4C6598D1C2FA55010FE5E113D3
+exchange iso-apdu 0088098010FFEEDDCCBBAA9988776655443322110020 => 6481A22249CF49A85F4E87859C94ECA6A9E132BAC14C6B25922F662EA13DCDCB9000
+
+# A shorter requested response is rejected.
+inject-random CA46A33D841538AFC1D69603EA52DF84
+exchange iso-apdu 0084000010 => CA46A33D841538AFC1D69603EA52DF849000
+exchange iso-apdu 0082098020C8A331FF8EDD3DB175E1545DBEFB760BB41D70B5B150A9A4CCA90EFC3F2CC569 => 9000
+exchange iso-apdu 0088098010FFEEDDCCBBAA9988776655443322110010 => 6C00
+field-off

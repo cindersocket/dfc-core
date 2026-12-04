@@ -6,13 +6,21 @@
 #if DFC_ENABLE_EMULATOR
 #if DFC_ENABLE_TRANSACTION_MAC
 static DfcFile* transaction_mac_file(DfcEmulator* emulator) {
-    return dfc_credential_find_transaction_mac_file(
+    DfcFile* file = dfc_credential_find_transaction_mac_file(
         emulator->credential, emulator->selected_app_index);
+    if(!file && emulator->selected_secondary_application)
+        file = dfc_credential_find_transaction_mac_file(
+            emulator->credential, emulator->selected_secondary_app_index);
+    return file;
 }
 
 static const DfcFile* transaction_mac_file_const(const DfcEmulator* emulator) {
-    return dfc_credential_find_transaction_mac_file(
+    const DfcFile* file = dfc_credential_find_transaction_mac_file(
         emulator->credential, emulator->selected_app_index);
+    if(!file && emulator->selected_secondary_application)
+        file = dfc_credential_find_transaction_mac_file(
+            emulator->credential, emulator->selected_secondary_app_index);
+    return file;
 }
 
 bool dfc_emulator_command_transaction_mac_can_add_data(
@@ -563,7 +571,7 @@ void dfc_emulator_command_commit_reader_id(
     }
     DfcFile* file = transaction_mac_file(emulator);
     if(!file) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_FILE_NOT_FOUND);
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
         return;
     }
     if(buffer_len != 1 + DFC_TRANSACTION_READER_ID_LENGTH) {

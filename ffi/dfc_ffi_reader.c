@@ -396,15 +396,15 @@ int32_t dfc_ffi_reader_change_key_ev2_data(
     size_t out_cap,
     size_t* out_len) {
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
-    if(!session || !out || !out_len) return DFC_FFI_INVALID_ARGUMENT;
+    if(!session || !out_len || (!out && out_cap)) return DFC_FFI_INVALID_ARGUMENT;
     DfcCommand command = {0};
     DfcReaderStatus st = dfc_reader_change_key_ev2_command(
         &session->session, key_set_no, key_no, new_key, current_key, new_version, &command);
-    if(st == DfcReaderOk && command.data_len > out_cap) {
+    if(st == DfcReaderOk) *out_len = command.data_len;
+    if(st == DfcReaderOk && out && command.data_len > out_cap) {
         st = DFC_FFI_BUFFER_TOO_SMALL;
-    } else if(st == DfcReaderOk) {
+    } else if(st == DfcReaderOk && out) {
         memcpy(out, command.data, command.data_len);
-        *out_len = command.data_len;
     }
     dfc_secure_wipe(&command, sizeof(command));
     return st;

@@ -1750,7 +1750,7 @@ static DfcDerStatus decode_keys(
     return DfcDerOk;
 }
 
-static DfcDerStatus decode_file(DfcCredential* c, size_t owner, Slice body) {
+static DfcDerStatus decode_file(DfcCredential* c, size_t owner, unsigned version, Slice body) {
     static const uint8_t order[] = {
         FILE_NUMBER,
         FILE_TYPE,
@@ -1792,6 +1792,7 @@ static DfcDerStatus decode_file(DfcCredential* c, size_t owner, Slice body) {
 
     const uint8_t* additional = f_get(&f, FILE_ADDITIONAL_RIGHTS);
     if(additional) {
+        if(version < 7) return DfcDerMalformed;
         Slice values = field_body(additional);
         if(values.len == 0 || (values.len & 1u) != 0 ||
            values.len / 2 > DFC_MAX_ADDITIONAL_ACCESS_RIGHTS ||
@@ -1971,12 +1972,12 @@ static DfcDerStatus decode_file(DfcCredential* c, size_t owner, Slice body) {
     return DfcDerOk;
 }
 
-static DfcDerStatus decode_files(DfcCredential* c, size_t owner, Slice body) {
+static DfcDerStatus decode_files(DfcCredential* c, size_t owner, unsigned version, Slice body) {
     Tlv tlv;
     while(body.len > 0) {
         if(!r_tlv(&body, &tlv)) return DfcDerMalformed;
         if(tlv.tag != TAG_SEQUENCE) return DfcDerMalformed;
-        DfcDerStatus st = decode_file(c, owner, tlv.body);
+        DfcDerStatus st = decode_file(c, owner, version, tlv.body);
         if(st != DfcDerOk) return st;
     }
     return DfcDerOk;
@@ -2325,13 +2326,13 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
 
         const uint8_t* afiles = f_get(&af, APP_FILES);
         if(!afiles) return DfcDerMalformed;
-        st = decode_files(credential, owner, field_body(afiles));
+        st = decode_files(credential, owner, (unsigned)version, field_body(afiles));
         if(st != DfcDerOk) return st;
     }
 
     const uint8_t* pfiles = f_get(&pf, PICC_FILES);
     if(!pfiles) return DfcDerMalformed;
-    st = decode_files(credential, DFC_FILE_OWNER_PICC, field_body(pfiles));
+    st = decode_files(credential, DFC_FILE_OWNER_PICC, (unsigned)version, field_body(pfiles));
     if(st != DfcDerOk) return st;
 
     st = dfc_credential_validate_model(credential);

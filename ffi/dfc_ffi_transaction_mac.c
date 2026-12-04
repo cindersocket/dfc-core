@@ -5,6 +5,13 @@
 #include "dfc_common.h"
 #include "dfc_transaction_mac.h"
 
+_Static_assert(
+    DFC_FFI_TRANSACTION_MAC_OK == DfcTransactionMacOk &&
+        DFC_FFI_TRANSACTION_MAC_INVALID == DfcTransactionMacInvalid &&
+        DFC_FFI_TRANSACTION_MAC_CAPACITY == DfcTransactionMacCapacity &&
+        DFC_FFI_TRANSACTION_MAC_CRYPTO_FAILED == DfcTransactionMacCryptoFailed,
+    "FFI transaction MAC status values drifted");
+
 struct DfcFfiTransactionMacVerifier {
     DfcTransactionMacVerifier verifier;
     size_t allocation_size;

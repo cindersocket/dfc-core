@@ -534,11 +534,29 @@ static DfcVirtualPiccStatus handle_iso_internal_authenticate(
             response_len);
     }
     size_t challenge_len = emulator->iso_auth_challenge_len;
-    if(apdu_len != challenge_len + 6 || apdu[4] != challenge_len || apdu[apdu_len - 1] != 0) {
+    if(apdu_len == challenge_len + 5 && apdu[4] == challenge_len) {
+        dfc_emulator_clear_iso_authentication(emulator);
+        return iso_auth_status(
+            DFC_ISO7816_SW_WRONG_LE_HI,
+            DFC_ISO7816_SW_WRONG_LE_LO,
+            response,
+            response_capacity,
+            response_len);
+    }
+    if(apdu_len != challenge_len + 6 || apdu[4] != challenge_len) {
         dfc_emulator_clear_iso_authentication(emulator);
         return iso_auth_status(
             DFC_ISO7816_SW_WRONG_LENGTH_HI,
             DFC_ISO7816_SW_WRONG_LENGTH_LO,
+            response,
+            response_capacity,
+            response_len);
+    }
+    if(apdu[apdu_len - 1] != 0 && apdu[apdu_len - 1] != challenge_len * 2) {
+        dfc_emulator_clear_iso_authentication(emulator);
+        return iso_auth_status(
+            DFC_ISO7816_SW_WRONG_LE_HI,
+            DFC_ISO7816_SW_WRONG_LE_LO,
             response,
             response_capacity,
             response_len);

@@ -16,7 +16,7 @@ CORE  := ../src
 PORT  := ../port
 HOST  := ../port/host
 
-CFLAGS  += -std=c11 -Wall -Wextra -I$(CORE) -I$(PORT) -I$(HOST) -Imunit
+CFLAGS  += -std=c11 -Wall -Wextra -Werror -I$(CORE) -I$(PORT) -I$(HOST) -Imunit
 
 # Clang source-based coverage. The public coverage entry point builds in an
 # isolated copy, so these instrumented binaries never replace a developer's

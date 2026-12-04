@@ -1,0 +1,28 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: SetConfiguration option 05 requires application scope and creation enablement
+case-id: hardware-physical-ev3-2k-set-configuration-05-scope
+origin: physical-card
+requires: ev2,transaction-timer
+source: destructive hardware setup at PICC scope and in an application without capability enablement
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-key: 00000000000000000000000000000000
+exchange native-apdu 905A00000300000000 => 9100
+inject-random A308F5EA29D58E1E15AE76B303356B5D
+inject-random 899B5598
+exchange native-apdu 9071000002000000 => 20C88B0D8CA2648D23BC169C4AE21E7D91AF
+exchange native-apdu 90AF000020C8A331FF8EDD3DB175E1545DBEFB760B92D346933BD1EEFF88BFFB69E3CF7AD100 => D25C05C75828A1EF84C0ED4CA685AAD6AE4ECBBF26351E5D78CA0302F3BA43069100
+exchange native-apdu 905C000019055925978DCAB420376E1037F4C95D43220462FD0AF05B5A9C00 => 91AE
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005A4A4A40F8100 => 9100
+exchange native-apdu 905A000003A4A4A400 => 9100
+inject-random 5936F4884EDDD03FA873B20CF4252FAC
+inject-random DFA9E608
+exchange native-apdu 9071000002000000 => 2C8E56E5450E1364831C72BE1192472E91AF
+exchange native-apdu 90AF000020F966B5CD23F9A52CEE193E08D902BCBF493E4EB76EE4B1B7ABAD94CF0C02BCA300 => 552DAF6A1BD4ADBFCFB6539A3766ECC11313F256E6E33FB207DE72792549C7C89100
+exchange native-apdu 905C00001905799F5DAC8F916FF1E52BD37A1D9D4DBDEF84012B5127579A00 => 919D

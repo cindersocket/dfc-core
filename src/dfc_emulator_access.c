@@ -124,6 +124,17 @@ bool dfc_emulator_file_access_is_free(const DfcFile* file, DfcFileAccess access)
     return false;
 }
 
+bool dfc_emulator_file_access_can_authenticate(const DfcFile* file, DfcFileAccess access) {
+    uint8_t primary;
+    uint8_t alternate;
+    for(size_t set = 0; set <= file->additional_access_rights_count; set++) {
+        uint16_t rights = set == 0 ? file->access_rights : file->additional_access_rights[set - 1];
+        if(!file_access_nibbles(rights, access, &primary, &alternate)) return false;
+        if(primary < DFC_ACCESS_FREE || alternate < DFC_ACCESS_FREE) return true;
+    }
+    return false;
+}
+
 uint8_t dfc_emulator_file_effective_comm_settings(
     const DfcEmulator* emulator,
     const DfcFile* file,

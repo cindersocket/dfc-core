@@ -420,7 +420,10 @@ static MunitResult test_malformed_continuations_remain_authentication_errors(
         uint8_t response[64];
         size_t response_len = 0;
         exchange(&fixture, continuation, continuation_len, response, &response_len);
-        assert_status(response, response_len, DFC_STATUS_AUTHENTICATION_ERR);
+        assert_status(
+            response,
+            response_len,
+            auth_case->ev2 ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_AUTHENTICATION_ERR);
         assert_authentication_retired(fixture.session->emulator);
         assert_transaction_outcome(auth_case, &fixture);
         auth_fixture_close(&fixture);

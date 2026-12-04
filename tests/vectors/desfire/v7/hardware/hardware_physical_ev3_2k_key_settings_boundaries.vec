@@ -1,0 +1,18 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: ChangeKeySettings accepts access value E and zero-key application creation is rejected
+case-id: hardware-physical-ev3-2k-key-settings-boundaries
+origin: physical-card
+requires: ev2
+source: destructive hardware setup with reserved change access and zero-key application probes
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+exchange native-apdu 90CA000005A3A3A30F8100 => 9100
+exchange native-apdu 905A000003A3A3A300 => 9100
+inject-random 0CFBB6F2A216929EB04DA01C12D892E6
+inject-random 2E1C1B39
+exchange native-apdu 9071000002000000 => E738BB54DDCC37709D0264FA5BA07ED891AF
+exchange native-apdu 90AF000020C8A331FF8EDD3DB175E1545DBEFB760B408241D39DE6ACA0723AD99FC2D3E8AC00 => 1F0CE578C0F517047511C3D8140117836DFFCA2CAC0534125D042118201B8E6E9100
+exchange native-apdu 9054000018ACAB89BD3259845464F513B2B01D1F4F6E70C8C86427C11800 => 83279F066441762E9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B3B3B30F8000 => 919E

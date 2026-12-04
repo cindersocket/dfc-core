@@ -1,0 +1,37 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: Application capacity is memory-bound on EV3 2K
+case-id: hardware-physical-ev3-2k-application-capacity
+origin: physical-card
+requires: ev3
+source: destructive hardware setup creating one-key AES applications to exhaustion
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+exchange native-apdu 90CA00000501AA550F8100 => 9100
+exchange native-apdu 90CA00000502AA550F8100 => 9100
+exchange native-apdu 90CA00000503AA550F8100 => 9100
+exchange native-apdu 90CA00000504AA550F8100 => 9100
+exchange native-apdu 90CA00000505AA550F8100 => 9100
+exchange native-apdu 90CA00000506AA550F8100 => 9100
+exchange native-apdu 90CA00000507AA550F8100 => 9100
+exchange native-apdu 90CA00000508AA550F8100 => 9100
+exchange native-apdu 90CA00000509AA550F8100 => 9100
+exchange native-apdu 90CA0000050AAA550F8100 => 9100
+exchange native-apdu 90CA0000050BAA550F8100 => 9100
+exchange native-apdu 90CA0000050CAA550F8100 => 9100
+exchange native-apdu 90CA0000050DAA550F8100 => 9100
+exchange native-apdu 90CA0000050EAA550F8100 => 9100
+exchange native-apdu 90CA0000050FAA550F8100 => 9100
+exchange native-apdu 90CA00000510AA550F8100 => 9100
+exchange native-apdu 90CA00000511AA550F8100 => 9100
+exchange native-apdu 90CA00000512AA550F8100 => 9100
+exchange native-apdu 90CA00000513AA550F8100 => 9100
+exchange native-apdu 90CA00000514AA550F8100 => 9100
+exchange native-apdu 90CA00000515AA550F8100 => 9100
+exchange native-apdu 90CA00000516AA550F8100 => 9100
+exchange native-apdu 90CA00000517AA550F8100 => 9100
+exchange native-apdu 90CA00000518AA550F8100 => 9100
+exchange native-apdu 90CA00000519AA550F8100 => 9100
+exchange native-apdu 90CA0000051AAA550F8100 => 9100
+exchange native-apdu 90CA0000051BAA550F8100 => 910E
+exchange native-apdu 906E000000 => 4000009100

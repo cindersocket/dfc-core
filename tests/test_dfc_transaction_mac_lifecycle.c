@@ -959,8 +959,11 @@ static MunitResult test_create_prevalidation(const MunitParameter params[], void
         apdu[4]--;
         apdu[apdu_len - 2] = apdu[apdu_len - 1];
         apdu_len -= 1;
+        expected = DFC_STATUS_LENGTH_ERROR;
     }
     if(strcmp(failure, "invalid-key-option") == 0) apdu[9] = DFC_KEY_TYPE_AES;
+    if(existing_transaction_mac) expected = DFC_STATUS_PERMISSION_DENIED;
+    if(strcmp(failure, "duplicate-number") == 0) expected = DFC_STATUS_DUPLICATE_ERROR;
     if(strcmp(failure, "file-count") == 0) expected = DFC_STATUS_COUNT_ERROR;
     if(strcmp(failure, "pool-full") == 0) expected = DFC_STATUS_OUT_OF_EEPROM;
     if(strcmp(failure, "unauthorized") == 0) expected = DFC_STATUS_AUTHENTICATION_ERR;

@@ -1,0 +1,12 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: DeleteApplication rejects every non-command AID length
+case-id: hardware-physical-ev3-2k-delete-application-lengths
+origin: physical-card
+source: native DeleteApplication probes with zero, one, two, and four data bytes
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+exchange native-apdu 90DA000000 => 917E
+exchange native-apdu 90DA0000010100 => 917E
+exchange native-apdu 90DA000002010200 => 917E
+exchange native-apdu 90DA0000040102030400 => 917E

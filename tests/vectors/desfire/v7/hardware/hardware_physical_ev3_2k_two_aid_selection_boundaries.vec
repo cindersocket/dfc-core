@@ -1,0 +1,13 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: Two-AID selection rejects identical and zero application identifiers
+case-id: hardware-physical-ev3-2k-two-aid-selection-boundaries
+origin: physical-card
+requires: ev3
+source: destructive hardware setup and native two-AID SelectApplication probes
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+exchange native-apdu 90CA0000053322110F8100 => 9100
+exchange native-apdu 905A00000633221133221100 => 919D
+exchange native-apdu 905A00000600000000000000 => 919D
+exchange native-apdu 905A00000633221100000000 => 919D

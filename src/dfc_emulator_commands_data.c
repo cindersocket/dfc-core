@@ -198,7 +198,9 @@ static DfcSdmRenderStatus
                 picc_clear[payload_offset++] = (uint8_t)(counter >> 16);
             }
         }
-        uint8_t* meta_key = app ? dfc_credential_key(emulator->credential, app, 0) : NULL;
+        uint8_t meta_key_number = (uint8_t)(file->state.data.sdm.access_rights >> 12);
+        uint8_t* meta_key = app ? dfc_credential_key(emulator->credential, app, meta_key_number) :
+                                  NULL;
         if(!meta_key) goto cleanup;
         if(!dfc_worker_aes_cbc_encrypt(
                meta_key, DFC_AES_KEY_LENGTH, picc_iv, clear_len, picc_clear, picc_encrypted))
@@ -385,7 +387,7 @@ bool dfc_emulator_command_read_data(
 
     uint32_t offset = read_uint24_le(apdu + 2);
     uint32_t requested_len = read_uint24_le(apdu + 5);
-    if(offset > file->data_len ||
+    if(offset >= file->data_len ||
        (requested_len != 0 && (size_t)offset + (size_t)requested_len > file->data_len)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
         return true;
@@ -411,7 +413,8 @@ bool dfc_emulator_command_read_data(
             emulator, (size_t)(file - emulator->credential->files), &committed_data_is_zero);
 #endif
 #if DFC_ENABLE_SDM
-    if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled)) {
+    if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled) &&
+       !dfc_emulator_command_secure_session_open(emulator)) {
         if(!emulator->sdm_read_cache_valid &&
            dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterLimit) &&
            file->state.data.sdm_read_counter >= file->state.data.sdm.counter_limit) {
@@ -656,8 +659,11 @@ void dfc_emulator_command_write_data(
     if(file->type == DFC_FILE_TYPE_STANDARD_DATA) {
         bool mirrored = dfc_emulator_transaction_snapshot_mirror_write(
             emulator, file_index, offset, clear, out_len);
-        DFC_ASSERT(mirrored);
-        DFC_UNUSED(mirrored);
+        if(!mirrored) {
+            dfc_secure_wipe(emulator->pending_chain, scratch_len);
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
+            return;
+        }
     }
     if(out_len > 0) {
         memcpy(file_bytes + offset, clear, out_len);

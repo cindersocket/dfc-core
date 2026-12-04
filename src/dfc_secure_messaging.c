@@ -64,13 +64,13 @@ DfcSecureMessaging* dfc_secure_messaging_alloc(
 }
 
 void dfc_secure_messaging_free(DfcSecureMessaging* sm) {
-    DFC_ASSERT(sm);
+    if(!sm) return;
     dfc_secure_wipe(sm, sizeof(*sm));
     dfc_platform_free(sm);
 }
 
 bool dfc_secure_messaging_applies_ev1(DfcSecureMessaging* sm, uint8_t cmd) {
-    DFC_ASSERT(sm);
+    if(!sm) return false;
     if(sm->cipher == DFC_CMD_AUTHENTICATE_LEGACY || cmd == DFC_CMD_SELECT_APPLICATION ||
        cmd == DFC_CMD_AUTHENTICATE_LEGACY || cmd == DFC_CMD_AUTHENTICATE_ISO ||
        cmd == DFC_CMD_AUTHENTICATE_AES || cmd == DFC_CMD_AUTHENTICATE_EV2_FIRST ||
@@ -253,6 +253,9 @@ bool dfc_secure_messaging_ev1_transmits_command_mac(uint8_t cmd) {
     case DFC_CMD_DEBIT:
     case DFC_CMD_LIMITED_CREDIT:
     case DFC_CMD_COMMIT_READER_ID:
+    case DFC_CMD_INITIALIZE_KEY_SET:
+    case DFC_CMD_FINALIZE_KEY_SET:
+    case DFC_CMD_ROLL_KEY_SET:
         return true;
     default:
         return false;
@@ -264,7 +267,7 @@ size_t dfc_secure_messaging_verify_ev1_transmitted_command_mac(
     uint8_t cmd,
     const uint8_t* data,
     size_t data_len) {
-    DFC_ASSERT(sm);
+    if(!sm) return SIZE_MAX;
     size_t truncated_len = 8;
     if(data_len < truncated_len) return SIZE_MAX;
 

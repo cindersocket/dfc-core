@@ -392,6 +392,58 @@ static MunitResult test_ats_consistency_check(const MunitParameter params[], voi
     return MUNIT_OK;
 }
 
+#if DFC_ENABLE_PROXIMITY_CHECK
+/* The random and reader payload come from the genuine EV3 proximity capture.
+ * A raw ISO-DEP round returns only the card random; the native status is an
+ * internal dispatch detail and must not leak onto the RF response. */
+static MunitResult test_raw_iso_dep_proximity_round(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcCredential credential;
+    base_credential(&credential);
+    credential.card.generation = DfcGenerationEv3;
+    credential.picc_has_proximity_key = true;
+    credential.picc_proximity_option = 0x01;
+    credential.picc_proximity_published_response_time = 0x0320;
+    credential.picc_has_proximity_bitrate = true;
+    credential.picc_proximity_bitrate = 0x00;
+
+    const uint8_t card_random[] = {0x43, 0x5F, 0x5A, 0x6F, 0x5D, 0xF3, 0x31, 0x78};
+    dfc_host_set_random_buffer(card_random, sizeof(card_random));
+    DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+    munit_assert_not_null(session);
+    DfcVirtualPiccActivation activation;
+    munit_assert_int(
+        dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+
+    uint8_t response[64] = {0};
+    size_t response_len = 0;
+    const uint8_t prepare[] = {DFC_CMD_PREPARE_PROXIMITY_CHECK};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, prepare, sizeof(prepare), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(
+        5, response, ((uint8_t[]){DFC_STATUS_SPECIAL_SUCCESS, 0x01, 0x03, 0x20, 0x00}));
+
+    const uint8_t round[] = {DFC_CMD_PROXIMITY_CHECK, 0x04, 0xD0, 0xD1, 0xD2, 0xD3};
+    response_len = 0;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, round, sizeof(round), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 4);
+    munit_assert_memory_equal(4, response, card_random);
+    munit_assert_size(dfc_host_random_remaining(), ==, 0);
+
+    dfc_virtual_picc_session_free(session);
+    dfc_host_clear_random_buffer();
+    return MUNIT_OK;
+}
+#endif
+
 static MunitTest tests[] = {
     {"/random-id-activation", test_random_id_activation, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/random-id-hides-uid", test_random_id_hides_uid, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
@@ -423,6 +475,14 @@ static MunitTest tests[] = {
      NULL},
     {"/format-allowed-wipes", test_format_allowed_wipes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ats-consistency-check", test_ats_consistency_check, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+#if DFC_ENABLE_PROXIMITY_CHECK
+    {"/raw-iso-dep-proximity-round",
+     test_raw_iso_dep_proximity_round,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+#endif
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 };
 

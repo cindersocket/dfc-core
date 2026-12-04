@@ -210,7 +210,7 @@ static MunitResult
                                           sizeof(continuation);
             len = command(emulator, continuation, continuation_len, response);
             munit_assert_size(len, ==, 1);
-            munit_assert_uint8(response[0], ==, DFC_STATUS_AUTHENTICATION_ERR);
+            munit_assert_uint8(response[0], ==, DFC_STATUS_LENGTH_ERROR);
         }
 
         assert_ev2_pending_authentication_cleared(emulator);
@@ -246,7 +246,7 @@ static MunitResult
     return MUNIT_OK;
 }
 
-static MunitResult test_v6_maximal_capability_exchange(const MunitParameter params[], void* data) {
+static MunitResult test_v7_maximal_capability_exchange(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     static DfcCredential from_text, from_binary;
@@ -434,7 +434,7 @@ static MunitResult
     const uint8_t malformed_continuation[] = {DFC_CMD_ADDITIONAL_FRAME};
     len = command(emulator, malformed_continuation, sizeof(malformed_continuation), response);
     munit_assert_size(len, ==, 1);
-    munit_assert_uint8(response[0], ==, DFC_STATUS_AUTHENTICATION_ERR);
+    munit_assert_uint8(response[0], ==, DFC_STATUS_LENGTH_ERROR);
     munit_assert_false(emulator->ev2_session_active);
     munit_assert_memory_equal(
         sizeof(emulator->ev2_transaction_identifier),
@@ -476,8 +476,8 @@ static MunitResult
 }
 
 static MunitTest tests[] = {
-    {"/v6_maximal_capability_exchange",
-     test_v6_maximal_capability_exchange,
+    {"/v7_maximal_capability_exchange",
+     test_v7_maximal_capability_exchange,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,
