@@ -19,6 +19,7 @@
   reader frame size both allow them.
 - Add physical-card captures for additional access-right limits and
   two-application transactions, including the rejected eighth rights set.
+- Model the captured EV3 NonFirst counter behavior for both 2K and 4K cards.
 ## 2.0.0 (2026-10-25)
 
 - Add allocation-free AN10922 key diversification for AES-128, two-key TDEA,

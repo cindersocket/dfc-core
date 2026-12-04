@@ -311,7 +311,10 @@ void dfc_emulator_command_authenticate_ev2_continuation(
             sizeof(emulator->ev2_reader_capabilities));
     }
     emulator->ev2_session_active = true;
-    if(!emulator->ev2_authentication_non_first) emulator->ev2_command_counter = 0;
+    // Captured EV3 families disagree here: the 4K card starts NonFirst at zero,
+    // while the 2K card keeps the counted session. Model both measured paths.
+    if(!emulator->ev2_authentication_non_first || emulator->credential->card.storage == 4096)
+        emulator->ev2_command_counter = 0;
     dfc_emulator_commit_auth_family(emulator, DfcEmulatorAuthFamilyEv2);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
     dfc_bytebuf_append_bytes(tx_buffer, secrets.response, response_len);
