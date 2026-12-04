@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
+DOTNET_TEST_SCRIPT = ROOT / "scripts" / "test-dotnet.sh"
 RUST_EXAMPLE_MANIFEST = ROOT / "examples" / "rust-virtual-picc" / "Cargo.toml"
 MATRIX_KEYS = ("label", "backend", "sanitize", "cc", "release", "packages")
 
@@ -93,6 +94,26 @@ class UnitWorkflowTests(unittest.TestCase):
         self.assertIn("name: native-emulator-coverage", job)
         self.assertIn("path: build-native-coverage", job)
         self.assertIn("if-no-files-found: error", job)
+
+    def test_macos_dotnet_gate_tracks_only_its_matrix_leg(self) -> None:
+        workflow = workflow_text()
+        native = workflow_job("native")
+        dotnet = workflow_job("dotnet")
+        gate = workflow_job("dotnet-macos-arm64")
+        script = DOTNET_TEST_SCRIPT.read_text(encoding="utf-8")
+
+        self.assertIn("run: bash scripts/test-dotnet.sh", native)
+        self.assertIn("run: bash scripts/test-dotnet.sh", dotnet)
+        self.assertEqual(workflow.count("run: bash scripts/test-dotnet.sh"), 2)
+        self.assertIn("name: dotnet-macos-arm64-success", native)
+        self.assertIn("name: dotnet-macos-arm64-success", gate)
+        self.assertIn("test -f dotnet-macos-arm64-success/passed", gate)
+        self.assertNotIn("needs.native.result", gate)
+
+        self.assertIn("dotnet test bindings/dotnet/Dfc.sln -c Release", script)
+        self.assertIn("FullyQualifiedName~ReplayPlanTests", script)
+        self.assertIn("examples/credentials/v7-minimal.dfcb", script)
+        self.assertNotIn("dotnet test bindings/dotnet/Dfc.sln", workflow)
 
     def test_pull_requests_run_once_and_superseded_runs_are_cancelled(self) -> None:
         workflow = workflow_text()
