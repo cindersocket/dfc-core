@@ -403,6 +403,7 @@ jobs:
           name: release-verified
           path: release
       - env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
           mapfile -d '' files < <(find release -type f -print0)
