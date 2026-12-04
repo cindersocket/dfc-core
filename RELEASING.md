@@ -42,6 +42,9 @@ artifacts from both source archives and exercises their consumer entry points:
    ./scripts/release-preflight.sh
    ```
 
+   Set `ANDROID_HOME` to the installed Android SDK before running the check.
+   Install the NDK version listed in `bindings/android/gradle.properties`.
+
 4. Push the signed release commit. The full GitHub Actions matrix for that
    exact commit is the authoritative Java JNI, cross-platform native,
    package-construction, Rust 1.85, embedded `no_std`, example, and fuzz

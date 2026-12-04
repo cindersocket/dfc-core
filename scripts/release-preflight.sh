@@ -3,6 +3,7 @@ set -euo pipefail
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 tiny_dir="$repo_root/dependencies/tiny-crypto-c"
+pic_build_dir="$repo_root/build-cmake-pic"
 
 cd "$repo_root"
 if [[ -n $(git status --porcelain --untracked-files=all) ]]; then
@@ -48,7 +49,8 @@ python3 scripts/check-version.py
 ./scripts/check-cargo-package.sh
 
 ./scripts/fetch-tiny-crypto.sh "$tiny_dir"
-TINY_CRYPTO_DIR="$tiny_dir" python3 scripts/check-cmake-pic.py
+TINY_CRYPTO_DIR="$tiny_dir" DFC_CMAKE_PIC_BUILD_DIR="$pic_build_dir" \
+    python3 scripts/check-cmake-pic.py
 TINY_CRYPTO_DIR="$tiny_dir" ./scripts/check-embedded-footprint.sh
 
 run_unit_profile() {
@@ -72,7 +74,7 @@ run_unit_profile CRYPTO_BACKEND=tiny TINY_CRYPTO_DIR=../dependencies/tiny-crypto
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 ./scripts/check-binding-examples.sh
-./scripts/test-dotnet.sh
+DfcNativeDirectory="$pic_build_dir/shared" bash scripts/test-dotnet.sh
 (cd bindings/python && uv run --frozen --extra test pytest)
 ./scripts/test-java.sh
 (cd bindings/android && ./gradlew --no-daemon \

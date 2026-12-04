@@ -37,7 +37,8 @@ class ReleaseProcessTests(unittest.TestCase):
             "python3 tests/test_release_process.py",
             "python3 scripts/check-docs.py",
             "python3 scripts/check-version.py",
-            'TINY_CRYPTO_DIR="$tiny_dir" python3 scripts/check-cmake-pic.py',
+            'DFC_CMAKE_PIC_BUILD_DIR="$pic_build_dir"',
+            "python3 scripts/check-cmake-pic.py",
             'TINY_CRYPTO_DIR="$tiny_dir" ./scripts/check-embedded-footprint.sh',
             "run_unit_profile CRYPTO_BACKEND=mbedtls",
             "run_unit_profile CRYPTO_BACKEND=tiny",
@@ -45,7 +46,7 @@ class ReleaseProcessTests(unittest.TestCase):
             "SANITIZE=memory CC=clang",
             "RELEASE=1",
             "cargo test --workspace",
-            "./scripts/test-dotnet.sh",
+            'DfcNativeDirectory="$pic_build_dir/shared" bash scripts/test-dotnet.sh',
             "./scripts/check-cargo-package.sh",
         )
         self.assertEqual(self.guide.count("./scripts/release-preflight.sh"), 1)
