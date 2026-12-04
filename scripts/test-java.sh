@@ -9,10 +9,12 @@ classes_dir="$build_dir/java"
 cd "$repo_root"
 cmake -S . -B "$build_dir" -DCMAKE_BUILD_TYPE=Release \
     -DDFC_BUILD_SHARED=OFF -DDFC_BUILD_TESTS=OFF -DDFC_BUILD_JNI=ON \
+    -DDFC_WARNINGS_AS_ERRORS=ON \
     -DDFC_ROLE=simulator -DDFC_PROFILE=full_ev3 -DDFC_CRYPTO=mbedtls
 cmake --build "$build_dir" --parallel
 cmake -S . -B "$mismatch_dir" -DCMAKE_BUILD_TYPE=Release \
     -DDFC_BUILD_SHARED=OFF -DDFC_BUILD_TESTS=OFF -DDFC_BUILD_JNI=ON \
+    -DDFC_WARNINGS_AS_ERRORS=ON \
     -DDFC_ROLE=simulator -DDFC_PROFILE=full_ev3 -DDFC_CRYPTO=mbedtls \
     -DCMAKE_C_FLAGS=-DDFC_FFI_TEST_LAYOUT_FINGERPRINT_XOR=1
 cmake --build "$mismatch_dir" --parallel
@@ -26,7 +28,7 @@ python3 scripts/run-java-tests.py \
     --classes "$classes_dir" \
     --native "$build_dir" \
     --mismatch-native "$mismatch_dir"
-java -Djava.library.path="$build_dir" -cp "$classes_dir" DfcTransceiveExample \
+java -Xcheck:jni -Djava.library.path="$build_dir" -cp "$classes_dir" DfcTransceiveExample \
     examples/credentials/v7-minimal.dfc
 javadoc -quiet -public -Xdoclint:all -Werror \
     -d "$build_dir/javadoc" \

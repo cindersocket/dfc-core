@@ -29,6 +29,7 @@ library from that classifier jar when it is not installed system-wide.
 | Type | Purpose |
 |---|---|
 | `DfcCredentialCodec`, `DfcCredential` | Read, validate, and write credential files |
+| `DfcCapabilities`, `DfcCardRuntimePolicy` | Inspect native features and persistent card behavior |
 | `DfcVirtualPicc`, `DfcReader`, `DfcCommand` | Emulate or drive a card while retaining raw responses |
 | `DfcResponses` | Decode version, directory, file-settings, and key responses into typed records |
 | `DfcKeyDiversification` | Derive AES and two- or three-key TDEA application keys |
@@ -44,6 +45,10 @@ store replay state.
 [native transaction-input contract](../../src/dfc_transaction_mac.h) for its
 supported commands, fields, padding, and card-order rules. Receipt counter
 history and duplicate detection remain application policy.
+
+`DfcCredential` exposes v7 application-delete policy, additional file access
+rights, and persistent card-runtime policy as typed values. These values survive
+text and binary credential round trips.
 
 ## Load and transceive
 
@@ -108,6 +113,7 @@ cmake --build build-jni --parallel
 mkdir -p build-jni/java
 javac --release 17 -d build-jni/java \
   bindings/java/src/main/java/com/cindersocket/dfc/*.java \
+  tests/java/DfcTestSupport.java \
   tests/java/DfcJniSmokeTest.java tests/java/DfcJniReplayRandomTest.java \
   tests/java/DfcSecretLifetimeTest.java \
   tests/java/DfcAdvancedApiTest.java \

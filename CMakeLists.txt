@@ -7,7 +7,7 @@
 #
 #   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 #   cmake --build build
-#   ctest --test-dir build
+#   ctest --test-dir build  # CMake integration smoke tests
 
 cmake_minimum_required(VERSION 3.24)
 project(dfc-core VERSION 2.1.0 LANGUAGES C)
@@ -246,11 +246,18 @@ else()
     message(FATAL_ERROR "DFC_CRYPTO must be tiny or mbedtls")
 endif()
 
+option(DFC_WARNINGS_AS_ERRORS "Treat dfc-core warnings as errors" OFF)
 if(MSVC)
-    set(DFC_WARNINGS /W4 /WX /wd4100 /wd4127 /wd4200 /wd4204 /wd4221 /wd4389)
+    set(DFC_WARNINGS /W4 /wd4100 /wd4127 /wd4200 /wd4204 /wd4221 /wd4389)
+    if(DFC_WARNINGS_AS_ERRORS)
+        list(APPEND DFC_WARNINGS /WX)
+    endif()
 else()
-    set(DFC_WARNINGS -Wall -Wextra -Werror)
-    if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    set(DFC_WARNINGS -Wall -Wextra)
+    if(DFC_WARNINGS_AS_ERRORS)
+        list(APPEND DFC_WARNINGS -Werror)
+    endif()
+    if(DFC_WARNINGS_AS_ERRORS AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
         list(APPEND DFC_WARNINGS -Werror=maybe-uninitialized)
     endif()
 endif()
@@ -319,16 +326,7 @@ set(DFC_FFI_SOURCES
         port/ffi/dfc_port_ffi.c
         port/host/dfc_bytebuf_host.c)
 
-function(dfc_configure_ffi_target target)
-    target_include_directories(${target}
-        PUBLIC
-            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/ffi>
-            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
-            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/port>
-            $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/dfc>
-        PRIVATE port/ffi port/host)
-    target_compile_definitions(
-        ${target} PUBLIC ${DFC_DEFINITIONS} DFC_ENABLE_FFI=1 PRIVATE DFC_FFI_BUILD=1)
+function(dfc_configure_host_library_hardening target)
     target_compile_options(${target} PRIVATE ${DFC_WARNINGS})
     if(MSVC)
         target_compile_options(${target} PRIVATE /GS)
@@ -340,6 +338,19 @@ function(dfc_configure_ffi_target target)
             target_link_options(${target} PRIVATE -Wl,-z,relro,-z,now)
         endif()
     endif()
+endfunction()
+
+function(dfc_configure_ffi_target target)
+    target_include_directories(${target}
+        PUBLIC
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/ffi>
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/port>
+            $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/dfc>
+        PRIVATE port/ffi port/host)
+    target_compile_definitions(
+        ${target} PUBLIC ${DFC_DEFINITIONS} DFC_ENABLE_FFI=1 PRIVATE DFC_FFI_BUILD=1)
+    dfc_configure_host_library_hardening(${target})
     target_link_libraries(${target} PRIVATE ${DFC_CRYPTO_LIBRARIES})
     if(WIN32)
         target_link_libraries(${target} PRIVATE bcrypt)
@@ -368,7 +379,10 @@ if(DFC_BUILD_SHARED)
     set(DFC_HAS_INSTALLABLE_FFI ON)
 
     if(DFC_BUILD_TESTS)
+        target_compile_definitions(dfc PRIVATE DFC_FFI_TEST_SYSTEM_RANDOM=1)
         add_executable(test_dfc_ffi tests/test_dfc_ffi.c)
+        target_compile_definitions(test_dfc_ffi PRIVATE DFC_FFI_TEST_SYSTEM_RANDOM=1)
+        target_include_directories(test_dfc_ffi PRIVATE port/ffi)
         target_link_libraries(test_dfc_ffi PRIVATE dfc)
         add_test(NAME ffi COMMAND test_dfc_ffi)
     endif()
@@ -436,7 +450,7 @@ if(DFC_BUILD_JNI)
         ffi src port port/ffi port/host ${JNI_INCLUDE_DIRS})
     target_compile_definitions(dfc_jni PUBLIC ${DFC_DEFINITIONS} DFC_ENABLE_FFI=1
         PRIVATE DFC_FFI_BUILD=1)
-    target_compile_options(dfc_jni PRIVATE ${DFC_WARNINGS})
+    dfc_configure_host_library_hardening(dfc_jni)
     # JNI calls arrive through the VM-provided function table; linking a host
     # JVM library would also prevent cross-compiling platform classifier jars.
     target_link_libraries(dfc_jni PRIVATE ${DFC_CRYPTO_LIBRARIES})

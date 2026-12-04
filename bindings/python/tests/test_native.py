@@ -627,7 +627,9 @@ def test_transport_callback_rejects_every_reader_native_call(
 
 def test_abi_sizes_and_field_fingerprint() -> None:
     library = _native.library()
-    assert capabilities().abi_version == _native.ABI_VERSION
+    reported = capabilities()
+    assert reported.abi_version == _native.ABI_VERSION
+    assert {"storage_16k", "storage_32k"} <= reported.features
     assert [name for name, _type in _native.StructSizes._fields_] == [
         name for name, _type_name in _native.LAYOUT_SIZE_FIELDS
     ]
@@ -655,6 +657,24 @@ def test_delete_with_app_master_round_trips_through_public_model() -> None:
         encoded = credential.encode()
     with Credential.decode(encoded) as decoded:
         assert decoded.model().applications[0].delete_with_app_master
+
+
+def test_card_runtime_policies_round_trip_through_public_model() -> None:
+    text = MAXIMAL_TEXT_FIXTURE.read_text().replace(
+        "Card Software Version: 04 01 01 03 00 1A 05\n",
+        "Card Software Version: 04 01 01 03 00 1A 05\n"
+        "Card Nonvolatile Memory High Water: 1536\n"
+        "Card EV2 NonFirst Resets Command Counter: 1\n",
+    )
+    with Credential.parse(text) as credential:
+        card = credential.model().card
+        assert card.nonvolatile_memory_high_water == 1536
+        assert card.ev2_nonfirst_resets_command_counter
+        encoded = credential.encode()
+    with Credential.decode(encoded) as decoded:
+        card = decoded.model().card
+        assert card.nonvolatile_memory_high_water == 1536
+        assert card.ev2_nonfirst_resets_command_counter
 
 
 def test_additional_access_rights_round_trip_through_public_model() -> None:
@@ -871,6 +891,11 @@ def test_reader_rejects_short_fixed_inputs_before_native_calls() -> None:
             for values in invalid:
                 with pytest.raises(ValueError):
                     reader.create_delegated_application(*values)
+            for current_key in (bytes(1), bytes(15), bytes(17)):
+                with pytest.raises(ValueError, match="current_key"):
+                    reader.change_key_cryptogram(
+                        1, bytes(16), current_key, aes_key=True, new_version=0
+                    )
             assert reader.exchange(Command.get_version()).status == 0
 
 

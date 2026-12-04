@@ -14,6 +14,21 @@ public sealed class AdvancedApiTests
     private static readonly byte[] Uid = Convert.FromHexString("0483B4F2CF1890");
 
     [Test]
+    public void CapabilitiesExposeLargeCardProfilesAsTypedFlags()
+    {
+        var capabilities = DfcLibrary.GetCapabilities();
+        Assert.Multiple(() =>
+        {
+            Assert.That(capabilities.AbiVersion, Is.EqualTo(9));
+            Assert.That(capabilities.BuildRole, Is.EqualTo(DfcBuildRole.Simulator));
+            Assert.That(capabilities.BuildProfile, Is.EqualTo(DfcBuildProfile.FullEv3));
+            Assert.That(capabilities.Features.HasFlag(DfcCapabilities.Storage16K), Is.True);
+            Assert.That(capabilities.Features.HasFlag(DfcCapabilities.Storage32K), Is.True);
+            Assert.That(capabilities.MaxApplications, Is.GreaterThan(0));
+        });
+    }
+
+    [Test]
     public void DiversificationCoversEveryAlgorithmAndRejectsBadLengths()
     {
         var master = Convert.FromHexString("00112233445566778899AABBCCDDEEFF");

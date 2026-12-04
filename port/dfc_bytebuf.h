@@ -21,6 +21,8 @@
 #define DFC_BYTEBUF_MAX 256
 #endif
 
+#define DFC_BYTEBUF_TRACKS_OVERFLOW 1
+
 typedef struct {
     uint8_t data[DFC_BYTEBUF_MAX];
     size_t size_bytes;

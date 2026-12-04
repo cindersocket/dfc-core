@@ -53,6 +53,9 @@ secure messaging. A transport failure clears the protocol session before the
 error is returned. Handles are `Send`, but deliberately not `Sync`.
 `Command::select_application` accepts the same human-readable AID byte order
 returned by `Credential::application` and converts it to wire order.
+Credential accessors expose v7 application-delete and additional-access
+policies, plus the card's nonvolatile-memory high-water mark and explicit EV2
+NonFirst counter behavior.
 The reader keeps one short-APDU output buffer, grows it only as needed up to the
 261-byte wire limit, and wipes it after each transport call.
 

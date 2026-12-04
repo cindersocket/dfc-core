@@ -947,12 +947,20 @@ static MunitResult test_retirement_wipes_shared_pending_authentication_storage(
     DfcEmulator emulator = {0};
 
     memset(&emulator.pending_authentication, 0xA5, sizeof(emulator.pending_authentication));
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    emulator.ev2_retire_after_response = true;
+    emulator.ev2_select_picc_after_response = true;
+#endif
     dfc_emulator_retire_authentication(&emulator);
 
     munit_assert_memory_equal(
         sizeof(emulator.pending_authentication),
         &emulator.pending_authentication,
         &(DfcPendingAuthenticationStorage){0});
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    munit_assert_false(emulator.ev2_retire_after_response);
+    munit_assert_false(emulator.ev2_select_picc_after_response);
+#endif
     return MUNIT_OK;
 }
 

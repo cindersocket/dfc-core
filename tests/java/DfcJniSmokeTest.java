@@ -1,6 +1,8 @@
 import static com.cindersocket.dfc.DfcTestSupport.check;
 
 import com.cindersocket.dfc.DfcCommand;
+import com.cindersocket.dfc.DfcCapabilities;
+import com.cindersocket.dfc.DfcCardRuntimePolicy;
 import com.cindersocket.dfc.DfcCredential;
 import com.cindersocket.dfc.DfcCredentialCodec;
 import com.cindersocket.dfc.DfcLibrary;
@@ -28,6 +30,12 @@ public final class DfcJniSmokeTest {
     check(DfcLibrary.requiredAbiVersion() == ADDITIONAL_ACCESS_RIGHTS_ABI,
         "additional access rights ABI version");
     check(DfcLibrary.capabilities() != 0, "capabilities");
+    DfcCapabilities capabilities = DfcLibrary.capabilityReport();
+    check(capabilities.buildRole() == DfcCapabilities.BuildRole.SIMULATOR, "typed build role");
+    check(capabilities.buildProfile() == DfcCapabilities.BuildProfile.FULL_EV3,
+        "typed build profile");
+    check(capabilities.features().contains(DfcCapabilities.Feature.STORAGE_16K), "16K capability");
+    check(capabilities.features().contains(DfcCapabilities.Feature.STORAGE_32K), "32K capability");
     check(Arrays.equals(DfcCommand.selectApplication(new byte[] {(byte) 0xd3, 0x49, 0x4f}).data(),
               new byte[] {0x4f, 0x49, (byte) 0xd3}),
         "SelectApplication converts model AID to wire order");
@@ -71,6 +79,33 @@ public final class DfcJniSmokeTest {
         "delegated format setting text round-trip");
     check(DfcCredentialCodec.decode(delegatedFormat.encode()).equals(delegatedFormat),
         "delegated format setting binary round-trip");
+    check(ev2Credential.deleteWithApplicationMaster(0), "Delete With AppMaster public model field");
+    String additionalRightsText =
+        ev2Credential.writeText()
+            .replace("Application 00 File 00 Communication Settings: 03\n",
+                "Application 00 File 00 Communication Settings: 83\n")
+            .replace("Application 00 File 00 Access Rights: 00 00\n",
+                "Application 00 File 00 Access Rights: 00 00\n"
+                    + "Application 00 File 00 Additional Access Rights Count: 2\n"
+                    + "Application 00 File 00 Additional Access Rights 00: EE EE\n"
+                    + "Application 00 File 00 Additional Access Rights 01: 00 00\n");
+    DfcCredential additionalRights = DfcCredentialCodec.parse(additionalRightsText);
+    check(Arrays.equals(additionalRights.additionalAccessRights(0, 1), new int[] {0xeeee, 0x0000}),
+        "additional access rights public model field");
+    String cardRuntimePolicyText =
+        ev2Credential.writeText().replace("Card Software Version: 04 01 01 03 00 1A 05\n",
+            "Card Software Version: 04 01 01 03 00 1A 05\n"
+                + "Card Nonvolatile Memory High Water: 1536\n"
+                + "Card EV2 NonFirst Resets Command Counter: 1\n");
+    DfcCredential cardRuntimePolicy = DfcCredentialCodec.parse(cardRuntimePolicyText);
+    DfcCardRuntimePolicy policy = cardRuntimePolicy.cardRuntimePolicy();
+    check(policy.nonvolatileMemoryHighWater() == 1536,
+        "nonvolatile memory high-water public model field");
+    check(policy.ev2NonFirstResetsCommandCounter(),
+        "EV2 NonFirst command-counter policy public model field");
+    DfcCredential decodedCardRuntimePolicy = DfcCredentialCodec.decode(cardRuntimePolicy.encode());
+    check(decodedCardRuntimePolicy.cardRuntimePolicy().equals(policy),
+        "card-runtime policy binary round-trip");
     String limitedCreditText =
         ev2Credential.writeText().replace("Application 00 File 02 Limited Credit: 01\n",
             "Application 00 File 02 Limited Credit: 01\n"

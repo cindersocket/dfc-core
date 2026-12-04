@@ -2351,14 +2351,7 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
         if(!staged_iso_response) tx->size_bytes = tx_len;
     }
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
-    if(session->emulator->ev2_select_picc_after_response) {
-        session->emulator->ev2_select_picc_after_response = false;
-        session->emulator->ev2_retire_after_response = false;
-        dfc_emulator_select_application(session->emulator, DfcEmulatorSelectedApplicationPicc, 0);
-    } else if(session->emulator->ev2_retire_after_response) {
-        session->emulator->ev2_retire_after_response = false;
-        dfc_emulator_retire_authentication(session->emulator);
-    }
+    dfc_emulator_apply_deferred_ev2_retire(session->emulator);
 #endif
 
     status = DfcVirtualPiccStatusOk;

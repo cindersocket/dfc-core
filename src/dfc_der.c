@@ -32,13 +32,15 @@
 #define CRED_APPS    C(3)
 
 // Card
-#define CARD_GENERATION       P(0)
-#define CARD_STORAGE          P(1)
-#define CARD_UID              P(2)
-#define CARD_PROVENANCE       P(3)
-#define CARD_SIGNATURE        P(4)
-#define CARD_HARDWARE_VERSION P(5)
-#define CARD_SOFTWARE_VERSION P(6)
+#define CARD_GENERATION                  P(0)
+#define CARD_STORAGE                     P(1)
+#define CARD_UID                         P(2)
+#define CARD_PROVENANCE                  P(3)
+#define CARD_SIGNATURE                   P(4)
+#define CARD_HARDWARE_VERSION            P(5)
+#define CARD_SOFTWARE_VERSION            P(6)
+#define CARD_NONVOLATILE_HIGH_WATER      P(7)
+#define CARD_EV2_NONFIRST_RESETS_COUNTER P(8)
 
 // Picc
 #define PICC_KS1              P(0)
@@ -508,6 +510,10 @@ static void body_card(Writer* w, const void* p) {
         w_tlv(
             w, CARD_SOFTWARE_VERSION, c->card.software_version, sizeof(c->card.software_version));
     }
+    if(c->card.nonvolatile_memory_high_water != 0)
+        w_int(w, CARD_NONVOLATILE_HIGH_WATER, c->card.nonvolatile_memory_high_water);
+    if(c->card.ev2_nonfirst_resets_command_counter)
+        w_bool(w, CARD_EV2_NONFIRST_RESETS_COUNTER, true);
 }
 
 #if DFC_ENABLE_PROXIMITY_CHECK
@@ -2023,11 +2029,24 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         CARD_SIGNATURE,
         CARD_HARDWARE_VERSION,
         CARD_SOFTWARE_VERSION};
+    static const uint8_t caorder_v7[] = {
+        CARD_GENERATION,
+        CARD_STORAGE,
+        CARD_UID,
+        CARD_PROVENANCE,
+        CARD_SIGNATURE,
+        CARD_HARDWARE_VERSION,
+        CARD_SOFTWARE_VERSION,
+        CARD_NONVOLATILE_HIGH_WATER,
+        CARD_EV2_NONFIRST_RESETS_COUNTER};
     const uint8_t* card = f_get(&cf, CRED_CARD);
     Fields caf;
-    const uint8_t* caorder = version == DFC_MIN_READ_FORMAT_VERSION ? caorder_v4 : caorder_v5;
+    const uint8_t* caorder = version == DFC_MIN_READ_FORMAT_VERSION ? caorder_v4 :
+                             version < 7                            ? caorder_v5 :
+                                                                      caorder_v7;
     size_t caorder_len = version == DFC_MIN_READ_FORMAT_VERSION ? TAG_COUNT(caorder_v4) :
-                                                                  TAG_COUNT(caorder_v5);
+                         version < 7                            ? TAG_COUNT(caorder_v5) :
+                                                                  TAG_COUNT(caorder_v7);
     if(!card || !r_fields(field_body(card), caorder, caorder_len, &caf)) return DfcDerMalformed;
     uint64_t generation, storage, provenance;
     if(!r_uint(f_get(&caf, CARD_GENERATION), 0xFF, &generation)) return DfcDerMalformed;
@@ -2047,6 +2066,16 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
     credential->card.generation = (DfcGeneration)generation;
     credential->card.storage = (uint32_t)storage;
     credential->card.uid_provenance = (DfcUidProvenance)provenance;
+    const uint8_t* high_water = f_get(&caf, CARD_NONVOLATILE_HIGH_WATER);
+    if(high_water) {
+        uint64_t value;
+        if(!r_uint(high_water, UINT32_MAX, &value)) return DfcDerMalformed;
+        credential->card.nonvolatile_memory_high_water = (uint32_t)value;
+    }
+    const uint8_t* nonfirst_resets = f_get(&caf, CARD_EV2_NONFIRST_RESETS_COUNTER);
+    if(nonfirst_resets &&
+       !r_bool(nonfirst_resets, &credential->card.ev2_nonfirst_resets_command_counter))
+        return DfcDerMalformed;
     const uint8_t* hardware_version = f_get(&caf, CARD_HARDWARE_VERSION);
     if(hardware_version) {
         if(!r_octets(

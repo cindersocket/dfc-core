@@ -372,6 +372,8 @@ class Credential:
                     bytes(card.hardware_version) if card.has_hardware_version else None,
                     bytes(card.software_version) if card.has_software_version else None,
                     bytes(card.static_signature) if card.has_static_signature else None,
+                    card.nonvolatile_memory_high_water,
+                    bool(card.ev2_nonfirst_resets_command_counter),
                 ),
                 picc_model,
                 tuple(applications),

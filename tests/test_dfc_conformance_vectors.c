@@ -411,6 +411,7 @@ static bool header_value_valid(const char* key, const char* value) {
     };
     static const char* const unsigned_headers[] = {
         "picc-storage",
+        "picc-ev2-nonfirst-resets-command-counter",
         "picc-key-len",
         "picc-random-id",
         "picc-format-disabled",
@@ -450,6 +451,11 @@ static void apply_header(DfcCredential* c, const char* key, const char* value) {
         if(strcmp(value, "EV3") == 0) c->card.generation = DfcGenerationEv3;
     } else if(strcmp(key, "picc-storage") == 0) {
         c->card.storage = (uint32_t)strtoul(value, NULL, 10);
+        // These captures predate the explicit model field. Their recorded
+        // NonFirst exchanges establish the 4K card's reset behavior.
+        c->card.ev2_nonfirst_resets_command_counter = c->card.storage == 4096;
+    } else if(strcmp(key, "picc-ev2-nonfirst-resets-command-counter") == 0) {
+        c->card.ev2_nonfirst_resets_command_counter = strtoul(value, NULL, 10) != 0;
     } else if(strcmp(key, "picc-hardware-version") == 0) {
         n = parse_hex(value, buf, NULL, sizeof(buf));
         if(n == (int)sizeof(c->card.hardware_version)) {

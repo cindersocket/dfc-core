@@ -96,6 +96,12 @@ public sealed record DfcCard(DfcGeneration Generation, uint Storage, byte[] Uid,
 
     /// <summary>The 56-octet originality signature ReadSignature returns.</summary>
     public byte[]? StaticSignature { get; init; }
+
+    /// <summary>The greatest modeled nonvolatile allocation, in octets.</summary>
+    public uint NonvolatileMemoryHighWater { get; init; }
+
+    /// <summary>Whether successful EV2 NonFirst resets the command counter.</summary>
+    public bool Ev2NonFirstResetsCommandCounter { get; init; }
 }
 
 /// <summary>Proximity-check parameters.</summary>

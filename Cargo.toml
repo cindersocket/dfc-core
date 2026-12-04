@@ -12,6 +12,7 @@ build = "bindings/rust/dfc-core-sys/build.rs"
 include = [
     "/Cargo.toml",
     "/CMakeLists.txt",
+    "/tiny-crypto-c.rev",
     "/cmake/**",
     "/LICENSE",
     "/bindings/rust/README.md",

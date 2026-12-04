@@ -76,13 +76,14 @@ static bool require_create_delete_access(DfcEmulator* emulator, DfcByteBuf* tx_b
     return false;
 }
 
-static void reject_application_selection(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
+static void
+    reject_application_selection(DfcEmulator* emulator, DfcByteBuf* tx_buffer, uint8_t status) {
     dfc_emulator_reset_session(emulator);
     emulator->selected_application = DfcEmulatorSelectedApplicationPicc;
     emulator->selected_app_index = 0;
     emulator->selected_secondary_application = false;
     emulator->selected_secondary_app_index = 0;
-    dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_APPLICATION_NOT_FOUND);
+    dfc_bytebuf_append_byte(tx_buffer, status);
 }
 
 void dfc_emulator_command_select_application(
@@ -106,22 +107,34 @@ void dfc_emulator_command_select_application(
         bool secondary_is_picc = secondary_aid[0] == 0 && secondary_aid[1] == 0 &&
                                  secondary_aid[2] == 0;
         if(is_picc || secondary_is_picc || dfc_ct_equal(req_aid, secondary_aid, 3)) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+            reject_application_selection(emulator, tx_buffer, DFC_STATUS_PERMISSION_DENIED);
             return;
         }
         if(!is_app || !secondary) {
-            reject_application_selection(emulator, tx_buffer);
+            reject_application_selection(emulator, tx_buffer, DFC_STATUS_APPLICATION_NOT_FOUND);
             return;
         }
     }
 #if DFC_ENABLE_TRANSACTION_MAC
-    if(secondary &&
-       dfc_credential_find_transaction_mac_file(
-           emulator->credential, dfc_credential_application_index(emulator->credential, app)) &&
-       dfc_credential_find_transaction_mac_file(
-           emulator->credential,
-           dfc_credential_application_index(emulator->credential, secondary))) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+    const DfcFile* primary_transaction_mac =
+        is_app ? dfc_credential_find_transaction_mac_file(
+                     emulator->credential,
+                     dfc_credential_application_index(emulator->credential, app)) :
+                 NULL;
+    const DfcFile* secondary_transaction_mac =
+        secondary ? dfc_credential_find_transaction_mac_file(
+                        emulator->credential,
+                        dfc_credential_application_index(emulator->credential, secondary)) :
+                    NULL;
+    if(primary_transaction_mac && secondary_transaction_mac) {
+        reject_application_selection(emulator, tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return;
+    }
+    if((primary_transaction_mac &&
+        primary_transaction_mac->state.transaction_mac.counter == UINT32_MAX) ||
+       (secondary_transaction_mac &&
+        secondary_transaction_mac->state.transaction_mac.counter == UINT32_MAX)) {
+        reject_application_selection(emulator, tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
         return;
     }
 #endif
@@ -142,7 +155,7 @@ void dfc_emulator_command_select_application(
         }
     } else {
         DFC_LOG_I(TAG, "SelectApplication: unknown AID");
-        reject_application_selection(emulator, tx_buffer);
+        reject_application_selection(emulator, tx_buffer, DFC_STATUS_APPLICATION_NOT_FOUND);
     }
 }
 
@@ -195,8 +208,17 @@ static size_t card_nonvolatile_capacity_bytes(const DfcCard* card) {
 }
 
 static size_t application_allocation_bytes(const DfcApplication* app) {
-    if(app->num_keys > SIZE_MAX / ((size_t)app->key_len + 4u)) return SIZE_MAX;
-    size_t keys = (size_t)app->num_keys * ((size_t)app->key_len + 4u);
+    size_t stored_key_count = app->num_keys;
+    size_t stored_key_length = app->key_len;
+#if DFC_ENABLE_KEY_SETS
+    if(app->num_key_sets > 1) {
+        if(stored_key_count > SIZE_MAX / app->num_key_sets) return SIZE_MAX;
+        stored_key_count *= app->num_key_sets;
+        stored_key_length = app->key_storage_len;
+    }
+#endif
+    if(stored_key_count > SIZE_MAX / (stored_key_length + 4u)) return SIZE_MAX;
+    size_t keys = stored_key_count * (stored_key_length + 4u);
     keys = round_up_card_block(keys);
     return keys == SIZE_MAX || keys > SIZE_MAX - 64u ? SIZE_MAX : 64u + keys;
 }
@@ -240,8 +262,16 @@ static size_t current_nonvolatile_memory_use(const DfcCredential* credential) {
 
 static void update_nonvolatile_memory_high_water(DfcEmulator* emulator) {
     size_t used = current_nonvolatile_memory_use(emulator->credential);
-    if(used > emulator->nonvolatile_memory_high_water)
-        emulator->nonvolatile_memory_high_water = used;
+    uint32_t bounded = used > UINT32_MAX ? UINT32_MAX : (uint32_t)used;
+    if(bounded > emulator->credential->card.nonvolatile_memory_high_water)
+        emulator->credential->card.nonvolatile_memory_high_water = bounded;
+}
+
+static bool has_nonvolatile_memory_capacity(DfcEmulator* emulator, size_t allocation) {
+    update_nonvolatile_memory_high_water(emulator);
+    size_t used = emulator->credential->card.nonvolatile_memory_high_water;
+    size_t capacity = card_nonvolatile_capacity_bytes(&emulator->credential->card);
+    return used <= capacity && allocation <= capacity - used;
 }
 
 static bool has_card_file_capacity(const DfcCredential* credential, size_t allocation) {
@@ -252,7 +282,7 @@ static bool has_card_file_capacity(const DfcCredential* credential, size_t alloc
 
 void dfc_emulator_command_free_mem(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
     update_nonvolatile_memory_high_water(emulator);
-    size_t used = emulator->nonvolatile_memory_high_water;
+    size_t used = emulator->credential->card.nonvolatile_memory_high_water;
     size_t advertised_capacity = card_nonvolatile_capacity_bytes(&emulator->credential->card);
     uint32_t free_bytes = 0;
     if(used >= advertised_capacity) {
@@ -443,7 +473,7 @@ void dfc_emulator_command_format_picc(
 
     (void)dfc_emulator_abort_transaction(emulator);
     dfc_credential_format_picc(emulator->credential);
-    emulator->nonvolatile_memory_high_water = 0;
+    emulator->credential->card.nonvolatile_memory_high_water = 0;
     dfc_credential_mark_dirty(emulator->credential);
     emulator->selected_application = DfcEmulatorSelectedApplicationPicc;
     emulator->selected_app_index = 0;
@@ -843,15 +873,8 @@ void dfc_emulator_command_change_file_settings(
         return;
     }
 
-    bool has_change_key = false;
-    for(size_t set = 0; set <= file->additional_access_rights_count; set++) {
-        uint16_t rights = set == 0 ? file->access_rights : file->additional_access_rights[set - 1];
-        if(dfc_emulator_command_access_change_nibble(rights) != DFC_ACCESS_DENY) {
-            has_change_key = true;
-            break;
-        }
-    }
-    if(!has_change_key) {
+    if(!dfc_emulator_file_access_is_free(file, DfcFileAccessChange) &&
+       !dfc_emulator_file_access_can_authenticate(file, DfcFileAccessChange)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
         return;
     }
@@ -1009,12 +1032,12 @@ static void create_application(
 #if DFC_ENABLE_APPLICATION_CAPABILITY_DATA
     bool has_application_capabilities = false;
 #endif
-#if DFC_ENABLE_KEY_SETS
     bool has_key_sets = false;
-    uint8_t active_key_set_version = DFC_KEY_SET_INITIAL_VERSION;
     uint8_t key_set_count = 1;
-    uint8_t max_key_size =
-        (uint8_t)dfc_credential_stored_key_length(dfc_credential_key_length(apdu[5]));
+    uint8_t max_key_size = 0;
+#if DFC_ENABLE_KEY_SETS
+    uint8_t active_key_set_version = DFC_KEY_SET_INITIAL_VERSION;
+    max_key_size = (uint8_t)dfc_credential_stored_key_length(dfc_credential_key_length(apdu[5]));
     uint8_t key_set_settings = 0;
 #endif
     if((apdu[5] & DFC_KS2_EXTENDED_SETTINGS) != 0) {
@@ -1102,15 +1125,24 @@ static void create_application(
     if(has_iso_file_id) {
         key_settings_2 = (uint8_t)(key_settings_2 | DFC_KS2_ISO_FILE_IDS);
     }
-    if(replacement_index == SIZE_MAX && credential->card.generation == DfcGenerationEv3) {
-        update_nonvolatile_memory_high_water(emulator);
+    if(credential->card.generation == DfcGenerationEv3) {
         DfcApplication candidate = {0};
         candidate.num_keys = (uint8_t)key_count;
         candidate.key_len = (uint8_t)dfc_credential_key_length(key_settings_2);
+#if DFC_ENABLE_KEY_SETS
+        if(has_key_sets) {
+            candidate.num_key_sets = key_set_count;
+            candidate.key_storage_len = max_key_size;
+        }
+#endif
         size_t allocation = application_allocation_bytes(&candidate);
-        size_t capacity = card_nonvolatile_capacity_bytes(&credential->card);
-        if(allocation == SIZE_MAX || emulator->nonvolatile_memory_high_water > capacity ||
-           allocation > capacity - emulator->nonvolatile_memory_high_water) {
+        size_t additional = allocation;
+        if(replacement_index != SIZE_MAX) {
+            size_t replaced = application_allocation_bytes(&credential->apps[replacement_index]);
+            if(replaced == SIZE_MAX) allocation = SIZE_MAX;
+            additional = allocation > replaced ? allocation - replaced : 0;
+        }
+        if(allocation == SIZE_MAX || !has_nonvolatile_memory_capacity(emulator, additional)) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
             return;
         }
@@ -1119,9 +1151,16 @@ static void create_application(
                               dfc_credential_create_application_desfire_order(
                                   credential, aid, apdu[4], key_settings_2) :
                               dfc_credential_replace_application_desfire_order(
-                                  credential, replacement_index, aid, apdu[4], key_settings_2);
+                                  credential,
+                                  replacement_index,
+                                  aid,
+                                  apdu[4],
+                                  key_settings_2,
+                                  has_key_sets,
+                                  key_set_count,
+                                  max_key_size);
     if(!app) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
         return;
     }
     app->has_auth_commands = true;
@@ -1135,13 +1174,13 @@ static void create_application(
 #endif
 #if DFC_ENABLE_KEY_SETS
     if(has_key_sets) {
-        if(!dfc_credential_key_sets_resize(
-               credential,
-               app,
-               key_set_count,
-               key_count,
-               dfc_credential_key_length(key_settings_2),
-               max_key_size)) {
+        if(replacement_index == SIZE_MAX && !dfc_credential_key_sets_resize(
+                                                credential,
+                                                app,
+                                                key_set_count,
+                                                key_count,
+                                                dfc_credential_key_length(key_settings_2),
+                                                max_key_size)) {
             size_t app_index = dfc_credential_application_index(credential, app);
             dfc_credential_delete_application_at(credential, app_index);
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
@@ -1152,8 +1191,10 @@ static void create_application(
         uint8_t active_type =
             (uint8_t)((key_settings_2 & DFC_KEY_TYPE_MASK) >> DFC_KEY_TYPE_SHIFT);
         if(!active_version) {
-            size_t app_index = dfc_credential_application_index(credential, app);
-            dfc_credential_delete_application_at(credential, app_index);
+            if(replacement_index == SIZE_MAX) {
+                size_t app_index = dfc_credential_application_index(credential, app);
+                dfc_credential_delete_application_at(credential, app_index);
+            }
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
             return;
         }
@@ -1161,8 +1202,10 @@ static void create_application(
         for(size_t index = 0; index < app->num_key_sets; index++) {
             uint8_t* type = dfc_credential_key_set_type(credential, app, index);
             if(!type) {
-                size_t app_index = dfc_credential_application_index(credential, app);
-                dfc_credential_delete_application_at(credential, app_index);
+                if(replacement_index == SIZE_MAX) {
+                    size_t app_index = dfc_credential_application_index(credential, app);
+                    dfc_credential_delete_application_at(credential, app_index);
+                }
                 dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
                 return;
             }
@@ -1178,6 +1221,7 @@ static void create_application(
         memcpy(app->iso_aid, df_name, df_name_len);
         app->iso_aid_len = (uint8_t)df_name_len;
     }
+    update_nonvolatile_memory_high_water(emulator);
     dfc_credential_mark_dirty(credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
 }
@@ -1332,6 +1376,19 @@ static bool new_file_count_is_available(DfcEmulator* emulator, DfcByteBuf* tx_bu
     return true;
 }
 
+static bool new_file_allocation_is_available(
+    DfcEmulator* emulator,
+    const DfcFile* candidate,
+    DfcByteBuf* tx_buffer) {
+    if(emulator->credential->card.generation != DfcGenerationEv3) return true;
+    size_t allocation = file_allocation_bytes(candidate);
+    if(allocation == SIZE_MAX || !has_nonvolatile_memory_capacity(emulator, allocation)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
+        return false;
+    }
+    return true;
+}
+
 static void publish_created_file(DfcEmulator* emulator, DfcFile* file, DfcByteBuf* tx_buffer) {
     DfcCredential* credential = emulator->credential;
     if(!dfc_emulator_transaction_snapshot_insert_file(
@@ -1341,6 +1398,7 @@ static void publish_created_file(DfcEmulator* emulator, DfcFile* file, DfcByteBu
         return;
     }
     dfc_emulator_transaction_snapshot_note_persistent_change(emulator);
+    update_nonvolatile_memory_high_water(emulator);
     dfc_credential_mark_dirty(credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
 }
@@ -1433,6 +1491,10 @@ void dfc_emulator_command_create_std_data_file(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
         return;
     }
+    DfcFile candidate = {.type = file_type};
+    if(!dfc_file_set_declared_size(&candidate, file_size) ||
+       !new_file_allocation_is_available(emulator, &candidate, tx_buffer))
+        return;
 
     // The communication mode must be one the card defines (plain, MACed or
     // enciphered); anything else is refused rather than stored. Checked after the
@@ -1532,6 +1594,10 @@ void dfc_emulator_command_create_record_file(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
         return;
     }
+    DfcFile candidate = {.type = file_type};
+    candidate.state.record.size = record_size;
+    candidate.state.record.max_records = max_records;
+    if(!new_file_allocation_is_available(emulator, &candidate, tx_buffer)) return;
     if(!new_file_count_is_available(emulator, tx_buffer)) return;
 
     // The communication mode must be one the card defines (plain, MACed or
@@ -1591,6 +1657,8 @@ void dfc_emulator_command_create_value_file(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
     }
+    DfcFile candidate = {.type = DFC_FILE_TYPE_VALUE};
+    if(!new_file_allocation_is_available(emulator, &candidate, tx_buffer)) return;
 
     // The communication mode must be one the card defines (plain, MACed or
     // enciphered); anything else is refused rather than stored. Checked after the
@@ -1659,7 +1727,8 @@ static bool transaction_mac_file_has_capacity(DfcEmulator* emulator, DfcByteBuf*
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
         return false;
     }
-    return true;
+    DfcFile candidate = {.type = DFC_FILE_TYPE_TRANSACTION_MAC};
+    return new_file_allocation_is_available(emulator, &candidate, tx_buffer);
 }
 
 void dfc_emulator_command_create_transaction_mac_file(
@@ -1750,6 +1819,7 @@ void dfc_emulator_command_create_transaction_mac_file(
     file->contents_complete = true;
     memcpy(file->state.transaction_mac.key, buffer + 6, DFC_AES_KEY_LENGTH);
     file->state.transaction_mac.key_version = buffer[6 + DFC_AES_KEY_LENGTH];
+    update_nonvolatile_memory_high_water(emulator);
     dfc_credential_mark_dirty(emulator->credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
 cleanup:

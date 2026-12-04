@@ -1,0 +1,32 @@
+{
+  "storage_16k_32k": {
+    "python": ["bindings/python/src/dfc_core/_native.py", "storage_32k"],
+    "rust": ["bindings/rust/dfc-core/src/lib.rs", "Storage32k"],
+    "java_android": ["bindings/java/src/main/java/com/cindersocket/dfc/DfcCapabilities.java", "STORAGE_32K"],
+    "dotnet": ["bindings/dotnet/src/Dfc/DfcLibrary.cs", "Storage32K"]
+  },
+  "delete_with_app_master": {
+    "python": ["bindings/python/src/dfc_core/models.py", "delete_with_app_master"],
+    "rust": ["bindings/rust/dfc-core/src/credential.rs", "application_delete_with_master"],
+    "java_android": ["bindings/java/src/main/java/com/cindersocket/dfc/DfcCredential.java", "deleteWithApplicationMaster"],
+    "dotnet": ["bindings/dotnet/src/Dfc/Credentials/DfcCredential.cs", "DeleteWithApplicationMaster"]
+  },
+  "additional_access_rights": {
+    "python": ["bindings/python/src/dfc_core/models.py", "additional_access_rights"],
+    "rust": ["bindings/rust/dfc-core/src/credential.rs", "additional_access_rights"],
+    "java_android": ["bindings/java/src/main/java/com/cindersocket/dfc/DfcCredential.java", "additionalAccessRights"],
+    "dotnet": ["bindings/dotnet/src/Dfc/Credentials/DfcFile.cs", "AdditionalAccessRights"]
+  },
+  "nonvolatile_memory_high_water": {
+    "python": ["bindings/python/src/dfc_core/models.py", "nonvolatile_memory_high_water"],
+    "rust": ["bindings/rust/dfc-core/src/credential.rs", "nonvolatile_memory_high_water"],
+    "java_android": ["bindings/java/src/main/java/com/cindersocket/dfc/DfcCardRuntimePolicy.java", "nonvolatileMemoryHighWater"],
+    "dotnet": ["bindings/dotnet/src/Dfc/Credentials/DfcCredential.cs", "NonvolatileMemoryHighWater"]
+  },
+  "ev2_nonfirst_resets_command_counter": {
+    "python": ["bindings/python/src/dfc_core/models.py", "ev2_nonfirst_resets_command_counter"],
+    "rust": ["bindings/rust/dfc-core/src/credential.rs", "ev2_nonfirst_resets_command_counter"],
+    "java_android": ["bindings/java/src/main/java/com/cindersocket/dfc/DfcCardRuntimePolicy.java", "ev2NonFirstResetsCommandCounter"],
+    "dotnet": ["bindings/dotnet/src/Dfc/Credentials/DfcCredential.cs", "Ev2NonFirstResetsCommandCounter"]
+  }
+}

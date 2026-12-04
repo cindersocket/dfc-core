@@ -286,6 +286,11 @@ typedef struct {
     DfcGeneration generation;
     // User memory in octets, the capacity the emulated card advertises.
     uint32_t storage;
+    // Highest modeled nonvolatile allocation. Deletes do not lower this value;
+    // FormatPICC resets it so GetFreeMemory remains stable across reloads.
+    uint32_t nonvolatile_memory_high_water;
+    // Captured card families differ on whether EV2 NonFirst starts at counter zero.
+    bool ev2_nonfirst_resets_command_counter;
     // The UID itself lives on DfcCredential; this records where it came from.
     DfcUidProvenance uid_provenance;
     // Optional seven-octet GetVersion response overrides.
@@ -461,7 +466,10 @@ DfcApplication* dfc_credential_replace_application_desfire_order(
     size_t app_index,
     const uint8_t aid[3],
     uint8_t key_settings_1,
-    uint8_t key_settings_2);
+    uint8_t key_settings_2,
+    bool has_key_sets,
+    size_t key_set_count,
+    size_t max_key_size);
 bool dfc_credential_delete_application_at(DfcCredential* credential, size_t app_index);
 void dfc_credential_format_picc(DfcCredential* credential);
 

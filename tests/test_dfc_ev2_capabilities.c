@@ -398,6 +398,7 @@ static MunitResult
     munit_assert_not_null(emulator);
     const uint8_t reader[6] = {1, 2, 3, 4, 5, 6};
     authenticate(emulator, reader, sizeof(reader), credential.picc_ev2_capabilities);
+    emulator->ev2_command_counter = 7;
 
     const uint8_t request[] = {DFC_CMD_AUTHENTICATE_EV2_NON_FIRST, 0};
     uint8_t response[64];
@@ -421,6 +422,7 @@ static MunitResult
     len = command(emulator, continuation, sizeof(continuation), response);
     munit_assert_size(len, ==, 1 + DFC_EV2_RANDOM_LENGTH);
     munit_assert_uint8(response[0], ==, DFC_STATUS_OK);
+    munit_assert_uint16(emulator->ev2_command_counter, ==, 7);
     uint8_t decoded[DFC_EV2_RANDOM_LENGTH];
     memset(iv, 0, sizeof(iv));
     dfc_worker_aes_cbc_decrypt(

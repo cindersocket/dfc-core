@@ -40,6 +40,16 @@ static DFC_THREAD_LOCAL DfcFfiRandomCallback current_random;
 static DFC_THREAD_LOCAL void* current_context;
 static DFC_THREAD_LOCAL bool random_failed;
 
+#if defined(DFC_FFI_TEST_SYSTEM_RANDOM)
+static DFC_THREAD_LOCAL DfcFfiRandomCallback test_system_random;
+static DFC_THREAD_LOCAL void* test_system_random_context;
+
+void dfc_ffi_port_set_system_random_for_test(DfcFfiRandomCallback random, void* context) {
+    test_system_random = random;
+    test_system_random_context = context;
+}
+#endif
+
 void dfc_ffi_port_set_random(DfcFfiRandomCallback random, void* context) {
     current_random = random;
     current_context = context;
@@ -58,6 +68,15 @@ static bool system_random_failure(uint8_t* buf, size_t len) {
 #endif
 
 bool dfc_ffi_port_system_random(uint8_t* buf, size_t len) {
+#if defined(DFC_FFI_TEST_SYSTEM_RANDOM)
+    if(test_system_random) {
+        if(test_system_random(test_system_random_context, buf, len) != DFC_FFI_OK) {
+            memset(buf, 0, len);
+            return false;
+        }
+        return true;
+    }
+#endif
 #if defined(_WIN32)
     size_t filled = 0;
     while(filled < len) {
@@ -113,7 +132,11 @@ bool dfc_random_fill(uint8_t* buf, size_t len) {
         }
         return true;
     }
-    return dfc_ffi_port_system_random(buf, len);
+    if(!dfc_ffi_port_system_random(buf, len)) {
+        random_failed = true;
+        return false;
+    }
+    return true;
 }
 
 void dfc_random_operation_begin(void) {

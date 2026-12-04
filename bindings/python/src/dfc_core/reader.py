@@ -1069,6 +1069,10 @@ class Reader:
             DfcError: If no compatible authenticated session is active.
         """
 
+        if len(new_key) not in (8, 16, 24) or (aes_key and len(new_key) != 16):
+            raise ValueError("new_key must be 8, 16, or 24 bytes; AES keys must be 16 bytes")
+        if current_key and len(current_key) != len(new_key):
+            raise ValueError("current_key must be empty or match new_key length")
         key_number = N.unsigned(key_no, 8, "key_no")
         version = N.unsigned(new_version, 8, "new_version")
         new, newp = N.byte_pointer(new_key)

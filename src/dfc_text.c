@@ -1355,7 +1355,7 @@ static DfcTextStatus parse_credential(
         if(!required(&p, "Version", &l)) break;
         if(l.value_len != 1 || l.value[0] < '0' + DFC_MIN_READ_FORMAT_VERSION ||
            l.value[0] > '0' + DFC_FORMAT_VERSION) {
-            fail_class(&p, DfcTextUnsupported, l.number, "Version shall be 4, 5, or 6");
+            fail_class(&p, DfcTextUnsupported, l.number, "Version shall be 4, 5, 6, or 7");
             break;
         }
         unsigned format_version = (unsigned)(l.value[0] - '0');
@@ -1404,6 +1404,24 @@ static DfcTextStatus parse_credential(
                    credential->card.software_version,
                    sizeof(credential->card.software_version),
                    &credential->card.has_software_version)) {
+                break;
+            }
+        }
+        if(format_version >= 7) {
+            bool high_water_present = false;
+            if(!opt_uint(
+                   &p,
+                   "Card Nonvolatile Memory High Water",
+                   0,
+                   U32_MAX,
+                   &credential->card.nonvolatile_memory_high_water,
+                   &high_water_present)) {
+                break;
+            }
+            if(!opt_bool(
+                   &p,
+                   "Card EV2 NonFirst Resets Command Counter",
+                   &credential->card.ev2_nonfirst_resets_command_counter)) {
                 break;
             }
         }
@@ -1833,6 +1851,13 @@ static DfcTextStatus write_credential(W* w, const DfcCredential* c) {
     if(c->card.has_software_version) {
         w_line_hex(
             w, "Card Software Version", c->card.software_version, sizeof(c->card.software_version));
+    }
+    if(c->card.nonvolatile_memory_high_water != 0) {
+        w_line_uint(
+            w, "Card Nonvolatile Memory High Water", c->card.nonvolatile_memory_high_water);
+    }
+    if(c->card.ev2_nonfirst_resets_command_counter) {
+        w_line_bool(w, "Card EV2 NonFirst Resets Command Counter", true);
     }
 
     w_line_hex(w, "PICC Key Settings 1", &c->picc_key_settings_1, 1);

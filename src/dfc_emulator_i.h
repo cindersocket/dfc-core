@@ -58,6 +58,9 @@ uint8_t* dfc_emulator_key_version(DfcEmulator* emulator, uint8_t key_no);
 void dfc_emulator_discard_command_chain(DfcEmulator* emulator);
 // End authentication and command state while preserving the open file transaction.
 void dfc_emulator_retire_authentication(DfcEmulator* emulator);
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+void dfc_emulator_apply_deferred_ev2_retire(DfcEmulator* emulator);
+#endif
 void dfc_emulator_clear_iso_authentication(DfcEmulator* emulator);
 // Wipe every pending-authentication secret without changing either protocol's
 // phase or routing fields. Callers own those control-state transitions.

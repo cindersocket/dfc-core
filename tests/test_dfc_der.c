@@ -324,6 +324,29 @@ static MunitResult test_round_trip(const MunitParameter params[], void* data) {
 }
 
 static MunitResult
+    test_v7_card_runtime_state_round_trip(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcCredential source;
+    build_basic(&source);
+    source.card.nonvolatile_memory_high_water = 1536;
+    source.card.ev2_nonfirst_resets_command_counter = true;
+
+    uint8_t encoded[DFC_DER_MAX_SIZE];
+    size_t encoded_len = 0;
+    munit_assert_int(
+        dfc_der_encode(&source, encoded, sizeof(encoded), &encoded_len), ==, DfcDerOk);
+    DfcCredential decoded;
+    munit_assert_int(dfc_der_decode(&decoded, encoded, encoded_len), ==, DfcDerOk);
+    munit_assert_uint32(decoded.card.nonvolatile_memory_high_water, ==, 1536);
+    munit_assert_true(decoded.card.ev2_nonfirst_resets_command_counter);
+
+    set_encoded_version(encoded, encoded_len, 6);
+    munit_assert_int(dfc_der_decode(&decoded, encoded, encoded_len), ==, DfcDerMalformed);
+    return MUNIT_OK;
+}
+
+static MunitResult
     test_additional_access_rights_round_trip(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -993,6 +1016,12 @@ static MunitResult test_v6_load_upgrades_on_save(const MunitParameter params[], 
 static MunitTest tests[] = {
     {"/padded-length", test_padded_length, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/round-trip", test_round_trip, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/v7-card-runtime-state-round-trip",
+     test_v7_card_runtime_state_round_trip,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/additional-access-rights-round-trip",
      test_additional_access_rights_round_trip,
      NULL,

@@ -179,7 +179,10 @@ DfcApplication* dfc_credential_replace_application_desfire_order(
     size_t app_index,
     const uint8_t aid[3],
     uint8_t key_settings_1,
-    uint8_t key_settings_2) {
+    uint8_t key_settings_2,
+    bool has_key_sets,
+    size_t key_set_count,
+    size_t max_key_size) {
     if(!credential || app_index >= credential->num_apps) return NULL;
     DfcApplication* duplicate = dfc_credential_find_application_desfire_order(credential, aid);
     if(duplicate && dfc_credential_application_index(credential, duplicate) != app_index)
@@ -189,8 +192,24 @@ DfcApplication* dfc_credential_replace_application_desfire_order(
     if(num_keys > DFC_EV1_MAX_KEYS_PER_APP || num_keys > DFC_MAX_KEYS) return NULL;
 
     DfcApplication* app = &credential->apps[app_index];
-    if(!dfc_credential_keys_resize(
-           credential, app, num_keys, dfc_credential_key_length(key_settings_2)))
+#if DFC_ENABLE_KEY_SETS
+    if(has_key_sets) {
+        if(!dfc_credential_key_sets_resize(
+               credential,
+               app,
+               key_set_count,
+               num_keys,
+               dfc_credential_key_length(key_settings_2),
+               max_key_size))
+            return NULL;
+    } else
+#else
+    DFC_UNUSED(has_key_sets);
+    DFC_UNUSED(key_set_count);
+    DFC_UNUSED(max_key_size);
+#endif
+        if(!dfc_credential_keys_resize(
+               credential, app, num_keys, dfc_credential_key_length(key_settings_2)))
         return NULL;
 
     DfcKeyPoolSize key_offset = app->key_offset;
@@ -201,7 +220,7 @@ DfcApplication* dfc_credential_replace_application_desfire_order(
     uint16_t key_set_metadata_offset = app->key_set_metadata_offset;
     uint16_t key_set_metadata_len = app->key_set_metadata_len;
     uint8_t num_key_sets = app->num_key_sets;
-    uint8_t max_key_size = app->max_key_size;
+    uint8_t saved_max_key_size = app->max_key_size;
     uint8_t key_set_settings = app->key_set_settings;
 #endif
 
@@ -231,7 +250,7 @@ DfcApplication* dfc_credential_replace_application_desfire_order(
     app->key_set_metadata_offset = key_set_metadata_offset;
     app->key_set_metadata_len = key_set_metadata_len;
     app->num_key_sets = num_key_sets;
-    app->max_key_size = max_key_size;
+    app->max_key_size = saved_max_key_size;
     app->key_set_settings = key_set_settings;
 #endif
     app->aid[0] = aid[2];

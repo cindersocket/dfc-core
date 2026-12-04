@@ -90,9 +90,6 @@ typedef struct {
     size_t pending_chain_last;
     size_t command_chain_len;
     size_t command_chain_expected;
-    // Physical cards allocate EEPROM in blocks and do not reclaim deleted
-    // application or file blocks until FormatPICC.
-    size_t nonvolatile_memory_high_water;
     size_t df_names_next;
     size_t selected_app_index;
     size_t selected_secondary_app_index;

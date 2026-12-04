@@ -25,4 +25,12 @@ public final class DfcLibrary {
   public static long capabilities() {
     return DfcNative.capabilities();
   }
+
+  /**
+   * Returns typed native features and fixed model capacities.
+   * @return complete native capability report
+   */
+  public static DfcCapabilities capabilityReport() {
+    return DfcCapabilities.decode(DfcNative.capabilityReport());
+  }
 }

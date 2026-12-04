@@ -676,6 +676,8 @@ void dfc_emulator_retire_authentication(DfcEmulator* emulator) {
     emulator->ev2_authentication_pending = false;
     emulator->ev2_authentication_non_first = false;
     emulator->ev2_session_active = false;
+    emulator->ev2_retire_after_response = false;
+    emulator->ev2_select_picc_after_response = false;
     emulator->ev2_authenticated_key_no = 0;
     emulator->ev2_pending_authenticated_key_no = 0;
     emulator->ev2_command_counter = 0;
@@ -691,6 +693,19 @@ void dfc_emulator_retire_authentication(DfcEmulator* emulator) {
     dfc_emulator_retire_sdm_read_cache(emulator);
 #endif
 }
+
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+void dfc_emulator_apply_deferred_ev2_retire(DfcEmulator* emulator) {
+    if(emulator->ev2_select_picc_after_response) {
+        emulator->ev2_select_picc_after_response = false;
+        emulator->ev2_retire_after_response = false;
+        dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationPicc, 0);
+    } else if(emulator->ev2_retire_after_response) {
+        emulator->ev2_retire_after_response = false;
+        dfc_emulator_retire_authentication(emulator);
+    }
+}
+#endif
 
 void dfc_emulator_reset_session(DfcEmulator* emulator) {
     dfc_emulator_abort_transaction(emulator);

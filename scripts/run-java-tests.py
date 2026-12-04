@@ -25,6 +25,9 @@ SPECIAL_INVOCATIONS = {
     "DfcAdvancedApiTest": (Invocation("native"),),
     "DfcJniNarrowingTest": (Invocation("native", ("examples/credentials/v7-minimal.dfc",)),),
     "DfcJniReplayRandomTest": (Invocation("native", ("examples/credentials/v7-minimal.dfc",)),),
+    "DfcJniHandleConcurrencyTest": (
+        Invocation("native", ("examples/credentials/v7-minimal.dfc",)),
+    ),
     "DfcJniSmokeTest": (
         Invocation(
             "native",
@@ -66,7 +69,7 @@ def run_tests(classes: Path, native: Path, mismatch_native: Path) -> None:
     for class_name, qualified_name in discover_tests().items():
         invocations = SPECIAL_INVOCATIONS.get(class_name, (Invocation(),))
         for invocation in invocations:
-            command = ["java"]
+            command = ["java", "-Xcheck:jni"]
             if invocation.library == "native":
                 command.append(f"-Djava.library.path={native}")
             elif invocation.library == "mismatch":

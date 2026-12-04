@@ -41,6 +41,12 @@ class JavaTestRunnerTests(unittest.TestCase):
     def test_special_entries_name_real_tests(self) -> None:
         self.assertLessEqual(set(RUNNER.SPECIAL_INVOCATIONS), set(RUNNER.discover_tests()))
 
+    def test_every_discovered_test_enables_jni_validation(self) -> None:
+        source = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn('command = ["java", "-Xcheck:jni"]', source)
+        java_script = (ROOT / "scripts/test-java.sh").read_text(encoding="utf-8")
+        self.assertIn("java -Xcheck:jni -Djava.library.path=", java_script)
+
 
 if __name__ == "__main__":
     unittest.main()

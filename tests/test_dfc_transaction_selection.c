@@ -139,14 +139,17 @@ static DfcFile* add_standard_file(DfcCredential* credential, size_t app_index, u
 }
 
 #if DFC_ENABLE_TRANSACTION_MAC
-static DfcFile*
-    add_transaction_mac_file(DfcCredential* credential, size_t app_index, uint8_t number) {
+static DfcFile* add_transaction_mac_file(
+    DfcCredential* credential,
+    size_t app_index,
+    uint8_t number,
+    uint32_t counter) {
     DfcFile* file = dfc_credential_create_file(credential, app_index, number);
     munit_assert_not_null(file);
     file->type = DFC_FILE_TYPE_TRANSACTION_MAC;
     file->comm_settings = DFC_COMM_PLAIN;
     file->access_rights = 0xF1FF;
-    file->state.transaction_mac.counter = UINT32_MAX;
+    file->state.transaction_mac.counter = counter;
     return file;
 }
 #endif
@@ -1109,21 +1112,48 @@ static MunitResult test_two_app_selection_resolves_transaction_mac_ownership(
     (void)data;
     static const uint8_t select_both[] = {
         0x90, 0x5A, 0x00, 0x00, 0x06, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x00};
+    static const uint8_t zero_key[16] = {0};
 
     SelectionFixture fixture;
     fixture_open(&fixture);
-    add_transaction_mac_file(&fixture.credential, 1, 0x0F);
+    add_transaction_mac_file(&fixture.credential, 1, 0x0F, 0);
     expect_native_status(fixture.session, select_both, sizeof(select_both), DFC_STATUS_OK);
-    munit_assert_false(
+    munit_assert_true(
         dfc_emulator_command_transaction_mac_can_add_data(fixture.session->emulator, 1));
     fixture_close(&fixture);
 
     fixture_open(&fixture);
-    add_transaction_mac_file(&fixture.credential, 0, 0x0E);
-    add_transaction_mac_file(&fixture.credential, 1, 0x0F);
+    uint8_t response[64];
+    size_t response_len = 0;
+    authenticate_legacy_key0(
+        fixture.session,
+        zero_key,
+        sizeof(zero_key),
+        response,
+        sizeof(response),
+        &response_len,
+        NULL,
+        NULL,
+        DFC_STATUS_OK);
+    munit_assert_true(dfc_emulator_native_authentication_active(fixture.session->emulator));
+    add_transaction_mac_file(&fixture.credential, 0, 0x0E, 0);
+    add_transaction_mac_file(&fixture.credential, 1, 0x0F, 0);
     expect_native_status(
         fixture.session, select_both, sizeof(select_both), DFC_STATUS_PARAMETER_ERROR);
+    munit_assert_int(
+        fixture.session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationPicc);
     munit_assert_false(fixture.session->emulator->selected_secondary_application);
+    munit_assert_false(dfc_emulator_native_authentication_active(fixture.session->emulator));
+    fixture_close(&fixture);
+
+    fixture_open(&fixture);
+    add_transaction_mac_file(&fixture.credential, 1, 0x0F, UINT32_MAX);
+    expect_native_status(
+        fixture.session, select_both, sizeof(select_both), DFC_STATUS_INTEGRITY_ERROR);
+    munit_assert_int(
+        fixture.session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationPicc);
+    munit_assert_false(fixture.session->emulator->selected_secondary_application);
+    munit_assert_false(dfc_emulator_native_authentication_active(fixture.session->emulator));
     fixture_close(&fixture);
     return MUNIT_OK;
 }

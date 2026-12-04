@@ -21,6 +21,7 @@ build_case() {
         -DDFC_TINY_CRYPTO_DIR="$tiny_dir" \
         -DDFC_BUILD_SHARED=OFF \
         -DDFC_BUILD_TESTS=ON \
+        -DDFC_WARNINGS_AS_ERRORS=ON \
         -DDFC_FEATURE_DEFINITIONS="$features" >/dev/null
     cmake --build "$build_dir" --parallel >/dev/null
     ctest --test-dir "$build_dir" --output-on-failure

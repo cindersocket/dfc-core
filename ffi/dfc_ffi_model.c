@@ -19,6 +19,8 @@ int32_t dfc_ffi_credential_get_card(const DfcFfiCredential* credential, DfcFfiCa
     memset(out, 0, sizeof(*out));
     out->generation = (uint32_t)c->card.generation;
     out->storage = c->card.storage;
+    out->nonvolatile_memory_high_water = c->card.nonvolatile_memory_high_water;
+    out->ev2_nonfirst_resets_command_counter = c->card.ev2_nonfirst_resets_command_counter;
     out->uid_provenance = (uint32_t)c->card.uid_provenance;
     out->uid_len = (uint32_t)c->uid_len;
     memcpy(out->uid, c->uid, c->uid_len);
@@ -351,6 +353,8 @@ int32_t dfc_ffi_credential_set_card(DfcFfiCredential* credential, const DfcFfiCa
     DfcCredential* c = &credential->model;
     c->card.generation = (DfcGeneration)card->generation;
     c->card.storage = card->storage;
+    c->card.nonvolatile_memory_high_water = card->nonvolatile_memory_high_water;
+    c->card.ev2_nonfirst_resets_command_counter = card->ev2_nonfirst_resets_command_counter != 0;
     c->card.uid_provenance = (DfcUidProvenance)card->uid_provenance;
     memcpy(c->uid, card->uid, card->uid_len);
     c->uid_len = (uint8_t)card->uid_len;

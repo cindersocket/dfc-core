@@ -156,6 +156,8 @@ internal static unsafe class CredentialMarshaller
             HardwareVersion = c.HasHardwareVersion != 0 ? Copy(c.HardwareVersion, 7) : null,
             SoftwareVersion = c.HasSoftwareVersion != 0 ? Copy(c.SoftwareVersion, 7) : null,
             StaticSignature = c.HasStaticSignature != 0 ? Copy(c.StaticSignature, 56) : null,
+            NonvolatileMemoryHighWater = c.NonvolatileMemoryHighWater,
+            Ev2NonFirstResetsCommandCounter = c.Ev2NonfirstResetsCommandCounter != 0,
         };
 
     private static DfcPicc ToPicc(NativePicc* source, List<DfcKey> keys, List<DfcFile> files) =>
@@ -510,6 +512,8 @@ internal static unsafe class CredentialMarshaller
         c.Storage = card.Storage;
         c.UidProvenance = (uint)card.UidProvenance;
         c.UidLen = (uint)card.Uid.Length;
+        c.NonvolatileMemoryHighWater = card.NonvolatileMemoryHighWater;
+        c.Ev2NonfirstResetsCommandCounter = card.Ev2NonFirstResetsCommandCounter ? (byte)1 : (byte)0;
         Fill(c.Uid, card.Uid);
         if (!Optional(card.HardwareVersion, 7, c.HardwareVersion, ref c.HasHardwareVersion)
             || !Optional(card.SoftwareVersion, 7, c.SoftwareVersion, ref c.HasSoftwareVersion)

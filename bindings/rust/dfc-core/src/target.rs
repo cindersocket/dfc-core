@@ -125,7 +125,7 @@ impl TargetSnapshot {
             0 => Selection::None,
             1 => Selection::Picc,
             2 => Selection::Application,
-            _ => Selection::Unknown,
+            _ => Selection::None,
         }
     }
 
@@ -155,7 +155,7 @@ impl TargetSnapshot {
             value if value == PiccAuthenticationMode::Aes as u8 => {
                 Some(PiccAuthenticationMode::Aes)
             }
-            _ => Some(PiccAuthenticationMode::Unknown),
+            _ => None,
         }
     }
 

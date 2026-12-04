@@ -19,8 +19,15 @@ typedef struct JniHandleEntry {
     jlong value;
     JniHandleKind kind;
     void* pointer;
+    size_t references;
+    bool closing;
+    JniHandleDestroy destroy;
     struct JniHandleEntry* next;
 } JniHandleEntry;
+
+// The registry owns one reference until close. Each lookup adds one for the
+// complete JNI call, so close can reject new work and defer destruction until
+// every in-flight call releases its reference.
 
 static atomic_flag handle_lock = ATOMIC_FLAG_INIT;
 static JniHandleEntry* handles;
@@ -43,29 +50,52 @@ jlong jni_handle_register(JNIEnv* env, JniHandleKind kind, void* pointer) {
         return 0;
     }
     lock_handles();
-    if(next_handle == 0 || next_handle > INT64_MAX) next_handle = 1;
-    entry->value = (jlong)next_handle++;
+    size_t entry_count = 0;
+    for(JniHandleEntry* current = handles; current; current = current->next)
+        entry_count++;
+    uint64_t candidate = next_handle;
+    bool available = false;
+    for(size_t attempt = 0; attempt <= entry_count; attempt++) {
+        if(candidate == 0 || candidate > INT64_MAX) candidate = 1;
+        available = true;
+        for(JniHandleEntry* current = handles; current; current = current->next) {
+            if(current->value == (jlong)candidate) {
+                available = false;
+                break;
+            }
+        }
+        if(available) break;
+        candidate++;
+    }
+    if(!available) {
+        unlock_handles();
+        secure_free(entry, sizeof(*entry));
+        throw_dfc(env, DFC_FFI_OUT_OF_MEMORY, 0, 0, "native handle space exhausted");
+        return 0;
+    }
+    entry->value = (jlong)candidate;
+    next_handle = candidate == INT64_MAX ? 1 : candidate + 1;
     entry->kind = kind;
     entry->pointer = pointer;
+    entry->references = 1;
+    entry->closing = false;
+    entry->destroy = NULL;
     entry->next = handles;
     handles = entry;
     unlock_handles();
     return entry->value;
 }
 
-static void* find_handle(jlong handle, JniHandleKind kind, bool remove) {
+static void* retain_handle(jlong handle, JniHandleKind kind) {
     void* pointer = NULL;
     lock_handles();
     JniHandleEntry** cursor = &handles;
     while(*cursor) {
         JniHandleEntry* entry = *cursor;
-        if(entry->value == handle && entry->kind == kind) {
+        if(entry->value == handle && entry->kind == kind && !entry->closing &&
+           entry->references != SIZE_MAX) {
             pointer = entry->pointer;
-            if(remove) {
-                *cursor = entry->next;
-                dfc_ffi_secure_zero(entry, sizeof(*entry));
-                free(entry);
-            }
+            entry->references++;
             break;
         }
         cursor = &entry->next;
@@ -75,15 +105,70 @@ static void* find_handle(jlong handle, JniHandleKind kind, bool remove) {
 }
 
 void* jni_handle_lookup(JNIEnv* env, jlong handle, JniHandleKind kind, const char* description) {
-    void* pointer = handle > 0 ? find_handle(handle, kind, false) : NULL;
+    void* pointer = handle > 0 ? retain_handle(handle, kind) : NULL;
     if(!pointer) throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, description);
     return pointer;
 }
 
-void* jni_handle_take(JNIEnv* env, jlong handle, JniHandleKind kind, const char* description) {
-    void* pointer = handle > 0 ? find_handle(handle, kind, true) : NULL;
-    if(!pointer) throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, description);
-    return pointer;
+static void destroy_handle_entry(JniHandleEntry* entry) {
+    JniHandleDestroy destroy = entry->destroy;
+    void* pointer = entry->pointer;
+    dfc_ffi_secure_zero(entry, sizeof(*entry));
+    free(entry);
+    destroy(pointer);
+}
+
+void jni_handle_release(jlong handle, JniHandleKind kind) {
+    JniHandleEntry* retired = NULL;
+    lock_handles();
+    JniHandleEntry** cursor = &handles;
+    while(*cursor) {
+        JniHandleEntry* entry = *cursor;
+        if(entry->value == handle && entry->kind == kind) {
+            if(entry->references > 0) entry->references--;
+            if(entry->closing && entry->references == 0) {
+                *cursor = entry->next;
+                retired = entry;
+            }
+            break;
+        }
+        cursor = &entry->next;
+    }
+    unlock_handles();
+    if(retired) destroy_handle_entry(retired);
+}
+
+void jni_handle_close(
+    JNIEnv* env,
+    jlong handle,
+    JniHandleKind kind,
+    const char* description,
+    JniHandleDestroy destroy) {
+    JniHandleEntry* retired = NULL;
+    bool closed = false;
+    lock_handles();
+    JniHandleEntry** cursor = &handles;
+    while(*cursor) {
+        JniHandleEntry* entry = *cursor;
+        if(entry->value == handle && entry->kind == kind && !entry->closing) {
+            closed = true;
+            entry->closing = true;
+            entry->destroy = destroy;
+            entry->references--;
+            if(entry->references == 0) {
+                *cursor = entry->next;
+                retired = entry;
+            }
+            break;
+        }
+        cursor = &entry->next;
+    }
+    unlock_handles();
+    if(retired) {
+        destroy_handle_entry(retired);
+    } else if(!closed) {
+        throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, description);
+    }
 }
 
 void throw_dfc(
@@ -667,12 +752,19 @@ cleanup:
     return 0;
 }
 
+static void destroy_transaction_mac(void* pointer) {
+    dfc_ffi_transaction_mac_verifier_free(pointer);
+}
+
 JNIEXPORT void JNICALL
     Java_com_cindersocket_dfc_DfcNative_transactionMacFree(JNIEnv* env, jclass type, jlong handle) {
     (void)type;
-    DfcFfiTransactionMacVerifier* verifier =
-        jni_handle_take(env, handle, JniHandleTransactionMac, "invalid transaction MAC handle");
-    if(verifier) dfc_ffi_transaction_mac_verifier_free(verifier);
+    jni_handle_close(
+        env,
+        handle,
+        JniHandleTransactionMac,
+        "invalid transaction MAC handle",
+        destroy_transaction_mac);
 }
 
 static bool transaction_mac_status(JNIEnv* env, int32_t status) {
@@ -692,20 +784,27 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_transactionMacAddData
     jbyteArray data) {
     (void)type;
     DfcFfiTransactionMacVerifier* verifier = transaction_mac_handle(env, handle);
+    if(!verifier) return;
     uint8_t command_id = 0, file_id = 0;
     uint32_t offset_value = 0, length_value = 0;
-    if(!verifier || !jint_to_u8(env, command, "command out of range", &command_id) ||
+    if(!jint_to_u8(env, command, "command out of range", &command_id) ||
        !jint_to_u8(env, file_number, "file number out of range", &file_id) ||
        !jlong_to_u32(env, offset, "offset out of range", &offset_value) ||
-       !jlong_to_u32(env, length, "length out of range", &length_value))
+       !jlong_to_u32(env, length, "length out of range", &length_value)) {
+        jni_handle_release(handle, JniHandleTransactionMac);
         return;
+    }
     size_t data_len = 0;
     uint8_t* bytes = copy_array(env, data, &data_len, false);
-    if((*env)->ExceptionCheck(env)) return;
+    if((*env)->ExceptionCheck(env)) {
+        jni_handle_release(handle, JniHandleTransactionMac);
+        return;
+    }
     int32_t status = dfc_ffi_transaction_mac_add_data(
         verifier, command_id, file_id, offset_value, length_value, bytes, data_len);
     secure_free(bytes, data_len);
     transaction_mac_status(env, status);
+    jni_handle_release(handle, JniHandleTransactionMac);
 }
 
 JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_transactionMacAddRecord(
@@ -720,21 +819,28 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_transactionMacAddReco
     jbyteArray data) {
     (void)type;
     DfcFfiTransactionMacVerifier* verifier = transaction_mac_handle(env, handle);
+    if(!verifier) return;
     uint8_t command_id = 0, file_id = 0;
     uint32_t record_value = 0, offset_value = 0, length_value = 0;
-    if(!verifier || !jint_to_u8(env, command, "command out of range", &command_id) ||
+    if(!jint_to_u8(env, command, "command out of range", &command_id) ||
        !jint_to_u8(env, file_number, "file number out of range", &file_id) ||
        !jlong_to_u32(env, record_number, "record number out of range", &record_value) ||
        !jlong_to_u32(env, offset, "offset out of range", &offset_value) ||
-       !jlong_to_u32(env, length, "length out of range", &length_value))
+       !jlong_to_u32(env, length, "length out of range", &length_value)) {
+        jni_handle_release(handle, JniHandleTransactionMac);
         return;
+    }
     size_t data_len = 0;
     uint8_t* bytes = copy_array(env, data, &data_len, false);
-    if((*env)->ExceptionCheck(env)) return;
+    if((*env)->ExceptionCheck(env)) {
+        jni_handle_release(handle, JniHandleTransactionMac);
+        return;
+    }
     int32_t status = dfc_ffi_transaction_mac_add_record_update(
         verifier, command_id, file_id, record_value, offset_value, length_value, bytes, data_len);
     secure_free(bytes, data_len);
     transaction_mac_status(env, status);
+    jni_handle_release(handle, JniHandleTransactionMac);
 }
 
 JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_transactionMacAddValue(
@@ -746,14 +852,18 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_transactionMacAddValu
     jlong value) {
     (void)type;
     DfcFfiTransactionMacVerifier* verifier = transaction_mac_handle(env, handle);
+    if(!verifier) return;
     uint8_t command_id = 0, file_id = 0;
     uint32_t amount = 0;
-    if(!verifier || !jint_to_u8(env, command, "command out of range", &command_id) ||
+    if(!jint_to_u8(env, command, "command out of range", &command_id) ||
        !jint_to_u8(env, file_number, "file number out of range", &file_id) ||
-       !jlong_to_u32(env, value, "value out of range", &amount))
+       !jlong_to_u32(env, value, "value out of range", &amount)) {
+        jni_handle_release(handle, JniHandleTransactionMac);
         return;
+    }
     transaction_mac_status(
         env, dfc_ffi_transaction_mac_add_value(verifier, command_id, file_id, amount));
+    jni_handle_release(handle, JniHandleTransactionMac);
 }
 
 JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_transactionMacAddClearRecord(
@@ -763,9 +873,11 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_transactionMacAddClea
     jint file_number) {
     (void)type;
     DfcFfiTransactionMacVerifier* verifier = transaction_mac_handle(env, handle);
+    if(!verifier) return;
     uint8_t file_id = 0;
-    if(!verifier || !jint_to_u8(env, file_number, "file number out of range", &file_id)) return;
-    transaction_mac_status(env, dfc_ffi_transaction_mac_add_clear_record(verifier, file_id));
+    if(jint_to_u8(env, file_number, "file number out of range", &file_id))
+        transaction_mac_status(env, dfc_ffi_transaction_mac_add_clear_record(verifier, file_id));
+    jni_handle_release(handle, JniHandleTransactionMac);
 }
 
 JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_transactionMacAddReaderId(
@@ -799,6 +911,7 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_transactionMacAddRead
         dfc_ffi_secure_zero(previous_bytes, sizeof(previous_bytes));
         if(!(*env)->ExceptionCheck(env))
             throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "reader IDs must be 16 bytes");
+        jni_handle_release(handle, JniHandleTransactionMac);
         return;
     }
     int32_t status =
@@ -806,6 +919,7 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_transactionMacAddRead
     dfc_ffi_secure_zero(current_bytes, sizeof(current_bytes));
     dfc_ffi_secure_zero(previous_bytes, sizeof(previous_bytes));
     transaction_mac_status(env, status);
+    jni_handle_release(handle, JniHandleTransactionMac);
 }
 
 JNIEXPORT jboolean JNICALL Java_com_cindersocket_dfc_DfcNative_transactionMacVerify(
@@ -824,11 +938,13 @@ JNIEXPORT jboolean JNICALL Java_com_cindersocket_dfc_DfcNative_transactionMacVer
         dfc_ffi_secure_zero(mac_bytes, sizeof(mac_bytes));
         if(!(*env)->ExceptionCheck(env))
             throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "transaction MAC must be 8 bytes");
+        jni_handle_release(handle, JniHandleTransactionMac);
         return JNI_FALSE;
     }
     uint8_t verified = 0;
     int32_t status = dfc_ffi_transaction_mac_verify(verifier, mac_bytes, &verified);
     dfc_ffi_secure_zero(mac_bytes, sizeof(mac_bytes));
-    if(!transaction_mac_status(env, status)) return JNI_FALSE;
-    return verified ? JNI_TRUE : JNI_FALSE;
+    jboolean result = transaction_mac_status(env, status) && verified ? JNI_TRUE : JNI_FALSE;
+    jni_handle_release(handle, JniHandleTransactionMac);
+    return result;
 }

@@ -201,6 +201,36 @@ static MunitResult test_minimal_round_trip(const MunitParameter params[], void* 
     return MUNIT_OK;
 }
 
+static MunitResult
+    test_v7_card_runtime_state_round_trip(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static DfcCredential credential;
+    DfcTextError detail = {0};
+    munit_assert_int(
+        dfc_text_parse(&credential, MINIMAL, sizeof(MINIMAL) - 1, &detail), ==, DfcTextOk);
+    credential.card.nonvolatile_memory_high_water = 1792;
+    credential.card.ev2_nonfirst_resets_command_counter = true;
+
+    static char output[DFC_TEXT_MAX_SIZE];
+    size_t output_len = 0;
+    munit_assert_int(
+        dfc_text_write(&credential, output, sizeof(output), &output_len), ==, DfcTextOk);
+    munit_assert_not_null(strstr(output, "Card Nonvolatile Memory High Water: 1792\n"));
+    munit_assert_not_null(strstr(output, "Card EV2 NonFirst Resets Command Counter: 1\n"));
+
+    static DfcCredential decoded;
+    munit_assert_int(dfc_text_parse(&decoded, output, output_len, &detail), ==, DfcTextOk);
+    munit_assert_uint32(decoded.card.nonvolatile_memory_high_water, ==, 1792);
+    munit_assert_true(decoded.card.ev2_nonfirst_resets_command_counter);
+
+    char* version = strstr(output, "Version: 7\n");
+    munit_assert_not_null(version);
+    version[strlen("Version: ")] = '6';
+    munit_assert_int(dfc_text_parse(&decoded, output, output_len, &detail), ==, DfcTextMalformed);
+    return MUNIT_OK;
+}
+
 // One loader takes either encoding and tells them apart by the first octet, so
 // a host can hand it whatever file it was given.
 static MunitResult test_load_either_encoding(const MunitParameter params[], void* data) {
@@ -633,6 +663,12 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
     {"/minimal-round-trip", test_minimal_round_trip, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/v7-card-runtime-state-round-trip",
+     test_v7_card_runtime_state_round_trip,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/transaction-mac-round-trip",
      test_transaction_mac_round_trip,
      NULL,

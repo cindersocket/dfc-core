@@ -2653,8 +2653,27 @@ static MunitResult
 
     dfc_reader_session_clear(&link.reader);
     fault_link_authenticate_ev2_dam(&link);
-    begin_delegated_creation_for_app(&exchange, &link, aid, DFC_KEY_TYPE_AES | 15, 0x02, 0xFF);
+    size_t replacement_index = dfc_credential_application_index(&link.credential, replacement);
+    bool filled_key_pool = false;
+    for(size_t i = 0; i < link.credential.num_apps; i++) {
+        if(i == replacement_index) continue;
+        if(!dfc_credential_keys_resize(
+               &link.credential, &link.credential.apps[i], 14, DFC_AES_KEY_LENGTH))
+            break;
+        filled_key_pool = true;
+    }
+    munit_assert_true(filled_key_pool);
+    replacement = &link.credential.apps[replacement_index];
+    DfcApplication app_before_capacity_failure = *replacement;
+    size_t files_before_capacity_failure = link.credential.num_files;
+    begin_delegated_creation_for_app(&exchange, &link, aid, DFC_KEY_TYPE_AES | 14, 0x02, 0xFF);
     munit_assert_int(run_exchange(&link, &exchange), ==, DfcReaderCardError);
+    munit_assert_uint8(dfc_reader_result_status(&exchange), ==, DFC_STATUS_OUT_OF_EEPROM);
+    replacement = dfc_credential_find_application_desfire_order(&link.credential, aid);
+    munit_assert_not_null(replacement);
+    munit_assert_memory_equal(
+        sizeof(app_before_capacity_failure), replacement, &app_before_capacity_failure);
+    munit_assert_size(link.credential.num_files, ==, files_before_capacity_failure);
 
     link.credential.picc_has_sm_disable = true;
     link.credential.picc_sm_disable = DFC_SM_DISABLE_EV1;

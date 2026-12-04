@@ -7,6 +7,13 @@
 #include "dfc_jni_layout.h"
 #include "dfc_jni_queue.h"
 
+static void destroy_picc(void* pointer) {
+    JniPicc* wrapper = pointer;
+    dfc_ffi_picc_free(wrapper->picc);
+    clear_replay_random(wrapper);
+    secure_free(wrapper, sizeof(*wrapper));
+}
+
 JNIEXPORT jlong JNICALL Java_com_cindersocket_dfc_DfcNative_piccCreate(
     JNIEnv* env,
     jclass type,
@@ -58,22 +65,22 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_piccAppendReplayRando
     if(wrapper == NULL) return;
     if(!wrapper->replay_random) {
         throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "PICC does not use replay randomness");
-        return;
+        goto cleanup;
     }
     if(bytes == NULL) {
         throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "null byte array");
-        return;
+        goto cleanup;
     }
     if(wrapper->random_offset > wrapper->random_len) {
         throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "invalid replay random queue");
-        return;
+        goto cleanup;
     }
     size_t append_len = (size_t)(*env)->GetArrayLength(env, bytes);
     size_t remaining = wrapper->random_len - wrapper->random_offset;
     size_t total = 0;
     if(!dfc_jni_replay_queue_length(remaining, append_len, &total)) {
         throw_dfc(env, DFC_FFI_BUFFER_TOO_SMALL, 0, 0, "replay random queue is too large");
-        return;
+        goto cleanup;
     }
     uint8_t* combined = total == 0 ? NULL : malloc(total);
     if(total != 0 && combined == NULL) {
@@ -86,12 +93,14 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_piccAppendReplayRando
             env, bytes, 0, (jsize)append_len, (jbyte*)(combined + remaining));
         if((*env)->ExceptionCheck(env)) {
             secure_free(combined, total);
-            return;
+            goto cleanup;
         }
     }
     clear_replay_random(wrapper);
     wrapper->random = combined;
     wrapper->random_len = total;
+cleanup:
+    jni_handle_release(handle, JniHandlePicc);
 }
 
 JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_piccClearReplayRandom(
@@ -103,9 +112,10 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_piccClearReplayRandom
     if(wrapper == NULL) return;
     if(!wrapper->replay_random) {
         throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "PICC does not use replay randomness");
-        return;
+    } else {
+        clear_replay_random(wrapper);
     }
-    clear_replay_random(wrapper);
+    jni_handle_release(handle, JniHandlePicc);
 }
 
 JNIEXPORT jint JNICALL Java_com_cindersocket_dfc_DfcNative_piccReplayRandomRemaining(
@@ -115,26 +125,24 @@ JNIEXPORT jint JNICALL Java_com_cindersocket_dfc_DfcNative_piccReplayRandomRemai
     (void)type;
     JniPicc* wrapper = picc_handle(env, handle);
     if(wrapper == NULL) return 0;
+    jint result = 0;
     if(!wrapper->replay_random) {
         throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "PICC does not use replay randomness");
-        return 0;
-    }
-    if(wrapper->random_offset > wrapper->random_len ||
-       wrapper->random_len - wrapper->random_offset > (size_t)INT_MAX) {
+    } else if(
+        wrapper->random_offset > wrapper->random_len ||
+        wrapper->random_len - wrapper->random_offset > (size_t)INT_MAX) {
         throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "invalid replay random queue");
-        return 0;
+    } else {
+        result = (jint)(wrapper->random_len - wrapper->random_offset);
     }
-    return (jint)(wrapper->random_len - wrapper->random_offset);
+    jni_handle_release(handle, JniHandlePicc);
+    return result;
 }
 
 JNIEXPORT void JNICALL
     Java_com_cindersocket_dfc_DfcNative_piccFree(JNIEnv* env, jclass type, jlong handle) {
     (void)type;
-    JniPicc* wrapper = jni_handle_take(env, handle, JniHandlePicc, "invalid virtual PICC handle");
-    if(wrapper == NULL) return;
-    dfc_ffi_picc_free(wrapper->picc);
-    clear_replay_random(wrapper);
-    secure_free(wrapper, sizeof(*wrapper));
+    jni_handle_close(env, handle, JniHandlePicc, "invalid virtual PICC handle", destroy_picc);
 }
 
 JNIEXPORT jbyteArray JNICALL
@@ -147,6 +155,7 @@ JNIEXPORT jbyteArray JNICALL
     if(status != DFC_FFI_OK) {
         dfc_ffi_secure_zero(&activation, sizeof(activation));
         throw_dfc(env, status, 0, 0, "virtual PICC activation failed");
+        jni_handle_release(handle, JniHandlePicc);
         return NULL;
     }
     uint8_t packed[DFC_JNI_ACTIVATION_MAX_SIZE];
@@ -163,6 +172,7 @@ JNIEXPORT jbyteArray JNICALL
     offset += activation.ats_len;
     jbyteArray result = make_array_and_wipe(env, packed, offset, sizeof(packed));
     dfc_ffi_secure_zero(&activation, sizeof(activation));
+    jni_handle_release(handle, JniHandlePicc);
     return result;
 }
 
@@ -176,6 +186,7 @@ JNIEXPORT jbyteArray JNICALL
     if(status != DFC_FFI_OK) {
         dfc_ffi_secure_zero(&snapshot, sizeof(snapshot));
         throw_dfc(env, status, 0, 0, "could not read virtual PICC state");
+        jni_handle_release(handle, JniHandlePicc);
         return NULL;
     }
     uint8_t packed[DFC_JNI_SNAPSHOT_SIZE] = {0};
@@ -192,6 +203,7 @@ JNIEXPORT jbyteArray JNICALL
     packed[DFC_JNI_SNAPSHOT_PROXIMITY_OFFSET] = snapshot.proximity_verified;
     jbyteArray result = make_array_and_wipe(env, packed, sizeof(packed), sizeof(packed));
     dfc_ffi_secure_zero(&snapshot, sizeof(snapshot));
+    jni_handle_release(handle, JniHandlePicc);
     return result;
 }
 
@@ -207,6 +219,7 @@ JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_piccDiagnosticS
     if(status != DFC_FFI_OK) {
         dfc_ffi_secure_zero(&snapshot, sizeof(snapshot));
         throw_dfc(env, status, 0, 0, "could not read diagnostic PICC state");
+        jni_handle_release(handle, JniHandlePicc);
         return NULL;
     }
     uint8_t packed[DFC_JNI_DIAGNOSTIC_SIZE] = {0};
@@ -221,6 +234,7 @@ JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_piccDiagnosticS
     memcpy(packed + DFC_JNI_DIAGNOSTIC_MAC_KEY_OFFSET, snapshot.mac_key, sizeof(snapshot.mac_key));
     jbyteArray result = make_array_and_wipe(env, packed, sizeof(packed), sizeof(packed));
     dfc_ffi_secure_zero(&snapshot, sizeof(snapshot));
+    jni_handle_release(handle, JniHandlePicc);
     return result;
 }
 
@@ -235,7 +249,10 @@ JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_piccExchange(
     if(wrapper == NULL) return NULL;
     size_t input_len = 0;
     uint8_t* input_bytes = copy_array(env, input, &input_len, false);
-    if((*env)->ExceptionCheck(env)) return NULL;
+    if((*env)->ExceptionCheck(env)) {
+        jni_handle_release(handle, JniHandlePicc);
+        return NULL;
+    }
     uint8_t initial_response[JNI_PICC_RESPONSE_INITIAL];
     uint8_t* response = initial_response;
     size_t response_capacity = sizeof(initial_response);
@@ -248,6 +265,7 @@ JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_piccExchange(
             secure_free(input_bytes, input_len);
             dfc_ffi_secure_zero(initial_response, sizeof(initial_response));
             throw_dfc(env, status, 0, 0, "invalid virtual PICC response capacity");
+            jni_handle_release(handle, JniHandlePicc);
             return NULL;
         }
         response = malloc(response_capacity);
@@ -255,6 +273,7 @@ JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_piccExchange(
             secure_free(input_bytes, input_len);
             dfc_ffi_secure_zero(initial_response, sizeof(initial_response));
             throw_dfc(env, DFC_FFI_OUT_OF_MEMORY, 0, 0, "out of memory");
+            jni_handle_release(handle, JniHandlePicc);
             return NULL;
         }
         response_len = 0;
@@ -269,6 +288,7 @@ JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_piccExchange(
             secure_free(response, response_capacity);
         }
         throw_dfc(env, status, 0, 0, "virtual PICC exchange failed");
+        jni_handle_release(handle, JniHandlePicc);
         return NULL;
     }
     if(response_len > response_capacity) {
@@ -278,6 +298,7 @@ JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_piccExchange(
             secure_free(response, response_capacity);
         }
         throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "invalid virtual PICC response length");
+        jni_handle_release(handle, JniHandlePicc);
         return NULL;
     }
     jbyteArray result = make_array(env, response, response_len);
@@ -286,6 +307,7 @@ JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_piccExchange(
     } else {
         secure_free(response, response_capacity);
     }
+    jni_handle_release(handle, JniHandlePicc);
     return result;
 }
 
@@ -296,6 +318,7 @@ JNIEXPORT void JNICALL
     if(wrapper == NULL) return;
     int32_t status = dfc_ffi_picc_field_off(wrapper->picc);
     if(status != DFC_FFI_OK) throw_dfc(env, status, 0, 0, "virtual PICC field-off failed");
+    jni_handle_release(handle, JniHandlePicc);
 }
 
 JNIEXPORT void JNICALL
@@ -305,6 +328,7 @@ JNIEXPORT void JNICALL
     if(wrapper == NULL) return;
     int32_t status = dfc_ffi_picc_reset_protocol(wrapper->picc);
     if(status != DFC_FFI_OK) throw_dfc(env, status, 0, 0, "virtual PICC reset failed");
+    jni_handle_release(handle, JniHandlePicc);
 }
 
 JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_piccAdvanceTime(
@@ -316,9 +340,11 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_piccAdvanceTime(
     JniPicc* wrapper = picc_handle(env, handle);
     if(wrapper == NULL) return;
     uint32_t elapsed = 0;
-    if(!jlong_to_u32(env, milliseconds, "milliseconds out of range", &elapsed)) return;
-    int32_t status = dfc_ffi_picc_advance_time(wrapper->picc, elapsed);
-    if(status != DFC_FFI_OK) throw_dfc(env, status, 0, 0, "virtual PICC time advance failed");
+    if(jlong_to_u32(env, milliseconds, "milliseconds out of range", &elapsed)) {
+        int32_t status = dfc_ffi_picc_advance_time(wrapper->picc, elapsed);
+        if(status != DFC_FFI_OK) throw_dfc(env, status, 0, 0, "virtual PICC time advance failed");
+    }
+    jni_handle_release(handle, JniHandlePicc);
 }
 
 JNIEXPORT void JNICALL
@@ -328,6 +354,7 @@ JNIEXPORT void JNICALL
     if(wrapper == NULL) return;
     int32_t status = dfc_ffi_picc_mark_persisted(wrapper->picc);
     if(status != DFC_FFI_OK) throw_dfc(env, status, 0, 0, "virtual PICC persistence reset failed");
+    jni_handle_release(handle, JniHandlePicc);
 }
 
 JNIEXPORT jbyteArray JNICALL
@@ -339,9 +366,11 @@ JNIEXPORT jbyteArray JNICALL
     int32_t status = dfc_ffi_picc_export(wrapper->picc, &credential);
     if(status != DFC_FFI_OK) {
         throw_dfc(env, status, 0, 0, "could not export virtual PICC");
+        jni_handle_release(handle, JniHandlePicc);
         return NULL;
     }
     jbyteArray result = encode_credential(env, credential);
     dfc_ffi_credential_free(credential);
+    jni_handle_release(handle, JniHandlePicc);
     return result;
 }

@@ -108,6 +108,8 @@ class Card(C.Structure):
         ("software_version", C.c_uint8 * 7),
         ("has_static_signature", C.c_uint8),
         ("static_signature", C.c_uint8 * 56),
+        ("nonvolatile_memory_high_water", C.c_uint32),
+        ("ev2_nonfirst_resets_command_counter", C.c_uint8),
     ]
 
 
