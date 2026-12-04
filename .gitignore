@@ -10,7 +10,9 @@ __pycache__/
 tests/role-build/
 /build*/
 /dist/
+/dependencies/
 /target/
+*.profraw
 bindings/python/.venv/
 bindings/python/dist/
 bindings/android/build-repository/

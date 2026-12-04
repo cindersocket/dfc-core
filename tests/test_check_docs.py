@@ -40,6 +40,10 @@ class CheckDocsTests(unittest.TestCase):
             generated.mkdir(parents=True)
             (generated / "README.md").write_text("[missing](missing.md)\n", encoding="utf-8")
 
+            dependency = repository / "dependencies" / "library"
+            dependency.mkdir(parents=True)
+            (dependency / "README.md").write_text("[missing](missing.md)\n", encoding="utf-8")
+
             self.assertEqual(CHECK_DOCS.broken_links(repository), [])
 
     def test_broken_link_fails_without_git_metadata(self) -> None:

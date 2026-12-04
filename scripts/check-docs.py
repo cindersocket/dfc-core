@@ -23,6 +23,7 @@ IGNORED_DIRECTORIES = {
     ".pytest_cache",
     ".venv",
     "build",
+    "dependencies",
     "dist",
     "node_modules",
     "target",
