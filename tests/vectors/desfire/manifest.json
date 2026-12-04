@@ -857,8 +857,8 @@
     },
     {
       "path": "v4/emulator/hardware_genuine_ev3_4k_ev2_nonfirst.vec",
-      "sha256": "e26874fc229bffd73d6201812a5e9f7580d95debb82b738c89c9b138e32a9c39",
-      "size": 1658,
+      "sha256": "7c0c9ce873865eae6679af87df078d554b6d87b8e80360154200c4fb03ea95f2",
+      "size": 1848,
       "role": "emulator-vector",
       "metadata": {
         "name": "EV2 NonFirst key refresh and encrypted read on genuine EV3",
@@ -866,7 +866,7 @@
         "source": "captured hardware behavior with default AES application key",
         "origin": "physical-card",
         "replayable": true,
-        "steps": 20
+        "steps": 22
       }
     },
     {
