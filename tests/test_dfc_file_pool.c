@@ -41,7 +41,10 @@ static MunitResult test_resize_allocate_and_release(const MunitParameter params[
     munit_assert_true(dfc_credential_delete_file(&credential, 0, 0x01));
     munit_assert_size(credential.file_pool_used, ==, 200);
     // Surviving file keeps its payload after compact.
-    pb = dfc_file_data(&credential, dfc_credential_find_file_in_app(&credential, 0, 0x02));
+    DfcFile* surviving = dfc_credential_find_file(&credential, 0x02);
+    munit_assert_not_null(surviving);
+    munit_assert_uint8(surviving->number, ==, 0x02);
+    pb = dfc_file_data(&credential, surviving);
     munit_assert_not_null(pb);
     munit_assert_uint8(pb[0], ==, 0xBB);
     munit_assert_uint8(pb[199], ==, 0xBB);
