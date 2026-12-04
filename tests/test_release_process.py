@@ -120,6 +120,12 @@ class ReleaseProcessTests(unittest.TestCase):
         self.assertNotIn("git archive", self.release_workflow)
         self.assertEqual(self.release_workflow.count("python3 scripts/checksums.py create"), 1)
 
+    def test_github_release_commands_have_repository_context(self) -> None:
+        publish_job = self.release_workflow.split("\n  publish-github:\n", 1)[1].split(
+            "\n  publish-pypi:\n", 1
+        )[0]
+        self.assertIn("GH_REPO: ${{ github.repository }}", publish_job)
+
     def test_preflight_requires_a_clean_checkout_and_defers_linux_only_msan(self) -> None:
         self.assertIn("git status --porcelain --untracked-files=all", self.preflight)
         self.assertIn("release preflight requires a clean checkout", self.preflight)
