@@ -4,9 +4,14 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <stdatomic.h>
+#endif
 
 #include "dfc_common.h"
 #include "dfc_ffi.h"
@@ -29,17 +34,29 @@ typedef struct JniHandleEntry {
 // complete JNI call, so close can reject new work and defer destruction until
 // every in-flight call releases its reference.
 
+#ifdef _WIN32
+static SRWLOCK handle_lock = SRWLOCK_INIT;
+#else
 static atomic_flag handle_lock = ATOMIC_FLAG_INIT;
+#endif
 static JniHandleEntry* handles;
 static uint64_t next_handle = 1;
 
 static void lock_handles(void) {
+#ifdef _WIN32
+    AcquireSRWLockExclusive(&handle_lock);
+#else
     while(atomic_flag_test_and_set_explicit(&handle_lock, memory_order_acquire)) {
     }
+#endif
 }
 
 static void unlock_handles(void) {
+#ifdef _WIN32
+    ReleaseSRWLockExclusive(&handle_lock);
+#else
     atomic_flag_clear_explicit(&handle_lock, memory_order_release);
+#endif
 }
 
 jlong jni_handle_register(JNIEnv* env, JniHandleKind kind, void* pointer) {
