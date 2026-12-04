@@ -323,6 +323,35 @@ static MunitResult test_round_trip(const MunitParameter params[], void* data) {
     return MUNIT_OK;
 }
 
+static MunitResult
+    test_additional_access_rights_round_trip(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcCredential src;
+    memset(&src, 0, sizeof(src));
+    build_basic(&src);
+    src.card.generation = DfcGenerationEv2;
+    DfcFile* file = add_data_file(&src, 0x01, 32, NULL, 0, false);
+    file->comm_settings = DFC_FILE_OPTION_ADDITIONAL_RIGHTS;
+    file->access_rights = 0x0FF0;
+    file->additional_access_rights_count = 2;
+    file->additional_access_rights[0] = 0x0FFF;
+    file->additional_access_rights[1] = 0xF0FF;
+
+    uint8_t encoded[DFC_DER_MAX_SIZE];
+    size_t encoded_len = 0;
+    munit_assert_int(dfc_der_encode(&src, encoded, sizeof(encoded), &encoded_len), ==, DfcDerOk);
+
+    DfcCredential decoded;
+    memset(&decoded, 0, sizeof(decoded));
+    munit_assert_int(dfc_der_decode(&decoded, encoded, encoded_len), ==, DfcDerOk);
+    munit_assert_size(decoded.num_files, ==, 1);
+    munit_assert_uint8(decoded.files[0].additional_access_rights_count, ==, 2);
+    munit_assert_uint16(decoded.files[0].additional_access_rights[0], ==, 0x0FFF);
+    munit_assert_uint16(decoded.files[0].additional_access_rights[1], ==, 0xF0FF);
+    return MUNIT_OK;
+}
+
 static MunitResult test_version_override_round_trip(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -960,6 +989,12 @@ static MunitResult test_v6_load_upgrades_on_save(const MunitParameter params[], 
 static MunitTest tests[] = {
     {"/padded-length", test_padded_length, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/round-trip", test_round_trip, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/additional-access-rights-round-trip",
+     test_additional_access_rights_round_trip,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/app-delete-appmaster-roundtrip",
      test_app_delete_appmaster_roundtrip,
      NULL,

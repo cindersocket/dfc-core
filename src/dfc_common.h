@@ -259,14 +259,15 @@ static inline void dfc_write_uint32_le(uint8_t output[4], uint32_t value) {
 #ifndef DFC_MAX_KEY_SETS
 #define DFC_MAX_KEY_SETS 16
 #endif
-#define DFC_ADDITIONAL_KEY_SET_COUNT (DFC_MAX_KEY_SETS - 1)
-#define DFC_EV1_PICC_STORAGE_BYTES   (8 * 1024)
+#define DFC_ADDITIONAL_KEY_SET_COUNT     (DFC_MAX_KEY_SETS - 1)
+#define DFC_MAX_ADDITIONAL_ACCESS_RIGHTS 7
+#define DFC_EV1_PICC_STORAGE_BYTES       (8 * 1024)
 // Octets one answer frame carries, whether the command came wrapped or native.
 // Under secure messaging a frame carries the whole cipher blocks that fit.
-#define DFC_EV1_MAX_FRAME_PAYLOAD    59
-#define DFC_EV3_MAX_RESPONSE_PAYLOAD 58
-#define DFC_EV3_ISO_FIDS_PER_FRAME   27
-#define DFC_ISO_FID_SIZE             2
+#define DFC_EV1_MAX_FRAME_PAYLOAD        59
+#define DFC_EV3_MAX_RESPONSE_PAYLOAD     58
+#define DFC_EV3_ISO_FIDS_PER_FRAME       27
+#define DFC_ISO_FID_SIZE                 2
 
 // Key Settings 2 crypto-suite bits (upper nibble) and ISO FID enable (bit 5)
 #define DFC_KEY_TYPE_DES_2K3DES   0x00

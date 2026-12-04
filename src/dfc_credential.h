@@ -149,10 +149,12 @@ typedef struct {
     DfcFilePoolSize data_offset;
     DfcFilePoolSize data_len;
     uint16_t access_rights;
+    uint16_t additional_access_rights[DFC_MAX_ADDITIONAL_ACCESS_RIGHTS];
     uint16_t iso_file_id;
     uint8_t number;
     uint8_t type;
     uint8_t comm_settings;
+    uint8_t additional_access_rights_count;
     bool has_iso_file_id;
     // True when data_len covers the whole declared size, or every record.
     bool contents_complete;
@@ -185,7 +187,7 @@ _Static_assert(sizeof(DfcDataFileState) <= sizeof(DfcFileState), "data state mus
 _Static_assert(sizeof(DfcFileState) == 48, "transaction MAC state must bound file state");
 #endif
 #if DFC_BUILD_ROLE == DFC_ROLE_TARGET && SIZE_MAX == UINT32_MAX && DFC_ENABLE_TRANSACTION_MAC
-_Static_assert(sizeof(DfcFile) == 64, "target file layout must stay compact");
+_Static_assert(sizeof(DfcFile) == 80, "target file layout must stay compact");
 #endif
 
 #if DFC_ENABLE_SDM

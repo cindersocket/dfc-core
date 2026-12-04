@@ -319,8 +319,9 @@ class File:
         owner: Application index, or ``-1`` for a PICC-level file.
         number: Native file number.
         type: File storage/command type.
-        comm_settings: Configured communication protection.
+        comm_settings: Raw communication-settings byte, including option flags.
         access_rights: Packed raw access-rights value.
+        additional_access_rights: Additional packed access-right sets in wire order.
         data: File-pool bytes. Immutable copies cannot be securely recalled.
         declared_size: Configured data-file size in bytes.
         values: Lower limit, upper limit, current value, and pending delta.
@@ -344,8 +345,9 @@ class File:
     owner: int
     number: int
     type: FileType
-    comm_settings: CommunicationMode
+    comm_settings: int
     access_rights: int
+    additional_access_rights: tuple[int, ...] = ()
     data: bytes = field(default=b"", repr=False)
     declared_size: int = 0
     values: tuple[int, int, int, int] = (0, 0, 0, 0)
@@ -364,6 +366,17 @@ class File:
     transaction_mac_key: bytes = field(default=b"", repr=False)
     transaction_mac: bytes = b""
     previous_reader_id: bytes = b""
+
+    @property
+    def communication_mode(self) -> CommunicationMode:
+        """Return the communication protection selected by the low bits.
+
+        Returns:
+            Configured communication protection.
+        """
+
+        value = self.comm_settings & 0x03
+        return CommunicationMode(value if value in (0x01, 0x03) else 0x00)
 
 
 @dataclass(frozen=True, slots=True)

@@ -1251,6 +1251,8 @@ int main(void) {
     DfcFfiCapabilities caps;
     dfc_ffi_capabilities(&caps);
     CHECK(caps.emulator && caps.reader && caps.text_codec);
+    CHECK(caps.storage_16k == DFC_ENABLE_STORAGE_16K);
+    CHECK(caps.storage_32k == DFC_ENABLE_STORAGE_32K);
     DfcFfiStructSizes sizes;
     dfc_ffi_struct_sizes(&sizes);
     CHECK(sizes.card == sizeof(DfcFfiCard));

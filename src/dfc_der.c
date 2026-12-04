@@ -122,16 +122,17 @@
 #define KEY_VERSION P(2)
 
 // File
-#define FILE_NUMBER  P(0)
-#define FILE_TYPE    P(1)
-#define FILE_COMM    P(2)
-#define FILE_RIGHTS  P(3)
-#define FILE_ISO_FID P(4)
-#define FILE_DATA    C(5)
-#define FILE_VALUE   C(6)
-#define FILE_RECORD  C(7)
-#define FILE_TMAC    C(8)
-#define FILE_SDM     C(9)
+#define FILE_NUMBER            P(0)
+#define FILE_TYPE              P(1)
+#define FILE_COMM              P(2)
+#define FILE_RIGHTS            P(3)
+#define FILE_ISO_FID           P(4)
+#define FILE_DATA              C(5)
+#define FILE_VALUE             C(6)
+#define FILE_RECORD            C(7)
+#define FILE_TMAC              C(8)
+#define FILE_SDM               C(9)
+#define FILE_ADDITIONAL_RIGHTS P(10)
 
 // SdmContents
 #define SDM_OPTIONS      P(0)
@@ -459,6 +460,14 @@ static void body_file(Writer* w, const void* p) {
 #if DFC_ENABLE_SDM
     if(dfc_file_sdm_flag_is_set(f, DfcSdmFlagEnabled)) w_constructed(w, FILE_SDM, body_sdm, x);
 #endif
+    if(f->additional_access_rights_count > 0) {
+        uint8_t additional[DFC_MAX_ADDITIONAL_ACCESS_RIGHTS * 2];
+        for(size_t i = 0; i < f->additional_access_rights_count; i++) {
+            additional[i * 2] = (uint8_t)(f->additional_access_rights[i] >> 8);
+            additional[i * 2 + 1] = (uint8_t)f->additional_access_rights[i];
+        }
+        w_tlv(w, FILE_ADDITIONAL_RIGHTS, additional, f->additional_access_rights_count * 2);
+    }
 }
 
 static void body_files(Writer* w, const void* p) {
@@ -1003,6 +1012,8 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
     for(size_t i = 0; i < c->num_files; i++) {
         const DfcFile* f = &c->files[i];
         has_ev2 = has_ev2 || f->type == FILE_TYPE_TMAC;
+        has_ev2 = has_ev2 || (f->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) != 0 ||
+                  f->additional_access_rights_count != 0;
 #if DFC_ENABLE_SDM
         has_ev3 = has_ev3 || dfc_file_sdm_flag_is_set(f, DfcSdmFlagEnabled);
 #endif
@@ -1036,6 +1047,11 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
         size_t key_count = f->app_index == DFC_FILE_OWNER_PICC ? c->picc_num_keys :
                                                                  c->apps[f->app_index].num_keys;
         if(!dfc_communication_settings_is_valid(f->comm_settings)) return DfcDerMalformed;
+        if(f->additional_access_rights_count > DFC_MAX_ADDITIONAL_ACCESS_RIGHTS ||
+           (f->additional_access_rights_count > 0 &&
+            (f->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) == 0)) {
+            return DfcDerMalformed;
+        }
 #if DFC_ENABLE_SDM
         if((f->comm_settings & DFC_SDM_ENABLED_MASK) != 0 &&
            !dfc_file_sdm_flag_is_set(f, DfcSdmFlagEnabled)) {
@@ -1046,6 +1062,11 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
                !dfc_transaction_mac_access_rights_are_valid(f->access_rights, key_count) :
                !dfc_access_rights_are_valid(f->access_rights, key_count)) {
             return DfcDerMalformed;
+        }
+        for(size_t rights = 0; rights < f->additional_access_rights_count; rights++) {
+            if(!dfc_access_rights_are_valid(f->additional_access_rights[rights], key_count)) {
+                return DfcDerMalformed;
+            }
         }
         for(size_t j = i + 1; j < c->num_files; j++) {
             if(c->files[j].app_index == f->app_index && c->files[j].number == f->number) {
@@ -1740,7 +1761,8 @@ static DfcDerStatus decode_file(DfcCredential* c, size_t owner, Slice body) {
         FILE_VALUE,
         FILE_RECORD,
         FILE_TMAC,
-        FILE_SDM};
+        FILE_SDM,
+        FILE_ADDITIONAL_RIGHTS};
     Fields f;
     if(!r_fields(body, order, TAG_COUNT(order), &f)) return DfcDerMalformed;
 
@@ -1767,6 +1789,21 @@ static DfcDerStatus decode_file(DfcCredential* c, size_t owner, Slice body) {
     uint8_t rights[2];
     if(!r_octets(f_get(&f, FILE_RIGHTS), 2, rights)) return DfcDerMalformed;
     file->access_rights = (uint16_t)((rights[0] << 8) | rights[1]);
+
+    const uint8_t* additional = f_get(&f, FILE_ADDITIONAL_RIGHTS);
+    if(additional) {
+        Slice values = field_body(additional);
+        if(values.len == 0 || (values.len & 1u) != 0 ||
+           values.len / 2 > DFC_MAX_ADDITIONAL_ACCESS_RIGHTS ||
+           (file->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) == 0) {
+            return DfcDerMalformed;
+        }
+        file->additional_access_rights_count = (uint8_t)(values.len / 2);
+        for(size_t i = 0; i < file->additional_access_rights_count; i++) {
+            file->additional_access_rights[i] =
+                (uint16_t)(((uint16_t)values.p[i * 2] << 8) | values.p[i * 2 + 1]);
+        }
+    }
 
     const uint8_t* fid = f_get(&f, FILE_ISO_FID);
     if(fid) {

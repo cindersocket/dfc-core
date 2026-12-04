@@ -304,6 +304,10 @@ pub enum Capability {
     Storage4k,
     /// Eight-kilobyte card models.
     Storage8k,
+    /// Sixteen-kilobyte card models.
+    Storage16k,
+    /// Thirty-two-kilobyte card models.
+    Storage32k,
     /// EV2 secure messaging.
     Ev2SecureMessaging,
     /// ISO 7816 commands.
@@ -390,6 +394,8 @@ impl Capabilities {
             Capability::Storage2k => self.0.storage_2k,
             Capability::Storage4k => self.0.storage_4k,
             Capability::Storage8k => self.0.storage_8k,
+            Capability::Storage16k => self.0.storage_16k,
+            Capability::Storage32k => self.0.storage_32k,
             Capability::Ev2SecureMessaging => self.0.ev2_secure_messaging,
             Capability::Iso7816 => self.0.iso7816,
             Capability::TransactionMac => self.0.transaction_mac,

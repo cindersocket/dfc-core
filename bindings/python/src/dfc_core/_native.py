@@ -51,6 +51,8 @@ class Capabilities(C.Structure):
                 "storage_2k",
                 "storage_4k",
                 "storage_8k",
+                "storage_16k",
+                "storage_32k",
                 "ev2_secure_messaging",
                 "iso7816",
                 "transaction_mac",
@@ -240,6 +242,7 @@ class File(C.Structure):
             ("access_rights", C.c_uint16),
             ("iso_file_id", C.c_uint16),
             ("sdm_access_rights", C.c_uint16),
+            ("additional_access_rights", C.c_uint16 * 7),
         ]
         + [
             (n, C.c_uint8)
@@ -247,6 +250,7 @@ class File(C.Structure):
                 "number",
                 "type",
                 "comm_settings",
+                "additional_access_rights_count",
                 "has_iso_file_id",
                 "contents_complete",
                 "transaction_pending",

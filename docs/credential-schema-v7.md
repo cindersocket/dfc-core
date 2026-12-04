@@ -178,6 +178,7 @@ Each file is a `30` SEQUENCE inside its owner's file list. Text prefix is
 | `A7`? | record-file fields | required for types 3 and 4 |
 | `A8`? | transaction-MAC fields | required for type 5 |
 | `A9`? | `SDM ...` | SDM container, standard data file on EV3 |
+| `8A`? | `Additional Access Rights 00` ... | one to seven concatenated `X(2)` values, network byte order |
 
 Exactly one of `A5`–`A8` appears. Type-specific children, in tag order:
 
@@ -194,6 +195,10 @@ has exactly `Size` bytes; a complete record file has exactly `Record Count`
 records. An incomplete file may hold only a known prefix. Record bytes are
 ordered oldest first. For cyclic files, `Max Records` includes the reserved
 backup slot. SDM and transaction MAC require their compiled features.
+Additional access rights require EV2 or EV3 and communication-settings bit 7.
+The text form writes `Additional Access Rights Count` followed by numbered
+`Additional Access Rights NN` fields; count zero is represented by the flag
+without a binary `8A` field.
 
 ## Version and build checks
 

@@ -301,6 +301,7 @@ internal static unsafe class CredentialMarshaller
         return new DfcFile(f.Number, (DfcFileType)f.Type, f.CommSettings, f.AccessRights, contents)
         {
             IsoFileId = f.HasIsoFileId != 0 ? f.IsoFileId : null,
+            AdditionalAccessRights = CopyU16(source->AdditionalAccessRights, f.AdditionalAccessRightsCount),
             Sdm = sdm,
         };
     }
@@ -705,6 +706,11 @@ internal static unsafe class CredentialMarshaller
         f.Type = (byte)file.Type;
         f.CommSettings = file.CommunicationSettings;
         f.AccessRights = file.AccessRights;
+        if (file.AdditionalAccessRights.Length > 7)
+            throw new ArgumentException("at most seven additional access-right sets are supported", nameof(file));
+        f.AdditionalAccessRightsCount = (byte)file.AdditionalAccessRights.Length;
+        for (var i = 0; i < file.AdditionalAccessRights.Length; i++)
+            output->AdditionalAccessRights[i] = file.AdditionalAccessRights[i];
         if (file.IsoFileId is { } fid)
         {
             f.HasIsoFileId = 1;
@@ -828,6 +834,8 @@ internal static unsafe class CredentialMarshaller
     }
 
     private static byte[] Copy(byte* field, int length) => new ReadOnlySpan<byte>(field, length).ToArray();
+
+    private static ushort[] CopyU16(ushort* field, int length) => new ReadOnlySpan<ushort>(field, length).ToArray();
 
     private static byte[] Bytes(byte* field, int length) => Copy(field, length);
 }

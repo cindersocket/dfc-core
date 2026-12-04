@@ -10,7 +10,6 @@ from .errors import CredentialError
 from .models import (
     Application,
     Card,
-    CommunicationMode,
     CredentialModel,
     File,
     FileType,
@@ -54,8 +53,11 @@ def _file_model(f: N.File, data: bytes) -> File:
         owner=f.owner,
         number=f.number,
         type=FileType(f.type),
-        comm_settings=CommunicationMode(f.comm_settings),
+        comm_settings=f.comm_settings,
         access_rights=f.access_rights,
+        additional_access_rights=tuple(
+            f.additional_access_rights[i] for i in range(f.additional_access_rights_count)
+        ),
         data=data,
         declared_size=f.declared_size,
         values=(f.value_lower_limit, f.value_upper_limit, f.value, f.value_pending_delta),

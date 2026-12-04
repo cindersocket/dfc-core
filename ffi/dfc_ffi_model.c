@@ -180,6 +180,11 @@ int32_t dfc_ffi_credential_get_file(
     out->type = f->type;
     out->comm_settings = f->comm_settings;
     out->access_rights = f->access_rights;
+    out->additional_access_rights_count = f->additional_access_rights_count;
+    memcpy(
+        out->additional_access_rights,
+        f->additional_access_rights,
+        sizeof(out->additional_access_rights));
     out->has_iso_file_id = f->has_iso_file_id;
     out->iso_file_id = f->iso_file_id;
     if(f->type == DFC_FILE_TYPE_STANDARD_DATA || f->type == DFC_FILE_TYPE_BACKUP_DATA) {
@@ -630,6 +635,9 @@ int32_t dfc_ffi_credential_add_file(
     // Reject domains before publishing anything into the next model slot.
     if(f->number > DFC_EV1_MAX_FILE_NUMBER ||
        !dfc_communication_settings_is_valid(f->comm_settings) ||
+       f->additional_access_rights_count > DFC_MAX_ADDITIONAL_ACCESS_RIGHTS ||
+       (f->additional_access_rights_count > 0 &&
+        (f->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) == 0) ||
 #if DFC_ENABLE_SDM
        ((f->comm_settings & DFC_SDM_ENABLED_MASK) != 0 && !f->sdm_enabled) ||
 #endif
@@ -640,6 +648,11 @@ int32_t dfc_ffi_credential_add_file(
         (f->limited_credit > 3 || f->limited_credit_value < 0 ||
          ((f->limited_credit & 1) == 0 && f->limited_credit_value != 0)))) {
         return DfcDerMalformed;
+    }
+    for(size_t rights = 0; rights < f->additional_access_rights_count; rights++) {
+        if(!dfc_access_rights_are_valid(f->additional_access_rights[rights], key_count)) {
+            return DfcDerMalformed;
+        }
     }
 #if DFC_ENABLE_TRANSACTION_MAC
     if(f->type == DFC_FILE_TYPE_TRANSACTION_MAC &&
@@ -670,6 +683,11 @@ int32_t dfc_ffi_credential_add_file(
     file->type = f->type;
     file->comm_settings = f->comm_settings;
     file->access_rights = f->access_rights;
+    file->additional_access_rights_count = f->additional_access_rights_count;
+    memcpy(
+        file->additional_access_rights,
+        f->additional_access_rights,
+        sizeof(file->additional_access_rights));
     file->has_iso_file_id = f->has_iso_file_id != 0;
     file->iso_file_id = f->iso_file_id;
     if(dfc_file_type_is_data(file->type) && !dfc_file_set_declared_size(file, f->declared_size)) {

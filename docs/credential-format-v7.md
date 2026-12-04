@@ -12,7 +12,7 @@ fields, independently of whether the modeled card is EV1, EV2, or EV3.
 | 4 | Base card, application, file, key, and generation-specific state below | One `PICC Authentication Mode` and one mode per application: `D40`, `ISO`, or `AES` |
 | 5 | Optional seven-octet `Card Hardware Version` and `Card Software Version` GetVersion overrides | Same scalar modes as v4 |
 | 6 | Authentication command masks, optional preferred command, optional application secure-messaging disable byte | Supported and preferred commands at PICC and application level |
-| 7 | Optional application delete-with-AppMaster flag | Same command masks as v6 |
+| 7 | Optional application delete-with-AppMaster flag and additional file access-right sets | Same command masks as v6 |
 
 Version 7 adds `Application NN Delete With AppMaster`. An absent field is
 false. Versions 4 through 6 reject the field when present; loading any valid
@@ -50,7 +50,7 @@ An application records its AID, optional ISO identifiers, key settings, allowed 
 
 A key set records its number, active state, roll state, key type, and ordered key slots. A key slot records its bytes and version.
 
-A file records its number, type, communication mode, access rights, optional ISO identifier, and type-specific state. Supported types are standard data, backup data, value, linear record, cyclic record, and transaction MAC.
+A file records its number, type, communication mode, primary and optional additional access-right sets, optional ISO identifier, and type-specific state. Supported types are standard data, backup data, value, linear record, cyclic record, and transaction MAC.
 
 Generation-specific settings are explicit tagged values. EV2 state includes secure-channel capabilities, key-set state, transaction-MAC state, reader identifiers, virtual-card state, and a copyable static IC signature. EV3 state adds secure dynamic messaging, transaction timers, file counters, and proximity-check configuration.
 
@@ -88,7 +88,7 @@ The binary form uses these context-specific tags:
   Version 6 adds primitive `8B` for application secure-messaging disable.
   Version 6 adds primitive `8C` for the preferred authentication command.
   Version 7 adds primitive `8D` for delete-with-AppMaster.
-* File `A8`: transaction-MAC contents, `A9`: SDM state.
+* File `A8`: transaction-MAC contents, `A9`: SDM state, primitive `8A`: concatenated additional access-right sets.
 
 PICC primitive `82` and application primitive `85` hold an INTEGER in all
 versions. In v4 and v5, its value is the scalar authentication enum: 0 D40,

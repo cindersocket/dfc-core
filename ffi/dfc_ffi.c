@@ -51,6 +51,8 @@ void dfc_ffi_capabilities(DfcFfiCapabilities* out) {
     out->storage_2k = c.storage_2k;
     out->storage_4k = c.storage_4k;
     out->storage_8k = c.storage_8k;
+    out->storage_16k = c.storage_16k;
+    out->storage_32k = c.storage_32k;
     out->ev2_secure_messaging = c.ev2_secure_messaging;
     out->iso7816 = c.iso7816;
     out->transaction_mac = c.transaction_mac;
