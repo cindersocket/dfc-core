@@ -251,7 +251,7 @@ static MunitResult test_v6_maximal_capability_exchange(const MunitParameter para
     (void)data;
     static DfcCredential from_text, from_binary;
     static char text[DFC_TEXT_MAX_SIZE];
-    FILE* file = fopen("../examples/credentials/v6-maximal.dfc", "rb");
+    FILE* file = fopen("../examples/credentials/v7-maximal.dfc", "rb");
     munit_assert_not_null(file);
     size_t text_len = fread(text, 1, sizeof(text), file);
     munit_assert_int(ferror(file), ==, 0);

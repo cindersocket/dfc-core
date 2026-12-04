@@ -186,7 +186,7 @@ class UnitWorkflowTests(unittest.TestCase):
         self.assertEqual(manifest["package"].get("default-run"), manifest["package"]["name"])
         self.assertIn(
             "cargo run --manifest-path examples/rust-virtual-picc/Cargo.toml -- "
-            "examples/credentials/v6-minimal.dfcb",
+            "examples/credentials/v7-minimal.dfcb",
             workflow_text(),
         )
 

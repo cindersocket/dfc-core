@@ -1042,6 +1042,8 @@ static bool parse_applications(P* p) {
             if(!opt_hex(p, key, &app->sm_disable, 1, 1, &sm_len, &app->has_sm_disable)) {
                 return false;
             }
+        }
+        if(p->format_version >= 7) {
             snprintf(key, sizeof(key), "%s Delete With AppMaster", prefix);
             if(!opt_bool(p, key, &app->delete_with_app_master)) return false;
         }

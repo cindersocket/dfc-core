@@ -159,7 +159,7 @@ jobs:
             separator=:
             [[ "$RUNNER_OS" == Windows ]] && separator=';'
             java -cp "java-native-smoke/classes${separator}dfc-core-$VERSION-${{ matrix.classifier }}.jar" \
-              DfcTransceiveExample examples/credentials/v6-minimal.dfc
+              DfcTransceiveExample examples/credentials/v7-minimal.dfc
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -336,7 +336,7 @@ jobs:
           dotnet run --project tests/package-consumer/dotnet/Dfc.PackageConsumer.csproj \
             -p:DfcUsePackage=true -p:DfcVersion="$VERSION" \
             -p:RestoreSources="$PWD/dist/nuget" -- \
-            examples/credentials/v6-minimal.dfcb
+            examples/credentials/v7-minimal.dfcb
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-dotnet
@@ -370,7 +370,7 @@ jobs:
           mkdir java-example
           javac --release 17 -cp "$base" -d java-example examples/java/DfcTransceiveExample.java
           java -cp "$base:$native:java-example" DfcTransceiveExample \
-            examples/credentials/v6-minimal.dfc
+            examples/credentials/v7-minimal.dfc
       - name: inventory:checksums
         run: |
           mkdir verified

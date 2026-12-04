@@ -2279,7 +2279,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         const uint8_t* app_delete_am = f_get(&af, APP_DELETE_APPMASTER);
         if(app_delete_am) {
             bool v = false;
-            if(!r_bool(app_delete_am, &v)) return DfcDerMalformed;
+            if(version < 7 || !r_bool(app_delete_am, &v)) return DfcDerMalformed;
             app->delete_with_app_master = v;
         }
 

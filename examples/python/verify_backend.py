@@ -32,7 +32,7 @@ def main() -> None:
         raise RuntimeError("verified message did not contain a UID")
     print(f"verified SDM UID={verified.uid.hex()}, counter={verified.read_counter}")
 
-    credential_path = Path(__file__).parents[1] / "credentials" / "v6-maximal.dfc"
+    credential_path = Path(__file__).parents[1] / "credentials" / "v7-maximal.dfc"
     # This example does not submit a reader ID, so disable that optional policy
     # in its private credential copy before starting the virtual card.
     credential_text = credential_path.read_text().replace(

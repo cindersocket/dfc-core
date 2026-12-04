@@ -154,8 +154,8 @@ def test_reader_reuses_step_scratch_between_exchanges(monkeypatch: pytest.Monkey
     reader.close()
 
 
-FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v6-minimal.dfcb"
-MAXIMAL_TEXT_FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v6-maximal.dfc"
+FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v7-minimal.dfcb"
+MAXIMAL_TEXT_FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v7-maximal.dfc"
 
 
 CLOSED_READER_CALLS: list[tuple[str, Callable[[Reader], object]]] = [
@@ -647,10 +647,7 @@ def test_delegated_format_setting_round_trips_through_public_model() -> None:
 
 
 def test_delete_with_app_master_round_trips_through_public_model() -> None:
-    text = MAXIMAL_TEXT_FIXTURE.read_text().replace(
-        "Application 00 SM Disable: 02\n",
-        "Application 00 SM Disable: 02\nApplication 00 Delete With AppMaster: 1\n",
-    )
+    text = MAXIMAL_TEXT_FIXTURE.read_text()
     with Credential.parse(text) as credential:
         assert credential.model().applications[0].delete_with_app_master
         assert "Application 00 Delete With AppMaster: 1\n" in credential.to_text()

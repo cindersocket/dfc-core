@@ -16,7 +16,7 @@ DFC_LIBRARY_PATH="$PWD/build/libdfc.dylib" \
 
 On Linux, use `build/libdfc.so` instead. To inspect another credential, pass its
 path as the first argument. The example expects its first application to expose
-file number 2 for free read access, as `v6-maximal.dfcb` does.
+file number 2 for free read access, as `v7-maximal.dfcb` does.
 
 Replace `VirtualPicc` with an object that implements
 `transceive(command: bytes) -> bytes` to drive a physical reader while keeping

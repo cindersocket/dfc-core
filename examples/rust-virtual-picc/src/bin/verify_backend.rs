@@ -47,7 +47,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // The example does not submit a reader ID, so disable that optional policy
     // in its private credential copy before starting the virtual card.
-    let credential_text = include_str!("../../../credentials/v6-maximal.dfc").replace(
+    let credential_text = include_str!("../../../credentials/v7-maximal.dfc").replace(
         "Application 00 File 05 Access Rights: 1F 00",
         "Application 00 File 05 Access Rights: FF FF",
     );

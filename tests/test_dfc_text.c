@@ -14,8 +14,8 @@ static void log_detail(const DfcTextError* detail) {
     munit_logf(MUNIT_LOG_INFO, "line %u: %s", (unsigned)detail->line, detail->message);
 }
 
-static void assert_written_v6(const char* output) {
-    munit_assert_not_null(strstr(output, "Version: 6\n"));
+static void assert_written_v7(const char* output) {
+    munit_assert_not_null(strstr(output, "Version: 7\n"));
     munit_assert_not_null(strstr(output, "PICC Authentication Commands: D40, ISO\n"));
     munit_assert_not_null(strstr(output, "Application 00 Authentication Commands: AES"));
     static DfcCredential decoded;
@@ -119,7 +119,7 @@ static MunitResult test_transaction_mac_round_trip(const MunitParameter params[]
     static char out[DFC_TEXT_MAX_SIZE];
     size_t out_len = 0;
     munit_assert_int(dfc_text_write(&c, out, sizeof(out), &out_len), ==, DfcTextOk);
-    assert_written_v6(out);
+    assert_written_v7(out);
 
     // The model survives a trip through the binary encoding as well.
     static uint8_t der[DFC_DER_MAX_SIZE];
@@ -128,7 +128,7 @@ static MunitResult test_transaction_mac_round_trip(const MunitParameter params[]
     static DfcCredential back;
     munit_assert_int(dfc_der_decode(&back, der, der_len), ==, DfcDerOk);
     munit_assert_int(dfc_text_write(&back, out, sizeof(out), &out_len), ==, DfcTextOk);
-    assert_written_v6(out);
+    assert_written_v7(out);
 
     char invalid_key_type[sizeof(TMAC)];
     memcpy(invalid_key_type, TMAC, sizeof(TMAC));
@@ -164,7 +164,26 @@ static MunitResult test_minimal_round_trip(const MunitParameter params[], void* 
     static char out[DFC_TEXT_MAX_SIZE];
     size_t out_len = 0;
     munit_assert_int(dfc_text_write(&c, out, sizeof(out), &out_len), ==, DfcTextOk);
-    assert_written_v6(out);
+    assert_written_v7(out);
+
+    static char v6[DFC_TEXT_MAX_SIZE];
+    memcpy(v6, out, out_len + 1);
+    char* version = strstr(v6, "Version: 7\n");
+    munit_assert_not_null(version);
+    version[strlen("Version: ")] = '6';
+    static DfcCredential upgraded;
+    munit_assert_int(dfc_text_parse(&upgraded, v6, out_len, &detail), ==, DfcTextOk);
+    munit_assert_int(dfc_text_write(&upgraded, out, sizeof(out), &out_len), ==, DfcTextOk);
+    assert_written_v7(out);
+
+    c.apps[0].delete_with_app_master = true;
+    munit_assert_int(dfc_text_write(&c, out, sizeof(out), &out_len), ==, DfcTextOk);
+    munit_assert_not_null(strstr(out, "Application 00 Delete With AppMaster: 1\n"));
+    memcpy(v6, out, out_len + 1);
+    version = strstr(v6, "Version: 7\n");
+    munit_assert_not_null(version);
+    version[strlen("Version: ")] = '6';
+    munit_assert_int(dfc_text_parse(&upgraded, v6, out_len, &detail), ==, DfcTextMalformed);
 
     // Comments and blank lines do not disturb canonical field order.
     static char shuffled[sizeof(MINIMAL) + 64];
@@ -347,7 +366,7 @@ static MunitResult test_rejections(const MunitParameter params[], void* data) {
         mutate("Filetype: DFC Credential", "Filetype: Something Else", &detail),
         ==,
         DfcTextMalformed);
-    munit_assert_int(mutate("Version: 4", "Version: 7", &detail), ==, DfcTextUnsupported);
+    munit_assert_int(mutate("Version: 4", "Version: 8", &detail), ==, DfcTextUnsupported);
     munit_assert_int(
         mutate(
             "Card Storage: 2048\n",
@@ -440,7 +459,7 @@ static MunitResult test_v5_version_overrides(const MunitParameter params[], void
     static char out[DFC_TEXT_MAX_SIZE];
     size_t out_len = 0;
     munit_assert_int(dfc_text_write(&c, out, sizeof(out), &out_len), ==, DfcTextOk);
-    munit_assert_not_null(strstr(out, "Version: 6\n"));
+    munit_assert_not_null(strstr(out, "Version: 7\n"));
     munit_assert_not_null(strstr(out, "Card Hardware Version: 04 01 01 12 00 18 05\n"));
     munit_assert_not_null(strstr(out, "Card Software Version: 04 01 01 02 01 18 05\n"));
     return MUNIT_OK;

@@ -176,19 +176,19 @@ static MunitResult check_example(const char* name, size_t expected_apps, size_t 
 static MunitResult test_minimal(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
-    return check_example("v6-minimal", 0, 0);
+    return check_example("v7-minimal", 0, 0);
 }
 
 static MunitResult test_auth_commands(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
-    return check_example("v6-auth-commands", 2, 6);
+    return check_example("v7-auth-commands", 2, 6);
 }
 
 static MunitResult test_maximal(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
-    MunitResult result = check_example("v6-maximal", 4, 7);
+    MunitResult result = check_example("v7-maximal", 4, 7);
     if(result != MUNIT_OK) return result;
     munit_assert_true(from_binary.picc_has_static_signature);
     munit_assert_true(from_binary.picc_has_proximity_key);
@@ -198,6 +198,7 @@ static MunitResult test_maximal(const MunitParameter params[], void* data) {
     munit_assert_true(from_binary.apps[0].has_capability_data);
     munit_assert_true(from_binary.apps[0].delegated);
     munit_assert_true(from_binary.apps[0].has_sm_disable);
+    munit_assert_true(from_binary.apps[0].delete_with_app_master);
     bool found_sdm = false;
     for(size_t i = 0; i < from_binary.num_files; i++) {
         if(from_binary.files[i].app_index == 0 && from_binary.files[i].number == 0x01) {
@@ -214,7 +215,7 @@ static MunitResult test_reordered_fields_fail(const MunitParameter params[], voi
     static char reordered[DFC_TEXT_MAX_SIZE];
     DfcTextError detail = {0};
 
-    munit_assert_int(check_example("v6-minimal", 0, 0), ==, MUNIT_OK);
+    munit_assert_int(check_example("v7-minimal", 0, 0), ==, MUNIT_OK);
     const char* generation = strstr(text_input, "Card Generation: EV3\n");
     const char* storage = strstr(text_input, "Card Storage: 4096\n");
     munit_assert_not_null(generation);
@@ -235,7 +236,7 @@ static MunitResult test_reordered_fields_fail(const MunitParameter params[], voi
         dfc_text_parse(&from_text, reordered, original_len, &detail), ==, DfcTextMalformed);
     munit_assert_not_null(strstr(detail.message, "out of order"));
 
-    munit_assert_int(check_example("v6-maximal", 4, 7), ==, MUNIT_OK);
+    munit_assert_int(check_example("v7-maximal", 4, 7), ==, MUNIT_OK);
     const char* capability = strstr(text_input, "Application 00 Capability Data:");
     const char* sm = strstr(text_input, "Application 00 SM Disable:");
     munit_assert_not_null(capability);

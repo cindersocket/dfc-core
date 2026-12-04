@@ -10,18 +10,8 @@
 #define TAG "DfcVirtualPicc"
 
 static const uint8_t DfcVirtualPiccProtocol[] = {0x02, 0x02};
-// The activation a credential carrying no override of its own is presented with,
-// used by cards that do not carry explicit activation overrides.
-// anything recording what a credential presents records the same, so a stored
-// record and the card a reader meets cannot describe different cards.
-//
-// ATS bit rate advertisement (TA1):
-// An operational multi-application reader REJECTS a card whose ATS advertises
-// 106 kbit/s only -- it DESELECTs right after the ATS when TA1 is absent/0x00.
-// A genuine DESFire chip advertises TA1=0x77 (212/424/848) and the reader then
-// runs the full session; sniffing a genuine blank written from a credential
-// showed that reader completing SelectApplication + AuthenticateEV2First +
-// ReadData entirely at 106 kbit/s, with NO PPS to a higher rate. So advertise
+// Default activation for credentials without explicit RF overrides. These bytes
+// match the captured EV3 ATS used by the hardware-backed replay fixtures.
 static const uint8_t DfcVirtualPiccAts[] = {0x05, 0x65, 0x81, 0x02, 0x80};
 static const uint8_t DfcVirtualPiccAtqa[] = {0x44, 0x03};
 static const uint8_t DfcVirtualPiccRandomIdAtqa[] = {0x04, 0x03};

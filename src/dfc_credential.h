@@ -244,7 +244,7 @@ typedef struct {
     uint8_t key_settings_1;
     uint8_t key_settings_2;
     uint8_t auth_command;
-    // v6 policy. If absent, supported commands are inferred from key type and generation.
+    // Command-mask policy. If absent, commands are inferred from key type and generation.
     bool has_auth_commands;
     uint8_t auth_commands;
     bool has_preferred_auth_command;
@@ -415,7 +415,7 @@ bool dfc_credential_init_factory(DfcCredential* credential);
 // Returns false, leaving the credential unchanged, if randomness is unavailable.
 bool dfc_credential_init_blank(DfcCredential* dfc_credential);
 
-// The singular command fields are retained for existing C callers. A v6 mask
+// The singular command fields are retained for existing C callers. A v6+ mask
 // takes precedence whenever its corresponding has_auth_commands flag is set.
 uint8_t dfc_credential_default_auth_commands(uint8_t key_settings_2, DfcGeneration generation);
 uint8_t dfc_credential_possible_auth_commands(uint8_t key_settings_2, DfcGeneration generation);
