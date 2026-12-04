@@ -1,13 +1,10 @@
 package com.cindersocket.dfc;
 
+import static com.cindersocket.dfc.DfcTestSupport.check;
+
 import java.util.Arrays;
 
 public final class DfcSecretLifetimeTest {
-  private static void check(boolean condition, String message) {
-    if (!condition)
-      throw new AssertionError(message);
-  }
-
   public static void main(String[] args) {
     byte[] credentialBytes = {0x60, 1, 2, 3};
     DfcCredential credential = new DfcCredential(credentialBytes);

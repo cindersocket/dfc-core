@@ -1,3 +1,5 @@
+import static com.cindersocket.dfc.DfcTestSupport.check;
+
 import com.cindersocket.dfc.DfcCommand;
 import com.cindersocket.dfc.DfcCredential;
 import com.cindersocket.dfc.DfcCredentialCodec;
@@ -14,11 +16,6 @@ import java.util.Arrays;
 
 public final class DfcJniSmokeTest {
   private static final int ADDITIONAL_ACCESS_RIGHTS_ABI = 9;
-
-  private static void check(boolean condition, String message) {
-    if (!condition)
-      throw new AssertionError(message);
-  }
 
   public static void main(String[] arguments) throws Exception {
     check(arguments.length == 2, "minimal and EV2 credential paths required");

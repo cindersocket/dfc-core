@@ -70,6 +70,8 @@ jobs:
         run: python3 tests/test_ci_unit_workflow.py
       - name: Test optimized Python policy gates
         run: python3 tests/test_optimized_policy_gates.py
+      - name: Test Java runner discovery
+        run: python3 tests/test_java_test_runner.py
       - name: Test Rust target initialization policy
         run: python3 tests/test_rust_target_init.py
       - name: Test host-suite Makefile contract
@@ -457,33 +459,12 @@ jobs:
           mkdir -p build-jni/java
           javac --release 17 -d build-jni/java \
             bindings/java/src/main/java/com/cindersocket/dfc/*.java \
-            tests/java/DfcJniSmokeTest.java tests/java/DfcJniReplayRandomTest.java \
-            tests/java/DfcReaderHeaderBoundsTest.java tests/java/DfcJniNarrowingTest.java \
-            tests/java/DfcLayoutCompatibilityTest.java tests/java/DfcSecretLifetimeTest.java \
-            tests/java/DfcCommandRangeTest.java \
-            tests/java/DfcAuthenticationBoundaryTest.java \
-            tests/java/DfcNativeLoaderTest.java \
-            tests/java/DfcAdvancedApiTest.java \
-            tests/java/DfcReplayPlanTest.java \
+            tests/java/*.java \
             examples/java/DfcTransceiveExample.java
-          java -cp build-jni/java com.cindersocket.dfc.DfcCommandRangeTest
-          java -cp build-jni/java com.cindersocket.dfc.DfcAuthenticationBoundaryTest
-          java -cp build-jni/java com.cindersocket.dfc.DfcNativeLoaderTest
-          java -cp build-jni/java com.cindersocket.dfc.DfcSecretLifetimeTest
-          java -Djava.library.path=build-jni -cp build-jni/java DfcJniSmokeTest \
-            examples/credentials/v7-minimal.dfc examples/credentials/v7-maximal.dfc
-          java -Djava.library.path=build-jni -cp build-jni/java DfcJniReplayRandomTest \
-            examples/credentials/v7-minimal.dfc
-          java -Djava.library.path=build-jni -cp build-jni/java \
-            com.cindersocket.dfc.DfcReaderHeaderBoundsTest examples/credentials/v7-minimal.dfc
-          java -Djava.library.path=build-jni -cp build-jni/java \
-            com.cindersocket.dfc.DfcJniNarrowingTest examples/credentials/v7-minimal.dfc
-          java -Djava.library.path=build-jni -cp build-jni/java DfcAdvancedApiTest
-          java -Djava.library.path=build-jni -cp build-jni/java DfcReplayPlanTest \
-            tests/replay-plans
-          java -cp build-jni/java com.cindersocket.dfc.DfcLayoutCompatibilityTest
-          java -Djava.library.path=build-jni-mismatch -cp build-jni/java \
-            com.cindersocket.dfc.DfcLayoutCompatibilityTest native
+          python3 scripts/run-java-tests.py \
+            --classes build-jni/java \
+            --native build-jni \
+            --mismatch-native build-jni-mismatch
           java -Djava.library.path=build-jni -cp build-jni/java DfcTransceiveExample \
             examples/credentials/v7-minimal.dfc
       - name: Build strict public Javadocs
