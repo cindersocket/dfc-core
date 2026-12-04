@@ -38,9 +38,7 @@ void dfc_ffi_secure_zero(void* buffer, size_t len) {
     if(buffer) dfc_secure_wipe(buffer, len);
 }
 
-static uint8_t dfc_ffi_capability_flag(unsigned int value) {
-    return value != 0 ? UINT8_C(1) : UINT8_C(0);
-}
+#define DFC_FFI_CAPABILITY_FLAG(value) ((value) != 0u ? UINT8_C(1) : UINT8_C(0))
 
 void dfc_ffi_capabilities(DfcFfiCapabilities* out) {
     if(!out) return;
@@ -49,39 +47,41 @@ void dfc_ffi_capabilities(DfcFfiCapabilities* out) {
     out->abi_version = DFC_FFI_ABI_VERSION;
     out->build_role = DFC_BUILD_ROLE;
     out->build_profile = DFC_BUILD_PROFILE;
-    out->generation_ev1 = dfc_ffi_capability_flag(c.generation_ev1);
-    out->generation_ev2 = dfc_ffi_capability_flag(c.generation_ev2);
-    out->generation_ev3 = dfc_ffi_capability_flag(c.generation_ev3);
-    out->storage_2k = dfc_ffi_capability_flag(c.storage_2k);
-    out->storage_4k = dfc_ffi_capability_flag(c.storage_4k);
-    out->storage_8k = dfc_ffi_capability_flag(c.storage_8k);
-    out->storage_16k = dfc_ffi_capability_flag(c.storage_16k);
-    out->storage_32k = dfc_ffi_capability_flag(c.storage_32k);
-    out->ev2_secure_messaging = dfc_ffi_capability_flag(c.ev2_secure_messaging);
-    out->iso7816 = dfc_ffi_capability_flag(c.iso7816);
-    out->transaction_mac = dfc_ffi_capability_flag(c.transaction_mac);
-    out->secure_dynamic_messaging = dfc_ffi_capability_flag(c.secure_dynamic_messaging);
-    out->proximity_check = dfc_ffi_capability_flag(c.proximity_check);
-    out->virtual_card = dfc_ffi_capability_flag(c.virtual_card);
-    out->key_sets = dfc_ffi_capability_flag(c.key_sets);
-    out->delegated_applications = dfc_ffi_capability_flag(c.delegated_applications);
-    out->transaction_timer = dfc_ffi_capability_flag(c.transaction_timer);
-    out->application_capability_data = dfc_ffi_capability_flag(c.application_capability_data);
-    out->static_signature = dfc_ffi_capability_flag(c.static_signature);
-    out->auth_d40 = dfc_ffi_capability_flag(c.auth_d40);
-    out->auth_iso = dfc_ffi_capability_flag(c.auth_iso);
-    out->auth_aes = dfc_ffi_capability_flag(c.auth_aes);
-    out->emulator = dfc_ffi_capability_flag(c.emulator);
-    out->reader = dfc_ffi_capability_flag(c.reader);
-    out->der_decoder = dfc_ffi_capability_flag(c.der_decoder);
-    out->der_encoder = dfc_ffi_capability_flag(c.der_encoder);
-    out->text_codec = dfc_ffi_capability_flag(c.text_codec);
+    out->generation_ev1 = DFC_FFI_CAPABILITY_FLAG(c.generation_ev1);
+    out->generation_ev2 = DFC_FFI_CAPABILITY_FLAG(c.generation_ev2);
+    out->generation_ev3 = DFC_FFI_CAPABILITY_FLAG(c.generation_ev3);
+    out->storage_2k = DFC_FFI_CAPABILITY_FLAG(c.storage_2k);
+    out->storage_4k = DFC_FFI_CAPABILITY_FLAG(c.storage_4k);
+    out->storage_8k = DFC_FFI_CAPABILITY_FLAG(c.storage_8k);
+    out->storage_16k = DFC_FFI_CAPABILITY_FLAG(c.storage_16k);
+    out->storage_32k = DFC_FFI_CAPABILITY_FLAG(c.storage_32k);
+    out->ev2_secure_messaging = DFC_FFI_CAPABILITY_FLAG(c.ev2_secure_messaging);
+    out->iso7816 = DFC_FFI_CAPABILITY_FLAG(c.iso7816);
+    out->transaction_mac = DFC_FFI_CAPABILITY_FLAG(c.transaction_mac);
+    out->secure_dynamic_messaging = DFC_FFI_CAPABILITY_FLAG(c.secure_dynamic_messaging);
+    out->proximity_check = DFC_FFI_CAPABILITY_FLAG(c.proximity_check);
+    out->virtual_card = DFC_FFI_CAPABILITY_FLAG(c.virtual_card);
+    out->key_sets = DFC_FFI_CAPABILITY_FLAG(c.key_sets);
+    out->delegated_applications = DFC_FFI_CAPABILITY_FLAG(c.delegated_applications);
+    out->transaction_timer = DFC_FFI_CAPABILITY_FLAG(c.transaction_timer);
+    out->application_capability_data = DFC_FFI_CAPABILITY_FLAG(c.application_capability_data);
+    out->static_signature = DFC_FFI_CAPABILITY_FLAG(c.static_signature);
+    out->auth_d40 = DFC_FFI_CAPABILITY_FLAG(c.auth_d40);
+    out->auth_iso = DFC_FFI_CAPABILITY_FLAG(c.auth_iso);
+    out->auth_aes = DFC_FFI_CAPABILITY_FLAG(c.auth_aes);
+    out->emulator = DFC_FFI_CAPABILITY_FLAG(c.emulator);
+    out->reader = DFC_FFI_CAPABILITY_FLAG(c.reader);
+    out->der_decoder = DFC_FFI_CAPABILITY_FLAG(c.der_decoder);
+    out->der_encoder = DFC_FFI_CAPABILITY_FLAG(c.der_encoder);
+    out->text_codec = DFC_FFI_CAPABILITY_FLAG(c.text_codec);
     out->max_applications = DFC_MAX_APPS;
     out->max_files = DFC_MAX_FILES;
     out->max_keys = DFC_MAX_KEYS;
     out->file_pool_size = DFC_FILE_POOL_SIZE;
     out->key_pool_size = DFC_KEY_POOL_SIZE;
 }
+
+#undef DFC_FFI_CAPABILITY_FLAG
 
 void dfc_ffi_struct_sizes(DfcFfiStructSizes* out) {
     if(!out) return;
