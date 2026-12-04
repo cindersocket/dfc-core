@@ -189,6 +189,10 @@ class ReleaseInventoryTests(unittest.TestCase):
             )
             self.assertTrue((package / "native/CMakeLists.txt").is_file())
             self.assertTrue((package / "native/cmake/dfc-core-config.cmake.in").is_file())
+            self.assertEqual(
+                (ROOT / "tiny-crypto-c.rev").read_bytes(),
+                (package / "native/tiny-crypto-c.rev").read_bytes(),
+            )
             self.assertIn(
                 'cmake.source-dir = "native"',
                 (package / "pyproject.toml").read_text(encoding="utf-8"),

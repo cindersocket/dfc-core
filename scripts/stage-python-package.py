@@ -30,7 +30,7 @@ def main() -> None:
     for name in ("README.md", "pyproject.toml", "src"):
         copy(binding / name, destination / name)
     native = destination / "native"
-    for name in ("CMakeLists.txt", "LICENSE", "cmake", "ffi", "port", "src"):
+    for name in ("CMakeLists.txt", "LICENSE", "cmake", "ffi", "port", "src", "tiny-crypto-c.rev"):
         copy(ROOT / name, native / name)
 
     manifest = destination / "pyproject.toml"
