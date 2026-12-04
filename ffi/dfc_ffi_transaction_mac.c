@@ -6,10 +6,10 @@
 #include "dfc_transaction_mac.h"
 
 _Static_assert(
-    DFC_FFI_TRANSACTION_MAC_OK == DfcTransactionMacOk &&
-        DFC_FFI_TRANSACTION_MAC_INVALID == DfcTransactionMacInvalid &&
-        DFC_FFI_TRANSACTION_MAC_CAPACITY == DfcTransactionMacCapacity &&
-        DFC_FFI_TRANSACTION_MAC_CRYPTO_FAILED == DfcTransactionMacCryptoFailed,
+    (int)DFC_FFI_TRANSACTION_MAC_OK == (int)DfcTransactionMacOk &&
+        (int)DFC_FFI_TRANSACTION_MAC_INVALID == (int)DfcTransactionMacInvalid &&
+        (int)DFC_FFI_TRANSACTION_MAC_CAPACITY == (int)DfcTransactionMacCapacity &&
+        (int)DFC_FFI_TRANSACTION_MAC_CRYPTO_FAILED == (int)DfcTransactionMacCryptoFailed,
     "FFI transaction MAC status values drifted");
 
 struct DfcFfiTransactionMacVerifier {

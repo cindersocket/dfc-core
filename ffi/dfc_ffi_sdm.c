@@ -5,11 +5,12 @@
 #include "dfc_sdm.h"
 
 _Static_assert(
-    DFC_FFI_SDM_OK == DfcSdmVerifyOk && DFC_FFI_SDM_MALFORMED == DfcSdmVerifyMalformed &&
-        DFC_FFI_SDM_UNSUPPORTED == DfcSdmVerifyUnsupported &&
-        DFC_FFI_SDM_AUTHENTICATION_FAILED == DfcSdmVerifyAuthenticationFailed &&
-        DFC_FFI_SDM_BUFFER_TOO_SMALL == DfcSdmVerifyBufferTooSmall &&
-        DFC_FFI_SDM_CRYPTO_FAILED == DfcSdmVerifyCryptoFailed,
+    (int)DFC_FFI_SDM_OK == (int)DfcSdmVerifyOk &&
+        (int)DFC_FFI_SDM_MALFORMED == (int)DfcSdmVerifyMalformed &&
+        (int)DFC_FFI_SDM_UNSUPPORTED == (int)DfcSdmVerifyUnsupported &&
+        (int)DFC_FFI_SDM_AUTHENTICATION_FAILED == (int)DfcSdmVerifyAuthenticationFailed &&
+        (int)DFC_FFI_SDM_BUFFER_TOO_SMALL == (int)DfcSdmVerifyBufferTooSmall &&
+        (int)DFC_FFI_SDM_CRYPTO_FAILED == (int)DfcSdmVerifyCryptoFailed,
     "FFI SDM status values drifted");
 
 int32_t dfc_ffi_sdm_verify_ascii(
