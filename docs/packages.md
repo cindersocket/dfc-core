@@ -7,6 +7,9 @@ version drift before artifact construction begins.
 
 ## Consumer packages
 
+See the [install table](../README.md#install) for registry links and the
+binding guides.
+
 - C and C++ consumers use the signed source archive or a platform-native archive.
 - Python consumers install `dfc-core` from PyPI. CPython 3.11 through 3.14
   wheels cover Linux x86-64/arm64, macOS x86-64/arm64, and Windows x64; the
@@ -31,10 +34,10 @@ manifest, and then publishes those same bytes. PyPI, NuGet, and crates.io use
 short-lived identity tokens. Maven Central signing and portal credentials are
 confined to its release environment.
 
-Version `2.0.0` was released from the signed `v2.0.0` tag. The repository is
-preparing the unified `2.1.0` package set. Manual runs with `publish: false`
-perform the complete validation path and stop after uploading the verified
-bundle.
+Manual runs with `publish: false` perform the complete validation path and stop
+after uploading the verified bundle. See the
+[release history](https://github.com/cindersocket/dfc-core/releases) for signed
+release artifacts.
 
 Before the first publication, protect the `release`, `pypi`, `crates-io`,
 `nuget`, and `maven-central` environments. Register `release.yml` as the PyPI,

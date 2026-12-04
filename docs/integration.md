@@ -2,6 +2,9 @@
 
 This document explains how to add DFC core to a C project.
 
+Use a C11 compiler and either mbedTLS 3.x or
+[tiny-crypto-c](https://github.com/mistial-dev/tiny-crypto-c).
+
 ## 1. Add the source files
 
 Add these include directories:
@@ -58,10 +61,11 @@ Select exactly one backend. The tiny-crypto-c feature macros must match across
 DFC and the library sources because they affect context layouts.
 
 `src/dfc_an10922.h` exposes allocation-free key diversification for AES-128,
-two-key TDEA, and three-key TDEA. The implementation reuses one prepared cipher
-context for the complete derivation and clears its key schedule and intermediate
-tags before returning. Because it lives in its own translation unit, a static
-embedded link does not retain it unless the application calls it.
+two-key TDEA, and three-key TDEA through `dfc_an10922_diversify`. It preserves
+DESFire key-version bits in TDEA outputs. The implementation reuses one
+prepared cipher context for the complete derivation and clears its key schedule
+and intermediate tags before returning. Because it lives in its own translation
+unit, a static embedded link does not retain it unless the application calls it.
 
 ## 4. Select a feature profile
 
@@ -235,3 +239,35 @@ On the target, verify these items:
 - Assertions have the required product behavior.
 - AES, DES, 2-key 3DES, and 3-key 3DES authentication pass known vectors.
 - Sensitive log output is disabled in production.
+
+## Decode and verify reader responses
+
+Successful reader responses remain available as raw bytes. To read named
+fields, pass the clear payload to an allocation-free decoder in
+[`dfc_response.h`](../src/dfc_response.h).
+
+```c
+DfcResponseFileSettings settings;
+if(dfc_response_decode_file_settings(data, data_len, &settings) ==
+   DfcResponseDecodeOk) {
+    printf("file type %u, communication mode %u\n",
+           settings.type,
+           settings.communication_mode);
+}
+```
+
+List decoders write to caller-owned arrays and report the required item count
+when capacity is insufficient.
+
+[`dfc_sdm.h`](../src/dfc_sdm.h) verifies ASCII Secure Dynamic Messaging
+responses without heap allocation. It authenticates the configured external
+byte range before returning mirrored card data or decrypted file bytes.
+Applications store read-counter history and reject replayed messages.
+
+[`dfc_transaction_mac.h`](../src/dfc_transaction_mac.h) builds authenticated
+transaction input from typed operations and verifies the returned counter and
+MAC. It documents the supported commands, fields, padding, and operation
+order. Applications retain counter history and reject duplicate receipts.
+
+The [binding guides](../README.md#install) link to examples that send commands
+to a virtual card, decode replies, and verify SDM or Transaction MAC output.
