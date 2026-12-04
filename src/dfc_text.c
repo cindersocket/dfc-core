@@ -1057,7 +1057,7 @@ static bool parse_applications(P* p) {
         Line probe;
         // The key-set block replaces the ordinary key list.
         if(lookup(p, selector, &probe, false)) {
-            app->key_len = dfc_credential_key_length(app->key_settings_2);
+            app->key_len = (uint8_t)dfc_credential_key_length(app->key_settings_2);
             if(!parse_key_sets(p, prefix, app)) return false;
         } else {
             if(p->failed) return false;

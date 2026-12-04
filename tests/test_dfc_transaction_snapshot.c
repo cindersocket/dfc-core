@@ -997,6 +997,26 @@ static MunitResult test_invalid_snapshot_abort_retires_active_transaction(
 }
 
 static MunitResult
+    test_oversized_file_count_fails_closed(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    SnapshotFixture fixture;
+    fixture_open(&fixture);
+    begin_transaction(&fixture);
+    DfcFileCount file_count = fixture.credential.num_files;
+    fixture.credential.num_files = (DfcFileCount)(DFC_MAX_FILES + 1u);
+
+    munit_assert_true(dfc_emulator_abort_transaction_snapshot(fixture.session->emulator));
+    munit_assert_false(fixture.session->emulator->transaction_snapshot_active);
+    munit_assert_null(fixture.session->emulator->transaction_snapshot_pool);
+    munit_assert_true(fixture.credential.dirty);
+
+    fixture.credential.num_files = file_count;
+    fixture_close(&fixture);
+    return MUNIT_OK;
+}
+
+static MunitResult
     test_missing_snapshot_pool_fails_closed(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -1146,6 +1166,12 @@ static MunitTest tests[] = {
      NULL},
     {"/invalid-snapshot-abort-retires",
      test_invalid_snapshot_abort_retires_active_transaction,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/oversized-file-count-fails-closed",
+     test_oversized_file_count_fails_closed,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

@@ -201,6 +201,7 @@ bool dfc_emulator_transaction_snapshot_capture_file(DfcEmulator* emulator, size_
        transaction_file_bit(emulator->transaction_snapshot_captured, file_index))
         return true;
     if((file->data_len && !emulator->transaction_snapshot_pool) ||
+       emulator->transaction_snapshot_pool_capacity > DFC_FILE_POOL_SIZE ||
        file->data_len > emulator->transaction_snapshot_pool_capacity ||
        emulator->transaction_snapshot_pool_length >
            emulator->transaction_snapshot_pool_capacity - file->data_len)
@@ -209,7 +210,7 @@ bool dfc_emulator_transaction_snapshot_capture_file(DfcEmulator* emulator, size_
     if(file->data_len && !data) return false;
     size_t offset = emulator->transaction_snapshot_pool_length;
     if(file->data_len) memcpy(emulator->transaction_snapshot_pool + offset, data, file->data_len);
-    emulator->transaction_snapshot_offsets[file_index] = offset;
+    emulator->transaction_snapshot_offsets[file_index] = (DfcTransactionSnapshotOffset)offset;
     emulator->transaction_snapshot_record_counts[file_index] =
         (file->type == DFC_FILE_TYPE_LINEAR_RECORD || file->type == DFC_FILE_TYPE_CYCLIC_RECORD) ?
             file->state.record.count :
@@ -294,9 +295,11 @@ bool dfc_emulator_transaction_snapshot_mirror_write(
 bool dfc_emulator_abort_transaction_snapshot(DfcEmulator* emulator) {
     if(!emulator->transaction_snapshot_active) return false;
 
-    bool valid = emulator->transaction_snapshot_pool_length <=
-                 emulator->transaction_snapshot_pool_capacity;
-    for(size_t index = 0; index < emulator->credential->num_files; index++) {
+    size_t file_count = emulator->credential->num_files;
+    bool valid = file_count <= DFC_MAX_FILES && emulator->transaction_snapshot_pool_length <=
+                                                    emulator->transaction_snapshot_pool_capacity;
+    if(file_count > DFC_MAX_FILES) file_count = DFC_MAX_FILES;
+    for(size_t index = 0; index < file_count; index++) {
         const DfcFile* file = &emulator->credential->files[index];
         if(!dfc_emulator_transaction_snapshot_owns_app(emulator, file->app_index) ||
            !file->transaction_pending || !transaction_file_has_data(file) ||
@@ -315,7 +318,7 @@ bool dfc_emulator_abort_transaction_snapshot(DfcEmulator* emulator) {
     if(!valid) {
         // The committed preimage is no longer trustworthy. Never publish the
         // staged bytes as clean data when recovery cannot be proven safe.
-        for(size_t index = 0; index < emulator->credential->num_files; index++) {
+        for(size_t index = 0; index < file_count; index++) {
             DfcFile* file = &emulator->credential->files[index];
             if(!dfc_emulator_transaction_snapshot_owns_app(emulator, file->app_index) ||
                !file->transaction_pending || !transaction_file_has_data(file))
@@ -331,7 +334,7 @@ bool dfc_emulator_abort_transaction_snapshot(DfcEmulator* emulator) {
         transaction_snapshot_clear_state(emulator);
         return true;
     }
-    for(size_t index = 0; index < emulator->credential->num_files; index++) {
+    for(size_t index = 0; index < file_count; index++) {
         DfcFile* file = &emulator->credential->files[index];
         if(!dfc_emulator_transaction_snapshot_owns_app(emulator, file->app_index)) continue;
         if(valid && file->transaction_pending && transaction_file_has_data(file)) {

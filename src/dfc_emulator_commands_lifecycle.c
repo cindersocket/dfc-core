@@ -541,7 +541,6 @@ void dfc_emulator_command_get_file_settings(
         // (measured on a genuine EV3: 03 00 F0F0 040000 040000 010000).
         dfc_bytebuf_append_byte(tx_buffer, file->type);
         dfc_bytebuf_append_byte(tx_buffer, file->comm_settings);
-        uint8_t rights_wire[2];
         dfc_emulator_command_access_rights_to_wire(file->access_rights, rights_wire);
         dfc_bytebuf_append_bytes(tx_buffer, rights_wire, sizeof(rights_wire));
         // The count is the COMMITTED one: a record staged in the open transaction is

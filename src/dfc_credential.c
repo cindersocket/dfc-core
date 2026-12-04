@@ -570,7 +570,7 @@ bool dfc_credential_key_set_set_initialized(
     if(!data || key_set_number >= app->num_key_sets) return false;
     size_t mask_offset = 2u * app->num_key_sets;
     uint16_t mask = (uint16_t)(data[mask_offset] | ((uint16_t)data[mask_offset + 1] << 8));
-    uint16_t bit = (uint16_t)1u << key_set_number;
+    uint16_t bit = (uint16_t)((uint16_t)1u << key_set_number);
     mask = initialized ? (uint16_t)(mask | bit) : (uint16_t)(mask & (uint16_t)~bit);
     data[mask_offset] = (uint8_t)mask;
     data[mask_offset + 1] = (uint8_t)(mask >> 8);
@@ -1044,7 +1044,7 @@ bool dfc_credential_roll_key_set(
     }
     const uint8_t* active_type = dfc_credential_key_set_type_const(credential, app, 0);
     if(!active_type) return false;
-    app->key_len = dfc_key_set_type_length(*active_type);
+    app->key_len = (uint8_t)dfc_key_set_type_length(*active_type);
     app->key_settings_2 = (uint8_t)((app->key_settings_2 & ~DFC_KEY_TYPE_MASK) |
                                     dfc_key_type_for_set_type(*active_type));
     return true;

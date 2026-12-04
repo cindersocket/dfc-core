@@ -913,7 +913,7 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
     if(c->picc_num_keys > DFC_MAX_KEYS) return DfcDerMalformed;
     if(c->picc_ats_len > DFC_PICC_ATS_MAX) return DfcDerMalformed;
     uint8_t picc_commands = dfc_credential_picc_auth_commands(c);
-    if(picc_commands & (uint8_t)~DFC_AUTH_COMMAND_ALL) return DfcDerMalformed;
+    if(picc_commands & (uint8_t)(UINT8_MAX ^ DFC_AUTH_COMMAND_ALL)) return DfcDerMalformed;
     if(c->picc_has_preferred_auth_command &&
        (c->picc_preferred_auth_command == 0 ||
         (c->picc_preferred_auth_command & (c->picc_preferred_auth_command - 1u)) != 0 ||
@@ -926,8 +926,8 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
     uint8_t picc_allowed =
         dfc_credential_possible_auth_commands(c->picc_key_settings_2, c->card.generation) |
         DFC_AUTH_COMMAND_ISO7816;
-    if(picc_commands & (uint8_t)~picc_allowed) return DfcDerMalformed;
-    if(picc_commands & (uint8_t)~dfc_credential_compiled_auth_commands()) {
+    if(picc_commands & (uint8_t)(UINT8_MAX ^ picc_allowed)) return DfcDerMalformed;
+    if(picc_commands & (uint8_t)(UINT8_MAX ^ dfc_credential_compiled_auth_commands())) {
         return DfcDerUnsupported;
     }
     if(c->picc_has_preferred_auth_command &&
@@ -938,7 +938,8 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
        (picc_commands & (DFC_AUTH_COMMAND_EV2_FIRST | DFC_AUTH_COMMAND_EV2_NON_FIRST))) {
         return DfcDerMalformed;
     }
-    if(c->picc_has_sm_disable && (c->picc_sm_disable & (uint8_t)~DFC_SM_DISABLE_VALID_MASK)) {
+    if(c->picc_has_sm_disable &&
+       (c->picc_sm_disable & (uint8_t)(UINT8_MAX ^ DFC_SM_DISABLE_VALID_MASK))) {
         return DfcDerMalformed;
     }
 
@@ -970,7 +971,7 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
     for(size_t i = 0; i < c->num_apps; i++) {
         const DfcApplication* a = &c->apps[i];
         uint8_t commands = dfc_credential_app_auth_commands(c, a);
-        if(commands & (uint8_t)~DFC_AUTH_COMMAND_ALL) return DfcDerMalformed;
+        if(commands & (uint8_t)(UINT8_MAX ^ DFC_AUTH_COMMAND_ALL)) return DfcDerMalformed;
         if(a->has_preferred_auth_command &&
            (a->preferred_auth_command == 0 ||
             (a->preferred_auth_command & (a->preferred_auth_command - 1u)) != 0 ||
@@ -983,8 +984,8 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
         uint8_t allowed =
             dfc_credential_possible_auth_commands(a->key_settings_2, c->card.generation) |
             DFC_AUTH_COMMAND_ISO7816;
-        if(commands & (uint8_t)~allowed) return DfcDerMalformed;
-        if(commands & (uint8_t)~dfc_credential_compiled_auth_commands()) {
+        if(commands & (uint8_t)(UINT8_MAX ^ allowed)) return DfcDerMalformed;
+        if(commands & (uint8_t)(UINT8_MAX ^ dfc_credential_compiled_auth_commands())) {
             return DfcDerUnsupported;
         }
         if(a->has_preferred_auth_command &&
@@ -995,7 +996,8 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
            (commands & (DFC_AUTH_COMMAND_EV2_FIRST | DFC_AUTH_COMMAND_EV2_NON_FIRST))) {
             return DfcDerMalformed;
         }
-        if(a->has_sm_disable && (a->sm_disable & (uint8_t)~DFC_SM_DISABLE_VALID_MASK)) {
+        if(a->has_sm_disable &&
+           (a->sm_disable & (uint8_t)(UINT8_MAX ^ DFC_SM_DISABLE_VALID_MASK))) {
             return DfcDerMalformed;
         }
         (void)a;
@@ -2128,7 +2130,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         credential->picc_preferred_auth_command = (uint8_t)(1u << picc_auth);
         credential->picc_has_preferred_auth_command = true;
     }
-    credential->picc_key_len = dfc_credential_key_length(credential->picc_key_settings_2);
+    credential->picc_key_len = (uint8_t)dfc_credential_key_length(credential->picc_key_settings_2);
     if(!r_default_false(&pf, PICC_RANDOM_ID, &credential->picc_random_id)) {
         return DfcDerMalformed;
     }
@@ -2268,7 +2270,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
             app->preferred_auth_command = (uint8_t)(1u << app_auth);
             app->has_preferred_auth_command = true;
         }
-        app->key_len = dfc_credential_key_length(app->key_settings_2);
+        app->key_len = (uint8_t)dfc_credential_key_length(app->key_settings_2);
 
         const uint8_t* akeys = f_get(&af, APP_KEYS);
         const uint8_t* aksets = f_get(&af, APP_KEY_SETS);

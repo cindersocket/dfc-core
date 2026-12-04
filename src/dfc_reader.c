@@ -165,7 +165,7 @@ static void open_legacy_session(
     session->key_no = key_no;
     session->sm.cipher = cipher;
     memcpy(session->sm.session_key, session_key, session_key_len);
-    session->sm.session_key_len = session_key_len;
+    session->sm.session_key_len = (uint8_t)session_key_len;
     // Every EV1 session starts from a zero IV; a legacy session never chains.
     memset(session->sm.iv, 0, sizeof(session->sm.iv));
 }

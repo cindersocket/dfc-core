@@ -541,7 +541,7 @@ int32_t dfc_ffi_credential_add_application(
     memcpy(app->aid, a->aid, sizeof(app->aid));
     app->has_iso_file_id = a->has_iso_file_id != 0;
     app->iso_file_id = a->iso_file_id;
-    app->iso_aid_len = a->df_name_len;
+    app->iso_aid_len = (uint8_t)a->df_name_len;
     memcpy(app->iso_aid, a->df_name, a->df_name_len);
     app->key_settings_1 = a->key_settings_1;
     app->key_settings_2 = a->key_settings_2;
@@ -553,7 +553,7 @@ int32_t dfc_ffi_credential_add_application(
     app->has_sm_disable = a->has_sm_disable != 0;
     app->sm_disable = a->sm_disable;
     app->delete_with_app_master = a->delete_with_app_master != 0;
-    app->key_len = a->key_len;
+    app->key_len = (uint8_t)a->key_len;
 
     if(a->num_key_sets >= DFC_KEY_SET_MINIMUM_COUNT) {
 #if DFC_ENABLE_KEY_SETS
@@ -677,7 +677,7 @@ int32_t dfc_ffi_credential_add_file(
     }
     DfcFile* file = &c->files[c->num_files];
     memset(file, 0, sizeof(*file));
-    file->app_index = owner;
+    file->app_index = (uint8_t)owner;
     file->data_offset = DFC_FILE_POOL_NONE;
     file->number = f->number;
     file->type = f->type;

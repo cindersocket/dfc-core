@@ -285,7 +285,7 @@ static DfcSdmRenderStatus
     DFC_UNUSED(counter);
     emulator->sdm_read_cache_valid = true;
     emulator->sdm_read_cache_file_number = file->number;
-    emulator->sdm_read_cache_family = family;
+    emulator->sdm_read_cache_family = (uint8_t)family;
     emulator->sdm_read_cache_len = file->data_len;
     status = DfcSdmRenderOk;
 

@@ -266,7 +266,8 @@ static void dfc_emulator_command_change_key_d40(
     }
 
     uint16_t expected_crc = crc16_iso14443(clear, key_len);
-    uint16_t actual_crc = (uint16_t)clear[key_len] | ((uint16_t)clear[key_len + 1] << 8);
+    uint16_t actual_crc =
+        (uint16_t)((uint16_t)clear[key_len] | ((uint16_t)clear[key_len + 1] << 8));
     if(expected_crc != actual_crc) {
         dfc_secure_wipe(clear, sizeof(clear));
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
@@ -297,8 +298,8 @@ static void dfc_emulator_command_change_key_d40(
         }
 
         uint16_t expected_new_crc = crc16_iso14443(new_key, key_len);
-        uint16_t actual_new_crc = (uint16_t)clear[crc2_offset] |
-                                  ((uint16_t)clear[crc2_offset + 1] << 8);
+        uint16_t actual_new_crc =
+            (uint16_t)((uint16_t)clear[crc2_offset] | ((uint16_t)clear[crc2_offset + 1] << 8));
         if(expected_new_crc != actual_new_crc) {
             dfc_secure_wipe(new_key, sizeof(new_key));
             dfc_secure_wipe(clear, sizeof(clear));
@@ -1449,7 +1450,7 @@ void dfc_emulator_command_set_configuration(
         }
         uint8_t reserved = sm_data[0];
         uint8_t mask = sm_data[1];
-        if(reserved != 0x00 || (mask & (uint8_t)~DFC_SM_DISABLE_VALID_MASK) != 0) {
+        if(reserved != 0x00 || (mask & (uint8_t)(UINT8_MAX ^ DFC_SM_DISABLE_VALID_MASK)) != 0) {
             dfc_secure_wipe(clear, sizeof(clear));
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
