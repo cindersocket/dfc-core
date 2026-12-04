@@ -120,6 +120,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
       - uses: astral-sh/setup-uv@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Install the Android NDK
@@ -498,6 +499,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
       - name: Install the Android NDK
         run: ./scripts/install-android-ndk.sh
       - name: Build four-ABI AAR, minified sample, and lint
