@@ -63,6 +63,14 @@ make -C tests test SANITIZE=address,undefined
 make -C tests test CC=clang SANITIZE=memory
 ```
 
+To reproduce an Ubuntu pull-request job through Docker, use the repository
+wrapper. It builds the compact local runner image with the tools that GitHub's
+hosted Ubuntu image already supplies:
+
+```sh
+./scripts/act-ci.sh pull_request -j format-docs
+```
+
 The test command builds and runs every unit suite and checks that each
 reduced build profile compiles.
 
@@ -141,6 +149,9 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build
 ```
+
+`ctest` runs the CMake integration smoke tests. Run `make -C tests test` for
+the complete native unit suite, including the capture replay contract.
 
 ## Use it from .NET
 

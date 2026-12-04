@@ -16,7 +16,7 @@ scan
 exchange native-apdu 90CA00000E4F49D30F22E110D276000085010000 => 9100
 exchange native-apdu 905A0000034F49D300 => 9100
 exchange native CD0114E100E0EE100000 => 00
-exchange native C10300EEEE080000030000 => 00
+exchange native C103031400EEEE080000030000 => 00
 
 # Canonical to alternate, then alternate to canonical, without carrying chain state.
 exchange native-apdu 903D00000B010000000400001112131400 => 9100

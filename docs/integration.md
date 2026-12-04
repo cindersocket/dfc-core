@@ -138,6 +138,9 @@ cmake --build build
 ctest --test-dir build
 ```
 
+`ctest` checks the configured CMake products. The complete native unit suite
+and capture replay contract run through `make -C tests test`.
+
 These cache variables select the build:
 
 | Variable | Default | Values |

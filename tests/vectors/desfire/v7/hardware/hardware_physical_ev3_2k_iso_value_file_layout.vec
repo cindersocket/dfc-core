@@ -1,0 +1,13 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: Value files keep the fixed layout in an ISO-file-ID application
+case-id: hardware-physical-ev3-2k-iso-value-file-layout
+origin: physical-card
+requires: ev3
+source: destructive hardware setup with fixed and ISO-extended CreateValueFile forms
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+exchange native-apdu 90CA000005D4D4D40FA100 => 9100
+exchange native-apdu 905A000003D4D4D400 => 9100
+exchange native-apdu 90CC0000110100EEEE00000000640000000A0000000100 => 9100
+exchange native-apdu 90CC00001301011000EEEE00000000640000000A0000000100 => 917E

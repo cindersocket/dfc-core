@@ -125,7 +125,7 @@ impl TargetSnapshot {
             0 => Selection::None,
             1 => Selection::Picc,
             2 => Selection::Application,
-            _ => unreachable!("native PICC returned an invalid selection state"),
+            _ => Selection::None,
         }
     }
 
@@ -155,7 +155,7 @@ impl TargetSnapshot {
             value if value == PiccAuthenticationMode::Aes as u8 => {
                 Some(PiccAuthenticationMode::Aes)
             }
-            _ => unreachable!("native PICC returned an invalid authentication mode"),
+            _ => None,
         }
     }
 

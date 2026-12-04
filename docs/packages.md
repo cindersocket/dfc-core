@@ -15,7 +15,7 @@ version drift before artifact construction begins.
 - Java consumers use `com.cindersocket:dfc-core` plus its matching native
   classifier for their operating system and architecture.
 - Android consumers use `com.cindersocket:dfc-core-android`.
-- .NET consumers use `Dfc`, which carries native libraries under `runtimes/`.
+- .NET consumers use `CinderSocket.Dfc`, which carries native libraries under `runtimes/`.
 
 Package metadata records its description, license, repository location, and
 security reporting link where the registry supports one. Examples are tested
@@ -31,8 +31,10 @@ manifest, and then publishes those same bytes. PyPI, NuGet, and crates.io use
 short-lived identity tokens. Maven Central signing and portal credentials are
 confined to its release environment.
 
-The `2.0.0` entry remains unreleased. Manual runs with `publish: false` perform
-the complete validation path and stop after uploading the verified bundle.
+Version `2.0.0` was released from the signed `v2.0.0` tag. The repository is
+preparing the unified `2.1.0` package set. Manual runs with `publish: false`
+perform the complete validation path and stop after uploading the verified
+bundle.
 
 Before the first publication, protect the `release`, `pypi`, `crates-io`,
 `nuget`, and `maven-central` environments. Register `release.yml` as the PyPI,

@@ -1,0 +1,15 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: Read_Sig malformed lengths and nonzero address return 0C
+case-id: hardware-physical-ev3-2k-read-signature-boundaries
+origin: physical-card
+requires: static-signature
+source: non-destructive native command probes
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+picc-static-signature: 9D4FB9977C060FF698EF08DC1B98529FC37C89991F154C72891ABE036AB40655C4D12C4D18E421D95B5EE766F4F41EE2AA760DB2DD8CC0DC
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 903C000000 => 910C
+exchange native-apdu 903C0000010100 => 910C
+exchange native-apdu 903C000002000000 => 910C
+exchange native-apdu 903C0000010000 => 9D4FB9977C060FF698EF08DC1B98529FC37C89991F154C72891ABE036AB40655C4D12C4D18E421D95B5EE766F4F41EE2AA760DB2DD8CC0DC9190

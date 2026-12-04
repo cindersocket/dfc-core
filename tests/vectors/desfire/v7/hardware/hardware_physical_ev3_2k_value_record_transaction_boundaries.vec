@@ -1,0 +1,31 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: Value free-read option does not bypass denied rights and record clear supersedes staged work
+case-id: hardware-physical-ev3-2k-value-record-transaction-boundaries
+origin: physical-card
+requires: ev2,record-files
+source: destructive hardware setup with unauthenticated value reads and record transactions
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+exchange native-apdu 90CA000005C9C9C90F8100 => 9100
+exchange native-apdu 905A000003C9C9C900 => 9100
+inject-random 859C1EF13882077B2DC33C1B1CA3EFDE
+inject-random D55397B6
+exchange native-apdu 9071000002000000 => B6932323ADC7EF2123BB6D3783E0C60191AF
+exchange native-apdu 90AF000020C8A331FF8EDD3DB175E1545DBEFB760BD76348D1EB1A1940B64D3EA7505C3EC700 => B1879F7126C2432EE3574966D31F1FDCD3D3F4804BDE286ED15EBAAF120117EF9100
+exchange native-apdu 90CC0000190100FFFF9CFFFFFF6400000025000000023AD75097CD2375E500 => F02A63BF069771A89100
+exchange native-apdu 90CC0000190200FFFF9CFFFFFF640000002500000003858313FB8CCB15DF00 => B52D7806BBCCB5169100
+exchange native-apdu 90C10000120300EEEE0400000400004697C9FBDAFFBB9C00 => 2501B0D0674FB8419100
+exchange native-apdu 905A000003C9C9C900 => 9100
+exchange native-apdu 906C0000010100 => 919D
+exchange native-apdu 906C0000010200 => 919D
+exchange native-apdu 903B00000B030000000400000102030400 => 9100
+exchange native-apdu 90EB0000010300 => 9100
+exchange native-apdu 90C7000000 => 9100
+exchange native-apdu 90F50000010300 => 0300EEEE0400000400000000009100
+exchange native-apdu 903B00000B030000000400001122334400 => 9100
+exchange native-apdu 90C7000000 => 9100
+exchange native-apdu 90DB00000E03000000000000040000A1A2A3A400 => 9100
+exchange native-apdu 90EB0000010300 => 9100
+exchange native-apdu 90C7000000 => 9100
+exchange native-apdu 90F50000010300 => 0300EEEE0400000400000000009100

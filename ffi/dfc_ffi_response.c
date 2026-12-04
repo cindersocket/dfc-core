@@ -4,6 +4,15 @@
 
 #include "dfc_response.h"
 
+#if DFC_ENABLE_READER
+_Static_assert(
+    DFC_FFI_RESPONSE_OK == 0 && DfcResponseDecodeOk == 0 && DFC_FFI_RESPONSE_MALFORMED == 1 &&
+        DfcResponseDecodeMalformed == 1 && DFC_FFI_RESPONSE_UNSUPPORTED == 2 &&
+        DfcResponseDecodeUnsupported == 2 && DFC_FFI_RESPONSE_BUFFER_TOO_SMALL == 3 &&
+        DfcResponseDecodeBufferTooSmall == 3,
+    "FFI response status values drifted");
+#endif
+
 int32_t dfc_ffi_response_decode_version(
     const uint8_t* response,
     size_t response_len,

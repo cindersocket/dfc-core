@@ -181,7 +181,7 @@ CLOSED_READER_CALLS: list[tuple[str, Callable[[Reader], object]]] = [
     (
         "create_delegated_application",
         lambda reader: reader.create_delegated_application(
-            bytes(19), bytes(16), bytes(16), bytes(7), bytes(16), 0
+            bytes(10), bytes(16), bytes(16), bytes(7), bytes(16), 0
         ),
     ),
     (
@@ -226,7 +226,7 @@ REENTRANT_CLOSE_READER_CALLS: list[tuple[str, Callable[[Reader], object], str | 
     (
         "create_delegated_application",
         lambda reader: reader.create_delegated_application(
-            bytes(19), bytes(16), bytes(16), bytes(7), bytes(16), 0
+            bytes(10), bytes(16), bytes(16), bytes(7), bytes(16), 0
         ),
         "dfc_ffi_reader_create_delegated_application_begin",
     ),
@@ -627,7 +627,9 @@ def test_transport_callback_rejects_every_reader_native_call(
 
 def test_abi_sizes_and_field_fingerprint() -> None:
     library = _native.library()
-    assert capabilities().abi_version == _native.ABI_VERSION
+    reported = capabilities()
+    assert reported.abi_version == _native.ABI_VERSION
+    assert {"storage_16k", "storage_32k"} <= reported.features
     assert [name for name, _type in _native.StructSizes._fields_] == [
         name for name, _type_name in _native.LAYOUT_SIZE_FIELDS
     ]
@@ -655,6 +657,24 @@ def test_delete_with_app_master_round_trips_through_public_model() -> None:
         encoded = credential.encode()
     with Credential.decode(encoded) as decoded:
         assert decoded.model().applications[0].delete_with_app_master
+
+
+def test_card_runtime_policies_round_trip_through_public_model() -> None:
+    text = MAXIMAL_TEXT_FIXTURE.read_text().replace(
+        "Card Software Version: 04 01 01 03 00 1A 05\n",
+        "Card Software Version: 04 01 01 03 00 1A 05\n"
+        "Card Nonvolatile Memory High Water: 1536\n"
+        "Card EV2 NonFirst Resets Command Counter: 1\n",
+    )
+    with Credential.parse(text) as credential:
+        card = credential.model().card
+        assert card.nonvolatile_memory_high_water == 1536
+        assert card.ev2_nonfirst_resets_command_counter
+        encoded = credential.encode()
+    with Credential.decode(encoded) as decoded:
+        card = decoded.model().card
+        assert card.nonvolatile_memory_high_water == 1536
+        assert card.ev2_nonfirst_resets_command_counter
 
 
 def test_additional_access_rights_round_trip_through_public_model() -> None:
@@ -721,10 +741,13 @@ def test_mismatched_native_layout_is_rejected_before_handles() -> None:
         _native.require_layout_fingerprint(_native.layout_fingerprint() ^ 1)
 
 
+@pytest.mark.layout_mismatch
 def test_mismatched_native_library_fails_before_handle_creation() -> None:
+    assert os.environ.get("DFC_EXPECT_LAYOUT_MISMATCH") == "1", (
+        "layout mismatch test requires DFC_EXPECT_LAYOUT_MISMATCH=1"
+    )
     library = os.environ.get("DFC_MISMATCH_LIBRARY_PATH")
-    if not library:
-        pytest.skip("mismatched native test library was not built")
+    assert library, "layout mismatch test requires DFC_MISMATCH_LIBRARY_PATH"
     environment = os.environ.copy()
     environment["DFC_LIBRARY_PATH"] = library
     process = subprocess.run(
@@ -841,6 +864,38 @@ def test_caller_integers_are_refused_not_narrowed(
         with Reader(picc) as reader:
             with pytest.raises(InvalidArgumentError):
                 call(reader, picc)
+            assert reader.exchange(Command.get_version()).status == 0
+
+
+def test_reader_rejects_short_fixed_inputs_before_native_calls() -> None:
+    credential = Credential.decode(FIXTURE.read_bytes())
+    with VirtualPicc(credential) as picc:
+        picc.activate()
+        with Reader(picc) as reader:
+            with pytest.raises(ValueError, match="EV2 keys"):
+                reader.authenticate_ev2(0, bytes(15), random_a=bytes(16))
+            with pytest.raises(ValueError, match="capabilities"):
+                reader.authenticate_ev2(0, bytes(16), random_a=bytes(16), capabilities=b"x")
+            with pytest.raises(ValueError, match="non-first"):
+                reader.authenticate_ev2(
+                    0, bytes(16), first=False, random_a=bytes(16), capabilities=bytes(6)
+                )
+            valid = (bytes(18), bytes(16), bytes(16), bytes(7), bytes(16), 0)
+            invalid = [
+                (bytes(17), *valid[1:]),
+                (valid[0], bytes(15), *valid[2:]),
+                (*valid[:2], bytes(15), *valid[3:]),
+                (*valid[:3], bytes(6), *valid[4:]),
+                (*valid[:4], bytes(15), valid[5]),
+            ]
+            for values in invalid:
+                with pytest.raises(ValueError):
+                    reader.create_delegated_application(*values)
+            for current_key in (bytes(1), bytes(15), bytes(17)):
+                with pytest.raises(ValueError, match="current_key"):
+                    reader.change_key_cryptogram(
+                        1, bytes(16), current_key, aes_key=True, new_version=0
+                    )
             assert reader.exchange(Command.get_version()).status == 0
 
 

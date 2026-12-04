@@ -47,6 +47,7 @@ class SecurityPolicyTests(unittest.TestCase):
                 if released
                 else f"| {current.rsplit('.', 1)[0]}.x (unreleased) | Development fixes |"
             ),
+            "| 2.0.x | Supported |",
             (
                 "| 1.2.x | Not supported |"
                 if released

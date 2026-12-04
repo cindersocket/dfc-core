@@ -1,10 +1,10 @@
 # Changelog
 
-## 2.0.0 (Unreleased)
+## 2.1.0 (2026-12-04)
 
 - Advance credential writers to version 7 for the application
   `Delete With AppMaster` field. Readers continue to accept versions 4 through
-  6, and saving a loaded version 6 credential upgrades it to version 7.
+  7, and saving a loaded version 6 credential upgrades it to version 7.
 - Allow delegated applications to replace an occupied slot with the same AID
   while keeping failed replacement attempts atomic.
 - Add a physical-card capture for same-AID delegated replacement and raw
@@ -19,6 +19,10 @@
   reader frame size both allow them.
 - Add physical-card captures for additional access-right limits and
   two-application transactions, including the rejected eighth rights set.
+- Model the captured EV3 NonFirst counter behavior for both 2K and 4K cards.
+
+## 2.0.0 (2026-10-26)
+
 - Add allocation-free AN10922 key diversification for AES-128, two-key TDEA,
   and three-key TDEA, including DESFire key-version preservation (#19).
 - Add allocation-free typed decoders for GetVersion, application and file

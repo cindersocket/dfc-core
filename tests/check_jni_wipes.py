@@ -10,13 +10,14 @@ def problems(source: str) -> list[str]:
     raw_frees = [
         f"{line_number}: {line.strip()}"
         for line_number, line in enumerate(source.splitlines(), 1)
-        if re.search(r"\bfree\(", line) and line.strip() != "free(buffer);"
+        if re.search(r"\bfree\(", line) and line.strip() not in {"free(buffer);", "free(entry);"}
     ]
     if raw_frees:
         failures.append("JNI heap buffer bypasses wipe-before-free:\n" + "\n".join(raw_frees))
 
     required = {
         "central heap cleanup": "void secure_free(void* buffer, size_t length)",
+        "handle registry cleanup": "dfc_ffi_secure_zero(entry, sizeof(*entry))",
         "activation stack": "dfc_ffi_secure_zero(&activation, sizeof(activation))",
         "snapshot stack": "dfc_ffi_secure_zero(&snapshot, sizeof(snapshot))",
         "reader state stack": "dfc_ffi_secure_zero(&state, sizeof(state))",
@@ -50,7 +51,7 @@ def problems(source: str) -> list[str]:
         "an10922Diversify": {"master_bytes": 2, "input_bytes": 2},
         "decode_fixed": {"response_bytes": 2},
         "responseDecodeKeyVersion": {"response_bytes": 2},
-        "sdmVerify": {"meta_bytes": 4, "file_bytes": 4},
+        "sdmVerify": {"meta_bytes": 5, "file_bytes": 4},
         "transactionMacCreate": {"key_bytes": 2, "uid_bytes": 2},
         "transactionMacAddReaderId": {"current_bytes": 2, "previous_bytes": 2},
         "transactionMacVerify": {"mac_bytes": 2},
@@ -99,6 +100,7 @@ def main() -> None:
     failures = problems(source)
     mutants = (
         source.replace("dfc_ffi_secure_zero(&snapshot, sizeof(snapshot));", ""),
+        source.replace("dfc_ffi_secure_zero(entry, sizeof(*entry));", ""),
         source.replace("make_array_and_wipe", "make_array"),
         re.sub(
             r"dfc_ffi_picc_create_take\s*\(\s*&credential\b",

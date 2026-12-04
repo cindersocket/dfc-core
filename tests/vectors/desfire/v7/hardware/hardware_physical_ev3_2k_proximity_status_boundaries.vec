@@ -1,0 +1,21 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: Proximity commands distinguish missing preparation from bad length
+case-id: hardware-physical-ev3-2k-proximity-status-boundaries
+origin: physical-card
+requires: ev3,proximity-check
+source: field-reset native proximity probes on a card with proximity disabled
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+scan
+exchange native-apdu 90F200000908001122334455667700 => 910B
+field-off
+scan
+exchange native-apdu 90FD000008000000000000000000 => 910B
+field-off
+scan
+exchange native-apdu 90F2000000 => 910C
+field-off
+scan
+exchange native-apdu 90FD000000 => 910C
+field-off

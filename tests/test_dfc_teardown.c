@@ -947,16 +947,70 @@ static MunitResult test_retirement_wipes_shared_pending_authentication_storage(
     DfcEmulator emulator = {0};
 
     memset(&emulator.pending_authentication, 0xA5, sizeof(emulator.pending_authentication));
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    emulator.ev2_retire_after_response = true;
+    emulator.ev2_select_picc_after_response = true;
+#endif
     dfc_emulator_retire_authentication(&emulator);
 
     munit_assert_memory_equal(
         sizeof(emulator.pending_authentication),
         &emulator.pending_authentication,
         &(DfcPendingAuthenticationStorage){0});
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    munit_assert_false(emulator.ev2_retire_after_response);
+    munit_assert_false(emulator.ev2_select_picc_after_response);
+#endif
+    return MUNIT_OK;
+}
+
+static MunitResult
+    test_public_release_functions_accept_null(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    dfc_emulator_free(NULL);
+    dfc_emulator_reset_activation(NULL);
+    dfc_credential_free(NULL);
+    dfc_secure_messaging_free(NULL);
+    munit_assert_false(dfc_secure_messaging_applies_ev1(NULL, DFC_CMD_GET_VERSION));
+    munit_assert_size(
+        dfc_secure_messaging_verify_ev1_transmitted_command_mac(NULL, DFC_CMD_WRITE_DATA, NULL, 0),
+        ==,
+        SIZE_MAX);
+    return MUNIT_OK;
+}
+
+static MunitResult test_bytebuf_records_overflow(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcByteBuf* buffer = dfc_bytebuf_alloc(DFC_BYTEBUF_MAX);
+    munit_assert_not_null(buffer);
+    uint8_t bytes[DFC_BYTEBUF_MAX] = {0};
+    dfc_bytebuf_append_bytes(buffer, bytes, sizeof(bytes));
+    munit_assert_false(dfc_bytebuf_overflowed(buffer));
+    dfc_bytebuf_append_byte(buffer, DFC_STATUS_OK);
+    munit_assert_true(dfc_bytebuf_overflowed(buffer));
+    munit_assert_size(dfc_bytebuf_get_size_bytes(buffer), ==, DFC_BYTEBUF_MAX);
+    dfc_bytebuf_reset(buffer);
+    munit_assert_false(dfc_bytebuf_overflowed(buffer));
+    munit_assert_size(dfc_bytebuf_get_size_bytes(buffer), ==, 0);
+    dfc_bytebuf_free(buffer);
     return MUNIT_OK;
 }
 
 static MunitTest tests[] = {
+    {"/public-release-functions-accept-null",
+     test_public_release_functions_accept_null,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/bytebuf-records-overflow",
+     test_bytebuf_records_overflow,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/mutually-exclusive-protocol-storage-is-shared",
      test_mutually_exclusive_protocol_storage_is_shared,
      NULL,

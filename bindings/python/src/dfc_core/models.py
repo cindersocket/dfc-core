@@ -170,6 +170,8 @@ class Card:
         hardware_version: Optional seven-byte hardware version block.
         software_version: Optional seven-byte software version block.
         static_signature: Optional 56-byte originality signature.
+        nonvolatile_memory_high_water: Greatest modeled nonvolatile allocation in bytes.
+        ev2_nonfirst_resets_command_counter: Whether successful EV2 NonFirst resets CmdCtr.
     """
 
     generation: int
@@ -179,6 +181,8 @@ class Card:
     hardware_version: bytes | None = None
     software_version: bytes | None = None
     static_signature: bytes | None = None
+    nonvolatile_memory_high_water: int = 0
+    ev2_nonfirst_resets_command_counter: bool = False
 
 
 @dataclass(frozen=True, slots=True)

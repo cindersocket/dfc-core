@@ -822,6 +822,13 @@ static bool parse_files(P* p, const char* parent, size_t owner) {
         f->access_rights = (uint16_t)((rights[0] << 8) | rights[1]);
 
         if((f->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) != 0) {
+            if(p->format_version < 7) {
+                return fail(
+                    p,
+                    0,
+                    "%s Communication Settings: additional access rights require format 7",
+                    prefix);
+            }
             snprintf(key, sizeof(key), "%s Additional Access Rights Count", prefix);
             uint32_t additional_count = 0;
             bool has_additional_count = false;
@@ -1050,7 +1057,7 @@ static bool parse_applications(P* p) {
         Line probe;
         // The key-set block replaces the ordinary key list.
         if(lookup(p, selector, &probe, false)) {
-            app->key_len = dfc_credential_key_length(app->key_settings_2);
+            app->key_len = (uint8_t)dfc_credential_key_length(app->key_settings_2);
             if(!parse_key_sets(p, prefix, app)) return false;
         } else {
             if(p->failed) return false;
@@ -1348,7 +1355,7 @@ static DfcTextStatus parse_credential(
         if(!required(&p, "Version", &l)) break;
         if(l.value_len != 1 || l.value[0] < '0' + DFC_MIN_READ_FORMAT_VERSION ||
            l.value[0] > '0' + DFC_FORMAT_VERSION) {
-            fail_class(&p, DfcTextUnsupported, l.number, "Version shall be 4, 5, or 6");
+            fail_class(&p, DfcTextUnsupported, l.number, "Version shall be 4, 5, 6, or 7");
             break;
         }
         unsigned format_version = (unsigned)(l.value[0] - '0');
@@ -1397,6 +1404,24 @@ static DfcTextStatus parse_credential(
                    credential->card.software_version,
                    sizeof(credential->card.software_version),
                    &credential->card.has_software_version)) {
+                break;
+            }
+        }
+        if(format_version >= 7) {
+            bool high_water_present = false;
+            if(!opt_uint(
+                   &p,
+                   "Card Nonvolatile Memory High Water",
+                   0,
+                   U32_MAX,
+                   &credential->card.nonvolatile_memory_high_water,
+                   &high_water_present)) {
+                break;
+            }
+            if(!opt_bool(
+                   &p,
+                   "Card EV2 NonFirst Resets Command Counter",
+                   &credential->card.ev2_nonfirst_resets_command_counter)) {
                 break;
             }
         }
@@ -1575,7 +1600,10 @@ static void write_keys(
     const uint8_t* versions = app ? app->key_versions : c->picc_key_versions;
     for(size_t i = 0; i < count; i++) {
         const uint8_t* value = dfc_credential_key_const(c, app, i);
-        if(!value) return;
+        if(!value) {
+            w->overflow = true;
+            return;
+        }
         snprintf(key, sizeof(key), "%s Key %02X", prefix, (unsigned)i);
         w_line_hex(w, key, value, key_len);
         snprintf(key, sizeof(key), "%s Key %02X Version", prefix, (unsigned)i);
@@ -1823,6 +1851,13 @@ static DfcTextStatus write_credential(W* w, const DfcCredential* c) {
     if(c->card.has_software_version) {
         w_line_hex(
             w, "Card Software Version", c->card.software_version, sizeof(c->card.software_version));
+    }
+    if(c->card.nonvolatile_memory_high_water != 0) {
+        w_line_uint(
+            w, "Card Nonvolatile Memory High Water", c->card.nonvolatile_memory_high_water);
+    }
+    if(c->card.ev2_nonfirst_resets_command_counter) {
+        w_line_bool(w, "Card EV2 NonFirst Resets Command Counter", true);
     }
 
     w_line_hex(w, "PICC Key Settings 1", &c->picc_key_settings_1, 1);

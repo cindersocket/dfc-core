@@ -4,10 +4,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <DfcVersion Condition="'$(DfcVersion)' == ''">2.0.0</DfcVersion>
+    <DfcVersion Condition="'$(DfcVersion)' == ''">2.1.0</DfcVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Dfc" Version="$(DfcVersion)" Condition="'$(DfcUsePackage)' == 'true'" />
+    <PackageReference Include="CinderSocket.Dfc" Version="$(DfcVersion)" Condition="'$(DfcUsePackage)' == 'true'" />
     <ProjectReference Include="../../../bindings/dotnet/src/Dfc/Dfc.csproj" Condition="'$(DfcUsePackage)' != 'true'" />
     <Compile Include="../../../examples/dotnet/Program.cs" Link="Program.cs" />
   </ItemGroup>

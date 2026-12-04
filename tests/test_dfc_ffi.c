@@ -2,6 +2,7 @@
 // credential layout is visible only for rollback assertions.
 
 #include "dfc_ffi.h"
+#include "dfc_port_ffi.h"
 #include "dfc_credential.h"
 #include "dfc_der.h"
 #include "dfc_emulator_i.h"
@@ -1265,6 +1266,8 @@ int main(void) {
     CHECK(dfc_ffi_credential_new(&updated) == DFC_FFI_OK);
     DfcFfiCard update_card = {0};
     update_card.uid_len = 7;
+    update_card.nonvolatile_memory_high_water = 1792;
+    update_card.ev2_nonfirst_resets_command_counter = 1;
     update_card.has_static_signature = 1;
     memset(update_card.static_signature, 0xA5, sizeof(update_card.static_signature));
     CHECK(dfc_ffi_credential_set_card(updated, &update_card) == DFC_FFI_OK);
@@ -1273,6 +1276,8 @@ int main(void) {
     DfcFfiCard read_card;
     CHECK(dfc_ffi_credential_get_card(updated, &read_card) == DFC_FFI_OK);
     CHECK(!read_card.has_static_signature);
+    CHECK(read_card.nonvolatile_memory_high_water == 1792);
+    CHECK(read_card.ev2_nonfirst_resets_command_counter == 1);
     for(size_t i = 0; i < sizeof(read_card.static_signature); i++)
         CHECK(read_card.static_signature[i] == 0);
 
@@ -1658,6 +1663,21 @@ int main(void) {
     DfcFfiActivation zero_activation = {0};
     CHECK(memcmp(&failure_activation, &zero_activation, sizeof(failure_activation)) == 0);
     dfc_ffi_picc_free(random_id_picc);
+
+    // The OS-source fallback reports the same failure as a handle callback.
+    DfcFfiCredential* system_random_credential = NULL;
+    CHECK(dfc_ffi_credential_clone(built, &system_random_credential) == DFC_FFI_OK);
+    CHECK(
+        dfc_ffi_credential_set_picc(system_random_credential, &random_id_settings) == DFC_FFI_OK);
+    CHECK(dfc_ffi_credential_finish(system_random_credential, &random_id_error) == DFC_FFI_OK);
+    DfcFfiPicc* system_random_picc = NULL;
+    CHECK(
+        dfc_ffi_picc_create_take(&system_random_credential, NULL, NULL, &system_random_picc) ==
+        DFC_FFI_OK);
+    dfc_ffi_port_set_system_random_for_test(failing_random, NULL);
+    CHECK(dfc_ffi_picc_activate(system_random_picc, &failure_activation) == DFC_FFI_RANDOM_FAILED);
+    dfc_ffi_port_set_system_random_for_test(NULL, NULL);
+    dfc_ffi_picc_free(system_random_picc);
 
     // The original constructor keeps caller ownership, while the transfer
     // constructor consumes only a valid credential after the PICC is ready.

@@ -12,6 +12,7 @@ cleanup() {
 }
 trap cleanup EXIT HUP INT TERM
 cmake -S . -B "$build" -DDFC_BUILD_TESTS=OFF \
+    -DDFC_WARNINGS_AS_ERRORS=ON \
     -DDFC_CRYPTO="${DFC_EXAMPLE_CRYPTO:-mbedtls}"
 cmake --build "$build" --parallel
 library=$(find "$build" -type f \( -name 'libdfc*.so' -o -name 'libdfc*.dylib' -o -name 'libdfc*.dll' \) \

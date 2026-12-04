@@ -71,12 +71,12 @@ void dfc_emulator_command_proximity_check(
     const uint8_t* buffer,
     size_t buffer_len,
     DfcByteBuf* tx_buffer) {
-    if(!emulator->proximity_active) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_ILLEGAL_COMMAND_CODE);
+    if(buffer_len < 2) {
+        proximity_abort(emulator, tx_buffer, DFC_STATUS_NO_CHANGES);
         return;
     }
-    if(buffer_len < 2) {
-        proximity_abort(emulator, tx_buffer, DFC_STATUS_LENGTH_ERROR);
+    if(!emulator->proximity_active) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PROXIMITY_KEY_DISABLED);
         return;
     }
 
@@ -121,18 +121,17 @@ void dfc_emulator_command_verify_proximity_check(
     const uint8_t* buffer,
     size_t buffer_len,
     DfcByteBuf* tx_buffer) {
-    if(!emulator->credential->picc_has_proximity_key) {
+    if(buffer_len != 1 + DFC_WIRE_MAC_LENGTH) {
+        proximity_abort(emulator, tx_buffer, DFC_STATUS_NO_CHANGES);
+        return;
+    }
+    if(!emulator->credential->picc_has_proximity_key || !emulator->proximity_active) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PROXIMITY_KEY_DISABLED);
         return;
     }
-    if(!emulator->proximity_active) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_ILLEGAL_COMMAND_CODE);
-        return;
-    }
     // A malformed verification frame retires the proximity exchange.
-    if(emulator->proximity_offset != DFC_PROXIMITY_RANDOM_LENGTH ||
-       buffer_len != 1 + DFC_WIRE_MAC_LENGTH) {
-        proximity_abort(emulator, tx_buffer, DFC_STATUS_LENGTH_ERROR);
+    if(emulator->proximity_offset != DFC_PROXIMITY_RANDOM_LENGTH) {
+        proximity_abort(emulator, tx_buffer, DFC_STATUS_NO_CHANGES);
         return;
     }
 

@@ -16,6 +16,7 @@ EXPECTED_SYS_FILES = {
     "Cargo.toml.orig",
     "LICENSE",
     "bindings/rust/README.md",
+    "tiny-crypto-c.rev",
 }
 
 EXPECTED_SYS_TREES = ("cmake", "ffi", "port", "src", "bindings/rust/dfc-core-sys")
@@ -48,6 +49,11 @@ def publishable_sys_sources() -> set[str]:
 
 
 class CargoPackageTests(unittest.TestCase):
+    def test_archive_check_accepts_the_dirty_tree_used_by_act(self) -> None:
+        script = (ROOT / "scripts/check-cargo-package.sh").read_text(encoding="utf-8")
+
+        self.assertIn("cargo publish --dry-run --locked --allow-dirty", script)
+
     def test_archive_check_does_not_require_git_metadata(self) -> None:
         with mock.patch("subprocess.run", side_effect=AssertionError("unexpected command")):
             sources = publishable_sys_sources()

@@ -11,6 +11,7 @@ final class DfcNative {
   static native long layoutFingerprint();
   static native long expectedLayoutFingerprint();
   static native long capabilities();
+  static native long[] capabilityReport();
   static native byte[] an10922Diversify(int algorithm, byte[] masterKey, byte[] input)
       throws DfcException;
   static native byte[] responseDecodeVersion(byte[] response) throws DfcException;
@@ -41,6 +42,11 @@ final class DfcNative {
   static native byte[] credentialLoad(byte[] content) throws DfcException;
   static native String credentialText(byte[] binary) throws DfcException;
   static native void credentialValidate(byte[] binary) throws DfcException;
+  static native boolean credentialDeleteWithApplicationMaster(byte[] binary, int application)
+      throws DfcException;
+  static native int[] credentialAdditionalAccessRights(byte[] binary, int owner, int fileNumber)
+      throws DfcException;
+  static native long[] credentialCardRuntimePolicy(byte[] binary) throws DfcException;
   static native long piccCreate(byte[] binary, byte[] randomScript) throws DfcException;
   static native void piccAppendReplayRandom(long handle, byte[] bytes) throws DfcException;
   static native void piccClearReplayRandom(long handle) throws DfcException;

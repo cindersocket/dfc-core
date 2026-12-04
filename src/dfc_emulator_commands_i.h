@@ -176,6 +176,12 @@ void dfc_emulator_command_create_application(
     const uint8_t* apdu,
     size_t apdu_len,
     DfcByteBuf* tx_buffer);
+void dfc_emulator_command_replace_application(
+    DfcEmulator* emulator,
+    const uint8_t* apdu,
+    size_t apdu_len,
+    size_t replacement_index,
+    DfcByteBuf* tx_buffer);
 void dfc_emulator_command_delete_application(
     DfcEmulator* emulator,
     const uint8_t* apdu,

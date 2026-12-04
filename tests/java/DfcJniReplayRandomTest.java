@@ -1,3 +1,5 @@
+import static com.cindersocket.dfc.DfcTestSupport.check;
+
 import com.cindersocket.dfc.DfcCredential;
 import com.cindersocket.dfc.DfcCredentialCodec;
 import com.cindersocket.dfc.DfcException;
@@ -10,11 +12,6 @@ import java.util.Arrays;
 
 public final class DfcJniReplayRandomTest {
   private static final byte[] ISO_AUTHENTICATE = {(byte) 0x90, 0x1a, 0x00, 0x00, 0x01, 0x00, 0x00};
-
-  private static void check(boolean condition, String message) {
-    if (!condition)
-      throw new AssertionError(message);
-  }
 
   private static void expectFailure(ThrowingAction action, String message) throws Exception {
     try {

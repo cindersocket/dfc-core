@@ -83,6 +83,8 @@ internal unsafe struct NativeCard
     public fixed byte SoftwareVersion[7];
     public byte HasStaticSignature;
     public fixed byte StaticSignature[56];
+    public uint NonvolatileMemoryHighWater;
+    public byte Ev2NonfirstResetsCommandCounter;
 }
 
 [StructLayout(LayoutKind.Sequential)]

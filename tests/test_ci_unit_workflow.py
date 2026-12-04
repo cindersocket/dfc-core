@@ -12,6 +12,11 @@ ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
 DOTNET_TEST_SCRIPT = ROOT / "scripts" / "test-dotnet.sh"
 RUST_EXAMPLE_MANIFEST = ROOT / "examples" / "rust-virtual-picc" / "Cargo.toml"
+PYTHON_CONFIG = ROOT / "bindings" / "python" / "pyproject.toml"
+PYTHON_NATIVE_TESTS = ROOT / "bindings" / "python" / "tests" / "test_native.py"
+DOTNET_LAYOUT_TESTS = (
+    ROOT / "bindings" / "dotnet" / "tests" / "Dfc.Tests" / "LayoutCompatibilityTests.cs"
+)
 MATRIX_KEYS = ("label", "backend", "sanitize", "cc", "release", "packages")
 
 
@@ -115,6 +120,36 @@ class UnitWorkflowTests(unittest.TestCase):
         self.assertIn("examples/credentials/v7-minimal.dfcb", script)
         self.assertNotIn("dotnet test bindings/dotnet/Dfc.sln", workflow)
 
+    def test_layout_mismatch_jobs_fail_without_their_required_fixture(self) -> None:
+        workflow = workflow_text()
+        python_config = tomllib.loads(PYTHON_CONFIG.read_text(encoding="utf-8"))
+        python_tests = PYTHON_NATIVE_TESTS.read_text(encoding="utf-8")
+        dotnet_tests = DOTNET_LAYOUT_TESTS.read_text(encoding="utf-8")
+
+        pytest_config = python_config["tool"]["pytest"]["ini_options"]
+        self.assertIn("not layout_mismatch", pytest_config["addopts"])
+        self.assertIn("@pytest.mark.layout_mismatch", python_tests)
+        self.assertNotIn("pytest.skip", python_tests)
+        self.assertIn('DFC_EXPECT_LAYOUT_MISMATCH") == "1"', python_tests)
+        self.assertIn("pytest bindings/python/tests -m layout_mismatch", workflow)
+        self.assertIn("DFC_EXPECT_LAYOUT_MISMATCH=1", workflow_job("python"))
+
+        self.assertIn(
+            '[Explicit("requires the deliberately incompatible native library")]',
+            dotnet_tests,
+        )
+        self.assertNotIn("Assert.Ignore", dotnet_tests)
+        self.assertIn("layout mismatch test requires DFC_EXPECT_LAYOUT_MISMATCH=1", dotnet_tests)
+
+    def test_java_tests_are_discovered_instead_of_listed_in_ci(self) -> None:
+        java = workflow_job("java")
+        script = (ROOT / "scripts/test-java.sh").read_text(encoding="utf-8")
+
+        self.assertIn("run: ./scripts/test-java.sh", java)
+        self.assertIn("tests/java/*.java", script)
+        self.assertIn("python3 scripts/run-java-tests.py", script)
+        self.assertNotRegex(java + script, r"java -[^\n]*Dfc[A-Za-z]+Test")
+
     def test_pull_requests_run_once_and_superseded_runs_are_cancelled(self) -> None:
         workflow = workflow_text()
 
@@ -175,8 +210,13 @@ class UnitWorkflowTests(unittest.TestCase):
             job,
             r"(?s)- name: Fetch tiny-crypto-c\n"
             r"        if: matrix\.backend == 'tiny'\n"
-            r"        uses: actions/checkout@v7",
+            r"        uses: \./\.github/actions/setup-tiny-crypto",
         )
+        workflow = workflow_text()
+        release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+        self.assertEqual(workflow.count("uses: ./.github/actions/setup-tiny-crypto"), 8)
+        self.assertEqual(release.count("uses: ./.github/actions/setup-tiny-crypto"), 1)
+        self.assertNotIn("repository: mistial-dev/tiny-crypto-c", workflow + release)
 
     def test_apt_waits_are_bounded(self) -> None:
         job = unit_job()

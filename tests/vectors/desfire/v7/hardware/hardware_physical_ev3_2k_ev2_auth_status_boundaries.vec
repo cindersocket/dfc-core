@@ -1,0 +1,31 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: EV2 authentication status and LenCap boundaries
+case-id: hardware-physical-ev3-2k-ev2-auth-status-boundaries
+origin: physical-card
+requires: ev2-secure-messaging
+source: field-reset native authentication probes
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-key: 00000000000000000000000000000000
+scan
+exchange native-apdu 90770000010000 => 919D
+field-off
+scan
+inject-random 3B005C0D1C211D07BDBF757EF0B5CECC
+inject-random 00000000
+exchange native-apdu 907100000900070000000000000000 => 23E0799C32D95C38ADB864E4E1484B2291AF
+field-off
+scan
+inject-random 1286B1094A389DA65334F6A7F0EF5EB0
+inject-random B9226AB9
+exchange native-apdu 9071000002000000 => FF90040E7E102E8B1F6F9D59166B115691AF
+exchange native-apdu 90AF000020C8A331FF8EDD3DB175E1545DBEFB760B8C49435FA1DA6E5BBC97A782D5AAB3F500 => 65E6F7456AD47FE595F8DB0C36D1FD0C415B6307B3C12BBFCFE068F452EF2EEB9100
+inject-random 69642358E3D4A6DDAE1686021C4B9870
+exchange native-apdu 90770000010000 => AD4C4297CEB85FC5ACB7160F409C64B391AF
+exchange native-apdu 90AF00000F00000000000000000000000000000000 => 917E
+field-off

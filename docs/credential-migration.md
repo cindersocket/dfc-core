@@ -29,7 +29,10 @@ command, with the same supported-command inference as version 4.
 
 Version 6 already carries command masks, preferred commands, and application
 secure-messaging disable state. Loading it preserves those fields. The new
-application delete-with-AppMaster flag defaults to false.
+application delete-with-AppMaster flag defaults to false. The nonvolatile
+allocation high-water mark defaults to zero, and EV2 NonFirst preserves the
+active command counter unless the version 7 card field explicitly enables a
+reset.
 
 ## Writing version 7
 

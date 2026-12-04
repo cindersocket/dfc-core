@@ -156,6 +156,8 @@ internal static unsafe class CredentialMarshaller
             HardwareVersion = c.HasHardwareVersion != 0 ? Copy(c.HardwareVersion, 7) : null,
             SoftwareVersion = c.HasSoftwareVersion != 0 ? Copy(c.SoftwareVersion, 7) : null,
             StaticSignature = c.HasStaticSignature != 0 ? Copy(c.StaticSignature, 56) : null,
+            NonvolatileMemoryHighWater = c.NonvolatileMemoryHighWater,
+            Ev2NonFirstResetsCommandCounter = c.Ev2NonfirstResetsCommandCounter != 0,
         };
 
     private static DfcPicc ToPicc(NativePicc* source, List<DfcKey> keys, List<DfcFile> files) =>
@@ -510,6 +512,8 @@ internal static unsafe class CredentialMarshaller
         c.Storage = card.Storage;
         c.UidProvenance = (uint)card.UidProvenance;
         c.UidLen = (uint)card.Uid.Length;
+        c.NonvolatileMemoryHighWater = card.NonvolatileMemoryHighWater;
+        c.Ev2NonfirstResetsCommandCounter = card.Ev2NonFirstResetsCommandCounter ? (byte)1 : (byte)0;
         Fill(c.Uid, card.Uid);
         if (!Optional(card.HardwareVersion, 7, c.HardwareVersion, ref c.HasHardwareVersion)
             || !Optional(card.SoftwareVersion, 7, c.SoftwareVersion, ref c.HasSoftwareVersion)
@@ -526,7 +530,7 @@ internal static unsafe class CredentialMarshaller
         *output = default;
         var p = output;
         p->NumKeys = (uint)picc.Keys.Count;
-        p->KeyLen = picc.Keys.Count > 0 ? (uint)picc.Keys[0].Value.Length : 16;
+        p->KeyLen = picc.Keys.Count > 0 ? (uint)(picc.Keys[0].Value?.Length ?? 16) : 16;
         p->KeySettings1 = picc.KeySettings1;
         p->KeySettings2 = picc.KeySettings2;
         p->AuthCommand = (byte)picc.AuthenticationMode;
@@ -645,7 +649,9 @@ internal static unsafe class CredentialMarshaller
         a.DeleteWithAppMaster = app.DeleteWithApplicationMaster ? (byte)1 : (byte)0;
         var activeKeys = app.KeySets is { } sets && sets.Sets.Count > 0 ? sets.Sets[0].Keys : app.Keys;
         a.NumKeys = (uint)activeKeys.Count;
-        a.KeyLen = activeKeys.Count > 0 ? (uint)activeKeys[0].Value.Length : KeyLengthFor(app.KeySettings2);
+        a.KeyLen = activeKeys.Count > 0
+            ? (uint)(activeKeys[0].Value?.Length ?? (int)KeyLengthFor(app.KeySettings2))
+            : KeyLengthFor(app.KeySettings2);
         if (app.IsoFileId is { } fid)
         {
             a.HasIsoFileId = 1;

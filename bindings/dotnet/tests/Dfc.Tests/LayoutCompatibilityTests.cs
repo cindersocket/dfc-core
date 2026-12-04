@@ -18,12 +18,14 @@ public sealed class LayoutCompatibilityTests
     }
 
     [Test]
+    [Explicit("requires the deliberately incompatible native library")]
     public void MismatchedNativeLibraryIsRejectedBeforeHandlesOnEveryCall()
     {
-        if (Environment.GetEnvironmentVariable("DFC_EXPECT_LAYOUT_MISMATCH") != "1")
-        {
-            Assert.Ignore("mismatched native test library was not selected");
-        }
+        Assert.That(
+            Environment.GetEnvironmentVariable("DFC_EXPECT_LAYOUT_MISMATCH"),
+            Is.EqualTo("1"),
+            "layout mismatch test requires DFC_EXPECT_LAYOUT_MISMATCH=1"
+        );
 
         for (var attempt = 0; attempt < 2; attempt++)
         {

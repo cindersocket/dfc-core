@@ -7,7 +7,7 @@ core; the managed layer owns resources and adapts transports.
 Install the package, which selects its native library from `runtimes/`:
 
 ```xml
-<PackageReference Include="Dfc" Version="2.0.0" />
+<PackageReference Include="CinderSocket.Dfc" Version="2.1.0" />
 ```
 
 ## API map
@@ -20,6 +20,11 @@ Install the package, which selects its native library from `runtimes/`:
 | `Dfc.Crypto` | Derive AES and two- or three-key TDEA application keys |
 | `Dfc.Sdm` | Authenticate ASCII SDM input and return verified mirrored fields |
 | `Dfc.Transactions` | Reconstruct transaction input and verify its returned receipt |
+
+`DfcLibrary.GetCapabilities()` returns the typed native build profile, feature
+set, and fixed limits. Credential records expose v7 application-delete and
+additional-access policies, nonvolatile-memory high-water tracking, and EV2
+NonFirst counter behavior without dropping them during a codec round trip.
 
 Raw `DfcResponse` values remain available to applications that need commands
 outside the typed decoder set. `DfcSdmVerifier.Verify` authenticates one

@@ -107,6 +107,38 @@ public sealed class CredentialCodecTests
     }
 
     [Test]
+    public void DeleteWithApplicationMaster_RoundTripsThroughNativeLayout()
+    {
+        var source = Fixtures.Credential();
+        var application = source.Applications[0] with { DeleteWithApplicationMaster = true };
+        source = source with { Applications = [application, .. source.Applications.Skip(1)] };
+
+        var encoded = Fixtures.Ok(DfcCredentialCodec.Encode(source));
+        var decoded = Fixtures.Ok(DfcCredentialCodec.Decode(encoded));
+
+        Assert.That(decoded.Applications[0].DeleteWithApplicationMaster, Is.True);
+    }
+
+    [Test]
+    public void CardRuntimePolicies_RoundTripThroughNativeLayout()
+    {
+        var source = Fixtures.Credential() with
+        {
+            Card = Fixtures.Credential().Card with
+            {
+                NonvolatileMemoryHighWater = 1536,
+                Ev2NonFirstResetsCommandCounter = true,
+            },
+        };
+
+        var encoded = Fixtures.Ok(DfcCredentialCodec.Encode(source));
+        var decoded = Fixtures.Ok(DfcCredentialCodec.Decode(encoded));
+
+        Assert.That(decoded.Card.NonvolatileMemoryHighWater, Is.EqualTo(1536u));
+        Assert.That(decoded.Card.Ev2NonFirstResetsCommandCounter, Is.True);
+    }
+
+    [Test]
     public void LegacyRandomIdPrefix_RoundTripsThroughNativeLayout()
     {
         var source = Fixtures.Credential() with

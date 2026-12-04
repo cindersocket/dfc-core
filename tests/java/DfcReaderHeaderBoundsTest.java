@@ -1,5 +1,7 @@
 package com.cindersocket.dfc;
 
+import static com.cindersocket.dfc.DfcTestSupport.check;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -7,11 +9,6 @@ import java.nio.file.Path;
 public final class DfcReaderHeaderBoundsTest {
   private static final int NATIVE_MAX_CLEAR_HEADER = 10;
   private static final int INVALID_ARGUMENT = -1;
-
-  private static void check(boolean condition, String message) {
-    if (!condition)
-      throw new AssertionError(message);
-  }
 
   private static void refused(String label, ThrowingCall call) {
     try {

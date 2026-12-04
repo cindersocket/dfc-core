@@ -62,6 +62,8 @@ placement. A reader rejects recognized fields placed outside this order.
 | `84`? | `Card Static Signature` | `X(56)` |
 | `85`? | `Card Hardware Version` | `X(7)`, added in v5 |
 | `86`? | `Card Software Version` | `X(7)`, added in v5 |
+| `87`? | `Card Nonvolatile Memory High Water` | `U`, omitted when zero, added in v7 |
+| `88`? | `Card EV2 NonFirst Resets Command Counter` | `B`, omitted when false, added in v7 |
 
 ## PICC
 

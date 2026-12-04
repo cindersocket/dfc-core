@@ -534,11 +534,29 @@ static DfcVirtualPiccStatus handle_iso_internal_authenticate(
             response_len);
     }
     size_t challenge_len = emulator->iso_auth_challenge_len;
-    if(apdu_len != challenge_len + 6 || apdu[4] != challenge_len || apdu[apdu_len - 1] != 0) {
+    if(apdu_len == challenge_len + 5 && apdu[4] == challenge_len) {
+        dfc_emulator_clear_iso_authentication(emulator);
+        return iso_auth_status(
+            DFC_ISO7816_SW_WRONG_LE_HI,
+            DFC_ISO7816_SW_WRONG_LE_LO,
+            response,
+            response_capacity,
+            response_len);
+    }
+    if(apdu_len != challenge_len + 6 || apdu[4] != challenge_len) {
         dfc_emulator_clear_iso_authentication(emulator);
         return iso_auth_status(
             DFC_ISO7816_SW_WRONG_LENGTH_HI,
             DFC_ISO7816_SW_WRONG_LENGTH_LO,
+            response,
+            response_capacity,
+            response_len);
+    }
+    if(apdu[apdu_len - 1] != 0 && apdu[apdu_len - 1] != challenge_len * 2) {
+        dfc_emulator_clear_iso_authentication(emulator);
+        return iso_auth_status(
+            DFC_ISO7816_SW_WRONG_LE_HI,
+            DFC_ISO7816_SW_WRONG_LE_LO,
             response,
             response_capacity,
             response_len);
@@ -2333,14 +2351,7 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
         if(!staged_iso_response) tx->size_bytes = tx_len;
     }
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
-    if(session->emulator->ev2_select_picc_after_response) {
-        session->emulator->ev2_select_picc_after_response = false;
-        session->emulator->ev2_retire_after_response = false;
-        dfc_emulator_select_application(session->emulator, DfcEmulatorSelectedApplicationPicc, 0);
-    } else if(session->emulator->ev2_retire_after_response) {
-        session->emulator->ev2_retire_after_response = false;
-        dfc_emulator_retire_authentication(session->emulator);
-    }
+    dfc_emulator_apply_deferred_ev2_retire(session->emulator);
 #endif
 
     status = DfcVirtualPiccStatusOk;

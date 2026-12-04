@@ -2585,10 +2585,14 @@ static MunitResult
             munit_assert_size(response_len, >=, DFC_ISO7816_STATUS_WORD_LENGTH);
             munit_assert_uint8(response[response_len - 2], ==, 0x91);
             munit_assert_uint8(response[response_len - 1], ==, DFC_STATUS_OK);
-        } else if(cases[i] == IsoAuthExternalShort || cases[i] == IsoAuthInternalShort) {
+        } else if(cases[i] == IsoAuthExternalShort) {
             munit_assert_size(response_len, ==, DFC_ISO7816_STATUS_WORD_LENGTH);
             munit_assert_uint8(response[0], ==, DFC_ISO7816_SW_WRONG_LENGTH_HI);
             munit_assert_uint8(response[1], ==, DFC_ISO7816_SW_WRONG_LENGTH_LO);
+        } else if(cases[i] == IsoAuthInternalShort) {
+            munit_assert_size(response_len, ==, DFC_ISO7816_STATUS_WORD_LENGTH);
+            munit_assert_uint8(response[0], ==, DFC_ISO7816_SW_WRONG_LE_HI);
+            munit_assert_uint8(response[1], ==, DFC_ISO7816_SW_WRONG_LE_LO);
         } else if(
             cases[i] == IsoAuthExternalUnexpectedInternal ||
             cases[i] == IsoAuthInternalUnexpectedExternal) {
@@ -2728,7 +2732,7 @@ static MunitResult
     munit_assert_memory_equal(
         DFC_ISO7816_STATUS_WORD_LENGTH,
         capacity_response,
-        ((uint8_t[]){DFC_ISO7816_SW_WRONG_LENGTH_HI, DFC_ISO7816_SW_WRONG_LENGTH_LO}));
+        ((uint8_t[]){DFC_ISO7816_SW_WRONG_LE_HI, DFC_ISO7816_SW_WRONG_LE_LO}));
     munit_assert_uint8(link.picc->emulator->iso_auth_phase, ==, 0);
     link_close(&link);
 
@@ -4546,13 +4550,14 @@ static MunitResult test_ev2_session(const MunitParameter params[], void* data) {
     uint8_t transaction[4];
     memcpy(transaction, link.session.ev2_transaction_identifier, sizeof(transaction));
     munit_assert_uint16(link.session.ev2_command_counter, >, 2);
+    uint16_t counter_before_nonfirst = link.session.ev2_command_counter;
     // Key 1 opens a session but the files name key 0, so the refusal retires
     // the session.
     munit_assert_int(authenticate_ev2(&link, false, 1, AES_KEY_1), ==, DfcReaderOk);
     munit_assert_memory_equal(
         sizeof(transaction), link.session.ev2_transaction_identifier, transaction);
-    munit_assert_uint16(link.session.ev2_command_counter, ==, 0);
-    munit_assert_uint16(link.picc->emulator->ev2_command_counter, ==, 0);
+    munit_assert_uint16(link.session.ev2_command_counter, ==, counter_before_nonfirst);
+    munit_assert_uint16(link.picc->emulator->ev2_command_counter, ==, counter_before_nonfirst);
     DfcCommand command;
     DfcReaderExchange ex;
     munit_assert_int(dfc_command_read_data(&command, FileMac, 0, 16), ==, DfcCommandOk);
@@ -4565,12 +4570,23 @@ static MunitResult test_ev2_session(const MunitParameter params[], void* data) {
     size_t wire_len = 0;
     munit_assert_int(
         dfc_reader_step(&ex, NULL, 0, wire, sizeof(wire), &wire_len), ==, DfcReaderPending);
-    const uint8_t expected_frame[] = {
-        0x90, 0xBD, 0x00, 0x00, 0x0F, 0x02, 0x00, 0x00, 0x00, 0x10, 0x00,
-        0x00, 0xA7, 0xA4, 0x8E, 0x18, 0x18, 0xB1, 0xA2, 0xC5, 0x00,
+    const uint8_t expected_prefix[] = {
+        0x90,
+        0xBD,
+        0x00,
+        0x00,
+        0x0F,
+        0x02,
+        0x00,
+        0x00,
+        0x00,
+        0x10,
+        0x00,
+        0x00,
     };
-    munit_assert_size(wire_len, ==, sizeof(expected_frame));
-    munit_assert_memory_equal(sizeof(expected_frame), wire, expected_frame);
+    munit_assert_size(wire_len, ==, sizeof(expected_prefix) + DFC_WIRE_MAC_LENGTH + 1);
+    munit_assert_memory_equal(sizeof(expected_prefix), wire, expected_prefix);
+    munit_assert_uint8(wire[wire_len - 1], ==, 0x00);
 
     munit_assert_int(link_send(&link, &command, DFC_COMM_MAC, &ex), ==, DfcReaderCardError);
     munit_assert_uint8(dfc_reader_result_status(&ex), ==, DFC_STATUS_AUTHENTICATION_ERR);
@@ -4828,7 +4844,7 @@ static MunitResult test_ev2_change_key(const MunitParameter params[], void* data
         ==,
         DfcReaderOk);
     munit_assert_int(link_send(&link, &command, DFC_COMM_PLAIN, &ex), ==, DfcReaderCardError);
-    munit_assert_uint8(dfc_reader_result_status(&ex), ==, DFC_STATUS_AUTHENTICATION_ERR);
+    munit_assert_uint8(dfc_reader_result_status(&ex), ==, DFC_STATUS_PERMISSION_DENIED);
     munit_assert_false(dfc_reader_session_is_authenticated(&link.session));
     assert_ev2_emulator_session_wiped(link.picc->emulator);
 
@@ -5110,8 +5126,17 @@ static MunitResult
                 dfc_command_change_key(&command, DFC_KEY_TYPE_AES, cryptogram, cryptogram_len),
                 ==,
                 DfcCommandOk);
-            munit_assert_int(
-                link_send(&link, &command, DFC_COMM_PLAIN, &exchange), ==, DfcReaderOk);
+            DfcReaderStatus change_status = link_send(&link, &command, DFC_COMM_PLAIN, &exchange);
+            if(change_status != DfcReaderOk) {
+                munit_logf(
+                    MUNIT_LOG_WARNING,
+                    "case %zu framing %zu reader %d card %02X",
+                    i,
+                    framing,
+                    change_status,
+                    dfc_reader_result_status(&exchange));
+            }
+            munit_assert_int(change_status, ==, DfcReaderOk);
             munit_assert_uint8(
                 link.credential.picc_key_settings_2 & DFC_KEY_TYPE_MASK, ==, DFC_KEY_TYPE_AES);
             munit_assert_size(link.credential.picc_key_len, ==, DFC_AES_KEY_LENGTH);

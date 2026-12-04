@@ -11,7 +11,7 @@ EV3 profile. No preinstalled `libdfc` is required:
 
 ```toml
 [dependencies]
-dfc-core = "2.0.0"
+dfc-core = "2.1.0"
 ```
 
 Load a text or binary credential, validate it, and transfer ownership into a
@@ -53,6 +53,9 @@ secure messaging. A transport failure clears the protocol session before the
 error is returned. Handles are `Send`, but deliberately not `Sync`.
 `Command::select_application` accepts the same human-readable AID byte order
 returned by `Credential::application` and converts it to wire order.
+Credential accessors expose v7 application-delete and additional-access
+policies, plus the card's nonvolatile-memory high-water mark and explicit EV2
+NonFirst counter behavior.
 The reader keeps one short-APDU output buffer, grows it only as needed up to the
 261-byte wire limit, and wipes it after each transport call.
 
@@ -66,7 +69,7 @@ Target builds are `no_std` with `alloc`. Select exactly one role and profile:
 
 ```toml
 [dependencies]
-dfc-core = { version = "2.0.0", default-features = false, features = [
+dfc-core = { version = "2.1.0", default-features = false, features = [
     "bundled",
     "role-target",
     "profile-minimal-ev3",

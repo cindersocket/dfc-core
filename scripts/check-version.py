@@ -57,6 +57,9 @@ def main() -> None:
     python = read_toml("bindings/python/pyproject.toml")
     dotnet = ET.parse(ROOT / "bindings/dotnet/src/Dfc/Dfc.csproj").getroot()
     dotnet_version = dotnet.findtext("./PropertyGroup/Version")
+    dotnet_package = dotnet.findtext("./PropertyGroup/PackageId")
+    if not dotnet_package:
+        raise SystemExit(".NET project is missing its PackageId")
     dotnet_consumer = ET.parse(
         ROOT / "tests/package-consumer/dotnet/Dfc.PackageConsumer.csproj"
     ).getroot()
@@ -67,6 +70,16 @@ def main() -> None:
     android = (ROOT / "bindings/android/dfc/build.gradle.kts").read_text(encoding="utf-8")
     android_version = re.search(r'^version = "([^"]+)"$', android, re.MULTILINE)
     inventory = json.loads((ROOT / "release-artifacts.json").read_text(encoding="utf-8"))
+    nuget = next(entry for entry in inventory["artifacts"] if entry["ecosystem"] == "nuget")
+    if (
+        dotnet_consumer.find(f'./ItemGroup/PackageReference[@Include="{dotnet_package}"]') is None
+        or nuget["package"] != dotnet_package
+        or set(nuget["files"])
+        != {f"{dotnet_package}.{{version}}.{suffix}" for suffix in ("nupkg", "snupkg")}
+    ):
+        raise SystemExit(f".NET package consumer and release inventory must use {dotnet_package}")
+    ci_workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    release_guide = (ROOT / "RELEASING.md").read_text(encoding="utf-8")
 
     versions = [
         ("Cargo.toml workspace", cargo["workspace"]["package"]["version"]),
@@ -77,6 +90,20 @@ def main() -> None:
         ("Java package", java_version),
         ("Android package", android_version.group(1) if android_version else None),
         ("release artifact inventory", inventory.get("version")),
+        (
+            "CI source archive version",
+            expected
+            if "release-artifacts.json" in ci_workflow
+            and re.search(r"(?m)^\s*version=[0-9]+\.[0-9]+\.[0-9]+\s*$", ci_workflow) is None
+            else None,
+        ),
+        (
+            "RELEASING.md version command",
+            expected
+            if "release-artifacts.json" in release_guide
+            and re.search(r"(?m)^\s*version=[0-9]+\.[0-9]+\.[0-9]+\s*$", release_guide) is None
+            else None,
+        ),
         *package_versions("Cargo.lock", "dfc-core", "dfc-core-sys"),
         *package_versions("examples/rust-virtual-picc/Cargo.lock", "dfc-core", "dfc-core-sys"),
         *package_versions("bindings/python/uv.lock", "dfc-core"),
@@ -106,7 +133,7 @@ def main() -> None:
             (ROOT / "bindings/android/README.md").read_text(encoding="utf-8"),
         ),
         ".NET README": re.findall(
-            r'<PackageReference Include="Dfc" Version="([0-9]+\.[0-9]+\.[0-9]+)"',
+            rf'<PackageReference Include="{re.escape(dotnet_package)}" Version="([0-9]+\.[0-9]+\.[0-9]+)"',
             (ROOT / "bindings/dotnet/README.md").read_text(encoding="utf-8"),
         ),
     }

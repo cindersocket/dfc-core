@@ -997,6 +997,55 @@ static MunitResult test_invalid_snapshot_abort_retires_active_transaction(
 }
 
 static MunitResult
+    test_oversized_file_count_fails_closed(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    SnapshotFixture fixture;
+    fixture_open(&fixture);
+    begin_transaction(&fixture);
+    DfcFileCount file_count = fixture.credential.num_files;
+    fixture.credential.num_files = (DfcFileCount)(DFC_MAX_FILES + 1u);
+
+    munit_assert_true(dfc_emulator_abort_transaction_snapshot(fixture.session->emulator));
+    munit_assert_false(fixture.session->emulator->transaction_snapshot_active);
+    munit_assert_null(fixture.session->emulator->transaction_snapshot_pool);
+    munit_assert_true(fixture.credential.dirty);
+
+    fixture.credential.num_files = file_count;
+    fixture_close(&fixture);
+    return MUNIT_OK;
+}
+
+static MunitResult
+    test_oversized_snapshot_pool_capacity_fails_closed(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    SnapshotFixture fixture;
+    fixture_open(&fixture);
+    begin_transaction(&fixture);
+    DfcEmulator* emulator = fixture.session->emulator;
+    DfcFile* backup = dfc_credential_find_file_in_app(&fixture.credential, 0, 2);
+    size_t backup_index = (size_t)(backup - fixture.credential.files);
+    size_t capacity = emulator->transaction_snapshot_pool_capacity;
+    size_t length = emulator->transaction_snapshot_pool_length;
+    uint8_t captured[DFC_TRANSACTION_FILE_BITMAP_SIZE];
+    memcpy(captured, emulator->transaction_snapshot_captured, sizeof(captured));
+
+    memset(
+        emulator->transaction_snapshot_captured,
+        0,
+        sizeof(emulator->transaction_snapshot_captured));
+    emulator->transaction_snapshot_pool_capacity = DFC_FILE_POOL_SIZE + 1u;
+    munit_assert_false(dfc_emulator_transaction_snapshot_capture_file(emulator, backup_index));
+    munit_assert_size(emulator->transaction_snapshot_pool_length, ==, length);
+
+    emulator->transaction_snapshot_pool_capacity = capacity;
+    memcpy(emulator->transaction_snapshot_captured, captured, sizeof(captured));
+    fixture_close(&fixture);
+    return MUNIT_OK;
+}
+
+static MunitResult
     test_missing_snapshot_pool_fails_closed(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -1150,8 +1199,20 @@ static MunitTest tests[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
+    {"/oversized-file-count-fails-closed",
+     test_oversized_file_count_fails_closed,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/missing-snapshot-pool-fails-closed",
      test_missing_snapshot_pool_fails_closed,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/oversized-snapshot-pool-capacity-fails-closed",
+     test_oversized_snapshot_pool_capacity_fails_closed,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

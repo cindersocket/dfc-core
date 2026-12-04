@@ -95,19 +95,23 @@ def validate() -> dict[str, object]:
 
 def verify_files(document: dict[str, object], directory: Path) -> None:
     artifacts = document["artifacts"]
-    assert isinstance(artifacts, list)
+    if not isinstance(artifacts, list):
+        raise TypeError("artifacts must be a list")
     patterns: list[str] = []
     version = str(document["version"])
     for entry in artifacts:
-        assert isinstance(entry, dict)
+        if not isinstance(entry, dict):
+            raise TypeError("artifact entries must be objects")
         files = entry["files"]
-        assert isinstance(files, list)
+        if not isinstance(files, list):
+            raise TypeError(f"{entry.get('id', '<unknown>')} files must be a list")
         for pattern in files:
             rendered = str(pattern).replace("{version}", version)
             placeholder = "{rid}" if "{rid}" in rendered else "{classifier}"
             if placeholder in rendered:
                 targets = entry.get("targets")
-                assert isinstance(targets, list)
+                if not isinstance(targets, list):
+                    raise TypeError(f"{entry.get('id', '<unknown>')} targets must be a list")
                 patterns.extend(rendered.replace(placeholder, str(target)) for target in targets)
             else:
                 patterns.append(rendered)

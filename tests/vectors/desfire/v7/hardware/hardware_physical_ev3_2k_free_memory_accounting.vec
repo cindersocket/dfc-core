@@ -1,0 +1,18 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: Free memory charges application and file allocation and does not reclaim deleted files
+case-id: hardware-physical-ev3-2k-free-memory-accounting
+origin: physical-card
+requires: ev3
+source: destructive hardware setup with GetFreeMemory around application and file lifecycle
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+exchange native-apdu 906E000000 => 000A009100
+exchange native-apdu 90CA000005CACACA0F8100 => 9100
+exchange native-apdu 906E000000 => A009009100
+exchange native-apdu 905A000003CACACA00 => 9100
+exchange native-apdu 90CD0000070100EEEE00010000 => 9100
+exchange native-apdu 906E000000 => 8008009100
+exchange native-apdu 90DF0000010100 => 9100
+exchange native-apdu 906E000000 => 8008009100
+exchange native-apdu 905A00000300000000 => 9100

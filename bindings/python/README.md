@@ -8,7 +8,7 @@ dfc-core library.
 Install the wheel, which carries the matching native library:
 
 ```sh
-python -m pip install dfc-core==2.0.0
+python -m pip install dfc-core==2.1.0
 ```
 
 ## Install and load the native library
@@ -69,7 +69,9 @@ re-raised.
 
 Load binary or text credentials with `Credential.load`, or use `decode` and
 `parse` when the format is already known. `model()` returns immutable card,
-application, file, and key values for inspection.
+application, file, and key values for inspection. The card model includes its
+nonvolatile-memory high-water mark and explicit EV2 NonFirst counter behavior;
+application and file models include v7 delete and additional-access policies.
 
 `Credential`, `VirtualPicc`, and `Reader` are context managers. Close them
 promptly: finalizers are only a fallback. Creating a `VirtualPicc` consumes its

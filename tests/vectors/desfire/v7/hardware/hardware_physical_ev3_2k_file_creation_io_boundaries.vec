@@ -1,0 +1,28 @@
+# PROVENANCE: Captured from genuine DESFire EV3 2K silicon through PC/SC.
+name: File creation and zero-length I/O enforce physical EV3 boundaries
+case-id: hardware-physical-ev3-2k-file-creation-io-boundaries
+origin: physical-card
+requires: ev3,record-files
+source: destructive hardware setup with file creation and zero-length I/O probes
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+exchange native-apdu 90CA000005D1D1D10FA100 => 9100
+exchange native-apdu 905A000003D1D1D100 => 9100
+exchange native-apdu 90CD0000070000EEEE04000000 => 917E
+exchange native-apdu 90CD00000901011000EEEE04000000 => 9100
+exchange native-apdu 90CD00000902000000EEEE04000000 => 919E
+exchange native-apdu 90C100000C02021000EEEE04000004000000 => 9100
+exchange native-apdu 90C100000C03031000EEEE00000004000000 => 919E
+exchange native-apdu 90C100000C04041000EEEE04000000000000 => 919E
+exchange native-apdu 903B0000070200000000000000 => 919E
+exchange native-apdu 90BD0000070104000000000000 => 91BE
+exchange native-apdu 90BD0000070104000001000000 => 91BE
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005D2D2D20FA100 => 9100
+exchange native-apdu 905A000003D2D2D200 => 9100
+exchange native-apdu 90CD00000901011000EEEE04000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005D3D3D30F8100 => 9100
+exchange native-apdu 905A000003D3D3D300 => 9100
+exchange native-apdu 90CC0000120100EEEE00000000640000000A00000001AA00 => 917E

@@ -25,6 +25,14 @@ impl CredentialFile {
     fn clear(&mut self) {
         wipe(&mut self.0);
     }
+
+    /// Returns additional access-right sets in wire order.
+    pub fn additional_access_rights(&self) -> Result<&[u16], Error> {
+        self.0
+            .additional_access_rights
+            .get(..usize::from(self.0.additional_access_rights_count))
+            .ok_or(Error::InvalidArgument)
+    }
 }
 
 impl core::ops::Deref for CredentialPiccSettings {
@@ -157,6 +165,16 @@ impl Credential {
         Ok(unsafe { value.assume_init() })
     }
 
+    /// Returns the greatest modeled nonvolatile allocation in bytes.
+    pub fn nonvolatile_memory_high_water(&self) -> Result<u32, Error> {
+        Ok(self.card()?.nonvolatile_memory_high_water)
+    }
+
+    /// Reports whether successful EV2 NonFirst resets the command counter.
+    pub fn ev2_nonfirst_resets_command_counter(&self) -> Result<bool, Error> {
+        Ok(self.card()?.ev2_nonfirst_resets_command_counter != 0)
+    }
+
     /// Returns a secret-bearing copy of PICC-level settings.
     ///
     /// The returned wrapper wipes its native storage on drop.
@@ -184,6 +202,11 @@ impl Credential {
             sys::dfc_ffi_credential_get_application(self.raw.as_ptr(), index, value.as_mut_ptr())
         })?;
         Ok(unsafe { value.assume_init() })
+    }
+
+    /// Reports whether the indexed application's master key may delete it.
+    pub fn application_delete_with_master(&self, index: usize) -> Result<bool, Error> {
+        Ok(self.application(index)?.delete_with_app_master != 0)
     }
 
     /// Returns the number of files across the PICC and all applications.
@@ -357,5 +380,56 @@ mod lifetime_tests {
         file.0.transaction_mac_key.fill(0xa4);
         file.clear();
         assert!(file.0.transaction_mac_key.iter().all(|byte| *byte == 0));
+    }
+
+    #[test]
+    fn version_seven_policy_fields_are_first_class() {
+        let source = include_str!("../tests/fixtures/v7-maximal.dfc");
+        let credential = Credential::parse_text(source).expect("v7 maximal credential");
+        assert!(
+            credential
+                .application_delete_with_master(0)
+                .expect("application policy")
+        );
+
+        let with_rights = source
+            .replace(
+                "Application 00 File 00 Communication Settings: 03\n",
+                "Application 00 File 00 Communication Settings: 83\n",
+            )
+            .replace(
+                "Application 00 File 00 Access Rights: 00 00\n",
+                "Application 00 File 00 Access Rights: 00 00\n\
+                 Application 00 File 00 Additional Access Rights Count: 2\n\
+                 Application 00 File 00 Additional Access Rights 00: EE EE\n\
+                 Application 00 File 00 Additional Access Rights 01: 00 00\n",
+            );
+        let credential = Credential::parse_text(&with_rights).expect("additional rights");
+        assert_eq!(
+            credential
+                .file(1)
+                .expect("application file")
+                .additional_access_rights()
+                .expect("valid count"),
+            &[0xeeee, 0x0000]
+        );
+    }
+
+    #[test]
+    fn card_runtime_policies_round_trip() {
+        let source = include_str!("../tests/fixtures/v7-maximal.dfc").replace(
+            "Card Software Version: 04 01 01 03 00 1A 05\n",
+            "Card Software Version: 04 01 01 03 00 1A 05\n\
+             Card Nonvolatile Memory High Water: 1536\n\
+             Card EV2 NonFirst Resets Command Counter: 1\n",
+        );
+        let credential = Credential::parse_text(&source).expect("card runtime policies");
+        assert_eq!(credential.nonvolatile_memory_high_water(), Ok(1536));
+        assert_eq!(credential.ev2_nonfirst_resets_command_counter(), Ok(true));
+
+        let encoded = credential.encode().expect("encode");
+        let decoded = Credential::decode(&encoded).expect("decode");
+        assert_eq!(decoded.nonvolatile_memory_high_water(), Ok(1536));
+        assert_eq!(decoded.ev2_nonfirst_resets_command_counter(), Ok(true));
     }
 }

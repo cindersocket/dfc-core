@@ -7,7 +7,6 @@ import argparse
 import datetime
 import json
 import os
-import re
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -16,15 +15,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def tiny_revision() -> str:
-    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
-    match = re.search(
-        r"GIT_REPOSITORY\s+https://github\.com/mistial-dev/tiny-crypto-c\.git\s+"
-        r"GIT_TAG\s+([0-9a-f]{40})",
-        cmake,
-    )
-    if match is None:
-        raise ValueError("cannot find the pinned tiny-crypto-c revision")
-    return match.group(1)
+    revision = (ROOT / "tiny-crypto-c.rev").read_text(encoding="utf-8").strip()
+    if len(revision) != 40 or any(character not in "0123456789abcdef" for character in revision):
+        raise ValueError("tiny-crypto-c.rev must contain one full commit revision")
+    return revision
 
 
 def snapshot(

@@ -16,11 +16,15 @@ The Transaction MAC verifier follows the
 supported commands, fields, padding, and card-order rules. Receipt history
 remains application policy.
 
+The packaged Java API also exposes typed native capabilities and v7 credential
+policy, including additional access rights, application-delete policy,
+nonvolatile-memory high-water tracking, and EV2 NonFirst counter behavior.
+
 Install the published AAR from Maven Central:
 
 ```kotlin
 dependencies {
-    implementation("com.cindersocket:dfc-core-android:2.0.0")
+    implementation("com.cindersocket:dfc-core-android:2.1.0")
 }
 ```
 

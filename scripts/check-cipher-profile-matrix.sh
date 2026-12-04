@@ -2,7 +2,8 @@
 set -euo pipefail
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
-tiny_dir=${DFC_TINY_CRYPTO_DIR:-"$repo_root/../../third_party/tiny-crypto-c"}
+tiny_dir=${DFC_TINY_CRYPTO_DIR:-"$repo_root/dependencies/tiny-crypto-c"}
+"$repo_root/scripts/verify-tiny-crypto.sh" "$tiny_dir"
 build_root=$(mktemp -d "${TMPDIR:-/tmp}/dfc-cipher-matrix.XXXXXX")
 trap 'rm -rf "$build_root"' EXIT
 
@@ -20,6 +21,7 @@ build_case() {
         -DDFC_TINY_CRYPTO_DIR="$tiny_dir" \
         -DDFC_BUILD_SHARED=OFF \
         -DDFC_BUILD_TESTS=ON \
+        -DDFC_WARNINGS_AS_ERRORS=ON \
         -DDFC_FEATURE_DEFINITIONS="$features" >/dev/null
     cmake --build "$build_dir" --parallel >/dev/null
     ctest --test-dir "$build_dir" --output-on-failure

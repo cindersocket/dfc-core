@@ -12,11 +12,16 @@ fields, independently of whether the modeled card is EV1, EV2, or EV3.
 | 4 | Base card, application, file, key, and generation-specific state below | One `PICC Authentication Mode` and one mode per application: `D40`, `ISO`, or `AES` |
 | 5 | Optional seven-octet `Card Hardware Version` and `Card Software Version` GetVersion overrides | Same scalar modes as v4 |
 | 6 | Authentication command masks, optional preferred command, optional application secure-messaging disable byte | Supported and preferred commands at PICC and application level |
-| 7 | Optional application delete-with-AppMaster flag and additional file access-right sets | Same command masks as v6 |
+| 7 | Optional application delete-with-AppMaster flag, additional file access-right sets, nonvolatile allocation high-water mark, and EV2 NonFirst counter behavior | Same command masks as v6 |
 
 Version 7 adds `Application NN Delete With AppMaster`. An absent field is
 false. Versions 4 through 6 reject the field when present; loading any valid
 older credential and saving it writes version 7.
+
+Version 7 also records `Card Nonvolatile Memory High Water` so deleted blocks
+remain consumed across a save and reload, and `Card EV2 NonFirst Resets Command
+Counter` for capture-backed card behavior. Both default to zero or false when
+an older credential is loaded.
 
 Version 6 replaces `PICC Authentication Mode` and `Application NN Authentication
 Mode` with `PICC Authentication Commands` and `Application NN Authentication
@@ -81,7 +86,8 @@ The binary form uses these context-specific tags:
 
 * Card `84`: static signature. Version 5 adds primitive `85` and `86` for the
   seven-octet hardware and software GetVersion overrides. Version 4 must omit
-  both tags.
+  both tags. Version 7 adds primitive `87` for the nonvolatile allocation
+  high-water mark and `88` for EV2 NonFirst counter reset behavior.
 * PICC `8B`: EV2 capabilities, `AC`: proximity, `AD`: virtual card, `AE`: DAM keys.
   Version 6 adds primitive `8F` for the preferred authentication command.
 * Application `A8`: key sets, `89`: capability data, `AA`: delegated state.

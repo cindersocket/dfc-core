@@ -37,6 +37,7 @@ REQUIRED_FILES = (
     "scripts/stage-python-package.py",
     "scripts/verify-nuget-layout.py",
     "tests/package-consumer/android/app/build.gradle.kts",
+    "tests/java/DfcTestSupport.java",
     "tests/java/DfcJniSmokeTest.java",
     "tests/java/DfcSecretLifetimeTest.java",
 )
@@ -152,6 +153,7 @@ def cmake_native(root: Path, tiny: Path) -> None:
             "-B",
             str(build),
             "-DCMAKE_BUILD_TYPE=Release",
+            "-DDFC_WARNINGS_AS_ERRORS=ON",
             "-DDFC_ROLE=simulator",
             "-DDFC_PROFILE=full_ev3",
             "-DDFC_CRYPTO=tiny",
@@ -291,6 +293,7 @@ def smoke_java(root: Path, tiny: Path) -> None:
             "-d",
             str(classes),
             *(str(path) for path in java_sources),
+            "tests/java/DfcTestSupport.java",
             "tests/java/DfcJniSmokeTest.java",
             "tests/java/DfcSecretLifetimeTest.java",
         ],

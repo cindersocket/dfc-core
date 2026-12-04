@@ -79,11 +79,11 @@ static MunitResult
     const uint8_t wrong_address[] = {0x90, DFC_CMD_READ_SIGNATURE, 0, 0, 1, 1, 0};
     read_signature(&from_der, wrong_address, sizeof(wrong_address), response, &response_len);
     munit_assert_size(response_len, ==, 2);
-    munit_assert_uint8(response[1], ==, DFC_STATUS_PARAMETER_ERROR);
+    munit_assert_uint8(response[1], ==, DFC_STATUS_NO_CHANGES);
     const uint8_t missing_address[] = {0x90, DFC_CMD_READ_SIGNATURE, 0, 0, 0};
     read_signature(&from_der, missing_address, sizeof(missing_address), response, &response_len);
     munit_assert_size(response_len, ==, 2);
-    munit_assert_uint8(response[1], ==, DFC_STATUS_LENGTH_ERROR);
+    munit_assert_uint8(response[1], ==, DFC_STATUS_NO_CHANGES);
 
     from_der.picc_has_static_signature = false;
     read_signature(&from_der, request, sizeof(request), response, &response_len);

@@ -10,7 +10,7 @@ import ctypes as C
 import operator
 import os
 import sys
-from importlib.resources import files
+from importlib.util import find_spec
 from pathlib import Path
 
 from ._layout import CONSTANTS as LAYOUT_CONSTANTS
@@ -108,6 +108,8 @@ class Card(C.Structure):
         ("software_version", C.c_uint8 * 7),
         ("has_static_signature", C.c_uint8),
         ("static_signature", C.c_uint8 * 56),
+        ("nonvolatile_memory_high_water", C.c_uint32),
+        ("ev2_nonfirst_resets_command_counter", C.c_uint8),
     ]
 
 
@@ -378,22 +380,27 @@ def _library_candidates() -> list[Path | str]:
         if sys.platform == "darwin"
         else ("libdfc.so",)
     )
-    package = files("dfc_core")
-    package_path = Path(str(package))
+    package = find_spec("dfc_core")
+    package_paths = (
+        [Path(location) for location in (package.submodule_search_locations or ())]
+        if package is not None
+        else []
+    )
     candidates: list[Path | str] = []
-    for name in names:
-        candidates.extend(
-            [
-                package_path / "bin" / name,
-                package_path / "lib" / name,
-                package_path / "lib64" / name,
-                package_path.parent / "bin" / name,
-                package_path.parent / "lib" / name,
-                package_path.parent / "lib64" / name,
-                package_path / name,
-                name,
-            ]
-        )
+    for package_path in package_paths:
+        for name in names:
+            candidates.extend(
+                [
+                    package_path / "bin" / name,
+                    package_path / "lib" / name,
+                    package_path / "lib64" / name,
+                    package_path.parent / "bin" / name,
+                    package_path.parent / "lib" / name,
+                    package_path.parent / "lib64" / name,
+                    package_path / name,
+                ]
+            )
+    candidates.extend(names)
     return candidates
 
 

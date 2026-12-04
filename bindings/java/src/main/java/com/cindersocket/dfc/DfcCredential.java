@@ -54,6 +54,33 @@ public final class DfcCredential implements AutoCloseable {
   public void validate() throws DfcException {
     DfcNative.credentialValidate(state.requireOpen());
   }
+  /**
+   * Reports whether an application's master key may delete that application.
+   * @param application zero-based application index in credential order
+   * @return configured delete permission
+   * @throws DfcException if the index is invalid or native decoding fails
+   */
+  public boolean deleteWithApplicationMaster(int application) throws DfcException {
+    return DfcNative.credentialDeleteWithApplicationMaster(state.requireOpen(), application);
+  }
+  /**
+   * Returns a file's additional access-right sets in wire order.
+   * @param owner application index, or -1 for a PICC-level file
+   * @param fileNumber native file number from 0 through 31
+   * @return a new array of packed unsigned 16-bit access-right values
+   * @throws DfcException if the index is invalid or native decoding fails
+   */
+  public int[] additionalAccessRights(int owner, int fileNumber) throws DfcException {
+    return DfcNative.credentialAdditionalAccessRights(state.requireOpen(), owner, fileNumber);
+  }
+  /**
+   * Returns persistent card-runtime behavior.
+   * @return a typed copy of the card-runtime policy
+   * @throws DfcException if native decoding fails
+   */
+  public DfcCardRuntimePolicy cardRuntimePolicy() throws DfcException {
+    return DfcCardRuntimePolicy.decode(DfcNative.credentialCardRuntimePolicy(state.requireOpen()));
+  }
   /** Clears the canonical key-bearing bytes owned by this object. */
   @Override
   public void close() {

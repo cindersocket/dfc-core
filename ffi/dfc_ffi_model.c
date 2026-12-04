@@ -19,6 +19,8 @@ int32_t dfc_ffi_credential_get_card(const DfcFfiCredential* credential, DfcFfiCa
     memset(out, 0, sizeof(*out));
     out->generation = (uint32_t)c->card.generation;
     out->storage = c->card.storage;
+    out->nonvolatile_memory_high_water = c->card.nonvolatile_memory_high_water;
+    out->ev2_nonfirst_resets_command_counter = c->card.ev2_nonfirst_resets_command_counter;
     out->uid_provenance = (uint32_t)c->card.uid_provenance;
     out->uid_len = (uint32_t)c->uid_len;
     memcpy(out->uid, c->uid, c->uid_len);
@@ -351,6 +353,8 @@ int32_t dfc_ffi_credential_set_card(DfcFfiCredential* credential, const DfcFfiCa
     DfcCredential* c = &credential->model;
     c->card.generation = (DfcGeneration)card->generation;
     c->card.storage = card->storage;
+    c->card.nonvolatile_memory_high_water = card->nonvolatile_memory_high_water;
+    c->card.ev2_nonfirst_resets_command_counter = card->ev2_nonfirst_resets_command_counter != 0;
     c->card.uid_provenance = (DfcUidProvenance)card->uid_provenance;
     memcpy(c->uid, card->uid, card->uid_len);
     c->uid_len = (uint8_t)card->uid_len;
@@ -541,7 +545,7 @@ int32_t dfc_ffi_credential_add_application(
     memcpy(app->aid, a->aid, sizeof(app->aid));
     app->has_iso_file_id = a->has_iso_file_id != 0;
     app->iso_file_id = a->iso_file_id;
-    app->iso_aid_len = a->df_name_len;
+    app->iso_aid_len = (uint8_t)a->df_name_len;
     memcpy(app->iso_aid, a->df_name, a->df_name_len);
     app->key_settings_1 = a->key_settings_1;
     app->key_settings_2 = a->key_settings_2;
@@ -553,7 +557,7 @@ int32_t dfc_ffi_credential_add_application(
     app->has_sm_disable = a->has_sm_disable != 0;
     app->sm_disable = a->sm_disable;
     app->delete_with_app_master = a->delete_with_app_master != 0;
-    app->key_len = a->key_len;
+    app->key_len = (uint8_t)a->key_len;
 
     if(a->num_key_sets >= DFC_KEY_SET_MINIMUM_COUNT) {
 #if DFC_ENABLE_KEY_SETS
@@ -677,7 +681,7 @@ int32_t dfc_ffi_credential_add_file(
     }
     DfcFile* file = &c->files[c->num_files];
     memset(file, 0, sizeof(*file));
-    file->app_index = owner;
+    file->app_index = (uint8_t)owner;
     file->data_offset = DFC_FILE_POOL_NONE;
     file->number = f->number;
     file->type = f->type;

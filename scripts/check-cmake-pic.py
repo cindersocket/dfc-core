@@ -143,6 +143,7 @@ def main() -> None:
             "-DCMAKE_BUILD_TYPE=Release",
             "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
             "-DDFC_BUILD_TESTS=OFF",
+            "-DDFC_WARNINGS_AS_ERRORS=ON",
             "-DDFC_CRYPTO=tiny",
             f"-DDFC_TINY_CRYPTO_DIR={tiny_dir}",
             *configuration.options,

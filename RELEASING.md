@@ -4,7 +4,7 @@ dfc-core releases are cut from a clean `master` checkout. Source archives and
 every supported binding package are built from the same validated commit. The
 complete contract is in `release-artifacts.json`.
 
-## Version 2.0 artifact contract
+## Version 2.1 artifact contract
 
 The GitHub release contains the complete verified artifact bundle, including:
 
@@ -34,54 +34,15 @@ artifacts from both source archives and exercises their consumer entry points:
 2. Replace `(Unreleased)` in the first `CHANGELOG.md` heading with the release
    date in strict `YYYY-MM-DD` form. Review the notes as a user-facing summary
    of every change since the preceding release.
-3. Run the repository's formatting and metadata gates:
+3. Run the complete local release contract. This command fetches and verifies
+   the pinned native dependency, then runs formatting, metadata, native,
+   sanitizer, footprint, binding, example, Android, and documentation gates:
 
    ```sh
-   ./scripts/check-format.sh
-   python3 tests/test_check_docs.py
-python3 tests/test_binding_documentation_ci.py
-   python3 tests/test_check_stack_usage.py
-   python3 tests/test_ci_unit_workflow.py
-   python3 tests/test_check_version.py
-   python3 tests/test_checksums.py
-   python3 tests/test_release_process.py
-   python3 scripts/check-docs.py
-   python3 scripts/check-version.py
+   ./scripts/release-preflight.sh
    ```
 
-4. Fetch the exact tiny-crypto-c revision pinned by `CMakeLists.txt`, verify the
-   checkout, then run the native configuration, footprint, and unit gates:
-
-   ```sh
-   tiny_crypto_revision=64fccd69ae2405574575f971f8b72f5e3e403f56
-   mkdir -p dependencies
-   git init dependencies/tiny-crypto-c
-   git -C dependencies/tiny-crypto-c remote add origin https://github.com/mistial-dev/tiny-crypto-c.git
-   git -C dependencies/tiny-crypto-c fetch --depth=1 origin "$tiny_crypto_revision"
-   git -C dependencies/tiny-crypto-c checkout --detach "$tiny_crypto_revision"
-   test "$(git -C dependencies/tiny-crypto-c rev-parse HEAD)" = "$tiny_crypto_revision"
-   TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" python3 scripts/check-cmake-pic.py
-   TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" ./scripts/check-embedded-footprint.sh
-   make -C tests test CRYPTO_BACKEND=mbedtls
-   make -C tests test CRYPTO_BACKEND=mbedtls SANITIZE=address,undefined
-   make -C tests test CRYPTO_BACKEND=tiny TINY_CRYPTO_DIR=../dependencies/tiny-crypto-c
-   make -C tests test CRYPTO_BACKEND=tiny TINY_CRYPTO_DIR=../dependencies/tiny-crypto-c SANITIZE=address,undefined
-   make -C tests test CRYPTO_BACKEND=tiny TINY_CRYPTO_DIR=../dependencies/tiny-crypto-c SANITIZE=memory CC=clang
-   make -C tests test CRYPTO_BACKEND=tiny TINY_CRYPTO_DIR=../dependencies/tiny-crypto-c RELEASE=1
-   ```
-
-5. Run these hosted binding preflight checks:
-
-   ```sh
-   cargo test --workspace
-   ./scripts/check-binding-examples.sh
-   cargo clippy --workspace --all-targets -- -D warnings
-   dotnet test bindings/dotnet/Dfc.sln -c Release
-   (cd bindings/python && uv run --frozen --extra test pytest)
-   (cd bindings/android && ./gradlew --no-daemon :dfc:assembleRelease :sample:assembleDebug :dfc:lintRelease)
-   ```
-
-   Push the signed release commit. The full GitHub Actions matrix for that
+4. Push the signed release commit. The full GitHub Actions matrix for that
    exact commit is the authoritative Java JNI, cross-platform native,
    package-construction, Rust 1.85, embedded `no_std`, example, and fuzz
    validation. Require every matrix entry to pass.
@@ -91,6 +52,7 @@ Required CI jobs (exact IDs):
 - `vector-provenance`
 - `format-docs`
 - `source-archives`
+- `source-archive-smoke`
 - `fuzz`
 - `native-coverage`
 - `cmake-configuration`
@@ -113,7 +75,7 @@ Set the release version explicitly, and ensure the target is the validated
 release commit:
 
 ```sh
-version=2.0.0
+version=$(python3 -c 'import json; print(json.load(open("release-artifacts.json"))["version"])')
 python3 scripts/release-notes.py "$version" > release-notes.md
 git tag -s -a "v$version" -m "dfc-core $version"
 git tag -v "v$version"
@@ -123,44 +85,13 @@ git push origin "v$version"
 Verify that the pushed tag resolves to the same commit before publishing any
 release assets.
 
-## 3. Build source artifacts and checksums
-
-Build both archives from the signed tag:
-
-```sh
-mkdir -p "dist/v$version"
-git archive --format=tar.gz --prefix="dfc-core-$version/" \
-  -o "dist/v$version/dfc-core-$version.tar.gz" "v$version"
-git archive --format=zip --prefix="dfc-core-$version/" \
-  -o "dist/v$version/dfc-core-$version.zip" "v$version"
-python3 scripts/checksums.py create --output "dist/v$version/SHA256SUMS" \
-  "dist/v$version/dfc-core-$version.tar.gz" \
-  "dist/v$version/dfc-core-$version.zip"
-python3 scripts/checksums.py check "dist/v$version/SHA256SUMS"
-python3 scripts/check-release-artifacts.py inspect \
-  --version "$version" \
-  --tar "dist/v$version/dfc-core-$version.tar.gz" \
-  --zip "dist/v$version/dfc-core-$version.zip"
-for entry_point in native android dotnet python java rust; do
-  python3 scripts/check-release-artifacts.py smoke \
-    --version "$version" \
-    --tar "dist/v$version/dfc-core-$version.tar.gz" \
-    --zip "dist/v$version/dfc-core-$version.zip" \
-    --entry-point "$entry_point" \
-    --tiny-crypto-dir "$PWD/dependencies/tiny-crypto-c"
-done
-```
-
-The gate requires matching archive contents under the versioned root, verifies
-every supported source entry point, extracts each format independently, and
-builds and uses each entry point from both extracted trees. The release
-workflow combines those archives with the installable binding packages.
-
-## 4. Build and publish packages
+## 3. Build and publish packages
 
 Run the release workflow against the signed tag with `publish` disabled first.
-It builds and installs every package, checks the complete artifact inventory,
-creates checksums and provenance, and uploads one immutable validation bundle.
+It builds the source archives once, exercises every source entry point, builds
+and installs every package, checks the complete artifact inventory, creates
+checksums and provenance, and uploads one immutable validation bundle. Do not
+build a second local copy of the release archives.
 
 After that run passes, approve the protected release environments and rerun the
 same tag with `publish` enabled. Registry jobs publish the already verified

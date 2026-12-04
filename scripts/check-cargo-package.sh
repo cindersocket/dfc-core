@@ -5,4 +5,4 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
 
 python3 tests/test_cargo_package.py
-cargo publish --dry-run --locked --package dfc-core-sys "$@"
+cargo publish --dry-run --locked --allow-dirty --package dfc-core-sys "$@"

@@ -28,6 +28,14 @@ typedef struct {
     size_t pending_data_len;
 } JniReader;
 
+typedef enum {
+    JniHandlePicc,
+    JniHandleReader,
+    JniHandleTransactionMac,
+} JniHandleKind;
+
+typedef void (*JniHandleDestroy)(void* pointer);
+
 void throw_dfc(JNIEnv* env, int32_t status, uint32_t line, uint8_t card_status, const char* message);
 void secure_free(void* buffer, size_t length);
 void clear_replay_random(JniPicc* wrapper);
@@ -69,3 +77,12 @@ bool jlong_to_u32(JNIEnv* env, jlong value, const char* name, uint32_t* out);
 bool jlong_to_size(JNIEnv* env, jlong value, const char* name, size_t* out);
 DfcFfiTransactionMacVerifier* transaction_mac_handle(JNIEnv* env, jlong handle);
 void reader_clear_pending(JniReader* wrapper);
+jlong jni_handle_register(JNIEnv* env, JniHandleKind kind, void* pointer);
+void* jni_handle_lookup(JNIEnv* env, jlong handle, JniHandleKind kind, const char* description);
+void jni_handle_release(jlong handle, JniHandleKind kind);
+void jni_handle_close(
+    JNIEnv* env,
+    jlong handle,
+    JniHandleKind kind,
+    const char* description,
+    JniHandleDestroy destroy);

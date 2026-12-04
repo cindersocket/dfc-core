@@ -288,6 +288,28 @@ pub enum BuildProfile {
     MinimalEv3,
 }
 
+#[cfg(not(feature = "role-target"))]
+fn decode_build_role(value: u32) -> Option<BuildRole> {
+    match value {
+        1 => Some(BuildRole::Target),
+        2 => Some(BuildRole::Host),
+        3 => Some(BuildRole::Simulator),
+        _ => None,
+    }
+}
+
+#[cfg(not(feature = "role-target"))]
+fn decode_build_profile(value: u32) -> Option<BuildProfile> {
+    match value {
+        1 => Some(BuildProfile::MinimalEv1),
+        2 => Some(BuildProfile::FullEv1),
+        3 => Some(BuildProfile::FullEv2),
+        4 => Some(BuildProfile::FullEv3),
+        5 => Some(BuildProfile::MinimalEv3),
+        _ => None,
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg(not(feature = "role-target"))]
 /// Optional native capability queried through [`Capabilities::supports`].
@@ -355,7 +377,13 @@ impl Capabilities {
         ensure_abi()?;
         let mut value = MaybeUninit::uninit();
         unsafe { sys::dfc_ffi_capabilities(value.as_mut_ptr()) };
-        Ok(Self(unsafe { value.assume_init() }))
+        let value = unsafe { value.assume_init() };
+        if decode_build_role(value.build_role).is_none()
+            || decode_build_profile(value.build_profile).is_none()
+        {
+            return Err(Error::InvalidArgument);
+        }
+        Ok(Self(value))
     }
 
     /// Returns the native ABI version.
@@ -365,24 +393,12 @@ impl Capabilities {
 
     /// Returns the native build role.
     pub fn build_role(&self) -> BuildRole {
-        match self.0.build_role {
-            1 => BuildRole::Target,
-            2 => BuildRole::Host,
-            3 => BuildRole::Simulator,
-            _ => unreachable!("native ABI returned an invalid build role"),
-        }
+        decode_build_role(self.0.build_role).unwrap_or(BuildRole::Simulator)
     }
 
     /// Returns the native build profile.
     pub fn build_profile(&self) -> BuildProfile {
-        match self.0.build_profile {
-            1 => BuildProfile::MinimalEv1,
-            2 => BuildProfile::FullEv1,
-            3 => BuildProfile::FullEv2,
-            4 => BuildProfile::FullEv3,
-            5 => BuildProfile::MinimalEv3,
-            _ => unreachable!("native ABI returned an invalid build profile"),
-        }
+        decode_build_profile(self.0.build_profile).unwrap_or(BuildProfile::FullEv3)
     }
 
     /// Reports whether the native build includes one optional capability.
@@ -484,18 +500,40 @@ pub enum PiccAuthenticationMode {
 
 #[cfg(not(feature = "role-target"))]
 /// Public, non-secret virtual-card state snapshot.
-pub struct Snapshot(sys::DfcFfiSnapshot);
+pub struct Snapshot(
+    sys::DfcFfiSnapshot,
+    Selection,
+    Option<PiccAuthenticationMode>,
+);
 
 #[cfg(not(feature = "role-target"))]
 impl Snapshot {
-    /// Returns the current selection level.
-    pub fn selection(&self) -> Selection {
-        match self.0.selected {
+    fn from_native(value: sys::DfcFfiSnapshot) -> Result<Self, Error> {
+        let selection = match value.selected {
             0 => Selection::None,
             1 => Selection::Picc,
             2 => Selection::Application,
-            _ => unreachable!("native PICC returned an invalid selection state"),
-        }
+            _ => return Err(Error::InvalidArgument),
+        };
+        let authentication = match value.auth_mode {
+            0 => None,
+            value if value == PiccAuthenticationMode::Legacy as u8 => {
+                Some(PiccAuthenticationMode::Legacy)
+            }
+            value if value == PiccAuthenticationMode::Iso as u8 => {
+                Some(PiccAuthenticationMode::Iso)
+            }
+            value if value == PiccAuthenticationMode::Aes as u8 => {
+                Some(PiccAuthenticationMode::Aes)
+            }
+            _ => return Err(Error::InvalidArgument),
+        };
+        Ok(Self(value, selection, authentication))
+    }
+
+    /// Returns the current selection level.
+    pub fn selection(&self) -> Selection {
+        self.1
     }
 
     /// Returns the selected model index and AID, or `None` outside application selection.
@@ -513,19 +551,7 @@ impl Snapshot {
 
     /// Returns the active native authentication cipher, or `None` while unauthenticated.
     pub fn authentication(&self) -> Option<PiccAuthenticationMode> {
-        match self.0.auth_mode {
-            0 => None,
-            value if value == PiccAuthenticationMode::Legacy as u8 => {
-                Some(PiccAuthenticationMode::Legacy)
-            }
-            value if value == PiccAuthenticationMode::Iso as u8 => {
-                Some(PiccAuthenticationMode::Iso)
-            }
-            value if value == PiccAuthenticationMode::Aes as u8 => {
-                Some(PiccAuthenticationMode::Aes)
-            }
-            _ => unreachable!("native PICC returned an invalid authentication mode"),
-        }
+        self.2
     }
 
     /// Returns the authenticated key number, or `None` while unauthenticated.
@@ -840,7 +866,7 @@ impl VirtualPicc {
     pub fn snapshot(&self) -> Result<Snapshot, Error> {
         let mut value = MaybeUninit::uninit();
         status(unsafe { sys::dfc_ffi_picc_snapshot(self.raw.as_ptr(), value.as_mut_ptr()) })?;
-        Ok(Snapshot(unsafe { value.assume_init() }))
+        Snapshot::from_native(unsafe { value.assume_init() })
     }
 
     /// Returns secret-bearing diagnostic session state.
@@ -874,6 +900,68 @@ mod tests {
     use super::*;
 
     #[test]
+    fn public_state_enums_remain_exhaustive_for_2_1_consumers() {
+        fn role(value: BuildRole) -> u8 {
+            match value {
+                BuildRole::Target => 1,
+                BuildRole::Host => 2,
+                BuildRole::Simulator => 3,
+            }
+        }
+        fn profile(value: BuildProfile) -> u8 {
+            match value {
+                BuildProfile::MinimalEv1 => 1,
+                BuildProfile::FullEv1 => 2,
+                BuildProfile::FullEv2 => 3,
+                BuildProfile::FullEv3 => 4,
+                BuildProfile::MinimalEv3 => 5,
+            }
+        }
+        fn selection(value: Selection) -> u8 {
+            match value {
+                Selection::None => 0,
+                Selection::Picc => 1,
+                Selection::Application => 2,
+            }
+        }
+        fn authentication(value: PiccAuthenticationMode) -> u8 {
+            match value {
+                PiccAuthenticationMode::Legacy => 0x0a,
+                PiccAuthenticationMode::Iso => 0x1a,
+                PiccAuthenticationMode::Aes => 0xaa,
+            }
+        }
+
+        assert_eq!(role(BuildRole::Simulator), 3);
+        assert_eq!(profile(BuildProfile::FullEv3), 4);
+        assert_eq!(selection(Selection::Application), 2);
+        assert_eq!(authentication(PiccAuthenticationMode::Aes), 0xaa);
+        assert_eq!(decode_build_role(u32::MAX), None);
+        assert_eq!(decode_build_profile(u32::MAX), None);
+    }
+
+    #[test]
+    fn snapshot_rejects_unknown_native_enum_values() {
+        let value = sys::DfcFfiSnapshot {
+            selected: u32::MAX,
+            ..Default::default()
+        };
+        assert!(matches!(
+            Snapshot::from_native(value),
+            Err(Error::InvalidArgument)
+        ));
+
+        let value = sys::DfcFfiSnapshot {
+            auth_mode: u8::MAX,
+            ..Default::default()
+        };
+        assert!(matches!(
+            Snapshot::from_native(value),
+            Err(Error::InvalidArgument)
+        ));
+    }
+
+    #[test]
     fn picc_retry_capacity_is_larger_and_representable() {
         assert_eq!(picc_retry_capacity(256, 257), Some(257));
         assert_eq!(picc_retry_capacity(256, 8193), Some(8193));
@@ -888,6 +976,8 @@ mod tests {
         assert_eq!(capabilities.abi_version(), sys::DFC_FFI_ABI_VERSION);
         assert!(capabilities.has_emulator());
         assert!(capabilities.has_reader());
+        assert!(capabilities.supports(Capability::Storage16k));
+        assert!(capabilities.supports(Capability::Storage32k));
     }
 
     #[test]

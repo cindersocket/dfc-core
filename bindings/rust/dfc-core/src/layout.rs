@@ -191,6 +191,8 @@ pub(crate) fn expected_layout_fingerprint() -> u64 {
     hash = word(hash, core::mem::offset_of!(sys::DfcFfiCard, software_version) as u64);
     hash = word(hash, core::mem::offset_of!(sys::DfcFfiCard, has_static_signature) as u64);
     hash = word(hash, core::mem::offset_of!(sys::DfcFfiCard, static_signature) as u64);
+    hash = word(hash, core::mem::offset_of!(sys::DfcFfiCard, nonvolatile_memory_high_water) as u64);
+    hash = word(hash, core::mem::offset_of!(sys::DfcFfiCard, ev2_nonfirst_resets_command_counter) as u64);
     hash = word(hash, core::mem::size_of::<sys::DfcFfiPiccSettings>() as u64);
     hash = word(hash, core::mem::offset_of!(sys::DfcFfiPiccSettings, num_keys) as u64);
     hash = word(hash, core::mem::offset_of!(sys::DfcFfiPiccSettings, key_len) as u64);

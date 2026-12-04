@@ -1,0 +1,31 @@
+# PROVENANCE: measured from genuine DESFire EV3 2K UID 0471AB4A281F90 over PC/SC.
+name: genuine EV3 2K authenticates the complete chained EV1 GetVersion response
+case-id: hardware-physical-ev3-2k-ev1-get-version-failure
+origin: physical-card
+feature-version: 7
+source: physical-card-pcsc
+requires: ev1,auth-aes
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-key: 00000000000000000000000000000000
+picc-hardware-version: 04010133001605
+picc-software-version: 04010103001605
+
+# The pre-fix reader advanced its IV for each continuation and checked only the
+# last response body. It rejected this captured terminal MAC.
+# Physical terminal response: 0471AB4A281F9021154130304424BA7AA3EBA176C96A9100.
+# Production data is card-specific, so replay masks it and its dependent MAC.
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 832276BDB0FB84D45D6D30387EF2AAA9
+exchange native-apdu 90AA0000010000 => 7B1300764783BDFD902E7BB87340E74F91AF
+exchange native-apdu 90AF000020ACC4FC8A80D5EC62487E3D288701A33DC452DE597E4C18588D5F00FB278D12E300 => D41130F20A0FF2D10B135CB0FE22E7F59100
+exchange native-apdu 9060000000 => 0401013300160591AF
+exchange native-apdu 90AF000000 => 0401010300160591AF
+exchange native-apdu 90AF000000 => 0471AB4A281F90??????????????????????????????9100
+field-off

@@ -335,6 +335,8 @@ typedef struct {
     uint8_t software_version[7];
     uint8_t has_static_signature;
     uint8_t static_signature[56];
+    uint32_t nonvolatile_memory_high_water;
+    uint8_t ev2_nonfirst_resets_command_counter;
 } DfcFfiCard;
 
 typedef struct {

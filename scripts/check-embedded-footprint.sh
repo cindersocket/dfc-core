@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 build_dir=${DFC_FOOTPRINT_BUILD_DIR:-"$repo_root/build-embedded-footprint"}
-tiny_dir=${TINY_CRYPTO_DIR:-}
+tiny_dir=${TINY_CRYPTO_DIR:-"$repo_root/dependencies/tiny-crypto-c"}
 cc=${ARM_NONE_EABI_CC:-arm-none-eabi-gcc}
 tool_prefix=${cc%gcc}
 ld=${tool_prefix}ld
@@ -13,18 +13,9 @@ size=${tool_prefix}size
 readonly toolchain_release=13.3.Rel1
 readonly toolchain_version=13.3.1
 readonly target_triple=arm-none-eabi
-readonly tiny_revision=64fccd69ae2405574575f971f8b72f5e3e403f56
-
-if [[ -z "$tiny_dir" || ! -f "$tiny_dir/src/aes.c" ]]; then
-    echo "TINY_CRYPTO_DIR must name the pinned tiny-crypto-c checkout" >&2
-    exit 2
-fi
+"$repo_root/scripts/verify-tiny-crypto.sh" "$tiny_dir"
+tiny_revision=$(tr -d '[:space:]' < "$repo_root/tiny-crypto-c.rev")
 tiny_dir=$(cd "$tiny_dir" && pwd -P)
-if [[ $(git -C "$tiny_dir" rev-parse HEAD) != "$tiny_revision" ]] ||
-    [[ -n $(git -C "$tiny_dir" status --porcelain --untracked-files=all -- src) ]]; then
-    echo "tiny-crypto-c must be a clean checkout at $tiny_revision" >&2
-    exit 2
-fi
 
 toolchain_banner=$($cc --version | sed -n '1p')
 if [[ $($cc -dumpfullversion) != "$toolchain_version" ]] ||
@@ -49,6 +40,7 @@ cmake --fresh -S "$repo_root" -B "$build_dir" \
     -DDFC_BUILD_SHARED=OFF \
     -DDFC_BUILD_STATIC_FFI=OFF \
     -DDFC_BUILD_RUST_TARGET_BRIDGE=OFF \
+    -DDFC_WARNINGS_AS_ERRORS=ON \
     -DDFC_BUILD_TESTS=OFF \
     -DDFC_BUILD_JNI=OFF \
     -DDFC_BUILD_FOOTPRINT_PROBE=ON

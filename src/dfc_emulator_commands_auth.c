@@ -80,7 +80,7 @@ bool dfc_emulator_command_authenticate_ev2_start(
         return true;
     }
     if(non_first && !emulator->ev2_session_active) {
-        reject_authentication_start(emulator, tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+        reject_authentication_start(emulator, tx_buffer, DFC_STATUS_PERMISSION_DENIED);
         return true;
     }
     uint8_t key_no = apdu[1];
@@ -211,7 +211,7 @@ void dfc_emulator_command_authenticate_ev2_continuation(
     }
     if(apdu_len != 1 + DFC_EV2_AUTHENTICATION_RESPONSE_LENGTH) {
         fail_pending_ev2_authentication(emulator);
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
     Ev2ContinuationSecrets secrets;
@@ -311,7 +311,11 @@ void dfc_emulator_command_authenticate_ev2_continuation(
             sizeof(emulator->ev2_reader_capabilities));
     }
     emulator->ev2_session_active = true;
-    emulator->ev2_command_counter = 0;
+    // Captured EV3 families disagree here. The credential records the measured
+    // card behavior explicitly rather than inferring it from storage capacity.
+    if(!emulator->ev2_authentication_non_first ||
+       emulator->credential->card.ev2_nonfirst_resets_command_counter)
+        emulator->ev2_command_counter = 0;
     dfc_emulator_commit_auth_family(emulator, DfcEmulatorAuthFamilyEv2);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
     dfc_bytebuf_append_bytes(tx_buffer, secrets.response, response_len);
@@ -403,12 +407,23 @@ void dfc_emulator_command_authenticate_step1(
     }
 #endif
 
-    if(key_no >= emulator_num_keys(emulator)) {
+    if(!dfc_emulator_command_is_available_authentication_key(emulator, key_no)) {
         DFC_LOG_W(TAG, "Authenticate: key_no %u beyond the key count", key_no);
         reject_authentication_start(emulator, tx_buffer, DFC_STATUS_NO_SUCH_KEY);
         return;
     }
-    if(!emulator_accepts_auth_cipher(emulator, cipher)) {
+    bool accepts_cipher = emulator_accepts_auth_cipher(emulator, cipher);
+    if((key_no & 0x80u) != 0) {
+        DfcApplication* auth_app = dfc_emulator_authentication_app(emulator, key_no);
+        uint8_t required = cipher == DFC_CMD_AUTHENTICATE_LEGACY ? DFC_AUTH_COMMAND_D40 :
+                           cipher == DFC_CMD_AUTHENTICATE_ISO    ? DFC_AUTH_COMMAND_ISO_NATIVE :
+                           cipher == DFC_CMD_AUTHENTICATE_AES    ? DFC_AUTH_COMMAND_AES :
+                                                                   0;
+        accepts_cipher =
+            auth_app && required != 0 &&
+            (dfc_credential_app_auth_commands(emulator->credential, auth_app) & required) != 0;
+    }
+    if(!accepts_cipher) {
         // A handshake the key type does not answer is an authentication failure,
         // not a missing key: the two statuses say different things and the key
         // number here is perfectly valid.

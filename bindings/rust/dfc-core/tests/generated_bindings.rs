@@ -1,62 +1,50 @@
-use std::{collections::BTreeMap, fs, path::Path};
-
-fn is_reader_status(name: &str) -> bool {
-    name.starts_with("DFC_FFI_READER_")
-        && !name.starts_with("DFC_FFI_READER_FRAMING_")
-        && name != "DFC_FFI_READER_MAX_CLEAR_HEADER_LENGTH"
-}
-
-fn parse_header(path: &Path) -> BTreeMap<String, u32> {
-    let source = fs::read_to_string(path).expect("read dfc_ffi.h");
-    source
-        .lines()
-        .filter_map(|line| {
-            let mut fields = line.split_whitespace();
-            if fields.next()? != "#define" {
-                return None;
-            }
-            let name = fields.next()?;
-            if !is_reader_status(name) {
-                return None;
-            }
-            let value = fields
-                .next()?
-                .parse()
-                .unwrap_or_else(|_| panic!("{name} must have an integer value"));
-            Some((name.to_owned(), value))
-        })
-        .collect()
-}
-
-fn parse_rust_bindings(path: &Path) -> BTreeMap<String, u32> {
-    let source = fs::read_to_string(path).expect("read checked-in Rust bindings");
-    source
-        .lines()
-        .filter_map(|line| {
-            let line = line.strip_prefix("pub const DFC_FFI_READER_")?;
-            let (suffix, value) = line.split_once(": u32 = ")?;
-            let name = format!("DFC_FFI_READER_{suffix}");
-            if !is_reader_status(&name) {
-                return None;
-            }
-            let value = value
-                .strip_suffix(';')?
-                .parse()
-                .unwrap_or_else(|_| panic!("DFC_FFI_READER_{suffix} must have an integer value"));
-            Some((name, value))
-        })
-        .collect()
-}
+use std::{fs, path::Path};
 
 #[test]
-fn checked_in_reader_status_bindings_match_the_c_header() {
+fn checked_in_bindings_match_the_complete_c_header() {
     let crate_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     let repo = crate_dir.join("../../..");
-    let header = parse_header(&repo.join("ffi/dfc_ffi.h"));
-    let bindings = parse_rust_bindings(&repo.join("bindings/rust/dfc-core-sys/src/bindings.rs"));
+    let header = repo.join("ffi/dfc_ffi.h");
+    let checked_in = repo.join("bindings/rust/dfc-core-sys/src/bindings.rs");
 
-    assert_eq!(bindings, header, "regenerate the checked-in Rust bindings");
-    assert_eq!(header.get("DFC_FFI_READER_OK"), Some(&0));
-    assert_eq!(header.get("DFC_FFI_READER_PENDING"), Some(&1));
-    assert_eq!(header.len(), 8, "reader status family changed");
+    let generated = bindgen::Builder::default()
+        .header(header.to_string_lossy())
+        .allowlist_function("dfc_.*")
+        .allowlist_type("DfcFfi.*")
+        .allowlist_var("DFC_FFI_.*")
+        .use_core()
+        .layout_tests(false)
+        .derive_default(true)
+        .no_copy("DfcFfiDiagnosticSnapshot")
+        .no_debug("DfcFfiDiagnosticSnapshot")
+        .no_default("DfcFfiDiagnosticSnapshot")
+        .formatter(bindgen::Formatter::Prettyplease)
+        .generate()
+        .expect("generate Rust bindings from ffi/dfc_ffi.h")
+        .to_string();
+    let checked_in = fs::read_to_string(checked_in).expect("read checked-in Rust bindings");
+
+    if checked_in != generated {
+        let mismatch = checked_in
+            .lines()
+            .zip(generated.lines())
+            .position(|(checked_in, generated)| checked_in != generated)
+            .map_or_else(
+                || checked_in.lines().count().min(generated.lines().count()) + 1,
+                |index| index + 1,
+            );
+        let checked_in_line = checked_in
+            .lines()
+            .nth(mismatch - 1)
+            .unwrap_or("<end of file>");
+        let generated_line = generated
+            .lines()
+            .nth(mismatch - 1)
+            .unwrap_or("<end of file>");
+        panic!(
+            "checked-in Rust bindings differ from pinned bindgen 0.72.1 at line {mismatch}: \
+             checked in `{checked_in_line}`, generated `{generated_line}`; run \
+             bindings/rust/regenerate-bindings.sh and commit the complete generated output"
+        );
+    }
 }

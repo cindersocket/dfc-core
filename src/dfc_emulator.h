@@ -10,6 +10,7 @@
 
 #define DFC_SDM_READ_CACHE_SIZE          192
 #define DFC_TRANSACTION_FILE_BITMAP_SIZE ((DFC_MAX_FILES + 7u) / 8u)
+#define DFC_GET_VERSION_DATA_LENGTH      28u
 
 #if DFC_FILE_POOL_SIZE <= UINT16_MAX
 typedef uint16_t DfcTransactionSnapshotOffset;
@@ -174,6 +175,8 @@ typedef struct {
     uint8_t iso_auth_reference;
 #endif
     uint8_t get_version_frame;
+    uint8_t get_version_ev1_data[DFC_GET_VERSION_DATA_LENGTH];
+    uint8_t get_version_ev1_data_len;
     // Chained native response residual (after the first frame).
     uint8_t pending_chain[DFC_EMULATOR_CHAIN_BUFFER_SIZE];
     // Variable-size records, such as DF names, retain their boundaries here.

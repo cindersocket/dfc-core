@@ -6,6 +6,14 @@
 #include "dfc_common.h"
 #include "dfc_jni_layout.h"
 
+static void destroy_reader(void* pointer) {
+    JniReader* wrapper = pointer;
+    reader_clear_pending(wrapper);
+    dfc_ffi_reader_exchange_free(wrapper->exchange);
+    dfc_ffi_reader_session_free(wrapper->session);
+    secure_free(wrapper, sizeof(*wrapper));
+}
+
 JNIEXPORT jlong JNICALL Java_com_cindersocket_dfc_DfcNative_readerCreate(JNIEnv* env, jclass type) {
     (void)type;
     JniReader* wrapper = calloc(1, sizeof(*wrapper));
@@ -22,19 +30,19 @@ JNIEXPORT jlong JNICALL Java_com_cindersocket_dfc_DfcNative_readerCreate(JNIEnv*
         throw_dfc(env, status, 0, 0, "could not create reader");
         return 0;
     }
-    return (jlong)(uintptr_t)wrapper;
+    jlong handle = jni_handle_register(env, JniHandleReader, wrapper);
+    if(handle == 0) {
+        dfc_ffi_reader_exchange_free(wrapper->exchange);
+        dfc_ffi_reader_session_free(wrapper->session);
+        secure_free(wrapper, sizeof(*wrapper));
+    }
+    return handle;
 }
 
 JNIEXPORT void JNICALL
     Java_com_cindersocket_dfc_DfcNative_readerFree(JNIEnv* env, jclass type, jlong handle) {
-    (void)env;
     (void)type;
-    JniReader* wrapper = (JniReader*)(uintptr_t)handle;
-    if(wrapper == NULL) return;
-    reader_clear_pending(wrapper);
-    dfc_ffi_reader_exchange_free(wrapper->exchange);
-    dfc_ffi_reader_session_free(wrapper->session);
-    secure_free(wrapper, sizeof(*wrapper));
+    jni_handle_close(env, handle, JniHandleReader, "invalid reader handle", destroy_reader);
 }
 
 JNIEXPORT void JNICALL
@@ -44,6 +52,7 @@ JNIEXPORT void JNICALL
     if(wrapper != NULL) {
         dfc_ffi_reader_session_clear(wrapper->session);
         reader_clear_pending(wrapper);
+        jni_handle_release(handle, JniHandleReader);
     }
 }
 
@@ -61,12 +70,18 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerBegin(
     if(wrapper == NULL) return;
     uint8_t ins = 0, comm_mode = 0;
     uint32_t framing_id = 0;
-    if(!jint_to_u32(env, framing, "framing out of range", &framing_id)) return;
-    if(!jint_to_u8(env, instruction, "instruction out of range", &ins)) return;
-    if(!jint_to_u8(env, communication, "communication mode out of range", &comm_mode)) return;
+    if(!jint_to_u32(env, framing, "framing out of range", &framing_id) ||
+       !jint_to_u8(env, instruction, "instruction out of range", &ins) ||
+       !jint_to_u8(env, communication, "communication mode out of range", &comm_mode)) {
+        jni_handle_release(handle, JniHandleReader);
+        return;
+    }
     size_t length = 0;
     uint8_t* bytes = copy_array(env, data, &length, false);
-    if((*env)->ExceptionCheck(env)) return;
+    if((*env)->ExceptionCheck(env)) {
+        jni_handle_release(handle, JniHandleReader);
+        return;
+    }
     reader_clear_pending(wrapper);
     wrapper->pending_data = bytes;
     wrapper->pending_data_len = length;
@@ -83,6 +98,7 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerBegin(
         reader_clear_pending(wrapper);
         throw_dfc(env, status, 0, 0, "could not begin reader exchange");
     }
+    jni_handle_release(handle, JniHandleReader);
 }
 
 JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerAuthenticate(
@@ -99,9 +115,12 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerAuthenticate(
     if(wrapper == NULL) return;
     uint8_t cipher_id = 0, key_no = 0;
     uint32_t framing_id = 0;
-    if(!jint_to_u32(env, framing, "framing out of range", &framing_id)) return;
-    if(!jint_to_u8(env, cipher, "cipher out of range", &cipher_id)) return;
-    if(!jint_to_u8(env, key_number, "key number out of range", &key_no)) return;
+    if(!jint_to_u32(env, framing, "framing out of range", &framing_id) ||
+       !jint_to_u8(env, cipher, "cipher out of range", &cipher_id) ||
+       !jint_to_u8(env, key_number, "key number out of range", &key_no)) {
+        jni_handle_release(handle, JniHandleReader);
+        return;
+    }
     uint8_t key_bytes[DFC_MAX_KEY_LEN];
     uint8_t random_bytes[DFC_ISO7816_AUTH_CHALLENGE_LONG];
     size_t key_len = 0, random_len = 0;
@@ -129,6 +148,7 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerAuthenticate(
 cleanup:
     dfc_ffi_secure_zero(key_bytes, sizeof(key_bytes));
     dfc_ffi_secure_zero(random_bytes, sizeof(random_bytes));
+    jni_handle_release(handle, JniHandleReader);
 }
 
 JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerAuthenticateIso7816(
@@ -144,8 +164,11 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerAuthenticateIso
     JniReader* wrapper = reader_handle(env, handle);
     if(wrapper == NULL) return;
     uint8_t key_ref = 0, algorithm_id = 0;
-    if(!jint_to_u8(env, key_reference, "key reference out of range", &key_ref)) return;
-    if(!jint_to_u8(env, algorithm, "algorithm out of range", &algorithm_id)) return;
+    if(!jint_to_u8(env, key_reference, "key reference out of range", &key_ref) ||
+       !jint_to_u8(env, algorithm, "algorithm out of range", &algorithm_id)) {
+        jni_handle_release(handle, JniHandleReader);
+        return;
+    }
     uint8_t key_bytes[DFC_MAX_KEY_LEN];
     uint8_t first_bytes[DFC_ISO7816_AUTH_CHALLENGE_LONG];
     uint8_t second_bytes[DFC_ISO7816_AUTH_CHALLENGE_LONG];
@@ -187,6 +210,7 @@ cleanup:
     dfc_ffi_secure_zero(key_bytes, sizeof(key_bytes));
     dfc_ffi_secure_zero(first_bytes, sizeof(first_bytes));
     dfc_ffi_secure_zero(second_bytes, sizeof(second_bytes));
+    jni_handle_release(handle, JniHandleReader);
 }
 
 JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerAuthenticateEv2(
@@ -204,8 +228,11 @@ JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerAuthenticateEv2
     if(wrapper == NULL) return;
     uint8_t key_no = 0;
     uint32_t framing_id = 0;
-    if(!jint_to_u32(env, framing, "framing out of range", &framing_id)) return;
-    if(!jint_to_u8(env, key_number, "key number out of range", &key_no)) return;
+    if(!jint_to_u32(env, framing, "framing out of range", &framing_id) ||
+       !jint_to_u8(env, key_number, "key number out of range", &key_no)) {
+        jni_handle_release(handle, JniHandleReader);
+        return;
+    }
     uint8_t key_bytes[DFC_AES_KEY_LENGTH];
     uint8_t random_bytes[DFC_EV2_RANDOM_LENGTH];
     uint8_t capability_bytes[DFC_EV2_CAPABILITY_LENGTH];
@@ -246,6 +273,7 @@ cleanup:
     dfc_ffi_secure_zero(key_bytes, sizeof(key_bytes));
     dfc_ffi_secure_zero(random_bytes, sizeof(random_bytes));
     dfc_ffi_secure_zero(capability_bytes, sizeof(capability_bytes));
+    jni_handle_release(handle, JniHandleReader);
 }
 
 JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_readerStep(
@@ -267,6 +295,7 @@ JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_readerStep(
            true,
            "reader answer is too large")) {
         dfc_ffi_secure_zero(answer_bytes, sizeof(answer_bytes));
+        jni_handle_release(handle, JniHandleReader);
         return NULL;
     }
     uint8_t frame[JNI_READER_FRAME_MAX];
@@ -274,15 +303,21 @@ JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_readerStep(
     int32_t status = dfc_ffi_reader_step(
         wrapper->exchange, answer_bytes, answer_len, frame, sizeof(frame), &frame_len);
     dfc_ffi_secure_zero(answer_bytes, sizeof(answer_bytes));
-    if(status == 1) return make_array_and_wipe(env, frame, frame_len, sizeof(frame));
+    if(status == 1) {
+        jbyteArray result = make_array_and_wipe(env, frame, frame_len, sizeof(frame));
+        jni_handle_release(handle, JniHandleReader);
+        return result;
+    }
     dfc_ffi_secure_zero(frame, sizeof(frame));
     if(status == 0) {
         reader_clear_pending(wrapper);
+        jni_handle_release(handle, JniHandleReader);
         return NULL;
     }
     reader_clear_pending(wrapper);
     throw_dfc(
         env, status, 0, dfc_ffi_reader_result_status(wrapper->exchange), "reader exchange failed");
+    jni_handle_release(handle, JniHandleReader);
     return NULL;
 }
 
@@ -300,22 +335,26 @@ JNIEXPORT jbyteArray JNICALL
             0,
             dfc_ffi_reader_result_status(wrapper->exchange),
             "could not read reader result");
+        jni_handle_release(handle, JniHandleReader);
         return NULL;
     }
     size_t capacity = length;
     uint8_t* result = capacity == 0 ? NULL : malloc(capacity);
     if(capacity != 0 && result == NULL) {
         throw_dfc(env, DFC_FFI_OUT_OF_MEMORY, 0, 0, "out of memory");
+        jni_handle_release(handle, JniHandleReader);
         return NULL;
     }
     status = dfc_ffi_reader_result_data(wrapper->exchange, result, capacity, &length);
     if(status != DFC_FFI_OK) {
         secure_free(result, capacity);
         throw_dfc(env, status, 0, 0, "could not read reader result");
+        jni_handle_release(handle, JniHandleReader);
         return NULL;
     }
     jbyteArray output = make_array(env, result, length);
     secure_free(result, capacity);
+    jni_handle_release(handle, JniHandleReader);
     return output;
 }
 
@@ -323,7 +362,10 @@ JNIEXPORT jint JNICALL
     Java_com_cindersocket_dfc_DfcNative_readerStatus(JNIEnv* env, jclass type, jlong handle) {
     (void)type;
     JniReader* wrapper = reader_handle(env, handle);
-    return wrapper == NULL ? 0 : (jint)dfc_ffi_reader_result_status(wrapper->exchange);
+    if(wrapper == NULL) return 0;
+    jint result = (jint)dfc_ffi_reader_result_status(wrapper->exchange);
+    jni_handle_release(handle, JniHandleReader);
+    return result;
 }
 
 JNIEXPORT jbyteArray JNICALL
@@ -336,6 +378,7 @@ JNIEXPORT jbyteArray JNICALL
     if(status != DFC_FFI_OK) {
         dfc_ffi_secure_zero(&state, sizeof(state));
         throw_dfc(env, status, 0, 0, "could not read reader state");
+        jni_handle_release(handle, JniHandleReader);
         return NULL;
     }
     uint8_t packed[DFC_JNI_READER_STATE_SIZE] = {0};
@@ -356,5 +399,6 @@ JNIEXPORT jbyteArray JNICALL
         sizeof(state.ev2_reader_capabilities));
     jbyteArray result = make_array_and_wipe(env, packed, sizeof(packed), sizeof(packed));
     dfc_ffi_secure_zero(&state, sizeof(state));
+    jni_handle_release(handle, JniHandleReader);
     return result;
 }

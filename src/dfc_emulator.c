@@ -25,7 +25,7 @@ DfcEmulator* dfc_emulator_alloc(DfcCredential* credential) {
 }
 
 void dfc_emulator_free(DfcEmulator* emulator) {
-    DFC_ASSERT(emulator);
+    if(!emulator) return;
 
     dfc_emulator_discard_command_chain(emulator);
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
@@ -201,6 +201,7 @@ bool dfc_emulator_transaction_snapshot_capture_file(DfcEmulator* emulator, size_
        transaction_file_bit(emulator->transaction_snapshot_captured, file_index))
         return true;
     if((file->data_len && !emulator->transaction_snapshot_pool) ||
+       emulator->transaction_snapshot_pool_capacity > DFC_FILE_POOL_SIZE ||
        file->data_len > emulator->transaction_snapshot_pool_capacity ||
        emulator->transaction_snapshot_pool_length >
            emulator->transaction_snapshot_pool_capacity - file->data_len)
@@ -209,7 +210,7 @@ bool dfc_emulator_transaction_snapshot_capture_file(DfcEmulator* emulator, size_
     if(file->data_len && !data) return false;
     size_t offset = emulator->transaction_snapshot_pool_length;
     if(file->data_len) memcpy(emulator->transaction_snapshot_pool + offset, data, file->data_len);
-    emulator->transaction_snapshot_offsets[file_index] = offset;
+    emulator->transaction_snapshot_offsets[file_index] = (DfcTransactionSnapshotOffset)offset;
     emulator->transaction_snapshot_record_counts[file_index] =
         (file->type == DFC_FILE_TYPE_LINEAR_RECORD || file->type == DFC_FILE_TYPE_CYCLIC_RECORD) ?
             file->state.record.count :
@@ -294,9 +295,11 @@ bool dfc_emulator_transaction_snapshot_mirror_write(
 bool dfc_emulator_abort_transaction_snapshot(DfcEmulator* emulator) {
     if(!emulator->transaction_snapshot_active) return false;
 
-    bool valid = emulator->transaction_snapshot_pool_length <=
-                 emulator->transaction_snapshot_pool_capacity;
-    for(size_t index = 0; index < emulator->credential->num_files; index++) {
+    size_t file_count = emulator->credential->num_files;
+    bool valid = file_count <= DFC_MAX_FILES && emulator->transaction_snapshot_pool_length <=
+                                                    emulator->transaction_snapshot_pool_capacity;
+    if(file_count > DFC_MAX_FILES) file_count = DFC_MAX_FILES;
+    for(size_t index = 0; index < file_count; index++) {
         const DfcFile* file = &emulator->credential->files[index];
         if(!dfc_emulator_transaction_snapshot_owns_app(emulator, file->app_index) ||
            !file->transaction_pending || !transaction_file_has_data(file) ||
@@ -315,7 +318,7 @@ bool dfc_emulator_abort_transaction_snapshot(DfcEmulator* emulator) {
     if(!valid) {
         // The committed preimage is no longer trustworthy. Never publish the
         // staged bytes as clean data when recovery cannot be proven safe.
-        for(size_t index = 0; index < emulator->credential->num_files; index++) {
+        for(size_t index = 0; index < file_count; index++) {
             DfcFile* file = &emulator->credential->files[index];
             if(!dfc_emulator_transaction_snapshot_owns_app(emulator, file->app_index) ||
                !file->transaction_pending || !transaction_file_has_data(file))
@@ -331,7 +334,7 @@ bool dfc_emulator_abort_transaction_snapshot(DfcEmulator* emulator) {
         transaction_snapshot_clear_state(emulator);
         return true;
     }
-    for(size_t index = 0; index < emulator->credential->num_files; index++) {
+    for(size_t index = 0; index < file_count; index++) {
         DfcFile* file = &emulator->credential->files[index];
         if(!dfc_emulator_transaction_snapshot_owns_app(emulator, file->app_index)) continue;
         if(valid && file->transaction_pending && transaction_file_has_data(file)) {
@@ -635,6 +638,8 @@ void dfc_emulator_retire_authentication(DfcEmulator* emulator) {
     emulator->pending_auth_cipher = 0;
     emulator->pending_auth_key_no = 0;
     emulator->get_version_frame = 0;
+    dfc_secure_wipe(emulator->get_version_ev1_data, sizeof(emulator->get_version_ev1_data));
+    emulator->get_version_ev1_data_len = 0;
     emulator->pending_chain_len = 0;
     emulator->pending_chain_offset = 0;
     emulator->pending_chain_frame = 0;
@@ -671,6 +676,8 @@ void dfc_emulator_retire_authentication(DfcEmulator* emulator) {
     emulator->ev2_authentication_pending = false;
     emulator->ev2_authentication_non_first = false;
     emulator->ev2_session_active = false;
+    emulator->ev2_retire_after_response = false;
+    emulator->ev2_select_picc_after_response = false;
     emulator->ev2_authenticated_key_no = 0;
     emulator->ev2_pending_authenticated_key_no = 0;
     emulator->ev2_command_counter = 0;
@@ -686,6 +693,19 @@ void dfc_emulator_retire_authentication(DfcEmulator* emulator) {
     dfc_emulator_retire_sdm_read_cache(emulator);
 #endif
 }
+
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+void dfc_emulator_apply_deferred_ev2_retire(DfcEmulator* emulator) {
+    if(emulator->ev2_select_picc_after_response) {
+        emulator->ev2_select_picc_after_response = false;
+        emulator->ev2_retire_after_response = false;
+        dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationPicc, 0);
+    } else if(emulator->ev2_retire_after_response) {
+        emulator->ev2_retire_after_response = false;
+        dfc_emulator_retire_authentication(emulator);
+    }
+}
+#endif
 
 void dfc_emulator_reset_session(DfcEmulator* emulator) {
     dfc_emulator_abort_transaction(emulator);
@@ -714,7 +734,7 @@ void dfc_emulator_select_application(
 }
 
 void dfc_emulator_reset_activation(DfcEmulator* emulator) {
-    DFC_ASSERT(emulator);
+    if(!emulator) return;
 
     dfc_emulator_abort_transaction(emulator);
     DfcCredential* credential = emulator->credential;

@@ -106,12 +106,13 @@ public sealed class ReaderTests
         Assert.That(card.CommandCounter, Is.GreaterThan(0));
 
         var transaction = reader.Session.Ev2TransactionIdentifier;
+        var commandCounter = reader.Session.Ev2CommandCounter;
         Fixtures.Ok(await reader.AuthenticateEv2NonFirstAsync(0, Fixtures.AesKey0));
         Assert.That(reader.Session.Ev2TransactionIdentifier, Is.EqualTo(transaction));
-        Assert.That(reader.Session.Ev2CommandCounter, Is.Zero);
+        Assert.That(reader.Session.Ev2CommandCounter, Is.EqualTo(commandCounter));
         card = picc.Snapshot().Ev2Session;
         Assert.That(card, Is.Not.Null);
-        Assert.That(card!.CommandCounter, Is.Zero);
+        Assert.That(card!.CommandCounter, Is.EqualTo(commandCounter));
         Assert.That(card.CommandCounter, Is.EqualTo(reader.Session.Ev2CommandCounter));
     }
 

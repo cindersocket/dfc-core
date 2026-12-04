@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "dfc-core"
-version = "2.0.0"
+version = "2.1.0"
 description = "Python bindings for dfc-core"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,6 +26,8 @@ cmake.args = ["-DDFC_BUILD_SHARED=ON", "-DDFC_BUILD_TESTS=OFF", "-DDFC_BUILD_JNI
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not layout_mismatch'"
+markers = ["layout_mismatch: requires the deliberately incompatible native library"]
 
 [tool.ruff]
 line-length = 100

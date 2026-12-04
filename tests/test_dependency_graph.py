@@ -32,21 +32,19 @@ def repository_manifests() -> set[str]:
         "pyproject.toml",
         "uv.lock",
     }
-    ignored_parts = {
-        ".git",
-        ".cxx",
-        ".venv",
-        ".worktrees",
-        "build",
-        "dist",
-        "node_modules",
-        "target",
-    }
+    tracked = subprocess.run(
+        ["git", "ls-files", "-z"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.split("\0")
     found: set[str] = set()
-    for path in ROOT.rglob("*"):
-        relative = path.relative_to(ROOT)
-        if not path.is_file() or ignored_parts.intersection(relative.parts):
+    for name in tracked:
+        if not name:
             continue
+        relative = Path(name)
+        path = ROOT / relative
         is_workflow = relative.parts[:2] == (
             ".github",
             "workflows",
@@ -135,11 +133,11 @@ class DependencyGraphTests(unittest.TestCase):
         project = ET.parse(
             ROOT / "tests/package-consumer/dotnet/Dfc.PackageConsumer.csproj"
         ).getroot()
-        package = project.find("./ItemGroup/PackageReference[@Include='Dfc']")
+        packages = project.findall("./ItemGroup/PackageReference")
         local = project.find("./ItemGroup/ProjectReference[@Include]")
 
-        self.assertIsNotNone(package)
-        self.assertEqual("'$(DfcUsePackage)' == 'true'", package.get("Condition"))
+        self.assertEqual(1, len(packages))
+        self.assertEqual("'$(DfcUsePackage)' == 'true'", packages[0].get("Condition"))
         self.assertIsNotNone(local)
         self.assertEqual("'$(DfcUsePackage)' != 'true'", local.get("Condition"))
 

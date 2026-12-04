@@ -1,0 +1,31 @@
+# PROVENANCE: measured from genuine DESFire EV3 2K UID 0471AB4A281F90 over PC/SC.
+name: genuine EV3 2K preserves EV2 command counter across NonFirst and rejects a reset-counter MAC
+case-id: hardware-physical-ev3-2k-ev2-nonfirst-counter-failure
+origin: physical-card
+feature-version: 7
+source: physical-card-pcsc
+requires: ev2-secure-messaging
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-key: 00000000000000000000000000000000
+picc-hardware-version: 04010133001605
+picc-software-version: 04010103001605
+
+scan
+exchange native-apdu 90CA0000053322110F8800 => 9100
+exchange native-apdu 905A00000333221100 => 9100
+inject-random 135770EC016388DBECA633ECCDA6C2AA
+inject-random A92685B1
+exchange native-apdu 9071000002000000 => AAEB6783A3D55399F377212F72BBDEDE91AF
+exchange native-apdu 90AF000020C8A331FF8EDD3DB175E1545DBEFB760B2492996E19E17FCA350E3FC61F73A82B00 => 37D4E3D84DA6BCB6C31E7310DA75B0A2BD69A7C74E96621B5781C553CEF2A6409100
+exchange native-apdu 904500000864D0B69E959C63EC00 => 0F88FDB82FD4AF9E70CC9100
+inject-random 4062370422CE0C4A4D13E7C473A2A1AB
+exchange native-apdu 90770000010000 => 6842184B2664AEF0294D1267FD5BE3CE91AF
+exchange native-apdu 90AF000020F966B5CD23F9A52CEE193E08D902BCBFCAB15C5293B685936D33C01C88318BED00 => 0D8C76E3A8F5804D31FA46ADB6C776199100
+exchange native-apdu 9045000008B06E9DE39250543400 => 911E
+field-off

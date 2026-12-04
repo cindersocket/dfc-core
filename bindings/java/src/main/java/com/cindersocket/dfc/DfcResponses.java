@@ -176,8 +176,11 @@ public final class DfcResponses {
     return List.copyOf(result);
   }
 
-  private static Access access(byte[] value, int offset) {
-    AccessKind kind = AccessKind.values()[value[offset] & 0xff];
+  private static Access access(byte[] value, int offset) throws DfcException {
+    int rawKind = value[offset] & 0xff;
+    if (rawKind >= AccessKind.values().length)
+      throw new DfcException("native decoder returned an invalid access kind", -1, 0, -1);
+    AccessKind kind = AccessKind.values()[rawKind];
     return new Access(kind, kind == AccessKind.KEY ? value[offset + 1] & 0xff : null);
   }
 
@@ -218,13 +221,14 @@ public final class DfcResponses {
       case 2 -> FileType.VALUE;
       case 3 -> FileType.LINEAR_RECORD;
       case 4 -> FileType.CYCLIC_RECORD;
-      default -> throw new AssertionError("native decoder returned an invalid file type");
+      default -> throw new DfcException("native decoder returned an invalid file type", -1, 0, -1);
     };
     DfcReader.Communication communicationMode = switch (value[1] & 0xff) {
       case 0 -> DfcReader.Communication.PLAIN;
       case 1 -> DfcReader.Communication.MAC;
       case 3 -> DfcReader.Communication.ENCIPHERED;
-      default -> throw new AssertionError("native decoder returned an invalid communication mode");
+      default ->
+        throw new DfcException("native decoder returned an invalid communication mode", -1, 0, -1);
     };
     int rawRights = little.getShort(4) & 0xffff;
     AccessRights rights =

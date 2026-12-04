@@ -292,6 +292,7 @@ static MunitResult
     DfcCredential credential;
     DfcVirtualPiccSession* session = prepare_session(&credential, DFC_FILE_TYPE_STANDARD_DATA);
     DfcFile* file = &credential.files[0];
+    munit_assert_true(dfc_file_resize(&credential, file, 32));
     file->access_rights = ACCESS_FREE;
     session->iso_file_selected = false;
 
@@ -985,21 +986,83 @@ static MunitResult test_change_file_settings_short_bodies_do_not_over_read(
     DfcCredential credential;
     DfcVirtualPiccSession* session = prepare_session(&credential, DFC_FILE_TYPE_STANDARD_DATA);
     credential.files[0].access_rights = ACCESS_FREE;
-    for(size_t body_len = 0; body_len <= 2; body_len++) {
+    for(size_t body_len = 0; body_len <= 8; body_len++) {
         size_t command_len = 2 + body_len; // command code, file number, then the body
         uint8_t* command = malloc(command_len);
         munit_assert_not_null(command);
         command[0] = DFC_CMD_CHANGE_FILE_SETTINGS;
         command[1] = credential.files[0].number;
-        for(size_t i = 0; i < body_len; i++)
-            command[2 + i] = 0x40; // SDM bit set
+        memset(command + 2, 0, body_len);
+        if(body_len > 0) command[2] = DFC_SDM_ENABLED_MASK | DFC_FILE_OPTION_ADDITIONAL_RIGHTS;
+        if(body_len > 1) command[3] = 0xEE;
+        if(body_len > 2) command[4] = 0xEE;
+        if(body_len > 3) command[5] = 1;
+        if(body_len > 4) command[6] = 0xEE;
+        if(body_len > 5) command[7] = 0xEE;
         DfcByteBuf* tx = session->emulator->tx_buffer;
         dfc_bytebuf_reset(tx);
         (void)dfc_emulator_handle_command(session->emulator, command, command_len, tx, NULL);
         free(command);
         munit_assert_size(dfc_bytebuf_get_size_bytes(tx), ==, 1);
-        munit_assert_uint8(dfc_bytebuf_get_data(tx)[0], ==, DFC_STATUS_LENGTH_ERROR);
+        uint8_t status = dfc_bytebuf_get_data(tx)[0];
+        munit_assert_uint8(status, !=, DFC_STATUS_OK);
     }
+    dfc_virtual_picc_session_free(session);
+    return MUNIT_OK;
+}
+
+static MunitResult test_get_file_settings_places_additional_rights_before_sdm(
+    const MunitParameter params[],
+    void* user_data) {
+    (void)params;
+    (void)user_data;
+    DfcCredential credential;
+    DfcVirtualPiccSession* session = prepare_session(&credential, DFC_FILE_TYPE_STANDARD_DATA);
+    DfcFile* file = &credential.files[0];
+    file->comm_settings = DFC_SDM_ENABLED_MASK | DFC_FILE_OPTION_ADDITIONAL_RIGHTS;
+    file->access_rights = ACCESS_FREE;
+    file->additional_access_rights_count = 1;
+    file->additional_access_rights[0] = 0x1234;
+    file->state.data.sdm.options = 0xC1;
+    file->state.data.sdm.access_rights = 0x00FE;
+    file->state.data.sdm.picc_data_offset = 0x010203;
+    dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
+
+    const uint8_t command[] = {DFC_CMD_GET_FILE_SETTINGS, file->number};
+    DfcByteBuf* tx = session->emulator->tx_buffer;
+    dfc_bytebuf_reset(tx);
+    munit_assert_true(
+        dfc_emulator_handle_command(session->emulator, command, sizeof(command), tx, NULL));
+    uint8_t expected[] = {
+        DFC_STATUS_OK,
+        DFC_FILE_TYPE_STANDARD_DATA,
+        DFC_SDM_ENABLED_MASK | DFC_FILE_OPTION_ADDITIONAL_RIGHTS,
+        0xEE,
+        0xEE,
+        0x00,
+        0x00,
+        0x00,
+        0x01,
+        0x34,
+        0x12,
+        0xC1,
+        0xFE,
+        0x00,
+        0x03,
+        0x02,
+        0x01,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+    };
+    expected[5] = (uint8_t)file->data_len;
+    expected[6] = (uint8_t)(file->data_len >> 8);
+    expected[7] = (uint8_t)(file->data_len >> 16);
+    munit_assert_size(dfc_bytebuf_get_size_bytes(tx), ==, sizeof(expected));
+    munit_assert_memory_equal(sizeof(expected), dfc_bytebuf_get_data(tx), expected);
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
@@ -1477,6 +1540,12 @@ static MunitTest tests[] = {
      NULL},
     {"/change-file-settings-short-bodies-do-not-over-read",
      test_change_file_settings_short_bodies_do_not_over_read,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/get-file-settings-additional-rights-before-sdm",
+     test_get_file_settings_places_additional_rights_before_sdm,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

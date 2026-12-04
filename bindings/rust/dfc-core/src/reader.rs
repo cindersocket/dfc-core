@@ -52,6 +52,24 @@ fn native_auth_challenge_length(cipher: u8, key_length: usize) -> Option<usize> 
     }
 }
 
+fn delegated_random_prefix(value: &[u8]) -> Result<[u8; 7], Error> {
+    value.try_into().map_err(|_| Error::InvalidArgument)
+}
+
+fn validate_change_key_inputs(
+    new_key: &[u8],
+    current_key: Option<&[u8]>,
+    aes_key: bool,
+) -> Result<(), Error> {
+    if !matches!(new_key.len(), 8 | 16 | 24) || (aes_key && new_key.len() != 16) {
+        return Err(Error::InvalidArgument);
+    }
+    if current_key.is_some_and(|key| key.len() != new_key.len()) {
+        return Err(Error::InvalidArgument);
+    }
+    Ok(())
+}
+
 struct ApduBuffer {
     bytes: Vec<u8>,
 }
@@ -476,19 +494,24 @@ pub enum AuthenticationMode {
 }
 
 /// Snapshot of the reader's authentication and chaining state.
-pub struct ReaderState(sys::DfcFfiReaderState);
+pub struct ReaderState(sys::DfcFfiReaderState, AuthenticationMode);
 
 impl ReaderState {
-    /// Returns the active authentication family.
-    pub fn authentication(&self) -> AuthenticationMode {
-        match self.0.auth_mode {
+    fn from_native(value: sys::DfcFfiReaderState) -> Result<Self, Error> {
+        let authentication = match value.auth_mode {
             0 => AuthenticationMode::None,
             value if value == AuthenticationMode::Legacy as u8 => AuthenticationMode::Legacy,
             value if value == AuthenticationMode::Iso as u8 => AuthenticationMode::Iso,
             value if value == AuthenticationMode::Aes as u8 => AuthenticationMode::Aes,
             value if value == AuthenticationMode::Ev2 as u8 => AuthenticationMode::Ev2,
-            _ => unreachable!("native reader returned an invalid authentication mode"),
-        }
+            _ => return Err(Error::InvalidArgument),
+        };
+        Ok(Self(value, authentication))
+    }
+
+    /// Returns the active authentication family.
+    pub fn authentication(&self) -> AuthenticationMode {
+        self.1
     }
 
     /// Returns the authenticated key number, or `None` while unauthenticated.
@@ -608,7 +631,7 @@ impl<T: Transport> Reader<T> {
         status(unsafe {
             sys::dfc_ffi_reader_session_state(self.session.as_ptr(), value.as_mut_ptr())
         })?;
-        Ok(ReaderState(unsafe { value.assume_init() }))
+        ReaderState::from_native(unsafe { value.assume_init() })
     }
 
     /// Clears authentication, chaining, and buffered APDU state.
@@ -835,6 +858,7 @@ impl<T: Transport> Reader<T> {
         initial_key: &[u8],
         initial_version: u8,
     ) -> Result<Response, ReaderError<T::Error>> {
+        let random_prefix = delegated_random_prefix(random_prefix).map_err(ReaderError::Dfc)?;
         status(unsafe {
             sys::dfc_ffi_reader_create_delegated_application_begin(
                 self.exchange.as_ptr(),
@@ -866,6 +890,7 @@ impl<T: Transport> Reader<T> {
         aes_key: bool,
         new_version: u8,
     ) -> Result<Vec<u8>, Error> {
+        validate_change_key_inputs(new_key, current_key, aes_key)?;
         output(|out, cap, len| unsafe {
             sys::dfc_ffi_reader_change_key_cryptogram(
                 self.session.as_ptr(),
@@ -1015,6 +1040,63 @@ impl<T> Drop for Reader<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn delegated_random_prefix_requires_exactly_seven_bytes() {
+        assert_eq!(
+            delegated_random_prefix(&[0; 6]),
+            Err(Error::InvalidArgument)
+        );
+        assert_eq!(delegated_random_prefix(&[0; 7]), Ok([0; 7]));
+        assert_eq!(
+            delegated_random_prefix(&[0; 8]),
+            Err(Error::InvalidArgument)
+        );
+    }
+
+    #[test]
+    fn change_key_inputs_reject_short_current_keys() {
+        assert_eq!(
+            validate_change_key_inputs(&[0; 16], Some(&[0; 1]), true),
+            Err(Error::InvalidArgument)
+        );
+        assert_eq!(
+            validate_change_key_inputs(&[0; 16], Some(&[0; 15]), true),
+            Err(Error::InvalidArgument)
+        );
+        assert_eq!(
+            validate_change_key_inputs(&[0; 16], Some(&[0; 16]), true),
+            Ok(())
+        );
+        assert_eq!(validate_change_key_inputs(&[0; 16], None, true), Ok(()));
+    }
+
+    #[test]
+    fn authentication_mode_remains_exhaustive_for_2_1_consumers() {
+        fn value(mode: AuthenticationMode) -> u8 {
+            match mode {
+                AuthenticationMode::None => 0,
+                AuthenticationMode::Legacy => 0x0a,
+                AuthenticationMode::Iso => 0x1a,
+                AuthenticationMode::Aes => 0xaa,
+                AuthenticationMode::Ev2 => 0x71,
+            }
+        }
+
+        assert_eq!(value(AuthenticationMode::Ev2), 0x71);
+    }
+
+    #[test]
+    fn reader_state_rejects_unknown_native_authentication() {
+        let value = sys::DfcFfiReaderState {
+            auth_mode: u8::MAX,
+            ..Default::default()
+        };
+        assert!(matches!(
+            ReaderState::from_native(value),
+            Err(Error::InvalidArgument)
+        ));
+    }
 
     #[test]
     fn apdu_buffer_reuses_bounded_storage_and_wipes_it() {

@@ -50,7 +50,7 @@ class FormatToolingTests(unittest.TestCase):
 
         self.assertRegex(
             format_job,
-            r"dtolnay/rust-toolchain@stable\n\s+with:\n\s+components: rustfmt",
+            r"dtolnay/rust-toolchain@[0-9a-f]{40}[^\n]*\n\s+with:\n\s+components: rustfmt",
         )
 
 

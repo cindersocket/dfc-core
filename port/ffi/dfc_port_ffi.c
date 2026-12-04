@@ -22,10 +22,12 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <unistd.h>
-#else
+#elif defined(__linux__) || defined(__FreeBSD__)
 #include <errno.h>
 #include <sys/random.h>
 #include <sys/types.h>
+#else
+#error "No operating-system random source is implemented for this platform"
 #endif
 
 #if defined(_MSC_VER)
@@ -38,6 +40,16 @@ static DFC_THREAD_LOCAL DfcFfiRandomCallback current_random;
 static DFC_THREAD_LOCAL void* current_context;
 static DFC_THREAD_LOCAL bool random_failed;
 
+#if defined(DFC_FFI_TEST_SYSTEM_RANDOM)
+static DFC_THREAD_LOCAL DfcFfiRandomCallback test_system_random;
+static DFC_THREAD_LOCAL void* test_system_random_context;
+
+void dfc_ffi_port_set_system_random_for_test(DfcFfiRandomCallback random, void* context) {
+    test_system_random = random;
+    test_system_random_context = context;
+}
+#endif
+
 void dfc_ffi_port_set_random(DfcFfiRandomCallback random, void* context) {
     current_random = random;
     current_context = context;
@@ -48,7 +60,23 @@ bool dfc_ffi_port_random_failed(void) {
     return random_failed;
 }
 
-void dfc_ffi_port_system_random(uint8_t* buf, size_t len) {
+#if !defined(__APPLE__)
+static bool system_random_failure(uint8_t* buf, size_t len) {
+    memset(buf, 0, len);
+    return false;
+}
+#endif
+
+bool dfc_ffi_port_system_random(uint8_t* buf, size_t len) {
+#if defined(DFC_FFI_TEST_SYSTEM_RANDOM)
+    if(test_system_random) {
+        if(test_system_random(test_system_random_context, buf, len) != DFC_FFI_OK) {
+            memset(buf, 0, len);
+            return false;
+        }
+        return true;
+    }
+#endif
 #if defined(_WIN32)
     size_t filled = 0;
     while(filled < len) {
@@ -56,7 +84,7 @@ void dfc_ffi_port_system_random(uint8_t* buf, size_t len) {
         ULONG count = (ULONG)(remaining > ULONG_MAX ? ULONG_MAX : remaining);
         NTSTATUS status =
             BCryptGenRandom(NULL, buf + filled, count, BCRYPT_USE_SYSTEM_PREFERRED_RNG);
-        if(status != 0) abort();
+        if(status != 0) return system_random_failure(buf, len);
         filled += count;
     }
 #elif defined(__APPLE__)
@@ -66,7 +94,7 @@ void dfc_ffi_port_system_random(uint8_t* buf, size_t len) {
     do {
         fd = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
     } while(fd < 0 && errno == EINTR);
-    if(fd < 0) abort();
+    if(fd < 0) return system_random_failure(buf, len);
     size_t filled = 0;
     while(filled < len) {
         ssize_t n = read(fd, buf + filled, len - filled);
@@ -76,23 +104,22 @@ void dfc_ffi_port_system_random(uint8_t* buf, size_t len) {
         }
         if(n < 0 && errno == EINTR) continue;
         close(fd);
-        abort();
+        return system_random_failure(buf, len);
     }
     close(fd);
 #else
     size_t filled = 0;
     while(filled < len) {
         ssize_t n = getrandom(buf + filled, len - filled, 0);
-        if(n == 0) abort();
+        if(n == 0) return system_random_failure(buf, len);
         if(n < 0) {
             if(errno == EINTR) continue;
-            // No source at all is not survivable: a predictable challenge would
-            // break every authentication.
-            abort();
+            return system_random_failure(buf, len);
         }
         filled += (size_t)n;
     }
 #endif
+    return true;
 }
 
 bool dfc_random_fill(uint8_t* buf, size_t len) {
@@ -105,7 +132,10 @@ bool dfc_random_fill(uint8_t* buf, size_t len) {
         }
         return true;
     }
-    dfc_ffi_port_system_random(buf, len);
+    if(!dfc_ffi_port_system_random(buf, len)) {
+        random_failed = true;
+        return false;
+    }
     return true;
 }
 

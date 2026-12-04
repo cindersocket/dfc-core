@@ -154,7 +154,14 @@ DFC_NATIVE_COMMAND(DFC_CMD_CREATE_APPLICATION)
         dfc_emulator_command_create_application(emulator, buffer, buffer_len, tx_buffer);
         return true;
 DFC_NATIVE_COMMAND(DFC_CMD_DELETE_APPLICATION)
-        if(buffer_len < 4) return false;
+        if(buffer_len != 4
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+           && buffer_len != 4 + DFC_WIRE_MAC_LENGTH
+#endif
+        ) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
+            return true;
+        }
         dfc_emulator_command_delete_application(emulator, buffer, buffer_len, tx_buffer);
         return true;
 DFC_NATIVE_COMMAND(DFC_CMD_FORMAT_PICC)
@@ -214,7 +221,7 @@ DFC_NATIVE_COMMAND(DFC_CMD_CREATE_BACKUP_DATA_FILE)
         return true;
 #endif
 DFC_NATIVE_COMMAND(DFC_CMD_CREATE_VALUE_FILE)
-        if(buffer_len < 18) {
+        if(buffer_len != 18) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
             return true;
         }
@@ -368,15 +375,6 @@ DFC_NATIVE_COMMAND(DFC_CMD_ADDITIONAL_FRAME)
             emulator->awaiting_step2) {
             dfc_emulator_command_authenticate_step2(emulator, buffer, buffer_len, tx_buffer, dfc);
         } else if(emulator->get_version_frame != 0) {
-            if(dfc_emulator_native_authentication_active(emulator)) {
-                if(!dfc_secure_messaging_update_ev1_command(
-                       emulator->secure_messaging, cmd, buffer + 1, buffer_len - 1)) {
-                    dfc_emulator_command_clear_pending_chain(emulator);
-                    dfc_emulator_reset_session(emulator);
-                    dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-                    return true;
-                }
-            }
             if(buffer_len != 1) {
                 dfc_emulator_command_clear_pending_chain(emulator);
                 dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
