@@ -13,8 +13,7 @@ void dfc_emulator_command_write_record(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, apdu[1]);
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, apdu[1], NULL);
     if(!file ||
        (file->type != DFC_FILE_TYPE_LINEAR_RECORD && file->type != DFC_FILE_TYPE_CYCLIC_RECORD)) {
         dfc_bytebuf_append_byte(
@@ -167,8 +166,7 @@ void dfc_emulator_command_update_record(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, apdu[1]);
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, apdu[1], NULL);
     if(!file ||
        (file->type != DFC_FILE_TYPE_LINEAR_RECORD && file->type != DFC_FILE_TYPE_CYCLIC_RECORD)) {
         dfc_bytebuf_append_byte(
@@ -280,8 +278,7 @@ void dfc_emulator_command_clear_record_file(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, apdu[1]);
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, apdu[1], NULL);
     if(!file ||
        (file->type != DFC_FILE_TYPE_LINEAR_RECORD && file->type != DFC_FILE_TYPE_CYCLIC_RECORD)) {
         dfc_bytebuf_append_byte(

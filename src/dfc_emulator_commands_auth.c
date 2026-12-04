@@ -94,9 +94,16 @@ bool dfc_emulator_command_authenticate_ev2_start(
         reject_authentication_start(emulator, tx_buffer, DFC_STATUS_NO_SUCH_KEY);
         return true;
     }
-    if(!emulator_accepts_auth_cipher(
-           emulator,
-           non_first ? DFC_CMD_AUTHENTICATE_EV2_NON_FIRST : DFC_CMD_AUTHENTICATE_EV2_FIRST)) {
+    bool accepts_cipher = emulator_accepts_auth_cipher(
+        emulator, non_first ? DFC_CMD_AUTHENTICATE_EV2_NON_FIRST : DFC_CMD_AUTHENTICATE_EV2_FIRST);
+    if((key_no & 0x80u) != 0) {
+        DfcApplication* auth_app = dfc_emulator_authentication_app(emulator, key_no);
+        uint8_t required = non_first ? DFC_AUTH_COMMAND_EV2_NON_FIRST : DFC_AUTH_COMMAND_EV2_FIRST;
+        accepts_cipher =
+            auth_app &&
+            (dfc_credential_app_auth_commands(emulator->credential, auth_app) & required) != 0;
+    }
+    if(!accepts_cipher) {
         // The key exists but is not an AES key: wrong key type for EV2
         // authentication is AUTHENTICATION_ERROR, distinct from NO_SUCH_KEY for
         // a key number that does not exist. The native path does the same.

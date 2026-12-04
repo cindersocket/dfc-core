@@ -137,6 +137,31 @@ static MunitResult
     return MUNIT_OK;
 }
 
+static MunitResult
+    test_additional_access_rights_authorise_each_set(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+
+    DfcEmulator emulator = {0};
+    DfcSecureMessaging secure_messaging;
+    DfcFile file = {
+        .comm_settings = DFC_COMM_ENCIPHERED | DFC_FILE_OPTION_ADDITIONAL_RIGHTS,
+        .access_rights = 0x0FFF,
+        .additional_access_rights = {0x1FFF, 0x2FFF},
+        .additional_access_rights_count = 2,
+    };
+
+    set_native_authentication(&emulator, &secure_messaging, 0);
+    munit_assert_true(dfc_emulator_file_access_allowed(&emulator, &file, DfcFileAccessRead));
+    emulator.auth_key_no = 1;
+    munit_assert_true(dfc_emulator_file_access_allowed(&emulator, &file, DfcFileAccessRead));
+    emulator.auth_key_no = 2;
+    munit_assert_true(dfc_emulator_file_access_allowed(&emulator, &file, DfcFileAccessRead));
+    emulator.auth_key_no = 3;
+    munit_assert_false(dfc_emulator_file_access_allowed(&emulator, &file, DfcFileAccessRead));
+    return MUNIT_OK;
+}
+
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
 static void setup_ev2_file(
     DfcEmulator* emulator,
@@ -520,6 +545,12 @@ static MunitTest tests[] = {
      NULL},
     {"/handles-free-and-denied-paths",
      test_effective_comm_handles_free_and_denied_paths,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/additional-access-rights-authorise-each-set",
+     test_additional_access_rights_authorise_each_set,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

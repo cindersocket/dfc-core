@@ -1013,6 +1013,80 @@ static MunitResult
     return MUNIT_OK;
 }
 
+static MunitResult
+    test_two_app_selection_commits_one_transaction(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const uint8_t select_both[] = {
+        0x90, 0x5A, 0x00, 0x00, 0x06, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x00};
+    static const uint8_t write_primary[] = {
+        0x90,
+        0x3D,
+        0x00,
+        0x00,
+        0x0B,
+        0x02,
+        0x00,
+        0x00,
+        0x00,
+        0x04,
+        0x00,
+        0x00,
+        0xA1,
+        0xA1,
+        0xA1,
+        0xA1,
+        0x00};
+    static const uint8_t write_secondary[] = {
+        0x90,
+        0x3D,
+        0x00,
+        0x00,
+        0x0B,
+        0x82,
+        0x00,
+        0x00,
+        0x00,
+        0x04,
+        0x00,
+        0x00,
+        0xB2,
+        0xB2,
+        0xB2,
+        0xB2,
+        0x00};
+    static const uint8_t commit[] = {0x90, DFC_CMD_COMMIT_TRANSACTION, 0, 0, 0};
+
+    SelectionFixture fixture;
+    fixture_open(&fixture);
+    expect_native_status(fixture.session, select_both, sizeof(select_both), DFC_STATUS_OK);
+    expect_native_status(fixture.session, write_primary, sizeof(write_primary), DFC_STATUS_OK);
+    expect_native_status(fixture.session, write_secondary, sizeof(write_secondary), DFC_STATUS_OK);
+
+    DfcEmulator* emulator = fixture.session->emulator;
+    munit_assert_true(emulator->transaction_snapshot_active);
+    munit_assert_true(emulator->transaction_snapshot_has_secondary);
+    munit_assert_size(emulator->transaction_snapshot_app_index, ==, 0);
+    munit_assert_size(emulator->transaction_snapshot_secondary_app_index, ==, 1);
+    munit_assert_true(fixture.app0_backup->transaction_pending);
+    munit_assert_true(fixture.app1_backup->transaction_pending);
+
+    expect_native_status(fixture.session, commit, sizeof(commit), DFC_STATUS_OK);
+    munit_assert_false(emulator->transaction_snapshot_active);
+    munit_assert_false(fixture.app0_backup->transaction_pending);
+    munit_assert_false(fixture.app1_backup->transaction_pending);
+    munit_assert_memory_equal(
+        4,
+        dfc_file_data(&fixture.credential, fixture.app0_backup),
+        ((uint8_t[]){0xA1, 0xA1, 0xA1, 0xA1}));
+    munit_assert_memory_equal(
+        4,
+        dfc_file_data(&fixture.credential, fixture.app1_backup),
+        ((uint8_t[]){0xB2, 0xB2, 0xB2, 0xB2}));
+    fixture_close(&fixture);
+    return MUNIT_OK;
+}
+
 static MunitResult test_delete_application_rolls_back_before_pool_compaction(
     const MunitParameter params[],
     void* data) {
@@ -1468,6 +1542,12 @@ static MunitTest tests[] = {
     {"/native", test_native_selection_aborts_transaction, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/native-cross-app-allows-new-transaction",
      test_cross_app_selection_allows_new_transaction,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/native-two-app-transaction",
+     test_two_app_selection_commits_one_transaction,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

@@ -1038,10 +1038,16 @@ static bool iso_dep_cid_matches(
 // size minus three before optional CID overhead and the card's own limit are
 // applied by iso_dep_chunk_limit. Without CID, measured EV3 responses use
 // 13-byte pieces at FSDI 0 and 48-byte pieces at FSDI 8.
-static uint8_t iso_dep_max_inf_for_fsdi(uint8_t fsdi) {
+static uint8_t iso_dep_max_inf_for_fsdi(uint8_t size_index) {
     static const uint16_t frame_size[] = {16, 24, 32, 40, 48, 64, 96, 128, 256};
-    uint16_t frame = fsdi < sizeof(frame_size) / sizeof(frame_size[0]) ? frame_size[fsdi] : 256;
+    uint16_t frame =
+        size_index < sizeof(frame_size) / sizeof(frame_size[0]) ? frame_size[size_index] : 256;
     return (uint8_t)(frame - 3);
+}
+
+static uint8_t iso_dep_card_max_inf(const DfcCredential* credential) {
+    if(credential->picc_ats_len < 2) return 48;
+    return iso_dep_max_inf_for_fsdi((uint8_t)(credential->picc_ats[1] & 0x0F));
 }
 
 static size_t iso_dep_chunk_limit(const DfcVirtualPiccSession* session) {
@@ -1049,7 +1055,7 @@ static size_t iso_dep_chunk_limit(const DfcVirtualPiccSession* session) {
     size_t limit = session->iso_dep_max_inf;
     // RATS reserves PCB and CRC; a CID-bearing response needs one more byte.
     if(session->pending_response_prefix_len > 1) limit--;
-    return limit < DFC_ISO_DEP_MAX_INF ? limit : DFC_ISO_DEP_MAX_INF;
+    return limit;
 }
 
 /*
@@ -2778,7 +2784,9 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
         *response_len = ats_len;
         session->iso_dep_selected = true;
         session->iso_dep_cid = (uint8_t)(frame[1] & 0x0F);
-        session->iso_dep_max_inf = iso_dep_max_inf_for_fsdi((uint8_t)(frame[1] >> 4));
+        uint8_t reader_max_inf = iso_dep_max_inf_for_fsdi((uint8_t)(frame[1] >> 4));
+        uint8_t card_max_inf = iso_dep_card_max_inf(session->credential);
+        session->iso_dep_max_inf = reader_max_inf < card_max_inf ? reader_max_inf : card_max_inf;
         session->expected_pcd_sequence = 0;
         session->picc_sequence = 0;
         clear_transport_storage(session);

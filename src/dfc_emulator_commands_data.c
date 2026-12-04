@@ -364,9 +364,8 @@ bool dfc_emulator_command_read_data(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return true;
     }
-    uint8_t file_no = apdu[1];
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, file_no);
+    uint8_t file_no = 0;
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, apdu[1], &file_no);
     if(!file) {
         dfc_bytebuf_append_byte(
             tx_buffer, dfc_emulator_file_lookup_failure_status(file_no, false));
@@ -487,14 +486,11 @@ void dfc_emulator_command_get_file_counters(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
     }
-    // The model has no secondary-application selection state, so SAI cannot
-    // name a reachable file even when its low five bits are otherwise valid.
-    if((file_selector & 0x80u) != 0) {
+    if((file_selector & 0x80u) != 0 && !emulator->selected_secondary_application) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
         return;
     }
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, file_selector & 0x1Fu);
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, file_selector, NULL);
     if(!file) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_FILE_NOT_FOUND);
         return;
@@ -547,9 +543,8 @@ void dfc_emulator_command_write_data(
     const uint8_t* apdu,
     size_t apdu_len,
     DfcByteBuf* tx_buffer) {
-    uint8_t file_no = apdu[1];
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, file_no);
+    uint8_t file_no = 0;
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, apdu[1], &file_no);
     if(!file) {
         dfc_bytebuf_append_byte(
             tx_buffer, dfc_emulator_file_lookup_failure_status(file_no, false));

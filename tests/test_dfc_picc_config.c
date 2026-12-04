@@ -7,6 +7,7 @@
  * inspecting the credential.
  */
 #include "dfc_virtual_picc_test_helpers.h"
+#include "dfc_iso_dep.h"
 #include "dfc_port_host.h"
 #include "dfc_emulator_i.h"
 
@@ -162,6 +163,59 @@ static MunitResult test_user_ats_answers_rats(const MunitParameter params[], voi
         DfcVirtualPiccStatusOk);
     munit_assert_size(response_len, ==, sizeof(ats));
     munit_assert_memory_equal(sizeof(ats), response, ats);
+
+    dfc_virtual_picc_session_free(session);
+    return MUNIT_OK;
+}
+
+static MunitResult
+    test_large_ats_allows_large_iso_dep_frame(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+
+    DfcCredential credential;
+    base_credential(&credential);
+    credential.card.generation = DfcGenerationEv2;
+    credential.card.storage = DfcStorage32KByteCount;
+    const uint8_t ats[] = {0x02, 0x08};
+    memcpy(credential.picc_ats, ats, sizeof(ats));
+    credential.picc_ats_len = sizeof(ats);
+    for(uint8_t i = 0; i < 20; i++) {
+        const uint8_t aid[] = {(uint8_t)(i + 1), 0, 0};
+        munit_assert_not_null(dfc_credential_create_application_desfire_order(
+            &credential, aid, 0x0F, DFC_KEY_TYPE_AES | 1));
+    }
+
+    DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+    munit_assert_not_null(session);
+    DfcVirtualPiccActivation activation;
+    munit_assert_int(
+        dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+
+    uint8_t response[DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE];
+    size_t response_len = 0;
+    const uint8_t rats[] = {DFC_ISO_DEP_RATS, 0x80};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_frame_exchange(
+            session, rats, sizeof(rats), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, sizeof(ats));
+
+    const uint8_t get_application_ids[] = {DFC_ISO_DEP_I_BLOCK, DFC_CMD_GET_APPLICATION_IDS};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_frame_exchange(
+            session,
+            get_application_ids,
+            sizeof(get_application_ids),
+            response,
+            sizeof(response),
+            &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, >, 49);
+    munit_assert_uint8(response[0] & DFC_ISO_DEP_MORE, ==, 0);
+    munit_assert_uint8(response[response_len - 1], ==, DFC_STATUS_OK);
 
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
@@ -348,6 +402,12 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
     {"/user-ats-answers-rats", test_user_ats_answers_rats, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/large-ats-large-iso-dep-frame",
+     test_large_ats_allows_large_iso_dep_frame,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/default-ats-without-override",
      test_default_ats_without_override,
      NULL,

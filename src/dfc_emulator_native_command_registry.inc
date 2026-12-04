@@ -72,12 +72,12 @@ DFC_NATIVE_COMMAND(DFC_CMD_GET_CARD_UID)
         handle_get_card_uid(emulator, tx_buffer);
         return true;
 DFC_NATIVE_COMMAND(DFC_CMD_SELECT_APPLICATION)
-        if(buffer_len != 4) {
+        if(buffer_len != 4 && buffer_len != 7) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
             return true;
         }
 
-        dfc_emulator_command_select_application(emulator, buffer, tx_buffer, dfc);
+        dfc_emulator_command_select_application(emulator, buffer, buffer_len, tx_buffer, dfc);
         return true;
 DFC_NATIVE_COMMAND(DFC_CMD_GET_KEY_SETTINGS)
         if(buffer_len < 1 ||

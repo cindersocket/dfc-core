@@ -85,6 +85,27 @@ const uint8_t* dfc_emulator_command_auth_key(
         return emulator->credential->picc_dam_auth_key;
     }
 #endif
+    DfcApplication* auth_app = dfc_emulator_authentication_app(emulator, key_no);
+    uint8_t key_slot = key_no & 0x7Fu;
+    if((key_no & 0x80u) != 0) {
+        size_t key_len = auth_app ? auth_app->key_len : 0;
+#if DFC_ENABLE_KEY_SETS
+        if(auth_app && auth_app->num_key_sets >= DFC_KEY_SET_MINIMUM_COUNT) {
+            const uint8_t* type =
+                dfc_credential_key_set_type_const(emulator->credential, auth_app, 0);
+            key_len = type ? dfc_key_set_type_length(*type) : 0;
+        }
+#endif
+        if(key_len == 0 || key_len > factory_cap) {
+            key_len = auth_app ? dfc_credential_key_length(auth_app->key_settings_2) : 0;
+        }
+        if(key_len == 0 || key_len > factory_cap) return NULL;
+        *out_key_len = key_len;
+        const uint8_t* key = dfc_credential_key(emulator->credential, auth_app, key_slot);
+        if(key) return key;
+        memset(factory, 0, key_len);
+        return factory;
+    }
     size_t key_len = emulator_key_len(emulator);
     if(key_len == 0 || key_len > factory_cap) {
         key_len = dfc_credential_key_length(dfc_emulator_command_current_key_settings_2(emulator));
@@ -126,6 +147,12 @@ bool dfc_emulator_command_is_available_authentication_key(DfcEmulator* emulator,
        emulator->credential->picc_has_dam_keys && key_no == DFC_DAM_AUTH_KEY_NUMBER)
         return true;
 #endif
+    if((key_no & 0x80u) != 0) {
+        DfcApplication* app = dfc_emulator_authentication_app(emulator, key_no);
+        if(!app) return false;
+        size_t count = app->num_keys ? app->num_keys : 1;
+        return (key_no & 0x7Fu) < count;
+    }
     return key_no < emulator_num_keys(emulator);
 }
 #endif
@@ -580,8 +607,7 @@ static bool ev2_native_response_is_full(
         return false;
     uint8_t base = dfc_file_command_base(clear_command[0]);
     if(base != DFC_CMD_READ_DATA && base != DFC_CMD_READ_RECORDS) return false;
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, clear_command[1]);
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, clear_command[1], NULL);
     if(!file) return false;
     uint8_t comm = dfc_emulator_file_effective_comm_settings(
         emulator, file, DfcFileAccessRead, file->comm_settings);
@@ -1190,8 +1216,7 @@ static void handle_get_delegated_info(
 #if DFC_ENABLE_RECORD_FILES
 static void
     handle_read_records(DfcEmulator* emulator, const uint8_t* apdu, DfcByteBuf* tx_buffer) {
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, apdu[1]);
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, apdu[1], NULL);
     if(!file ||
        (file->type != DFC_FILE_TYPE_LINEAR_RECORD && file->type != DFC_FILE_TYPE_CYCLIC_RECORD)) {
         dfc_bytebuf_append_byte(
@@ -1213,8 +1238,7 @@ static void
     uint32_t record_count = file->state.record.count;
     const uint8_t* data = dfc_file_data_const(emulator->credential, file);
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
-    if(emulator->transaction_snapshot_active &&
-       emulator->transaction_snapshot_app_index == emulator->selected_app_index) {
+    if(dfc_emulator_transaction_snapshot_owns_app(emulator, file->app_index)) {
         size_t index = dfc_emulator_command_transaction_file_index(emulator, file);
         bool committed_data_is_zero = false;
         record_count = dfc_emulator_transaction_snapshot_committed_record_count(emulator, index);
@@ -1358,8 +1382,7 @@ static size_t chained_write_expected_len(
 
     DfcFile* file = NULL;
     if(emulator->selected_application == DfcEmulatorSelectedApplicationApp) {
-        file = dfc_credential_find_file_in_app(
-            emulator->credential, emulator->selected_app_index, buffer[1]);
+        file = dfc_emulator_find_selected_file(emulator, buffer[1], NULL);
     }
     // The command handler can reject this from the first frame without asking
     // the reader to send data for a file that does not exist.
@@ -1394,8 +1417,7 @@ static bool ev2_chained_standard_write_is_disabled(
        emulator->selected_application != DfcEmulatorSelectedApplicationApp) {
         return false;
     }
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, buffer[1]);
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, buffer[1], NULL);
     if(!file || file->type != DFC_FILE_TYPE_STANDARD_DATA) return false;
     uint8_t comm = dfc_emulator_file_effective_comm_settings(
         emulator, file, DfcFileAccessWrite, file->comm_settings);

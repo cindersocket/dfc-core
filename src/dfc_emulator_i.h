@@ -8,6 +8,11 @@
 #define DFC_ISO14443_4A_NAD_MASK 0x04
 
 DfcApplication* dfc_emulator_current_app(DfcEmulator* emulator);
+DfcApplication* dfc_emulator_authentication_app(DfcEmulator* emulator, uint8_t key_no);
+DfcFile*
+    dfc_emulator_find_selected_file(DfcEmulator* emulator, uint8_t selector, uint8_t* file_number);
+bool dfc_emulator_app_is_selected(const DfcEmulator* emulator, size_t app_index);
+bool dfc_emulator_transaction_snapshot_owns_app(const DfcEmulator* emulator, size_t app_index);
 uint8_t dfc_emulator_effective_sm_disable(const DfcEmulator* emulator);
 bool dfc_emulator_accepts_auth_cipher(DfcEmulator* emulator, uint8_t cipher);
 static inline bool dfc_emulator_native_authentication_active(const DfcEmulator* emulator) {

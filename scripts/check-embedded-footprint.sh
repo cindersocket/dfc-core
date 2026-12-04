@@ -236,7 +236,7 @@ check_maximum DfcCredential "$size_credential" 28512
 check_maximum DfcEmulator "$size_emulator" 3272
 check_maximum DfcFile "$size_file" 180
 check_maximum DfcSecureMessaging "$size_secure_messaging" 52
-check_maximum DfcVirtualPiccSession "$size_virtual_picc" 364
+check_maximum DfcVirtualPiccSession "$size_virtual_picc" 440
 check_exact application_capacity "$capacity_apps" 28
 check_exact file_capacity "$capacity_files" 32
 check_exact key_capacity "$capacity_keys" 14

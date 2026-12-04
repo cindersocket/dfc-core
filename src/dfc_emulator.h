@@ -91,8 +91,10 @@ typedef struct {
     size_t command_chain_expected;
     size_t df_names_next;
     size_t selected_app_index;
+    size_t selected_secondary_app_index;
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
     size_t transaction_snapshot_app_index;
+    size_t transaction_snapshot_secondary_app_index;
     size_t transaction_snapshot_pool_length;
     // Allocation size is tracked separately because delete operations shrink
     // the logical snapshot without reallocating it.
@@ -116,6 +118,10 @@ typedef struct {
 #endif
 
     DfcEmulatorSelectedApplication selected_application;
+    bool selected_secondary_application;
+#if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
+    bool transaction_snapshot_has_secondary;
+#endif
 #if DFC_ENABLE_TRANSACTION_TIMER
     uint32_t transaction_timer_elapsed_milliseconds;
 #endif
