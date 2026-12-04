@@ -13,7 +13,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 
 public final class DfcJniSmokeTest {
-  private static final int LIMITED_CREDIT_VALUE_ABI = 8;
+  private static final int ADDITIONAL_ACCESS_RIGHTS_ABI = 9;
 
   private static void check(boolean condition, String message) {
     if (!condition)
@@ -28,8 +28,8 @@ public final class DfcJniSmokeTest {
     DfcCredential reparsed = DfcCredentialCodec.parse(credential.writeText());
     check(credential.equals(reparsed), "credential text round-trip");
     check(DfcLibrary.abiVersion() == DfcLibrary.requiredAbiVersion(), "ABI version");
-    check(DfcLibrary.requiredAbiVersion() == LIMITED_CREDIT_VALUE_ABI,
-        "limited credit value ABI version");
+    check(DfcLibrary.requiredAbiVersion() == ADDITIONAL_ACCESS_RIGHTS_ABI,
+        "additional access rights ABI version");
     check(DfcLibrary.capabilities() != 0, "capabilities");
     check(Arrays.equals(DfcCommand.selectApplication(new byte[] {(byte) 0xd3, 0x49, 0x4f}).data(),
               new byte[] {0x4f, 0x49, (byte) 0xd3}),
