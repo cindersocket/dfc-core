@@ -143,7 +143,9 @@ DfcApplication* dfc_credential_create_application_desfire_order(
     if(dfc_credential_find_application_desfire_order(credential, aid)) return NULL;
 
     size_t num_keys = key_settings_2 & DFC_NUM_KEYS_MASK;
-    if(num_keys == 0 || num_keys > DFC_EV1_MAX_KEYS_PER_APP || num_keys > DFC_MAX_KEYS) {
+    // A zero-key application is valid; only an over-count is rejected. The
+    // empty key list round-trips through the model and DER codec already.
+    if(num_keys > DFC_EV1_MAX_KEYS_PER_APP || num_keys > DFC_MAX_KEYS) {
         return NULL;
     }
 
@@ -342,15 +344,16 @@ static bool dfc_key_set_metadata_slice(
         return false;
     }
     size_t expected = dfc_key_set_metadata_length(app->num_key_sets, app->num_keys);
+    size_t metadata_offset = app->key_set_metadata_offset;
+    size_t metadata_pool_used = credential->key_set_metadata_pool_used;
     if(expected == 0 || app->key_set_metadata_len != expected ||
        app->key_set_metadata_offset == DFC_KEY_SET_METADATA_POOL_NONE ||
-       app->key_set_metadata_offset > DFC_KEY_SET_METADATA_POOL_SIZE ||
-       expected > DFC_KEY_SET_METADATA_POOL_SIZE - app->key_set_metadata_offset ||
-       app->key_set_metadata_offset > credential->key_set_metadata_pool_used ||
-       expected > credential->key_set_metadata_pool_used - app->key_set_metadata_offset) {
+       metadata_offset > DFC_KEY_SET_METADATA_POOL_SIZE ||
+       expected > DFC_KEY_SET_METADATA_POOL_SIZE - metadata_offset ||
+       metadata_offset > metadata_pool_used || expected > metadata_pool_used - metadata_offset) {
         return false;
     }
-    *data = credential->key_set_metadata_pool + app->key_set_metadata_offset;
+    *data = credential->key_set_metadata_pool + metadata_offset;
     return true;
 }
 

@@ -281,6 +281,7 @@ class Application:
         auth_commands: Optional bit set of permitted authentication instructions.
         preferred_auth_command: Optional preferred authentication instruction.
         sm_disable: Optional secure-messaging disable policy byte.
+        delete_with_app_master: Whether the application master key may delete the application.
     """
 
     aid: bytes
@@ -307,6 +308,7 @@ class Application:
     auth_commands: int | None = None
     preferred_auth_command: int | None = None
     sm_disable: int | None = None
+    delete_with_app_master: bool = False
 
 
 @dataclass(frozen=True, slots=True)

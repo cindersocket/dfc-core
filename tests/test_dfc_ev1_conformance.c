@@ -1496,7 +1496,7 @@ static MunitResult test_change_file_settings_validates_sdm_meta_mirroring(
             munit_assert_uint16(
                 file->state.data.sdm.access_rights, ==, (uint16_t)((meta << 12) | 0x0FFF));
             munit_assert_true(credential.dirty);
-            munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0);
+            munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0x123456);
             munit_assert_false(session->emulator->sdm_read_cache_valid);
         }
     }
@@ -1569,7 +1569,7 @@ static MunitResult test_change_file_settings_validates_sdm_counter_access(
         munit_assert_uint16(file->state.data.sdm.access_rights, ==, accepted[i].stored_rights);
         munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterOffset));
         munit_assert_uint32(file->state.data.sdm.counter_offset, ==, 0);
-        munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0);
+        munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0x123456);
         munit_assert_true(credential.dirty);
         munit_assert_false(session->emulator->sdm_read_cache_valid);
     }
@@ -1619,7 +1619,7 @@ static MunitResult test_change_file_settings_success_replaces_sdm_settings(
     munit_assert_uint32(file->state.data.sdm.encrypted_file_length, ==, 0);
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterLimit));
     munit_assert_uint32(file->state.data.sdm.counter_limit, ==, 0);
-    munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0);
+    munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0x123456);
     munit_assert_true(credential.dirty);
     munit_assert_false(session->emulator->sdm_read_cache_valid);
 
@@ -1644,7 +1644,7 @@ static MunitResult test_change_file_settings_success_replaces_sdm_settings(
     munit_assert_uint32(file->state.data.sdm.mac_offset, ==, 0x121110);
     munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterLimit));
     munit_assert_uint32(file->state.data.sdm.counter_limit, ==, 0x151413);
-    munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0);
+    munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0x123456);
 
     set_sdm_settings_sentinels(session, file);
     const uint8_t hidden_counter[] = {
@@ -1658,7 +1658,7 @@ static MunitResult test_change_file_settings_success_replaces_sdm_settings(
     munit_assert_uint32(file->state.data.sdm.counter_offset, ==, DFC_SDM_HIDDEN_COUNTER_OFFSET);
     munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterLimit));
     munit_assert_uint32(file->state.data.sdm.counter_limit, ==, 0x090807);
-    munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0);
+    munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0x123456);
 
     set_sdm_settings_sentinels(session, file);
     const uint8_t keyed_picc_data[] = {
@@ -1688,14 +1688,15 @@ static MunitResult test_change_file_settings_success_replaces_sdm_settings(
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEncryptedFile));
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagMacOffset));
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterLimit));
-    munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0);
+    munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0x123456);
 
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
 
-static MunitResult
-    test_change_file_settings_resets_sdm_read_counter(const MunitParameter params[], void* data) {
+static MunitResult test_change_file_settings_preserves_sdm_read_counter(
+    const MunitParameter params[],
+    void* data) {
     (void)params;
     (void)data;
 
@@ -1713,11 +1714,17 @@ static MunitResult
     const uint8_t change[] = {
         0x90, 0x5F, 0x00, 0x00, 0x07, 0x01, 0x40, 0xEE, 0xEE, 0x01, 0xFF, 0xFF, 0x00};
     const uint32_t counters[] = {1, 0x123456, 0xFFFFFF};
+    file->state.data.sdm_read_counter = counters[0];
+    assert_status(session, change, sizeof(change), DFC_STATUS_PERMISSION_DENIED);
+    munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled));
+    munit_assert_uint32(file->state.data.sdm_read_counter, ==, counters[0]);
+
+    reselect_and_authenticate(session, 0x00);
     for(size_t i = 0; i < sizeof(counters) / sizeof(counters[0]); i++) {
         file->state.data.sdm_read_counter = counters[i];
         assert_status(session, change, sizeof(change), DFC_STATUS_OK);
         munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled));
-        munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0);
+        munit_assert_uint32(file->state.data.sdm_read_counter, ==, counters[i]);
     }
 
     dfc_virtual_picc_session_free(session);
@@ -1871,8 +1878,8 @@ static MunitTest tests[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
-    {"/change-file-settings-resets-sdm-read-counter",
-     test_change_file_settings_resets_sdm_read_counter,
+    {"/change-file-settings-preserves-sdm-read-counter",
+     test_change_file_settings_preserves_sdm_read_counter,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

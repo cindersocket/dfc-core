@@ -14,7 +14,6 @@ tests/role-build/
 bindings/python/.venv/
 bindings/python/dist/
 bindings/android/build-repository/
-bindings/java/.flattened-pom.xml
 bindings/java/target/
 tests/package-consumer/android/.gradle/
 tests/package-consumer/android/build/
@@ -27,3 +26,6 @@ examples/dotnet/bin/
 examples/dotnet/obj/
 examples/rust-virtual-picc/target/
 central-bundle.zip
+tests/*.exe
+tests/package-consumer/
+examples/android/.gradle/

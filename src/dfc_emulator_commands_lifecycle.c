@@ -339,10 +339,19 @@ void dfc_emulator_command_format_picc(
     (void)dfc_emulator_abort_transaction(emulator);
     dfc_credential_format_picc(emulator->credential);
     dfc_credential_mark_dirty(emulator->credential);
-    dfc_emulator_retire_authentication(emulator);
     emulator->selected_application = DfcEmulatorSelectedApplicationPicc;
     emulator->selected_app_index = 0;
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
+    // Format succeeds inside the authenticated session, so its terminal
+    // response is sealed before the card forgets that session.
+    dfc_emulator_command_apply_ev1_response_secure_messaging(
+        emulator, DFC_CMD_FORMAT_PICC, tx_buffer);
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(emulator->ev2_session_active)
+        emulator->ev2_retire_after_response = true;
+    else
+#endif
+        dfc_emulator_retire_authentication(emulator);
 }
 
 void dfc_emulator_command_get_file_ids(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
@@ -382,6 +391,16 @@ void dfc_emulator_command_get_iso_file_ids(DfcEmulator* emulator, DfcByteBuf* tx
         emulator, tx_buffer, DFC_CMD_GET_ISO_FILE_IDS, fids, fids_len, 2);
 }
 
+#if DFC_ENABLE_SDM
+// Only the SDM GetFileSettings branch uses this helper. Keep it behind the SDM
+// guard so the lean build does not trip -Werror=unused-function.
+static void append_uint24_le(DfcByteBuf* tx_buffer, uint32_t value) {
+    dfc_bytebuf_append_byte(tx_buffer, (uint8_t)(value & 0xFF));
+    dfc_bytebuf_append_byte(tx_buffer, (uint8_t)((value >> 8) & 0xFF));
+    dfc_bytebuf_append_byte(tx_buffer, (uint8_t)((value >> 16) & 0xFF));
+}
+#endif
+
 void dfc_emulator_command_get_file_settings(
     DfcEmulator* emulator,
     const uint8_t* apdu,
@@ -398,11 +417,12 @@ void dfc_emulator_command_get_file_settings(
     }
 
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
-    if(file->type == 0x02) {
+    uint8_t rights_wire[2];
+    dfc_emulator_command_access_rights_to_wire(file->access_rights, rights_wire);
+    if(file->type == DFC_FILE_TYPE_VALUE) {
+        // Value-file settings include limits and the reusable limited-credit value.
         dfc_bytebuf_append_byte(tx_buffer, file->type);
         dfc_bytebuf_append_byte(tx_buffer, file->comm_settings);
-        uint8_t rights_wire[2];
-        dfc_emulator_command_access_rights_to_wire(file->access_rights, rights_wire);
         dfc_bytebuf_append_bytes(tx_buffer, rights_wire, sizeof(rights_wire));
         dfc_emulator_command_append_int32_le(tx_buffer, file->state.value.lower_limit);
         dfc_emulator_command_append_int32_le(tx_buffer, file->state.value.upper_limit);
@@ -438,10 +458,43 @@ void dfc_emulator_command_get_file_settings(
             dfc_bytebuf_append_byte(tx_buffer, (uint8_t)((fields[i] >> 16) & 0xFF));
         }
     } else {
+        // Standard and backup data files include their three-byte file size.
         uint8_t settings[7];
         dfc_encode_standard_data_file_settings(
             file->type, file->comm_settings, file->access_rights, file->data_len, settings);
         dfc_bytebuf_append_bytes(tx_buffer, settings, sizeof(settings));
+#if DFC_ENABLE_SDM
+        // SDM-enabled standard files append options, access rights, and the
+        // offset fields selected by those values.
+        if(file->type == DFC_FILE_TYPE_STANDARD_DATA &&
+           dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled)) {
+            const DfcSdmSettings* sdm = &file->state.data.sdm;
+            uint16_t ar = sdm->access_rights;
+            uint8_t meta_read = (uint8_t)(ar >> DFC_SDM_META_READ_SHIFT);
+            uint8_t file_read = (uint8_t)((ar >> DFC_SDM_FILE_READ_SHIFT) & DFC_SDM_ACCESS_MASK);
+            dfc_bytebuf_append_byte(tx_buffer, sdm->options);
+            dfc_bytebuf_append_byte(tx_buffer, (uint8_t)(ar & 0xFF));
+            dfc_bytebuf_append_byte(tx_buffer, (uint8_t)(ar >> 8));
+            if(meta_read == DFC_SDM_FREE_ACCESS) {
+                if((sdm->options & DFC_SDM_UID_MIRROR_MASK) != 0)
+                    append_uint24_le(tx_buffer, sdm->uid_offset);
+                if((sdm->options & DFC_SDM_COUNTER_MIRROR_MASK) != 0)
+                    append_uint24_le(tx_buffer, sdm->counter_offset);
+            } else if(meta_read < DFC_SDM_FREE_ACCESS) {
+                append_uint24_le(tx_buffer, sdm->picc_data_offset);
+            }
+            if(file_read != DFC_SDM_DENIED_ACCESS) {
+                append_uint24_le(tx_buffer, sdm->mac_input_offset);
+                if((sdm->options & DFC_SDM_ENCRYPTED_FILE_MASK) != 0) {
+                    append_uint24_le(tx_buffer, sdm->encrypted_file_offset);
+                    append_uint24_le(tx_buffer, sdm->encrypted_file_length);
+                }
+                append_uint24_le(tx_buffer, sdm->mac_offset);
+            }
+            if((sdm->options & DFC_SDM_COUNTER_LIMIT_MASK) != 0)
+                append_uint24_le(tx_buffer, sdm->counter_limit);
+        }
+#endif
     }
     // A file created with the additional-access-rights flag reports a count of them (zero)
     // after its settings (measured on a genuine EV3, hardware_physical_ev3_2k_create_comm_bytes.vec).
@@ -493,6 +546,17 @@ static void apply_change_file_settings(
     uint8_t sdm_fields = 0;
     uint16_t sdm_access_rights = 0;
     if((comm_settings & DFC_SDM_ENABLED_MASK) != 0) {
+        // SDM may be enabled only on a standard data file other than 0x1F.
+        // Reject other file types without writing through the state union.
+        if(file->type != DFC_FILE_TYPE_STANDARD_DATA || file->number == DFC_EV1_MAX_FILE_NUMBER) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+            return;
+        }
+        bool enables_sdm = (file->comm_settings & DFC_SDM_ENABLED_MASK) == 0;
+        if(enables_sdm && !dfc_emulator_command_is_authenticated_as_master(emulator)) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+            return;
+        }
         if(body_len < 3 + DFC_SDM_BASE_SETTINGS_LENGTH) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
             return;
@@ -588,6 +652,7 @@ static void apply_change_file_settings(
     // kinds would silently destroy their contents.
     if(data_file) memset(&file->state.data.sdm, 0, sizeof(file->state.data.sdm));
     if(settings) {
+        memset(&file->state.data.sdm, 0, sizeof(file->state.data.sdm));
         file->state.data.sdm.options = sdm_options;
         file->state.data.sdm.access_rights = sdm_access_rights;
         const uint8_t* cursor = settings + DFC_SDM_BASE_SETTINGS_LENGTH;
@@ -598,9 +663,14 @@ static void apply_change_file_settings(
             set_sdm_field(file, i, value);
         }
         dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
-        file->state.data.sdm_read_counter = 0;
+        emulator->sdm_read_cache_valid = false;
+    } else if(
+        file->type == DFC_FILE_TYPE_STANDARD_DATA &&
+        dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled)) {
+        memset(&file->state.data.sdm, 0, sizeof(file->state.data.sdm));
+        dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, false);
+        emulator->sdm_read_cache_valid = false;
     }
-    emulator->sdm_read_cache_valid = false;
 #endif
     dfc_credential_mark_dirty(emulator->credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
@@ -721,6 +791,7 @@ void dfc_emulator_command_create_application(
         return;
     }
     size_t payload_len = apdu_len - 1;
+    // A genuine EV3 rejects the ambiguous six-byte form before checking the AID.
     if(payload_len != 5 && payload_len < 7) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
@@ -738,9 +809,24 @@ void dfc_emulator_command_create_application(
     }
 
     size_t key_count = apdu[5] & DFC_NUM_KEYS_MASK;
-    if(key_count == 0 || key_count > DFC_EV1_MAX_KEYS_PER_APP) {
+    // A zero-key application has no AppMasterKey and relies entirely on the
+    // free-access bits in KeySett1.
+    if(key_count > DFC_EV1_MAX_KEYS_PER_APP) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
+    }
+    // When legacy secure messaging is disabled, restrict new application key
+    // types accordingly. Only PICC-level disable settings apply at creation.
+    {
+        uint8_t app_key_type = apdu[5] & DFC_KEY_TYPE_MASK;
+        uint8_t disabled = credential->picc_has_sm_disable ? credential->picc_sm_disable : 0;
+        bool ev1_off = (disabled & DFC_SM_DISABLE_EV1) != 0;
+        bool d40_off = (disabled & DFC_SM_DISABLE_D40) != 0;
+        if((ev1_off && d40_off && app_key_type != DFC_KEY_TYPE_AES) ||
+           (ev1_off && app_key_type == DFC_KEY_TYPE_3K3DES)) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+            return;
+        }
     }
     if(credential->num_apps >= DFC_MAX_APPS || credential->num_apps >= DFC_EV1_MAX_APPLICATIONS) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_COUNT_ERROR);
@@ -748,6 +834,7 @@ void dfc_emulator_command_create_application(
     }
 
     size_t optional_offset = 6;
+    bool delete_with_app_master = false; // KeySettings3 Bit4
 #if DFC_ENABLE_KEY_SETS
     bool has_key_sets = false;
     uint8_t active_key_set_version = DFC_KEY_SET_INITIAL_VERSION;
@@ -762,6 +849,8 @@ void dfc_emulator_command_create_application(
             return;
         }
         uint8_t extended_settings = apdu[optional_offset++];
+        delete_with_app_master = (extended_settings & DFC_EXTENDED_SETTINGS_DELETE_APP_MASTER) !=
+                                 0;
 #if DFC_ENABLE_KEY_SETS
         has_key_sets = (extended_settings & DFC_EXTENDED_SETTINGS_KEY_SETS) != 0;
         if(has_key_sets) {
@@ -798,6 +887,12 @@ void dfc_emulator_command_create_application(
     if(has_iso_file_id) {
         iso_file_id =
             (uint16_t)(apdu[optional_offset] | ((uint16_t)apdu[optional_offset + 1] << 8));
+        // Reserved ISO file IDs must not name an application.
+        if(iso_file_id == 0x0000 || iso_file_id == 0x3F00 || iso_file_id == 0x3FFF ||
+           iso_file_id == 0xFFFF) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+            return;
+        }
         if(iso_file_id_in_use(credential, iso_file_id)) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_DUPLICATE_ERROR);
             return;
@@ -816,6 +911,14 @@ void dfc_emulator_command_create_application(
         }
     }
 
+    // No ISO FID means every optional field has been consumed; a leftover octet
+    // (e.g. a 6-byte frame whose KeySettings3 does not announce key sets) is a
+    // malformed command.
+    if(!has_iso_file_id && optional_offset < apdu_len) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
+        return;
+    }
+
     uint8_t key_settings_2 = apdu[5];
     // Presence of app ISO FID implies file ISO FID support (KS2 bit 5).
     if(has_iso_file_id) {
@@ -831,6 +934,7 @@ void dfc_emulator_command_create_application(
     app->auth_commands =
         dfc_credential_default_auth_commands(key_settings_2, credential->card.generation) |
         (DFC_ENABLE_ISO7816_AUTH ? DFC_AUTH_COMMAND_ISO7816 : 0);
+    app->delete_with_app_master = delete_with_app_master;
 #if DFC_ENABLE_KEY_SETS
     if(has_key_sets) {
         if(!dfc_credential_key_sets_resize(
@@ -883,6 +987,7 @@ void dfc_emulator_command_create_application(
 void dfc_emulator_command_delete_application(
     DfcEmulator* emulator,
     const uint8_t* apdu,
+    size_t apdu_len,
     DfcByteBuf* tx_buffer) {
     DfcCredential* credential = emulator->credential;
     // Measured: at PICC level an unauthenticated delete answers an
@@ -899,23 +1004,72 @@ void dfc_emulator_command_delete_application(
     }
 
     size_t app_index = dfc_credential_application_index(credential, app);
+    bool deleting_selected_app = emulator->selected_application ==
+                                     DfcEmulatorSelectedApplicationApp &&
+                                 emulator->selected_app_index == app_index;
     bool authorized = false;
     if(emulator->selected_application == DfcEmulatorSelectedApplicationPicc) {
+        // PICCMasterKey authentication always suffices.
         authorized = dfc_emulator_command_is_authenticated_as_master(emulator);
     } else if(
         emulator->selected_application == DfcEmulatorSelectedApplicationApp &&
         emulator->selected_app_index == app_index) {
-        authorized = dfc_emulator_command_is_authenticated_as_master(emulator);
+        // AppMasterKey may delete the selected app when PICC policy allows it
+        // or the application was created with its own delete permission.
+        bool app_master = dfc_emulator_command_is_authenticated_as_master(emulator);
+        bool picc_allows_app_master =
+            (credential->picc_key_settings_1 & DFC_KS1_FREE_CREATE_DELETE) != 0;
+        authorized = app_master && (picc_allows_app_master || app->delete_with_app_master);
     }
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    // Delegated deletion uses PICCDAMAuthKey plus a command-and-AID MAC. The
+    // target must itself be delegated.
+    if(!authorized && credential->picc_has_dam_keys && emulator->ev2_session_active &&
+       emulator->ev2_authenticated_key_no == DFC_DAM_AUTH_KEY_NUMBER) {
+        if(!app->delegated) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+            return;
+        }
+        if(apdu_len != 4 + DFC_WIRE_MAC_LENGTH) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
+            return;
+        }
+        uint8_t dam_input[4] = {DFC_CMD_DELETE_APPLICATION, apdu[1], apdu[2], apdu[3]};
+        uint8_t expected[DFC_WIRE_MAC_LENGTH] = {0};
+        if(!dfc_aes_wire_mac(
+               credential->picc_dam_mac_key, dam_input, sizeof(dam_input), expected) ||
+           !dfc_ct_equal(expected, apdu + 4, sizeof(expected))) {
+            dfc_secure_wipe(expected, sizeof(expected));
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
+            return;
+        }
+        dfc_secure_wipe(expected, sizeof(expected));
+        authorized = true;
+    }
+#else
+    DFC_UNUSED(apdu_len);
+#endif
     if(!authorized) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
         return;
     }
 
-    dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationPicc, 0);
     dfc_credential_delete_application_at(credential, app_index);
     dfc_credential_mark_dirty(credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
+    // A PICC-master delete authenticates success before retiring the session.
+    // Deleting the currently selected application retires its key with the
+    // application and returns the success status without response protection.
+    if(!deleting_selected_app) {
+        dfc_emulator_command_apply_ev1_response_secure_messaging(
+            emulator, DFC_CMD_DELETE_APPLICATION, tx_buffer);
+    }
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(!deleting_selected_app && emulator->ev2_session_active)
+        emulator->ev2_select_picc_after_response = true;
+    else
+#endif
+        dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationPicc, 0);
 }
 
 static bool file_iso_id_in_use(const DfcCredential* credential, uint16_t iso_file_id) {
@@ -1026,6 +1180,10 @@ void dfc_emulator_command_create_std_data_file(
     uint8_t comm_settings = apdu[settings_offset];
     uint16_t access_rights = dfc_emulator_command_access_rights_from_wire(
         apdu[settings_offset + 1], apdu[settings_offset + 2]);
+    if(!dfc_access_rights_are_valid(access_rights, emulator_num_keys(emulator))) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return;
+    }
     uint32_t file_size = read_uint24_le(apdu + settings_offset + 3);
     if(file_size == 0) {
         // Measured: a data file of size zero is a parameter error, checked
@@ -1135,12 +1293,9 @@ void dfc_emulator_command_create_record_file(
     // The communication mode must be one the card defines (plain, MACed or
     // enciphered); anything else is refused rather than stored. Checked after the
     // free-memory checks, which the card answers first.
-    if(!new_file_settings_are_valid(
-           emulator,
-           apdu[settings_offset],
-           dfc_emulator_command_access_rights_from_wire(
-               apdu[settings_offset + 1], apdu[settings_offset + 2]),
-           false)) {
+    uint16_t access_rights = dfc_emulator_command_access_rights_from_wire(
+        apdu[settings_offset + 1], apdu[settings_offset + 2]);
+    if(!new_file_settings_are_valid(emulator, apdu[settings_offset], access_rights, false)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
     }
@@ -1151,8 +1306,7 @@ void dfc_emulator_command_create_record_file(
     }
     file->type = file_type;
     file->comm_settings = apdu[settings_offset];
-    file->access_rights = dfc_emulator_command_access_rights_from_wire(
-        apdu[settings_offset + 1], apdu[settings_offset + 2]);
+    file->access_rights = access_rights;
     file->state.record.size = record_size;
     file->state.record.max_records = max_records;
     file->state.record.count = 0;
@@ -1188,6 +1342,11 @@ void dfc_emulator_command_create_value_file(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
     }
+    uint16_t access_rights = dfc_emulator_command_access_rights_from_wire(apdu[3], apdu[4]);
+    if(!dfc_access_rights_are_valid(access_rights, emulator_num_keys(emulator))) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return;
+    }
 
     // The communication mode must be one the card defines (plain, MACed or
     // enciphered); anything else is refused rather than stored. Checked after the
@@ -1207,7 +1366,7 @@ void dfc_emulator_command_create_value_file(
     }
     file->type = 0x02;
     file->comm_settings = apdu[2];
-    file->access_rights = dfc_emulator_command_access_rights_from_wire(apdu[3], apdu[4]);
+    file->access_rights = access_rights;
     file->state.value.lower_limit = lower_limit;
     file->state.value.upper_limit = upper_limit;
     file->state.value.current = value;

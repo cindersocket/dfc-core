@@ -164,6 +164,7 @@ internal unsafe struct NativeApplication
     public byte PreferredAuthCommand;
     public byte HasSmDisable;
     public byte SmDisable;
+    public byte DeleteWithAppMaster;
 }
 
 [StructLayout(LayoutKind.Sequential)]

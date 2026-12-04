@@ -461,10 +461,9 @@ static MunitResult
     const uint8_t malformed[][5] = {
         {DFC_CMD_AUTHENTICATE_EV2_FIRST, 0},
         {DFC_CMD_AUTHENTICATE_EV2_FIRST, 0, 2, 1},
-        {DFC_CMD_AUTHENTICATE_EV2_FIRST, 0, 0, 1},
         {DFC_CMD_AUTHENTICATE_EV2_NON_FIRST, 0, 0},
     };
-    const size_t lengths[] = {2, 4, 4, 3};
+    const size_t lengths[] = {2, 4, 3};
     for(size_t i = 0; i < sizeof(lengths) / sizeof(lengths[0]); i++) {
         uint8_t response[64];
         size_t len = command(emulator, malformed[i], lengths[i], response);

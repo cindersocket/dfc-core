@@ -234,6 +234,7 @@ internal static unsafe class CredentialMarshaller
             SupportedAuthenticationCommands = a.HasAuthCommands != 0 ? (DfcAuthenticationCommands)a.AuthCommands : null,
             PreferredAuthenticationCommand = a.HasPreferredAuthCommand != 0 ? (DfcAuthenticationCommands)a.PreferredAuthCommand : null,
             SecureMessagingDisable = a.HasSmDisable != 0 ? a.SmDisable : null,
+            DeleteWithApplicationMaster = a.DeleteWithAppMaster != 0,
             IsoFileId = a.HasIsoFileId != 0 ? a.IsoFileId : null,
             DfName = a.DfNameLen > 0 ? Copy(a.DfName, (int)a.DfNameLen) : null,
             KeySets = keySets,
@@ -640,6 +641,7 @@ internal static unsafe class CredentialMarshaller
             a.HasSmDisable = 1;
             a.SmDisable = smDisable;
         }
+        a.DeleteWithAppMaster = app.DeleteWithApplicationMaster ? (byte)1 : (byte)0;
         var activeKeys = app.KeySets is { } sets && sets.Sets.Count > 0 ? sets.Sets[0].Keys : app.Keys;
         a.NumKeys = (uint)activeKeys.Count;
         a.KeyLen = activeKeys.Count > 0 ? (uint)activeKeys[0].Value.Length : KeyLengthFor(app.KeySettings2);

@@ -1,0 +1,28 @@
+# PROVENANCE: measured from genuine DESFire EV3 2K UID 0471AB4A281F90 over PC/SC
+# on 2026-12-03. Record and value files rejected SDM bodies before authentication.
+name: genuine EV3 2K SDM non-data file rejections
+case-id: hardware-physical-ev3-2k-sdm-nondata-failures
+origin: physical-card
+feature-version: 6
+source: physical-card-pcsc
+replayable: true
+requires: ev3,sdm
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-key-len: 16
+picc-auth-mode: D40
+picc-hardware-version: 04010133001605
+picc-software-version: 04010103001605
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005A2A2A20F8100 => 9100
+exchange native-apdu 905A000003A2A2A200 => 9100
+exchange native-apdu 90C100000A0100EEEE04000004000000 => 9100
+exchange native-apdu 90CC0000110200EEEEFBFFFFFFF40100007B0000000100 => 9100
+exchange native-apdu 905F00000A0140EEEE81FFEF56341200 => 919E
+exchange native-apdu 905F00000A0240EEEE81FFEF56341200 => 919E
+field-off

@@ -210,6 +210,9 @@ public sealed record DfcApplication(
     /// <summary>Application secure messaging disable bits, when configured.</summary>
     public byte? SecureMessagingDisable { get; init; }
 
+    /// <summary>Whether the application master key may delete this application.</summary>
+    public bool DeleteWithApplicationMaster { get; init; }
+
     /// <summary>ISO file identifier.</summary>
     public ushort? IsoFileId { get; init; }
 

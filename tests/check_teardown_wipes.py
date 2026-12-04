@@ -289,7 +289,8 @@ def main() -> None:
     ]
     mac_failure = commit_transaction[
         commit_transaction.index("if(!transaction_mac_calculate(") : commit_transaction.index(
-            "#else\n    DFC_UNUSED(return_transaction_mac);"
+            "#if DFC_ENABLE_TRANSACTION_MAC\n"
+            "    if(transaction_file && emulator->transaction_reader_id_persist)"
         )
     ]
     if "dfc_secure_wipe(mac, sizeof(mac))" not in mac_failure:

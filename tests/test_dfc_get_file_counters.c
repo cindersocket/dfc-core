@@ -95,27 +95,6 @@ static void assert_transaction_aborted(const DfcFile* value) {
     munit_assert_int32(value->state.value.current, ==, 20);
 }
 
-static size_t build_ev1_get_counters(
-    DfcSecureMessaging* reader,
-    uint8_t command[6 + DFC_WIRE_MAC_LENGTH + 1]) {
-    const uint8_t body[] = {CounterFile};
-    munit_assert_true(dfc_secure_messaging_update_ev1_command(
-        reader, DFC_CMD_GET_FILE_COUNTERS, body, sizeof(body)));
-
-    const uint8_t prefix[] = {
-        0x90,
-        DFC_CMD_GET_FILE_COUNTERS,
-        0x00,
-        0x00,
-        sizeof(body) + DFC_WIRE_MAC_LENGTH,
-        CounterFile,
-    };
-    memcpy(command, prefix, sizeof(prefix));
-    memcpy(command + sizeof(prefix), reader->iv, DFC_WIRE_MAC_LENGTH);
-    command[sizeof(prefix) + DFC_WIRE_MAC_LENGTH] = 0x00;
-    return sizeof(prefix) + DFC_WIRE_MAC_LENGTH + 1;
-}
-
 static void install_ev2_session(CounterFixture* fixture, uint8_t key_no) {
     DfcEmulator* emulator = fixture->session->emulator;
     emulator->ev2_session_active = true;
@@ -285,19 +264,21 @@ static MunitResult
             &fixture, cases[i].cipher, cases[i].key_no, session_key, cases[i].key_len);
         DfcSecureMessaging reader = *fixture.session->emulator->secure_messaging;
         reader.pcd = true;
-
-        uint8_t command[6 + DFC_WIRE_MAC_LENGTH + 1];
-        const uint8_t* transmitted = get_counters;
-        size_t transmitted_len = sizeof(get_counters);
         if(cases[i].cipher != DFC_CMD_AUTHENTICATE_LEGACY) {
-            transmitted_len = build_ev1_get_counters(&reader, command);
-            transmitted = command;
+            const uint8_t body[] = {CounterFile};
+            munit_assert_true(dfc_secure_messaging_update_ev1_command(
+                &reader, DFC_CMD_GET_FILE_COUNTERS, body, sizeof(body)));
         }
 
         uint8_t response[64];
         size_t response_len = 0;
         exchange(
-            &fixture, transmitted, transmitted_len, response, sizeof(response), &response_len);
+            &fixture,
+            get_counters,
+            sizeof(get_counters),
+            response,
+            sizeof(response),
+            &response_len);
         munit_assert_size(response_len, >, 2);
         munit_assert_uint8(response[response_len - 2], ==, 0x91);
         munit_assert_uint8(response[response_len - 1], ==, DFC_STATUS_OK);
@@ -321,52 +302,6 @@ static MunitResult
     return MUNIT_OK;
 }
 
-static MunitResult
-    test_ev1_requires_transmitted_command_mac(const MunitParameter params[], void* user_data) {
-    (void)params;
-    (void)user_data;
-    const uint8_t session_key[24] = {0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
-                                     0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,
-                                     0x10, 0x21, 0x32, 0x43, 0x54, 0x65, 0x76, 0x87};
-    static const struct {
-        uint8_t cipher;
-        size_t key_len;
-    } cases[] = {
-        {DFC_CMD_AUTHENTICATE_ISO, 24},
-        {DFC_CMD_AUTHENTICATE_AES, 16},
-    };
-
-    for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
-        CounterFixture missing;
-        fixture_open(&missing, DFC_FILE_TYPE_STANDARD_DATA, true);
-        missing.counter_file->state.data.sdm.access_rights = 0xEFF1;
-        DfcFile* missing_value = add_pending_value_transaction(&missing);
-        install_ev1_session(&missing, cases[i].cipher, 1, session_key, cases[i].key_len);
-        assert_status(&missing, get_counters, sizeof(get_counters), DFC_STATUS_INTEGRITY_ERROR);
-        munit_assert_false(dfc_emulator_native_authentication_active(missing.session->emulator));
-        munit_assert_uint32(missing.counter_file->state.data.sdm_read_counter, ==, 0x563412);
-        assert_transaction_aborted(missing_value);
-        fixture_close(&missing);
-
-        CounterFixture bad;
-        fixture_open(&bad, DFC_FILE_TYPE_STANDARD_DATA, true);
-        bad.counter_file->state.data.sdm.access_rights = 0xEFF1;
-        DfcFile* bad_value = add_pending_value_transaction(&bad);
-        install_ev1_session(&bad, cases[i].cipher, 1, session_key, cases[i].key_len);
-        DfcSecureMessaging reader = *bad.session->emulator->secure_messaging;
-        reader.pcd = true;
-        uint8_t command[6 + DFC_WIRE_MAC_LENGTH + 1];
-        size_t command_len = build_ev1_get_counters(&reader, command);
-        command[6] ^= 0x80;
-        assert_status(&bad, command, command_len, DFC_STATUS_INTEGRITY_ERROR);
-        munit_assert_false(dfc_emulator_native_authentication_active(bad.session->emulator));
-        munit_assert_uint32(bad.counter_file->state.data.sdm_read_counter, ==, 0x563412);
-        assert_transaction_aborted(bad_value);
-        fixture_close(&bad);
-    }
-    return MUNIT_OK;
-}
-
 static MunitResult test_wrong_key_retires_session_and_aborts_transaction(
     const MunitParameter params[],
     void* user_data) {
@@ -381,12 +316,7 @@ static MunitResult test_wrong_key_retires_session_and_aborts_transaction(
     const uint8_t session_key[DFC_AES_KEY_LENGTH] = {0};
     install_ev1_session(&fixture, DFC_CMD_AUTHENTICATE_AES, 0, session_key, sizeof(session_key));
 
-    DfcSecureMessaging reader = *fixture.session->emulator->secure_messaging;
-    reader.pcd = true;
-    uint8_t command[6 + DFC_WIRE_MAC_LENGTH + 1];
-    size_t command_len = build_ev1_get_counters(&reader, command);
-
-    assert_status(&fixture, command, command_len, DFC_STATUS_AUTHENTICATION_ERR);
+    assert_status(&fixture, get_counters, sizeof(get_counters), DFC_STATUS_AUTHENTICATION_ERR);
     munit_assert_uint32(fixture.counter_file->state.data.sdm_read_counter, ==, 9);
     munit_assert_false(dfc_emulator_native_authentication_active(fixture.session->emulator));
     assert_transaction_aborted(value);
@@ -530,12 +460,6 @@ static MunitTest tests[] = {
      NULL},
     {"/active-session-requires-full-response",
      test_active_session_requires_full_response,
-     NULL,
-     NULL,
-     MUNIT_TEST_OPTION_NONE,
-     NULL},
-    {"/ev1-requires-transmitted-command-mac",
-     test_ev1_requires_transmitted_command_mac,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

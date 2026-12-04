@@ -646,6 +646,19 @@ def test_delegated_format_setting_round_trips_through_public_model() -> None:
         assert decoded.model().applications[0].delegated_format_disabled
 
 
+def test_delete_with_app_master_round_trips_through_public_model() -> None:
+    text = MAXIMAL_TEXT_FIXTURE.read_text().replace(
+        "Application 00 SM Disable: 02\n",
+        "Application 00 SM Disable: 02\nApplication 00 Delete With AppMaster: 1\n",
+    )
+    with Credential.parse(text) as credential:
+        assert credential.model().applications[0].delete_with_app_master
+        assert "Application 00 Delete With AppMaster: 1\n" in credential.to_text()
+        encoded = credential.encode()
+    with Credential.decode(encoded) as decoded:
+        assert decoded.model().applications[0].delete_with_app_master
+
+
 def test_limited_credit_value_round_trips_through_public_model() -> None:
     text = MAXIMAL_TEXT_FIXTURE.read_text().replace(
         "Application 00 File 02 Limited Credit: 01\n",

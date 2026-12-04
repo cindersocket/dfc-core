@@ -1042,6 +1042,8 @@ static bool parse_applications(P* p) {
             if(!opt_hex(p, key, &app->sm_disable, 1, 1, &sm_len, &app->has_sm_disable)) {
                 return false;
             }
+            snprintf(key, sizeof(key), "%s Delete With AppMaster", prefix);
+            if(!opt_bool(p, key, &app->delete_with_app_master)) return false;
         }
     }
     return true;
@@ -1446,6 +1448,11 @@ typedef struct {
     size_t cap;
     size_t len;
     bool overflow;
+    // Streaming sink. When set, w_raw flushes each chunk to it instead of
+    // accumulating into buf, so the whole document never has to be resident.
+    DfcTextSink sink;
+    void* sink_ctx;
+    bool sink_failed;
 } W;
 
 static void w_raw(W* w, const char* s, size_t n) {
@@ -1454,7 +1461,11 @@ static void w_raw(W* w, const char* s, size_t n) {
         w->len = SIZE_MAX;
         return;
     }
-    if(w->buf) {
+    if(w->sink) {
+        if(!w->sink_failed && n > 0 && !w->sink(w->sink_ctx, s, n)) {
+            w->sink_failed = true; // sticky, like overflow
+        }
+    } else if(w->buf) {
         if(n > w->cap - DFC_MIN(w->len, w->cap)) {
             w->overflow = true;
         } else if(!w->overflow) {
@@ -1928,6 +1939,10 @@ static DfcTextStatus write_credential(W* w, const DfcCredential* c) {
             snprintf(key, sizeof(key), "%s SM Disable", prefix);
             w_line_hex(w, key, &a->sm_disable, 1);
         }
+        if(a->delete_with_app_master) {
+            snprintf(key, sizeof(key), "%s Delete With AppMaster", prefix);
+            w_line_bool(w, key, true);
+        }
     }
     return DfcTextOk;
 }
@@ -1936,7 +1951,7 @@ DfcTextStatus dfc_text_write(const DfcCredential* credential, char* out, size_t 
     if(!credential || !len) return DfcTextMalformed;
     if(!out && cap > 0) return DfcTextMalformed;
 
-    W w = {out, cap, 0, false};
+    W w = {.buf = out, .cap = cap};
     DfcTextStatus st = write_credential(&w, credential);
     if(st != DfcTextOk) return st;
     *len = w.len;
@@ -1945,6 +1960,19 @@ DfcTextStatus dfc_text_write(const DfcCredential* credential, char* out, size_t 
         return DfcTextCapacity;
     }
     if(w.len < cap) out[w.len] = '\0';
+    return DfcTextOk;
+}
+
+DfcTextStatus
+    dfc_text_write_stream(const DfcCredential* credential, DfcTextSink sink, void* context) {
+    if(!credential || !sink) return DfcTextMalformed;
+
+    W w = {0};
+    w.sink = sink;
+    w.sink_ctx = context;
+    DfcTextStatus st = write_credential(&w, credential);
+    if(st != DfcTextOk) return st;
+    if(w.sink_failed || w.overflow) return DfcTextCapacity;
     return DfcTextOk;
 }
 

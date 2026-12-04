@@ -251,6 +251,9 @@ typedef struct {
     uint8_t preferred_auth_command;
     bool has_sm_disable;
     uint8_t sm_disable;
+    // Allow application deletion with AppMasterKey authentication regardless
+    // of the PICC-level delete setting.
+    bool delete_with_app_master;
     uint8_t key_versions[DFC_MAX_KEYS];
 #if DFC_ENABLE_KEY_SETS
     uint8_t num_key_sets;

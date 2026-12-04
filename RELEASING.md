@@ -92,6 +92,7 @@ Required CI jobs (exact IDs):
 - `format-docs`
 - `source-archives`
 - `fuzz`
+- `native-coverage`
 - `cmake-configuration`
 - `embedded-footprint`
 - `unit`

@@ -599,6 +599,106 @@ static MunitResult test_declared_size_is_data_only(const MunitParameter params[]
     return MUNIT_OK;
 }
 
+static MunitResult
+    test_model_indexing_and_format_boundaries(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static DfcCredential credential;
+    dfc_credential_clear(&credential);
+
+    DfcApplication outside = {0};
+    munit_assert_size(dfc_credential_application_index(&credential, NULL), ==, SIZE_MAX);
+    munit_assert_size(dfc_credential_application_index(&credential, &outside), ==, SIZE_MAX);
+
+    const uint8_t aes_aid[3] = {0x01, 0x02, 0x03};
+    DfcApplication* aes = dfc_credential_create_application_desfire_order(
+        &credential, aes_aid, 0x0F, DFC_KEY_TYPE_AES);
+    munit_assert_not_null(aes);
+    munit_assert_uint8(aes->auth_command, ==, DFC_CMD_AUTHENTICATE_AES);
+    munit_assert_size(dfc_credential_application_index(&credential, aes), ==, 0);
+    munit_assert_null(dfc_credential_create_application_desfire_order(
+        &credential, aes_aid, 0x0F, DFC_KEY_TYPE_AES));
+
+    const uint8_t iso_aid[3] = {0x04, 0x05, 0x06};
+    DfcApplication* iso = dfc_credential_create_application_desfire_order(
+        &credential, iso_aid, 0x0F, DFC_KEY_TYPE_3K3DES);
+    munit_assert_not_null(iso);
+    munit_assert_uint8(iso->auth_command, ==, DFC_CMD_AUTHENTICATE_ISO);
+
+    const uint8_t d40_aid[3] = {0x07, 0x08, 0x09};
+    DfcApplication* d40 = dfc_credential_create_application_desfire_order(
+        &credential, d40_aid, 0x0F, DFC_KEY_TYPE_DES_2K3DES);
+    munit_assert_not_null(d40);
+    munit_assert_uint8(d40->auth_command, ==, DFC_CMD_AUTHENTICATE_LEGACY);
+
+    dfc_credential_reset_application(NULL);
+    munit_assert_null(dfc_credential_get_application_const(&credential, credential.num_apps));
+    munit_assert_ptr_equal(dfc_credential_get_primary_application_const(&credential), aes);
+    const uint8_t missing_aid[3] = {0xAA, 0xBB, 0xCC};
+    munit_assert_null(dfc_credential_find_application(&credential, missing_aid));
+    uint8_t saved_num_apps = credential.num_apps;
+    credential.num_apps = DFC_MAX_APPS;
+    munit_assert_null(dfc_credential_create_application_desfire_order(
+        &credential, missing_aid, 0x0F, DFC_KEY_TYPE_AES));
+    credential.num_apps = saved_num_apps;
+    munit_assert_null(dfc_credential_create_application_desfire_order(
+        &credential,
+        missing_aid,
+        0x0F,
+        (uint8_t)(DFC_KEY_TYPE_AES | (DFC_EV1_MAX_KEYS_PER_APP + 1u))));
+    munit_assert_false(dfc_credential_delete_application_at(&credential, credential.num_apps));
+
+    munit_assert_null(dfc_credential_create_file(&credential, credential.num_apps, 1));
+    DfcFile* file = dfc_credential_create_file(&credential, 0, 1);
+    munit_assert_not_null(file);
+    munit_assert_null(dfc_credential_create_file(&credential, 0, 1));
+    uint8_t saved_num_files = credential.num_files;
+    credential.num_files = DFC_MAX_FILES;
+    munit_assert_null(dfc_credential_create_file(&credential, 0, 2));
+    credential.num_files = saved_num_files;
+
+    munit_assert_null(dfc_file_data(NULL, file));
+    munit_assert_null(dfc_file_data(&credential, NULL));
+    munit_assert_null(dfc_file_data(&credential, file));
+    file->data_offset = 0;
+    file->data_len = 1;
+    munit_assert_null(dfc_file_data(&credential, file));
+    credential.file_pool_used = 4;
+    file->data_offset = 1;
+    file->data_len = 2;
+    credential.file_pool[1] = 0xA5;
+    munit_assert_ptr_equal(dfc_file_data(&credential, file), credential.file_pool + 1);
+
+    memset(credential.key_pool, 0xCC, 24);
+    memset(credential.key_pool + 8, 0x5A, 8);
+    credential.key_pool_used = 24;
+    credential.picc_key_offset = 8;
+    credential.picc_key_pool_len = 8;
+#if DFC_ENABLE_KEY_SETS
+    credential.key_set_metadata_pool_used = 4;
+    memset(credential.key_set_metadata_pool, 0xA5, 4);
+#endif
+    dfc_credential_format_picc(&credential);
+    munit_assert_size(credential.picc_key_offset, ==, 0);
+    munit_assert_size(credential.picc_key_pool_len, ==, 8);
+    munit_assert_size(credential.key_pool_used, ==, 8);
+    const uint8_t expected_picc_key[8] = {0x5A, 0x5A, 0x5A, 0x5A, 0x5A, 0x5A, 0x5A, 0x5A};
+    munit_assert_memory_equal(8, credential.key_pool, expected_picc_key);
+    munit_assert_uint8(credential.num_apps, ==, 0);
+    munit_assert_uint8(credential.num_files, ==, 0);
+    munit_assert_size(credential.file_pool_used, ==, 0);
+
+    credential.key_pool_used = 8;
+    credential.picc_key_offset = DFC_KEY_POOL_NONE;
+    credential.picc_key_pool_len = 8;
+    memset(credential.key_pool, 0xA5, 8);
+    dfc_credential_format_picc(&credential);
+    munit_assert_size(credential.picc_key_offset, ==, DFC_KEY_POOL_NONE);
+    munit_assert_size(credential.picc_key_pool_len, ==, 0);
+    munit_assert_size(credential.key_pool_used, ==, 0);
+    return MUNIT_OK;
+}
+
 #if DFC_ENABLE_SDM
 static MunitResult test_sdm_flags_are_independent(const MunitParameter params[], void* data) {
     (void)params;
@@ -667,6 +767,12 @@ static MunitTest tests[] = {
     {"/invalid-mutations", test_invalid_mutations, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/declared-size-is-data-only",
      test_declared_size_is_data_only,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/model-indexing-and-format-boundaries",
+     test_model_indexing_and_format_boundaries,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

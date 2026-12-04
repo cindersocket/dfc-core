@@ -90,6 +90,43 @@ static MunitResult
     return MUNIT_OK;
 }
 
+static MunitResult
+    test_authentication_mode_key_compatibility(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+
+    munit_assert_string_equal(dfc_authentication_mode_to_string(DFC_CMD_AUTHENTICATE_ISO), "ISO");
+    munit_assert_string_equal(dfc_authentication_mode_to_string(DFC_CMD_AUTHENTICATE_AES), "AES");
+    munit_assert_string_equal(dfc_authentication_mode_to_string(0xFF), "D40");
+
+    uint8_t auth_command = 0;
+    munit_assert_true(dfc_authentication_mode_from_string("ISO", &auth_command));
+    munit_assert_uint8(auth_command, ==, DFC_CMD_AUTHENTICATE_ISO);
+    munit_assert_true(dfc_authentication_mode_from_string("AES", &auth_command));
+    munit_assert_uint8(auth_command, ==, DFC_CMD_AUTHENTICATE_AES);
+
+    munit_assert_true(
+        dfc_authentication_mode_matches_key_settings(DFC_CMD_AUTHENTICATE_AES, DFC_KEY_TYPE_AES));
+    munit_assert_false(
+        dfc_authentication_mode_matches_key_settings(DFC_CMD_AUTHENTICATE_ISO, DFC_KEY_TYPE_AES));
+    munit_assert_true(dfc_authentication_mode_matches_key_settings(
+        DFC_CMD_AUTHENTICATE_ISO, DFC_KEY_TYPE_3K3DES));
+    munit_assert_false(dfc_authentication_mode_matches_key_settings(
+        DFC_CMD_AUTHENTICATE_LEGACY, DFC_KEY_TYPE_3K3DES));
+    munit_assert_true(dfc_authentication_mode_matches_key_settings(
+        DFC_CMD_AUTHENTICATE_LEGACY, DFC_KEY_TYPE_DES_2K3DES));
+    munit_assert_true(dfc_authentication_mode_matches_key_settings(
+        DFC_CMD_AUTHENTICATE_ISO, DFC_KEY_TYPE_DES_2K3DES));
+    munit_assert_false(dfc_authentication_mode_matches_key_settings(
+        DFC_CMD_AUTHENTICATE_AES, DFC_KEY_TYPE_DES_2K3DES));
+    munit_assert_false(
+        dfc_authentication_mode_matches_key_settings(DFC_CMD_AUTHENTICATE_AES, DFC_KEY_TYPE_MASK));
+
+    munit_assert_size(dfc_key_len_for_cipher(DFC_CMD_AUTHENTICATE_AES), ==, 16);
+    munit_assert_size(dfc_key_len_for_cipher(DFC_CMD_AUTHENTICATE_ISO), ==, 8);
+    return MUNIT_OK;
+}
+
 // Protocol regression vector for D40 DES authentication/session derivation.
 static MunitResult test_d40_des_reference_vector(const MunitParameter params[], void* data) {
     (void)params;
@@ -287,6 +324,12 @@ static MunitTest tests[] = {
      NULL},
     {"/authentication_mode/rejects_invalid",
      test_authentication_mode_names_reject_invalid_input,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/authentication_mode/key_compatibility",
+     test_authentication_mode_key_compatibility,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

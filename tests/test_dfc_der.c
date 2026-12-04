@@ -889,9 +889,38 @@ static MunitResult test_padded_length(const MunitParameter params[], void* data)
     return MUNIT_OK;
 }
 
+// KeySettings3 Bit4 (delete-with-AppMaster) must round-trip through the DER codec.
+static MunitResult test_app_delete_appmaster_roundtrip(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcCredential src = {0};
+    build_basic(&src);
+    src.apps[0].delete_with_app_master = true;
+    uint8_t encoded[DFC_DER_MAX_SIZE];
+    size_t length = 0;
+    munit_assert_int(dfc_der_encode(&src, encoded, sizeof(encoded), &length), ==, DfcDerOk);
+    DfcCredential decoded = {0};
+    munit_assert_int(dfc_der_decode(&decoded, encoded, length), ==, DfcDerOk);
+    munit_assert_true(decoded.apps[0].delete_with_app_master);
+
+    build_basic(&src);
+    src.apps[0].delete_with_app_master = false;
+    munit_assert_int(dfc_der_encode(&src, encoded, sizeof(encoded), &length), ==, DfcDerOk);
+    memset(&decoded, 0, sizeof(decoded));
+    munit_assert_int(dfc_der_decode(&decoded, encoded, length), ==, DfcDerOk);
+    munit_assert_false(decoded.apps[0].delete_with_app_master);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
     {"/padded-length", test_padded_length, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/round-trip", test_round_trip, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/app-delete-appmaster-roundtrip",
+     test_app_delete_appmaster_roundtrip,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/v6-configuration-fields",
      test_v6_configuration_fields,
      NULL,

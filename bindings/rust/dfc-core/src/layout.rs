@@ -262,6 +262,7 @@ pub(crate) fn expected_layout_fingerprint() -> u64 {
     hash = word(hash, core::mem::offset_of!(sys::DfcFfiApplication, preferred_auth_command) as u64);
     hash = word(hash, core::mem::offset_of!(sys::DfcFfiApplication, has_sm_disable) as u64);
     hash = word(hash, core::mem::offset_of!(sys::DfcFfiApplication, sm_disable) as u64);
+    hash = word(hash, core::mem::offset_of!(sys::DfcFfiApplication, delete_with_app_master) as u64);
     hash = word(hash, core::mem::size_of::<sys::DfcFfiFile>() as u64);
     hash = word(hash, core::mem::offset_of!(sys::DfcFfiFile, owner) as u64);
     hash = word(hash, core::mem::offset_of!(sys::DfcFfiFile, declared_size) as u64);

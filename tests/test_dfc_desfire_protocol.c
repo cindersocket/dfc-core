@@ -111,6 +111,25 @@ static MunitResult test_iso7816_wrapped_response_preserves_rf_prefix(
     return MUNIT_OK;
 }
 
+static MunitResult
+    test_iso7816_wrapped_response_boundaries(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+
+    uint8_t native_response[] = {DFC_STATUS_OK, 0xDE, 0xAD};
+    uint8_t output[4] = {0};
+    size_t output_len = 0;
+    munit_assert_false(dfc_wrap_native_response_as_iso7816(
+        native_response, 1, 1, output, sizeof(output), &output_len));
+    munit_assert_false(dfc_wrap_native_response_as_iso7816(
+        native_response, sizeof(native_response), 0, output, 3, &output_len));
+
+    uint8_t unchanged = 0xA5;
+    dfc_rotate_left(&unchanged, 0);
+    munit_assert_uint8(unchanged, ==, 0xA5);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
     {"/select-application-byte-order",
      test_select_application_uses_desfire_byte_order,
@@ -150,6 +169,12 @@ static MunitTest tests[] = {
      NULL},
     {"/iso7816-wrapped-response-preserves-rf-prefix",
      test_iso7816_wrapped_response_preserves_rf_prefix,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/iso7816-wrapped-response-boundaries",
+     test_iso7816_wrapped_response_boundaries,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

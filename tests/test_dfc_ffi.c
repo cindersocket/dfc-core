@@ -722,15 +722,18 @@ static void check_delegated_format_ffi_round_trip(void) {
     native->delegated_quota_limit = 64;
     native->delegated_free_blocks = 40;
     native->delegated_format_disabled = true;
+    native->delete_with_app_master = true;
 
     DfcFfiApplication exported;
     CHECK(dfc_ffi_credential_get_application(source, 0, &exported) == DFC_FFI_OK);
     CHECK(exported.delegated_format_disabled == 1);
+    CHECK(exported.delete_with_app_master == 1);
 
     DfcFfiCredential* copied = rebuild(source);
     DfcFfiApplication imported;
     CHECK(dfc_ffi_credential_get_application(copied, 0, &imported) == DFC_FFI_OK);
     CHECK(imported.delegated_format_disabled == 1);
+    CHECK(imported.delete_with_app_master == 1);
     check_encoded_round_trip(copied);
 
     dfc_ffi_credential_free(copied);

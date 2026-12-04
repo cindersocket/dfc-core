@@ -252,6 +252,7 @@ pub struct DfcFfiApplication {
     pub preferred_auth_command: u8,
     pub has_sm_disable: u8,
     pub sm_disable: u8,
+    pub delete_with_app_master: u8,
 }
 #[repr(C)]
 #[derive(Debug, Default, Copy, Clone)]

@@ -198,6 +198,7 @@ class Application(C.Structure):
                 "preferred_auth_command",
                 "has_sm_disable",
                 "sm_disable",
+                "delete_with_app_master",
             ]
         ],
     ]

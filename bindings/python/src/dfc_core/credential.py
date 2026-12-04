@@ -331,6 +331,7 @@ class Credential:
                         if a.has_preferred_auth_command
                         else None,
                         sm_disable=a.sm_disable if a.has_sm_disable else None,
+                        delete_with_app_master=bool(a.delete_with_app_master),
                     )
                 )
             files: list[File] = []

@@ -81,19 +81,20 @@
 #define DAM_ENC  P(2)
 
 // Application
-#define APP_AID            P(0)
-#define APP_ISO_FID        P(1)
-#define APP_DF_NAME        P(2)
-#define APP_KS1            P(3)
-#define APP_KS2            P(4)
-#define APP_AUTH           P(5)
-#define APP_KEYS           C(6)
-#define APP_FILES          C(7)
-#define APP_KEY_SETS       C(8)
-#define APP_CAPABILITY     P(9)
-#define APP_DELEGATED      C(10)
-#define APP_SM_DISABLE     P(11)
-#define APP_PREFERRED_AUTH P(12)
+#define APP_AID              P(0)
+#define APP_ISO_FID          P(1)
+#define APP_DF_NAME          P(2)
+#define APP_KS1              P(3)
+#define APP_KS2              P(4)
+#define APP_AUTH             P(5)
+#define APP_KEYS             C(6)
+#define APP_FILES            C(7)
+#define APP_KEY_SETS         C(8)
+#define APP_CAPABILITY       P(9)
+#define APP_DELEGATED        C(10)
+#define APP_SM_DISABLE       P(11)
+#define APP_PREFERRED_AUTH   P(12)
+#define APP_DELETE_APPMASTER P(13)
 
 // KeySetsContents
 #define KS_KEY_COUNT P(0)
@@ -697,6 +698,7 @@ static void body_app(Writer* w, const void* p) {
     if(a->has_preferred_auth_command) {
         w_int(w, APP_PREFERRED_AUTH, a->preferred_auth_command);
     }
+    if(a->delete_with_app_master) w_bool(w, APP_DELETE_APPMASTER, true);
 }
 
 static void body_apps(Writer* w, const void* p) {
@@ -927,9 +929,7 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
        (picc_commands & (DFC_AUTH_COMMAND_EV2_FIRST | DFC_AUTH_COMMAND_EV2_NON_FIRST))) {
         return DfcDerMalformed;
     }
-    if(c->picc_has_sm_disable &&
-       (c->picc_sm_disable &
-        (uint8_t)~(DFC_SM_DISABLE_D40 | DFC_SM_DISABLE_EV1 | DFC_SM_DISABLE_EV2_CHAINED_WRITE))) {
+    if(c->picc_has_sm_disable && (c->picc_sm_disable & (uint8_t)~DFC_SM_DISABLE_VALID_MASK)) {
         return DfcDerMalformed;
     }
 
@@ -986,9 +986,7 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
            (commands & (DFC_AUTH_COMMAND_EV2_FIRST | DFC_AUTH_COMMAND_EV2_NON_FIRST))) {
             return DfcDerMalformed;
         }
-        if(a->has_sm_disable && (a->sm_disable & (uint8_t)~(
-                                                     DFC_SM_DISABLE_D40 | DFC_SM_DISABLE_EV1 |
-                                                     DFC_SM_DISABLE_EV2_CHAINED_WRITE))) {
+        if(a->has_sm_disable && (a->sm_disable & (uint8_t)~DFC_SM_DISABLE_VALID_MASK)) {
             return DfcDerMalformed;
         }
         (void)a;
@@ -2181,7 +2179,8 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         APP_CAPABILITY,
         APP_DELEGATED,
         APP_SM_DISABLE,
-        APP_PREFERRED_AUTH};
+        APP_PREFERRED_AUTH,
+        APP_DELETE_APPMASTER};
     while(walk.len > 0) {
         if(!r_tlv(&walk, &tlv)) return DfcDerMalformed;
         if(tlv.tag != TAG_SEQUENCE) return DfcDerMalformed;
@@ -2276,6 +2275,12 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
                 return DfcDerMalformed;
             }
             app->has_sm_disable = true;
+        }
+        const uint8_t* app_delete_am = f_get(&af, APP_DELETE_APPMASTER);
+        if(app_delete_am) {
+            bool v = false;
+            if(!r_bool(app_delete_am, &v)) return DfcDerMalformed;
+            app->delete_with_app_master = v;
         }
 
         size_t owner = credential->num_apps;

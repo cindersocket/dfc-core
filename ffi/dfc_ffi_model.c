@@ -128,6 +128,7 @@ int32_t dfc_ffi_credential_get_application(
     out->preferred_auth_command = a->preferred_auth_command;
     out->has_sm_disable = a->has_sm_disable;
     out->sm_disable = a->sm_disable;
+    out->delete_with_app_master = a->delete_with_app_master;
     out->num_keys = (uint32_t)a->num_keys;
     out->key_len = (uint32_t)a->key_len;
 #if DFC_ENABLE_KEY_SETS
@@ -546,6 +547,7 @@ int32_t dfc_ffi_credential_add_application(
     app->preferred_auth_command = a->preferred_auth_command;
     app->has_sm_disable = a->has_sm_disable != 0;
     app->sm_disable = a->sm_disable;
+    app->delete_with_app_master = a->delete_with_app_master != 0;
     app->key_len = a->key_len;
 
     if(a->num_key_sets >= DFC_KEY_SET_MINIMUM_COUNT) {

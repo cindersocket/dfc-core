@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "../tests/munit/munit.h"
 #include "aes_cmac.h"
+#include "cmac_internal.h"
 #include "des_cmac.h"
 #include "dfc_common.h"
 #include <string.h>
@@ -95,6 +96,86 @@ static MunitResult test_cmac_rejects_overflow_lengths(const MunitParameter param
     memset(output, 0xA5, sizeof(output));
     munit_assert_false(des_cmac(key, 24, &byte, SIZE_MAX, output));
     munit_assert_memory_equal(8, output, zero);
+    return MUNIT_OK;
+}
+
+static MunitResult
+    test_context_cmac_pre_padded_boundaries(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    uint8_t aes_key[16] = {0};
+    uint8_t des_key[16] = {0};
+    uint8_t aes_iv[16] = {0};
+    uint8_t des_iv[8] = {0};
+    uint8_t message = 0x42;
+    uint8_t aes_padded[16] = {0x42, 0x80};
+    uint8_t des_padded[8] = {0x42, 0x80};
+    uint8_t expected[16];
+    uint8_t output[16];
+    DfcAesCmacContext aes_context;
+    DfcDesCmacContext des_context;
+
+    munit_assert_false(dfc_aes_cmac_context_init(NULL, aes_key, sizeof(aes_key)));
+    DfcAesCmacContext invalid_aes_context;
+    munit_assert_false(dfc_aes_cmac_context_init(&invalid_aes_context, NULL, 0));
+    dfc_aes_cmac_context_clear(NULL);
+    munit_assert_true(aes_cmac(aes_key, sizeof(aes_key), &message, 1, expected));
+    munit_assert_true(dfc_aes_cmac_context_init(&aes_context, aes_key, sizeof(aes_key)));
+    DfcCryptoSegment aes_segment = {.data = aes_padded, .length = sizeof(aes_padded)};
+    munit_assert_true(dfc_aes_cmac_context_compute(
+        &aes_context, &aes_segment, 1, aes_iv, DfcCmacFinalPrePadded, output));
+    munit_assert_memory_equal(16, output, expected);
+
+    memset(output, 0xA5, sizeof(output));
+    munit_assert_false(dfc_aes_cmac_context_compute(
+        &aes_context, NULL, 0, aes_iv, DfcCmacFinalPrePadded, output));
+    uint8_t zero[16] = {0};
+    munit_assert_memory_equal(16, output, zero);
+    DfcCryptoSegment short_segment = {.data = aes_padded, .length = 1};
+    munit_assert_false(dfc_aes_cmac_context_compute(
+        &aes_context, &short_segment, 1, aes_iv, DfcCmacFinalPrePadded, output));
+    DfcCryptoSegment missing_data = {.data = NULL, .length = 1};
+    munit_assert_false(dfc_aes_cmac_context_compute(
+        &aes_context, &missing_data, 1, aes_iv, DfcCmacFinalStandard, output));
+    munit_assert_false(dfc_aes_cmac_context_compute(
+        &aes_context, &aes_segment, 1, aes_iv, (DfcCmacFinalMode)99, output));
+    munit_assert_false(
+        dfc_aes_cmac_context_compute(NULL, &aes_segment, 1, aes_iv, DfcCmacFinalStandard, output));
+    munit_assert_false(dfc_aes_cmac_context_compute(
+        &aes_context, &aes_segment, 1, NULL, DfcCmacFinalStandard, output));
+    munit_assert_false(dfc_aes_cmac_context_compute(
+        &aes_context, &aes_segment, 1, aes_iv, DfcCmacFinalStandard, NULL));
+    dfc_aes_cmac_context_clear(&aes_context);
+
+    munit_assert_false(dfc_des_cmac_context_init(NULL, des_key, sizeof(des_key)));
+    DfcDesCmacContext invalid_des_context;
+    munit_assert_false(dfc_des_cmac_context_init(&invalid_des_context, NULL, 0));
+    dfc_des_cmac_context_clear(NULL);
+    munit_assert_true(des_cmac(des_key, sizeof(des_key), &message, 1, expected));
+    munit_assert_true(dfc_des_cmac_context_init(&des_context, des_key, sizeof(des_key)));
+    DfcCryptoSegment des_segment = {.data = des_padded, .length = sizeof(des_padded)};
+    munit_assert_true(dfc_des_cmac_context_compute(
+        &des_context, &des_segment, 1, des_iv, DfcCmacFinalPrePadded, output));
+    munit_assert_memory_equal(8, output, expected);
+
+    memset(output, 0xA5, sizeof(output));
+    munit_assert_false(dfc_des_cmac_context_compute(
+        &des_context, NULL, 0, des_iv, DfcCmacFinalPrePadded, output));
+    munit_assert_memory_equal(8, output, zero);
+    short_segment.data = des_padded;
+    munit_assert_false(dfc_des_cmac_context_compute(
+        &des_context, &short_segment, 1, des_iv, DfcCmacFinalPrePadded, output));
+    munit_assert_false(dfc_des_cmac_context_compute(
+        &des_context, &missing_data, 1, des_iv, DfcCmacFinalStandard, output));
+    munit_assert_false(dfc_des_cmac_context_compute(
+        &des_context, &des_segment, 1, des_iv, (DfcCmacFinalMode)99, output));
+    munit_assert_false(
+        dfc_des_cmac_context_compute(NULL, &des_segment, 1, des_iv, DfcCmacFinalStandard, output));
+    munit_assert_false(dfc_des_cmac_context_compute(
+        &des_context, &des_segment, 1, NULL, DfcCmacFinalStandard, output));
+    munit_assert_false(dfc_des_cmac_context_compute(
+        &des_context, &des_segment, 1, des_iv, DfcCmacFinalStandard, NULL));
+    dfc_des_cmac_context_clear(&des_context);
     return MUNIT_OK;
 }
 
@@ -262,6 +343,12 @@ static MunitTest tests[] = {
      NULL},
     {"/cmac/segmented-boundaries",
      test_segmented_cmac_boundaries,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/cmac/context-pre-padded-boundaries",
+     test_context_cmac_pre_padded_boundaries,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

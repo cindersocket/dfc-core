@@ -1,0 +1,49 @@
+# PROVENANCE: measured from genuine DESFire EV3 2K UID 0471AB4A281F90 over PC/SC
+# on 2026-12-03. Reconfiguration preserved the counter; reserved rights were rejected.
+name: genuine EV3 2K SDM counter lifecycle and access
+case-id: hardware-physical-ev3-2k-sdm-counters
+origin: physical-card
+feature-version: 6
+source: physical-card-pcsc
+replayable: true
+requires: ev3,sdm,auth-aes
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-key-len: 16
+picc-auth-mode: D40
+picc-hardware-version: 04010133001605
+picc-software-version: 04010103001605
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA00000FA3A3A30FB1043812D276000085010400 => 9100
+exchange native-apdu 905A000003A3A3A300 => 9100
+exchange native-apdu 90CD00000901030140EEEE20000000 => 9100
+exchange native-apdu 905F00000A0140EEEE41FEEF00000000 => 9100
+exchange native-apdu 90F60000010100 => 00000000009100
+exchange native-apdu 90BD0000070100000006000000 => 3030303030319100
+exchange native-apdu 90F60000010100 => 01000000009100
+exchange native-apdu 905F00000A0140EEEE410EEF00000000 => 919E
+exchange native-apdu 90F60000010100 => 01000000009100
+exchange native-apdu 905F00000A0140EEEE41FEEF02000000 => 9100
+exchange native-apdu 90F60000010100 => 01000000009100
+exchange native-apdu 905F00000A0140EEEE41F0EF02000000 => 9100
+exchange native-apdu 90F60000010100 => 91AE
+inject-random 7B4B74E620FAF19B1F00CC6D1331619A
+exchange native-apdu 90AA0000010000 => 882F894219FF28A4929D5E99B23F102E91AF
+exchange native-apdu 90AF000020DA69FD539BE0108F80F4B7408B50E2CED44D526BBAD1CE021DE55620F2503A8500 => 623A18A351DC135F055D76209599BC2F9100
+exchange native-apdu 90F60000010100 => 31A634660E6FC5B8D861716AF91349D69100
+field-off
+
+scan
+exchange native-apdu 905A000003A3A3A300 => 9100
+exchange native-apdu 90F6000000 => 917E
+exchange native-apdu 90F60000012F00 => 919E
+exchange native-apdu 90F60000018F00 => 919D
+exchange native-apdu 90F60000011E00 => 91F0
+exchange native-apdu 905F00000A0140EEEE41EEEF02000000 => 919E
+exchange native-apdu 90F60000010100 => 91AE
+field-off

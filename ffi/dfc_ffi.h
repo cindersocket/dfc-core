@@ -412,6 +412,7 @@ typedef struct {
     uint8_t preferred_auth_command;
     uint8_t has_sm_disable;
     uint8_t sm_disable;
+    uint8_t delete_with_app_master;
 } DfcFfiApplication;
 
 // The owner of a PICC-level file.

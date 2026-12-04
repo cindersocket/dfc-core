@@ -23,6 +23,7 @@ static size_t fail_aes_cbc_operation;
 static bool fail_cbc;
 static bool fail_secure_messaging_alloc;
 static bool fail_random_fill;
+static bool random_failure_can_retry = true;
 static bool random_failure_retryable;
 static size_t random_fill_calls;
 
@@ -161,7 +162,7 @@ bool dfc_crypto_des_ecb(
 bool dfc_random_fill(uint8_t* data, size_t length) {
     random_fill_calls++;
     if(fail_random_fill) {
-        random_failure_retryable = true;
+        random_failure_retryable = random_failure_can_retry;
         return false;
     }
     for(size_t i = 0; i < length; i++)
@@ -1360,6 +1361,48 @@ static MunitResult
     assert_proximity_terminal_wipe(0);
     return MUNIT_OK;
 }
+
+static MunitResult test_bad_verify_random_failure_aborts_when_not_retryable(
+    const MunitParameter params[],
+    void* user_data) {
+    (void)params;
+    (void)user_data;
+    static DfcCredential credential;
+    munit_assert_true(dfc_credential_clear(&credential));
+    credential.card.generation = DfcGenerationEv3;
+    credential.picc_has_proximity_key = true;
+    memset(credential.picc_proximity_key, 0xA5, sizeof(credential.picc_proximity_key));
+    DfcEmulator* emulator = dfc_emulator_alloc(&credential);
+    munit_assert_not_null(emulator);
+
+    uint8_t response[64];
+    const uint8_t prepare[] = {DFC_CMD_PREPARE_PROXIMITY_CHECK};
+    size_t response_len =
+        fault_emulator_command(emulator, prepare, sizeof(prepare), response, true);
+    munit_assert_size(response_len, ==, 4);
+    uint8_t round[2 + DFC_PROXIMITY_RANDOM_LENGTH] = {
+        DFC_CMD_PROXIMITY_CHECK, DFC_PROXIMITY_RANDOM_LENGTH};
+    response_len = fault_emulator_command(emulator, round, sizeof(round), response, true);
+    munit_assert_size(response_len, ==, 1 + DFC_PROXIMITY_RANDOM_LENGTH);
+
+    const uint8_t bad_verify[1 + DFC_WIRE_MAC_LENGTH] = {DFC_CMD_VERIFY_PROXIMITY_CHECK};
+    fail_random_fill = true;
+    random_failure_can_retry = false;
+    response_len =
+        fault_emulator_command(emulator, bad_verify, sizeof(bad_verify), response, true);
+    munit_assert_size(response_len, ==, 1);
+    munit_assert_uint8(response[0], ==, DFC_STATUS_INTEGRITY_ERROR);
+    munit_assert_false(emulator->proximity_active);
+    munit_assert_size(emulator->proximity_offset, ==, 0);
+    munit_assert_size(emulator->proximity_transcript_len, ==, 0);
+    assert_zeroed(emulator->proximity_random, sizeof(emulator->proximity_random));
+    assert_zeroed(emulator->proximity_transcript, sizeof(emulator->proximity_transcript));
+
+    fail_random_fill = false;
+    random_failure_can_retry = true;
+    dfc_emulator_free(emulator);
+    return MUNIT_OK;
+}
 #endif
 
 static MunitResult
@@ -2370,7 +2413,8 @@ static void fault_link_authenticate_ev2_dam(FaultLink* link) {
     munit_assert_int(run_exchange(link, &exchange), ==, DfcReaderOk);
 }
 
-static void begin_delegated_creation(DfcReaderExchange* exchange, FaultLink* link) {
+static void
+    begin_delegated_creation(DfcReaderExchange* exchange, FaultLink* link, uint8_t slot_version) {
     const DfcCommandCreateDelegatedApplication app = {
         {0x0A, 0x0B, 0x0C}, 0x0001, 0x00, 0x0040, 0x0F, DFC_KEY_TYPE_AES | 1};
     const uint8_t prefix[DFC_DELEGATED_RANDOM_PREFIX_LENGTH] = {1, 2, 3, 4, 5, 6, 7};
@@ -2402,7 +2446,7 @@ static void begin_delegated_creation(DfcReaderExchange* exchange, FaultLink* lin
             prefix,
             initial,
             sizeof(initial),
-            0x03),
+            slot_version),
         ==,
         DfcReaderOk);
 }
@@ -2473,7 +2517,7 @@ static MunitResult
     uint16_t counter_before = link.picc->emulator->ev2_command_counter;
 
     DfcReaderExchange exchange;
-    begin_delegated_creation(&exchange, &link);
+    begin_delegated_creation(&exchange, &link, 0x03);
     uint8_t command[DFC_COMMAND_MAX_APDU];
     size_t command_len = 0;
     uint8_t response[DFC_READER_MAX_RESPONSE + 16];
@@ -2524,11 +2568,39 @@ static MunitResult
     fail_aes_operation = 0;
     dfc_reader_session_clear(&link.reader);
     fault_link_authenticate_ev2_dam(&link);
-    begin_delegated_creation(&exchange, &link);
+    begin_delegated_creation(&exchange, &link, 0x03);
     munit_assert_int(run_exchange(&link, &exchange), ==, DfcReaderOk);
     const uint8_t aid[3] = {0x0A, 0x0B, 0x0C};
     munit_assert_not_null(dfc_credential_find_application_desfire_order(&link.credential, aid));
     munit_assert_size(link.credential.num_apps, ==, app_count_before + 1);
+
+    DfcCredential credential_before_replacement = link.credential;
+    dfc_reader_session_clear(&link.reader);
+    fault_link_authenticate_ev2_dam(&link);
+    begin_delegated_creation(&exchange, &link, 0xFF);
+    munit_assert_int(
+        dfc_reader_step(&exchange, NULL, 0, command, sizeof(command), &command_len),
+        ==,
+        DfcReaderPending);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            link.picc, command, command_len, response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_int(
+        dfc_reader_step(&exchange, response, response_len, command, sizeof(command), &command_len),
+        ==,
+        DfcReaderPending);
+    aes_operation = 0;
+    fail_aes_operation = 3;
+    fail_at = 1;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            link.picc, command, command_len, response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(
+        sizeof(credential_before_replacement), &link.credential, &credential_before_replacement);
     fault_link_close(&link);
     return MUNIT_OK;
 }
@@ -2727,6 +2799,12 @@ static MunitTest tests[] = {
 #if DFC_ENABLE_PROXIMITY_CHECK
     {"/proximity/terminal-wipe",
      test_proximity_terminal_paths_wipe_state,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/proximity/bad-verify-random-failure-aborts",
+     test_bad_verify_random_failure_aborts_when_not_retryable,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

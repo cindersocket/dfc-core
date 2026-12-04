@@ -257,6 +257,7 @@ internal static unsafe partial class Native
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeApplication>(nameof(NativeApplication.PreferredAuthCommand)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeApplication>(nameof(NativeApplication.HasSmDisable)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeApplication>(nameof(NativeApplication.SmDisable)));
+        hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeApplication>(nameof(NativeApplication.DeleteWithAppMaster)));
         hash = LayoutWord(hash, (ulong)sizeof(NativeFile));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.Owner)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.DeclaredSize)));

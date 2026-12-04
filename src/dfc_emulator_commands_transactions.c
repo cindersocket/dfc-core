@@ -733,6 +733,19 @@ void dfc_emulator_command_commit_transaction(
     DfcEmulator* emulator,
     bool return_transaction_mac,
     DfcByteBuf* tx_buffer) {
+    // Returning a transaction MAC is valid only while the selected application
+    // has an active TransactionMAC file.
+#if DFC_ENABLE_TRANSACTION_MAC
+    if(return_transaction_mac && !transaction_mac_file(emulator)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return;
+    }
+#else
+    if(return_transaction_mac) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return;
+    }
+#endif
     bool changed = false;
 #if DFC_ENABLE_TRANSACTION_MAC
     if(emulator->transaction_mac.has_pending) changed = true;
@@ -767,8 +780,6 @@ void dfc_emulator_command_commit_transaction(
             return;
         }
     }
-#else
-    DFC_UNUSED(return_transaction_mac);
 #endif
 
 #if DFC_ENABLE_TRANSACTION_MAC

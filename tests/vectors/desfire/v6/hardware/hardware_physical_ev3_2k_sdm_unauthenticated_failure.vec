@@ -1,0 +1,27 @@
+# PROVENANCE: measured from genuine DESFire EV3 2K UID 0471AB4A281F90 over PC/SC
+# on 2026-12-03. Enabling SDM without application authentication was rejected.
+name: genuine EV3 2K unauthenticated SDM configuration rejection
+case-id: hardware-physical-ev3-2k-sdm-unauthenticated-failure
+origin: physical-card
+feature-version: 6
+source: physical-card-pcsc
+replayable: true
+requires: ev3,sdm
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-key-len: 16
+picc-auth-mode: D40
+picc-hardware-version: 04010133001605
+picc-software-version: 04010103001605
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005A1A1A10F8100 => 9100
+exchange native-apdu 905A000003A1A1A100 => 9100
+exchange native-apdu 90CD0000070100EEEE20000000 => 9100
+exchange native-apdu 905F00000A0140EEEE41FEEF00000000 => 919D
+field-off
+

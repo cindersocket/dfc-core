@@ -478,16 +478,7 @@ void dfc_emulator_command_get_file_counters(
     const uint8_t* buffer,
     size_t buffer_len,
     DfcByteBuf* tx_buffer) {
-    bool ev1 = dfc_emulator_native_authentication_active(emulator) &&
-               dfc_secure_messaging_applies_ev1(emulator->secure_messaging, buffer[0]);
-    if(ev1) {
-        size_t clear_len = dfc_secure_messaging_verify_ev1_transmitted_command_mac(
-            emulator->secure_messaging, buffer[0], buffer + 1, buffer_len - 1);
-        if(clear_len != 1) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-            return;
-        }
-    } else if(buffer_len != 2) {
+    if(buffer_len != 2) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }

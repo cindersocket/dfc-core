@@ -1,0 +1,27 @@
+# PROVENANCE: measured from genuine DESFire EV3 2K UID 0471AB4A281F90 over PC/SC
+# on 2026-12-03. The temporary application was deleted after capture.
+name: genuine EV3 2K SDM GetFileSettings serialization
+case-id: hardware-physical-ev3-2k-sdm-file-settings
+origin: physical-card
+feature-version: 6
+source: physical-card-pcsc
+replayable: true
+requires: ev3,sdm
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-key-len: 16
+picc-auth-mode: D40
+picc-hardware-version: 04010133001605
+picc-software-version: 04010103001605
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA00000FA1A1A10FB1043812D276000085010400 => 9100
+exchange native-apdu 905A000003A1A1A100 => 9100
+exchange native-apdu 90CD00000902030140EEEE80000000 => 9100
+exchange native-apdu 905F0000100240EEEEC1FE0000000000000020000000 => 9100
+exchange native-apdu 90F50000010200 => 0040EEEE800000C1FE000000000000002000009100
+field-off

@@ -528,7 +528,57 @@ static MunitResult test_mixed_key_set_round_trip(const MunitParameter params[], 
 }
 #endif
 
+// Collects streamed chunks into a fixed buffer so the streaming writer can be
+// compared byte-for-byte against the buffered one.
+typedef struct {
+    char* buf;
+    size_t cap;
+    size_t len;
+} StreamCollector;
+
+static bool stream_collect(void* context, const char* data, size_t len) {
+    StreamCollector* c = context;
+    if(c->len + len > c->cap) return false;
+    memcpy(c->buf + c->len, data, len);
+    c->len += len;
+    return true;
+}
+
+static MunitResult test_write_stream_matches_buffered(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static DfcCredential c;
+    memset(&c, 0, sizeof(c));
+    DfcTextError detail = {0};
+    DfcTextStatus st = dfc_text_parse(&c, TMAC, sizeof(TMAC) - 1, &detail);
+    if(st != DfcTextOk) log_detail(&detail);
+    munit_assert_int(st, ==, DfcTextOk);
+
+    static char buffered[DFC_TEXT_MAX_SIZE];
+    size_t buffered_len = 0;
+    munit_assert_int(dfc_text_write(&c, buffered, sizeof(buffered), &buffered_len), ==, DfcTextOk);
+
+    static char streamed[DFC_TEXT_MAX_SIZE];
+    StreamCollector collector = {streamed, sizeof(streamed), 0};
+    munit_assert_int(dfc_text_write_stream(&c, stream_collect, &collector), ==, DfcTextOk);
+
+    // The streaming writer emits byte-for-byte the same document as the buffered one.
+    munit_assert_size(collector.len, ==, buffered_len);
+    munit_assert_memory_equal(buffered_len, streamed, buffered);
+
+    // A sink that refuses (here a buffer too small) surfaces as capacity, not success.
+    StreamCollector tiny = {streamed, 8, 0};
+    munit_assert_int(dfc_text_write_stream(&c, stream_collect, &tiny), ==, DfcTextCapacity);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/write-stream-matches-buffered",
+     test_write_stream_matches_buffered,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/minimal-round-trip", test_minimal_round_trip, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/transaction-mac-round-trip",
      test_transaction_mac_round_trip,

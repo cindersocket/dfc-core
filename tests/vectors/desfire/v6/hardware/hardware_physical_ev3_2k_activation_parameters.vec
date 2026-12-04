@@ -1,0 +1,36 @@
+# PROVENANCE: measured from genuine DESFire EV3 2K UID 0471AB4A281F90 over PC/SC
+# on 2026-12-03. Both writes preserve the card's observed activation defaults.
+name: genuine EV3 2K SAK and ATQA configuration
+case-id: hardware-physical-ev3-2k-activation-parameters
+origin: physical-card
+feature-version: 6
+source: physical-card-pcsc
+replayable: true
+requires: ev3,auth-d40,ev2-secure-messaging
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-key-len: 16
+picc-key: 00000000000000000000000000000000
+picc-auth-mode: D40
+picc-hardware-version: 04010133001605
+picc-software-version: 04010103001605
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random C135A0726E0C03E5
+exchange native-apdu 900A0000010000 => 8E10F29A0EF2D2E091AF
+exchange native-apdu 90AF000010491E890DE9ACE9320B471FB981BDF41600 => B7D1DA7CE0DD986B9100
+exchange native-apdu 905C00000903DF62C6D263D23DFF00 => 9100
+field-off
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 0BC06BA0CA923D97
+exchange native-apdu 900A0000010000 => 650C74DA63EC14A291AF
+exchange native-apdu 90AF000010491E890DE9ACE9324817F50CC31D3B0600 => B7D1DA7CE0DD986B9100
+exchange native-apdu 905C0000090C7CC39BCDA087800800 => 9100
+field-off
+

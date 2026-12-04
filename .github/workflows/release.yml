@@ -215,7 +215,7 @@ jobs:
           mvn -B -f bindings/java/pom.xml -Drevision="$VERSION" package
           mkdir -p dist/maven
           cp bindings/java/target/dfc-core-*.jar dist/maven/
-          cp bindings/java/.flattened-pom.xml "dist/maven/dfc-core-$VERSION.pom"
+          cp bindings/java/target/.flattened-pom.xml "dist/maven/dfc-core-$VERSION.pom"
           jar tf "dist/maven/dfc-core-$VERSION.jar"
       - name: inventory:android
         working-directory: bindings/android

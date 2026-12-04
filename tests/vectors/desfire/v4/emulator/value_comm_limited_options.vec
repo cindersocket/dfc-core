@@ -17,6 +17,7 @@ case-id: value-comm-limited-options
 origin: synthetic
 source: tests/test_dfc_virtual_picc_value_vectors.c#/comm-limited-options
 uid: 0476616C756531
+picc-generation: EV3
 
 scan
 status   90CA000005A1B2C30F0100 => 00

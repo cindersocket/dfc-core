@@ -10,6 +10,14 @@
 #define emulator_num_keys            dfc_emulator_num_keys
 #define d40_receive_plain            dfc_emulator_d40_receive_plain
 
+static bool authentication_family_disabled(DfcEmulator* emulator, uint8_t cipher) {
+    uint8_t disabled = dfc_emulator_effective_sm_disable(emulator);
+    if(cipher == DFC_CMD_AUTHENTICATE_LEGACY) return (disabled & DFC_SM_DISABLE_D40) != 0;
+    if(cipher == DFC_CMD_AUTHENTICATE_ISO || cipher == DFC_CMD_AUTHENTICATE_AES)
+        return (disabled & DFC_SM_DISABLE_EV1) != 0;
+    return false;
+}
+
 static void
     reject_authentication_start(DfcEmulator* emulator, DfcByteBuf* tx_buffer, uint8_t status) {
     dfc_emulator_clear_active_authentication(emulator);
@@ -64,8 +72,10 @@ bool dfc_emulator_command_authenticate_ev2_start(
         reject_authentication_start(emulator, tx_buffer, DFC_STATUS_ILLEGAL_COMMAND_CODE);
         return true;
     }
+    // Accept a longer PCDcap2 when LenCap is consistent. Only LenCap bytes are
+    // interpreted, so reject a message that is too short, not one that is longer.
     if((non_first && apdu_len != 2) || (!non_first && apdu_len < 3) ||
-       (!non_first && apdu_len != (size_t)3 + apdu[2])) {
+       (!non_first && apdu_len < (size_t)3 + apdu[2])) {
         reject_authentication_start(emulator, tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return true;
     }
@@ -80,11 +90,17 @@ bool dfc_emulator_command_authenticate_ev2_start(
         return true;
     }
 #endif
-    if(!dfc_emulator_command_is_available_authentication_key(emulator, key_no) ||
-       !emulator_accepts_auth_cipher(
+    if(!dfc_emulator_command_is_available_authentication_key(emulator, key_no)) {
+        reject_authentication_start(emulator, tx_buffer, DFC_STATUS_NO_SUCH_KEY);
+        return true;
+    }
+    if(!emulator_accepts_auth_cipher(
            emulator,
            non_first ? DFC_CMD_AUTHENTICATE_EV2_NON_FIRST : DFC_CMD_AUTHENTICATE_EV2_FIRST)) {
-        reject_authentication_start(emulator, tx_buffer, DFC_STATUS_NO_SUCH_KEY);
+        // The key exists but is not an AES key: wrong key type for EV2
+        // authentication is AUTHENTICATION_ERROR, distinct from NO_SUCH_KEY for
+        // a key number that does not exist. The native path does the same.
+        reject_authentication_start(emulator, tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
         return true;
     }
 
@@ -390,7 +406,11 @@ void dfc_emulator_command_authenticate_step1(
         // not a missing key: the two statuses say different things and the key
         // number here is perfectly valid.
         DFC_LOG_W(TAG, "Authenticate: cipher %02X not this key type's", cipher);
-        reject_authentication_start(emulator, tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+        reject_authentication_start(
+            emulator,
+            tx_buffer,
+            authentication_family_disabled(emulator, cipher) ? DFC_STATUS_PERMISSION_DENIED :
+                                                               DFC_STATUS_AUTHENTICATION_ERR);
         return;
     }
 

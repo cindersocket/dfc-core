@@ -130,6 +130,10 @@ class ReleaseInventoryTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertIn(command, self.workflow)
 
+    def test_java_inventory_uses_the_flatten_plugin_output_directory(self) -> None:
+        self.assertIn("bindings/java/target/.flattened-pom.xml", self.workflow)
+        self.assertNotIn("bindings/java/.flattened-pom.xml", self.workflow)
+
     def test_release_workflow_preserves_verified_artifacts(self) -> None:
         publisher = (ROOT / "scripts/publish-crates.sh").read_text(encoding="utf-8")
         self.assertIn("scripts/publish-crate.py", publisher)
