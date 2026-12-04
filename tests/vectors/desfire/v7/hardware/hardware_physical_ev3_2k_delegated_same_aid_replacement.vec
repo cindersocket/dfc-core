@@ -1,0 +1,37 @@
+# PROVENANCE: measured from genuine DESFire EV3 2K UID 0471AB4A281F90 over PC/SC.
+name: genuine EV3 2K replaces a delegated application with the same AID
+case-id: hardware-physical-ev3-2k-delegated-same-aid-replacement
+origin: physical-card
+feature-version: 7
+source: physical-card-pcsc
+requires: ev2-secure-messaging,delegated-applications
+uid: 0471AB4A281F90
+picc-generation: EV3
+picc-storage: 2048
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-key: 00000000000000000000000000000000
+picc-dam-auth-key: 00000000000000000000000000000000
+picc-dam-mac-key: 00000000000000000000000000000000
+picc-dam-encryption-key: 00000000000000000000000000000000
+delegated-default-key: 00000000000000000000000000000000
+delegated-default-key-version: 04
+picc-hardware-version: 04010133001605
+picc-software-version: 04010103001605
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random B49918F6A5BD291D84F35B260B746F38
+inject-random FFC8F462
+exchange native-apdu 9071000002100000 => E3DE26728AD155FF808AAAE8128372C991AF
+exchange native-apdu 90AF000020F966B5CD23F9A52CEE193E08D902BCBFAD548518B7DCD899486E25CE546A167C00 => 6BA245F8311A015477A95FD8C7BF45AC92A88B382F55A9F3650B5AB5165CBDAD9100
+
+# Create slot 1 at version 0, then replace it with the same AID at version 1.
+exchange native-apdu 90C900000A0A0B0C01000040000F8100 => 91AF
+exchange native-apdu 90AF000030AC878B6A3EBD037CE8ABFDAD4002192F44EF004C31979A81D48C11EC2C8973C4F494C86329448B665425957A2FE1A93900 => C4F8C6E876EEBD769100
+exchange native-apdu 90C900000A0A0B0C01000140000F8100 => 91AF
+exchange native-apdu 90AF0000308081C5936302D214285EFDCAB1693271D27E744D05A80C0D274A49EE31CA957A3B89C6653F6AC70C97B4F28EF931712100 => 0CD992368D94AE889100
+exchange native-apdu 906900000A0100C86336703586F22800 => 0140003C000A0B0CD1CC635340C3EBE09100
+field-off

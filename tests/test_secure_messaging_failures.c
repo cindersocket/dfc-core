@@ -2413,10 +2413,15 @@ static void fault_link_authenticate_ev2_dam(FaultLink* link) {
     munit_assert_int(run_exchange(link, &exchange), ==, DfcReaderOk);
 }
 
-static void
-    begin_delegated_creation(DfcReaderExchange* exchange, FaultLink* link, uint8_t slot_version) {
+static void begin_delegated_creation_for_app(
+    DfcReaderExchange* exchange,
+    FaultLink* link,
+    const uint8_t aid[3],
+    uint8_t key_settings_2,
+    uint8_t slot_version,
+    uint8_t initial_version) {
     const DfcCommandCreateDelegatedApplication app = {
-        {0x0A, 0x0B, 0x0C}, 0x0001, 0x00, 0x0040, 0x0F, DFC_KEY_TYPE_AES | 1};
+        {aid[0], aid[1], aid[2]}, 0x0001, slot_version, 0x0040, 0x0F, key_settings_2};
     const uint8_t prefix[DFC_DELEGATED_RANDOM_PREFIX_LENGTH] = {1, 2, 3, 4, 5, 6, 7};
     const uint8_t initial[DFC_AES_KEY_LENGTH] = {
         0xAB,
@@ -2446,9 +2451,19 @@ static void
             prefix,
             initial,
             sizeof(initial),
-            slot_version),
+            initial_version),
         ==,
         DfcReaderOk);
+}
+
+static void begin_delegated_creation(
+    DfcReaderExchange* exchange,
+    FaultLink* link,
+    uint8_t slot_version,
+    uint8_t initial_version) {
+    const uint8_t aid[3] = {0x0A, 0x0B, 0x0C};
+    begin_delegated_creation_for_app(
+        exchange, link, aid, DFC_KEY_TYPE_AES | 1, slot_version, initial_version);
 }
 
 static MunitResult test_delegated_begin_crypto_failures_are_terminal(
@@ -2517,7 +2532,7 @@ static MunitResult
     uint16_t counter_before = link.picc->emulator->ev2_command_counter;
 
     DfcReaderExchange exchange;
-    begin_delegated_creation(&exchange, &link, 0x03);
+    begin_delegated_creation(&exchange, &link, 0x00, 0x03);
     uint8_t command[DFC_COMMAND_MAX_APDU];
     size_t command_len = 0;
     uint8_t response[DFC_READER_MAX_RESPONSE + 16];
@@ -2568,7 +2583,7 @@ static MunitResult
     fail_aes_operation = 0;
     dfc_reader_session_clear(&link.reader);
     fault_link_authenticate_ev2_dam(&link);
-    begin_delegated_creation(&exchange, &link, 0x03);
+    begin_delegated_creation(&exchange, &link, 0x00, 0x03);
     munit_assert_int(run_exchange(&link, &exchange), ==, DfcReaderOk);
     const uint8_t aid[3] = {0x0A, 0x0B, 0x0C};
     munit_assert_not_null(dfc_credential_find_application_desfire_order(&link.credential, aid));
@@ -2577,7 +2592,7 @@ static MunitResult
     DfcCredential credential_before_replacement = link.credential;
     dfc_reader_session_clear(&link.reader);
     fault_link_authenticate_ev2_dam(&link);
-    begin_delegated_creation(&exchange, &link, 0xFF);
+    begin_delegated_creation(&exchange, &link, 0x01, 0xFF);
     munit_assert_int(
         dfc_reader_step(&exchange, NULL, 0, command, sizeof(command), &command_len),
         ==,
@@ -2601,6 +2616,63 @@ static MunitResult
         DfcVirtualPiccStatusOk);
     munit_assert_memory_equal(
         sizeof(credential_before_replacement), &link.credential, &credential_before_replacement);
+
+    fail_at = 0;
+    fail_aes_operation = 0;
+    dfc_reader_session_clear(&link.reader);
+    fault_link_authenticate_ev2_dam(&link);
+    begin_delegated_creation(&exchange, &link, 0x01, 0xFF);
+    munit_assert_int(run_exchange(&link, &exchange), ==, DfcReaderOk);
+    DfcApplication* replacement =
+        dfc_credential_find_application_desfire_order(&link.credential, aid);
+    munit_assert_not_null(replacement);
+    munit_assert_uint8(replacement->delegated_slot_version, ==, 0x01);
+    munit_assert_size(link.credential.num_apps, ==, app_count_before + 1);
+
+    while(link.credential.num_apps < DFC_EV1_MAX_APPLICATIONS) {
+        uint8_t filler_aid[3] = {0xF0, (uint8_t)link.credential.num_apps, 0x01};
+        munit_assert_not_null(dfc_credential_create_application_desfire_order(
+            &link.credential, filler_aid, 0x0F, 0x00));
+    }
+    munit_assert_size(link.credential.num_apps, ==, DFC_EV1_MAX_APPLICATIONS);
+
+    const uint8_t zero_aid[3] = {0x00, 0x00, 0x00};
+    dfc_reader_session_clear(&link.reader);
+    fault_link_authenticate_ev2_dam(&link);
+    begin_delegated_creation_for_app(&exchange, &link, zero_aid, DFC_KEY_TYPE_AES | 1, 0x02, 0xFF);
+    munit_assert_int(run_exchange(&link, &exchange), ==, DfcReaderCardError);
+
+    const uint8_t duplicate_aid[3] = {0xF0, 0x01, 0x01};
+    munit_assert_not_null(
+        dfc_credential_find_application_desfire_order(&link.credential, duplicate_aid));
+    dfc_reader_session_clear(&link.reader);
+    fault_link_authenticate_ev2_dam(&link);
+    begin_delegated_creation_for_app(
+        &exchange, &link, duplicate_aid, DFC_KEY_TYPE_AES | 1, 0x02, 0xFF);
+    munit_assert_int(run_exchange(&link, &exchange), ==, DfcReaderCardError);
+
+    dfc_reader_session_clear(&link.reader);
+    fault_link_authenticate_ev2_dam(&link);
+    begin_delegated_creation_for_app(&exchange, &link, aid, DFC_KEY_TYPE_AES | 15, 0x02, 0xFF);
+    munit_assert_int(run_exchange(&link, &exchange), ==, DfcReaderCardError);
+
+    link.credential.picc_has_sm_disable = true;
+    link.credential.picc_sm_disable = DFC_SM_DISABLE_EV1;
+    dfc_reader_session_clear(&link.reader);
+    fault_link_authenticate_ev2_dam(&link);
+    begin_delegated_creation_for_app(&exchange, &link, aid, DFC_KEY_TYPE_3K3DES | 1, 0x02, 0xFF);
+    munit_assert_int(run_exchange(&link, &exchange), ==, DfcReaderCardError);
+    link.credential.picc_has_sm_disable = false;
+    link.credential.picc_sm_disable = 0;
+
+    dfc_reader_session_clear(&link.reader);
+    fault_link_authenticate_ev2_dam(&link);
+    begin_delegated_creation(&exchange, &link, 0x02, 0xFF);
+    munit_assert_int(run_exchange(&link, &exchange), ==, DfcReaderOk);
+    replacement = dfc_credential_find_application_desfire_order(&link.credential, aid);
+    munit_assert_not_null(replacement);
+    munit_assert_uint8(replacement->delegated_slot_version, ==, 0x02);
+    munit_assert_size(link.credential.num_apps, ==, DFC_EV1_MAX_APPLICATIONS);
     fault_link_close(&link);
     return MUNIT_OK;
 }

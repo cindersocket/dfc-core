@@ -1,0 +1,25 @@
+# The command and response payloads come from the genuine EV3 capture
+# hardware_genuine_ev3_4k_proximity_check.vec. PC/SC hid the ISO-DEP blocks, so
+# this fixture supplies only the transport envelope until a transparent capture
+# can replace it.
+name: raw ISO-DEP proximity check around captured EV3 payloads
+case-id: iso-dep-proximity-captured-payloads
+origin: synthetic
+feature-version: 7
+source: derived-from-physical-card-payload-capture
+requires: ev3,proximity-check
+uid: 0483B4F2CF1890
+picc-generation: EV3
+picc-storage: 4096
+picc-proximity-key: 00000000000000000000000000000000
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+
+scan
+frame-exchange E080 => 0565810280
+inject-random B5E32EB4EB03E4D0
+frame-exchange 0290F0000000 => 02010320009190
+frame-exchange 0390F200000908001122334455667700 => 03B5E32EB4EB03E4D09190
+frame-exchange 0290FD000008726DA962A27DDB5200 => 028284E65148B2E4A69190
+field-off
