@@ -45,9 +45,9 @@ internal static class Fixtures
     private static DfcFile ValueFile(byte number, DfcCommunicationMode mode) =>
         new(number, DfcFileType.Value, (byte)mode, 0x0000, new DfcFileContents.Value(0, 1000, 100, 0));
 
-    public static DfcCredential Credential(DfcGeneration generation = DfcGeneration.Ev2) =>
+    public static DfcCredential Credential(DfcGeneration generation = DfcGeneration.Ev2, uint storage = 4096) =>
         new(
-            new DfcCard(generation, 4096, Convert.FromHexString("04112233445566"), DfcUidProvenance.Real),
+            new DfcCard(generation, storage, Convert.FromHexString("04112233445566"), DfcUidProvenance.Real),
             new DfcPicc(0x0F, 0x01, DfcAuthenticationMode.D40, [new DfcKey(new byte[16], 0)], []),
             [
                 new DfcApplication(

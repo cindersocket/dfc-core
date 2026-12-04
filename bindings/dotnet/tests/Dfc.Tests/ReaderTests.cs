@@ -92,7 +92,7 @@ public sealed class ReaderTests
     [Test]
     public async Task Ev2Session_SecuresEveryFileMode()
     {
-        using var picc = Fixtures.Picc(Fixtures.Credential(DfcGeneration.Ev2));
+        using var picc = Fixtures.Picc(Fixtures.Credential(DfcGeneration.Ev2, storage: 2048));
         using var reader = new DfcReader(picc);
         await Fixtures.SelectAsync(reader, Fixtures.AesAid);
         Fixtures.Ok(await reader.AuthenticateEv2FirstAsync(0, Fixtures.AesKey0, new byte[6]));
