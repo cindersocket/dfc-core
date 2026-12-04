@@ -67,6 +67,8 @@ def main() -> None:
     android = (ROOT / "bindings/android/dfc/build.gradle.kts").read_text(encoding="utf-8")
     android_version = re.search(r'^version = "([^"]+)"$', android, re.MULTILINE)
     inventory = json.loads((ROOT / "release-artifacts.json").read_text(encoding="utf-8"))
+    ci_workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    release_guide = (ROOT / "RELEASING.md").read_text(encoding="utf-8")
 
     versions = [
         ("Cargo.toml workspace", cargo["workspace"]["package"]["version"]),
@@ -77,6 +79,20 @@ def main() -> None:
         ("Java package", java_version),
         ("Android package", android_version.group(1) if android_version else None),
         ("release artifact inventory", inventory.get("version")),
+        (
+            "CI source archive version",
+            expected
+            if "release-artifacts.json" in ci_workflow
+            and re.search(r"(?m)^\s*version=[0-9]+\.[0-9]+\.[0-9]+\s*$", ci_workflow) is None
+            else None,
+        ),
+        (
+            "RELEASING.md version command",
+            expected
+            if "release-artifacts.json" in release_guide
+            and re.search(r"(?m)^\s*version=[0-9]+\.[0-9]+\.[0-9]+\s*$", release_guide) is None
+            else None,
+        ),
         *package_versions("Cargo.lock", "dfc-core", "dfc-core-sys"),
         *package_versions("examples/rust-virtual-picc/Cargo.lock", "dfc-core", "dfc-core-sys"),
         *package_versions("bindings/python/uv.lock", "dfc-core"),

@@ -59,9 +59,7 @@ jobs:
         env:
           VERSION: ${{ needs.validate.outputs.version }}
         run: |
-          mkdir dist
-          git archive --format=tar.gz --prefix="dfc-core-$VERSION/" -o "dist/dfc-core-$VERSION.tar.gz" HEAD
-          git archive --format=zip --prefix="dfc-core-$VERSION/" -o "dist/dfc-core-$VERSION.zip" HEAD
+          ./scripts/create-source-archives.sh "$VERSION" dist
           python3 scripts/check-release-artifacts.py inspect --version "$VERSION" \
             --tar "dist/dfc-core-$VERSION.tar.gz" --zip "dist/dfc-core-$VERSION.zip"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -78,8 +76,8 @@ jobs:
         include:
           - { rid: linux-x64, classifier: linux-x86_64, os: ubuntu-24.04, lib: libdfc.so, jni: libdfc_jni.so }
           - { rid: linux-arm64, classifier: linux-aarch64, os: ubuntu-24.04-arm, lib: libdfc.so, jni: libdfc_jni.so }
-          - { rid: osx-x64, classifier: osx-x86_64, os: macos-15-intel, lib: libdfc.dylib, jni: libdfc_jni.dylib }
-          - { rid: osx-arm64, classifier: osx-aarch64, os: macos-15, lib: libdfc.dylib, jni: libdfc_jni.dylib }
+          - { rid: osx-x64, classifier: osx-x86_64, os: macos-26-intel, lib: libdfc.dylib, jni: libdfc_jni.dylib }
+          - { rid: osx-arm64, classifier: osx-aarch64, os: macos-26, lib: libdfc.dylib, jni: libdfc_jni.dylib }
           - { rid: win-x64, classifier: windows-x86_64, os: windows-2022, lib: Release/libdfc.dll, jni: Release/dfc_jni.dll, arch: -A x64 }
           - { rid: win-arm64, classifier: windows-aarch64, os: windows-2022, lib: Release/libdfc.dll, jni: Release/dfc_jni.dll, arch: -A ARM64 }
     runs-on: ${{ matrix.os }}
@@ -98,7 +96,8 @@ jobs:
         shell: bash
         run: |
           cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release \
-            -DDFC_BUILD_TESTS=OFF -DDFC_BUILD_JNI=ON -DDFC_ROLE=simulator \
+            -DDFC_BUILD_TESTS=OFF -DDFC_BUILD_JNI=ON -DDFC_WARNINGS_AS_ERRORS=ON \
+            -DDFC_ROLE=simulator \
             -DDFC_PROFILE=full_ev3 -DDFC_CRYPTO=tiny \
             -DDFC_TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" ${{ matrix.arch }}
           cmake --build build-release --config Release --parallel
@@ -130,6 +129,7 @@ jobs:
         run: |
           cmake -S . -B build-static -DCMAKE_BUILD_TYPE=Release \
             -DDFC_BUILD_SHARED=OFF -DDFC_BUILD_STATIC_FFI=ON -DDFC_BUILD_TESTS=OFF \
+            -DDFC_WARNINGS_AS_ERRORS=ON \
             -DDFC_ROLE=simulator -DDFC_PROFILE=full_ev3 -DDFC_CRYPTO=tiny \
             -DDFC_TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c"
           cmake --build build-static --parallel
@@ -154,7 +154,7 @@ jobs:
               examples/java/DfcTransceiveExample.java
             separator=:
             [[ "$RUNNER_OS" == Windows ]] && separator=';'
-            java -cp "java-native-smoke/classes${separator}dfc-core-$VERSION-${{ matrix.classifier }}.jar" \
+            java -Xcheck:jni -cp "java-native-smoke/classes${separator}dfc-core-$VERSION-${{ matrix.classifier }}.jar" \
               DfcTransceiveExample examples/credentials/v7-minimal.dfc
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -248,8 +248,8 @@ jobs:
         include:
           - { id: linux-x64, os: ubuntu-24.04 }
           - { id: linux-arm64, os: ubuntu-24.04-arm }
-          - { id: osx-x64, os: macos-15-intel }
-          - { id: osx-arm64, os: macos-15 }
+          - { id: osx-x64, os: macos-26-intel }
+          - { id: osx-arm64, os: macos-26 }
           - { id: win-x64, os: windows-2022 }
     runs-on: ${{ matrix.os }}
     steps:
@@ -365,7 +365,7 @@ jobs:
           native=$(find dist -type f -name "dfc-core-$VERSION-linux-x86_64.jar" -print -quit)
           mkdir java-example
           javac --release 17 -cp "$base" -d java-example examples/java/DfcTransceiveExample.java
-          java -cp "$base:$native:java-example" DfcTransceiveExample \
+          java -Xcheck:jni -cp "$base:$native:java-example" DfcTransceiveExample \
             examples/credentials/v7-minimal.dfc
       - name: inventory:checksums
         run: |

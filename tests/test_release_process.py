@@ -25,8 +25,14 @@ class ReleaseProcessTests(unittest.TestCase):
             "./scripts/check-format.sh",
             "python3 tests/test_check_docs.py",
             "python3 tests/test_binding_documentation_ci.py",
+            "python3 tests/check_desfire_vectors.py",
+            "python3 tests/check_iso_dep_block_numbers.py",
             "python3 tests/test_check_stack_usage.py",
             "python3 tests/test_ci_unit_workflow.py",
+            "python3 tests/test_act_runner.py",
+            "python3 tests/test_binding_feature_parity.py",
+            "python3 tests/check_source_inventory.py",
+            "python3 tests/test_source_inventory.py",
             "python3 tests/test_check_version.py",
             "python3 tests/test_release_process.py",
             "python3 scripts/check-docs.py",
@@ -40,6 +46,7 @@ class ReleaseProcessTests(unittest.TestCase):
             "RELEASE=1",
             "cargo test --workspace",
             "./scripts/test-dotnet.sh",
+            "./scripts/check-cargo-package.sh",
         )
         self.assertEqual(self.guide.count("./scripts/release-preflight.sh"), 1)
         for command in required:
@@ -105,7 +112,11 @@ class ReleaseProcessTests(unittest.TestCase):
 
         self.assertNotIn("git archive", self.guide)
         self.assertNotIn("git archive", self.preflight)
-        self.assertEqual(self.release_workflow.count("git archive"), 2)
+        ci_workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        archive_command = './scripts/create-source-archives.sh "$VERSION" dist'
+        self.assertIn(archive_command, self.release_workflow)
+        self.assertIn('./scripts/create-source-archives.sh "$version" dist', ci_workflow)
+        self.assertNotIn("git archive", self.release_workflow)
         self.assertEqual(self.release_workflow.count("python3 scripts/checksums.py create"), 1)
 
     def test_preflight_requires_a_clean_checkout_and_defers_linux_only_msan(self) -> None:
@@ -250,6 +261,10 @@ class ReleaseProcessTests(unittest.TestCase):
         self.assertIn(
             'exclude = ["tests/generated_bindings.rs", "tests/replay_plans.rs"]', manifest
         )
+
+    def test_rust_sys_package_contains_native_dependency_revision(self) -> None:
+        manifest = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+        self.assertIn('"/tiny-crypto-c.rev"', manifest)
 
 
 if __name__ == "__main__":

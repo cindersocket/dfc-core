@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 (Unreleased)
+## 2.1.0 (2026-12-04)
 
 - Advance credential writers to version 7 for the application
   `Delete With AppMaster` field. Readers continue to accept versions 4 through

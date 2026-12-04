@@ -214,7 +214,7 @@ class UnitWorkflowTests(unittest.TestCase):
         )
         workflow = workflow_text()
         release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-        self.assertEqual(workflow.count("uses: ./.github/actions/setup-tiny-crypto"), 6)
+        self.assertEqual(workflow.count("uses: ./.github/actions/setup-tiny-crypto"), 8)
         self.assertEqual(release.count("uses: ./.github/actions/setup-tiny-crypto"), 1)
         self.assertNotIn("repository: mistial-dev/tiny-crypto-c", workflow + release)
 

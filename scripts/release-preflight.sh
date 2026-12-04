@@ -15,14 +15,20 @@ python3 tests/test_check_c_format.py
 python3 tests/test_check_decoder_registry.py
 python3 tests/test_check_docs.py
 python3 tests/test_binding_documentation_ci.py
+python3 tests/check_desfire_vectors.py
 python3 tests/test_check_desfire_vectors.py
+python3 tests/check_iso_dep_block_numbers.py
 python3 tests/test_check_iso_dep_block_numbers.py
 python3 tests/test_check_virtual_picc_staging.py
 python3 tests/test_check_physical_vectors.py
 python3 tests/test_check_stack_usage.py
 python3 tests/test_ci_unit_workflow.py
+python3 tests/test_act_runner.py
+python3 tests/test_binding_feature_parity.py
 python3 tests/test_rust_target_init.py
 python3 tests/test_makefile_contract.py
+python3 tests/check_source_inventory.py
+python3 tests/test_source_inventory.py
 python3 tests/test_native_coverage.py
 python3 tests/test_format_tooling.py
 python3 tests/test_ffi_generator.py
@@ -39,6 +45,7 @@ python3 tests/test_optimized_policy_gates.py
 python3 tests/test_java_test_runner.py
 python3 scripts/check-docs.py
 python3 scripts/check-version.py
+./scripts/check-cargo-package.sh
 
 ./scripts/fetch-tiny-crypto.sh "$tiny_dir"
 TINY_CRYPTO_DIR="$tiny_dir" python3 scripts/check-cmake-pic.py

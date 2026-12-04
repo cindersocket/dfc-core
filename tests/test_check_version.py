@@ -40,6 +40,14 @@ class ChangelogHeadingTests(unittest.TestCase):
             with self.subTest(changelog=changelog):
                 self.assertIsNone(CHECK_VERSION.changelog_version(changelog, "2.0.0"))
 
+    def test_release_commands_derive_the_version_from_inventory(self) -> None:
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        guide = (ROOT / "RELEASING.md").read_text(encoding="utf-8")
+        for name, text in (("CI", ci), ("release guide", guide)):
+            with self.subTest(name=name):
+                self.assertIn("release-artifacts.json", text)
+                self.assertNotRegex(text, r"(?m)^\s*version=\d+\.\d+\.\d+\s*$")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -66,7 +66,18 @@ public record DfcCapabilities(int abiVersion, BuildRole buildRole, BuildProfile 
     /** Text credential codec. */ TEXT_CODEC
   }
 
-  /** Makes the feature set immutable. */
+  /**
+   * Makes the feature set immutable.
+   * @param abiVersion native FFI ABI version
+   * @param buildRole code included in the build
+   * @param buildProfile card-generation feature set
+   * @param features enabled optional functionality
+   * @param maxApplications maximum applications in one credential
+   * @param maxFiles maximum files in one credential
+   * @param maxKeys maximum keys in one owner or key set
+   * @param filePoolSize credential file-data capacity in bytes
+   * @param keyPoolSize credential key-data capacity in bytes
+   */
   public DfcCapabilities {
     features = features.isEmpty() ? Collections.emptySet()
                                   : Collections.unmodifiableSet(EnumSet.copyOf(features));

@@ -19,6 +19,8 @@ class ReleaseInventoryTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.inventory = json.loads((ROOT / "release-artifacts.json").read_text())
         cls.workflow = (ROOT / ".github/workflows/release.yml").read_text()
+        cls.ci_workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        cls.source_archive_script = (ROOT / "scripts/create-source-archives.sh").read_text()
 
     def test_inventory_validator_passes(self) -> None:
         subprocess.run(["python3", str(ROOT / "scripts/check-release-inventory.py")], check=True)
@@ -118,6 +120,31 @@ class ReleaseInventoryTests(unittest.TestCase):
         for action in uses:
             with self.subTest(action=action):
                 self.assertRegex(action, r"@[0-9a-f]{40}$")
+
+    def test_all_external_ci_actions_are_immutably_pinned(self) -> None:
+        uses = re.findall(r"^\s*(?:-\s+)?uses:\s*([^\s#]+)", self.ci_workflow, re.MULTILINE)
+        external = [action for action in uses if not action.startswith("./")]
+        self.assertGreater(len(external), 40)
+        for action in external:
+            with self.subTest(action=action):
+                self.assertRegex(action, r"^[^@\s]+@[0-9a-f]{40}$")
+
+    def test_ci_builds_source_archives_once_then_reuses_them(self) -> None:
+        self.assertEqual(
+            self.ci_workflow.count('./scripts/create-source-archives.sh "$version" dist'), 1
+        )
+        self.assertEqual(self.source_archive_script.count("git archive --format=tar.gz"), 1)
+        self.assertEqual(self.source_archive_script.count("git archive --format=zip"), 1)
+        self.assertIn("needs: source-archives", self.ci_workflow)
+        self.assertIn("name: ci-source-archives", self.ci_workflow)
+
+    def test_macos_arm_ci_matches_the_release_runner(self) -> None:
+        pattern = r"rid: osx-arm64[^\n]*os: ([^, }]+)"
+        ci_runner = re.search(pattern, self.ci_workflow)
+        release_runner = re.search(pattern, self.workflow)
+        self.assertIsNotNone(ci_runner)
+        self.assertIsNotNone(release_runner)
+        self.assertEqual(ci_runner.group(1), release_runner.group(1))
 
     def test_packages_are_smoke_tested_before_publication(self) -> None:
         for command in (

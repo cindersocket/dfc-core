@@ -52,6 +52,7 @@ Required CI jobs (exact IDs):
 - `vector-provenance`
 - `format-docs`
 - `source-archives`
+- `source-archive-smoke`
 - `fuzz`
 - `native-coverage`
 - `cmake-configuration`
@@ -74,7 +75,7 @@ Set the release version explicitly, and ensure the target is the validated
 release commit:
 
 ```sh
-version=2.1.0
+version=$(python3 -c 'import json; print(json.load(open("release-artifacts.json"))["version"])')
 python3 scripts/release-notes.py "$version" > release-notes.md
 git tag -s -a "v$version" -m "dfc-core $version"
 git tag -v "v$version"
