@@ -15,7 +15,7 @@ version drift before artifact construction begins.
 - Java consumers use `com.cindersocket:dfc-core` plus its matching native
   classifier for their operating system and architecture.
 - Android consumers use `com.cindersocket:dfc-core-android`.
-- .NET consumers use `Dfc`, which carries native libraries under `runtimes/`.
+- .NET consumers use `CinderSocket.Dfc`, which carries native libraries under `runtimes/`.
 
 Package metadata records its description, license, repository location, and
 security reporting link where the registry supports one. Examples are tested

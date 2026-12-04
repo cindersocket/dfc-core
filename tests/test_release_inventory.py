@@ -83,8 +83,8 @@ class ReleaseInventoryTests(unittest.TestCase):
             "dfc-core-android-2.1.0-sources.jar",
             "dfc-core-android-2.1.0-javadoc.jar",
             "dfc-core-android-2.1.0.pom",
-            "Dfc.2.1.0.nupkg",
-            "Dfc.2.1.0.snupkg",
+            "CinderSocket.Dfc.2.1.0.nupkg",
+            "CinderSocket.Dfc.2.1.0.snupkg",
             "SHA256SUMS",
         )
         with tempfile.TemporaryDirectory() as directory:
@@ -209,7 +209,7 @@ class ReleaseInventoryTests(unittest.TestCase):
             "win-arm64": "libdfc.dll",
         }
         with tempfile.TemporaryDirectory() as directory:
-            package = Path(directory) / "Dfc.2.1.0.nupkg"
+            package = Path(directory) / "CinderSocket.Dfc.2.1.0.nupkg"
             with zipfile.ZipFile(package, "w") as archive:
                 for rid, library in expected.items():
                     archive.writestr(f"runtimes/{rid}/native/{library}", b"")

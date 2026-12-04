@@ -328,7 +328,7 @@ jobs:
           dotnet pack bindings/dotnet/src/Dfc/Dfc.csproj -c Release -o dist/nuget \
             -p:IncludeSymbols=true -p:SymbolPackageFormat=snupkg
           unzip -t dist/nuget/*.nupkg
-          python3 scripts/verify-nuget-layout.py dist/nuget/Dfc."$VERSION".nupkg
+          python3 scripts/verify-nuget-layout.py dist/nuget/*."$VERSION".nupkg
           dotnet run --project tests/package-consumer/dotnet/Dfc.PackageConsumer.csproj \
             -p:DfcUsePackage=true -p:DfcVersion="$VERSION" \
             -p:RestoreSources="$PWD/dist/nuget" -- \

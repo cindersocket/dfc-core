@@ -72,8 +72,8 @@
     {
       "id": "dotnet",
       "ecosystem": "nuget",
-      "package": "Dfc",
-      "files": ["Dfc.{version}.nupkg", "Dfc.{version}.snupkg"]
+      "package": "CinderSocket.Dfc",
+      "files": ["CinderSocket.Dfc.{version}.nupkg", "CinderSocket.Dfc.{version}.snupkg"]
     },
     {
       "id": "checksums",

@@ -133,11 +133,11 @@ class DependencyGraphTests(unittest.TestCase):
         project = ET.parse(
             ROOT / "tests/package-consumer/dotnet/Dfc.PackageConsumer.csproj"
         ).getroot()
-        package = project.find("./ItemGroup/PackageReference[@Include='Dfc']")
+        packages = project.findall("./ItemGroup/PackageReference")
         local = project.find("./ItemGroup/ProjectReference[@Include]")
 
-        self.assertIsNotNone(package)
-        self.assertEqual("'$(DfcUsePackage)' == 'true'", package.get("Condition"))
+        self.assertEqual(1, len(packages))
+        self.assertEqual("'$(DfcUsePackage)' == 'true'", packages[0].get("Condition"))
         self.assertIsNotNone(local)
         self.assertEqual("'$(DfcUsePackage)' != 'true'", local.get("Condition"))
 
