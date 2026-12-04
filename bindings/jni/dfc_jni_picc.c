@@ -39,7 +39,13 @@ JNIEXPORT jlong JNICALL Java_com_cindersocket_dfc_DfcNative_piccCreate(
         throw_dfc(env, status, 0, 0, "could not create virtual PICC");
         return 0;
     }
-    return (jlong)(uintptr_t)wrapper;
+    jlong handle = jni_handle_register(env, JniHandlePicc, wrapper);
+    if(handle == 0) {
+        dfc_ffi_picc_free(wrapper->picc);
+        clear_replay_random(wrapper);
+        secure_free(wrapper, sizeof(*wrapper));
+    }
+    return handle;
 }
 
 JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_piccAppendReplayRandom(
@@ -123,9 +129,8 @@ JNIEXPORT jint JNICALL Java_com_cindersocket_dfc_DfcNative_piccReplayRandomRemai
 
 JNIEXPORT void JNICALL
     Java_com_cindersocket_dfc_DfcNative_piccFree(JNIEnv* env, jclass type, jlong handle) {
-    (void)env;
     (void)type;
-    JniPicc* wrapper = (JniPicc*)(uintptr_t)handle;
+    JniPicc* wrapper = jni_handle_take(env, handle, JniHandlePicc, "invalid virtual PICC handle");
     if(wrapper == NULL) return;
     dfc_ffi_picc_free(wrapper->picc);
     clear_replay_random(wrapper);

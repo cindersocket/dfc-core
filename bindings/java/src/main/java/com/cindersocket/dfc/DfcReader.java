@@ -118,7 +118,7 @@ public final class DfcReader implements AutoCloseable {
   public synchronized DfcReaderSession session() throws DfcException {
     byte[] packed = DfcNative.readerState(state.require());
     if (packed.length != DfcJniLayout.DFC_JNI_READER_STATE_SIZE)
-      throw new AssertionError("native reader returned an invalid state length");
+      throw new DfcException("native reader returned an invalid state length", -1, 0, -1);
     java.nio.ByteBuffer data = java.nio.ByteBuffer.wrap(packed);
     int rawMode = data.get(DfcJniLayout.DFC_JNI_READER_STATE_AUTH_MODE_OFFSET) & 0xff;
     DfcReaderSession.AuthenticationMode mode = switch (rawMode) {
@@ -127,7 +127,8 @@ public final class DfcReader implements AutoCloseable {
       case (int) DfcLayout.DFC_FFI_AUTH_ISO -> DfcReaderSession.AuthenticationMode.ISO;
       case (int) DfcLayout.DFC_FFI_AUTH_AES -> DfcReaderSession.AuthenticationMode.AES;
       case (int) DfcLayout.DFC_FFI_AUTH_EV2 -> DfcReaderSession.AuthenticationMode.EV2;
-      default -> throw new AssertionError("native reader returned an invalid authentication mode");
+      default ->
+        throw new DfcException("native reader returned an invalid authentication mode", -1, 0, -1);
     };
     int keyNumber = data.get(DfcJniLayout.DFC_JNI_READER_STATE_KEY_OFFSET) & 0xff;
     int counter = data.getInt(DfcJniLayout.DFC_JNI_READER_STATE_COMMAND_COUNTER_OFFSET);

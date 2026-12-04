@@ -270,6 +270,8 @@ pub enum BuildRole {
     Host,
     /// Combined emulator and reader build.
     Simulator,
+    /// Value not understood by this binding version.
+    Unknown,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -286,6 +288,8 @@ pub enum BuildProfile {
     FullEv3,
     /// Small EV3-compatible feature set.
     MinimalEv3,
+    /// Value not understood by this binding version.
+    Unknown,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -369,7 +373,7 @@ impl Capabilities {
             1 => BuildRole::Target,
             2 => BuildRole::Host,
             3 => BuildRole::Simulator,
-            _ => unreachable!("native ABI returned an invalid build role"),
+            _ => BuildRole::Unknown,
         }
     }
 
@@ -381,7 +385,7 @@ impl Capabilities {
             3 => BuildProfile::FullEv2,
             4 => BuildProfile::FullEv3,
             5 => BuildProfile::MinimalEv3,
-            _ => unreachable!("native ABI returned an invalid build profile"),
+            _ => BuildProfile::Unknown,
         }
     }
 
@@ -468,6 +472,8 @@ pub enum Selection {
     Picc,
     /// A credential-model application is selected.
     Application,
+    /// Value not understood by this binding version.
+    Unknown,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -480,6 +486,8 @@ pub enum PiccAuthenticationMode {
     Iso = 0x1a,
     /// AES authentication. An active EV2 command counter in the snapshot distinguishes EV2.
     Aes = 0xaa,
+    /// Value not understood by this binding version.
+    Unknown = 0xff,
 }
 
 #[cfg(not(feature = "role-target"))]
@@ -494,7 +502,7 @@ impl Snapshot {
             0 => Selection::None,
             1 => Selection::Picc,
             2 => Selection::Application,
-            _ => unreachable!("native PICC returned an invalid selection state"),
+            _ => Selection::Unknown,
         }
     }
 
@@ -524,7 +532,7 @@ impl Snapshot {
             value if value == PiccAuthenticationMode::Aes as u8 => {
                 Some(PiccAuthenticationMode::Aes)
             }
-            _ => unreachable!("native PICC returned an invalid authentication mode"),
+            _ => Some(PiccAuthenticationMode::Unknown),
         }
     }
 

@@ -181,7 +181,7 @@ CLOSED_READER_CALLS: list[tuple[str, Callable[[Reader], object]]] = [
     (
         "create_delegated_application",
         lambda reader: reader.create_delegated_application(
-            bytes(19), bytes(16), bytes(16), bytes(7), bytes(16), 0
+            bytes(10), bytes(16), bytes(16), bytes(7), bytes(16), 0
         ),
     ),
     (
@@ -226,7 +226,7 @@ REENTRANT_CLOSE_READER_CALLS: list[tuple[str, Callable[[Reader], object], str | 
     (
         "create_delegated_application",
         lambda reader: reader.create_delegated_application(
-            bytes(19), bytes(16), bytes(16), bytes(7), bytes(16), 0
+            bytes(10), bytes(16), bytes(16), bytes(7), bytes(16), 0
         ),
         "dfc_ffi_reader_create_delegated_application_begin",
     ),
@@ -841,6 +841,33 @@ def test_caller_integers_are_refused_not_narrowed(
         with Reader(picc) as reader:
             with pytest.raises(InvalidArgumentError):
                 call(reader, picc)
+            assert reader.exchange(Command.get_version()).status == 0
+
+
+def test_reader_rejects_short_fixed_inputs_before_native_calls() -> None:
+    credential = Credential.decode(FIXTURE.read_bytes())
+    with VirtualPicc(credential) as picc:
+        picc.activate()
+        with Reader(picc) as reader:
+            with pytest.raises(ValueError, match="EV2 keys"):
+                reader.authenticate_ev2(0, bytes(15), random_a=bytes(16))
+            with pytest.raises(ValueError, match="capabilities"):
+                reader.authenticate_ev2(0, bytes(16), random_a=bytes(16), capabilities=b"x")
+            with pytest.raises(ValueError, match="non-first"):
+                reader.authenticate_ev2(
+                    0, bytes(16), first=False, random_a=bytes(16), capabilities=bytes(6)
+                )
+            valid = (bytes(18), bytes(16), bytes(16), bytes(7), bytes(16), 0)
+            invalid = [
+                (bytes(17), *valid[1:]),
+                (valid[0], bytes(15), *valid[2:]),
+                (*valid[:2], bytes(15), *valid[3:]),
+                (*valid[:3], bytes(6), *valid[4:]),
+                (*valid[:4], bytes(15), valid[5]),
+            ]
+            for values in invalid:
+                with pytest.raises(ValueError):
+                    reader.create_delegated_application(*values)
             assert reader.exchange(Command.get_version()).status == 0
 
 

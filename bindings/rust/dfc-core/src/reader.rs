@@ -473,6 +473,8 @@ pub enum AuthenticationMode {
     Aes = crate::PiccAuthenticationMode::Aes as u8,
     /// EV2 secure messaging.
     Ev2 = 0x71,
+    /// Value not understood by this binding version.
+    Unknown = 0xff,
 }
 
 /// Snapshot of the reader's authentication and chaining state.
@@ -487,7 +489,7 @@ impl ReaderState {
             value if value == AuthenticationMode::Iso as u8 => AuthenticationMode::Iso,
             value if value == AuthenticationMode::Aes as u8 => AuthenticationMode::Aes,
             value if value == AuthenticationMode::Ev2 as u8 => AuthenticationMode::Ev2,
-            _ => unreachable!("native reader returned an invalid authentication mode"),
+            _ => AuthenticationMode::Unknown,
         }
     }
 
@@ -831,7 +833,7 @@ impl<T: Transport> Reader<T> {
         header: &[u8],
         dam_encryption_key: &[u8; 16],
         dam_mac_key: &[u8; 16],
-        random_prefix: &[u8],
+        random_prefix: &[u8; 7],
         initial_key: &[u8],
         initial_version: u8,
     ) -> Result<Response, ReaderError<T::Error>> {

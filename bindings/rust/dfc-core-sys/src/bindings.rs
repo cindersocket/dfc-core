@@ -723,7 +723,7 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub fn dfc_ffi_reader_result_data(
-        exchange: *const DfcFfiReaderExchange,
+        exchange: *mut DfcFfiReaderExchange,
         out: *mut u8,
         cap: usize,
         len: *mut usize,

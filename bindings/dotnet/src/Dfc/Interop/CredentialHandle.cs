@@ -526,7 +526,7 @@ internal static unsafe class CredentialMarshaller
         *output = default;
         var p = output;
         p->NumKeys = (uint)picc.Keys.Count;
-        p->KeyLen = picc.Keys.Count > 0 ? (uint)picc.Keys[0].Value.Length : 16;
+        p->KeyLen = picc.Keys.Count > 0 ? (uint)(picc.Keys[0].Value?.Length ?? 16) : 16;
         p->KeySettings1 = picc.KeySettings1;
         p->KeySettings2 = picc.KeySettings2;
         p->AuthCommand = (byte)picc.AuthenticationMode;
@@ -645,7 +645,9 @@ internal static unsafe class CredentialMarshaller
         a.DeleteWithAppMaster = app.DeleteWithApplicationMaster ? (byte)1 : (byte)0;
         var activeKeys = app.KeySets is { } sets && sets.Sets.Count > 0 ? sets.Sets[0].Keys : app.Keys;
         a.NumKeys = (uint)activeKeys.Count;
-        a.KeyLen = activeKeys.Count > 0 ? (uint)activeKeys[0].Value.Length : KeyLengthFor(app.KeySettings2);
+        a.KeyLen = activeKeys.Count > 0
+            ? (uint)(activeKeys[0].Value?.Length ?? (int)KeyLengthFor(app.KeySettings2))
+            : KeyLengthFor(app.KeySettings2);
         if (app.IsoFileId is { } fid)
         {
             a.HasIsoFileId = 1;

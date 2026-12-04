@@ -60,3 +60,18 @@ fn checked_in_reader_status_bindings_match_the_c_header() {
     assert_eq!(header.get("DFC_FFI_READER_PENDING"), Some(&1));
     assert_eq!(header.len(), 8, "reader status family changed");
 }
+
+#[test]
+fn reader_result_data_uses_a_mutable_exchange_handle() {
+    let crate_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let repo = crate_dir.join("../../..");
+    let bindings = fs::read_to_string(repo.join("bindings/rust/dfc-core-sys/src/bindings.rs"))
+        .expect("read checked-in Rust bindings");
+    let declaration = bindings
+        .split("pub fn dfc_ffi_reader_result_data(")
+        .nth(1)
+        .and_then(|tail| tail.split(");").next())
+        .expect("reader result-data declaration");
+    assert!(declaration.contains("exchange: *mut DfcFfiReaderExchange"));
+    assert!(!declaration.contains("exchange: *const DfcFfiReaderExchange"));
+}

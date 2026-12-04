@@ -83,7 +83,7 @@ public final class DfcVirtualPicc implements DfcTransport, AutoCloseable {
     byte[] ats = new byte[data.get() & 0xff];
     data.get(ats);
     if (data.hasRemaining())
-      throw new AssertionError("native PICC returned trailing activation data");
+      throw new DfcException("native PICC returned trailing activation data", -1, 0, -1);
     return new DfcActivation(uid, atqa, sak, ats);
   }
   /**
@@ -136,14 +136,15 @@ public final class DfcVirtualPicc implements DfcTransport, AutoCloseable {
   public synchronized DfcPiccSnapshot snapshot() throws DfcException {
     byte[] packed = DfcNative.piccSnapshot(state.require());
     if (packed.length != DfcJniLayout.DFC_JNI_SNAPSHOT_SIZE)
-      throw new AssertionError("native PICC returned an invalid snapshot length");
+      throw new DfcException("native PICC returned an invalid snapshot length", -1, 0, -1);
     ByteBuffer data = ByteBuffer.wrap(packed);
     DfcPiccSnapshot.Selection selected =
         switch (data.get(DfcJniLayout.DFC_JNI_SNAPSHOT_SELECTED_OFFSET) & 0xff) {
           case 0 -> DfcPiccSnapshot.Selection.NONE;
           case 1 -> DfcPiccSnapshot.Selection.PICC;
           case 2 -> DfcPiccSnapshot.Selection.APPLICATION;
-          default -> throw new AssertionError("native PICC returned an invalid selection state");
+          default ->
+            throw new DfcException("native PICC returned an invalid selection state", -1, 0, -1);
         };
     int applicationIndex = data.getInt(DfcJniLayout.DFC_JNI_SNAPSHOT_APPLICATION_INDEX_OFFSET);
     byte[] aid = new byte[3];
@@ -156,7 +157,8 @@ public final class DfcVirtualPicc implements DfcTransport, AutoCloseable {
       case (int) DfcLayout.DFC_FFI_AUTH_LEGACY -> DfcPiccSnapshot.AuthenticationMode.LEGACY;
       case (int) DfcLayout.DFC_FFI_AUTH_ISO -> DfcPiccSnapshot.AuthenticationMode.ISO;
       case (int) DfcLayout.DFC_FFI_AUTH_AES -> DfcPiccSnapshot.AuthenticationMode.AES;
-      default -> throw new AssertionError("native PICC returned an invalid authentication mode");
+      default ->
+        throw new DfcException("native PICC returned an invalid authentication mode", -1, 0, -1);
     };
     int authenticationKeyNumber = data.get(DfcJniLayout.DFC_JNI_SNAPSHOT_AUTH_KEY_OFFSET) & 0xff;
     int ev2Counter = data.getInt(DfcJniLayout.DFC_JNI_SNAPSHOT_COMMAND_COUNTER_OFFSET);

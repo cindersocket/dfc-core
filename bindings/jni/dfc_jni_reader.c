@@ -22,14 +22,19 @@ JNIEXPORT jlong JNICALL Java_com_cindersocket_dfc_DfcNative_readerCreate(JNIEnv*
         throw_dfc(env, status, 0, 0, "could not create reader");
         return 0;
     }
-    return (jlong)(uintptr_t)wrapper;
+    jlong handle = jni_handle_register(env, JniHandleReader, wrapper);
+    if(handle == 0) {
+        dfc_ffi_reader_exchange_free(wrapper->exchange);
+        dfc_ffi_reader_session_free(wrapper->session);
+        secure_free(wrapper, sizeof(*wrapper));
+    }
+    return handle;
 }
 
 JNIEXPORT void JNICALL
     Java_com_cindersocket_dfc_DfcNative_readerFree(JNIEnv* env, jclass type, jlong handle) {
-    (void)env;
     (void)type;
-    JniReader* wrapper = (JniReader*)(uintptr_t)handle;
+    JniReader* wrapper = jni_handle_take(env, handle, JniHandleReader, "invalid reader handle");
     if(wrapper == NULL) return;
     reader_clear_pending(wrapper);
     dfc_ffi_reader_exchange_free(wrapper->exchange);

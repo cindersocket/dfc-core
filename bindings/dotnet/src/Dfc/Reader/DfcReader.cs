@@ -137,8 +137,12 @@ public sealed class DfcReader : IDisposable
         get
         {
             using var handles = this.AcquireHandles();
-            NativeReaderState state;
-            _ = Native.dfc_ffi_reader_session_state(handles.Session, &state);
+            NativeReaderState state = default;
+            var status = Native.dfc_ffi_reader_session_state(handles.Session, &state);
+            if (status != 0)
+            {
+                throw new InvalidOperationException($"The native reader rejected session-state export with status {status}.");
+            }
             var authenticated = state.AuthMode != 0;
             var ev2 = state.AuthMode == Native.DFC_FFI_AUTH_EV2;
             return new DfcReaderSession(
@@ -963,7 +967,10 @@ public sealed class DfcReader : IDisposable
         fixed (byte* t = transcript)
         fixed (byte* m = mac)
         {
-            _ = Native.dfc_reader_proximity_check_mac(k, fromCard, p, (nuint)published.Length, t, (nuint)transcript.Length, m);
+            if (!Native.dfc_reader_proximity_check_mac(k, fromCard, p, (nuint)published.Length, t, (nuint)transcript.Length, m))
+            {
+                throw new InvalidOperationException("The native reader could not compute the proximity-check MAC.");
+            }
         }
 
         return mac;

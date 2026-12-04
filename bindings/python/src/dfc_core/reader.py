@@ -882,6 +882,12 @@ class Reader:
             DfcError: If reader processing fails.
         """
 
+        if len(key) != 16:
+            raise ValueError("EV2 keys must be 16 bytes")
+        if capabilities and len(capabilities) != 6:
+            raise ValueError("EV2 capabilities must be empty or 6 bytes")
+        if not first and capabilities:
+            raise ValueError("EV2 non-first authentication does not accept capabilities")
         key_number = N.unsigned(key_no, 8, "key_no")
         framing = self._native_framing()
         challenge = _challenge(random_a, 16, "random_a")
@@ -980,13 +986,13 @@ class Reader:
         initial_key: bytes,
         initial_version: int,
     ) -> Response:
-        """Create a delegated application from a prepared 19-byte header.
+        """Create a delegated application from a prepared 10-byte header.
 
         Secret inputs are copied into mutable native buffers and wiped when the
         operation returns. The caller's immutable ``bytes`` objects remain.
 
         Args:
-            header: Prepared 19-byte delegated-application command header.
+            header: Prepared 10-byte delegated-application command header.
             dam_encryption_key: Sixteen-byte delegated-management encryption key.
             dam_mac_key: Sixteen-byte delegated-management MAC key.
             random_prefix: Seven-byte random prefix used by the cryptogram.
@@ -1002,15 +1008,23 @@ class Reader:
             DfcError: If reader processing fails.
         """
 
-        version = N.unsigned(initial_version, 8, "initial_version")
-        framing = self._native_framing()
-        values = [
-            N.byte_pointer(v)
-            for v in (header, dam_encryption_key, dam_mac_key, random_prefix, initial_key)
-        ]
-        try:
-            with self._lock:
-                self._open()
+        with self._lock:
+            self._open()
+            version = N.unsigned(initial_version, 8, "initial_version")
+            if len(header) != 10:
+                raise ValueError("delegated-application header must be 10 bytes")
+            if len(dam_encryption_key) != 16 or len(dam_mac_key) != 16:
+                raise ValueError("delegated-management keys must be 16 bytes")
+            if len(random_prefix) != 7:
+                raise ValueError("delegated-application random prefix must be 7 bytes")
+            if len(initial_key) not in (8, 16, 24):
+                raise ValueError("initial application key must be 8, 16, or 24 bytes")
+            framing = self._native_framing()
+            values = [
+                N.byte_pointer(v)
+                for v in (header, dam_encryption_key, dam_mac_key, random_prefix, initial_key)
+            ]
+            try:
                 status = N.library().dfc_ffi_reader_create_delegated_application_begin(
                     self._exchange,
                     self._session,
@@ -1026,11 +1040,11 @@ class Reader:
                 )
                 N.raise_status(status)
                 return self._run()
-        finally:
-            for (buffer, _), value in zip(
-                values, (header, dam_encryption_key, dam_mac_key, random_prefix, initial_key)
-            ):
-                C.memset(buffer, 0, len(value))
+            finally:
+                for (buffer, _), value in zip(
+                    values, (header, dam_encryption_key, dam_mac_key, random_prefix, initial_key)
+                ):
+                    C.memset(buffer, 0, len(value))
 
     def change_key_cryptogram(
         self, key_no: int, new_key: bytes, current_key: bytes, *, aes_key: bool, new_version: int
@@ -1068,7 +1082,7 @@ class Reader:
                     key_number,
                     newp,
                     len(new_key),
-                    oldp,
+                    oldp if current_key else None,
                     int(aes_key),
                     version,
                 )
