@@ -721,10 +721,13 @@ def test_mismatched_native_layout_is_rejected_before_handles() -> None:
         _native.require_layout_fingerprint(_native.layout_fingerprint() ^ 1)
 
 
+@pytest.mark.layout_mismatch
 def test_mismatched_native_library_fails_before_handle_creation() -> None:
+    assert os.environ.get("DFC_EXPECT_LAYOUT_MISMATCH") == "1", (
+        "layout mismatch test requires DFC_EXPECT_LAYOUT_MISMATCH=1"
+    )
     library = os.environ.get("DFC_MISMATCH_LIBRARY_PATH")
-    if not library:
-        pytest.skip("mismatched native test library was not built")
+    assert library, "layout mismatch test requires DFC_MISMATCH_LIBRARY_PATH"
     environment = os.environ.copy()
     environment["DFC_LIBRARY_PATH"] = library
     process = subprocess.run(

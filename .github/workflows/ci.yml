@@ -68,6 +68,8 @@ jobs:
         run: python3 tests/test_check_stack_usage.py
       - name: Test CI unit workflow policy
         run: python3 tests/test_ci_unit_workflow.py
+      - name: Test optimized Python policy gates
+        run: python3 tests/test_optimized_policy_gates.py
       - name: Test Rust target initialization policy
         run: python3 tests/test_rust_target_init.py
       - name: Test host-suite Makefile contract
@@ -549,9 +551,12 @@ jobs:
       - name: Test the installed binding and transceive example
         run: |
           wheel=$(find bindings/python/dist -name '*.whl' -print -quit)
-          DFC_MISMATCH_LIBRARY_PATH="$PWD/mismatch/libdfc.so" DFC_LIBRARY_PATH= \
-            uv run --python 3.12 --isolated --with "$wheel" --with pytest \
+          DFC_LIBRARY_PATH= uv run --python 3.12 --isolated --with "$wheel" --with pytest \
             pytest bindings/python/tests
+          DFC_EXPECT_LAYOUT_MISMATCH=1 \
+            DFC_MISMATCH_LIBRARY_PATH="$PWD/mismatch/libdfc.so" DFC_LIBRARY_PATH= \
+            uv run --python 3.12 --isolated --with "$wheel" --with pytest \
+            pytest bindings/python/tests -m layout_mismatch
           # The same file runs above; this repeat prints the replayed/skipped counts.
           DFC_LIBRARY_PATH= uv run --python 3.12 --isolated --with "$wheel" --with pytest \
             pytest bindings/python/tests/test_replay_plans.py -s

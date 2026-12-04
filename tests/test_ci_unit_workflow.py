@@ -12,6 +12,11 @@ ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
 DOTNET_TEST_SCRIPT = ROOT / "scripts" / "test-dotnet.sh"
 RUST_EXAMPLE_MANIFEST = ROOT / "examples" / "rust-virtual-picc" / "Cargo.toml"
+PYTHON_CONFIG = ROOT / "bindings" / "python" / "pyproject.toml"
+PYTHON_NATIVE_TESTS = ROOT / "bindings" / "python" / "tests" / "test_native.py"
+DOTNET_LAYOUT_TESTS = (
+    ROOT / "bindings" / "dotnet" / "tests" / "Dfc.Tests" / "LayoutCompatibilityTests.cs"
+)
 MATRIX_KEYS = ("label", "backend", "sanitize", "cc", "release", "packages")
 
 
@@ -114,6 +119,28 @@ class UnitWorkflowTests(unittest.TestCase):
         self.assertIn("FullyQualifiedName~ReplayPlanTests", script)
         self.assertIn("examples/credentials/v7-minimal.dfcb", script)
         self.assertNotIn("dotnet test bindings/dotnet/Dfc.sln", workflow)
+
+    def test_layout_mismatch_jobs_fail_without_their_required_fixture(self) -> None:
+        workflow = workflow_text()
+        python_config = tomllib.loads(PYTHON_CONFIG.read_text(encoding="utf-8"))
+        python_tests = PYTHON_NATIVE_TESTS.read_text(encoding="utf-8")
+        dotnet_tests = DOTNET_LAYOUT_TESTS.read_text(encoding="utf-8")
+
+        pytest_config = python_config["tool"]["pytest"]["ini_options"]
+        self.assertIn("not layout_mismatch", pytest_config["addopts"])
+        self.assertIn("@pytest.mark.layout_mismatch", python_tests)
+        self.assertNotIn("pytest.skip", python_tests)
+        self.assertIn('DFC_EXPECT_LAYOUT_MISMATCH") == "1"', python_tests)
+        self.assertIn("pytest bindings/python/tests -m layout_mismatch", workflow)
+        self.assertIn("DFC_EXPECT_LAYOUT_MISMATCH=1", workflow_job("python"))
+
+        self.assertIn(
+            '[Explicit("requires the deliberately incompatible native library")]', dotnet_tests
+        )
+        self.assertNotIn("Assert.Ignore", dotnet_tests)
+        self.assertIn(
+            "layout mismatch test requires DFC_EXPECT_LAYOUT_MISMATCH=1", dotnet_tests
+        )
 
     def test_pull_requests_run_once_and_superseded_runs_are_cancelled(self) -> None:
         workflow = workflow_text()
