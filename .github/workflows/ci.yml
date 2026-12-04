@@ -135,7 +135,7 @@ jobs:
           path: dependencies/tiny-crypto-c
       - name: Build and inspect source archives
         run: |
-          version=2.0.0
+          version=2.1.0
           mkdir -p dist
           git archive --format=tar.gz --prefix="dfc-core-$version/" \
             -o "dist/dfc-core-$version.tar.gz" HEAD
@@ -149,7 +149,7 @@ jobs:
             --zip "dist/dfc-core-$version.zip"
       - name: Smoke-build the source entry point from both archives
         run: |
-          version=2.0.0
+          version=2.1.0
           python3 scripts/check-release-artifacts.py smoke \
             --version "$version" --tar "dist/dfc-core-$version.tar.gz" \
             --zip "dist/dfc-core-$version.zip" \

@@ -41,10 +41,10 @@ class ReleaseInventoryTests(unittest.TestCase):
 
     def test_complete_artifact_directory_is_accepted(self) -> None:
         files = (
-            "dfc-core-2.0.0.tar.gz",
-            "dfc-core-2.0.0.zip",
+            "dfc-core-2.1.0.tar.gz",
+            "dfc-core-2.1.0.zip",
             *(
-                f"dfc-core-native-{target}-2.0.0.zip"
+                f"dfc-core-native-{target}-2.1.0.zip"
                 for target in (
                     "linux-x64",
                     "linux-arm64",
@@ -54,20 +54,20 @@ class ReleaseInventoryTests(unittest.TestCase):
                     "win-arm64",
                 )
             ),
-            "dfc_core-2.0.0.tar.gz",
-            "dfc_core-2.0.0-cp312-cp312-manylinux_2_17_x86_64.whl",
-            "dfc_core-2.0.0-cp312-cp312-manylinux_2_17_aarch64.whl",
-            "dfc_core-2.0.0-cp312-cp312-macosx_10_13_x86_64.whl",
-            "dfc_core-2.0.0-cp312-cp312-macosx_11_0_arm64.whl",
-            "dfc_core-2.0.0-cp312-cp312-win_amd64.whl",
-            "dfc-core-sys-2.0.0.crate",
-            "dfc-core-2.0.0.crate",
-            "dfc-core-2.0.0.jar",
-            "dfc-core-2.0.0-sources.jar",
-            "dfc-core-2.0.0-javadoc.jar",
-            "dfc-core-2.0.0.pom",
+            "dfc_core-2.1.0.tar.gz",
+            "dfc_core-2.1.0-cp312-cp312-manylinux_2_17_x86_64.whl",
+            "dfc_core-2.1.0-cp312-cp312-manylinux_2_17_aarch64.whl",
+            "dfc_core-2.1.0-cp312-cp312-macosx_10_13_x86_64.whl",
+            "dfc_core-2.1.0-cp312-cp312-macosx_11_0_arm64.whl",
+            "dfc_core-2.1.0-cp312-cp312-win_amd64.whl",
+            "dfc-core-sys-2.1.0.crate",
+            "dfc-core-2.1.0.crate",
+            "dfc-core-2.1.0.jar",
+            "dfc-core-2.1.0-sources.jar",
+            "dfc-core-2.1.0-javadoc.jar",
+            "dfc-core-2.1.0.pom",
             *(
-                f"dfc-core-2.0.0-{target}.jar"
+                f"dfc-core-2.1.0-{target}.jar"
                 for target in (
                     "linux-x86_64",
                     "linux-aarch64",
@@ -77,12 +77,12 @@ class ReleaseInventoryTests(unittest.TestCase):
                     "windows-aarch64",
                 )
             ),
-            "dfc-core-android-2.0.0.aar",
-            "dfc-core-android-2.0.0-sources.jar",
-            "dfc-core-android-2.0.0-javadoc.jar",
-            "dfc-core-android-2.0.0.pom",
-            "Dfc.2.0.0.nupkg",
-            "Dfc.2.0.0.snupkg",
+            "dfc-core-android-2.1.0.aar",
+            "dfc-core-android-2.1.0-sources.jar",
+            "dfc-core-android-2.1.0-javadoc.jar",
+            "dfc-core-android-2.1.0.pom",
+            "Dfc.2.1.0.nupkg",
+            "Dfc.2.1.0.snupkg",
             "SHA256SUMS",
         )
         with tempfile.TemporaryDirectory() as directory:
@@ -182,7 +182,7 @@ class ReleaseInventoryTests(unittest.TestCase):
             "win-arm64": "libdfc.dll",
         }
         with tempfile.TemporaryDirectory() as directory:
-            package = Path(directory) / "Dfc.2.0.0.nupkg"
+            package = Path(directory) / "Dfc.2.1.0.nupkg"
             with zipfile.ZipFile(package, "w") as archive:
                 for rid, library in expected.items():
                     archive.writestr(f"runtimes/{rid}/native/{library}", b"")

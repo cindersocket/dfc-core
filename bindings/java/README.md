@@ -10,12 +10,12 @@ Add the Java artifact and the native classifier for the deployment target:
 <dependency>
   <groupId>com.cindersocket</groupId>
   <artifactId>dfc-core</artifactId>
-  <version>2.0.0</version>
+  <version>2.1.0</version>
 </dependency>
 <dependency>
   <groupId>com.cindersocket</groupId>
   <artifactId>dfc-core</artifactId>
-  <version>2.0.0</version>
+  <version>2.1.0</version>
   <classifier>linux-x86_64</classifier>
 </dependency>
 ```

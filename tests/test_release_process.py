@@ -135,7 +135,7 @@ class ReleaseProcessTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIn(text, self.guide + workflow)
 
-    def test_android_archive_smoke_retries_the_shared_ndk_version(self) -> None:
+    def test_android_archive_smoke_uses_shared_ndk_version_without_retries(self) -> None:
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         gradle_properties = (ROOT / "bindings/android/gradle.properties").read_text(
             encoding="utf-8"
@@ -147,11 +147,14 @@ class ReleaseProcessTests(unittest.TestCase):
         self.assertRegex(gradle_properties, r"(?m)^dfc\.ndkVersion=\d+(?:\.\d+)+$")
         self.assertIn('providers.gradleProperty("dfc.ndkVersion").get()', android_build)
         self.assertEqual(workflow.count("./scripts/install-android-ndk.sh"), 2)
+        self.assertEqual(workflow.count("cache: gradle"), 2)
+        self.assertNotIn("for attempt in 1 2 3", workflow)
+        self.assertNotIn("Android build attempt $attempt/3 failed", workflow)
         self.assertIn("if: matrix.entry_point == 'android'", workflow)
-        self.assertIn("max_attempts=3", installer)
-        self.assertIn('rm -rf "$ANDROID_SDK_ROOT/ndk/$ndk_version"', installer)
+        self.assertNotIn("max_attempts", installer)
+        self.assertNotIn('rm -rf "$ANDROID_SDK_ROOT/ndk/$ndk_version"', installer)
 
-    def test_android_ndk_installer_retries_after_scoped_cleanup(self) -> None:
+    def test_android_ndk_installer_fails_after_one_attempt(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             sdk = root / "sdk"
@@ -167,7 +170,7 @@ class ReleaseProcessTests(unittest.TestCase):
                 '[[ -f "$SDKMANAGER_ATTEMPTS" ]] && count="$(cat "$SDKMANAGER_ATTEMPTS")"\n'
                 "count=$((count + 1))\n"
                 'printf "%s" "$count" > "$SDKMANAGER_ATTEMPTS"\n'
-                '[[ "$count" -ge 2 ]]\n',
+                "exit 1\n",
                 encoding="utf-8",
             )
             fake_sdkmanager.chmod(0o755)
@@ -179,14 +182,15 @@ class ReleaseProcessTests(unittest.TestCase):
                 }
             )
 
-            subprocess.run(
+            result = subprocess.run(
                 [str(ROOT / "scripts/install-android-ndk.sh")],
-                check=True,
+                check=False,
                 env=environment,
             )
 
-            self.assertEqual(attempts.read_text(encoding="utf-8"), "2")
-            self.assertFalse(partial.exists())
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(attempts.read_text(encoding="utf-8"), "1")
+            self.assertTrue(partial.exists())
 
     def test_release_consumers_use_portable_install_locations(self) -> None:
         workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")

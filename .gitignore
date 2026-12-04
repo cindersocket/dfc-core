@@ -29,5 +29,4 @@ examples/dotnet/obj/
 examples/rust-virtual-picc/target/
 central-bundle.zip
 tests/*.exe
-tests/package-consumer/
 examples/android/.gradle/

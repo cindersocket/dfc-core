@@ -4,7 +4,7 @@ dfc-core releases are cut from a clean `master` checkout. Source archives and
 every supported binding package are built from the same validated commit. The
 complete contract is in `release-artifacts.json`.
 
-## Version 2.0 artifact contract
+## Version 2.1 artifact contract
 
 The GitHub release contains the complete verified artifact bundle, including:
 
@@ -39,7 +39,7 @@ artifacts from both source archives and exercises their consumer entry points:
    ```sh
    ./scripts/check-format.sh
    python3 tests/test_check_docs.py
-python3 tests/test_binding_documentation_ci.py
+   python3 tests/test_binding_documentation_ci.py
    python3 tests/test_check_stack_usage.py
    python3 tests/test_ci_unit_workflow.py
    python3 tests/test_check_version.py
@@ -113,7 +113,7 @@ Set the release version explicitly, and ensure the target is the validated
 release commit:
 
 ```sh
-version=2.0.0
+version=2.1.0
 python3 scripts/release-notes.py "$version" > release-notes.md
 git tag -s -a "v$version" -m "dfc-core $version"
 git tag -v "v$version"

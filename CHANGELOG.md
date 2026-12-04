@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (Unreleased)
+## 2.1.0 (Unreleased)
 
 - Advance credential writers to version 7 for the application
   `Delete With AppMaster` field. Readers continue to accept versions 4 through
@@ -19,6 +19,8 @@
   reader frame size both allow them.
 - Add physical-card captures for additional access-right limits and
   two-application transactions, including the rejected eighth rights set.
+## 2.0.0 (2026-10-25)
+
 - Add allocation-free AN10922 key diversification for AES-128, two-key TDEA,
   and three-key TDEA, including DESFire key-version preservation (#19).
 - Add allocation-free typed decoders for GetVersion, application and file

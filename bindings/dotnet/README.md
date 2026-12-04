@@ -7,7 +7,7 @@ core; the managed layer owns resources and adapts transports.
 Install the package, which selects its native library from `runtimes/`:
 
 ```xml
-<PackageReference Include="Dfc" Version="2.0.0" />
+<PackageReference Include="Dfc" Version="2.1.0" />
 ```
 
 ## API map

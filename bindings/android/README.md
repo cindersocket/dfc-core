@@ -20,7 +20,7 @@ Install the published AAR from Maven Central:
 
 ```kotlin
 dependencies {
-    implementation("com.cindersocket:dfc-core-android:2.0.0")
+    implementation("com.cindersocket:dfc-core-android:2.1.0")
 }
 ```
 

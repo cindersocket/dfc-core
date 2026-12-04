@@ -34,13 +34,4 @@ else
     fi
 fi
 
-attempt=1
-max_attempts=3
-
-while ! "$sdkmanager_command" --sdk_root="$ANDROID_SDK_ROOT" "ndk;$ndk_version"; do
-    if ((attempt >= max_attempts)); then
-        exit 1
-    fi
-    rm -rf "$ANDROID_SDK_ROOT/ndk/$ndk_version"
-    attempt=$((attempt + 1))
-done
+"$sdkmanager_command" --sdk_root="$ANDROID_SDK_ROOT" "ndk;$ndk_version"

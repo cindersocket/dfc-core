@@ -31,8 +31,10 @@ manifest, and then publishes those same bytes. PyPI, NuGet, and crates.io use
 short-lived identity tokens. Maven Central signing and portal credentials are
 confined to its release environment.
 
-The `2.0.0` entry remains unreleased. Manual runs with `publish: false` perform
-the complete validation path and stop after uploading the verified bundle.
+Version `2.0.0` was released from the signed `v2.0.0` tag. The repository is
+preparing the unified `2.1.0` package set. Manual runs with `publish: false`
+perform the complete validation path and stop after uploading the verified
+bundle.
 
 Before the first publication, protect the `release`, `pypi`, `crates-io`,
 `nuget`, and `maven-central` environments. Register `release.yml` as the PyPI,
