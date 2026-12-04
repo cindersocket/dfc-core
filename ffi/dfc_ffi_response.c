@@ -6,10 +6,10 @@
 
 #if DFC_ENABLE_READER
 _Static_assert(
-    (int)DFC_FFI_RESPONSE_OK == (int)DfcResponseDecodeOk &&
-        (int)DFC_FFI_RESPONSE_MALFORMED == (int)DfcResponseDecodeMalformed &&
-        (int)DFC_FFI_RESPONSE_UNSUPPORTED == (int)DfcResponseDecodeUnsupported &&
-        (int)DFC_FFI_RESPONSE_BUFFER_TOO_SMALL == (int)DfcResponseDecodeBufferTooSmall,
+    DFC_FFI_RESPONSE_OK == 0 && DfcResponseDecodeOk == 0 && DFC_FFI_RESPONSE_MALFORMED == 1 &&
+        DfcResponseDecodeMalformed == 1 && DFC_FFI_RESPONSE_UNSUPPORTED == 2 &&
+        DfcResponseDecodeUnsupported == 2 && DFC_FFI_RESPONSE_BUFFER_TOO_SMALL == 3 &&
+        DfcResponseDecodeBufferTooSmall == 3,
     "FFI response status values drifted");
 #endif
 

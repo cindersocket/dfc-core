@@ -407,7 +407,7 @@ static MunitResult
     munit_assert_size(c.key_pool_used, ==, expected_key_bytes);
     munit_assert_true(
         DFC_KEY_POOL_SIZE - c.key_pool_used < 2u * DFC_AES_KEY_LENGTH ||
-        c.num_apps == DFC_MAX_APPS);
+        c.num_apps == (uint8_t)DFC_MAX_APPS);
     munit_assert_size(c.key_set_metadata_pool_used, <=, DFC_KEY_SET_METADATA_POOL_SIZE);
     for(size_t keys = 1; keys <= DFC_MAX_KEYS; keys++) {
         for(size_t sets = DFC_KEY_SET_MINIMUM_COUNT; sets <= DFC_MAX_KEY_SETS; sets++) {
