@@ -52,7 +52,7 @@ def inspect_card(credential_path: Path) -> tuple[str, str, bytes]:
 
 
 def main() -> None:
-    default_credential = Path(__file__).parents[1] / "credentials" / "v6-maximal.dfcb"
+    default_credential = Path(__file__).parents[1] / "credentials" / "v7-maximal.dfcb"
     parser = argparse.ArgumentParser(
         description="Read a public data file by transceiving with a dfc-core virtual card."
     )
@@ -61,7 +61,7 @@ def main() -> None:
         nargs="?",
         type=Path,
         default=default_credential,
-        help="credential to emulate (default: examples/credentials/v6-maximal.dfcb)",
+        help="credential to emulate (default: examples/credentials/v7-maximal.dfcb)",
     )
     args = parser.parse_args()
 

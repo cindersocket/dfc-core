@@ -32,6 +32,13 @@ DfcFile* dfc_credential_find_file_in_app(
     return file_number == encrypted_file.number ? &encrypted_file : NULL;
 }
 
+DfcFile*
+    dfc_emulator_find_selected_file(DfcEmulator* emulator, uint8_t selector, uint8_t* file_number) {
+    if(file_number) *file_number = selector;
+    return dfc_credential_find_file_in_app(
+        emulator->credential, emulator->selected_app_index, selector);
+}
+
 bool dfc_ev2_encrypt_data(
     const uint8_t encryption_key[DFC_AES_KEY_LENGTH],
     DfcEv2Direction direction,

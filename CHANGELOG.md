@@ -1,7 +1,24 @@
 # Changelog
 
-## 2.0.0 (2026-10-25)
+## 2.0.0 (Unreleased)
 
+- Advance credential writers to version 7 for the application
+  `Delete With AppMaster` field. Readers continue to accept versions 4 through
+  6, and saving a loaded version 6 credential upgrades it to version 7.
+- Allow delegated applications to replace an occupied slot with the same AID
+  while keeping failed replacement attempts atomic.
+- Add a physical-card capture for same-AID delegated replacement and raw
+  ISO-DEP ProximityCheck framing coverage around captured card payloads.
+- Preserve up to seven additional file access-right sets in credentials and
+  expose them through ABI 9.
+- Complete two-application selection and transactions, including secondary
+  authentication, file access, commit, and rollback behavior.
+- Enable ProximityCheck, 16 KiB and 32 KiB storage, and memory-bounded
+  application capacity in the full EV2 profile.
+- Negotiate ISO-DEP response blocks up to 256 bytes when a configured ATS and
+  reader frame size both allow them.
+- Add physical-card captures for additional access-right limits and
+  two-application transactions, including the rejected eighth rights set.
 - Add allocation-free AN10922 key diversification for AES-128, two-key TDEA,
   and three-key TDEA, including DESFire key-version preservation (#19).
 - Add allocation-free typed decoders for GetVersion, application and file

@@ -3738,6 +3738,62 @@
         "replayable": true,
         "steps": 9
       }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_2k_additional_access_rights.vec",
+      "sha256": "3a964b1ebed704c7b5c54e3c1e76683dce06067eb0f6a81d6cd62929dd0ece34",
+      "size": 4869,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "genuine EV3 2K accepts seven additional access-right sets and rejects eight",
+        "case-id": "hardware-physical-ev3-2k-additional-access-rights",
+        "source": "physical-card-pcsc",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 55
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_2k_delegated_same_aid_replacement.vec",
+      "sha256": "6902e7e8f54def96508298ed385771671e8bc1aeda12c4a98aaaf80593bb7bc3",
+      "size": 1843,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "genuine EV3 2K replaces a delegated application with the same AID",
+        "case-id": "hardware-physical-ev3-2k-delegated-same-aid-replacement",
+        "source": "physical-card-pcsc",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 12
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_2k_two_app_transaction.vec",
+      "sha256": "93c6b145091a749ae1d53326a92c7a186cf6d97052673b0b932f20338202db4b",
+      "size": 4525,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "genuine EV3 2K commits one transaction across two selected applications",
+        "case-id": "hardware-physical-ev3-2k-two-app-transaction",
+        "source": "physical-card-pcsc",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 55
+      }
+    },
+    {
+      "path": "v7/synthetic/iso_dep_proximity_captured_payloads.vec",
+      "sha256": "8e03d1e6402de3f70b0351c5c4e26c3d828695af58adcb73e1a6d8ca036aa394",
+      "size": 958,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "raw ISO-DEP proximity check around captured EV3 payloads",
+        "case-id": "iso-dep-proximity-captured-payloads",
+        "source": "derived-from-physical-card-payload-capture",
+        "origin": "synthetic",
+        "replayable": true,
+        "steps": 7
+      }
     }
   ]
 }

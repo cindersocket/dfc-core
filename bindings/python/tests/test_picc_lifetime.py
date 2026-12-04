@@ -10,7 +10,7 @@ import pytest
 
 from dfc_core import Credential, InvalidArgumentError, RandomSourceError, VirtualPicc, _native
 
-FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v6-minimal.dfcb"
+FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v7-minimal.dfcb"
 GET_CHALLENGE = bytes.fromhex("0084000008")
 
 

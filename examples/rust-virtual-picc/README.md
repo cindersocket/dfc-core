@@ -13,7 +13,7 @@ cargo run --manifest-path examples/rust-virtual-picc/Cargo.toml
 
 Expected output starts with the card identity and ends with the full 28-byte
 version payload. Exact values come from
-[`v6-minimal.dfcb`](../credentials/v6-minimal.dfcb), a public synthetic test
+[`v7-minimal.dfcb`](../credentials/v7-minimal.dfcb), a public synthetic test
 credential.
 
 Pass another `.dfc` or `.dfcb` credential to inspect it instead:

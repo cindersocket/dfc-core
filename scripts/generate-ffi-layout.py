@@ -318,7 +318,13 @@ def dotnet_registry(constants: list[tuple[str, int]], structs: list[tuple[str, l
         lines.append(f"        hash = LayoutWord(hash, (ulong)sizeof({dotnet_type}));")
         for field in fields:
             managed = "".join(part[0].upper() + part[1:] for part in field.split("_"))
-            managed = managed.replace("2k", "2K").replace("4k", "4K").replace("8k", "8K")
+            managed = (
+                managed.replace("2k", "2K")
+                .replace("4k", "4K")
+                .replace("8k", "8K")
+                .replace("16k", "16K")
+                .replace("32k", "32K")
+            )
             lines.append(
                 f"        hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<{dotnet_type}>(nameof({dotnet_type}.{managed})));"
             )

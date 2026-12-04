@@ -210,11 +210,11 @@ class ReleaseProcessTests(unittest.TestCase):
         fixture_dir = ROOT / "bindings/rust/dfc-core/tests/fixtures"
         fixtures = {
             "authentication-boundaries.txt": ROOT / "tests/authentication-boundaries.txt",
-            "v6-minimal.dfcb": ROOT / "examples/credentials/v6-minimal.dfcb",
-            "v6-minimal.dfc": ROOT / "examples/credentials/v6-minimal.dfc",
-            "v6-maximal.dfcb": ROOT / "examples/credentials/v6-maximal.dfcb",
-            "v6-maximal.dfc": ROOT / "examples/credentials/v6-maximal.dfc",
-            "v6-auth-commands.dfcb": ROOT / "examples/credentials/v6-auth-commands.dfcb",
+            "v7-minimal.dfcb": ROOT / "examples/credentials/v7-minimal.dfcb",
+            "v7-minimal.dfc": ROOT / "examples/credentials/v7-minimal.dfc",
+            "v7-maximal.dfcb": ROOT / "examples/credentials/v7-maximal.dfcb",
+            "v7-maximal.dfc": ROOT / "examples/credentials/v7-maximal.dfc",
+            "v7-auth-commands.dfcb": ROOT / "examples/credentials/v7-auth-commands.dfcb",
             "command-constructor-vectors.txt": ROOT / "tests/command-constructor-vectors.txt",
             "command-constructor-boundaries.txt": ROOT / "tests/command-constructor-boundaries.txt",
             "iso7816-helper-vectors.txt": ROOT / "tests/iso7816-helper-vectors.txt",

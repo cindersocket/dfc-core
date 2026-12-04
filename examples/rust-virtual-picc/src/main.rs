@@ -110,7 +110,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let path = std::env::args_os().nth(1);
     let credential = match &path {
         Some(path) => std::fs::read(path)?,
-        None => include_bytes!("../../credentials/v6-minimal.dfcb").to_vec(),
+        None => include_bytes!("../../credentials/v7-minimal.dfcb").to_vec(),
     };
     let report = inspect_virtual_card(&credential)?;
     println!("UID: {}", hex(&report.uid));
@@ -138,7 +138,7 @@ mod tests {
 
     #[test]
     fn synthetic_card_completes_the_get_version_lifecycle() {
-        let report = inspect_virtual_card(include_bytes!("../../credentials/v6-minimal.dfcb"))
+        let report = inspect_virtual_card(include_bytes!("../../credentials/v7-minimal.dfcb"))
             .expect("virtual-card lifecycle");
 
         assert_eq!(report.raw.len(), 28);

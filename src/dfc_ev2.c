@@ -14,8 +14,7 @@ static DfcFile* target_file(DfcEmulator* emulator, const uint8_t* command, size_
         return NULL;
     DfcEv2CommandMetadata metadata = dfc_ev2_command_metadata(command[0]);
     if(!dfc_ev2_command_has(&metadata, DfcEv2CommandTargetsFile)) return NULL;
-    return dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, command[1]);
+    return dfc_emulator_find_selected_file(emulator, command[1], NULL);
 }
 
 static bool command_file_access(uint8_t command, DfcFileAccess* access) {

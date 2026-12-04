@@ -125,6 +125,9 @@ public sealed record DfcFile(
     /// <summary>ISO file identifier.</summary>
     public ushort? IsoFileId { get; init; }
 
+    /// <summary>Additional access-right sets in wire order.</summary>
+    public ushort[] AdditionalAccessRights { get; init; } = [];
+
     /// <summary>Secure dynamic messaging, when enabled.</summary>
     public DfcSdmConfiguration? Sdm { get; init; }
 

@@ -6,7 +6,7 @@ from types import ModuleType
 
 ROOT = Path(__file__).parents[3]
 EXAMPLE = ROOT / "examples" / "python" / "virtual_card.py"
-CREDENTIAL = ROOT / "examples" / "credentials" / "v6-maximal.dfcb"
+CREDENTIAL = ROOT / "examples" / "credentials" / "v7-maximal.dfcb"
 
 
 def _load_example() -> ModuleType:

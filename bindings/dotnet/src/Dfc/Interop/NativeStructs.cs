@@ -17,6 +17,8 @@ internal unsafe struct NativeCapabilities
     public byte Storage2K;
     public byte Storage4K;
     public byte Storage8K;
+    public byte Storage16K;
+    public byte Storage32K;
     public byte Ev2SecureMessaging;
     public byte Iso7816;
     public byte TransactionMac;
@@ -194,9 +196,11 @@ internal unsafe struct NativeFile
     public ushort AccessRights;
     public ushort IsoFileId;
     public ushort SdmAccessRights;
+    public fixed ushort AdditionalAccessRights[7];
     public byte Number;
     public byte Type;
     public byte CommSettings;
+    public byte AdditionalAccessRightsCount;
     public byte HasIsoFileId;
     public byte ContentsComplete;
     public byte TransactionPending;

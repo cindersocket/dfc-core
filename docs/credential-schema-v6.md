@@ -1,5 +1,9 @@
 # DFC credential schema, version 6
 
+This is the archived version 6 schema. Current writers emit version 7; current
+readers load version 6 transparently and write version 7 on the next save. See
+the [current schema](credential-schema-v7.md) and [migration guide](credential-migration.md).
+
 This is the complete field layout for the canonical `.dfc` text and `.dfcb`
 binary encodings. The [format specification](credential-format-v6.md) defines
 version compatibility, authentication rules, and feature constraints. The

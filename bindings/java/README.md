@@ -114,12 +114,12 @@ javac --release 17 -d build-jni/java \
   examples/java/DfcTransceiveExample.java
 java -cp build-jni/java com.cindersocket.dfc.DfcSecretLifetimeTest
 java -Djava.library.path=build-jni -cp build-jni/java DfcJniSmokeTest \
-  examples/credentials/v6-minimal.dfc examples/credentials/v6-maximal.dfc
+  examples/credentials/v7-minimal.dfc examples/credentials/v7-maximal.dfc
 java -Djava.library.path=build-jni -cp build-jni/java DfcJniReplayRandomTest \
-  examples/credentials/v6-minimal.dfc
+  examples/credentials/v7-minimal.dfc
 java -Djava.library.path=build-jni -cp build-jni/java DfcAdvancedApiTest
 java -Djava.library.path=build-jni -cp build-jni/java DfcTransceiveExample \
-  examples/credentials/v6-minimal.dfc
+  examples/credentials/v7-minimal.dfc
 javadoc -quiet -public -Xdoclint:all -Werror \
   -d build-jni/javadoc \
   bindings/java/src/main/java/com/cindersocket/dfc/*.java

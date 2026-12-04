@@ -75,6 +75,16 @@ static size_t find_unique_u16(uint8_t* encoded, size_t length, uint16_t value) {
     return found;
 }
 
+static void set_encoded_version(uint8_t* encoded, size_t length, uint8_t version) {
+    for(size_t i = 0; i + 2 < length; i++) {
+        if(encoded[i] == 0x80 && encoded[i + 1] == 0x01 && encoded[i + 2] == DFC_FORMAT_VERSION) {
+            encoded[i + 2] = version;
+            return;
+        }
+    }
+    munit_error("credential version field not found");
+}
+
 static void downgrade_v6_auth_fields(uint8_t* encoded, size_t length, uint8_t version) {
     bool changed_version = false;
     bool changed_picc_auth = false;
@@ -313,6 +323,35 @@ static MunitResult test_round_trip(const MunitParameter params[], void* data) {
     return MUNIT_OK;
 }
 
+static MunitResult
+    test_additional_access_rights_round_trip(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcCredential src;
+    memset(&src, 0, sizeof(src));
+    build_basic(&src);
+    src.card.generation = DfcGenerationEv2;
+    DfcFile* file = add_data_file(&src, 0x01, 32, NULL, 0, false);
+    file->comm_settings = DFC_FILE_OPTION_ADDITIONAL_RIGHTS;
+    file->access_rights = 0x0FF0;
+    file->additional_access_rights_count = 2;
+    file->additional_access_rights[0] = 0x0FFF;
+    file->additional_access_rights[1] = 0xF0FF;
+
+    uint8_t encoded[DFC_DER_MAX_SIZE];
+    size_t encoded_len = 0;
+    munit_assert_int(dfc_der_encode(&src, encoded, sizeof(encoded), &encoded_len), ==, DfcDerOk);
+
+    DfcCredential decoded;
+    memset(&decoded, 0, sizeof(decoded));
+    munit_assert_int(dfc_der_decode(&decoded, encoded, encoded_len), ==, DfcDerOk);
+    munit_assert_size(decoded.num_files, ==, 1);
+    munit_assert_uint8(decoded.files[0].additional_access_rights_count, ==, 2);
+    munit_assert_uint16(decoded.files[0].additional_access_rights[0], ==, 0x0FFF);
+    munit_assert_uint16(decoded.files[0].additional_access_rights[1], ==, 0xF0FF);
+    return MUNIT_OK;
+}
+
 static MunitResult test_version_override_round_trip(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -442,16 +481,16 @@ static MunitResult test_rejections(const MunitParameter params[], void* data) {
     munit_assert_int(dfc_der_decode(&dst, bad_rights, good_len), ==, DfcDerMalformed);
     munit_assert_memory_equal(sizeof(dst), &dst, &empty_credential);
 
-    // Version 6 is later than this implementation, so unsupported rather than malformed.
-    uint8_t v6[DFC_DER_MAX_SIZE];
-    memcpy(v6, good, good_len);
+    // A later version is unsupported rather than malformed.
+    uint8_t future[DFC_DER_MAX_SIZE];
+    memcpy(future, good, good_len);
     for(size_t i = 0; i + 2 < good_len; i++) {
-        if(v6[i] == 0x80 && v6[i + 1] == 0x01 && v6[i + 2] == DFC_FORMAT_VERSION) {
-            v6[i + 2] = DFC_FORMAT_VERSION + 1;
+        if(future[i] == 0x80 && future[i + 1] == 0x01 && future[i + 2] == DFC_FORMAT_VERSION) {
+            future[i + 2] = DFC_FORMAT_VERSION + 1;
             break;
         }
     }
-    munit_assert_int(dfc_der_decode(&dst, v6, good_len), ==, DfcDerUnsupported);
+    munit_assert_int(dfc_der_decode(&dst, future, good_len), ==, DfcDerUnsupported);
 
     // An explicit FALSE for a DEFAULT FALSE component is non-canonical.
     DfcCredential explicit_false = src;
@@ -903,6 +942,12 @@ static MunitResult test_app_delete_appmaster_roundtrip(const MunitParameter para
     munit_assert_int(dfc_der_decode(&decoded, encoded, length), ==, DfcDerOk);
     munit_assert_true(decoded.apps[0].delete_with_app_master);
 
+    uint8_t invalid_v6[DFC_DER_MAX_SIZE];
+    memcpy(invalid_v6, encoded, length);
+    set_encoded_version(invalid_v6, length, 6);
+    memset(&decoded, 0, sizeof(decoded));
+    munit_assert_int(dfc_der_decode(&decoded, invalid_v6, length), ==, DfcDerMalformed);
+
     build_basic(&src);
     src.apps[0].delete_with_app_master = false;
     munit_assert_int(dfc_der_encode(&src, encoded, sizeof(encoded), &length), ==, DfcDerOk);
@@ -912,11 +957,52 @@ static MunitResult test_app_delete_appmaster_roundtrip(const MunitParameter para
     return MUNIT_OK;
 }
 
+static MunitResult test_v6_load_upgrades_on_save(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcCredential source = {0};
+    build_basic(&source);
+    uint8_t encoded[DFC_DER_MAX_SIZE];
+    size_t length = 0;
+    munit_assert_int(dfc_der_encode(&source, encoded, sizeof(encoded), &length), ==, DfcDerOk);
+    set_encoded_version(encoded, length, 6);
+
+    DfcCredential loaded = {0};
+    munit_assert_int(dfc_der_decode(&loaded, encoded, length), ==, DfcDerOk);
+    munit_assert_false(loaded.apps[0].delete_with_app_master);
+
+    size_t upgraded_length = 0;
+    munit_assert_int(
+        dfc_der_encode(&loaded, encoded, sizeof(encoded), &upgraded_length), ==, DfcDerOk);
+    munit_assert_size(upgraded_length, ==, length);
+    bool found_v7 = false;
+    for(size_t i = 0; i + 2 < upgraded_length; i++) {
+        if(encoded[i] == 0x80 && encoded[i + 1] == 0x01 && encoded[i + 2] == DFC_FORMAT_VERSION) {
+            found_v7 = true;
+            break;
+        }
+    }
+    munit_assert_true(found_v7);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
     {"/padded-length", test_padded_length, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/round-trip", test_round_trip, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/additional-access-rights-round-trip",
+     test_additional_access_rights_round_trip,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/app-delete-appmaster-roundtrip",
      test_app_delete_appmaster_roundtrip,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/v6-load-upgrades-on-save",
+     test_v6_load_upgrades_on_save,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

@@ -206,8 +206,7 @@ void dfc_emulator_command_get_value(
     DfcEmulator* emulator,
     const uint8_t* apdu,
     DfcByteBuf* tx_buffer) {
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, apdu[1]);
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, apdu[1], NULL);
     if(!file) {
         dfc_bytebuf_append_byte(
             tx_buffer, dfc_emulator_file_lookup_failure_status(apdu[1], false));
@@ -294,8 +293,7 @@ void dfc_emulator_command_value_delta(
     uint8_t cmd,
     bool debit,
     bool limited_credit) {
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, apdu[1]);
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, apdu[1], NULL);
     if(!file) {
         dfc_bytebuf_append_byte(
             tx_buffer, dfc_emulator_file_lookup_failure_status(apdu[1], false));
@@ -663,13 +661,18 @@ cleanup:
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
 bool dfc_emulator_command_transaction_snapshot_begin(DfcEmulator* emulator) {
     if(emulator->transaction_snapshot_active) {
-        return emulator->transaction_snapshot_app_index == emulator->selected_app_index;
+        return emulator->transaction_snapshot_app_index == emulator->selected_app_index &&
+               emulator->transaction_snapshot_has_secondary ==
+                   emulator->selected_secondary_application &&
+               (!emulator->selected_secondary_application ||
+                emulator->transaction_snapshot_secondary_app_index ==
+                    emulator->selected_secondary_app_index);
     }
 
     size_t capacity = 0;
     for(size_t index = 0; index < emulator->credential->num_files; index++) {
         const DfcFile* file = &emulator->credential->files[index];
-        if(file->app_index != emulator->selected_app_index ||
+        if(!dfc_emulator_app_is_selected(emulator, file->app_index) ||
            (file->type != DFC_FILE_TYPE_BACKUP_DATA && file->type != DFC_FILE_TYPE_LINEAR_RECORD &&
             file->type != DFC_FILE_TYPE_CYCLIC_RECORD))
             continue;
@@ -681,6 +684,8 @@ bool dfc_emulator_command_transaction_snapshot_begin(DfcEmulator* emulator) {
     emulator->transaction_snapshot_pool = snapshot;
     emulator->transaction_snapshot_active = true;
     emulator->transaction_snapshot_app_index = emulator->selected_app_index;
+    emulator->transaction_snapshot_has_secondary = emulator->selected_secondary_application;
+    emulator->transaction_snapshot_secondary_app_index = emulator->selected_secondary_app_index;
     emulator->transaction_snapshot_pool_length = 0;
     emulator->transaction_snapshot_pool_capacity = capacity ? capacity : 1;
     emulator->transaction_snapshot_dirty = emulator->credential->dirty;
@@ -752,7 +757,7 @@ void dfc_emulator_command_commit_transaction(
 #endif
     for(size_t i = 0; i < emulator->credential->num_files; i++) {
         DfcFile* file = &emulator->credential->files[i];
-        if(file->app_index != emulator->selected_app_index) continue;
+        if(!dfc_emulator_app_is_selected(emulator, file->app_index)) continue;
         if((file->type == DFC_FILE_TYPE_VALUE && file->state.value.pending) ||
            file->transaction_pending)
             changed = true;
@@ -818,7 +823,8 @@ void dfc_emulator_command_abort_transaction(DfcEmulator* emulator, DfcByteBuf* t
 void dfc_emulator_command_clear_selected_app_pending_values(DfcEmulator* emulator) {
     for(size_t i = 0; i < emulator->credential->num_files; i++) {
         DfcFile* file = &emulator->credential->files[i];
-        if(file->app_index != emulator->selected_app_index || file->type != DFC_FILE_TYPE_VALUE) {
+        if(!dfc_emulator_app_is_selected(emulator, file->app_index) ||
+           file->type != DFC_FILE_TYPE_VALUE) {
             continue;
         }
         file->state.value.pending = false;

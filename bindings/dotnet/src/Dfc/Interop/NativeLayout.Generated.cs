@@ -5,7 +5,8 @@ using System.Runtime.InteropServices;
 
 internal static unsafe partial class Native
 {
-    internal const long DFC_FFI_ABI_VERSION = 8;
+    internal const long DFC_FFI_ABI_VERSION = 9;
+    internal const long DFC_FFI_MAX_ADDITIONAL_ACCESS_RIGHTS = 7;
     internal const long DFC_FFI_OK = 0;
     internal const long DFC_FFI_INVALID_ARGUMENT = -1;
     internal const long DFC_FFI_BUFFER_TOO_SMALL = -2;
@@ -64,7 +65,8 @@ internal static unsafe partial class Native
     internal static ulong ExpectedLayoutFingerprint()
     {
         var hash = 14_695_981_039_346_656_037UL;
-        hash = LayoutWord(hash, unchecked((ulong)8L));
+        hash = LayoutWord(hash, unchecked((ulong)9L));
+        hash = LayoutWord(hash, unchecked((ulong)7L));
         hash = LayoutWord(hash, unchecked((ulong)0L));
         hash = LayoutWord(hash, unchecked((ulong)-1L));
         hash = LayoutWord(hash, unchecked((ulong)-2L));
@@ -130,6 +132,8 @@ internal static unsafe partial class Native
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCapabilities>(nameof(NativeCapabilities.Storage2K)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCapabilities>(nameof(NativeCapabilities.Storage4K)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCapabilities>(nameof(NativeCapabilities.Storage8K)));
+        hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCapabilities>(nameof(NativeCapabilities.Storage16K)));
+        hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCapabilities>(nameof(NativeCapabilities.Storage32K)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCapabilities>(nameof(NativeCapabilities.Ev2SecureMessaging)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCapabilities>(nameof(NativeCapabilities.Iso7816)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCapabilities>(nameof(NativeCapabilities.TransactionMac)));
@@ -283,9 +287,11 @@ internal static unsafe partial class Native
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.AccessRights)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.IsoFileId)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.SdmAccessRights)));
+        hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.AdditionalAccessRights)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.Number)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.Type)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.CommSettings)));
+        hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.AdditionalAccessRightsCount)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.HasIsoFileId)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.ContentsComplete)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeFile>(nameof(NativeFile.TransactionPending)));

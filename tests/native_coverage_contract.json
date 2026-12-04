@@ -1407,6 +1407,12 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
+      "file": "dfc_emulator.c",
+      "function": "dfc_emulator_transaction_snapshot_owns_app",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
       "file": "dfc_emulator_commands.c",
       "function": "dfc_emulator_command_emit_payload_with_chaining_comm",
       "category": "capture-derived",
@@ -2001,6 +2007,24 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
+      "file": "dfc_emulator_access.c",
+      "function": "dfc_emulator_file_access_allowed",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_emulator_access.c",
+      "function": "dfc_emulator_file_access_is_free",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_emulator_access.c",
+      "function": "dfc_emulator_access.c:file_access_nibbles",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
       "file": "dfc_emulator_commands.c",
       "function": "dfc_emulator_ev2_execute_prepared_command",
       "category": "capture-derived",
@@ -2229,12 +2253,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator_access.c",
-      "function": "dfc_emulator_access.c:file_access_nibbles",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator_commands.c",
       "function": "dfc_emulator_ev2_reseal_native_chain",
       "category": "capture-derived",
@@ -2338,6 +2356,12 @@
     },
     {
       "file": "dfc_virtual_picc.c",
+      "function": "dfc_virtual_picc.c:iso_dep_card_max_inf",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:iso_dep_chunk_limit",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
@@ -2362,15 +2386,15 @@
     },
     {
       "file": "dfc_credential.c",
-      "function": "dfc_credential_find_transaction_mac_file",
+      "function": "dfc_credential_find_application_desfire_order",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
       "file": "dfc_credential.c",
-      "function": "dfc_credential_find_application_desfire_order",
+      "function": "dfc_credential_find_file",
       "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+      "rationale": "Compatibility lookup delegates to the capture-backed application-scoped lookup."
     },
     {
       "file": "dfc_credential.c",
@@ -2419,6 +2443,12 @@
       "function": "dfc_emulator_command_file_access_refusal_status",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_emulator_commands.c",
+      "function": "dfc_emulator_command_delegated_application_overhead_blocks",
+      "category": "capture-derived",
+      "rationale": "Internal quota calculation inherits physical provenance from delegated-application replay vectors."
     },
     {
       "file": "dfc_emulator_commands_data.c",

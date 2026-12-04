@@ -1,5 +1,9 @@
 # DFC credential format, version 6
 
+This is the archived version 6 format. Current writers emit version 7; current
+readers load version 6 transparently and write version 7 on the next save. See
+the [current format](credential-format-v7.md) and [migration guide](credential-migration.md).
+
 DFC records a complete DESFire card image in canonical `.dfc` text or `.dfcb`
 DER. Writers emit version 6. Readers accept versions 4, 5, and 6 and reject
 later versions as unsupported. The format version describes the credential

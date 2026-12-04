@@ -85,6 +85,27 @@ const uint8_t* dfc_emulator_command_auth_key(
         return emulator->credential->picc_dam_auth_key;
     }
 #endif
+    DfcApplication* auth_app = dfc_emulator_authentication_app(emulator, key_no);
+    uint8_t key_slot = key_no & 0x7Fu;
+    if((key_no & 0x80u) != 0) {
+        size_t key_len = auth_app ? auth_app->key_len : 0;
+#if DFC_ENABLE_KEY_SETS
+        if(auth_app && auth_app->num_key_sets >= DFC_KEY_SET_MINIMUM_COUNT) {
+            const uint8_t* type =
+                dfc_credential_key_set_type_const(emulator->credential, auth_app, 0);
+            key_len = type ? dfc_key_set_type_length(*type) : 0;
+        }
+#endif
+        if(key_len == 0 || key_len > factory_cap) {
+            key_len = auth_app ? dfc_credential_key_length(auth_app->key_settings_2) : 0;
+        }
+        if(key_len == 0 || key_len > factory_cap) return NULL;
+        *out_key_len = key_len;
+        const uint8_t* key = dfc_credential_key(emulator->credential, auth_app, key_slot);
+        if(key) return key;
+        memset(factory, 0, key_len);
+        return factory;
+    }
     size_t key_len = emulator_key_len(emulator);
     if(key_len == 0 || key_len > factory_cap) {
         key_len = dfc_credential_key_length(dfc_emulator_command_current_key_settings_2(emulator));
@@ -126,6 +147,12 @@ bool dfc_emulator_command_is_available_authentication_key(DfcEmulator* emulator,
        emulator->credential->picc_has_dam_keys && key_no == DFC_DAM_AUTH_KEY_NUMBER)
         return true;
 #endif
+    if((key_no & 0x80u) != 0) {
+        DfcApplication* app = dfc_emulator_authentication_app(emulator, key_no);
+        if(!app) return false;
+        size_t count = app->num_keys ? app->num_keys : 1;
+        return (key_no & 0x7Fu) < count;
+    }
     return key_no < emulator_num_keys(emulator);
 }
 #endif
@@ -580,8 +607,7 @@ static bool ev2_native_response_is_full(
         return false;
     uint8_t base = dfc_file_command_base(clear_command[0]);
     if(base != DFC_CMD_READ_DATA && base != DFC_CMD_READ_RECORDS) return false;
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, clear_command[1]);
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, clear_command[1], NULL);
     if(!file) return false;
     uint8_t comm = dfc_emulator_file_effective_comm_settings(
         emulator, file, DfcFileAccessRead, file->comm_settings);
@@ -888,8 +914,14 @@ static void handle_create_delegated_application_continuation(
     uint8_t initial_key_data[DFC_DELEGATED_ENCRYPTED_KEY_LENGTH] = {0};
     uint8_t zero_iv[DFC_AES_KEY_LENGTH] = {0};
     uint8_t secured_response[1 + DFC_WIRE_MAC_LENGTH] = {0};
+    uint8_t replaced_app_aid[3] = {0};
+    DfcApplication created_app_slot_before = {0};
     size_t created_app_index = SIZE_MAX;
     size_t replaced_app_index = SIZE_MAX;
+    bool created_app_slot_saved = false;
+    bool replaced_app_aid_hidden = false;
+    bool response_secured = false;
+    size_t secured_response_len = 0;
     bool credential_was_dirty = emulator->credential->dirty;
     bool success = false;
     emulator->delegated_creation_pending = false;
@@ -985,11 +1017,90 @@ static void handle_create_delegated_application_continuation(
         header[DFC_DELEGATED_KEY_SETTINGS_1_OFFSET],
         key_settings_2,
     };
+    bool replace_at_capacity = replaced_app_index != SIZE_MAX &&
+                               (emulator->credential->num_apps >= DFC_MAX_APPS ||
+                                emulator->credential->num_apps >= DFC_EV1_MAX_APPLICATIONS);
+    if(replace_at_capacity) {
+        DfcCredential* credential = emulator->credential;
+        const uint8_t* aid = create_command + 1;
+        uint8_t replacement_status = DFC_STATUS_OK;
+        if(aid[0] == 0x00 && aid[1] == 0x00 && aid[2] == 0x00) {
+            replacement_status = DFC_STATUS_PARAMETER_ERROR;
+        }
+        for(size_t i = 0; replacement_status == DFC_STATUS_OK && i < credential->num_apps; i++) {
+            const DfcApplication* existing = &credential->apps[i];
+            if(i != replaced_app_index && existing->aid[0] == aid[2] &&
+               existing->aid[1] == aid[1] && existing->aid[2] == aid[0])
+                replacement_status = DFC_STATUS_DUPLICATE_ERROR;
+        }
+        if(num_keys > DFC_EV1_MAX_KEYS_PER_APP || num_keys > DFC_MAX_KEYS) {
+            replacement_status = DFC_STATUS_PARAMETER_ERROR;
+        }
+        uint8_t app_key_type = key_settings_2 & DFC_KEY_TYPE_MASK;
+        uint8_t disabled = credential->picc_has_sm_disable ? credential->picc_sm_disable : 0;
+        bool ev1_off = (disabled & DFC_SM_DISABLE_EV1) != 0;
+        bool d40_off = (disabled & DFC_SM_DISABLE_D40) != 0;
+        if((ev1_off && d40_off && app_key_type != DFC_KEY_TYPE_AES) ||
+           (ev1_off && app_key_type == DFC_KEY_TYPE_3K3DES)) {
+            replacement_status = DFC_STATUS_PARAMETER_ERROR;
+        }
+        const DfcApplication* replaced = &credential->apps[replaced_app_index];
+        if(replaced->key_pool_len > credential->key_pool_used) {
+            replacement_status = DFC_STATUS_PARAMETER_ERROR;
+        } else {
+            size_t used_without_replaced = credential->key_pool_used - replaced->key_pool_len;
+            size_t stored_key_length =
+                dfc_credential_stored_key_length(dfc_credential_key_length(key_settings_2));
+            size_t required = num_keys * stored_key_length;
+            if(required > DFC_KEY_POOL_SIZE - used_without_replaced)
+                replacement_status = DFC_STATUS_OUT_OF_EEPROM;
+        }
+        if(replacement_status != DFC_STATUS_OK) {
+            dfc_bytebuf_append_byte(tx_buffer, replacement_status);
+            goto cleanup;
+        }
+
+        const uint8_t clear_command[] = {DFC_CMD_CREATE_DELEGATED_APPLICATION};
+        const uint8_t clear_response[] = {DFC_STATUS_OK};
+        if(!dfc_ev2_protect_response(
+               emulator,
+               clear_command,
+               sizeof(clear_command),
+               clear_response,
+               sizeof(clear_response),
+               secured_response,
+               sizeof(secured_response),
+               &secured_response_len)) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
+            goto cleanup;
+        }
+        response_secured = true;
+        dfc_credential_delete_application_at(emulator->credential, replaced_app_index);
+        replaced_app_index = SIZE_MAX;
+    } else if(emulator->credential->num_apps < DFC_MAX_APPS) {
+        created_app_slot_before = emulator->credential->apps[emulator->credential->num_apps];
+        created_app_slot_saved = true;
+    }
+    if(replaced_app_index != SIZE_MAX) {
+        // Keep the old application intact until the new response is protected,
+        // while allowing the nested create to validate the replacement AID.
+        DfcApplication* replaced = &emulator->credential->apps[replaced_app_index];
+        memcpy(replaced_app_aid, replaced->aid, sizeof(replaced_app_aid));
+        memset(replaced->aid, 0, sizeof(replaced->aid));
+        replaced_app_aid_hidden = true;
+    }
     // The nested create produces one status byte. Use the command response
     // buffer directly, then clear that internal status before protecting the
     // delegated response. This command starts with an empty response buffer.
     dfc_emulator_command_create_application(
         emulator, create_command, sizeof(create_command), tx_buffer);
+    if(replaced_app_aid_hidden) {
+        memcpy(
+            emulator->credential->apps[replaced_app_index].aid,
+            replaced_app_aid,
+            sizeof(replaced_app_aid));
+        replaced_app_aid_hidden = false;
+    }
     const size_t create_response_length = dfc_bytebuf_get_size_bytes(tx_buffer);
     const uint8_t create_status = create_response_length == 1 ?
                                       dfc_bytebuf_get_byte(tx_buffer, 0) :
@@ -1008,12 +1119,7 @@ static void handle_create_delegated_application_continuation(
     }
     created_app_index = emulator->credential->num_apps - 1;
 
-    DfcApplication* app = dfc_credential_find_application_desfire_order(
-        emulator->credential, header + DFC_DELEGATED_AID_OFFSET);
-    if(!app) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
-        goto cleanup;
-    }
+    DfcApplication* app = &emulator->credential->apps[created_app_index];
     const uint8_t* initial_key = initial_key_data + DFC_DELEGATED_RANDOM_PREFIX_LENGTH;
     uint8_t initial_version = initial_key_data[DFC_DELEGATED_ENCRYPTED_KEY_LENGTH - 1];
     for(size_t key_number = 0; key_number < app->num_keys; key_number++) {
@@ -1028,20 +1134,21 @@ static void handle_create_delegated_application_continuation(
     app->delegated_slot_version = header[DFC_DELEGATED_SLOT_VERSION_OFFSET];
     app->delegated_quota_limit = quota_limit;
     app->delegated_free_blocks = quota_limit - overhead_blocks;
-    const uint8_t clear_command[] = {DFC_CMD_CREATE_DELEGATED_APPLICATION};
-    const uint8_t clear_response[] = {DFC_STATUS_OK};
-    size_t secured_response_len = 0;
-    if(!dfc_ev2_protect_response(
-           emulator,
-           clear_command,
-           sizeof(clear_command),
-           clear_response,
-           sizeof(clear_response),
-           secured_response,
-           sizeof(secured_response),
-           &secured_response_len)) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-        goto cleanup;
+    if(!response_secured) {
+        const uint8_t clear_command[] = {DFC_CMD_CREATE_DELEGATED_APPLICATION};
+        const uint8_t clear_response[] = {DFC_STATUS_OK};
+        if(!dfc_ev2_protect_response(
+               emulator,
+               clear_command,
+               sizeof(clear_command),
+               clear_response,
+               sizeof(clear_response),
+               secured_response,
+               sizeof(secured_response),
+               &secured_response_len)) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
+            goto cleanup;
+        }
     }
     dfc_bytebuf_append_bytes(tx_buffer, secured_response, secured_response_len);
     if(replaced_app_index != SIZE_MAX)
@@ -1051,6 +1158,8 @@ static void handle_create_delegated_application_continuation(
 cleanup:
     if(!success && created_app_index != SIZE_MAX) {
         dfc_credential_delete_application_at(emulator->credential, created_app_index);
+        if(created_app_slot_saved)
+            emulator->credential->apps[created_app_index] = created_app_slot_before;
         emulator->credential->dirty = credential_was_dirty;
     }
     dfc_secure_wipe(chained_data, sizeof(chained_data));
@@ -1059,6 +1168,8 @@ cleanup:
     dfc_secure_wipe(initial_key_data, sizeof(initial_key_data));
     dfc_secure_wipe(zero_iv, sizeof(zero_iv));
     dfc_secure_wipe(secured_response, sizeof(secured_response));
+    dfc_secure_wipe(replaced_app_aid, sizeof(replaced_app_aid));
+    dfc_secure_wipe(&created_app_slot_before, sizeof(created_app_slot_before));
     dfc_secure_wipe(
         emulator->delegated_creation_header, sizeof(emulator->delegated_creation_header));
     emulator->delegated_creation_header_length = 0;
@@ -1105,8 +1216,7 @@ static void handle_get_delegated_info(
 #if DFC_ENABLE_RECORD_FILES
 static void
     handle_read_records(DfcEmulator* emulator, const uint8_t* apdu, DfcByteBuf* tx_buffer) {
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, apdu[1]);
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, apdu[1], NULL);
     if(!file ||
        (file->type != DFC_FILE_TYPE_LINEAR_RECORD && file->type != DFC_FILE_TYPE_CYCLIC_RECORD)) {
         dfc_bytebuf_append_byte(
@@ -1128,8 +1238,7 @@ static void
     uint32_t record_count = file->state.record.count;
     const uint8_t* data = dfc_file_data_const(emulator->credential, file);
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
-    if(emulator->transaction_snapshot_active &&
-       emulator->transaction_snapshot_app_index == emulator->selected_app_index) {
+    if(dfc_emulator_transaction_snapshot_owns_app(emulator, file->app_index)) {
         size_t index = dfc_emulator_command_transaction_file_index(emulator, file);
         bool committed_data_is_zero = false;
         record_count = dfc_emulator_transaction_snapshot_committed_record_count(emulator, index);
@@ -1273,8 +1382,7 @@ static size_t chained_write_expected_len(
 
     DfcFile* file = NULL;
     if(emulator->selected_application == DfcEmulatorSelectedApplicationApp) {
-        file = dfc_credential_find_file_in_app(
-            emulator->credential, emulator->selected_app_index, buffer[1]);
+        file = dfc_emulator_find_selected_file(emulator, buffer[1], NULL);
     }
     // The command handler can reject this from the first frame without asking
     // the reader to send data for a file that does not exist.
@@ -1309,8 +1417,7 @@ static bool ev2_chained_standard_write_is_disabled(
        emulator->selected_application != DfcEmulatorSelectedApplicationApp) {
         return false;
     }
-    DfcFile* file = dfc_credential_find_file_in_app(
-        emulator->credential, emulator->selected_app_index, buffer[1]);
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, buffer[1], NULL);
     if(!file || file->type != DFC_FILE_TYPE_STANDARD_DATA) return false;
     uint8_t comm = dfc_emulator_file_effective_comm_settings(
         emulator, file, DfcFileAccessWrite, file->comm_settings);

@@ -12,14 +12,12 @@ DFC core is a portable DESFire-compatible engine. It provides these parts:
 
 See the [changelog](CHANGELOG.md) for release notes. Report suspected
 vulnerabilities through the private process in the [security policy](SECURITY.md).
-The [credential format specification](docs/credential-format-v6.md) defines
-`.dfc` and `.dfcb` versions 4 through 6. The
-[full v6 schema](docs/credential-schema-v6.md) lists every field and binary
-tag. Start with the [v6 example credentials](examples/credentials/README.md),
+The [credential format](docs/credential-format-v7.md) defines
+`.dfc` and `.dfcb` versions 4 through 7. The
+[full v7 schema](docs/credential-schema-v7.md) lists every field and binary
+tag. Start with the [v7 example credentials](examples/credentials/README.md),
 then use the [migration guide](docs/credential-migration.md) when updating
 stored credentials.
-The [EV2 data sheet audit](docs/ev2-datasheet-audit.md) compares this implementation
-with NXP's product short data sheet.
 
 It is suitable for hosted systems and freestanding C targets. A build role
 selects the parts one product carries. A card carries the emulator and the

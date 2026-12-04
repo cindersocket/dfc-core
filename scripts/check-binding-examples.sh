@@ -23,5 +23,5 @@ DFC_LIBRARY_PATH="$library" uv run --project bindings/python --frozen \
 DFC_LIBRARY_PATH="$library" uv run --project bindings/python --frozen \
     python examples/python/verify_backend.py
 cargo run --quiet --manifest-path examples/rust-virtual-picc/Cargo.toml \
-    --bin dfc-rust-virtual-picc-example -- examples/credentials/v6-minimal.dfcb
+    --bin dfc-rust-virtual-picc-example -- examples/credentials/v7-minimal.dfcb
 cargo run --quiet --manifest-path examples/rust-virtual-picc/Cargo.toml --bin verify_backend

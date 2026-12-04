@@ -484,7 +484,6 @@ static bool opt_bool(P* p, const char* key, bool* out) {
     return true;
 }
 
-#if DFC_ENABLE_SDM
 // Reads an optional decimal value. Sets *present to false when the key is absent.
 static bool
     opt_uint(P* p, const char* key, uint32_t lo, uint32_t hi, uint32_t* out, bool* present) {
@@ -507,7 +506,6 @@ static bool
     *present = true;
     return true;
 }
-#endif
 
 // A bare enumeration token, matched case-sensitively (rule 6).
 static bool
@@ -823,6 +821,35 @@ static bool parse_files(P* p, const char* parent, size_t owner) {
         if(!req_hex(p, key, rights, 2)) return false;
         f->access_rights = (uint16_t)((rights[0] << 8) | rights[1]);
 
+        if((f->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) != 0) {
+            snprintf(key, sizeof(key), "%s Additional Access Rights Count", prefix);
+            uint32_t additional_count = 0;
+            bool has_additional_count = false;
+            if(!opt_uint(
+                   p,
+                   key,
+                   0,
+                   DFC_MAX_ADDITIONAL_ACCESS_RIGHTS,
+                   &additional_count,
+                   &has_additional_count)) {
+                return false;
+            }
+            if(has_additional_count) {
+                f->additional_access_rights_count = (uint8_t)additional_count;
+                for(size_t rights_index = 0; rights_index < additional_count; rights_index++) {
+                    snprintf(
+                        key,
+                        sizeof(key),
+                        "%s Additional Access Rights %02X",
+                        prefix,
+                        (unsigned)rights_index);
+                    if(!req_hex(p, key, rights, 2)) return false;
+                    f->additional_access_rights[rights_index] =
+                        (uint16_t)((rights[0] << 8) | rights[1]);
+                }
+            }
+        }
+
         snprintf(key, sizeof(key), "%s ISO File ID", prefix);
         if(!opt_iso_file_id(p, key, &f->has_iso_file_id, &f->iso_file_id)) return false;
 
@@ -1042,6 +1069,8 @@ static bool parse_applications(P* p) {
             if(!opt_hex(p, key, &app->sm_disable, 1, 1, &sm_len, &app->has_sm_disable)) {
                 return false;
             }
+        }
+        if(p->format_version >= 7) {
             snprintf(key, sizeof(key), "%s Delete With AppMaster", prefix);
             if(!opt_bool(p, key, &app->delete_with_app_master)) return false;
         }
@@ -1631,6 +1660,22 @@ static DfcTextStatus write_files(W* w, const DfcCredential* c, const char* paren
         snprintf(key, sizeof(key), "%s Access Rights", prefix);
         uint8_t rights[2] = {(uint8_t)(f->access_rights >> 8), (uint8_t)(f->access_rights & 0xFF)};
         w_line_hex(w, key, rights, 2);
+        if((f->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) != 0) {
+            snprintf(key, sizeof(key), "%s Additional Access Rights Count", prefix);
+            w_line_uint(w, key, f->additional_access_rights_count);
+            for(size_t rights_index = 0; rights_index < f->additional_access_rights_count;
+                rights_index++) {
+                rights[0] = (uint8_t)(f->additional_access_rights[rights_index] >> 8);
+                rights[1] = (uint8_t)f->additional_access_rights[rights_index];
+                snprintf(
+                    key,
+                    sizeof(key),
+                    "%s Additional Access Rights %02X",
+                    prefix,
+                    (unsigned)rights_index);
+                w_line_hex(w, key, rights, 2);
+            }
+        }
         if(f->has_iso_file_id) {
             uint8_t fid[2] = {(uint8_t)(f->iso_file_id >> 8), (uint8_t)(f->iso_file_id & 0xFF)};
             snprintf(key, sizeof(key), "%s ISO File ID", prefix);

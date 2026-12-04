@@ -88,6 +88,25 @@ public sealed class CredentialCodecTests
     }
 
     [Test]
+    public void AdditionalAccessRights_RoundTripThroughNativeLayout()
+    {
+        var source = Fixtures.Credential();
+        var application = source.Applications[0];
+        var files = application.Files.ToArray();
+        files[0] = files[0] with
+        {
+            CommunicationSettings = (byte)(files[0].CommunicationSettings | 0x80),
+            AdditionalAccessRights = [0xEEEE, 0x0000],
+        };
+        source = source with { Applications = [application with { Files = files }, .. source.Applications.Skip(1)] };
+
+        var encoded = Fixtures.Ok(DfcCredentialCodec.Encode(source));
+        var decoded = Fixtures.Ok(DfcCredentialCodec.Decode(encoded));
+
+        Assert.That(decoded.Applications[0].Files[0].AdditionalAccessRights, Is.EqualTo(new ushort[] { 0xEEEE, 0x0000 }));
+    }
+
+    [Test]
     public void LegacyRandomIdPrefix_RoundTripsThroughNativeLayout()
     {
         var source = Fixtures.Credential() with

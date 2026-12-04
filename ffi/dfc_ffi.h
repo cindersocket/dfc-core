@@ -30,7 +30,8 @@ extern "C" {
 #endif
 
 // Raised whenever a struct below or a function's meaning changes.
-#define DFC_FFI_ABI_VERSION 8
+#define DFC_FFI_ABI_VERSION                  9
+#define DFC_FFI_MAX_ADDITIONAL_ACCESS_RIGHTS 7
 
 // Failures every function may report, alongside its own family's statuses:
 // credential functions return a DfcDerStatus, virtual-PICC functions a
@@ -122,6 +123,8 @@ typedef struct {
     uint8_t storage_2k;
     uint8_t storage_4k;
     uint8_t storage_8k;
+    uint8_t storage_16k;
+    uint8_t storage_32k;
     uint8_t ev2_secure_messaging;
     uint8_t iso7816;
     uint8_t transaction_mac;
@@ -444,9 +447,11 @@ typedef struct {
     uint16_t access_rights;
     uint16_t iso_file_id;
     uint16_t sdm_access_rights;
+    uint16_t additional_access_rights[DFC_FFI_MAX_ADDITIONAL_ACCESS_RIGHTS];
     uint8_t number;
     uint8_t type;
     uint8_t comm_settings;
+    uint8_t additional_access_rights_count;
     uint8_t has_iso_file_id;
     uint8_t contents_complete;
     uint8_t transaction_pending;

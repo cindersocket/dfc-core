@@ -90,7 +90,7 @@ static const Decoder DECODERS[] = {
 
 // The example that carries every field family: key sets, delegated-application
 // state, DAM keys, a transaction-MAC file and its key.
-#define EXAMPLE "v6-maximal"
+#define EXAMPLE "v7-maximal"
 
 static uint8_t binary_input[DFC_DER_MAX_SIZE];
 static uint8_t text_input[DFC_TEXT_MAX_SIZE];

@@ -149,6 +149,7 @@ void dfc_emulator_command_set_configuration(
 void dfc_emulator_command_select_application(
     DfcEmulator* emulator,
     const uint8_t* apdu,
+    size_t apdu_len,
     DfcByteBuf* tx_buffer,
     Dfc* dfc);
 void dfc_emulator_command_free_mem(DfcEmulator* emulator, DfcByteBuf* tx_buffer);

@@ -15,6 +15,7 @@ import pytest
 from dfc_core import (
     CardError,
     Command,
+    CommunicationMode,
     Credential,
     InvalidArgumentError,
     PiccAuthenticationMode,
@@ -154,8 +155,8 @@ def test_reader_reuses_step_scratch_between_exchanges(monkeypatch: pytest.Monkey
     reader.close()
 
 
-FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v6-minimal.dfcb"
-MAXIMAL_TEXT_FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v6-maximal.dfc"
+FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v7-minimal.dfcb"
+MAXIMAL_TEXT_FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v7-maximal.dfc"
 
 
 CLOSED_READER_CALLS: list[tuple[str, Callable[[Reader], object]]] = [
@@ -647,16 +648,33 @@ def test_delegated_format_setting_round_trips_through_public_model() -> None:
 
 
 def test_delete_with_app_master_round_trips_through_public_model() -> None:
-    text = MAXIMAL_TEXT_FIXTURE.read_text().replace(
-        "Application 00 SM Disable: 02\n",
-        "Application 00 SM Disable: 02\nApplication 00 Delete With AppMaster: 1\n",
-    )
+    text = MAXIMAL_TEXT_FIXTURE.read_text()
     with Credential.parse(text) as credential:
         assert credential.model().applications[0].delete_with_app_master
         assert "Application 00 Delete With AppMaster: 1\n" in credential.to_text()
         encoded = credential.encode()
     with Credential.decode(encoded) as decoded:
         assert decoded.model().applications[0].delete_with_app_master
+
+
+def test_additional_access_rights_round_trip_through_public_model() -> None:
+    text = MAXIMAL_TEXT_FIXTURE.read_text().replace(
+        "Application 00 File 00 Communication Settings: 03\n"
+        "Application 00 File 00 Access Rights: 00 00\n",
+        "Application 00 File 00 Communication Settings: 83\n"
+        "Application 00 File 00 Access Rights: 00 00\n"
+        "Application 00 File 00 Additional Access Rights Count: 2\n"
+        "Application 00 File 00 Additional Access Rights 00: EE EE\n"
+        "Application 00 File 00 Additional Access Rights 01: 00 00\n",
+    )
+    with Credential.parse(text) as credential:
+        file = next(file for file in credential.model().files if file.comm_settings == 0x83)
+        assert file.additional_access_rights == (0xEEEE, 0x0000)
+        assert file.communication_mode == CommunicationMode.ENCIPHERED
+        encoded = credential.encode()
+    with Credential.decode(encoded) as decoded:
+        file = next(file for file in decoded.model().files if file.comm_settings == 0x83)
+        assert file.additional_access_rights == (0xEEEE, 0x0000)
 
 
 def test_limited_credit_value_round_trips_through_public_model() -> None:
