@@ -8,12 +8,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+DOTNET_SCRIPT = (ROOT / "scripts/test-dotnet.sh").read_text(encoding="utf-8")
 
 JAVA_DOCS = """javadoc -quiet -public -Xdoclint:all -Werror
           -d build-jni/javadoc
           bindings/java/src/main/java/com/cindersocket/dfc/*.java"""
 ANDROID_DOCS = "./gradlew --no-daemon :dfc:androidJavadocs"
 DOTNET_BUILD = "dotnet test bindings/dotnet/Dfc.sln -c Release"
+DOTNET_TEST_RUNNER = "bash scripts/test-dotnet.sh"
 PYTHON_DOCS = "python3 scripts/check-docs.py"
 RUSTDOC_HOSTED = "cargo rustdoc -p dfc-core --lib -- -D warnings"
 RUSTDOC_TARGET = """cargo rustdoc -p dfc-core --lib --no-default-features \\
@@ -22,7 +24,7 @@ RUSTDOC_TARGET = """cargo rustdoc -p dfc-core --lib --no-default-features \\
 JOB_COMMANDS = {
     "java": (JAVA_DOCS,),
     "android": (ANDROID_DOCS,),
-    "dotnet": (DOTNET_BUILD,),
+    "dotnet": (DOTNET_TEST_RUNNER,),
     "python": (PYTHON_DOCS,),
     "rust": (RUSTDOC_HOSTED, RUSTDOC_TARGET),
     "rust-msrv": (RUSTDOC_HOSTED, RUSTDOC_TARGET),
@@ -113,6 +115,7 @@ class BindingDocumentationCiTests(unittest.TestCase):
         readme = (ROOT / "bindings/dotnet/README.md").read_text(encoding="utf-8")
         self.assertIn("<GenerateDocumentationFile>true</GenerateDocumentationFile>", project)
         self.assertIn("<WarningsAsErrors>$(WarningsAsErrors);CS1591</WarningsAsErrors>", project)
+        self.assertIn(DOTNET_BUILD, DOTNET_SCRIPT)
         self.assertIn(DOTNET_BUILD, readme)
         for source in (ROOT / "bindings/dotnet/src/Dfc").rglob("*.cs"):
             if "bin" in source.parts or "obj" in source.parts:
