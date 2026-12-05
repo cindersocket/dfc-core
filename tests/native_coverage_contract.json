@@ -345,36 +345,6 @@
       "rationale": "Internal access evaluation inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator_commands_keys.c",
-      "function": "dfc_emulator_commands_keys.c:change_key_target",
-      "category": "capture-derived",
-      "rationale": "Internal key-target selection inherits physical provenance from replayed ChangeKey commands."
-    },
-    {
-      "file": "dfc_emulator_commands_keys.c",
-      "function": "dfc_emulator_commands_keys.c:change_key_target_app",
-      "category": "capture-derived",
-      "rationale": "Internal key-target selection inherits physical provenance from replayed ChangeKey commands."
-    },
-    {
-      "file": "dfc_emulator_commands_keys.c",
-      "function": "dfc_emulator_commands_keys.c:change_key_target_length",
-      "category": "capture-derived",
-      "rationale": "Internal key-target selection inherits physical provenance from replayed ChangeKey commands."
-    },
-    {
-      "file": "dfc_emulator_commands_keys.c",
-      "function": "dfc_emulator_commands_keys.c:change_key_target_version",
-      "category": "capture-derived",
-      "rationale": "Internal key-target selection inherits physical provenance from replayed ChangeKey commands."
-    },
-    {
-      "file": "dfc_emulator_commands_keys.c",
-      "function": "dfc_emulator_commands_keys.c:change_key_targets_secondary_app",
-      "category": "capture-derived",
-      "rationale": "Internal key-target selection inherits physical provenance from replayed ChangeKey commands."
-    },
-    {
       "file": "dfc_emulator_commands_lifecycle.c",
       "function": "dfc_emulator_command_select_application",
       "category": "capture-required",
@@ -785,12 +755,6 @@
     {
       "file": "dfc_secure_messaging.c",
       "function": "dfc_secure_messaging_verify_ev1_transmitted_command_mac_full",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_file_release",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -2590,4 +2554,3 @@
     }
   ]
 }
-
