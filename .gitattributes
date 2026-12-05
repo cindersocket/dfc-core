@@ -1,1 +1,3 @@
 *.dfc text eol=lf
+*.vec text eol=lf
+*.plan text eol=lf
