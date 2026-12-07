@@ -202,6 +202,7 @@ def arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--runner", required=True, type=Path)
+    parser.add_argument("--base-runner", type=Path)
     parser.add_argument("--test", action="append", default=[], type=Path)
     return parser.parse_args()
 
@@ -302,6 +303,7 @@ def run_mode(
     mode: str,
     output_root: Path,
     runner: Path,
+    base_runner: Path | None,
     tests: list[Path],
     vectors: list[Path],
     sources: list[Path],
@@ -320,7 +322,21 @@ def run_mode(
     mode_tests = [] if mode == "physical" else tests
     for test in mode_tests:
         run_logged([str(test)], tests_dir, env, log)
-    run_logged([str(runner), *(str(path) for path in vectors)], tests_dir, env, log)
+    compile_capacity_vectors = [
+        path for path in vectors if path.name == "vecb-ev1-create-file-full-pool.vec"
+    ]
+    full_capacity_vectors = [path for path in vectors if path not in compile_capacity_vectors]
+    if full_capacity_vectors:
+        run_logged([str(runner), *(str(path) for path in full_capacity_vectors)], tests_dir, env, log)
+    if compile_capacity_vectors:
+        if base_runner is None:
+            raise RuntimeError("compile-capacity vector requires --base-runner")
+        run_logged(
+            [str(base_runner), *(str(path) for path in compile_capacity_vectors)],
+            tests_dir,
+            env,
+            log,
+        )
 
     raw_profiles = sorted(raw_dir.glob("*.profraw"))
     if not raw_profiles:
@@ -339,6 +355,8 @@ def run_mode(
     )
 
     objects = [runner, *mode_tests]
+    if compile_capacity_vectors and base_runner is not None:
+        objects.append(base_runner)
     report = subprocess.run(
         cov_command(llvm_cov, "report", objects, profile, sources),
         check=True,
@@ -502,6 +520,7 @@ def enforce_minimums(
 def main() -> int:
     args = arguments()
     runner = args.runner.resolve()
+    base_runner = args.base_runner.resolve() if args.base_runner else None
     tests = [path.resolve() for path in args.test]
     repo_root = Path(__file__).resolve().parent.parent
     manifest = repo_root / "tests" / "vectors" / "desfire" / "manifest.json"
@@ -524,6 +543,7 @@ def main() -> int:
             mode,
             output_root,
             runner,
+            base_runner,
             tests,
             selections[mode],
             sources,

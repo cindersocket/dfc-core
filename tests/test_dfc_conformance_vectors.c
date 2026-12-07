@@ -851,6 +851,22 @@ static bool assert_path(
         }
         return cmp_num(st, path, (unsigned long)session->emulator->selected_application, want);
     }
+#if DFC_ENABLE_PROXIMITY_CHECK
+    if(strcmp(path, "emulator.proximity_active") == 0) {
+        if(!session || !session->emulator) {
+            fail(st, "assert %s: no session", path);
+            return false;
+        }
+        return cmp_num(st, path, session->emulator->proximity_active ? 1u : 0u, want);
+    }
+    if(strcmp(path, "emulator.proximity_verified") == 0) {
+        if(!session || !session->emulator) {
+            fail(st, "assert %s: no session", path);
+            return false;
+        }
+        return cmp_num(st, path, session->emulator->proximity_verified ? 1u : 0u, want);
+    }
+#endif
 #if DFC_ENABLE_VIRTUAL_CARD
     if(strcmp(path, "emulator.virtual_card_selected") == 0) {
         if(!session || !session->emulator) {

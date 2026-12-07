@@ -126,6 +126,8 @@ files[i].record_count
 files[i].value
 files[i].transaction_counter
 emulator.selected_application
+emulator.proximity_active
+emulator.proximity_verified
 emulator.secure_messaging
 emulator.virtual_card_selected
 session.transaction_identifier

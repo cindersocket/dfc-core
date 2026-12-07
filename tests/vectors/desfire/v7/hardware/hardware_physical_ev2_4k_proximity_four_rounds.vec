@@ -1,0 +1,26 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 proximity check split across four rounds
+case-id: hardware-physical-ev2-4k-proximity-four-rounds
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+requires: proximity-check
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+picc-proximity-key: 1032547698BADCFE0123456789ABCDEF
+picc-proximity-option: 01
+picc-proximity-published-response-time: 06A0
+picc-proximity-bitrate: 07
+
+scan
+inject-random D1074718F7079883
+exchange native-apdu 90F0000000 => 0106A0079190
+exchange native-apdu 90F200000302001100 => D1079190
+exchange native-apdu 90F200000302223300 => 47189190
+exchange native-apdu 90F200000302445500 => F7079190
+exchange native-apdu 90F200000302667700 => 98839190
+exchange native-apdu 90FD00000881FE3598F7928F0000 => 27AF166F0E0DCEED9190
+assert emulator.proximity_active = 0
+assert emulator.proximity_verified = 1
+field-off

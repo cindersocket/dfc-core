@@ -3922,6 +3922,48 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev2_4k_proximity_bad_mac.vec",
+      "sha256": "13f4c561639b64c53030afcc373edbc3e630dbc8c92691b6d5e765ca34729095",
+      "size": 831,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 proximity check returns a random reply for a bad MAC",
+        "case-id": "hardware-physical-ev2-4k-proximity-bad-mac",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 8
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_proximity_four_rounds.vec",
+      "sha256": "feb1d0bc657915b63e67549cec7b818241854d0bd610bab619091c0cbb5975cf",
+      "size": 939,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 proximity check split across four rounds",
+        "case-id": "hardware-physical-ev2-4k-proximity-four-rounds",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 11
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_proximity_success.vec",
+      "sha256": "a20ddfd53b56edf5dec45ff2d9a38e6e44f5e612b4194cc55fcf27d3e73c1c4a",
+      "size": 805,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 proximity check with a configured PICC key",
+        "case-id": "hardware-physical-ev2-4k-proximity-success",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 8
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev2_4k_proximity_unconfigured.vec",
       "sha256": "b193db40360ecf450acb1a51ecac14141a12f593eba4f159db3839c5e43f8aa0",
       "size": 362,

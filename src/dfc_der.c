@@ -972,7 +972,7 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
     has_ev2 = has_ev2 || c->picc_has_static_signature;
 #endif
 #if DFC_ENABLE_PROXIMITY_CHECK
-    has_ev3 = has_ev3 || c->picc_has_proximity_key;
+    has_ev2 = has_ev2 || c->picc_has_proximity_key;
 #endif
     for(size_t i = 0; i < c->num_apps; i++) {
         const DfcApplication* a = &c->apps[i];

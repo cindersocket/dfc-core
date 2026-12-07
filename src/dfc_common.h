@@ -262,7 +262,7 @@ static inline void dfc_write_uint32_le(uint8_t output[4], uint32_t value) {
 #define DFC_ADDITIONAL_KEY_SET_COUNT     (DFC_MAX_KEY_SETS - 1)
 #define DFC_MAX_ADDITIONAL_ACCESS_RIGHTS 7
 #define DFC_EV1_PICC_STORAGE_BYTES       (8 * 1024)
-#define DFC_EV2_4K_FREE_MEMORY_BYTES 5120
+#define DFC_EV2_4K_FREE_MEMORY_BYTES     5120
 // Octets one answer frame carries, whether the command came wrapped or native.
 // Under secure messaging a frame carries the whole cipher blocks that fit.
 #define DFC_EV1_MAX_FRAME_PAYLOAD        59
