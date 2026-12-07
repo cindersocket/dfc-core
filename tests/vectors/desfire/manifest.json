@@ -4202,6 +4202,48 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev3_8k_lifecycle_run1.vec",
+      "sha256": "27ea68cd91aac698f2b0734d1956382d1f3bab0e59bf8ebd71337cb4f52ee396",
+      "size": 6882,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "genuine EV3 8K DESFire command lifecycle captured on Proxmark3 (run 1)",
+        "case-id": "hardware-physical-ev3-8k-lifecycle-run1",
+        "source": "tools/pm3_trace_to_vec.py from hardware_physical_ev3_8k_lifecycle_run1.trace",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 135
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_lifecycle_run2.vec",
+      "sha256": "816e195cfb5a4b0c5ddf62cf278d312f9a1352af3802015a9aab9f60ce247f87",
+      "size": 6882,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "genuine EV3 8K DESFire command lifecycle captured on Proxmark3 (run 2)",
+        "case-id": "hardware-physical-ev3-8k-lifecycle-run2",
+        "source": "tools/pm3_trace_to_vec.py from hardware_physical_ev3_8k_lifecycle_run2.trace",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 135
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_lifecycle_run3.vec",
+      "sha256": "9ad7e65855be5910047b2f5f2db05cb130abdabe55905d5423b7a8e111185b58",
+      "size": 6882,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "genuine EV3 8K DESFire command lifecycle captured on Proxmark3 (run 3)",
+        "case-id": "hardware-physical-ev3-8k-lifecycle-run3",
+        "source": "tools/pm3_trace_to_vec.py from hardware_physical_ev3_8k_lifecycle_run3.trace",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 135
+      }
+    },
+    {
       "path": "v7/synthetic/iso_dep_proximity_captured_payloads.vec",
       "sha256": "8e03d1e6402de3f70b0351c5c4e26c3d828695af58adcb73e1a6d8ca036aa394",
       "size": 958,

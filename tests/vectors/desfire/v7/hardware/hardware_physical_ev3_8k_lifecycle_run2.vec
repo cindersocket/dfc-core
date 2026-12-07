@@ -1,0 +1,164 @@
+# PROVENANCE: Captured from a physical DESFire card via Proxmark3 (tools/pm3_trace_to_vec.py from hardware_physical_ev3_8k_lifecycle_run2.trace).
+name: genuine EV3 8K DESFire command lifecycle captured on Proxmark3 (run 2)
+case-id: hardware-physical-ev3-8k-lifecycle-run2
+origin: physical-card
+feature-version: 7
+requires: auth-iso,auth-aes
+source: tools/pm3_trace_to_vec.py from hardware_physical_ev3_8k_lifecycle_run2.trace
+uid: 044C336A781890
+picc-generation: EV3
+picc-storage: 8192
+picc-key-settings-1: 0F
+picc-auth-mode: D40
+picc-key-len: 16
+picc-key: 00000000000000000000000000000000
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+scan
+# auth ins 0x1a aid 000000 keyno 0 key=manifest.picc_key
+inject-random 2678F266154730F2
+exchange native-apdu 901A0000010000 => 471FFF960F753BDF91AF
+exchange native-apdu 90AF000010D4FCDCC530521E317E31CEF5DCA7F85500 => 4863BC0A440C78569100
+field-off
+scan
+# auth ins 0x1a aid 000000 keyno 0 key=manifest.picc_key
+inject-random 588D85145C4FEF86
+exchange native-apdu 901A0000010000 => 80D863C97CA809EA91AF
+exchange native-apdu 90AF000010C96C1E8746F9FFFE89BEBA1544DE47C000 => 194D06881DE28DFA9100
+exchange native-apdu 90FC000000 => C074F314353BC5EB9100
+field-off
+scan
+# auth ins 0x1a aid 000000 keyno 0 key=manifest.picc_key
+inject-random CA392108F577EC06
+exchange native-apdu 901A0000010000 => 83C59A84CF91942B91AF
+exchange native-apdu 90AF0000102A9D04A68DEEE0B8DEC9D2AB901E9B0800 => 045453AB872DF7919100
+field-off
+scan
+# auth ins 0x1a aid 000000 keyno 0 key=manifest.picc_key
+inject-random 01D97B8513A477F8
+exchange native-apdu 901A0000010000 => ECAD06368A8D969991AF
+exchange native-apdu 90AF0000102E2B63B86DB15183953E35F1184E106700 => 02A0F8867F8C96559100
+exchange native-apdu 906A000000 => 6A50E49F2FDF8BF99100
+field-off
+scan
+# auth ins 0x1a aid 000000 keyno 0 key=manifest.picc_key
+inject-random 6F6784FD90389F04
+exchange native-apdu 901A0000010000 => 1B70C37D60156F8291AF
+exchange native-apdu 90AF000010755796EDFABF7884E7266D4040E4D7F700 => A187A0F5E1E904269100
+exchange native-apdu 90CA0000050302010F8500 => 389954BCD46A3D7B9100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+# auth ins 0xaa aid 030201 keyno 0 key=manifest.app_key
+inject-random B2B4DE3C3F921B7D9D4A122CB2F61891
+exchange native-apdu 90AA0000010000 => 0FD99664B3EB8C53099BED2E4A7CB4C291AF
+exchange native-apdu 90AF000020F97425634C1C382C740C69BF7C6C1EA2292C0374C102EED6FDEA2CC04DEEE99600 => 5D35319F7E1062F97D3B3B903826F2779100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 90CD0000070000EEEE20000000 => 9100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 90CB0000070100EEEE10000000 => 9100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 90CC0000110200EEEE00000000E8030000640000000000 => 9100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 906F000000 => 0001029100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 90F50000010000 => 0000EEEE2000009100
+exchange native-apdu 903D00001B0000000014000000112233445566778899AABBCCDDEEFF0011223300 => 9100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 90F50000010100 => 0100EEEE1000009100
+exchange native-apdu 903D00001701000000100000A0A1A2A3A4A5A6A7A8A9AAABACADAEAF00 => 9100
+exchange native-apdu 90C7000000 => 9100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 90F50000010000 => 0000EEEE2000009100
+exchange native-apdu 90BD0000070000000000000000 => 00112233445566778899AABBCCDDEEFF001122330000000000000000000000009100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 90F50000010100 => 0100EEEE1000009100
+exchange native-apdu 90BD0000070100000000000000 => A0A1A2A3A4A5A6A7A8A9AAABACADAEAF9100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 90F50000010200 => 0200EEEE00000000E803000000000000009100
+exchange native-apdu 906C0000010200 => 640000009100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+# auth ins 0xaa aid 030201 keyno 0 key=manifest.app_key
+inject-random EAD781D742402286843BAC6ED9A97C7E
+exchange native-apdu 90AA0000010000 => 2B2EB7BC97DA7D8406B1324F4745725691AF
+exchange native-apdu 90AF000020C8FE3B947DCB04378C3AF54E9AA03587F8FD172A9B49DC484DEFB3E21DD4A1DF00 => 97DAAAF4B652C40EE2D268359AA11B039100
+exchange native-apdu 90C400002100999997CC4858543BF666674D2C5A3E9DC53E8E15EEA61BF61EDA67719C6C87B200 => 9100
+field-off
+scan
+# auth ins 0x1a aid 000000 keyno 0 key=manifest.picc_key
+inject-random 449B061CDB534815
+exchange native-apdu 901A0000010000 => E0859C7A7855255B91AF
+exchange native-apdu 90AF00001016AD374C3857F9EEA0AA2BC3BF9F1FDA00 => 2A5A99372D5639279100
+field-off
+scan
+# auth ins 0x1a aid 000000 keyno 0 key=manifest.picc_key
+inject-random B072D7C9A44C04A8
+exchange native-apdu 901A0000010000 => 6B28A67A3E756B1991AF
+exchange native-apdu 90AF000010C6AA36E33A0C0D4B5AD04D265029FA2800 => B12B5842260982689100
+exchange native-apdu 90C400001900CD86DC53FC1624AE8EAD4D5E34505849668B1226F156873F00 => 9100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+# auth ins 0xaa aid 030201 keyno 0 key=manifest.app_key_new
+inject-random D15529ADE049197AB34D3BFEE97CB76E
+exchange native-apdu 90AA0000010000 => 84679AD54AE91DA57A89A83C9315CD6391AF
+exchange native-apdu 90AF000020469C85708E7730BAD8B917032F81E747617220B1875C8FE2005B693A5A85948600 => E4A18160343573A4B665CFE57A79A8239100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 90DF0000010000 => 9100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 90DF0000010100 => 9100
+field-off
+scan
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 90DF0000010200 => 9100
+field-off
+scan
+# auth ins 0x1a aid 000000 keyno 0 key=manifest.picc_key
+inject-random 77D17D2F55F3C57A
+exchange native-apdu 901A0000010000 => C9D075C79CEB708991AF
+exchange native-apdu 90AF000010B7A58C9B91B044FA44E290D7829362E500 => 2FAB85A1C2B72F409100
+field-off
+scan
+# auth ins 0x1a aid 000000 keyno 0 key=manifest.picc_key
+inject-random 7B227DC9A4F9E77F
+exchange native-apdu 901A0000010000 => 8D43CE65828F3A3F91AF
+exchange native-apdu 90AF000010262273C5AC9FB70116768A32B83F828200 => 7CA8DED3CE4EB48E9100
+exchange native-apdu 90DA00000303020100 => EE62099AC4D8B2B69100
+field-off
+scan
+# auth ins 0x1a aid 000000 keyno 0 key=manifest.picc_key
+inject-random 2120D4192BFEE10D
+exchange native-apdu 901A0000010000 => DC742B8A736C146B91AF
+exchange native-apdu 90AF000010D1563DBD19523A2D18C3A31CD003A49B00 => A8117F3B28E74CED9100
+exchange native-apdu 90FC000000 => A14670B753676CBE9100
+field-off
