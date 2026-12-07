@@ -76,7 +76,9 @@ def validate_coverage_history(contract: dict[str, Any]) -> dict[str, dict[str, f
             for category, original in categories.items():
                 value = minimums[mode].get(category)
                 if not isinstance(value, (int, float)):
-                    raise TypeError(f"coverage history entry {index} omits {mode} {category}")
+                    raise TypeError(
+                        f"coverage history entry {index} omits {mode} {category}"
+                    )
                 floor = original if previous is None else previous[mode][category]
                 if value < floor:
                     raise RuntimeError(
@@ -87,7 +89,9 @@ def validate_coverage_history(contract: dict[str, Any]) -> dict[str, dict[str, f
     return previous
 
 
-def validate_behavior_matrix(contract: dict[str, Any], manifest: Path, repo_root: Path) -> None:
+def validate_behavior_matrix(
+    contract: dict[str, Any], manifest: Path, repo_root: Path
+) -> None:
     payload = json.loads(manifest.read_text(encoding="utf-8"))
     vectors = {item["path"]: item["metadata"] for item in payload["files"]}
     rows = contract.get("behaviors")
@@ -174,10 +178,13 @@ def validate_gap_classifications(
     failures = []
     if unclassified:
         failures.append(
-            "unclassified: " + ", ".join(f"{file}:{function}" for file, function in unclassified)
+            "unclassified: "
+            + ", ".join(f"{file}:{function}" for file, function in unclassified)
         )
     if stale:
-        failures.append("stale: " + ", ".join(f"{file}:{function}" for file, function in stale))
+        failures.append(
+            "stale: " + ", ".join(f"{file}:{function}" for file, function in stale)
+        )
     if failures:
         raise RuntimeError("capture-gap contract mismatch; " + "; ".join(failures))
     return counts
@@ -325,9 +332,16 @@ def run_mode(
     compile_capacity_vectors = [
         path for path in vectors if path.name == "vecb-ev1-create-file-full-pool.vec"
     ]
-    full_capacity_vectors = [path for path in vectors if path not in compile_capacity_vectors]
+    full_capacity_vectors = [
+        path for path in vectors if path not in compile_capacity_vectors
+    ]
     if full_capacity_vectors:
-        run_logged([str(runner), *(str(path) for path in full_capacity_vectors)], tests_dir, env, log)
+        run_logged(
+            [str(runner), *(str(path) for path in full_capacity_vectors)],
+            tests_dir,
+            env,
+            log,
+        )
     if compile_capacity_vectors:
         if base_runner is None:
             raise RuntimeError("compile-capacity vector requires --base-runner")
@@ -419,7 +433,8 @@ def function_regions(
             (
                 (index, Path(candidate))
                 for index, candidate in enumerate(filenames)
-                if Path(candidate).name in source_names and Path(candidate).parent.name == "src"
+                if Path(candidate).name in source_names
+                and Path(candidate).parent.name == "src"
             ),
             None,
         )
@@ -457,7 +472,9 @@ def capture_gaps_from_payloads(
     physical_functions = function_regions(physical_payload, names)
     gaps = []
     for key, function in all_functions.items():
-        physical = physical_functions.get(key, {"count": 0, "regions": {}, "branches": {}})
+        physical = physical_functions.get(
+            key, {"count": 0, "regions": {}, "branches": {}}
+        )
         region_delta = sum(
             1
             for location, count in function["regions"].items()
@@ -493,7 +510,9 @@ def capture_gaps_from_payloads(
 
 
 def capture_gaps(output_root: Path, sources: list[Path]) -> list[dict[str, Any]]:
-    all_payload = json.loads((output_root / "all" / "coverage.json").read_text(encoding="utf-8"))
+    all_payload = json.loads(
+        (output_root / "all" / "coverage.json").read_text(encoding="utf-8")
+    )
     physical_payload = json.loads(
         (output_root / "physical" / "coverage.json").read_text(encoding="utf-8")
     )
@@ -558,7 +577,9 @@ def main() -> int:
         json.dumps(gaps, indent=2) + "\n", encoding="utf-8"
     )
     with (output_root / "capture-gaps.txt").open("w", encoding="utf-8") as stream:
-        stream.write("Covered by tests but missing replayable physical-vector evidence\n")
+        stream.write(
+            "Covered by tests but missing replayable physical-vector evidence\n"
+        )
         stream.write(" fn  branches  regions  location  function\n")
         for item in gaps:
             stream.write(
@@ -578,7 +599,9 @@ def main() -> int:
         },
         "gap_classifications": classification_counts,
     }
-    (output_root / "metrics.json").write_text(json.dumps(totals, indent=2) + "\n", encoding="utf-8")
+    (output_root / "metrics.json").write_text(
+        json.dumps(totals, indent=2) + "\n", encoding="utf-8"
+    )
     for mode in MODES:
         values = metrics[mode]
         print(
@@ -586,7 +609,9 @@ def main() -> int:
             f"branches={values['branches']['percent']:.2f}% "
             f"functions={values['functions']['percent']:.2f}%"
         )
-    print(f"capture queue: {len(gaps)} functions; see {output_root / 'capture-gaps.txt'}")
+    print(
+        f"capture queue: {len(gaps)} functions; see {output_root / 'capture-gaps.txt'}"
+    )
     suggested = ratcheted_minimums(minimums, metrics)
     (output_root / "ratchet-minimums.json").write_text(
         json.dumps(suggested, indent=2) + "\n", encoding="utf-8"
