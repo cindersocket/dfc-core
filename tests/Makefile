@@ -94,6 +94,7 @@ DFC_VECTORS := $(sort $(foreach directory,$(VECTOR_DIRS),$(wildcard $(directory)
 CONFORMANCE_RUNNER := test_dfc_conformance_vectors
 CONFORMANCE_PROFILES := minimal_ev1 full_ev1 full_ev2 minimal_ev3
 CONFORMANCE_PROFILE_RUNNERS := $(addprefix $(CONFORMANCE_RUNNER)_,$(CONFORMANCE_PROFILES))
+CONFORMANCE_EV2_CAPACITY_RUNNER := $(CONFORMANCE_RUNNER)_full_ev2_capacity
 CONFORMANCE_COMMON := $(CORE_SRC) dfc_vector_replay_random.c \
 	$(HOST)/dfc_bytebuf_host.c $(CRYPTO_SRC)
 
@@ -272,26 +273,38 @@ $(CONFORMANCE_RUNNER): test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 $(CONFORMANCE_RUNNER)_%: test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)
-	$(CC) $(CFLAGS) -DDFC_BUILD_PROFILE=DFC_PROFILE_$(shell echo $* | tr a-z A-Z) \
+	$(CC) $(CFLAGS) -DDFC_BUILD_PROFILE=DFC_PROFILE_$(if $(filter full_ev2_capacity,$*),FULL_EV2,$(shell echo $* | tr a-z A-Z)) \
+		$(if $(filter full_ev2_capacity,$*),-DDFC_MAX_APPS=254 -DDFC_MAX_FILES=512,) \
 		-o $@ $^ $(LDFLAGS)
 
-vectors: $(CONFORMANCE_RUNNER)
+DFC_EXTENDED_CAPACITY_VECTORS := \
+	vectors/desfire/v7/hardware/hardware_physical_ev2_4k_application_memory_boundary.vec \
+	vectors/desfire/v7/hardware/hardware_physical_ev2_4k_three_apps_32_files_each.vec
+DFC_DEFAULT_CAPACITY_VECTORS := $(filter-out $(DFC_EXTENDED_CAPACITY_VECTORS),$(DFC_VECTORS))
+DFC_EV2_PHYSICAL_VECTORS := $(wildcard vectors/desfire/v7/hardware/hardware_physical_ev2_4k_*.vec)
+DFC_PROFILE_VECTORS := $(filter-out $(DFC_EV2_PHYSICAL_VECTORS),$(DFC_VECTORS))
+
+vectors: $(CONFORMANCE_RUNNER) $(CONFORMANCE_EV2_CAPACITY_RUNNER)
 	@test -n "$(DFC_VECTORS)" || (echo "no DESFire conformance vectors found"; exit 1)
-	./$(CONFORMANCE_RUNNER) $(DFC_VECTORS)
+	./$(CONFORMANCE_RUNNER) $(DFC_DEFAULT_CAPACITY_VECTORS)
+	./$(CONFORMANCE_EV2_CAPACITY_RUNNER) $(DFC_EXTENDED_CAPACITY_VECTORS)
 
 # Replay plans are what the language bindings run (see docs/conformance-vector-format.md).
 # They are committed so no binding job needs this C runner; check-replay-plans fails
 # when a vector changed without `make -C tests replay-plans`.
 PLAN_DIR := replay-plans
 
-replay-plans: $(CONFORMANCE_RUNNER)
+replay-plans: $(CONFORMANCE_RUNNER) $(CONFORMANCE_EV2_CAPACITY_RUNNER)
 	rm -rf $(PLAN_DIR)
 	mkdir -p $(PLAN_DIR)
-	./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR) $(DFC_VECTORS)
+	./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR) $(DFC_DEFAULT_CAPACITY_VECTORS)
+	./$(CONFORMANCE_EV2_CAPACITY_RUNNER) --export-plans $(PLAN_DIR) $(DFC_EXTENDED_CAPACITY_VECTORS)
 
-check-replay-plans: $(CONFORMANCE_RUNNER)
+check-replay-plans: $(CONFORMANCE_RUNNER) $(CONFORMANCE_EV2_CAPACITY_RUNNER)
 	@rm -rf $(PLAN_DIR).check && mkdir -p $(PLAN_DIR).check
-	@./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR).check $(DFC_VECTORS) > /dev/null \
+	@./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR).check $(DFC_DEFAULT_CAPACITY_VECTORS) > /dev/null \
+		|| { rm -rf $(PLAN_DIR).check; exit 1; }
+	@./$(CONFORMANCE_EV2_CAPACITY_RUNNER) --export-plans $(PLAN_DIR).check $(DFC_EXTENDED_CAPACITY_VECTORS) > /dev/null \
 		|| { rm -rf $(PLAN_DIR).check; exit 1; }
 	@diff -r $(PLAN_DIR) $(PLAN_DIR).check > /dev/null \
 		|| { rm -rf $(PLAN_DIR).check; \
@@ -301,10 +314,12 @@ check-replay-plans: $(CONFORMANCE_RUNNER)
 vector-parser-regressions: $(CONFORMANCE_RUNNER)
 	python3 check_vector_parser.py ./$(CONFORMANCE_RUNNER)
 
-vector-profiles: $(CONFORMANCE_PROFILE_RUNNERS)
+vector-profiles: $(CONFORMANCE_PROFILE_RUNNERS) $(CONFORMANCE_RUNNER)_full_ev2 $(CONFORMANCE_EV2_CAPACITY_RUNNER)
 	@for runner in $(CONFORMANCE_PROFILE_RUNNERS); do \
-		./$$runner $(DFC_VECTORS) || exit 1; \
+		./$$runner $(DFC_PROFILE_VECTORS) || exit 1; \
 	done
+	./$(CONFORMANCE_RUNNER)_full_ev2 $(filter-out $(DFC_EXTENDED_CAPACITY_VECTORS),$(DFC_EV2_PHYSICAL_VECTORS))
+	./$(CONFORMANCE_EV2_CAPACITY_RUNNER) $(DFC_EXTENDED_CAPACITY_VECTORS)
 
 check-common-runtime:
 	python3 check_common_runtime.py
