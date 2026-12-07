@@ -1449,12 +1449,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator.c",
-      "function": "dfc_emulator_transaction_snapshot_owns_app",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator_commands.c",
       "function": "dfc_emulator_command_emit_payload_with_chaining_comm",
       "category": "capture-derived",

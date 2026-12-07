@@ -1,0 +1,55 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 application creation to memory boundary
+case-id: hardware-physical-ev2-4k-application-memory-boundary
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+
+scan
+# Forty applications were accepted; the next creation failed with insufficient memory.
+exchange native-apdu 90CA0000070100000FA2010000 => 9100
+exchange native-apdu 90CA0000070200000FA2020000 => 9100
+exchange native-apdu 90CA0000070300000FA2030000 => 9100
+exchange native-apdu 90CA0000070400000FA2040000 => 9100
+exchange native-apdu 90CA0000070500000FA2050000 => 9100
+exchange native-apdu 90CA0000070600000FA2060000 => 9100
+exchange native-apdu 90CA0000070700000FA2070000 => 9100
+exchange native-apdu 90CA0000070800000FA2080000 => 9100
+exchange native-apdu 90CA0000070900000FA2090000 => 9100
+exchange native-apdu 90CA0000070A00000FA20A0000 => 9100
+exchange native-apdu 90CA0000070B00000FA20B0000 => 9100
+exchange native-apdu 90CA0000070C00000FA20C0000 => 9100
+exchange native-apdu 90CA0000070D00000FA20D0000 => 9100
+exchange native-apdu 90CA0000070E00000FA20E0000 => 9100
+exchange native-apdu 90CA0000070F00000FA20F0000 => 9100
+exchange native-apdu 90CA0000071000000FA2100000 => 9100
+exchange native-apdu 90CA0000071100000FA2110000 => 9100
+exchange native-apdu 90CA0000071200000FA2120000 => 9100
+exchange native-apdu 90CA0000071300000FA2130000 => 9100
+exchange native-apdu 90CA0000071400000FA2140000 => 9100
+exchange native-apdu 90CA0000071500000FA2150000 => 9100
+exchange native-apdu 90CA0000071600000FA2160000 => 9100
+exchange native-apdu 90CA0000071700000FA2170000 => 9100
+exchange native-apdu 90CA0000071800000FA2180000 => 9100
+exchange native-apdu 90CA0000071900000FA2190000 => 9100
+exchange native-apdu 90CA0000071A00000FA21A0000 => 9100
+exchange native-apdu 90CA0000071B00000FA21B0000 => 9100
+exchange native-apdu 90CA0000071C00000FA21C0000 => 9100
+exchange native-apdu 90CA0000071D00000FA21D0000 => 9100
+exchange native-apdu 90CA0000071E00000FA21E0000 => 9100
+exchange native-apdu 90CA0000071F00000FA21F0000 => 9100
+exchange native-apdu 90CA0000072000000FA2200000 => 9100
+exchange native-apdu 90CA0000072100000FA2210000 => 9100
+exchange native-apdu 90CA0000072200000FA2220000 => 9100
+exchange native-apdu 90CA0000072300000FA2230000 => 9100
+exchange native-apdu 90CA0000072400000FA2240000 => 9100
+exchange native-apdu 90CA0000072500000FA2250000 => 9100
+exchange native-apdu 90CA0000072600000FA2260000 => 9100
+exchange native-apdu 90CA0000072700000FA2270000 => 9100
+exchange native-apdu 90CA0000072800000FA2280000 => 9100
+exchange native-apdu 90CA0000072900000FA2290000 => 910E
+field-off
+

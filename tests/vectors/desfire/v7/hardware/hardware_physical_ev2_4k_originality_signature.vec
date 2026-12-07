@@ -1,0 +1,14 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 originality signature
+case-id: hardware-physical-ev2-4k-originality-signature
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+picc-static-signature: A6A95C1A54E8A6D1EFC38B31EA09669AFDD8F7437BBE2CE0B576D854B6D4F77D3440C60992A1A8A72F20CEDB4BAC6A2DABC5DEE3D340C520
+
+scan
+exchange native-apdu 903C0000010000 => A6A95C1A54E8A6D1EFC38B31EA09669AFDD8F7437BBE2CE0B576D854B6D4F77D3440C60992A1A8A72F20CEDB4BAC6A2DABC5DEE3D340C5209190
+field-off

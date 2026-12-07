@@ -187,14 +187,15 @@ static size_t allocated_file_bytes(const DfcCredential* credential) {
 }
 
 static size_t card_file_capacity_bytes(const DfcCard* card) {
+    if(card->generation == DfcGenerationEv2 && card->storage == DfcStorage4KByteCount)
+        return DFC_EV2_4K_FREE_MEMORY_BYTES;
     if(card->generation == DfcGenerationEv3 && card->storage == DfcStorage4KByteCount)
         return DFC_EV3_4K_FREE_MEMORY_BYTES;
     // A zeroed card has no configured storage. Keep the legacy EV1 fallback.
     return card->storage ? card->storage : DFC_EV1_PICC_STORAGE_BYTES;
 }
 
-static size_t round_up_card_block(size_t value) {
-    const size_t block = 32;
+static size_t round_up_card_block(size_t value, size_t block) {
     if(value > SIZE_MAX - (block - 1)) return SIZE_MAX;
     return (value + block - 1) & ~(block - 1);
 }
@@ -219,11 +220,11 @@ static size_t application_allocation_bytes(const DfcApplication* app) {
 #endif
     if(stored_key_count > SIZE_MAX / (stored_key_length + 4u)) return SIZE_MAX;
     size_t keys = stored_key_count * (stored_key_length + 4u);
-    keys = round_up_card_block(keys);
+    keys = round_up_card_block(keys, 32);
     return keys == SIZE_MAX || keys > SIZE_MAX - 64u ? SIZE_MAX : 64u + keys;
 }
 
-static size_t file_allocation_bytes(const DfcFile* file) {
+static size_t file_allocation_bytes(const DfcFile* file, uint8_t generation) {
     size_t payload = 0;
     if(dfc_file_type_is_data(file->type)) {
         uint32_t declared_size = 0;
@@ -241,7 +242,7 @@ static size_t file_allocation_bytes(const DfcFile* file) {
         payload = DFC_TRANSACTION_MAC_FILE_LENGTH;
 #endif
     }
-    payload = round_up_card_block(payload);
+    payload = round_up_card_block(payload, generation == DfcGenerationEv2 ? 16 : 32);
     return payload == SIZE_MAX || payload > SIZE_MAX - 32u ? SIZE_MAX : 32u + payload;
 }
 
@@ -253,7 +254,8 @@ static size_t current_nonvolatile_memory_use(const DfcCredential* credential) {
         used += allocation;
     }
     for(size_t i = 0; i < credential->num_files; i++) {
-        size_t allocation = file_allocation_bytes(&credential->files[i]);
+        size_t allocation =
+            file_allocation_bytes(&credential->files[i], credential->card.generation);
         if(allocation == SIZE_MAX || used > SIZE_MAX - allocation) return SIZE_MAX;
         used += allocation;
     }
@@ -1125,7 +1127,7 @@ static void create_application(
     if(has_iso_file_id) {
         key_settings_2 = (uint8_t)(key_settings_2 | DFC_KS2_ISO_FILE_IDS);
     }
-    if(credential->card.generation == DfcGenerationEv3) {
+    if(credential->card.generation >= DfcGenerationEv2) {
         DfcApplication candidate = {0};
         candidate.num_keys = (uint8_t)key_count;
         candidate.key_len = (uint8_t)dfc_credential_key_length(key_settings_2);
@@ -1380,8 +1382,9 @@ static bool new_file_allocation_is_available(
     DfcEmulator* emulator,
     const DfcFile* candidate,
     DfcByteBuf* tx_buffer) {
-    if(emulator->credential->card.generation != DfcGenerationEv3) return true;
-    size_t allocation = file_allocation_bytes(candidate);
+    uint8_t generation = emulator->credential->card.generation;
+    if(generation < DfcGenerationEv2) return true;
+    size_t allocation = file_allocation_bytes(candidate, generation);
     if(allocation == SIZE_MAX || !has_nonvolatile_memory_capacity(emulator, allocation)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
         return false;

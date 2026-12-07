@@ -1,0 +1,23 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 proximity check returns a random reply for a bad MAC
+case-id: hardware-physical-ev2-4k-proximity-bad-mac
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+requires: proximity-check
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+picc-proximity-key: 1032547698BADCFE0123456789ABCDEF
+picc-proximity-option: 01
+picc-proximity-published-response-time: 06A0
+picc-proximity-bitrate: 07
+
+scan
+inject-random 0EA34F431C4171B6B4BEAE43948A55AD
+exchange native-apdu 90F0000000 => 0106A0079190
+exchange native-apdu 90F200000908010203040506070800 => 0EA34F431C4171B69190
+exchange native-apdu 90FD000008000000000000000000 => B4BEAE43948A55AD9190
+assert emulator.proximity_active = 0
+assert emulator.proximity_verified = 0
+field-off

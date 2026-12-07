@@ -1,0 +1,35 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 ChangeKeyEV2 and authentication with the changed key
+case-id: hardware-physical-ev2-4k-change-key-ev2
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+replayable: false
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+picc-auth-mode: AES
+picc-key-len: 16
+picc-key: 00000000000000000000000000000000
+target-key-number: 1
+target-key-set: 0
+new-key: 112233445566778899AABBCCDDEEFF00
+new-key-version: 00
+
+# Both card-generated EV2 First challenges are preserved byte-for-byte.
+# The capture is evidence only; its random authentication exchanges are not replay inputs.
+scan
+exchange native-apdu 90CA000005D1B2A10F8200 => 9100
+
+# Change key 1 in key set 0 with an authenticated EV2 First session.
+exchange native-apdu 905A000003D1B2A100 => 9100
+exchange native-apdu 9071000002000000 => 894B1E93EF914113741ED08DEE09B46291AF
+exchange native-apdu 90AF000020FBEE76EE11DE1FBF27785C252183ED52020279F37C14509FA0213FD85DFE9FD300 => 643E7D5F1012AF3667F3DC73FD168662396A494D8799512677F0788AE8B9BA6D9100
+exchange native-apdu 90C600002A00016A4A009F61154E4F54B450D8DA1DA33723D728C0B3436F4EFFB78D4CEBBA8B55FD8955BA209AA4AB00 => 21668382BC8EBD6C9100
+
+# A fresh EV2 First session authenticates with the changed key and reads settings.
+exchange native-apdu 905A000003D1B2A100 => 9100
+exchange native-apdu 9071000002010000 => E940A3756068DA28FBFE8AE3F0A1E8FB91AF
+exchange native-apdu 90AF000020554B291B642827F65306E8CA16D38D6B74C48C5F8BBFDF8861762FF838D915B000 => 1AA1A6E3CD6C2BFA58C4D07D54025FB5B3121B887210F3F710687F48DF28073C9100
+exchange native-apdu 904500000887DCF5D36FF0DC4900 => 0F823C9F2B955356B64D9100
+field-off

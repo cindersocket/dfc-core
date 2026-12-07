@@ -1,0 +1,35 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 backup transactions are application scoped
+case-id: hardware-physical-ev2-4k-application-scoped-transactions
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+
+scan
+exchange native-apdu 90CA0000053322110F8100 => 9100
+exchange native-apdu 90CA0000054433220F8100 => 9100
+exchange native-apdu 905A00000333221100 => 9100
+exchange native-apdu 90CB0000070100EEEE10000000 => 9100
+exchange native-apdu 905A00000344332200 => 9100
+exchange native-apdu 90CB0000070100EEEE10000000 => 9100
+
+# Switching apps discards app 1's staged backup write; app 2 commits independently.
+exchange native-apdu 905A00000333221100 => 9100
+exchange native-apdu 903D00000B01000000040000A1A2A3A400 => 9100
+exchange native-apdu 905A00000344332200 => 9100
+exchange native-apdu 903D00000B01000000040000B1B2B3B400 => 9100
+exchange native-apdu 90C7000000 => 9100
+exchange native-apdu 905A00000333221100 => 9100
+exchange native-apdu 90BD0000070100000000000000 => 000000000000000000000000000000009100
+exchange native-apdu 905A00000344332200 => 9100
+exchange native-apdu 90BD0000070100000000000000 => B1B2B3B40000000000000000000000009100
+
+# App 1's write becomes visible after it is staged and committed in app 1.
+exchange native-apdu 905A00000333221100 => 9100
+exchange native-apdu 903D00000B01000000040000A1A2A3A400 => 9100
+exchange native-apdu 90C7000000 => 9100
+exchange native-apdu 90BD0000070100000000000000 => A1A2A3A40000000000000000000000009100
+field-off

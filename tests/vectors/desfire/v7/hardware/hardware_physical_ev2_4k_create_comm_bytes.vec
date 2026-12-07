@@ -1,0 +1,20 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 standard file communication byte boundaries
+case-id: hardware-physical-ev2-4k-create-comm-bytes
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+
+scan
+exchange native-apdu 90CA000007F1B2A10FA2341200 => 9100
+exchange native-apdu 905A000003F1B2A100 => 9100
+exchange native-apdu 90CD00000904040000EEEE10000000 => 9100
+exchange native-apdu 90CD00000905050001EEEE10000000 => 9100
+exchange native-apdu 90CD00000906060003EEEE10000000 => 9100
+exchange native-apdu 90CD00000907070080EEEE10000000 => 9100
+exchange native-apdu 90F50000010700 => 0080EEEE100000009100
+exchange native-apdu 90CD00000908080004EEEE10000000 => 919E
+field-off
