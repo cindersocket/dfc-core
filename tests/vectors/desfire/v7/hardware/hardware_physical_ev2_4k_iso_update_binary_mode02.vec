@@ -1,0 +1,24 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 ISO UPDATE BINARY on file communication byte 02
+case-id: hardware-physical-ev2-4k-iso-update-binary-mode02
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+
+scan
+exchange native-apdu 90CA000007F1B2A10FA2341200 => 9100
+exchange native-apdu 905A000003F1B2A100 => 9100
+exchange native-apdu 90CD00000901010002EEEE10000000 => 9100
+exchange native-apdu 905A000003F1B2A100 => 9100
+exchange native-apdu 90F50000010100 => 0002EEEE1000009100
+exchange native-apdu 90BD0000070100000000000000 => 000000000000000000000000000000009100
+
+# Select the ISO application and file, write two bytes, then read them back.
+exchange iso-apdu 00A4000002123400 => 9000
+exchange iso-apdu 00A4000002000100 => 9000
+exchange iso-apdu 00D6000002CCDD => 9000
+exchange iso-apdu 00B0000002 => CCDD9000
+field-off

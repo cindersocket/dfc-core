@@ -1,0 +1,18 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 native data file read
+case-id: hardware-physical-ev2-4k-native-file-read
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+
+scan
+exchange native-apdu 90CA000005C4B2A10F8200 => 9100
+exchange native-apdu 905A000003C4B2A100 => 9100
+exchange native-apdu 90CD0000070100E0EE10000000 => 9100
+exchange native-apdu 905A000003C4B2A100 => 9100
+exchange native-apdu 90F50000010100 => 0000E0EE1000009100
+exchange native-apdu 90BD0000070100000000000000 => 000000000000000000000000000000009100
+field-off

@@ -1,0 +1,13 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 proximity check before configuration
+case-id: hardware-physical-ev2-4k-proximity-unconfigured
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+
+scan
+exchange native-apdu 90F0000000 => 910B
+field-off

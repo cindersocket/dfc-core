@@ -1,0 +1,15 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 hardware and software identity frames
+case-id: hardware-physical-ev2-4k-identity
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+
+scan
+exchange native-apdu 9060000000 => 0401011200180591AF
+exchange native-apdu 90AF000000 => 0401010201180591AF
+exchange native-apdu 90AF000000 => 043F3FC2EA1790??????????????9100
+field-off

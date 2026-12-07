@@ -1,0 +1,24 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 multi-key standard file access rights
+case-id: hardware-physical-ev2-4k-multi-key-file-rights
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+requires: ev2-secure-messaging
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+
+scan
+exchange native-apdu 90CA0000070302010FA203E100 => 9100
+exchange native-apdu 905A00000303020100 => 9100
+exchange native-apdu 90CD00000901100100EE1E10000000 => 9100
+exchange native-apdu 90F50000010100 => 0000EE1E1000009100
+exchange native-apdu 905F00000401001E1E00 => 9100
+exchange native-apdu 90F50000010100 => 00001E1E1000009100
+exchange native-apdu 90BD0000070100000000000000 => 91AE
+inject-random 367FEAB6B2CC377516D4FF1368A98B6BFD606905
+exchange native-apdu 9071000002010000 => 2C5B778DB4A0EF29E7B375EDC058F55991AF
+exchange native-apdu 90AF000020FBEE76EE11DE1FBF27785C252183ED52EAE4B42DD0DBB826D8A9C34CCD4B566300 => B627DB3AFB3083801BB44CF09687182E7DF604D2E1795CC205B67927B5D877FB9100
+exchange native-apdu 90BD0000070100000000000000 => 000000000000000000000000000000009100
+field-off

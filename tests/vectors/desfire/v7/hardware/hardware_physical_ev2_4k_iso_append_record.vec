@@ -1,0 +1,21 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 ISO APPEND RECORD
+case-id: hardware-physical-ev2-4k-iso-append-record
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+
+scan
+exchange native-apdu 90CA000007B1B2A10FA2341200 => 9100
+exchange native-apdu 905A000003B1B2A100 => 9100
+exchange native-apdu 90C100000C01010000EEEE04000002000000 => 9100
+
+# Select the ISO application and record file, append one record, then read it.
+exchange iso-apdu 00A4000002123400 => 9000
+exchange iso-apdu 00A4000002000100 => 9000
+exchange iso-apdu 00E2000004A1A2A3A4 => 9000
+exchange iso-apdu 00B2010400 => A1A2A3A49000
+field-off

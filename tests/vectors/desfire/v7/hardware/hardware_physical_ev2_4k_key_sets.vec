@@ -1,0 +1,19 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 key set settings
+case-id: hardware-physical-ev2-4k-key-sets
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+requires: key-sets
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+
+scan
+exchange native-apdu 90CA00000A5566770F92010102100000 => 9100
+exchange native-apdu 905A00000355667700 => 9100
+inject-random 3CDF09250425789584D29D14C1ADB32A5A6FECC0
+exchange native-apdu 9071000002000000 => BB0688A8A6372BD0D7667964B566D8FE91AF
+exchange native-apdu 90AF000020FBEE76EE11DE1FBF27785C252183ED52CB5A1D3CDD211C3E8895EA286D877FEF00 => 33A480010479E2907BA5E6667495050D9151B675F3082841D8C758CD3FCB588F9100
+exchange native-apdu 9045000008DD3B0C0F2A1372C600 => 0F82010210003D74DF57D49203BF9100
+field-off

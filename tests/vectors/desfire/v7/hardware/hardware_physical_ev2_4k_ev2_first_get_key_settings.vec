@@ -1,0 +1,24 @@
+# PROVENANCE: physical EV2 4K card captured with Proxmark3.
+name: physical EV2 First authentication and key settings with one AES key
+case-id: hardware-physical-ev2-4k-ev2-first-get-key-settings
+origin: physical-card
+feature-version: 7
+source: physical-card-proxmark3
+requires: ev2-secure-messaging
+uid: 043F3FC2EA1790
+picc-generation: EV2
+picc-storage: 4096
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+picc-key: 00000000000000000000000000000000
+
+scan
+exchange native-apdu 90CA000005C5B2A10F8100 => 9100
+exchange native-apdu 905A000003C5B2A100 => 9100
+inject-random 141D32E55B12BB75D67CA0024DA806155F083064
+exchange native-apdu 9071000002000000 => FFD642ABBC5A55EC829089DB12226B1B91AF
+exchange native-apdu 90AF000020FBEE76EE11DE1FBF27785C252183ED52571233DB5BD3A783C5DFF1165636379700 => DD32CC41D5943C62C2E92865939437E67D3F7B19AF68A17D88AADF9A2D211F919100
+exchange native-apdu 9045000008D733F80DB379EC9400 => 0F817512D61287A2C9089100
+field-off

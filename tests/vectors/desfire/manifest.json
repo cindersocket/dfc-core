@@ -3726,6 +3726,258 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev2_4k_application_memory_boundary.vec",
+      "sha256": "802223230f5d1045bf6147f9a7eac4a948819a96bcbf29c799354253ddf81bc6",
+      "size": 2714,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 application creation to memory boundary",
+        "case-id": "hardware-physical-ev2-4k-application-memory-boundary",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 43
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_application_scoped_transactions.vec",
+      "sha256": "4a1c6a87a40627071101b40efe03086f752167d26a95e9735b8e606c1d99ebac",
+      "size": 1586,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 backup transactions are application scoped",
+        "case-id": "hardware-physical-ev2-4k-application-scoped-transactions",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 21
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_change_key_ev2.vec",
+      "sha256": "5052fea310c53a6f3292e162001041c126ed523e73ce4b96abd8840d08dce71f",
+      "size": 1710,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 ChangeKeyEV2 and authentication with the changed key",
+        "case-id": "hardware-physical-ev2-4k-change-key-ev2",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 11
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_create_comm_bytes.vec",
+      "sha256": "c04a9b7e3a350e502e659f0d1f110c68cd8fdef5634b49975a71f393e5ab9c2e",
+      "size": 788,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 standard file communication byte boundaries",
+        "case-id": "hardware-physical-ev2-4k-create-comm-bytes",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 10
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_ev2_first_get_key_settings.vec",
+      "sha256": "681db2953e5baa797ee4bfb9b2f46c67dd8cdb4393876569ebc526d372a63483",
+      "size": 984,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 First authentication and key settings with one AES key",
+        "case-id": "hardware-physical-ev2-4k-ev2-first-get-key-settings",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 8
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_ev2_first_key_settings.vec",
+      "sha256": "48e9053b88902735a8a4a96662812935f494c37719b2cc9f97407dc0bc74cb8f",
+      "size": 977,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 First authentication and authenticated key settings",
+        "case-id": "hardware-physical-ev2-4k-ev2-first-key-settings",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 8
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_identity.vec",
+      "sha256": "53f099b7520becbe11a2b343c45828f23f308e1031e3221ddb9e1cdd05ba26b3",
+      "size": 485,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 hardware and software identity frames",
+        "case-id": "hardware-physical-ev2-4k-identity",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 5
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_iso_append_record.vec",
+      "sha256": "218257b3aa426b49a449f8f4c4f5a826e6c238e34f4d467bdc5ea18894e729b5",
+      "size": 724,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 ISO APPEND RECORD",
+        "case-id": "hardware-physical-ev2-4k-iso-append-record",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 9
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_iso_update_binary_mode02.vec",
+      "sha256": "dfd4af16755bb497ae2e9a63a350246e741ad104feb733deeded67c75985c12a",
+      "size": 939,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 ISO UPDATE BINARY on file communication byte 02",
+        "case-id": "hardware-physical-ev2-4k-iso-update-binary-mode02",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 12
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_key_sets.vec",
+      "sha256": "e837fdb2f5866628b9beebd045298685936d4ef451ccabbab6e4f26f9fc70f37",
+      "size": 806,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 key set settings",
+        "case-id": "hardware-physical-ev2-4k-key-sets",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 8
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_mode02_file_types.vec",
+      "sha256": "c36c73cef6f4048e3fa4c9fec5f2b27d1071f08dd33f2f3407831630d031024c",
+      "size": 849,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 communication byte 02 on backup, record, and value files",
+        "case-id": "hardware-physical-ev2-4k-mode02-file-types",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 10
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_multi_key_file_rights.vec",
+      "sha256": "8a9e7fd6a01ecd4077ecc495f229b5c88b64f0e1ee5be863564dc06ea80acc40",
+      "size": 1130,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 multi-key standard file access rights",
+        "case-id": "hardware-physical-ev2-4k-multi-key-file-rights",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 13
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_native_file_read.vec",
+      "sha256": "c14270e92fdecbecf9bd42d7e9b777c8098b78cdc175224f7f397e78fc17fcec",
+      "size": 651,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 native data file read",
+        "case-id": "hardware-physical-ev2-4k-native-file-read",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 8
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_originality_signature.vec",
+      "sha256": "63b674a0b873ff1747241adc0a9b3433c1954aa0859b205886bdd9e86742a92f",
+      "size": 598,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 originality signature",
+        "case-id": "hardware-physical-ev2-4k-originality-signature",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 3
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_proximity_unconfigured.vec",
+      "sha256": "b193db40360ecf450acb1a51ecac14141a12f593eba4f159db3839c5e43f8aa0",
+      "size": 362,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 proximity check before configuration",
+        "case-id": "hardware-physical-ev2-4k-proximity-unconfigured",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 3
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_three_apps_32_files_each.vec",
+      "sha256": "747d9ad56b7b247ca5cda1c10633e84525e5a806158c3463e92ac975d4215348",
+      "size": 6786,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 three applications with 32 files each",
+        "case-id": "hardware-physical-ev2-4k-three-apps-32-files-each",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 112
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_tmac_backup_commit_status.vec",
+      "sha256": "db3166b4093243c99a5ed99c73d72273c1120d2738aeb0a1687dc08467432680",
+      "size": 1919,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2-authenticated plain backup write and Transaction MAC commit status",
+        "case-id": "hardware-physical-ev2-4k-tmac-backup-commit-status",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 17
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_transaction_mac_create.vec",
+      "sha256": "2bfc720326deba0f877911e36c4ae673c2fb5db4b2d893d6e9b5b7936daa9f83",
+      "size": 585,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 Transaction MAC file creation",
+        "case-id": "hardware-physical-ev2-4k-transaction-mac-create",
+        "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 5
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev3_2k_additional_access_rights.vec",
       "sha256": "3a964b1ebed704c7b5c54e3c1e76683dce06067eb0f6a81d6cd62929dd0ece34",
       "size": 4869,
