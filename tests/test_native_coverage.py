@@ -250,8 +250,12 @@ class NativeCoverageTests(unittest.TestCase):
         text = (ROOT / "tests" / "Makefile").read_text(encoding="utf-8")
 
         self.assertIn("$(MAKE) coverage-instrumented COVERAGE=1 CC=clang", text)
-        self.assertIn("coverage-instrumented: $(COVERAGE_TESTS) $(CONFORMANCE_RUNNER)", text)
-        self.assertIn("$(CONFORMANCE_RUNNER)", text)
+        self.assertIn(
+            "coverage-instrumented: $(COVERAGE_TESTS) $(CONFORMANCE_COVERAGE_RUNNER) $(CONFORMANCE_RUNNER)",
+            text,
+        )
+        self.assertIn('--runner "$(abspath $(CONFORMANCE_COVERAGE_RUNNER))"', text)
+        self.assertIn('--base-runner "$(abspath $(CONFORMANCE_RUNNER))"', text)
         coverage_assignment = text.split("COVERAGE_TESTS :=", 1)[1].split("\n\n", 1)[0]
         self.assertNotIn("REDUCED_TESTS", coverage_assignment)
         self.assertNotIn("CONFORMANCE_PROFILE_RUNNERS", coverage_assignment)
