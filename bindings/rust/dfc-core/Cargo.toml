@@ -27,7 +27,7 @@ layout-mismatch-test = []
 dfc-core-sys = { path = "../../..", version = "2.1.0", default-features = false }
 
 [dev-dependencies]
-bindgen = "=0.72.1"
+bindgen = "=0.73.2"
 
 [[test]]
 name = "layout_mismatch"
