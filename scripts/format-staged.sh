@@ -23,7 +23,7 @@ for file in $staged; do
             uvx --from clang-format==22.1.8 clang-format -i "$file"
             ;;
         *.py)
-            uvx --from ruff==0.17.1 ruff format \
+            uvx --from ruff==0.17.8 ruff format \
                 --config bindings/python/pyproject.toml "$file"
             ;;
         *.rs)
