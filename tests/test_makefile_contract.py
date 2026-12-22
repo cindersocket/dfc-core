@@ -68,9 +68,7 @@ class MakefileContractTests(unittest.TestCase):
             "$(DFC_FEATURE_GATED_VECTORS),$(DFC_VECTORS))",
             text,
         )
-        self.assertIn(
-            "./$(CONFORMANCE_FULL_CAPACITY_RUNNER) $(DFC_FULL_CAPACITY_VECTORS)", text
-        )
+        self.assertIn("./$(CONFORMANCE_FULL_CAPACITY_RUNNER) $(DFC_FULL_CAPACITY_VECTORS)", text)
 
     def test_every_vector_directory_is_replayed(self) -> None:
         # Dropping the hardware directory would silently stop replaying every
