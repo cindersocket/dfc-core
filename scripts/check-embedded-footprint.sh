@@ -81,7 +81,7 @@ while IFS= read -r usage; do
     stack_files[${#stack_files[@]}]=$usage
 done < <(find "$object_root" -type f -name '*.su' | sort)
 
-if ((${#core_objects[@]} == 0 || ${#tiny_objects[@]} != 6)); then
+if ((${#core_objects[@]} == 0 || ${#tiny_objects[@]} != 8)); then
     echo "CMake did not produce the expected core and tiny objects" >&2
     exit 2
 fi
