@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INVENTORY = ROOT / "release-artifacts.json"
 REQUIRED_IDS = {
     "source",
+    "flipper",
     "native",
     "python",
     "rust-sys",

@@ -9,6 +9,12 @@
       "files": ["dfc-core-{version}.tar.gz", "dfc-core-{version}.zip"]
     },
     {
+      "id": "flipper",
+      "ecosystem": "github",
+      "package": "dfc-core-flipper",
+      "files": ["dfc-core-flipper-{version}.tar.gz"]
+    },
+    {
       "id": "native",
       "ecosystem": "github",
       "package": "dfc-core-native",

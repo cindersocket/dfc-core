@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: CinderSocket
+# SPDX-License-Identifier: GPL-2.0-or-later
+import json
+
+
+def _package(app_root):
+    package_root = app_root / "lib/dfc-core"
+    manifest_path = package_root / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("schema") != 1:
+        raise ValueError("unsupported dfc-core Flipper package schema")
+    for source in manifest["core_sources"] + manifest["text_codec_sources"]:
+        if not (package_root / source).is_file():
+            raise ValueError(f"dfc-core package is missing {source}")
+    return package_root, manifest
+
+
+def dfc_core(app_root):
+    """Return shared Flipper definitions and the protocol engine library."""
+    package_root, manifest = _package(app_root)
+    defines = [tuple(pair) for pair in manifest["cdefines"]]
+    library = Lib(
+        name="dfc-core",
+        sources=manifest["core_sources"],
+        fap_include_paths=manifest["include_dirs"],
+        cincludes=["lib/tiny-crypto-c/src"],
+    )
+    return defines, library
+
+
+def dfc_core_text_codec(app_root):
+    """Return the optional source library for a text import/export plugin."""
+    _, manifest = _package(app_root)
+    return Lib(
+        name="dfc-core-text-codec",
+        sources=manifest["text_codec_sources"],
+        fap_include_paths=manifest["include_dirs"],
+        cincludes=["lib/tiny-crypto-c/src"],
+    )

@@ -45,6 +45,7 @@ class ReleaseInventoryTests(unittest.TestCase):
         files = (
             "dfc-core-2.2.0.tar.gz",
             "dfc-core-2.2.0.zip",
+            "dfc-core-flipper-2.2.0.tar.gz",
             *(
                 f"dfc-core-native-{target}-2.2.0.zip"
                 for target in (

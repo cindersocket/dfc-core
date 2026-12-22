@@ -39,6 +39,7 @@ python3 tests/test_checksums.py
 python3 tests/test_release_artifacts.py
 python3 tests/test_release_process.py
 python3 tests/test_release_inventory.py
+python3 tests/test_flipper_package.py
 python3 tests/test_dependency_graph.py
 python3 tests/test_dependabot_config.py
 python3 tests/test_security_policy.py

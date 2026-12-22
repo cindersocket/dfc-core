@@ -62,6 +62,12 @@ jobs:
           ./scripts/create-source-archives.sh "$VERSION" dist
           python3 scripts/check-release-artifacts.py inspect --version "$VERSION" \
             --tar "dist/dfc-core-$VERSION.tar.gz" --zip "dist/dfc-core-$VERSION.zip"
+      - name: inventory:flipper
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          python3 scripts/stage-flipper-package.py "$RUNNER_TEMP/dfc-core-flipper"
+          tar -C "$RUNNER_TEMP" -czf "dist/dfc-core-flipper-$VERSION.tar.gz" dfc-core-flipper
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-source
