@@ -2183,7 +2183,7 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
     const uint8_t integrity_error[] = {DFC_STATUS_INTEGRITY_ERROR};
     const uint8_t* tx_data = integrity_error;
     size_t tx_len = sizeof(integrity_error);
-    uint8_t* clear_heap = NULL;
+    uint8_t* owned_command_chain = NULL;
     bool reassembled = false;
     release_iso_response(session);
     session->pending_response_len = 0;
@@ -2235,13 +2235,12 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
             if(rc == DfcEv2RxChainComplete) {
                 command = joined;
                 command_len = joined_len;
-                clear_heap =
-                    dfc_platform_alloc(DFC_EMULATOR_CHAIN_BUFFER_SIZE, DfcAllocCommandChain);
-                if(!clear_heap) {
-                    dfc_emulator_discard_command_chain(session->emulator);
-                    goto cleanup;
-                }
-                clear_command = clear_heap;
+                // Detach before dispatch. Command handlers may reset the session,
+                // which discards emulator-owned chain storage.
+                owned_command_chain = session->emulator->command_chain;
+                session->emulator->command_chain = NULL;
+                session->emulator->command_chain_len = 0;
+                clear_command = owned_command_chain;
                 clear_capacity = DFC_EMULATOR_CHAIN_BUFFER_SIZE;
                 reassembled = true;
             }
@@ -2411,9 +2410,9 @@ cleanup:
     if(status != DfcVirtualPiccStatusOk && status != DfcVirtualPiccStatusBufferTooSmall)
         release_iso_response(session);
     dfc_secure_wipe(command_scratch, command_scratch_capacity);
-    if(clear_heap) {
-        dfc_secure_wipe(clear_heap, DFC_EMULATOR_CHAIN_BUFFER_SIZE);
-        dfc_platform_free(clear_heap);
+    if(owned_command_chain) {
+        dfc_secure_wipe(owned_command_chain, DFC_EMULATOR_CHAIN_BUFFER_SIZE);
+        dfc_platform_free(owned_command_chain);
     }
     if(reassembled) session->emulator->command_chain_expected = 0;
     // Only a staged direct-response retry may keep the chain beyond this call;
