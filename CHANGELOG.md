@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Update tiny-crypto-c to the v3.0.0 Flipper source package while keeping
+  dfc-core's per-profile crypto source selection.
+
 ## 2.1.0 (2026-12-04)
 
 - Advance credential writers to version 7 for the application
