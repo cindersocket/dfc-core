@@ -3,8 +3,8 @@ set -eu
 
 repo=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 if ! command -v bindgen >/dev/null 2>&1 ||
-    [ "$(bindgen --version)" != "bindgen 0.72.1" ]; then
-    cargo install bindgen-cli --version 0.72.1 --locked
+    [ "$(bindgen --version)" != "bindgen 0.73.2" ]; then
+    cargo install bindgen-cli --version 0.73.2 --locked
 fi
 bindgen "$repo/ffi/dfc_ffi.h" \
     --allowlist-function 'dfc_.*' \
