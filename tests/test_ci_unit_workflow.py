@@ -254,7 +254,7 @@ class UnitWorkflowTests(unittest.TestCase):
     def test_rust_jobs_use_the_pinned_arm_toolchain(self) -> None:
         workflow = workflow_text()
         pinned_toolchain = (
-            "carlosperate/arm-none-eabi-gcc-action@49f4db4520f840e77ab1e99b24cfac2c540a21b1"
+            "carlosperate/arm-none-eabi-gcc-action@510830b176bac0a840d261f863842d4bd5b79689"
         )
 
         self.assertEqual(workflow_job("rust").count(pinned_toolchain), 1)
