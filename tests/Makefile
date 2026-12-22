@@ -63,10 +63,12 @@ CFLAGS += -DDFC_CRYPTO_BACKEND_TINY=1 -I$(TINY_CRYPTO_DIR)/src \
 	-DTC_ENABLE_DES=1 -DTC_DES_ENABLE_ECB=1 -DTC_DES_ENABLE_CBC=1 -DTC_DES_ENABLE_CTR=0 \
 	-DTC_DES_ENABLE_CMAC=1 -DTC_ENABLE_AN10922=1 \
 	-DTC_AN10922_ENABLE_AES128=1 -DTC_AN10922_ENABLE_TDEA2=1 -DTC_AN10922_ENABLE_TDEA3=1 \
-	-DTC_DES_ENABLE_TDES=1 -DTC_ENABLE_SHA256=0
+	-DTC_DES_ENABLE_TDES=1 -DTC_ENABLE_CRC=1 -DTC_CRC_ENABLE_16=1 -DTC_CRC_ENABLE_32=1 \
+	-DTC_ENABLE_SHA256=0
 CRYPTO_SRC := $(TINY_CRYPTO_DIR)/src/common.c $(TINY_CRYPTO_DIR)/src/block_modes.c \
 	$(TINY_CRYPTO_DIR)/src/mac_core.c \
 	$(TINY_CRYPTO_DIR)/src/an10922.c \
+	$(TINY_CRYPTO_DIR)/src/crc.c \
 	$(TINY_CRYPTO_DIR)/src/aes.c $(TINY_CRYPTO_DIR)/src/aes_modes.c \
 	$(TINY_CRYPTO_DIR)/src/des.c $(TINY_CRYPTO_DIR)/src/des_modes.c
 else
@@ -210,15 +212,18 @@ test_des_chain_failures: test_des_chain_failures.c $(CORE)/dfc_crypto_des_chain.
 FAULT_CORE_SRC := $(filter-out $(CORE)/dfc_crypto.c,$(CORE_SRC))
 
 test_secure_messaging_failures: test_secure_messaging_failures.c \
-		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(HOST)/dfc_bytebuf_host.c munit/munit.c
+		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(CRYPTO_SRC) \
+		$(HOST)/dfc_bytebuf_host.c munit/munit.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 test_dfc_auth_backend_failures: test_dfc_auth_backend_failures.c auth_fault_test_support.c \
-		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(HOST)/dfc_bytebuf_host.c munit/munit.c
+		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(CRYPTO_SRC) \
+		$(HOST)/dfc_bytebuf_host.c munit/munit.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 test_dfc_sdm_failures: test_dfc_sdm_failures.c auth_fault_test_support.c \
-		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(HOST)/dfc_bytebuf_host.c munit/munit.c
+		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(CRYPTO_SRC) \
+		$(HOST)/dfc_bytebuf_host.c munit/munit.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 test_dfc_ev2_response_atomicity: test_dfc_ev2_response_atomicity.c \

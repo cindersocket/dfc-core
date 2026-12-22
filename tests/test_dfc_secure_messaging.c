@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "../tests/munit/munit.h"
+#include "dfc_common.h"
 #include "dfc_secure_messaging.h"
 #include <stdlib.h>
 #include <string.h>
@@ -30,6 +31,26 @@ static uint32_t test_crc32_dfc(const uint8_t* data, size_t len) {
         }
     }
     return crc;
+}
+
+static MunitResult test_crc_known_answers(const MunitParameter p[], void* d) {
+    (void)p;
+    (void)d;
+
+    static const uint8_t input[] = "123456789";
+    munit_assert_uint16(dfc_crc16_iso14443(input, sizeof(input) - 1), ==, 0xBF05);
+    munit_assert_uint32(dfc_crc32(input, sizeof(input) - 1), ==, 0x340BC6D9);
+
+    uint16_t crc16 = 0x6363;
+    crc16 = dfc_crc16_iso14443_extend(crc16, input, 4);
+    crc16 = dfc_crc16_iso14443_extend(crc16, input + 4, sizeof(input) - 1 - 4);
+    munit_assert_uint16(crc16, ==, 0xBF05);
+
+    uint32_t crc32 = 0xFFFFFFFF;
+    crc32 = dfc_crc32_extend(crc32, input, 4);
+    crc32 = dfc_crc32_extend(crc32, input + 4, sizeof(input) - 1 - 4);
+    munit_assert_uint32(crc32, ==, 0x340BC6D9);
+    return MUNIT_OK;
 }
 
 // Reader (PCD) side: wrap() an outgoing command, then verify_command() (the emulator/PICC
@@ -1309,6 +1330,7 @@ static MunitResult test_output_capacity_fails_before_writes_or_state_changes(
 }
 
 static MunitTest tests[] = {
+    {"/crc/known_answers", test_crc_known_answers, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/enciphered/legacy-partial-block-rejection",
      test_legacy_enciphered_rejects_partial_blocks,
      NULL,

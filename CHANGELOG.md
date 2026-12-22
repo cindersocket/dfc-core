@@ -7,7 +7,7 @@
 - Expand conformance coverage with physical EV2 proximity, file, transaction,
   and capacity captures, plus repeated EV3 8 KiB lifecycle captures.
 - Update tiny-crypto-c to its v3.0.0 Flipper source package and use its shared
-  AN10922 implementation in the Tiny backend.
+  AN10922 and CRC implementations in the Tiny backend.
 
 ## 2.1.0 (2026-12-04)
 

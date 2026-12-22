@@ -48,8 +48,8 @@ Link `libmbedcrypto`, or compile the target's mbedTLS AES and DES sources.
 mbedTLS 4 removed DES, so DFC requires mbedTLS 3.x.
 
 For tiny-crypto-c 3.0.0, compile `src/common.c`, `src/block_modes.c`,
-`src/mac_core.c`, `src/an10922.c`, `src/aes.c`, `src/aes_modes.c`, `src/des.c`,
-and `src/des_modes.c` and use:
+`src/mac_core.c`, `src/an10922.c`, `src/crc.c`, `src/aes.c`, `src/aes_modes.c`,
+`src/des.c`, and `src/des_modes.c` and use:
 
 ```sh
 -DDFC_CRYPTO_BACKEND_TINY=1 -I/path/to/tiny-crypto-c/src \
@@ -59,6 +59,7 @@ and `src/des_modes.c` and use:
 -DTC_DES_ENABLE_CTR=0 -DTC_DES_ENABLE_CMAC=1 -DTC_DES_ENABLE_TDES=1 \
 -DTC_ENABLE_AN10922=1 -DTC_AN10922_ENABLE_AES128=1 \
 -DTC_AN10922_ENABLE_TDEA2=1 -DTC_AN10922_ENABLE_TDEA3=1 \
+-DTC_ENABLE_CRC=1 -DTC_CRC_ENABLE_16=1 -DTC_CRC_ENABLE_32=1 \
 -DTC_ENABLE_SHA256=0
 ```
 

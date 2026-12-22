@@ -217,7 +217,8 @@ if(DFC_CRYPTO STREQUAL "tiny")
         ${tiny_crypto_SOURCE_DIR}/src/common.c
         ${tiny_crypto_SOURCE_DIR}/src/block_modes.c
         ${tiny_crypto_SOURCE_DIR}/src/mac_core.c
-        ${tiny_crypto_SOURCE_DIR}/src/an10922.c)
+        ${tiny_crypto_SOURCE_DIR}/src/an10922.c
+        ${tiny_crypto_SOURCE_DIR}/src/crc.c)
     if(DFC_NEEDS_AES)
         list(APPEND DFC_CRYPTO_SOURCES
             ${tiny_crypto_SOURCE_DIR}/src/aes.c
@@ -239,7 +240,8 @@ if(DFC_CRYPTO STREQUAL "tiny")
         TC_AN10922_ENABLE_AES128=$<BOOL:${DFC_NEEDS_AES}>
         TC_AN10922_ENABLE_TDEA2=$<BOOL:${DFC_NEEDS_DES}>
         TC_AN10922_ENABLE_TDEA3=$<BOOL:${DFC_NEEDS_DES}>
-        TC_DES_ENABLE_TDES=1 TC_ENABLE_SHA256=0)
+        TC_DES_ENABLE_TDES=1 TC_ENABLE_CRC=1 TC_CRC_ENABLE_16=1 TC_CRC_ENABLE_32=1
+        TC_ENABLE_SHA256=0)
 elseif(DFC_CRYPTO STREQUAL "mbedtls")
     find_path(DFC_MBEDTLS_INCLUDE mbedtls/des.h
         HINTS /opt/homebrew/opt/mbedtls@3/include /usr/local/opt/mbedtls@3/include)
