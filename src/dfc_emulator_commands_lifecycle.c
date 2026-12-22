@@ -148,6 +148,7 @@ void dfc_emulator_command_select_application(
             emulator->selected_secondary_application = true;
             emulator->selected_secondary_app_index =
                 dfc_credential_application_index(emulator->credential, secondary);
+            dfc_emulator_refresh_transaction_timer(emulator);
         }
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
         if(dfc && is_app) {

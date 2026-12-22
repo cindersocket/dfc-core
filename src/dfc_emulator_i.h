@@ -192,6 +192,7 @@ void dfc_emulator_select_application(
     DfcEmulator* emulator,
     DfcEmulatorSelectedApplication selection,
     size_t app_index);
+void dfc_emulator_refresh_transaction_timer(DfcEmulator* emulator);
 
 uint32_t dfc_emulator_read_uint24_le(const uint8_t* data);
 bool dfc_emulator_d40_receive_plain(

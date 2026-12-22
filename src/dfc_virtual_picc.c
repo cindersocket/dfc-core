@@ -2518,6 +2518,14 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
     }
 
     if(command_len >= 4 && command[0] == DFC_ISO7816_CLA_STANDARD) {
+#if DFC_ENABLE_TRANSACTION_TIMER
+        if(command[1] != DFC_ISO7816_INS_SELECT &&
+           session->emulator->transaction_timer_enabled &&
+           !session->emulator->transaction_timer_started) {
+            session->emulator->transaction_timer_started = true;
+            session->emulator->transaction_timer_elapsed_milliseconds = 0;
+        }
+#endif
         if(command[1] == DFC_ISO7816_INS_SELECT) {
 #if DFC_ENABLE_VIRTUAL_CARD
             DfcVirtualPiccStatus virtual_card_status = handle_virtual_card_select(
