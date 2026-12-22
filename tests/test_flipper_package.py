@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
-from pathlib import Path
 import tempfile
 import unittest
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts/stage-flipper-package.py"
@@ -48,7 +47,7 @@ class FlipperPackageTests(unittest.TestCase):
             manifest = STAGER.stage(package_root)
             helper = (package_root / "ports/flipper/dfc_core.fam").read_text(encoding="utf-8")
             namespace = {"Lib": lambda **kwargs: kwargs}
-            exec(compile(helper, "dfc_core.fam", "exec"), namespace)
+            exec(compile(helper, "dfc_core.fam", "exec"), namespace)  # noqa: S102
 
             defines, core = namespace["dfc_core"](app_root)
             text_codec = namespace["dfc_core_text_codec"](app_root)

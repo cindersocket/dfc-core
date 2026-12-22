@@ -7,10 +7,9 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import re
 import shutil
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_README = Path("ports/flipper/README.md")
