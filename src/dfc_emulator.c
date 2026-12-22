@@ -712,6 +712,7 @@ void dfc_emulator_reset_session(DfcEmulator* emulator) {
     dfc_emulator_retire_authentication(emulator);
 }
 
+#if DFC_ENABLE_TRANSACTION_TIMER
 static uint32_t transaction_timer_limit(const DfcApplication* app) {
     if(!app || !app->has_capability_data) return 0;
     switch(app->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET]) {
@@ -725,6 +726,7 @@ static uint32_t transaction_timer_limit(const DfcApplication* app) {
         return 0;
     }
 }
+#endif
 
 void dfc_emulator_refresh_transaction_timer(DfcEmulator* emulator) {
 #if DFC_ENABLE_TRANSACTION_TIMER
@@ -784,7 +786,9 @@ void dfc_emulator_reset_activation(DfcEmulator* emulator) {
             const uint8_t* aid = credential->apps[i].aid;
             if(aid[0] == 0xEE && aid[1] == 0xE0 && aid[2] == 0x00) {
                 dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationApp, i);
+#if DFC_ENABLE_TRANSACTION_TIMER
                 emulator->transaction_timer_started = false;
+#endif
                 break;
             }
         }
