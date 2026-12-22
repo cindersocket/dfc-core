@@ -28,6 +28,7 @@ python3 tests/test_act_runner.py
 python3 tests/test_binding_feature_parity.py
 python3 tests/test_rust_target_init.py
 python3 tests/test_makefile_contract.py
+python3 tests/test_build_config_gates.py
 python3 tests/check_source_inventory.py
 python3 tests/test_source_inventory.py
 python3 tests/test_native_coverage.py
