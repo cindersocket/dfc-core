@@ -307,7 +307,16 @@ DFC_EXTENDED_CAPACITY_VECTORS := \
 DFC_COMPILE_CAPACITY_VECTORS := vectors/desfire/v4/emulator/vecb-ev1-create-file-full-pool.vec
 DFC_FULL_CAPACITY_VECTORS := $(filter-out $(DFC_COMPILE_CAPACITY_VECTORS),$(DFC_VECTORS))
 DFC_EV2_PHYSICAL_VECTORS := $(wildcard vectors/desfire/v7/hardware/hardware_physical_ev2_4k_*.vec)
-DFC_PROFILE_VECTORS := $(filter-out $(DFC_EV2_PHYSICAL_VECTORS),$(DFC_VECTORS))
+# Value-file vectors need a feature disabled in reduced profiles. The full-capacity
+# replay above still exercises these vectors in full_ev3.
+DFC_FEATURE_GATED_VECTORS := $(wildcard vectors/desfire/v*/emulator/value_*.vec) \
+	vectors/desfire/v5/emulator/hardware_genuine_ev1_4k.vec \
+	vectors/desfire/v6/hardware/hardware_physical_ev3_2k_value_comm_modes.vec \
+	vectors/desfire/v6/hardware/hardware_physical_ev3_2k_value_rights.vec \
+	vectors/desfire/v6/synthetic/get-file-settings-limited-credit-limit.vec \
+	vectors/desfire/v6/synthetic/limited-credit-transaction-semantics.vec \
+	vectors/desfire/v6/synthetic/prfy-limited-credit-debit-accumulates.vec
+DFC_PROFILE_VECTORS := $(filter-out $(DFC_EV2_PHYSICAL_VECTORS) $(DFC_FEATURE_GATED_VECTORS),$(DFC_VECTORS))
 
 vectors: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
 	@test -n "$(DFC_VECTORS)" || (echo "no DESFire conformance vectors found"; exit 1)
