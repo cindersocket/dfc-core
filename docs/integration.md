@@ -47,14 +47,19 @@ For mbedTLS 3.x, compile with:
 Link `libmbedcrypto`, or compile the target's mbedTLS AES and DES sources.
 mbedTLS 4 removed DES, so DFC requires mbedTLS 3.x.
 
-For tiny-crypto-c 2.0, compile `src/common.c`, `src/block_modes.c`, `src/aes.c`,
-`src/aes_modes.c`, `src/des.c`, and `src/des_modes.c` and use:
+For tiny-crypto-c 3.0.0, compile `src/common.c`, `src/block_modes.c`,
+`src/mac_core.c`, `src/an10922.c`, `src/aes.c`, `src/aes_modes.c`, `src/des.c`,
+and `src/des_modes.c` and use:
 
 ```sh
 -DDFC_CRYPTO_BACKEND_TINY=1 -I/path/to/tiny-crypto-c/src \
 -DTC_ENABLE_AES=1 -DTC_AES_ENABLE_CBC=1 -DTC_AES_ENABLE_CTR=0 \
+-DTC_AES_ENABLE_CMAC=1 \
 -DTC_ENABLE_DES=1 -DTC_DES_ENABLE_ECB=1 -DTC_DES_ENABLE_CBC=1 \
--DTC_DES_ENABLE_CTR=0 -DTC_DES_ENABLE_TDES=1 -DTC_ENABLE_SHA256=0
+-DTC_DES_ENABLE_CTR=0 -DTC_DES_ENABLE_CMAC=1 -DTC_DES_ENABLE_TDES=1 \
+-DTC_ENABLE_AN10922=1 -DTC_AN10922_ENABLE_AES128=1 \
+-DTC_AN10922_ENABLE_TDEA2=1 -DTC_AN10922_ENABLE_TDEA3=1 \
+-DTC_ENABLE_SHA256=0
 ```
 
 Select exactly one backend. The tiny-crypto-c feature macros must match across
@@ -62,10 +67,11 @@ DFC and the library sources because they affect context layouts.
 
 `src/dfc_an10922.h` exposes allocation-free key diversification for AES-128,
 two-key TDEA, and three-key TDEA through `dfc_an10922_diversify`. It preserves
-DESFire key-version bits in TDEA outputs. The implementation reuses one
-prepared cipher context for the complete derivation and clears its key schedule
-and intermediate tags before returning. Because it lives in its own translation
-unit, a static embedded link does not retain it unless the application calls it.
+DESFire key-version bits in TDEA outputs. The tiny-crypto-c backend delegates
+the derivation to its shared AN10922 implementation. The mbedTLS backend keeps
+the local implementation. Both clear intermediate key material and zero the
+output on failure. The code lives in its own translation unit, so static links
+do not retain it unless the application calls it.
 
 ## 4. Select a feature profile
 

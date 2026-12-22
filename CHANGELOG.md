@@ -1,9 +1,13 @@
 # Changelog
 
-## Unreleased
+## 2.2.0 (2026-12-22)
 
-- Update tiny-crypto-c to the v3.0.0 Flipper source package while keeping
-  dfc-core's per-profile crypto source selection.
+- Model EV2 application and file memory allocation, including the 4 KiB card's
+  free-memory behavior.
+- Expand conformance coverage with physical EV2 proximity, file, transaction,
+  and capacity captures, plus repeated EV3 8 KiB lifecycle captures.
+- Update tiny-crypto-c to its v3.0.0 Flipper source package and use its shared
+  AN10922 implementation in the Tiny backend.
 
 ## 2.1.0 (2026-12-04)
 

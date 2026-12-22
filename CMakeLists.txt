@@ -10,7 +10,7 @@
 #   ctest --test-dir build  # CMake integration smoke tests
 
 cmake_minimum_required(VERSION 3.24)
-project(dfc-core VERSION 2.1.0 LANGUAGES C)
+project(dfc-core VERSION 2.2.0 LANGUAGES C)
 
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/tiny-crypto-c.rev" DFC_TINY_CRYPTO_REVISION LIMIT_COUNT 1)
 string(LENGTH "${DFC_TINY_CRYPTO_REVISION}" DFC_TINY_CRYPTO_REVISION_LENGTH)
@@ -215,7 +215,9 @@ if(DFC_CRYPTO STREQUAL "tiny")
     endif()
     set(DFC_CRYPTO_SOURCES
         ${tiny_crypto_SOURCE_DIR}/src/common.c
-        ${tiny_crypto_SOURCE_DIR}/src/block_modes.c)
+        ${tiny_crypto_SOURCE_DIR}/src/block_modes.c
+        ${tiny_crypto_SOURCE_DIR}/src/mac_core.c
+        ${tiny_crypto_SOURCE_DIR}/src/an10922.c)
     if(DFC_NEEDS_AES)
         list(APPEND DFC_CRYPTO_SOURCES
             ${tiny_crypto_SOURCE_DIR}/src/aes.c
@@ -230,7 +232,13 @@ if(DFC_CRYPTO STREQUAL "tiny")
     list(APPEND DFC_DEFINITIONS
         DFC_CRYPTO_BACKEND_TINY=1
         TC_ENABLE_AES=$<BOOL:${DFC_NEEDS_AES}> TC_AES_ENABLE_CBC=$<BOOL:${DFC_NEEDS_AES}> TC_AES_ENABLE_CTR=0
+        TC_AES_ENABLE_CMAC=$<BOOL:${DFC_NEEDS_AES}>
         TC_ENABLE_DES=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_ECB=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_CBC=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_CTR=0
+        TC_DES_ENABLE_CMAC=$<BOOL:${DFC_NEEDS_DES}>
+        TC_ENABLE_AN10922=$<OR:$<BOOL:${DFC_NEEDS_AES}>,$<BOOL:${DFC_NEEDS_DES}>>
+        TC_AN10922_ENABLE_AES128=$<BOOL:${DFC_NEEDS_AES}>
+        TC_AN10922_ENABLE_TDEA2=$<BOOL:${DFC_NEEDS_DES}>
+        TC_AN10922_ENABLE_TDEA3=$<BOOL:${DFC_NEEDS_DES}>
         TC_DES_ENABLE_TDES=1 TC_ENABLE_SHA256=0)
 elseif(DFC_CRYPTO STREQUAL "mbedtls")
     find_path(DFC_MBEDTLS_INCLUDE mbedtls/des.h

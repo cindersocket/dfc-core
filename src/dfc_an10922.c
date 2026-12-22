@@ -4,6 +4,10 @@
 
 #include "cmac_internal.h"
 
+#if defined(DFC_CRYPTO_BACKEND_TINY) && DFC_CRYPTO_BACKEND_TINY
+#include <tiny_crypto/an10922.h>
+#endif
+
 #define AN10922_AES_INPUT_MAX  31
 #define AN10922_TDEA_INPUT_MAX 15
 
@@ -25,6 +29,7 @@ size_t dfc_an10922_key_length(DfcAn10922Algorithm algorithm) {
     }
 }
 
+#if !defined(DFC_CRYPTO_BACKEND_TINY) || !DFC_CRYPTO_BACKEND_TINY
 static bool diversify_aes128(
     const uint8_t master_key[16],
     const uint8_t* input,
@@ -109,6 +114,7 @@ static bool diversify_tdea(
     return false;
 #endif
 }
+#endif
 
 bool dfc_an10922_diversify(
     DfcAn10922Algorithm algorithm,
@@ -131,12 +137,37 @@ bool dfc_an10922_diversify(
         return false;
     }
 
-    bool success =
+    bool success;
+#if defined(DFC_CRYPTO_BACKEND_TINY) && DFC_CRYPTO_BACKEND_TINY
+    TC_AN10922_algorithm tiny_algorithm;
+    switch(algorithm) {
+    case DfcAn10922Aes128:
+        tiny_algorithm = TC_AN10922_AES128;
+        break;
+    case DfcAn10922Tdea2:
+        tiny_algorithm = TC_AN10922_TDEA_2KEY;
+        break;
+    case DfcAn10922Tdea3:
+        tiny_algorithm = TC_AN10922_TDEA_3KEY;
+        break;
+    default:
+        memset(diversified_key, 0, key_len);
+        an10922_wipe(candidate, sizeof(candidate));
+        return false;
+    }
+    success = TC_AN10922_diversify(
+                  tiny_algorithm,
+                  (TC_bytes){master_key, master_key_len},
+                  (TC_bytes){diversification_input, diversification_input_len},
+                  (TC_buffer){candidate, key_len}) == TC_OK;
+#else
+    success =
         algorithm == DfcAn10922Aes128 ?
             diversify_aes128(
                 master_key, diversification_input, diversification_input_len, candidate) :
             diversify_tdea(
                 master_key, key_len, diversification_input, diversification_input_len, candidate);
+#endif
     if(success)
         memmove(diversified_key, candidate, key_len);
     else
