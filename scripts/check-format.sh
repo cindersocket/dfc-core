@@ -12,10 +12,10 @@ find $java_roots -type f -name '*.java' -print0 \
 dotnet format whitespace bindings/dotnet/Dfc.sln --verify-no-changes
 dotnet format whitespace examples/dotnet/Dfc.TransceiveExample.csproj --verify-no-changes
 python_paths="bindings/python/src bindings/python/tests examples/python scripts tests"
-uvx --from ruff==0.17.1 ruff format --check \
+uvx --from ruff==0.17.8 ruff format --check \
     --config bindings/python/pyproject.toml \
     --config "src = ['bindings/python/src']" $python_paths
-uvx --from ruff==0.17.1 ruff check \
+uvx --from ruff==0.17.8 ruff check \
     --config bindings/python/pyproject.toml \
     --config "src = ['bindings/python/src']" $python_paths
 cargo fmt --all -- --check

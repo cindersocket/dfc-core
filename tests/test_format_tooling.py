@@ -22,7 +22,7 @@ class FormatToolingTests(unittest.TestCase):
             with self.subTest(script=relative):
                 script = (ROOT / relative).read_text(encoding="utf-8")
                 self.assertNotIn("uv run", script)
-                self.assertIn("uvx --from ruff==0.17.1", script)
+                self.assertIn("uvx --from ruff==0.17.8", script)
 
     def test_python_format_paths_cover_each_source_tree_once(self) -> None:
         script = (ROOT / "scripts/check-format.sh").read_text(encoding="utf-8")
