@@ -251,6 +251,7 @@ DFC_NATIVE_COMMAND(DFC_CMD_DELETE_FILE)
         return true;
 
 /* Value files and transactions. */
+#if DFC_ENABLE_VALUE_FILES
 DFC_NATIVE_COMMAND(DFC_CMD_GET_VALUE)
         if(buffer_len < 2) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
@@ -276,6 +277,7 @@ DFC_NATIVE_COMMAND(DFC_CMD_DEBIT)
             cmd == DFC_CMD_DEBIT,
             cmd == DFC_CMD_LIMITED_CREDIT);
         return true;
+#endif
 DFC_NATIVE_COMMAND(DFC_CMD_COMMIT_TRANSACTION)
         if(!require_selected_application(emulator, tx_buffer)) return true;
         // EV2 and EV3 accept one option byte whose low bit requests a transaction
@@ -329,8 +331,12 @@ DFC_NATIVE_COMMAND(DFC_CMD_ABORT_TRANSACTION)
 DFC_NATIVE_COMMAND(DFC_CMD_CHANGE_KEY)
         dfc_emulator_command_change_key(emulator, buffer, buffer_len, tx_buffer);
         return true;
+#if DFC_ENABLE_AUTH_D40
 DFC_NATIVE_COMMAND(DFC_CMD_AUTHENTICATE_LEGACY)
+#endif
+#if DFC_ENABLE_AUTH_ISO
 DFC_NATIVE_COMMAND(DFC_CMD_AUTHENTICATE_ISO)
+#endif
 DFC_NATIVE_COMMAND(DFC_CMD_AUTHENTICATE_AES)
         if(buffer_len < 2) return false;
         dfc_emulator_command_authenticate_step1(emulator, cmd, buffer, tx_buffer);

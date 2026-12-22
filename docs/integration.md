@@ -95,6 +95,12 @@ controls EV3 responses for disabled DAM and virtual-card key slots; it defaults
 on only in the full EV3 profile. Static IC signatures use
 `DFC_ENABLE_STATIC_SIGNATURE` and do not require symmetric originality keys.
 
+`DFC_ENABLE_GENERATION_*` and `DFC_ENABLE_STORAGE_*` describe the card profile
+accepted by the build and reported by the emulator. They do not remove code;
+use the feature gates below to omit implementations. `DFC_ENABLE_VALUE_FILES`
+controls value-file command dispatch and credential decoding. A credential
+containing a value file is reported as unsupported when that gate is off.
+
 ## 5. Select a build role
 
 Set `DFC_BUILD_ROLE` to choose which parts of the library a build carries. The

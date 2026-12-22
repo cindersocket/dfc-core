@@ -1853,6 +1853,9 @@ static DfcDerStatus decode_file(DfcCredential* c, size_t owner, unsigned version
         }
         if(file->contents_complete && file->data_len != size) return DfcDerMalformed;
     } else if(file->type == FILE_TYPE_VALUE) {
+#if !DFC_ENABLE_VALUE_FILES
+        return DfcDerUnsupported;
+#else
         if(!value) return DfcDerMalformed;
         static const uint8_t vorder[] = {
             VAL_LOWER, VAL_UPPER, VAL_CURRENT, VAL_LIMITED, VAL_LIMIT};
@@ -1879,6 +1882,7 @@ static DfcDerStatus decode_file(DfcCredential* c, size_t owner, unsigned version
             }
             file->state.value.limited_credit_value = (int32_t)limit;
         }
+#endif
     } else if(file->type == FILE_TYPE_TMAC) {
         if(!transaction_mac) return DfcDerMalformed;
 #if DFC_ENABLE_TRANSACTION_MAC

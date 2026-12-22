@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -13,6 +14,38 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class BuildConfigGateTests(unittest.TestCase):
+    def test_ci_matrix_covers_independent_feature_gates(self) -> None:
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        matrix = workflow.split("  feature-gates:", 1)[1].split("\n  unit:", 1)[0]
+        gates = set(re.findall(r"DFC_ENABLE_[A-Z0-9_]+=0", matrix))
+        expected = {
+            "DFC_ENABLE_AUTH_D40=0",
+            "DFC_ENABLE_AUTH_ISO=0",
+            "DFC_ENABLE_ISO7816=0",
+            "DFC_ENABLE_ISO7816_AUTH=0",
+            "DFC_ENABLE_EV2_SECURE_MESSAGING=0",
+            "DFC_ENABLE_SPECIAL_KEY_STATUS=0",
+            "DFC_ENABLE_BACKUP_FILES=0",
+            "DFC_ENABLE_VALUE_FILES=0",
+            "DFC_ENABLE_RECORD_FILES=0",
+            "DFC_ENABLE_TRANSACTION_MAC=0",
+            "DFC_ENABLE_SDM=0",
+            "DFC_ENABLE_PROXIMITY_CHECK=0",
+            "DFC_ENABLE_VIRTUAL_CARD=0",
+            "DFC_ENABLE_KEY_SETS=0",
+            "DFC_ENABLE_DELEGATED_APPLICATIONS=0",
+            "DFC_ENABLE_TRANSACTION_TIMER=0",
+            "DFC_ENABLE_STATIC_SIGNATURE=0",
+            "DFC_ENABLE_DER_DECODER=0",
+            "DFC_ENABLE_DER_ENCODER=0",
+            "DFC_ENABLE_TEXT_CODEC=0",
+            "DFC_ENABLE_BINARY_CODEC=0",
+            "DFC_ENABLE_EMULATOR=0",
+            "DFC_ENABLE_READER=0",
+            "DFC_ENABLE_FFI=0",
+        }
+        self.assertTrue(expected.issubset(gates), expected - gates)
+
     def test_transaction_timer_rejects_missing_capability_data(self) -> None:
         compiler = os.environ.get("CC", "cc")
         with tempfile.TemporaryDirectory() as directory:

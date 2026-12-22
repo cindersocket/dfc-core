@@ -24,6 +24,8 @@
     (DFC_BUILD_PROFILE == DFC_PROFILE_FULL_EV3 || DFC_BUILD_PROFILE == DFC_PROFILE_MINIMAL_EV3)
 
 #ifndef DFC_ENABLE_GENERATION_EV1
+// Generation and storage switches describe the supported profile and are
+// validated against feature gates; they do not remove implementation code.
 #define DFC_ENABLE_GENERATION_EV1 1
 #endif
 #ifndef DFC_ENABLE_GENERATION_EV2

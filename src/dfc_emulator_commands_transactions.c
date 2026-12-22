@@ -186,6 +186,7 @@ bool dfc_emulator_command_transaction_mac_can_add_clear_record(const DfcEmulator
 }
 #endif
 
+#if DFC_ENABLE_VALUE_FILES
 static bool value_delta_result(const DfcFile* file, int32_t delta, int32_t* result) {
     int64_t current = file->state.value.pending ? (file->state.value.pending_absolute ?
                                                        file->state.value.pending_value :
@@ -514,6 +515,7 @@ void dfc_emulator_command_value_delta(
     }
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
 }
+#endif
 
 #if DFC_ENABLE_TRANSACTION_MAC
 static bool transaction_mac_calculate(
