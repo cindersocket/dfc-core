@@ -4,8 +4,12 @@
 
 #include "cmac_internal.h"
 
-#if defined(DFC_CRYPTO_BACKEND_TINY) && DFC_CRYPTO_BACKEND_TINY
+#if defined(DFC_CRYPTO_BACKEND_TINY) && DFC_CRYPTO_BACKEND_TINY && defined(TC_ENABLE_AN10922) && \
+    TC_ENABLE_AN10922
+#define DFC_USE_TINY_AN10922 1
 #include <tiny_crypto/an10922.h>
+#else
+#define DFC_USE_TINY_AN10922 0
 #endif
 
 #define AN10922_AES_INPUT_MAX  31
@@ -29,7 +33,7 @@ size_t dfc_an10922_key_length(DfcAn10922Algorithm algorithm) {
     }
 }
 
-#if !defined(DFC_CRYPTO_BACKEND_TINY) || !DFC_CRYPTO_BACKEND_TINY
+#if !DFC_USE_TINY_AN10922
 static bool diversify_aes128(
     const uint8_t master_key[16],
     const uint8_t* input,
@@ -138,7 +142,7 @@ bool dfc_an10922_diversify(
     }
 
     bool success;
-#if defined(DFC_CRYPTO_BACKEND_TINY) && DFC_CRYPTO_BACKEND_TINY
+#if DFC_USE_TINY_AN10922
     TC_AN10922_algorithm tiny_algorithm;
     switch(algorithm) {
     case DfcAn10922Aes128:
