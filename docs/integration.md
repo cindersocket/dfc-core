@@ -214,6 +214,26 @@ and application capacity unchanged.
 
 ## 7. Measure the embedded footprint
 
+For the Tiny-Crypto backend, CMake exposes `DFC_TINY_AES_SBOX_MODE` and
+`DFC_TINY_DES_SBOX_MODE`. Host builds default to constant-time implementations;
+target builds default DES to `fast` to preserve EV1 response timing. Fast mode
+uses secret-indexed lookup tables, so use it only when the target timing
+constraint outweighs that side-channel risk. AES remains constant-time by
+default.
+
+Measured Cortex-M4 costs at `-Os` (64 MHz):
+
+| Operation | Constant-time | Fast |
+|---|---:|---:|
+| 3DES-CBC, 256 bytes | 2,855,451 cycles | 124,757 cycles |
+| D40 authenticate, step 2 | 658,415 cycles | 182,041 cycles |
+| AES-CBC, 256 bytes | 2,843,898 cycles | 77,498 cycles |
+| AuthenticateEV2First, step 2 | 2,159,561 cycles | 76,065 cycles |
+
+The default ATS frame-wait budget is about 77 ms. A target build prints the
+selected modes during CMake configuration. Set either cache option explicitly
+to select another supported mode.
+
 The Cortex-M4 CI job configures the full EV3 target through CMake at `-Os` with
 Arm GNU Toolchain 13.3.Rel1 and the pinned tiny-crypto-c revision. It records
 linked and per-object text, data, and BSS sizes, the largest static stack

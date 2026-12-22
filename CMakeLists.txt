@@ -52,6 +52,15 @@ option(DFC_BUILD_RUST_TARGET_BRIDGE "Build the allocation-neutral Rust target br
 option(DFC_BUILD_TESTS "Build the smoke test for the shared library" ${DFC_BUILD_SHARED})
 option(DFC_BUILD_JNI "Build the self-contained Java/Android JNI library" OFF)
 option(DFC_BUILD_FOOTPRINT_PROBE "Build the embedded footprint metadata probe" OFF)
+set(DFC_TINY_AES_SBOX_MODE "constant_time" CACHE STRING "Tiny-Crypto AES S-box mode: constant_time, runtime, fast, packed, runtime_words")
+set_property(CACHE DFC_TINY_AES_SBOX_MODE PROPERTY STRINGS constant_time runtime fast packed runtime_words)
+if(DFC_ROLE STREQUAL "target")
+    set(_DFC_TINY_DES_SBOX_DEFAULT fast)
+else()
+    set(_DFC_TINY_DES_SBOX_DEFAULT constant_time)
+endif()
+set(DFC_TINY_DES_SBOX_MODE "${_DFC_TINY_DES_SBOX_DEFAULT}" CACHE STRING "Tiny-Crypto DES S-box mode: constant_time or fast")
+set_property(CACHE DFC_TINY_DES_SBOX_MODE PROPERTY STRINGS constant_time fast)
 # Workstation sizes for the credential model. A device build keeps the small
 # defaults in dfc_common.h.
 if(DFC_ROLE STREQUAL "target")
@@ -201,6 +210,19 @@ endforeach()
 # ------------------------------------------------------------------ crypto ---
 
 if(DFC_CRYPTO STREQUAL "tiny")
+    set(_DFC_AES_SBOX_MODES constant_time runtime fast packed runtime_words)
+    set(_DFC_DES_SBOX_MODES constant_time fast)
+    if(NOT DFC_TINY_AES_SBOX_MODE IN_LIST _DFC_AES_SBOX_MODES)
+        message(FATAL_ERROR "Unsupported DFC_TINY_AES_SBOX_MODE: ${DFC_TINY_AES_SBOX_MODE}")
+    endif()
+    if(NOT DFC_TINY_DES_SBOX_MODE IN_LIST _DFC_DES_SBOX_MODES)
+        message(FATAL_ERROR "Unsupported DFC_TINY_DES_SBOX_MODE: ${DFC_TINY_DES_SBOX_MODE}")
+    endif()
+    string(TOUPPER "${DFC_TINY_AES_SBOX_MODE}" _DFC_AES_SBOX_SUFFIX)
+    string(TOUPPER "${DFC_TINY_DES_SBOX_MODE}" _DFC_DES_SBOX_SUFFIX)
+    if(DFC_ROLE STREQUAL "target")
+        message(NOTICE "Tiny-Crypto target S-box modes: AES=${DFC_TINY_AES_SBOX_MODE}, DES=${DFC_TINY_DES_SBOX_MODE}; fast mode is variable-time and is required to keep secured EV2 responses within the default ~77 ms frame-wait budget")
+    endif()
     if(DFC_TINY_CRYPTO_DIR)
         set(tiny_crypto_SOURCE_DIR "${DFC_TINY_CRYPTO_DIR}")
     else()
@@ -236,6 +258,8 @@ if(DFC_CRYPTO STREQUAL "tiny")
         TC_AES_ENABLE_CMAC=$<BOOL:${DFC_NEEDS_AES}>
         TC_ENABLE_DES=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_ECB=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_CBC=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_CTR=0
         TC_DES_ENABLE_CMAC=$<BOOL:${DFC_NEEDS_DES}>
+        TC_AES_SBOX_MODE=TC_AES_SBOX_MODE_${_DFC_AES_SBOX_SUFFIX}
+        TC_DES_SBOX_MODE=TC_DES_SBOX_MODE_${_DFC_DES_SBOX_SUFFIX}
         TC_ENABLE_AN10922=$<OR:$<BOOL:${DFC_NEEDS_AES}>,$<BOOL:${DFC_NEEDS_DES}>>
         TC_AN10922_ENABLE_AES128=$<BOOL:${DFC_NEEDS_AES}>
         TC_AN10922_ENABLE_TDEA2=$<BOOL:${DFC_NEEDS_DES}>

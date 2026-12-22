@@ -189,6 +189,8 @@ readonly max_static_stack=1472
     echo "dfc_footprint_file_pool=$capacity_file_pool"
     echo "dfc_footprint_key_pool=$capacity_key_pool"
     echo "dfc_footprint_max_file_data=$capacity_file_data"
+    echo "tiny_crypto_aes_sbox_mode=$DFC_TINY_AES_SBOX_MODE"
+    echo "tiny_crypto_des_sbox_mode=$DFC_TINY_DES_SBOX_MODE"
     echo
     echo "per-object text, data and BSS"
     "$size" "${core_objects[@]}" "${tiny_objects[@]}" | \
