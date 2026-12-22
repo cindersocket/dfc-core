@@ -198,6 +198,9 @@
 #if DFC_ENABLE_TRANSACTION_TIMER && !DFC_ENABLE_GENERATION_EV3
 #error "Transaction timer requires EV3 generation support"
 #endif
+#if DFC_ENABLE_TRANSACTION_TIMER && !DFC_ENABLE_APPLICATION_CAPABILITY_DATA
+#error "Transaction timer requires application capability data"
+#endif
 #if DFC_ENABLE_APPLICATION_CAPABILITY_DATA && !DFC_ENABLE_GENERATION_EV3
 #error "Application capability data requires EV3 generation support"
 #endif
