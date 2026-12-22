@@ -60,6 +60,8 @@ Required CI jobs (exact IDs):
 - `native-coverage`
 - `cmake-configuration`
 - `embedded-footprint`
+- `feature-gates`
+- `tiny-sbox-modes`
 - `unit`
 - `native`
 - `dotnet-macos-arm64`
