@@ -153,7 +153,7 @@ static void assert_round_trip(
     uint8_t marker,
     size_t record_len,
     size_t count) {
-    uint8_t record[160];
+    uint8_t record[DFC_MAX_FILE_DATA];
     munit_assert_size(record_len, <=, sizeof(record));
     for(size_t i = 0; i < record_len; i++)
         record[i] = (uint8_t)(marker + i);
@@ -234,25 +234,30 @@ static MunitResult test_large_secure_write(const MunitParameter params[], void* 
     (void)params;
     (void)data;
     const uint8_t modes[] = {DFC_COMM_MAC, DFC_COMM_ENCIPHERED};
+    const size_t payload_lengths[] = {1, 160};
     for(size_t ev2 = 0; ev2 < 2; ev2++) {
 #if !DFC_ENABLE_EV2_SECURE_MESSAGING
         if(ev2) continue;
 #endif
         for(size_t mode = 0; mode < sizeof(modes); mode++) {
-            Fixture fixture;
-            fixture_open(&fixture, modes[mode]);
-            DfcFile* file = dfc_credential_find_file_in_app(&fixture.credential, 0, RecordFile);
-            file->state.record.size = 160;
-            file->state.record.max_records = 3;
-            munit_assert_true(dfc_file_resize(&fixture.credential, file, 480));
+            for(size_t payload = 0; payload < sizeof(payload_lengths) / sizeof(payload_lengths[0]);
+                payload++) {
+                Fixture fixture;
+                fixture_open(&fixture, modes[mode]);
+                DfcFile* file = dfc_credential_find_file_in_app(&fixture.credential, 0, RecordFile);
+                file->state.record.size = (uint32_t)payload_lengths[payload];
+                file->state.record.max_records = 1;
+                munit_assert_true(
+                    dfc_file_resize(&fixture.credential, file, payload_lengths[payload]));
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
-            if(ev2)
-                begin_ev2_session(&fixture);
-            else
+                if(ev2)
+                    begin_ev2_session(&fixture);
+                else
 #endif
-                begin_ev1_session(&fixture);
-            assert_round_trip(&fixture, modes[mode], 0x31, 160, 1);
-            dfc_virtual_picc_session_free(fixture.picc);
+                    begin_ev1_session(&fixture);
+                assert_round_trip(&fixture, modes[mode], 0x31, payload_lengths[payload], 1);
+                dfc_virtual_picc_session_free(fixture.picc);
+            }
         }
     }
     return MUNIT_OK;
