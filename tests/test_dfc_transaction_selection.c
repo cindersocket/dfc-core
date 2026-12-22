@@ -1573,6 +1573,43 @@ static MunitResult test_timer_capability_values_and_secondary_selection(
     return MUNIT_OK;
 }
 
+static MunitResult test_timer_expiry_thresholds_and_disabled_values(
+    const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    const uint8_t values[] = {DFC_TRANSACTION_TIMER_SHORT, DFC_TRANSACTION_TIMER_MEDIUM,
+                              DFC_TRANSACTION_TIMER_LONG};
+    const uint32_t limits[] = {DFC_TRANSACTION_TIMER_EXPIRY_MILLISECONDS,
+                               DFC_TRANSACTION_TIMER_MEDIUM_MILLISECONDS,
+                               DFC_TRANSACTION_TIMER_LONG_MILLISECONDS};
+    for(size_t i = 0; i < sizeof(values); i++) {
+        SelectionFixture fixture;
+        fixture_open(&fixture);
+        DfcApplication* app = dfc_credential_get_application(&fixture.credential, 0);
+        app->has_capability_data = true;
+        app->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] = values[i];
+        dfc_emulator_select_application(fixture.session->emulator,
+                                        DfcEmulatorSelectedApplicationApp, 0);
+        begin_transaction(&fixture);
+        dfc_emulator_advance_time(fixture.session->emulator, limits[i] - 1);
+        assert_transaction_still_pending(&fixture);
+        dfc_emulator_advance_time(fixture.session->emulator, 1);
+        assert_transaction_rolled_back(&fixture);
+        fixture_close(&fixture);
+    }
+    SelectionFixture fixture;
+    fixture_open(&fixture);
+    DfcApplication* app = dfc_credential_get_application(&fixture.credential, 0);
+    app->has_capability_data = true;
+    app->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] = 0xFF;
+    dfc_emulator_select_application(fixture.session->emulator, DfcEmulatorSelectedApplicationApp, 0);
+    begin_transaction(&fixture);
+    dfc_emulator_advance_time(fixture.session->emulator, UINT32_MAX);
+    assert_transaction_still_pending(&fixture);
+    fixture_close(&fixture);
+    return MUNIT_OK;
+}
+
 static MunitResult test_implicit_application_timer_starts_on_first_iso_command(
     const MunitParameter params[], void* user_data) {
     (void)params;
@@ -1633,6 +1670,12 @@ static MunitTest tests[] = {
      NULL},
     {"/timer-capability-values-and-secondary",
      test_timer_capability_values_and_secondary_selection,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/timer-thresholds-and-disabled-values",
+     test_timer_expiry_thresholds_and_disabled_values,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,
