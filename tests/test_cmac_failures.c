@@ -117,6 +117,11 @@ static MunitResult test_an10922_failure_positions(const MunitParameter params[],
     uint8_t output[24];
     uint8_t zero[24] = {0};
 
+#if defined(DFC_CRYPTO_BACKEND_TINY) && DFC_CRYPTO_BACKEND_TINY
+    memset(output, 0xa5, sizeof(output));
+    munit_assert_false(dfc_an10922_diversify(DfcAn10922Aes128, key, 16, input, 32, output, 16));
+    munit_assert_memory_equal(16, output, zero);
+#else
     for(fail_at = 1; fail_at <= 3; fail_at++) {
         aes_init = 0;
         memset(output, 0xa5, sizeof(output));
@@ -137,6 +142,7 @@ static MunitResult test_an10922_failure_positions(const MunitParameter params[],
             munit_assert_memory_equal(key_len, output, zero);
         }
     }
+#endif
     return MUNIT_OK;
 }
 

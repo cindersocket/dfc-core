@@ -201,7 +201,7 @@ test_dfc_decode_failure_atomicity: ../ffi/dfc_target_ffi.c
 test_dfc_decode_failure_atomicity: CFLAGS += -I../ffi
 
 test_cmac_failures: test_cmac_failures.c $(CORE)/aes_cmac.c $(CORE)/des_cmac.c \
-		$(CORE)/dfc_an10922.c munit/munit.c
+		$(CORE)/dfc_an10922.c $(CRYPTO_SRC) munit/munit.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 test_des_chain_failures: test_des_chain_failures.c $(CORE)/dfc_crypto_des_chain.c munit/munit.c
