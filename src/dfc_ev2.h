@@ -20,7 +20,6 @@ DfcEv2CommandSecurity dfc_ev2_prepare_command(
     size_t clear_capacity,
     size_t* clear_len);
 
-
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
 // Shared EV2 envelope core used by host and device transports. The adapters
 // own framing and delivery retries; these functions own prepare, dispatch, and

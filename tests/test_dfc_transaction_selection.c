@@ -1531,7 +1531,8 @@ static MunitResult
 }
 
 static MunitResult test_timer_capability_values_and_secondary_selection(
-    const MunitParameter params[], void* user_data) {
+    const MunitParameter params[],
+    void* user_data) {
     (void)params;
     (void)user_data;
     SelectionFixture fixture;
@@ -1553,43 +1554,67 @@ static MunitResult test_timer_capability_values_and_secondary_selection(
     const uint8_t select_both[] = {DFC_CMD_SELECT_APPLICATION, 1, 2, 3, 4, 5, 6};
     uint8_t response[16];
     size_t response_len = 0;
-    munit_assert_int(dfc_virtual_picc_iso_dep_exchange(fixture.session, select_both,
-                   sizeof(select_both), response, sizeof(response), &response_len),
-                   ==, DfcVirtualPiccStatusOk);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            fixture.session,
+            select_both,
+            sizeof(select_both),
+            response,
+            sizeof(response),
+            &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
     munit_assert_uint32(emulator->transaction_timer_limit_milliseconds, ==, 1000);
     first->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] = 0;
-    second->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] = DFC_TRANSACTION_TIMER_MEDIUM;
-    munit_assert_int(dfc_virtual_picc_iso_dep_exchange(fixture.session, select_both,
-                   sizeof(select_both), response, sizeof(response), &response_len),
-                   ==, DfcVirtualPiccStatusOk);
+    second->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] =
+        DFC_TRANSACTION_TIMER_MEDIUM;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            fixture.session,
+            select_both,
+            sizeof(select_both),
+            response,
+            sizeof(response),
+            &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
     munit_assert_uint32(emulator->transaction_timer_limit_milliseconds, ==, 10000);
     first->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] = DFC_TRANSACTION_TIMER_LONG;
     second->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] = 0;
-    munit_assert_int(dfc_virtual_picc_iso_dep_exchange(fixture.session, select_both,
-                   sizeof(select_both), response, sizeof(response), &response_len),
-                   ==, DfcVirtualPiccStatusOk);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            fixture.session,
+            select_both,
+            sizeof(select_both),
+            response,
+            sizeof(response),
+            &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
     munit_assert_uint32(emulator->transaction_timer_limit_milliseconds, ==, 100000);
     fixture_close(&fixture);
     return MUNIT_OK;
 }
 
 static MunitResult test_timer_expiry_thresholds_and_disabled_values(
-    const MunitParameter params[], void* user_data) {
+    const MunitParameter params[],
+    void* user_data) {
     (void)params;
     (void)user_data;
-    const uint8_t values[] = {DFC_TRANSACTION_TIMER_SHORT, DFC_TRANSACTION_TIMER_MEDIUM,
-                              DFC_TRANSACTION_TIMER_LONG};
-    const uint32_t limits[] = {DFC_TRANSACTION_TIMER_EXPIRY_MILLISECONDS,
-                               DFC_TRANSACTION_TIMER_MEDIUM_MILLISECONDS,
-                               DFC_TRANSACTION_TIMER_LONG_MILLISECONDS};
+    const uint8_t values[] = {
+        DFC_TRANSACTION_TIMER_SHORT, DFC_TRANSACTION_TIMER_MEDIUM, DFC_TRANSACTION_TIMER_LONG};
+    const uint32_t limits[] = {
+        DFC_TRANSACTION_TIMER_EXPIRY_MILLISECONDS,
+        DFC_TRANSACTION_TIMER_MEDIUM_MILLISECONDS,
+        DFC_TRANSACTION_TIMER_LONG_MILLISECONDS};
     for(size_t i = 0; i < sizeof(values); i++) {
         SelectionFixture fixture;
         fixture_open(&fixture);
         DfcApplication* app = dfc_credential_get_application(&fixture.credential, 0);
         app->has_capability_data = true;
         app->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] = values[i];
-        dfc_emulator_select_application(fixture.session->emulator,
-                                        DfcEmulatorSelectedApplicationApp, 0);
+        dfc_emulator_select_application(
+            fixture.session->emulator, DfcEmulatorSelectedApplicationApp, 0);
         begin_transaction(&fixture);
         dfc_emulator_advance_time(fixture.session->emulator, limits[i] - 1);
         assert_transaction_still_pending(&fixture);
@@ -1602,7 +1627,8 @@ static MunitResult test_timer_expiry_thresholds_and_disabled_values(
     DfcApplication* app = dfc_credential_get_application(&fixture.credential, 0);
     app->has_capability_data = true;
     app->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] = 0xFF;
-    dfc_emulator_select_application(fixture.session->emulator, DfcEmulatorSelectedApplicationApp, 0);
+    dfc_emulator_select_application(
+        fixture.session->emulator, DfcEmulatorSelectedApplicationApp, 0);
     begin_transaction(&fixture);
     dfc_emulator_advance_time(fixture.session->emulator, UINT32_MAX);
     assert_transaction_still_pending(&fixture);
@@ -1611,7 +1637,8 @@ static MunitResult test_timer_expiry_thresholds_and_disabled_values(
 }
 
 static MunitResult test_implicit_application_timer_starts_on_first_iso_command(
-    const MunitParameter params[], void* user_data) {
+    const MunitParameter params[],
+    void* user_data) {
     (void)params;
     (void)user_data;
     SelectionFixture fixture;
@@ -1625,17 +1652,22 @@ static MunitResult test_implicit_application_timer_starts_on_first_iso_command(
     dfc_emulator_reset_activation(fixture.session->emulator);
     munit_assert_true(fixture.session->emulator->transaction_timer_enabled);
     munit_assert_false(fixture.session->emulator->transaction_timer_started);
-    munit_assert_int(dfc_virtual_picc_advance_time(fixture.session, 5000), ==,
-                     DfcVirtualPiccStatusOk);
+    munit_assert_int(
+        dfc_virtual_picc_advance_time(fixture.session, 5000), ==, DfcVirtualPiccStatusOk);
     munit_assert_true(fixture.session->activated);
     const uint8_t read_binary[] = {0x00, DFC_ISO7816_INS_READ_BINARY, 0x00, 0x00};
     uint8_t response[16];
     size_t response_len = 0;
-    (void)dfc_virtual_picc_iso_dep_exchange(fixture.session, read_binary, sizeof(read_binary),
-                                           response, sizeof(response), &response_len);
+    (void)dfc_virtual_picc_iso_dep_exchange(
+        fixture.session,
+        read_binary,
+        sizeof(read_binary),
+        response,
+        sizeof(response),
+        &response_len);
     munit_assert_true(fixture.session->emulator->transaction_timer_started);
-    munit_assert_int(dfc_virtual_picc_advance_time(fixture.session, 1000), ==,
-                     DfcVirtualPiccStatusOk);
+    munit_assert_int(
+        dfc_virtual_picc_advance_time(fixture.session, 1000), ==, DfcVirtualPiccStatusOk);
     munit_assert_false(fixture.session->activated);
     fixture_close(&fixture);
     return MUNIT_OK;

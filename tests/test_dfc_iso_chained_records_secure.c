@@ -244,7 +244,8 @@ static MunitResult test_large_secure_write(const MunitParameter params[], void* 
                 payload++) {
                 Fixture fixture;
                 fixture_open(&fixture, modes[mode]);
-                DfcFile* file = dfc_credential_find_file_in_app(&fixture.credential, 0, RecordFile);
+                DfcFile* file =
+                    dfc_credential_find_file_in_app(&fixture.credential, 0, RecordFile);
                 file->state.record.size = (uint32_t)payload_lengths[payload];
                 file->state.record.max_records = 1;
                 munit_assert_true(

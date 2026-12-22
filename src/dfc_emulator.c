@@ -715,18 +715,23 @@ void dfc_emulator_reset_session(DfcEmulator* emulator) {
 static uint32_t transaction_timer_limit(const DfcApplication* app) {
     if(!app || !app->has_capability_data) return 0;
     switch(app->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET]) {
-    case DFC_TRANSACTION_TIMER_SHORT: return DFC_TRANSACTION_TIMER_EXPIRY_MILLISECONDS;
-    case DFC_TRANSACTION_TIMER_MEDIUM: return DFC_TRANSACTION_TIMER_MEDIUM_MILLISECONDS;
-    case DFC_TRANSACTION_TIMER_LONG: return DFC_TRANSACTION_TIMER_LONG_MILLISECONDS;
-    default: return 0;
+    case DFC_TRANSACTION_TIMER_SHORT:
+        return DFC_TRANSACTION_TIMER_EXPIRY_MILLISECONDS;
+    case DFC_TRANSACTION_TIMER_MEDIUM:
+        return DFC_TRANSACTION_TIMER_MEDIUM_MILLISECONDS;
+    case DFC_TRANSACTION_TIMER_LONG:
+        return DFC_TRANSACTION_TIMER_LONG_MILLISECONDS;
+    default:
+        return 0;
     }
 }
 
 void dfc_emulator_refresh_transaction_timer(DfcEmulator* emulator) {
 #if DFC_ENABLE_TRANSACTION_TIMER
-    DfcApplication* primary = emulator->selected_application == DfcEmulatorSelectedApplicationApp ?
-                                  dfc_credential_get_application(
-                                      emulator->credential, emulator->selected_app_index) : NULL;
+    DfcApplication* primary =
+        emulator->selected_application == DfcEmulatorSelectedApplicationApp ?
+            dfc_credential_get_application(emulator->credential, emulator->selected_app_index) :
+            NULL;
     uint32_t limit = transaction_timer_limit(primary);
     if(emulator->selected_secondary_application) {
         DfcApplication* secondary = dfc_credential_get_application(
