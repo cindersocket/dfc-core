@@ -54,6 +54,13 @@ class ReleaseProcessTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertIn(command, self.preflight)
 
+    def test_embedded_footprint_has_deterministic_tiny_sbox_modes(self) -> None:
+        footprint = (ROOT / "scripts/check-embedded-footprint.sh").read_text(encoding="utf-8")
+        self.assertIn('aes_sbox_mode=${DFC_TINY_AES_SBOX_MODE:-constant_time}', footprint)
+        self.assertIn('des_sbox_mode=${DFC_TINY_DES_SBOX_MODE:-fast}', footprint)
+        self.assertIn('-DDFC_TINY_AES_SBOX_MODE="$aes_sbox_mode"', footprint)
+        self.assertIn('-DDFC_TINY_DES_SBOX_MODE="$des_sbox_mode"', footprint)
+
     def test_requires_every_ci_job(self) -> None:
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         jobs_section = workflow.split("\njobs:\n", 1)[1]
