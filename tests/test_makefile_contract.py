@@ -46,6 +46,30 @@ class MakefileContractTests(unittest.TestCase):
 
         self.assertIn("vector-profiles", dependencies.replace("\\\n\t", " ").split())
 
+    def test_feature_gated_vectors_remain_in_full_replay_only(self) -> None:
+        text = makefile_text()
+        gated = assignment(text, "DFC_FEATURE_GATED_VECTORS")
+        self.assertIn("$(wildcard vectors/desfire/v*/emulator/value_*.vec)", gated)
+        for path in (
+            "vectors/desfire/v5/emulator/hardware_genuine_ev1_4k.vec",
+            "vectors/desfire/v6/hardware/hardware_physical_ev3_2k_value_comm_modes.vec",
+            "vectors/desfire/v6/hardware/hardware_physical_ev3_2k_value_rights.vec",
+        ):
+            self.assertIn(path, gated)
+        for case in (
+            "get-file-settings-limited-credit-limit",
+            "limited-credit-transaction-semantics",
+            "prfy-limited-credit-debit-accumulates",
+        ):
+            with self.subTest(case=case):
+                self.assertIn(case, gated)
+        self.assertIn(
+            "DFC_PROFILE_VECTORS := $(filter-out $(DFC_EV2_PHYSICAL_VECTORS) "
+            "$(DFC_FEATURE_GATED_VECTORS),$(DFC_VECTORS))",
+            text,
+        )
+        self.assertIn("./$(CONFORMANCE_FULL_CAPACITY_RUNNER) $(DFC_FULL_CAPACITY_VECTORS)", text)
+
     def test_every_vector_directory_is_replayed(self) -> None:
         # Dropping the hardware directory would silently stop replaying every
         # genuine-card capture, so the list is pinned.

@@ -62,6 +62,12 @@ jobs:
           ./scripts/create-source-archives.sh "$VERSION" dist
           python3 scripts/check-release-artifacts.py inspect --version "$VERSION" \
             --tar "dist/dfc-core-$VERSION.tar.gz" --zip "dist/dfc-core-$VERSION.zip"
+      - name: inventory:flipper
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          python3 scripts/stage-flipper-package.py "$RUNNER_TEMP/dfc-core-flipper"
+          tar -C "$RUNNER_TEMP" -czf "dist/dfc-core-flipper-$VERSION.tar.gz" dfc-core-flipper
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-source
@@ -77,7 +83,7 @@ jobs:
           - { rid: linux-x64, classifier: linux-x86_64, os: ubuntu-24.04, lib: libdfc.so, jni: libdfc_jni.so }
           - { rid: linux-arm64, classifier: linux-aarch64, os: ubuntu-24.04-arm, lib: libdfc.so, jni: libdfc_jni.so }
           - { rid: osx-x64, classifier: osx-x86_64, os: macos-26-intel, lib: libdfc.dylib, jni: libdfc_jni.dylib }
-          - { rid: osx-arm64, classifier: osx-aarch64, os: macos-26, lib: libdfc.dylib, jni: libdfc_jni.dylib }
+          - { rid: osx-arm64, classifier: osx-aarch64, os: xcode-27, lib: libdfc.dylib, jni: libdfc_jni.dylib }
           - { rid: win-x64, classifier: windows-x86_64, os: windows-2022, lib: Release/libdfc.dll, jni: Release/dfc_jni.dll, arch: -A x64 }
           - { rid: win-arm64, classifier: windows-aarch64, os: windows-2022, lib: Release/libdfc.dll, jni: Release/dfc_jni.dll, arch: -A ARM64 }
     runs-on: ${{ matrix.os }}
@@ -249,7 +255,7 @@ jobs:
           - { id: linux-x64, os: ubuntu-24.04 }
           - { id: linux-arm64, os: ubuntu-24.04-arm }
           - { id: osx-x64, os: macos-26-intel }
-          - { id: osx-arm64, os: macos-26 }
+          - { id: osx-arm64, os: xcode-27 }
           - { id: win-x64, os: windows-2022 }
     runs-on: ${{ matrix.os }}
     steps:

@@ -1,5 +1,9 @@
 #include "dfc_common.h"
 
+#if defined(DFC_CRYPTO_BACKEND_TINY)
+#include <tiny_crypto/crc.h>
+#endif
+
 #if DFC_ENABLE_AES_CRYPTO
 #include "aes_cmac.h"
 #endif
@@ -113,6 +117,10 @@ void dfc_secure_wipe(void* buffer, size_t length) {
 }
 
 uint16_t dfc_crc16_iso14443_extend(uint16_t crc, const uint8_t* data, size_t length) {
+#if defined(DFC_CRYPTO_BACKEND_TINY)
+    (void)TC_CRC16_update(&crc, (TC_bytes){.data = data, .length = length});
+    return crc;
+#else
     for(size_t i = 0; i < length; i++) {
         uint8_t byte = data[i] ^ (crc & 0xFF);
         byte ^= byte << 4;
@@ -120,6 +128,7 @@ uint16_t dfc_crc16_iso14443_extend(uint16_t crc, const uint8_t* data, size_t len
                          ((uint16_t)byte >> 4));
     }
     return crc;
+#endif
 }
 
 uint16_t dfc_crc16_iso14443(const uint8_t* data, size_t length) {
@@ -127,6 +136,10 @@ uint16_t dfc_crc16_iso14443(const uint8_t* data, size_t length) {
 }
 
 uint32_t dfc_crc32_extend(uint32_t crc, const uint8_t* data, size_t length) {
+#if defined(DFC_CRYPTO_BACKEND_TINY)
+    (void)TC_CRC32_update(&crc, (TC_bytes){.data = data, .length = length});
+    return crc;
+#else
     for(size_t i = 0; i < length; i++) {
         crc ^= data[i];
         for(size_t bit = 0; bit < 8; bit++) {
@@ -135,6 +148,7 @@ uint32_t dfc_crc32_extend(uint32_t crc, const uint8_t* data, size_t length) {
         }
     }
     return crc;
+#endif
 }
 
 uint32_t dfc_crc32(const uint8_t* data, size_t length) {

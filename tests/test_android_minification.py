@@ -24,6 +24,7 @@ class AndroidMinificationPolicyTests(unittest.TestCase):
             ROOT / "examples/android/src/main/java/com/cindersocket/dfc/sample/MainActivity.java"
         ).read_text()
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        android_repositories = (ROOT / "bindings/android/settings.gradle.kts").read_text()
 
         self.assertIn(
             "-keep,allowoptimization class com.cindersocket.dfc.DfcException",
@@ -69,6 +70,12 @@ class AndroidMinificationPolicyTests(unittest.TestCase):
         self.assertLess(workflow.index(reload_rules), workflow.index(trigger_kvm))
         self.assertLess(workflow.index(trigger_kvm), workflow.index(emulator_action))
         self.assertNotIn("cd bindings/android\n", workflow)
+        self.assertEqual(
+            android_repositories.count(
+                'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }'
+            ),
+            2,
+        )
 
 
 if __name__ == "__main__":

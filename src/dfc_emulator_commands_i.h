@@ -217,6 +217,7 @@ void dfc_emulator_command_create_transaction_mac_file(
     DfcByteBuf* tx_buffer);
 #endif
 
+#if DFC_ENABLE_VALUE_FILES
 void dfc_emulator_command_get_value(
     DfcEmulator* emulator,
     const uint8_t* apdu,
@@ -229,6 +230,7 @@ void dfc_emulator_command_value_delta(
     uint8_t cmd,
     bool debit,
     bool limited_credit);
+#endif
 #if DFC_ENABLE_TRANSACTION_MAC
 void dfc_emulator_command_commit_reader_id(
     DfcEmulator* emulator,

@@ -1,12 +1,18 @@
 {
   "schema": 1,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "artifacts": [
     {
       "id": "source",
       "ecosystem": "github",
       "package": "dfc-core",
       "files": ["dfc-core-{version}.tar.gz", "dfc-core-{version}.zip"]
+    },
+    {
+      "id": "flipper",
+      "ecosystem": "github",
+      "package": "dfc-core-flipper",
+      "files": ["dfc-core-flipper-{version}.tar.gz"]
     },
     {
       "id": "native",

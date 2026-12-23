@@ -4,7 +4,7 @@ dfc-core releases are cut from a clean `master` checkout. Source archives and
 every supported binding package are built from the same validated commit. The
 complete contract is in `release-artifacts.json`.
 
-## Version 2.1 artifact contract
+## Version 2.2 artifact contract
 
 The GitHub release contains the complete verified artifact bundle, including:
 
@@ -60,6 +60,8 @@ Required CI jobs (exact IDs):
 - `native-coverage`
 - `cmake-configuration`
 - `embedded-footprint`
+- `feature-gates`
+- `tiny-sbox-modes`
 - `unit`
 - `native`
 - `dotnet-macos-arm64`

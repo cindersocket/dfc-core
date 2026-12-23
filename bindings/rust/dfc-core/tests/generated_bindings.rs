@@ -42,7 +42,7 @@ fn checked_in_bindings_match_the_complete_c_header() {
             .nth(mismatch - 1)
             .unwrap_or("<end of file>");
         panic!(
-            "checked-in Rust bindings differ from pinned bindgen 0.72.1 at line {mismatch}: \
+            "checked-in Rust bindings differ from pinned bindgen 0.73.2 at line {mismatch}: \
              checked in `{checked_in_line}`, generated `{generated_line}`; run \
              bindings/rust/regenerate-bindings.sh and commit the complete generated output"
         );

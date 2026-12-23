@@ -125,6 +125,7 @@ typedef struct {
 #endif
 #if DFC_ENABLE_TRANSACTION_TIMER
     uint32_t transaction_timer_elapsed_milliseconds;
+    uint32_t transaction_timer_limit_milliseconds;
 #endif
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
     DfcTransactionSnapshotRecordCount transaction_snapshot_record_counts[DFC_MAX_FILES];
@@ -197,6 +198,7 @@ typedef struct {
 
 #if DFC_ENABLE_TRANSACTION_TIMER
     bool transaction_timer_enabled;
+    bool transaction_timer_started;
 #endif
 
 #if DFC_ENABLE_PROXIMITY_CHECK

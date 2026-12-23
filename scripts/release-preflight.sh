@@ -28,6 +28,7 @@ python3 tests/test_act_runner.py
 python3 tests/test_binding_feature_parity.py
 python3 tests/test_rust_target_init.py
 python3 tests/test_makefile_contract.py
+python3 tests/test_build_config_gates.py
 python3 tests/check_source_inventory.py
 python3 tests/test_source_inventory.py
 python3 tests/test_native_coverage.py
@@ -39,6 +40,7 @@ python3 tests/test_checksums.py
 python3 tests/test_release_artifacts.py
 python3 tests/test_release_process.py
 python3 tests/test_release_inventory.py
+python3 tests/test_flipper_package.py
 python3 tests/test_dependency_graph.py
 python3 tests/test_dependabot_config.py
 python3 tests/test_security_policy.py

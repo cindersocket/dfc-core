@@ -10,7 +10,7 @@
 #   ctest --test-dir build  # CMake integration smoke tests
 
 cmake_minimum_required(VERSION 3.24)
-project(dfc-core VERSION 2.1.0 LANGUAGES C)
+project(dfc-core VERSION 2.2.0 LANGUAGES C)
 
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/tiny-crypto-c.rev" DFC_TINY_CRYPTO_REVISION LIMIT_COUNT 1)
 string(LENGTH "${DFC_TINY_CRYPTO_REVISION}" DFC_TINY_CRYPTO_REVISION_LENGTH)
@@ -52,6 +52,15 @@ option(DFC_BUILD_RUST_TARGET_BRIDGE "Build the allocation-neutral Rust target br
 option(DFC_BUILD_TESTS "Build the smoke test for the shared library" ${DFC_BUILD_SHARED})
 option(DFC_BUILD_JNI "Build the self-contained Java/Android JNI library" OFF)
 option(DFC_BUILD_FOOTPRINT_PROBE "Build the embedded footprint metadata probe" OFF)
+set(DFC_TINY_AES_SBOX_MODE "constant_time" CACHE STRING "Tiny-Crypto AES S-box mode: constant_time, runtime, fast, packed, runtime_words")
+set_property(CACHE DFC_TINY_AES_SBOX_MODE PROPERTY STRINGS constant_time runtime fast packed runtime_words)
+if(DFC_ROLE STREQUAL "target")
+    set(_DFC_TINY_DES_SBOX_DEFAULT fast)
+else()
+    set(_DFC_TINY_DES_SBOX_DEFAULT constant_time)
+endif()
+set(DFC_TINY_DES_SBOX_MODE "${_DFC_TINY_DES_SBOX_DEFAULT}" CACHE STRING "Tiny-Crypto DES S-box mode: constant_time or fast")
+set_property(CACHE DFC_TINY_DES_SBOX_MODE PROPERTY STRINGS constant_time fast)
 # Workstation sizes for the credential model. A device build keeps the small
 # defaults in dfc_common.h.
 if(DFC_ROLE STREQUAL "target")
@@ -201,20 +210,37 @@ endforeach()
 # ------------------------------------------------------------------ crypto ---
 
 if(DFC_CRYPTO STREQUAL "tiny")
+    set(_DFC_AES_SBOX_MODES constant_time runtime fast packed runtime_words)
+    set(_DFC_DES_SBOX_MODES constant_time fast)
+    if(NOT DFC_TINY_AES_SBOX_MODE IN_LIST _DFC_AES_SBOX_MODES)
+        message(FATAL_ERROR "Unsupported DFC_TINY_AES_SBOX_MODE: ${DFC_TINY_AES_SBOX_MODE}")
+    endif()
+    if(NOT DFC_TINY_DES_SBOX_MODE IN_LIST _DFC_DES_SBOX_MODES)
+        message(FATAL_ERROR "Unsupported DFC_TINY_DES_SBOX_MODE: ${DFC_TINY_DES_SBOX_MODE}")
+    endif()
+    string(TOUPPER "${DFC_TINY_AES_SBOX_MODE}" _DFC_AES_SBOX_SUFFIX)
+    string(TOUPPER "${DFC_TINY_DES_SBOX_MODE}" _DFC_DES_SBOX_SUFFIX)
+    if(DFC_ROLE STREQUAL "target")
+        message(NOTICE "Tiny-Crypto target S-box modes: AES=${DFC_TINY_AES_SBOX_MODE}, DES=${DFC_TINY_DES_SBOX_MODE}; fast mode is variable-time and is required to keep secured EV2 responses within the default ~77 ms frame-wait budget")
+    endif()
     if(DFC_TINY_CRYPTO_DIR)
         set(tiny_crypto_SOURCE_DIR "${DFC_TINY_CRYPTO_DIR}")
     else()
         include(FetchContent)
         FetchContent_Declare(tiny_crypto
             GIT_REPOSITORY https://github.com/mistial-dev/tiny-crypto-c.git
-            GIT_TAG ${DFC_TINY_CRYPTO_REVISION}
-            # Only the sources are used, compiled with the macros below.
-            SOURCE_SUBDIR _sources_only)
+            GIT_TAG ${DFC_TINY_CRYPTO_REVISION})
+        # The Flipper v3.0.0 package is a source bundle without a top-level
+        # CMakeLists.txt. FetchContent populates it without adding another
+        # crypto target; this project compiles only the selected files below.
         FetchContent_MakeAvailable(tiny_crypto)
     endif()
     set(DFC_CRYPTO_SOURCES
         ${tiny_crypto_SOURCE_DIR}/src/common.c
-        ${tiny_crypto_SOURCE_DIR}/src/block_modes.c)
+        ${tiny_crypto_SOURCE_DIR}/src/block_modes.c
+        ${tiny_crypto_SOURCE_DIR}/src/mac_core.c
+        ${tiny_crypto_SOURCE_DIR}/src/an10922.c
+        ${tiny_crypto_SOURCE_DIR}/src/crc.c)
     if(DFC_NEEDS_AES)
         list(APPEND DFC_CRYPTO_SOURCES
             ${tiny_crypto_SOURCE_DIR}/src/aes.c
@@ -229,8 +255,17 @@ if(DFC_CRYPTO STREQUAL "tiny")
     list(APPEND DFC_DEFINITIONS
         DFC_CRYPTO_BACKEND_TINY=1
         TC_ENABLE_AES=$<BOOL:${DFC_NEEDS_AES}> TC_AES_ENABLE_CBC=$<BOOL:${DFC_NEEDS_AES}> TC_AES_ENABLE_CTR=0
+        TC_AES_ENABLE_CMAC=$<BOOL:${DFC_NEEDS_AES}>
         TC_ENABLE_DES=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_ECB=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_CBC=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_CTR=0
-        TC_DES_ENABLE_TDES=1 TC_ENABLE_SHA256=0)
+        TC_DES_ENABLE_CMAC=$<BOOL:${DFC_NEEDS_DES}>
+        TC_AES_SBOX_MODE=TC_AES_SBOX_MODE_${_DFC_AES_SBOX_SUFFIX}
+        TC_DES_SBOX_MODE=TC_DES_SBOX_MODE_${_DFC_DES_SBOX_SUFFIX}
+        TC_ENABLE_AN10922=$<OR:$<BOOL:${DFC_NEEDS_AES}>,$<BOOL:${DFC_NEEDS_DES}>>
+        TC_AN10922_ENABLE_AES128=$<BOOL:${DFC_NEEDS_AES}>
+        TC_AN10922_ENABLE_TDEA2=$<BOOL:${DFC_NEEDS_DES}>
+        TC_AN10922_ENABLE_TDEA3=$<BOOL:${DFC_NEEDS_DES}>
+        TC_DES_ENABLE_TDES=1 TC_ENABLE_CRC=1 TC_CRC_ENABLE_16=1 TC_CRC_ENABLE_32=1
+        TC_ENABLE_SHA256=0)
 elseif(DFC_CRYPTO STREQUAL "mbedtls")
     find_path(DFC_MBEDTLS_INCLUDE mbedtls/des.h
         HINTS /opt/homebrew/opt/mbedtls@3/include /usr/local/opt/mbedtls@3/include)
@@ -298,6 +333,9 @@ target_link_libraries(dfc_core PUBLIC ${DFC_CRYPTO_LIBRARIES})
 if(DFC_BUILD_TESTS)
     enable_testing()
     add_executable(test_cipher_profile tests/test_cipher_profile.c)
+    if(DFC_CRYPTO STREQUAL "tiny")
+        target_include_directories(test_cipher_profile PRIVATE ${DFC_CRYPTO_INCLUDES})
+    endif()
     target_link_libraries(test_cipher_profile PRIVATE dfc_core)
     add_test(NAME cipher-profile COMMAND test_cipher_profile)
 endif()

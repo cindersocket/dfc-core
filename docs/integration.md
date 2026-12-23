@@ -47,14 +47,20 @@ For mbedTLS 3.x, compile with:
 Link `libmbedcrypto`, or compile the target's mbedTLS AES and DES sources.
 mbedTLS 4 removed DES, so DFC requires mbedTLS 3.x.
 
-For tiny-crypto-c 2.0, compile `src/common.c`, `src/block_modes.c`, `src/aes.c`,
-`src/aes_modes.c`, `src/des.c`, and `src/des_modes.c` and use:
+For tiny-crypto-c 3.0.0, compile `src/common.c`, `src/block_modes.c`,
+`src/mac_core.c`, `src/an10922.c`, `src/crc.c`, `src/aes.c`, `src/aes_modes.c`,
+`src/des.c`, and `src/des_modes.c` and use:
 
 ```sh
 -DDFC_CRYPTO_BACKEND_TINY=1 -I/path/to/tiny-crypto-c/src \
 -DTC_ENABLE_AES=1 -DTC_AES_ENABLE_CBC=1 -DTC_AES_ENABLE_CTR=0 \
+-DTC_AES_ENABLE_CMAC=1 \
 -DTC_ENABLE_DES=1 -DTC_DES_ENABLE_ECB=1 -DTC_DES_ENABLE_CBC=1 \
--DTC_DES_ENABLE_CTR=0 -DTC_DES_ENABLE_TDES=1 -DTC_ENABLE_SHA256=0
+-DTC_DES_ENABLE_CTR=0 -DTC_DES_ENABLE_CMAC=1 -DTC_DES_ENABLE_TDES=1 \
+-DTC_ENABLE_AN10922=1 -DTC_AN10922_ENABLE_AES128=1 \
+-DTC_AN10922_ENABLE_TDEA2=1 -DTC_AN10922_ENABLE_TDEA3=1 \
+-DTC_ENABLE_CRC=1 -DTC_CRC_ENABLE_16=1 -DTC_CRC_ENABLE_32=1 \
+-DTC_ENABLE_SHA256=0
 ```
 
 Select exactly one backend. The tiny-crypto-c feature macros must match across
@@ -62,10 +68,11 @@ DFC and the library sources because they affect context layouts.
 
 `src/dfc_an10922.h` exposes allocation-free key diversification for AES-128,
 two-key TDEA, and three-key TDEA through `dfc_an10922_diversify`. It preserves
-DESFire key-version bits in TDEA outputs. The implementation reuses one
-prepared cipher context for the complete derivation and clears its key schedule
-and intermediate tags before returning. Because it lives in its own translation
-unit, a static embedded link does not retain it unless the application calls it.
+DESFire key-version bits in TDEA outputs. The tiny-crypto-c backend delegates
+the derivation to its shared AN10922 implementation. The mbedTLS backend keeps
+the local implementation. Both clear intermediate key material and zero the
+output on failure. The code lives in its own translation unit, so static links
+do not retain it unless the application calls it.
 
 ## 4. Select a feature profile
 
@@ -87,6 +94,12 @@ target does not need that command sequence. `DFC_ENABLE_SPECIAL_KEY_STATUS`
 controls EV3 responses for disabled DAM and virtual-card key slots; it defaults
 on only in the full EV3 profile. Static IC signatures use
 `DFC_ENABLE_STATIC_SIGNATURE` and do not require symmetric originality keys.
+
+`DFC_ENABLE_GENERATION_*` and `DFC_ENABLE_STORAGE_*` describe the card profile
+accepted by the build and reported by the emulator. They do not remove code;
+use the feature gates below to omit implementations. `DFC_ENABLE_VALUE_FILES`
+controls value-file command dispatch and credential decoding. A credential
+containing a value file is reported as unsupported when that gate is off.
 
 ## 5. Select a build role
 
@@ -206,6 +219,32 @@ for the protocol session. This avoids a second credential model and leaves file
 and application capacity unchanged.
 
 ## 7. Measure the embedded footprint
+
+For the Tiny-Crypto backend, CMake exposes `DFC_TINY_AES_SBOX_MODE` and
+`DFC_TINY_DES_SBOX_MODE`. Host builds default to constant-time implementations;
+target builds default DES to `fast` to preserve EV1 response timing. Fast mode
+uses secret-indexed lookup tables, so use it only when the target timing
+constraint outweighs that side-channel risk. AES remains constant-time by
+default.
+
+The `runtime` and `runtime_words` AES modes keep their generated S-box tables
+in shared RAM. Call `TC_AES_init_sbox()` once during startup, before any AES or
+AN10922 operation and before sharing crypto across threads. These modes return
+errors until initialized; dfc-core does not initialize the shared tables
+implicitly.
+
+Measured Cortex-M4 costs at `-Os` (64 MHz):
+
+| Operation | Constant-time | Fast |
+|---|---:|---:|
+| 3DES-CBC, 256 bytes | 2,855,451 cycles | 124,757 cycles |
+| D40 authenticate, step 2 | 658,415 cycles | 182,041 cycles |
+| AES-CBC, 256 bytes | 2,843,898 cycles | 77,498 cycles |
+| AuthenticateEV2First, step 2 | 2,159,561 cycles | 76,065 cycles |
+
+The default ATS frame-wait budget is about 77 ms. A target build prints the
+selected modes during CMake configuration. Set either cache option explicitly
+to select another supported mode.
 
 The Cortex-M4 CI job configures the full EV3 target through CMake at `-Os` with
 Arm GNU Toolchain 13.3.Rel1 and the pinned tiny-crypto-c revision. It records

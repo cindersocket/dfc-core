@@ -9,6 +9,8 @@ tool_prefix=${cc%gcc}
 ld=${tool_prefix}ld
 nm=${tool_prefix}nm
 size=${tool_prefix}size
+aes_sbox_mode=${DFC_TINY_AES_SBOX_MODE:-constant_time}
+des_sbox_mode=${DFC_TINY_DES_SBOX_MODE:-fast}
 
 readonly toolchain_release=13.3.Rel1
 readonly toolchain_version=13.3.1
@@ -37,6 +39,8 @@ cmake --fresh -S "$repo_root" -B "$build_dir" \
     -DDFC_PROFILE=full_ev3 \
     -DDFC_CRYPTO=tiny \
     -DDFC_TINY_CRYPTO_DIR="$tiny_dir" \
+    -DDFC_TINY_AES_SBOX_MODE="$aes_sbox_mode" \
+    -DDFC_TINY_DES_SBOX_MODE="$des_sbox_mode" \
     -DDFC_BUILD_SHARED=OFF \
     -DDFC_BUILD_STATIC_FFI=OFF \
     -DDFC_BUILD_RUST_TARGET_BRIDGE=OFF \
@@ -81,7 +85,7 @@ while IFS= read -r usage; do
     stack_files[${#stack_files[@]}]=$usage
 done < <(find "$object_root" -type f -name '*.su' | sort)
 
-if ((${#core_objects[@]} == 0 || ${#tiny_objects[@]} != 6)); then
+if ((${#core_objects[@]} == 0 || ${#tiny_objects[@]} != 9)); then
     echo "CMake did not produce the expected core and tiny objects" >&2
     exit 2
 fi
@@ -189,6 +193,8 @@ readonly max_static_stack=1472
     echo "dfc_footprint_file_pool=$capacity_file_pool"
     echo "dfc_footprint_key_pool=$capacity_key_pool"
     echo "dfc_footprint_max_file_data=$capacity_file_data"
+    echo "tiny_crypto_aes_sbox_mode=$aes_sbox_mode"
+    echo "tiny_crypto_des_sbox_mode=$des_sbox_mode"
     echo
     echo "per-object text, data and BSS"
     "$size" "${core_objects[@]}" "${tiny_objects[@]}" | \

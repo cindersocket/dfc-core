@@ -24,6 +24,8 @@
     (DFC_BUILD_PROFILE == DFC_PROFILE_FULL_EV3 || DFC_BUILD_PROFILE == DFC_PROFILE_MINIMAL_EV3)
 
 #ifndef DFC_ENABLE_GENERATION_EV1
+// Generation and storage switches describe the supported profile and are
+// validated against feature gates; they do not remove implementation code.
 #define DFC_ENABLE_GENERATION_EV1 1
 #endif
 #ifndef DFC_ENABLE_GENERATION_EV2
@@ -197,6 +199,12 @@
 #endif
 #if DFC_ENABLE_TRANSACTION_TIMER && !DFC_ENABLE_GENERATION_EV3
 #error "Transaction timer requires EV3 generation support"
+#endif
+#if DFC_ENABLE_TRANSACTION_TIMER && !DFC_ENABLE_APPLICATION_CAPABILITY_DATA
+#error "Transaction timer requires application capability data"
+#endif
+#if DFC_ENABLE_TRANSACTION_TIMER && !DFC_ENABLE_EV2_SECURE_MESSAGING
+#error "Transaction timer requires EV2 secure messaging"
 #endif
 #if DFC_ENABLE_APPLICATION_CAPABILITY_DATA && !DFC_ENABLE_GENERATION_EV3
 #error "Application capability data requires EV3 generation support"

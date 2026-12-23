@@ -4,6 +4,10 @@
 #include "dfc_an10922.h"
 #include "dfc_build_config.h"
 
+#if DFC_CRYPTO_BACKEND_TINY
+#include "tiny_crypto/aes.h"
+#endif
+
 static int check_algorithm(
     DfcAn10922Algorithm algorithm,
     const uint8_t* key,
@@ -21,6 +25,9 @@ static int check_algorithm(
 }
 
 int main(void) {
+#if DFC_CRYPTO_BACKEND_TINY && TC_AES_SBOX_RUNTIME_TABLES
+    TC_AES_init_sbox();
+#endif
     static const uint8_t aes_key[16] = {
         0x00,
         0x11,

@@ -80,6 +80,8 @@ jobs:
         run: python3 tests/test_rust_target_init.py
       - name: Test host-suite Makefile contract
         run: python3 tests/test_makefile_contract.py
+      - name: Test compile-time feature dependencies
+        run: python3 tests/test_build_config_gates.py
       - name: Check native source inventory
         run: python3 tests/check_source_inventory.py
       - name: Test native source inventory
@@ -250,6 +252,79 @@ jobs:
           name: cortex-m4-footprint
           path: build-embedded-footprint/report.txt
 
+  feature-gates:
+    name: Feature gates disabled
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        overrides:
+          # Dependent feature gates must be disabled together to keep each build valid.
+          - DFC_ENABLE_AUTH_D40=0
+          - DFC_ENABLE_AUTH_ISO=0
+          - DFC_ENABLE_ISO7816=0
+          - DFC_ENABLE_ISO7816_AUTH=0
+          - "DFC_ENABLE_EV2_SECURE_MESSAGING=0;DFC_ENABLE_TRANSACTION_MAC=0;DFC_ENABLE_TRANSACTION_TIMER=0;DFC_ENABLE_KEY_SETS=0;DFC_ENABLE_DELEGATED_APPLICATIONS=0"
+          - DFC_ENABLE_SPECIAL_KEY_STATUS=0
+          - DFC_ENABLE_BACKUP_FILES=0
+          - DFC_ENABLE_VALUE_FILES=0
+          - DFC_ENABLE_RECORD_FILES=0
+          - DFC_ENABLE_TRANSACTION_MAC=0
+          - DFC_ENABLE_SDM=0
+          - DFC_ENABLE_PROXIMITY_CHECK=0
+          - DFC_ENABLE_VIRTUAL_CARD=0
+          - DFC_ENABLE_KEY_SETS=0
+          - DFC_ENABLE_DELEGATED_APPLICATIONS=0
+          - DFC_ENABLE_TRANSACTION_TIMER=0
+          - DFC_ENABLE_STATIC_SIGNATURE=0
+          - DFC_ENABLE_DER_DECODER=0
+          - DFC_ENABLE_DER_ENCODER=0
+          - DFC_ENABLE_TEXT_CODEC=0
+          - DFC_ENABLE_BINARY_CODEC=0
+          - "DFC_ENABLE_EMULATOR=0;DFC_ENABLE_READER=1"
+          - DFC_ENABLE_READER=0
+          - DFC_ENABLE_FFI=0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-tiny-crypto
+      - name: Build full EV3 with selected gates disabled
+        run: |
+          cmake -S . -B build-feature-gate -DCMAKE_BUILD_TYPE=Release \
+            -DDFC_ROLE=target -DDFC_PROFILE=full_ev3 -DDFC_CRYPTO=tiny \
+            -DDFC_BUILD_SHARED=OFF -DDFC_BUILD_TESTS=OFF \
+            -DDFC_TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" \
+            -DDFC_FEATURE_DEFINITIONS='${{ matrix.overrides }}' \
+            -DDFC_WARNINGS_AS_ERRORS=ON
+          cmake --build build-feature-gate --parallel
+
+  tiny-sbox-modes:
+    name: Tiny-Crypto AES ${{ matrix.aes }} / DES ${{ matrix.des }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { aes: constant_time, des: constant_time }
+          - { aes: runtime, des: constant_time }
+          - { aes: fast, des: constant_time }
+          - { aes: packed, des: constant_time }
+          - { aes: runtime_words, des: constant_time }
+          - { aes: constant_time, des: fast }
+          - { aes: fast, des: fast }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-tiny-crypto
+      - name: Configure, build and run cipher known-answer tests
+        run: |
+          cmake -S . -B build-tiny-sbox -DCMAKE_BUILD_TYPE=Release \
+            -DDFC_ROLE=target -DDFC_PROFILE=full_ev3 -DDFC_CRYPTO=tiny \
+            -DDFC_TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" \
+            -DDFC_TINY_AES_SBOX_MODE=${{ matrix.aes }} \
+            -DDFC_TINY_DES_SBOX_MODE=${{ matrix.des }} \
+            -DDFC_BUILD_SHARED=OFF -DDFC_BUILD_TESTS=ON
+          cmake --build build-tiny-sbox --parallel
+          ctest --test-dir build-tiny-sbox --output-on-failure
+
   unit:
     name: Unit suite (${{ matrix.label }})
     runs-on: ubuntu-24.04
@@ -304,7 +379,7 @@ jobs:
         include:
           - { rid: linux-x64, os: ubuntu-24.04, file: build/libdfc.so, test: true }
           - { rid: linux-arm64, os: ubuntu-24.04-arm, file: build/libdfc.so, test: true }
-          - { rid: osx-arm64, os: macos-26, file: build/libdfc.dylib, test: true }
+          - { rid: osx-arm64, os: xcode-27, file: build/libdfc.dylib, test: true }
           - { rid: osx-x64, os: macos-26-intel, file: build/libdfc.dylib, test: true }
           - { rid: win-x64, os: windows-2022, file: build/Release/libdfc.dll, test: true }
           - { rid: win-arm64, os: windows-2022, file: build/Release/libdfc.dll, test: false, arch: "-A ARM64" }

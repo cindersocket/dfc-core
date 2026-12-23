@@ -712,6 +712,44 @@ void dfc_emulator_reset_session(DfcEmulator* emulator) {
     dfc_emulator_retire_authentication(emulator);
 }
 
+#if DFC_ENABLE_TRANSACTION_TIMER
+static uint32_t transaction_timer_limit(const DfcApplication* app) {
+    if(!app || !app->has_capability_data) return 0;
+    switch(app->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET]) {
+    case DFC_TRANSACTION_TIMER_SHORT:
+        return DFC_TRANSACTION_TIMER_EXPIRY_MILLISECONDS;
+    case DFC_TRANSACTION_TIMER_MEDIUM:
+        return DFC_TRANSACTION_TIMER_MEDIUM_MILLISECONDS;
+    case DFC_TRANSACTION_TIMER_LONG:
+        return DFC_TRANSACTION_TIMER_LONG_MILLISECONDS;
+    default:
+        return 0;
+    }
+}
+#endif
+
+void dfc_emulator_refresh_transaction_timer(DfcEmulator* emulator) {
+#if DFC_ENABLE_TRANSACTION_TIMER
+    DfcApplication* primary =
+        emulator->selected_application == DfcEmulatorSelectedApplicationApp ?
+            dfc_credential_get_application(emulator->credential, emulator->selected_app_index) :
+            NULL;
+    uint32_t limit = transaction_timer_limit(primary);
+    if(emulator->selected_secondary_application) {
+        DfcApplication* secondary = dfc_credential_get_application(
+            emulator->credential, emulator->selected_secondary_app_index);
+        uint32_t secondary_limit = transaction_timer_limit(secondary);
+        if(!limit || (secondary_limit && secondary_limit < limit)) limit = secondary_limit;
+    }
+    emulator->transaction_timer_limit_milliseconds = limit;
+    emulator->transaction_timer_enabled = limit != 0;
+    emulator->transaction_timer_started = emulator->transaction_timer_enabled;
+    emulator->transaction_timer_elapsed_milliseconds = 0;
+#else
+    DFC_UNUSED(emulator);
+#endif
+}
+
 void dfc_emulator_select_application(
     DfcEmulator* emulator,
     DfcEmulatorSelectedApplication selection,
@@ -721,16 +759,7 @@ void dfc_emulator_select_application(
     emulator->selected_app_index = selection == DfcEmulatorSelectedApplicationApp ? app_index : 0;
     emulator->selected_secondary_application = false;
     emulator->selected_secondary_app_index = 0;
-#if DFC_ENABLE_TRANSACTION_TIMER
-    DfcApplication* app = selection == DfcEmulatorSelectedApplicationApp ?
-                              dfc_credential_get_application(emulator->credential, app_index) :
-                              NULL;
-    emulator->transaction_timer_enabled =
-        app && app->has_capability_data &&
-        app->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] ==
-            DFC_TRANSACTION_TIMER_SHORT;
-    emulator->transaction_timer_elapsed_milliseconds = 0;
-#endif
+    dfc_emulator_refresh_transaction_timer(emulator);
 }
 
 void dfc_emulator_reset_activation(DfcEmulator* emulator) {
@@ -757,6 +786,9 @@ void dfc_emulator_reset_activation(DfcEmulator* emulator) {
             const uint8_t* aid = credential->apps[i].aid;
             if(aid[0] == 0xEE && aid[1] == 0xE0 && aid[2] == 0x00) {
                 dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationApp, i);
+#if DFC_ENABLE_TRANSACTION_TIMER
+                emulator->transaction_timer_started = false;
+#endif
                 break;
             }
         }
@@ -768,14 +800,17 @@ void dfc_emulator_reset_activation(DfcEmulator* emulator) {
 
 void dfc_emulator_advance_time(DfcEmulator* emulator, uint32_t elapsed_milliseconds) {
 #if DFC_ENABLE_TRANSACTION_TIMER
-    if(!emulator || !emulator->transaction_timer_enabled) return;
+    if(!emulator || !emulator->transaction_timer_enabled || !emulator->transaction_timer_started)
+        return;
     if(UINT32_MAX - emulator->transaction_timer_elapsed_milliseconds < elapsed_milliseconds)
         emulator->transaction_timer_elapsed_milliseconds = UINT32_MAX;
     else
         emulator->transaction_timer_elapsed_milliseconds += elapsed_milliseconds;
     if(emulator->transaction_timer_elapsed_milliseconds >=
-       DFC_TRANSACTION_TIMER_EXPIRY_MILLISECONDS) {
+       emulator->transaction_timer_limit_milliseconds) {
         dfc_emulator_reset_activation(emulator);
+        emulator->transaction_timer_enabled = false;
+        emulator->transaction_timer_started = false;
     }
 #else
     DFC_UNUSED(emulator);
