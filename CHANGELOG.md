@@ -8,6 +8,14 @@
   and capacity captures, plus repeated EV3 8 KiB lifecycle captures.
 - Update tiny-crypto-c to its v3.0.0 Flipper source package and use its shared
   AN10922 and CRC implementations in the Tiny backend.
+- Provide a source-only Flipper package with a FAM helper, keeping the
+  platform port and tiny-crypto-c in the consuming application.
+- Correct transaction timer thresholds and feature-gate handling, with
+  regression coverage for disabled features.
+- Decrypt reassembled EV2 commands in place so chained secure writes retain
+  their command buffer ownership.
+- Add configurable Tiny-Crypto AES and DES S-box modes and exercise their
+  combinations in CI.
 
 ## 2.1.0 (2026-12-04)
 
