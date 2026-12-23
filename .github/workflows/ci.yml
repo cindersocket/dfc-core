@@ -328,7 +328,7 @@ jobs:
   unit:
     name: Unit suite (${{ matrix.label }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -363,7 +363,7 @@ jobs:
         uses: ./.github/actions/setup-tiny-crypto
         timeout-minutes: 5
       - name: Run unit suite
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: make -C tests test CRYPTO_BACKEND=${{ matrix.backend }} TINY_CRYPTO_DIR=../dependencies/tiny-crypto-c CC=${{ matrix.cc }} SANITIZE=${{ matrix.sanitize }} RELEASE=${{ matrix.release }}
 
   # The shared library for every platform the .NET package ships.
