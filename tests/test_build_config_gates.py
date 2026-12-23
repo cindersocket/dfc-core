@@ -46,7 +46,7 @@ class BuildConfigGateTests(unittest.TestCase):
         self.assertTrue(expected.issubset(gates), expected - gates)
         self.assertIn(
             '"DFC_ENABLE_EV2_SECURE_MESSAGING=0;DFC_ENABLE_TRANSACTION_MAC=0;'
-            'DFC_ENABLE_TRANSACTION_TIMER=0;DFC_ENABLE_KEY_SETS=0;'
+            "DFC_ENABLE_TRANSACTION_TIMER=0;DFC_ENABLE_KEY_SETS=0;"
             'DFC_ENABLE_DELEGATED_APPLICATIONS=0"',
             matrix,
         )
