@@ -227,6 +227,12 @@ uses secret-indexed lookup tables, so use it only when the target timing
 constraint outweighs that side-channel risk. AES remains constant-time by
 default.
 
+The `runtime` and `runtime_words` AES modes keep their generated S-box tables
+in shared RAM. Call `TC_AES_init_sbox()` once during startup, before any AES or
+AN10922 operation and before sharing crypto across threads. These modes return
+errors until initialized; dfc-core does not initialize the shared tables
+implicitly.
+
 Measured Cortex-M4 costs at `-Os` (64 MHz):
 
 | Operation | Constant-time | Fast |

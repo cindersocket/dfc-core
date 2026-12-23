@@ -2545,6 +2545,18 @@
       "function": "dfc_virtual_picc.c:finalize_standard_iso_sdm_boundary",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_emulator.c",
+      "function": "dfc_emulator.c:transaction_timer_limit",
+      "category": "capture-derived",
+      "rationale": "Timer limit selection inherits physical provenance from the replayed EV3 transaction timer setup."
+    },
+    {
+      "file": "dfc_emulator.c",
+      "function": "dfc_emulator_refresh_transaction_timer",
+      "category": "capture-derived",
+      "rationale": "Timer refresh inherits physical provenance from replayed application selection and transaction timer commands."
     }
   ]
 }

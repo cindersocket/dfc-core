@@ -44,6 +44,13 @@ class BuildConfigGateTests(unittest.TestCase):
             "DFC_ENABLE_FFI=0",
         }
         self.assertTrue(expected.issubset(gates), expected - gates)
+        self.assertIn(
+            '"DFC_ENABLE_EV2_SECURE_MESSAGING=0;DFC_ENABLE_TRANSACTION_MAC=0;'
+            'DFC_ENABLE_TRANSACTION_TIMER=0;DFC_ENABLE_KEY_SETS=0;'
+            'DFC_ENABLE_DELEGATED_APPLICATIONS=0"',
+            matrix,
+        )
+        self.assertIn('"DFC_ENABLE_EMULATOR=0;DFC_ENABLE_READER=1"', matrix)
 
     def test_transaction_timer_rejects_missing_capability_data(self) -> None:
         compiler = os.environ.get("CC", "cc")
@@ -71,6 +78,32 @@ class BuildConfigGateTests(unittest.TestCase):
             )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Transaction timer requires application capability data", result.stderr)
+
+    def test_transaction_timer_rejects_missing_ev2_secure_messaging(self) -> None:
+        compiler = os.environ.get("CC", "cc")
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run(
+                [
+                    compiler,
+                    "-std=c11",
+                    "-I",
+                    str(ROOT / "src"),
+                    "-DDFC_BUILD_PROFILE=DFC_PROFILE_FULL_EV3",
+                    "-DDFC_ENABLE_EV2_SECURE_MESSAGING=0",
+                    "-x",
+                    "c",
+                    "-c",
+                    "-o",
+                    str(Path(directory) / "invalid.o"),
+                    "-",
+                ],
+                input='#include "dfc_build_config.h"\n',
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Transaction timer requires EV2 secure messaging", result.stderr)
 
     def test_full_ev3_defaults_allow_transaction_timer(self) -> None:
         compiler = os.environ.get("CC", "cc")

@@ -253,18 +253,18 @@ jobs:
           path: build-embedded-footprint/report.txt
 
   feature-gates:
-    name: Single feature gate off
+    name: Feature gates disabled
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         overrides:
-          # AUTH_AES cannot be disabled alone while EV2 features depend on AES.
+          # Dependent feature gates must be disabled together to keep each build valid.
           - DFC_ENABLE_AUTH_D40=0
           - DFC_ENABLE_AUTH_ISO=0
           - DFC_ENABLE_ISO7816=0
           - DFC_ENABLE_ISO7816_AUTH=0
-          - DFC_ENABLE_EV2_SECURE_MESSAGING=0
+          - "DFC_ENABLE_EV2_SECURE_MESSAGING=0;DFC_ENABLE_TRANSACTION_MAC=0;DFC_ENABLE_TRANSACTION_TIMER=0;DFC_ENABLE_KEY_SETS=0;DFC_ENABLE_DELEGATED_APPLICATIONS=0"
           - DFC_ENABLE_SPECIAL_KEY_STATUS=0
           - DFC_ENABLE_BACKUP_FILES=0
           - DFC_ENABLE_VALUE_FILES=0
@@ -281,13 +281,13 @@ jobs:
           - DFC_ENABLE_DER_ENCODER=0
           - DFC_ENABLE_TEXT_CODEC=0
           - DFC_ENABLE_BINARY_CODEC=0
-          - DFC_ENABLE_EMULATOR=0
+          - "DFC_ENABLE_EMULATOR=0;DFC_ENABLE_READER=1"
           - DFC_ENABLE_READER=0
           - DFC_ENABLE_FFI=0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-tiny-crypto
-      - name: Build full EV3 with one gate disabled
+      - name: Build full EV3 with selected gates disabled
         run: |
           cmake -S . -B build-feature-gate -DCMAKE_BUILD_TYPE=Release \
             -DDFC_ROLE=target -DDFC_PROFILE=full_ev3 -DDFC_CRYPTO=tiny \
