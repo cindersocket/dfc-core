@@ -83,7 +83,7 @@ jobs:
           - { rid: linux-x64, classifier: linux-x86_64, os: ubuntu-24.04, lib: libdfc.so, jni: libdfc_jni.so }
           - { rid: linux-arm64, classifier: linux-aarch64, os: ubuntu-24.04-arm, lib: libdfc.so, jni: libdfc_jni.so }
           - { rid: osx-x64, classifier: osx-x86_64, os: macos-26-intel, lib: libdfc.dylib, jni: libdfc_jni.dylib }
-          - { rid: osx-arm64, classifier: osx-aarch64, os: macos-26, lib: libdfc.dylib, jni: libdfc_jni.dylib }
+          - { rid: osx-arm64, classifier: osx-aarch64, os: xcode-27, lib: libdfc.dylib, jni: libdfc_jni.dylib }
           - { rid: win-x64, classifier: windows-x86_64, os: windows-2022, lib: Release/libdfc.dll, jni: Release/dfc_jni.dll, arch: -A x64 }
           - { rid: win-arm64, classifier: windows-aarch64, os: windows-2022, lib: Release/libdfc.dll, jni: Release/dfc_jni.dll, arch: -A ARM64 }
     runs-on: ${{ matrix.os }}
@@ -255,7 +255,7 @@ jobs:
           - { id: linux-x64, os: ubuntu-24.04 }
           - { id: linux-arm64, os: ubuntu-24.04-arm }
           - { id: osx-x64, os: macos-26-intel }
-          - { id: osx-arm64, os: macos-26 }
+          - { id: osx-arm64, os: xcode-27 }
           - { id: win-x64, os: windows-2022 }
     runs-on: ${{ matrix.os }}
     steps:
