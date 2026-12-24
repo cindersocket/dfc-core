@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "cmac_internal.h"
+#include "dfc_common.h"
 
 #if defined(DFC_CRYPTO_BACKEND_TINY) && DFC_CRYPTO_BACKEND_TINY && defined(TC_ENABLE_AN10922) && \
     TC_ENABLE_AN10922
@@ -14,12 +15,6 @@
 
 #define AN10922_AES_INPUT_MAX  31
 #define AN10922_TDEA_INPUT_MAX 15
-
-static void an10922_wipe(void* value, size_t length) {
-    volatile uint8_t* p = value;
-    while(length--)
-        *p++ = 0;
-}
 
 size_t dfc_an10922_key_length(DfcAn10922Algorithm algorithm) {
     switch(algorithm) {
@@ -61,8 +56,8 @@ static bool diversify_aes128(
             output);
         dfc_aes_cmac_context_clear(&context);
     }
-    an10922_wipe(message, sizeof(message));
-    an10922_wipe(iv, sizeof(iv));
+    dfc_secure_wipe(message, sizeof(message));
+    dfc_secure_wipe(iv, sizeof(iv));
     return success;
 #else
     (void)master_key;
@@ -106,8 +101,8 @@ static bool diversify_tdea(
         for(size_t i = 0; i < 8; i++)
             output[i] = (uint8_t)((output[i] & 0xfe) | (master_key[i] & 0x01));
     }
-    an10922_wipe(message, sizeof(message));
-    an10922_wipe(iv, sizeof(iv));
+    dfc_secure_wipe(message, sizeof(message));
+    dfc_secure_wipe(iv, sizeof(iv));
     return success;
 #else
     (void)master_key;
@@ -156,7 +151,7 @@ bool dfc_an10922_diversify(
         break;
     default:
         memset(diversified_key, 0, key_len);
-        an10922_wipe(candidate, sizeof(candidate));
+        dfc_secure_wipe(candidate, sizeof(candidate));
         return false;
     }
     success = TC_AN10922_diversify(
@@ -176,6 +171,6 @@ bool dfc_an10922_diversify(
         memmove(diversified_key, candidate, key_len);
     else
         memset(diversified_key, 0, key_len);
-    an10922_wipe(candidate, sizeof(candidate));
+    dfc_secure_wipe(candidate, sizeof(candidate));
     return success;
 }

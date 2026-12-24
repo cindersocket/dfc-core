@@ -244,11 +244,14 @@ if(DFC_CRYPTO STREQUAL "tiny")
     if(DFC_NEEDS_AES)
         list(APPEND DFC_CRYPTO_SOURCES
             ${tiny_crypto_SOURCE_DIR}/src/aes.c
+            ${tiny_crypto_SOURCE_DIR}/src/aes_cmac.c
+            ${tiny_crypto_SOURCE_DIR}/src/aes_mac.c
             ${tiny_crypto_SOURCE_DIR}/src/aes_modes.c)
     endif()
     if(DFC_NEEDS_DES)
         list(APPEND DFC_CRYPTO_SOURCES
             ${tiny_crypto_SOURCE_DIR}/src/des.c
+            ${tiny_crypto_SOURCE_DIR}/src/des_mac.c
             ${tiny_crypto_SOURCE_DIR}/src/des_modes.c)
     endif()
     set(DFC_CRYPTO_INCLUDES ${tiny_crypto_SOURCE_DIR}/src)
@@ -256,6 +259,7 @@ if(DFC_CRYPTO STREQUAL "tiny")
         DFC_CRYPTO_BACKEND_TINY=1
         TC_ENABLE_AES=$<BOOL:${DFC_NEEDS_AES}> TC_AES_ENABLE_CBC=$<BOOL:${DFC_NEEDS_AES}> TC_AES_ENABLE_CTR=0
         TC_AES_ENABLE_CMAC=$<BOOL:${DFC_NEEDS_AES}>
+        TC_AES_CMAC_GENERATE_STREAM_WIDTHS=$<IF:$<BOOL:${DFC_NEEDS_AES}>,1,0>
         TC_ENABLE_DES=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_ECB=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_CBC=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_CTR=0
         TC_DES_ENABLE_CMAC=$<BOOL:${DFC_NEEDS_DES}>
         TC_AES_SBOX_MODE=TC_AES_SBOX_MODE_${_DFC_AES_SBOX_SUFFIX}

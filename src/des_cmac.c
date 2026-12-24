@@ -1,10 +1,15 @@
 #include "des_cmac.h"
 
 #include "dfc_build_config.h"
+#include "dfc_common.h"
 
 #if DFC_ENABLE_DES_CRYPTO
 #include "cmac_internal.h"
+#if defined(DFC_CRYPTO_BACKEND_TINY)
+#include "cmac_tiny.h"
+#else
 #include "cmac_common.h"
+#endif
 
 #define BLOCK_SIZE 8
 
@@ -12,13 +17,24 @@
 
 // CMAC's underlying block cipher, selected by key length: 8 bytes = single DES,
 // 16 bytes = 2-key 3DES, 24 bytes = 3-key 3DES.
+#if !defined(DFC_CRYPTO_BACKEND_TINY)
 static bool des_cmac_encrypt_block(void* cipher, const uint8_t* input, uint8_t* output) {
     return dfc_crypto_des_block_crypt(cipher, input, output);
 }
+#endif
 
 bool dfc_des_cmac_context_init(DfcDesCmacContext* context, const uint8_t* key, size_t key_len) {
     if(!context) return false;
     memset(context, 0, sizeof(*context));
+#if defined(DFC_CRYPTO_BACKEND_TINY)
+    struct TC_DES_CMAC_ctx tiny;
+    if(key_len > sizeof(context->key) ||
+       TC_DES_CMAC_init(&tiny, (TC_bytes){key, key_len}) != TC_OK)
+        return false;
+    TC_DES_CMAC_ctx_clear(&tiny);
+    memcpy(context->key, key, key_len);
+    context->key_len = key_len;
+#else
     if(!dfc_crypto_des_block_init(&context->cipher, true, key, key_len)) return false;
     if(!dfc_cmac_generate_subkeys(
            &context->cipher,
@@ -30,15 +46,18 @@ bool dfc_des_cmac_context_init(DfcDesCmacContext* context, const uint8_t* key, s
         dfc_des_cmac_context_clear(context);
         return false;
     }
+#endif
     context->initialized = true;
     return true;
 }
 
 void dfc_des_cmac_context_clear(DfcDesCmacContext* context) {
     if(!context) return;
+#if !defined(DFC_CRYPTO_BACKEND_TINY)
     dfc_secure_wipe(context->subkey1, sizeof(context->subkey1));
     dfc_secure_wipe(context->subkey2, sizeof(context->subkey2));
     dfc_crypto_des_block_clear(&context->cipher);
+#endif
     dfc_secure_wipe(context, sizeof(*context));
 }
 
@@ -82,6 +101,29 @@ bool dfc_des_cmac_context_compute(
         if(cmac) memset(cmac, 0, BLOCK_SIZE);
         return false;
     }
+#if defined(DFC_CRYPTO_BACKEND_TINY)
+    size_t input_length;
+    bool success = false;
+    struct TC_DES_CMAC_ctx tiny;
+    if(!iv || !cmac || !dfc_cmac_tiny_input_length(
+                           segments, segment_count, BLOCK_SIZE, final_mode, &input_length))
+        goto failed;
+    if(TC_DES_CMAC_init(&tiny, (TC_bytes){context->key, context->key_len}) != TC_OK)
+        goto failed;
+    if(TC_DES_CMAC_set_iv(&tiny, (TC_bytes){iv, BLOCK_SIZE}) != TC_OK) goto clear;
+    for(size_t i = 0; i < segment_count && input_length; i++) {
+        size_t take = segments[i].length < input_length ? segments[i].length : input_length;
+        if(TC_DES_CMAC_update(&tiny, (TC_bytes){segments[i].data, take}) != TC_OK) goto clear;
+        input_length -= take;
+    }
+    success = TC_DES_CMAC_final(&tiny, (TC_buffer){cmac, BLOCK_SIZE}) == TC_OK;
+clear:
+    TC_DES_CMAC_ctx_clear(&tiny);
+    if(success) return true;
+failed:
+    if(cmac) memset(cmac, 0, BLOCK_SIZE);
+    return false;
+#else
     return dfc_cmac_compute(
         &context->cipher,
         des_cmac_encrypt_block,
@@ -93,6 +135,7 @@ bool dfc_des_cmac_context_compute(
         iv,
         final_mode,
         cmac);
+#endif
 }
 
 bool des_cmac(uint8_t* key, size_t key_len, uint8_t* message, size_t message_len, uint8_t* cmac) {
