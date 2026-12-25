@@ -106,11 +106,10 @@ bool dfc_aes_cmac_context_compute(
     size_t input_length;
     bool success = false;
     struct TC_AES_CMAC_ctx tiny;
-    if(!iv || !cmac || !dfc_cmac_tiny_input_length(
-                           segments, segment_count, BLOCK_SIZE, final_mode, &input_length))
+    if(!iv || !cmac ||
+       !dfc_cmac_tiny_input_length(segments, segment_count, BLOCK_SIZE, final_mode, &input_length))
         goto failed;
-    if(TC_AES_CMAC_init(&tiny, (TC_bytes){context->key, context->key_len}) != TC_OK)
-        goto failed;
+    if(TC_AES_CMAC_init(&tiny, (TC_bytes){context->key, context->key_len}) != TC_OK) goto failed;
     if(TC_AES_CMAC_set_iv(&tiny, (TC_bytes){iv, BLOCK_SIZE}) != TC_OK) goto clear;
     for(size_t i = 0; i < segment_count && input_length; i++) {
         size_t take = segments[i].length < input_length ? segments[i].length : input_length;

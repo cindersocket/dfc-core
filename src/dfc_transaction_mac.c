@@ -269,8 +269,7 @@ static bool accumulator_push_block(
     if(accumulator->has_pending) {
         for(size_t index = 0; index < TRANSACTION_BLOCK_SIZE; index++)
             chained[index] = accumulator->chain[index] ^ accumulator->pending[index];
-        if(!dfc_crypto_aes_block_encrypt(cipher, chained, accumulator->chain))
-            return false;
+        if(!dfc_crypto_aes_block_encrypt(cipher, chained, accumulator->chain)) return false;
     }
     memcpy(accumulator->pending, block, TRANSACTION_BLOCK_SIZE);
     accumulator->has_pending = true;
