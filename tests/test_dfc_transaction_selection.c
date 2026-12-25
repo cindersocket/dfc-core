@@ -1672,6 +1672,90 @@ static MunitResult test_implicit_application_timer_starts_on_first_iso_command(
     fixture_close(&fixture);
     return MUNIT_OK;
 }
+
+static void arm_implicit_timer(SelectionFixture* fixture) {
+    DfcApplication* app = dfc_credential_get_application(&fixture->credential, 0);
+    app->aid[0] = 0xEE;
+    app->aid[1] = 0xE0;
+    app->aid[2] = 0x00;
+    app->has_capability_data = true;
+    app->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] = DFC_TRANSACTION_TIMER_SHORT;
+    dfc_emulator_reset_activation(fixture->session->emulator);
+    munit_assert_true(fixture->session->emulator->transaction_timer_enabled);
+    munit_assert_false(fixture->session->emulator->transaction_timer_started);
+}
+
+static MunitResult
+    test_implicit_timer_starts_on_native_commands(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    const uint8_t raw_select[] = {DFC_CMD_SELECT_APPLICATION};
+    const uint8_t wrapped_select[] = {0x90, DFC_CMD_SELECT_APPLICATION, 0, 0, 0};
+    const uint8_t raw_command[] = {DFC_CMD_GET_FILE_IDS};
+    const uint8_t wrapped_command[] = {0x90, DFC_CMD_GET_FILE_IDS, 0, 0, 0};
+    const DfcCryptoSegment commands[] = {
+        {.data = raw_command, .length = sizeof(raw_command)},
+        {.data = wrapped_command, .length = sizeof(wrapped_command)},
+    };
+    for(size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); i++) {
+        SelectionFixture fixture;
+        fixture_open(&fixture);
+        arm_implicit_timer(&fixture);
+        uint8_t response[64];
+        size_t response_len = 0;
+        const uint8_t* select = i == 0 ? raw_select : wrapped_select;
+        size_t select_len = i == 0 ? sizeof(raw_select) : sizeof(wrapped_select);
+        (void)dfc_virtual_picc_iso_dep_exchange(
+            fixture.session, select, select_len, response, sizeof(response), &response_len);
+        munit_assert_false(fixture.session->emulator->transaction_timer_started);
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_exchange(
+                fixture.session,
+                commands[i].data,
+                commands[i].length,
+                response,
+                sizeof(response),
+                &response_len),
+            ==,
+            DfcVirtualPiccStatusOk);
+        munit_assert_size(response_len, >, 0);
+        if(i != 0) {
+            munit_assert_size(response_len, >=, 2);
+            munit_assert_uint8(response[response_len - 2], ==, 0x91);
+            munit_assert_uint8(response[response_len - 1], ==, DFC_STATUS_OK);
+        }
+        munit_assert_true(fixture.session->emulator->transaction_timer_started);
+        munit_assert_int(
+            dfc_virtual_picc_advance_time(fixture.session, 1000), ==, DfcVirtualPiccStatusOk);
+        munit_assert_false(fixture.session->activated);
+        fixture_close(&fixture);
+    }
+    return MUNIT_OK;
+}
+
+static MunitResult
+    test_implicit_timer_rearms_after_expiry(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    SelectionFixture fixture;
+    fixture_open(&fixture);
+    arm_implicit_timer(&fixture);
+    DfcEmulator* emulator = fixture.session->emulator;
+    emulator->transaction_timer_started = true;
+    dfc_emulator_advance_time(emulator, 1000);
+    munit_assert_int(emulator->selected_application, ==, DfcEmulatorSelectedApplicationApp);
+    munit_assert_true(emulator->transaction_timer_enabled);
+    munit_assert_false(emulator->transaction_timer_started);
+    munit_assert_uint32(emulator->transaction_timer_elapsed_milliseconds, ==, 0);
+    emulator->transaction_timer_started = true;
+    munit_assert_int(
+        dfc_virtual_picc_advance_time(fixture.session, 1000), ==, DfcVirtualPiccStatusOk);
+    munit_assert_false(fixture.session->activated);
+    munit_assert_true(emulator->transaction_timer_enabled);
+    munit_assert_false(emulator->transaction_timer_started);
+    fixture_close(&fixture);
+    return MUNIT_OK;
+}
 static char* finish_values[] = {"commit", "abort", "invalid", NULL};
 static MunitParameterEnum finish_params[] = {{"finish", finish_values}, {NULL, NULL}};
 
@@ -1714,6 +1798,18 @@ static MunitTest tests[] = {
      NULL},
     {"/implicit-timer-start",
      test_implicit_application_timer_starts_on_first_iso_command,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/implicit-timer-native-start",
+     test_implicit_timer_starts_on_native_commands,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/implicit-timer-rearm",
+     test_implicit_timer_rearms_after_expiry,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

@@ -928,11 +928,17 @@ DfcVirtualPiccStatus
     dfc_random_operation_begin();
     if(!session || !session->emulator) return DfcVirtualPiccStatusProtocolError;
 #if DFC_ENABLE_TRANSACTION_TIMER
-    bool timer_enabled = session->emulator->transaction_timer_enabled;
+    bool timer_expired = false;
+    DfcEmulator* emulator = session->emulator;
+    if(emulator->transaction_timer_enabled && emulator->transaction_timer_started) {
+        uint32_t elapsed = emulator->transaction_timer_elapsed_milliseconds;
+        uint32_t limit = emulator->transaction_timer_limit_milliseconds;
+        timer_expired = elapsed >= limit || elapsed_milliseconds >= limit - elapsed;
+    }
 #endif
     dfc_emulator_advance_time(session->emulator, elapsed_milliseconds);
 #if DFC_ENABLE_TRANSACTION_TIMER
-    if(timer_enabled && !session->emulator->transaction_timer_enabled) clear_activation(session);
+    if(timer_expired) clear_activation(session);
 #endif
     return DfcVirtualPiccStatusOk;
 }
@@ -2516,14 +2522,24 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
             response_len);
     }
 
-    if(command_len >= 4 && command[0] == DFC_ISO7816_CLA_STANDARD) {
 #if DFC_ENABLE_TRANSACTION_TIMER
-        if(command[1] != DFC_ISO7816_INS_SELECT && session->emulator->transaction_timer_enabled &&
-           !session->emulator->transaction_timer_started) {
+    if(command_len && session->emulator->transaction_timer_enabled &&
+       !session->emulator->transaction_timer_started) {
+        bool iso_select = command_len >= 4 && command[0] == DFC_ISO7816_CLA_STANDARD &&
+                          command[1] == DFC_ISO7816_INS_SELECT;
+        bool native_select = command[0] == DFC_CMD_SELECT_APPLICATION ||
+                             (command_len >= 2 && command[0] == DFC_ISO7816_CLA_WRAPPER &&
+                              command[1] == DFC_CMD_SELECT_APPLICATION);
+        bool complete = command[0] == DFC_ISO7816_CLA_STANDARD ? command_len >= 4 :
+                        command[0] == DFC_ISO7816_CLA_WRAPPER  ? command_len >= 5 :
+                                                                 true;
+        if(complete && !iso_select && !native_select) {
             session->emulator->transaction_timer_started = true;
             session->emulator->transaction_timer_elapsed_milliseconds = 0;
         }
+    }
 #endif
+    if(command_len >= 4 && command[0] == DFC_ISO7816_CLA_STANDARD) {
         if(command[1] == DFC_ISO7816_INS_SELECT) {
 #if DFC_ENABLE_VIRTUAL_CARD
             DfcVirtualPiccStatus virtual_card_status = handle_virtual_card_select(
