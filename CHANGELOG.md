@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.1 (2026-12-24)
+
+- Use tiny-crypto-c streaming AES and DES CMAC and shared secure wiping in the
+  Tiny backend, while retaining failure injection in dedicated tests.
+- Update the pinned tiny-crypto-c dependency to its v3.0.1 release.
+- Start the implicit `EE E0 00` transaction timer on native and ISO-wrapped
+  native commands, and re-arm it after expiry for direct emulator callers.
+- Stage the complete full EV3 source set and command registry in the Flipper
+  package, and correct the sample manifest helper call.
+- Add provenance-checked MIFARE Classic, Mini, Ultralight, Ultralight C,
+  Ultralight EV1, and Ultralight AES hardware captures and implementation plans.
+
 ## 2.2.0 (2026-12-22)
 
 - Model EV2 application and file memory allocation, including the 4 KiB card's

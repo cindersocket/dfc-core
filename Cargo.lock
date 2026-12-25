@@ -83,7 +83,7 @@ dependencies = [
 
 [[package]]
 name = "dfc-core"
-version = "2.2.0"
+version = "2.2.1"
 dependencies = [
  "bindgen",
  "dfc-core-sys",
@@ -91,7 +91,7 @@ dependencies = [
 
 [[package]]
 name = "dfc-core-sys"
-version = "2.2.0"
+version = "2.2.1"
 dependencies = [
  "cmake",
 ]

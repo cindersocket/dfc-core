@@ -8,7 +8,7 @@ dfc-core library.
 Install the wheel, which carries the matching native library:
 
 ```sh
-python -m pip install dfc-core==2.2.0
+python -m pip install dfc-core==2.2.1
 ```
 
 ## Install and load the native library

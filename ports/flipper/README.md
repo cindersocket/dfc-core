@@ -9,7 +9,7 @@ files:
 
 ```sh
 git submodule add https://github.com/cindersocket/dfc-core.git lib/dfc-core
-git -C lib/dfc-core checkout --detach flipper-v2.2.0
+git -C lib/dfc-core checkout --detach flipper-v2.2.1
 ```
 
 Keep tiny-crypto-c as its own pinned Flipper submodule at

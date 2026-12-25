@@ -10,7 +10,7 @@
 #   ctest --test-dir build  # CMake integration smoke tests
 
 cmake_minimum_required(VERSION 3.24)
-project(dfc-core VERSION 2.2.0 LANGUAGES C)
+project(dfc-core VERSION 2.2.1 LANGUAGES C)
 
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/tiny-crypto-c.rev" DFC_TINY_CRYPTO_REVISION LIMIT_COUNT 1)
 string(LENGTH "${DFC_TINY_CRYPTO_REVISION}" DFC_TINY_CRYPTO_REVISION_LENGTH)
@@ -230,7 +230,7 @@ if(DFC_CRYPTO STREQUAL "tiny")
         FetchContent_Declare(tiny_crypto
             GIT_REPOSITORY https://github.com/mistial-dev/tiny-crypto-c.git
             GIT_TAG ${DFC_TINY_CRYPTO_REVISION})
-        # The Flipper v3.0.0 package is a source bundle without a top-level
+        # The Flipper v3.0.1 package is a source bundle without a top-level
         # CMakeLists.txt. FetchContent populates it without adding another
         # crypto target; this project compiles only the selected files below.
         FetchContent_MakeAvailable(tiny_crypto)
