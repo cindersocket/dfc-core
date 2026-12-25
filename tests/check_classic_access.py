@@ -3,7 +3,6 @@
 import csv
 import hashlib
 
-
 from check_classic_captures import ROOT, check_frames
 
 

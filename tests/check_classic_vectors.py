@@ -5,7 +5,8 @@ import hashlib
 
 from check_classic_access import load_batch, matrix, permanent, require, reversible
 from check_classic_boundary import verify as check_boundary
-from check_classic_captures import ROOT, check_frames, verify as check_initial
+from check_classic_captures import ROOT, check_frames
+from check_classic_captures import verify as check_initial
 from check_classic_limits import verify as check_limits
 
 
@@ -107,7 +108,7 @@ def saflok_wipe():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:])
         require(any(row[2] == "Tag" and row[4].startswith("F5C41D4569") for row in rows[1:]), path)
 
@@ -141,7 +142,7 @@ def hotel_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:], allow_full_byte_short=True)
         require(any(row[2] == "Tag" and row[4].startswith("10272D0812") for row in rows[1:]), path)
 
@@ -178,7 +179,7 @@ def second_hotel_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:], allow_full_byte_short=True)
         require(any(row[2] == "Tag" and row[4].startswith("8BC0763508") for row in rows[1:]), path)
 
@@ -218,7 +219,7 @@ def onity_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:])
         require(any(row[2] == "Tag" and row[4].startswith("44F967C71D") for row in rows[1:]), path)
 
@@ -254,7 +255,7 @@ def nxp_onity_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:], allow_full_byte_short=True)
         require(any(row[2] == "Tag" and row[4].startswith("00A51ABD02") for row in rows[1:]), path)
         tags = [row[4] for row in rows[1:] if row[2] == "Tag"]
@@ -301,7 +302,7 @@ def repeated_onity_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:])
         require(any(row[2] == "Tag" and row[4].startswith("44F967C71D") for row in rows[1:]), path)
     for label in ("dump", "key"):
@@ -326,7 +327,7 @@ def third_hotel_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:], allow_full_byte_short=True)
         require(any(row[2] == "Tag" and row[4].startswith("BB797D358A") for row in rows[1:]), path)
 
@@ -362,7 +363,7 @@ def second_fudan_onity_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:])
         require(any(row[2] == "Tag" and row[4].startswith("580C31CCA9") for row in rows[1:]), path)
 
@@ -403,7 +404,7 @@ def mini_saflok_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:], allow_full_byte_short=True)
         require(any(row[2] == "Tag" and row[4].startswith("EE9900BDCA") for row in rows[1:]), path)
 
@@ -437,7 +438,7 @@ def fourth_hotel_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:], allow_full_byte_short=True)
         require(any(row[2] == "Tag" and row[4].startswith("00D77D903A") for row in rows[1:]), path)
 
@@ -476,7 +477,7 @@ def third_fudan_onity_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:])
         require(any(row[2] == "Tag" and row[4].startswith("2938A9A41C") for row in rows[1:]), path)
 
@@ -520,7 +521,7 @@ def second_nxp_onity_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:], allow_full_byte_short=True)
         require(any(row[2] == "Tag" and row[4].startswith("DB60FB7030") for row in rows[1:]), path)
         tags = [row[4] for row in rows[1:] if row[2] == "Tag"]
@@ -568,7 +569,7 @@ def nxp_dormakaba_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:], allow_full_byte_short=True)
         require(any(row[2] == "Tag" and row[4].startswith("6BA9925C") for row in rows[1:]), path)
     dump = (folder / "hf-mf-6BA9925C-dump-capture30.bin").read_bytes()
@@ -607,7 +608,7 @@ def fourth_fudan_onity_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:])
         require(any(row[2] == "Tag" and row[4].startswith("F9B1994A") for row in rows[1:]), path)
     dump = (folder / "hf-mf-F9B1994A-dump-capture31.bin").read_bytes()
@@ -646,7 +647,7 @@ def third_nxp_onity_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:], allow_full_byte_short=True)
         require(any(row[2] == "Tag" and row[4].startswith("FB58FB70") for row in rows[1:]), path)
         tags = [row[4] for row in rows[1:] if row[2] == "Tag"]
@@ -686,7 +687,7 @@ def static_nonce_factory_snapshot():
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
-        require(rows[0] == "start_ticks end_ticks source bits data_hex".split(), path)
+        require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
         check_frames(path.read_bytes(), rows[1:], allow_full_byte_short=True)
         require(any(row[2] == "Tag" and row[4].startswith("EDE1BC1A") for row in rows[1:]), path)
     before = (folder / "hf-mf-EDE1BC1A-dump-capture33.bin").read_bytes()

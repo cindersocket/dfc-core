@@ -4,8 +4,8 @@ import csv
 import hashlib
 from collections import Counter
 
-from check_ultralight_ev1_captures import verify as verify_type_a
 from check_ultralight_ev1_captures import Path
+from check_ultralight_ev1_captures import verify as verify_type_a
 
 ROOT = Path(__file__).parent / "vectors" / "ultralight-c" / "hardware"
 

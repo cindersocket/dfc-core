@@ -5,7 +5,6 @@ import hashlib
 import struct
 from pathlib import Path
 
-
 ROOT = Path(__file__).parent / "vectors" / "classic" / "hardware"
 
 
@@ -159,7 +158,7 @@ def verify(root=ROOT):
             raw = (folder / (name + ".trace")).read_bytes()
             with (folder / (name + ".tsv")).open(newline="") as stream:
                 rows = csv.reader(stream, delimiter="\t")
-                if next(rows, None) != "start_ticks end_ticks source bits data_hex".split():
+                if next(rows, None) != ["start_ticks", "end_ticks", "source", "bits", "data_hex"]:
                     raise ValueError(f"{name}: bad header")
                 try:
                     total += check_frames(raw, rows, expected)
@@ -170,4 +169,5 @@ def verify(root=ROOT):
 
 
 if __name__ == "__main__":
-    print("%d sessions, %d verified frames" % verify())
+    sessions, frames = verify()
+    print(f"{sessions} sessions, {frames} verified frames")

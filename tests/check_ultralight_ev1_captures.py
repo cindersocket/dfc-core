@@ -2,9 +2,8 @@
 
 import csv
 import hashlib
-from pathlib import Path
-
 import struct
+from pathlib import Path
 
 ROOT = Path(__file__).parent / "vectors" / "ultralight-ev1" / "hardware"
 EXPECTED = {
@@ -38,7 +37,7 @@ def verify():
         for path in traces:
             with path.with_suffix(".tsv").open(newline="") as stream:
                 rows = list(csv.reader(stream, delimiter="\t"))
-            assert rows[0] == "start_ticks end_ticks source bits data_hex".split(), path
+            assert rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path
             raw = path.read_bytes()
             offset = 0
             for start, end, source, bits, data in rows[1:]:
