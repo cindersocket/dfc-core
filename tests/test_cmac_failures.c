@@ -79,6 +79,16 @@ static MunitResult test_aes_failure_positions(const MunitParameter params[], voi
     uint8_t key[16] = {0};
     uint8_t message[32] = {0};
     uint8_t output[16];
+#if defined(DFC_CRYPTO_BACKEND_TINY) && DFC_CRYPTO_BACKEND_TINY
+    DfcCryptoSegment invalid = {.data = NULL, .length = sizeof(message)};
+    memset(output, 0xA5, sizeof(output));
+    munit_assert_false(aes_cmac_segments_with_iv(key, sizeof(key), &invalid, 1, key, output));
+    uint8_t zero[16] = {0};
+    munit_assert_memory_equal(sizeof(output), output, zero);
+    memset(output, 0xA5, sizeof(output));
+    munit_assert_false(aes_cmac(key, sizeof(key) - 1, message, sizeof(message), output));
+    munit_assert_memory_equal(sizeof(output), output, zero);
+#else
     for(fail_at = 1; fail_at <= 3; fail_at++) {
         aes_init = 0;
         memset(output, 0xA5, sizeof(output));
@@ -87,6 +97,7 @@ static MunitResult test_aes_failure_positions(const MunitParameter params[], voi
         uint8_t zero[16] = {0};
         munit_assert_memory_equal(sizeof(output), output, zero);
     }
+#endif
     return MUNIT_OK;
 }
 
@@ -96,6 +107,19 @@ static MunitResult test_des_failure_positions(const MunitParameter params[], voi
     uint8_t key[24] = {0};
     uint8_t message[16] = {0};
     uint8_t output[8];
+#if defined(DFC_CRYPTO_BACKEND_TINY) && DFC_CRYPTO_BACKEND_TINY
+    DfcCryptoSegment invalid = {.data = NULL, .length = sizeof(message)};
+    uint8_t iv[8] = {0};
+    uint8_t zero[8] = {0};
+    for(size_t key_len = 8; key_len <= 24; key_len += 8) {
+        memset(output, 0xA5, sizeof(output));
+        munit_assert_false(des_cmac_segments_with_iv(key, key_len, &invalid, 1, iv, output));
+        munit_assert_memory_equal(sizeof(output), output, zero);
+    }
+    memset(output, 0xA5, sizeof(output));
+    munit_assert_false(des_cmac(key, 7, message, sizeof(message), output));
+    munit_assert_memory_equal(sizeof(output), output, zero);
+#else
     for(size_t key_len = 8; key_len <= 24; key_len += 8) {
         for(fail_at = 1; fail_at <= 3; fail_at++) {
             des_init = 0;
@@ -106,6 +130,7 @@ static MunitResult test_des_failure_positions(const MunitParameter params[], voi
             munit_assert_memory_equal(sizeof(output), output, zero);
         }
     }
+#endif
     return MUNIT_OK;
 }
 
