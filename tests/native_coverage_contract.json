@@ -933,12 +933,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_an10922.c",
-      "function": "dfc_an10922.c:an10922_wipe",
-      "category": "library-only",
-      "rationale": "Host-side builder or verifier is covered deterministically and is not entered by the emulated card front door."
-    },
-    {
       "file": "dfc_credential.c",
       "function": "test_dfc_roll_key_set_wipe.c:dfc_greatest_common_divisor",
       "category": "profile-only",

@@ -15,7 +15,7 @@ typedef enum {
 } DfcCmacFinalMode;
 
 typedef struct {
-#if defined(DFC_CRYPTO_BACKEND_TINY)
+#if defined(DFC_CRYPTO_BACKEND_TINY) && !defined(DFC_CMAC_TEST_BLOCK_HOOKS)
     uint8_t key[16];
     size_t key_len;
 #else
@@ -27,7 +27,7 @@ typedef struct {
 } DfcAesCmacContext;
 
 typedef struct {
-#if defined(DFC_CRYPTO_BACKEND_TINY)
+#if defined(DFC_CRYPTO_BACKEND_TINY) && !defined(DFC_CMAC_TEST_BLOCK_HOOKS)
     uint8_t key[24];
     size_t key_len;
 #else

@@ -205,6 +205,9 @@ $(READER_LINK_TESTS): dfc_reader_test_link.c
 test_dfc_decode_failure_atomicity: ../ffi/dfc_target_ffi.c
 test_dfc_decode_failure_atomicity: CFLAGS += -I../ffi
 
+# These suites inject failures through DFC's block cipher hooks. Production tiny
+# CMAC calls tiny-crypto-c directly, so keep the hook path only in these binaries.
+test_cmac_failures: CFLAGS += -DDFC_CMAC_TEST_BLOCK_HOOKS=1
 test_cmac_failures: test_cmac_failures.c $(CORE)/aes_cmac.c $(CORE)/des_cmac.c \
 		$(CORE)/dfc_an10922.c $(CRYPTO_SRC) munit/munit.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
@@ -214,16 +217,19 @@ test_des_chain_failures: test_des_chain_failures.c $(CORE)/dfc_crypto_des_chain.
 
 FAULT_CORE_SRC := $(filter-out $(CORE)/dfc_crypto.c,$(CORE_SRC))
 
+test_secure_messaging_failures: CFLAGS += -DDFC_CMAC_TEST_BLOCK_HOOKS=1
 test_secure_messaging_failures: test_secure_messaging_failures.c \
 		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(CRYPTO_SRC) \
 		$(HOST)/dfc_bytebuf_host.c munit/munit.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
+test_dfc_auth_backend_failures: CFLAGS += -DDFC_CMAC_TEST_BLOCK_HOOKS=1
 test_dfc_auth_backend_failures: test_dfc_auth_backend_failures.c auth_fault_test_support.c \
 		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(CRYPTO_SRC) \
 		$(HOST)/dfc_bytebuf_host.c munit/munit.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
+test_dfc_sdm_failures: CFLAGS += -DDFC_CMAC_TEST_BLOCK_HOOKS=1
 test_dfc_sdm_failures: test_dfc_sdm_failures.c auth_fault_test_support.c \
 		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(CRYPTO_SRC) \
 		$(HOST)/dfc_bytebuf_host.c munit/munit.c
