@@ -51,6 +51,7 @@ python3 scripts/check-version.py
 ./scripts/check-cargo-package.sh
 
 ./scripts/fetch-tiny-crypto.sh "$tiny_dir"
+python3 tests/test_flipper_package.py
 TINY_CRYPTO_DIR="$tiny_dir" DFC_CMAKE_PIC_BUILD_DIR="$pic_build_dir" \
     python3 scripts/check-cmake-pic.py
 TINY_CRYPTO_DIR="$tiny_dir" ./scripts/check-embedded-footprint.sh
