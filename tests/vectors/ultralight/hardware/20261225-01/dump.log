@@ -1,0 +1,49 @@
+[+] loaded `/Users/cindersocket/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mfu dump -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/ultralight/hardware/20261225-01/full-dump
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mfu dump -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/ultralight/hardware/20261225-01/full-dump
+[+] TYPE: MIFARE Ultralight (MF0ICU1)
+[+] Reading tag memory...
+
+[=] MFU dump file information
+[=] -------------------------------------------------------------
+[=] Version..... 00 00 00 00 00 00 00 00 
+[=] TBD 0....... 00 00 
+[=] TBD 1....... 00 
+[=] Signature... 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[=]              00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[=] Counter 0... 00 00 00 
+[=] Tearing 0... 00 
+[=] Counter 1... 00 00 00 
+[=] Tearing 1... 00 
+[=] Counter 2... 00 00 00 
+[=] Tearing 2... 00 
+[=] Max data page... 15 ( 64 bytes )
+[=] Header size..... 56 bytes
+
+[=] -------------------------------------------------------------
+[=] block#   | data        |lck| ascii
+[=] ---------+-------------+---+------
+[=]   0/0x00 | 04 D6 D6 8C |   | ....
+[=]   1/0x01 | 2A 41 36 80 |   | *A6.
+[=]   2/0x02 | DD 48 00 00 |   | .H..
+[=]   3/0x03 | B6 03 76 1D | 0 | ..v.
+[=]   4/0x04 | 06 0A 00 21 | 0 | ...!
+[=]   5/0x05 | 00 00 00 00 | 0 | ....
+[=]   6/0x06 | 00 00 6A FA | 0 | ..j.
+[=]   7/0x07 | EB 84 7E A9 | 0 | ..~.
+[=]   8/0x08 | 4E 65 33 5C | 0 | Ne3\
+[=]   9/0x09 | 69 6A 72 EE | 0 | ijr.
+[=]  10/0x0A | C3 24 6A AA | 0 | .$j.
+[=]  11/0x0B | 95 6A E2 F5 | 0 | .j..
+[=]  12/0x0C | 6A 6A 6A 6A | 0 | jjjj
+[=]  13/0x0D | 6A 6A 6A 6A | 0 | jjjj
+[=]  14/0x0E | 6A 6A E8 38 | 0 | jj.8
+[=]  15/0x0F | 8D 63 ED 78 | 0 | .c.x
+[=] ---------------------------------
+[+] Saved 120 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/ultralight/hardware/20261225-01/full-dump.bin`
+[+] Saved to json file /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/ultralight/hardware/20261225-01/full-dump.json

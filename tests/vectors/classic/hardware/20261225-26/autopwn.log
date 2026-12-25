@@ -1,0 +1,39 @@
+[+] loaded `/Users/cindersocket/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf autopwn --mini -s 0 -a -k A981828015B0 --suffix capture26
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mf autopwn --mini -s 0 -a -k A981828015B0 --suffix capture26
+
+[+] loaded 13 user keys
+[+] loaded 64 hardcoded keys
+[=] Running strategy 1
+
+[+] -----+-----+--------------+---+--------------+----
+[+]  Sec | Blk | key A        |res| key B        |res
+[+] -----+-----+--------------+---+--------------+----
+[+]  000 | 003 | A981828015B0 | D | FFFFFFFFFFFF | D 
+[+]  001 | 007 | 2A2C13CC242A | D | FFFFFFFFFFFF | D 
+[+]  002 | 011 | FFFFFFFFFFFF | D | FFFFFFFFFFFF | D 
+[+]  003 | 015 | A981828015B0 | D | FFFFFFFFFFFF | D 
+[+]  004 | 019 | A981828015B0 | D | FFFFFFFFFFFF | D 
+[+] -----+-----+--------------+---+--------------+----
+[=] --  D:Dictionary / S:darkSide / U:User / R:Reused / N:Nested  --
+[=] --  H:Hardnested / C:statiCnested / A:keyA                    --
+
+
+[+] Generating binary key file
+[+] Found keys have been dumped to `/Users/cindersocket/hf-mf-EE9900BD-key-capture26.bin`
+[=] --[ FFFFFFFFFFFF ]-- has been inserted for unknown keys where res is 0
+[=] Transferring keys to simulator memory ( ok )
+[=] Dumping card content to emulator memory (Cmd Error: 04 can occur)
+[+] Dumped 20 / 20 blocks ( ok )
+[=] downloading card content from emulator memory
+[+] Saved 320 bytes to binary file `/Users/cindersocket/hf-mf-EE9900BD-dump-capture26.bin`
+[+] Saved to json file /Users/cindersocket/hf-mf-EE9900BD-dump-capture26.json
+[=] Autopwn execution time: 0.6s
+
+[=] --- Hotel key ----------------------------------------------
+[+] Vendor........... dormakaba Saflok

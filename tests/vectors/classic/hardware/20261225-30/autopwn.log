@@ -1,0 +1,531 @@
+[=] Session log /Users/cindersocket/.proxmark3/logs/log_20261225010142.txt
+[+] loaded `/Users/cindersocket/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf info; hf mf autopwn --1k -s 0 -a -k FFFFFFFFFFFF --suffix capture30
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mf info
+
+[=] --- ISO14443-a Information -----------------------------
+[+]  UID: 6B A9 92 5C 
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+[=]  IC signature public key name: NXP MIFARE Classic MFC1C14_x
+[=] IC signature public key value: 044F6D3F294DEA5737F0F46FFEE88A35
+[=]                              : 6EED95695DD7E0C27A591E6F6F65962B
+[=]                              : AF
+[=]     Elliptic curve parameters: secp128r1
+[=]              TAG IC Signature: 230F54A608FE9426B567497A3BC4EA16
+[=]                              : C83170EA5E282538444C29C29DFBDF87
+[+]        Signature verification: successful
+
+[=] --- Keys Information
+[+] loaded 3 user keys
+[+] loaded 64 hardcoded keys
+[+] Sector 0 key A... A0A1A2A3A4A5
+[+] Block 0.......... 6BA9925C0C880400C808002000000025 | ... ...%
+
+[=] --- Fingerprint
+[+] n/a
+
+[=] --- Magic Tag Information
+[=] <n/a>
+
+[=] --- PRNG Information
+[+] Prng....... hard
+
+[usb|script] pm3 --> hf mf autopwn --1k -s 0 -a -k FFFFFFFFFFFF --suffix capture30
+
+[=] MIFARE Classic EV1 card detected
+[+] loaded 13 user keys
+[+] loaded 64 hardcoded keys
+[=] Running strategy 1
+[=] .....
+[=] Running strategy 2
+[=] .....
+[+] Target sector   0 key type A -- found valid key [ A0A1A2A3A4A5 ]
+[+] Target sector   2 key type A -- found valid key [ A0A1A2A3A4A5 ]
+[+] Target sector   3 key type A -- found valid key [ FFFFFFFFFFFF ]
+[+] Target sector   3 key type B -- found valid key [ FFFFFFFFFFFF ]
+[+] Target sector   4 key type A -- found valid key [ FFFFFFFFFFFF ]
+[+] Target sector   4 key type B -- found valid key [ FFFFFFFFFFFF ]
+[+] Target sector  14 key type A -- found valid key [ FFFFFFFFFFFF ]
+[+] Target sector  14 key type B -- found valid key [ FFFFFFFFFFFF ]
+[+] Target sector  15 key type A -- found valid key [ FFFFFFFFFFFF ]
+[+] Target sector  15 key type B -- found valid key [ FFFFFFFFFFFF ]
+[+] Target sector  16 key type A -- found valid key [ 5C8FF9990DA2 ]
+[+] Target sector  16 key type B -- found valid key [ D01AFEEB890A ]
+[+] Target sector  17 key type A -- found valid key [ 75CCB59C9BED ]
+[+] Target sector  17 key type B -- found valid key [ 4B791BEA7BCC ]
+
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 1840 million (2^30.8) keys/s     |           140737488355328 |           21h 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  279 ms               |           140737488355328 |           21h 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |           21h 
+[=]        2 |     136 | Apply bit flip properties                               |               21004949504 |           11s 
+[=]        3 |     272 | Apply bit flip properties                               |                9223146496 |            5s 
+[=]        4 |     406 | Apply bit flip properties                               |                6678748160 |            4s 
+[=]        5 |     542 | Apply bit flip properties                               |                6678748160 |            4s 
+[=]        6 |     678 | Apply bit flip properties                               |                6678748160 |            4s 
+[=]        7 |     814 | Apply bit flip properties                               |                6347502592 |            3s 
+[=]        8 |     947 | Apply bit flip properties                               |                6347502592 |            3s 
+[=]        9 |    1081 | Apply bit flip properties                               |                6347502592 |            3s 
+[=]       10 |    1215 | Apply bit flip properties                               |                6347502592 |            3s 
+[=]       11 |    1351 | Apply bit flip properties                               |                6347502592 |            3s 
+[=]       12 |    1481 | Apply bit flip properties                               |                6347502592 |            3s 
+[=]       13 |    1615 | Apply bit flip properties                               |                6347502592 |            3s 
+[=]       14 |    1748 | Apply bit flip properties                               |                6347502592 |            3s 
+[=]       15 |    1881 | Apply bit flip properties                               |                6347502592 |            3s 
+[=]       16 |    2014 | Apply Sum property. Sum(a0) = 128                       |                 282340928 |            0s 
+[=]       17 |    2014 | (Ignoring Sum(a8) properties)                           |                 282340928 |            0s 
+[=]       18 |    2014 | Brute force completed. Key found:          0D258FE90296 |                         0 |            0s 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[+] Target sector   0 key type B -- found valid key [ 0D258FE90296 ]
+
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 1852 million (2^30.8) keys/s     |           140737488355328 |           21h 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  256 ms               |           140737488355328 |           21h 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |           21h 
+[=]        2 |     136 | Apply bit flip properties                               |              117089869824 |           63s 
+[=]        3 |     272 | Apply bit flip properties                               |               21061949440 |           11s 
+[=]        4 |     407 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]        5 |     543 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]        6 |     678 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]        7 |     813 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]        8 |     946 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]        9 |    1081 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]       10 |    1216 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]       11 |    1348 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]       12 |    1482 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]       13 |    1617 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]       14 |    1749 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]       15 |    1877 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]       16 |    2010 | Apply bit flip properties                               |               15555934208 |            8s 
+[=]       17 |    2142 | Apply Sum property. Sum(a0) = 128                       |                 968841728 |            1s 
+[=]       18 |    2274 | Apply bit flip properties                               |                 968841728 |            1s 
+[=]       19 |    2407 | Apply bit flip properties                               |                 968841728 |            1s 
+[=]       20 |    2537 | Apply bit flip properties                               |                 879518784 |            0s 
+[=]       21 |    2537 | (Ignoring Sum(a8) properties)                           |                 879518784 |            0s 
+[=]       24 |    2537 | Brute force completed. Key found:          F60EADCC27A0 |                         0 |            0s 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[+] Target sector   1 key type A -- found valid key [ F60EADCC27A0 ]
+
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 1277 million (2^30.3) keys/s     |           140737488355328 |           31h 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  262 ms               |           140737488355328 |           31h 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |           31h 
+[=]        2 |     136 | Apply bit flip properties                               |             9492893794304 |            2h 
+[=]        3 |     270 | Apply bit flip properties                               |             8392819081216 |            2h 
+[=]        4 |     406 | Apply bit flip properties                               |             8378623459328 |            2h 
+[=]        5 |     541 | Apply bit flip properties                               |             8378623459328 |            2h 
+[=]        6 |     675 | Apply bit flip properties                               |             8378623459328 |            2h 
+[=]        7 |     810 | Apply bit flip properties                               |             8378623459328 |            2h 
+[=]        8 |     941 | Apply bit flip properties                               |             8378623459328 |            2h 
+[=]        9 |    1075 | Apply bit flip properties                               |             8378623459328 |            2h 
+[=]       10 |    1207 | Apply bit flip properties                               |             8378623459328 |            2h 
+[=]       11 |    1343 | Apply Sum property. Sum(a0) = 0                         |             1069806452736 |         14min 
+[=]       12 |    1477 | Apply bit flip properties                               |              670901010432 |          9min 
+[=]       13 |    1608 | Apply bit flip properties                               |              670901010432 |          9min 
+[=]       14 |    1738 | Apply bit flip properties                               |              796929556480 |         10min 
+[=]       15 |    1871 | Apply bit flip properties                               |              796929556480 |         10min 
+[=]       16 |    2001 | Apply bit flip properties                               |              797514334208 |         10min 
+[=]       17 |    2134 | Apply bit flip properties                               |              721767170048 |          9min 
+[=]       18 |    2267 | Apply bit flip properties                               |              278621421568 |          4min 
+[=]       19 |    2399 | Apply bit flip properties                               |              278621421568 |          4min 
+[=]       20 |    2526 | Apply bit flip properties                               |              273638096896 |          4min 
+[=]       21 |    2656 | Apply bit flip properties                               |              278599565312 |          4min 
+[=]       22 |    2656 | (1. guess: Sum(a8) = 256)                               |              278599565312 |          4min 
+[=]       22 |    2656 | Apply Sum(a8) and all bytes bitflip properties          |              278599434240 |          4min 
+[=]       22 |    2656 | (2. guess: Sum(a8) = 192)                               |              804660576256 |         11min 
+[=]       22 |    2656 | Apply Sum(a8) and all bytes bitflip properties          |              773740822528 |         10min 
+[=]       25 |    2656 | (3. guess: Sum(a8) = 128)                               |             1062001311744 |         14min 
+[=]       27 |    2656 | Apply Sum(a8) and all bytes bitflip properties          |              247757062144 |          3min 
+[=]       38 |    2656 | Brute force phase:   0.35%                              |              247226417152 |          3min 
+[=]       53 |    2656 | Brute force phase:   2.29%                              |              244255866880 |          3min 
+[=]      140 |    2656 | Brute force phase:   8.34%                              |              235000840192 |          3min 
+[=]      148 |    2656 | Brute force phase:  22.21%                              |              213779513344 |          3min 
+[=]      153 |    2656 | Brute force phase:  25.86%                              |              208193060864 |          3min 
+[=]      159 |    2656 | Brute force phase:  33.06%                              |              197174820864 |          3min 
+[=]      218 |    2656 | Brute force phase:  36.80%                              |              191454838784 |          2min 
+[=]      239 |    2656 | Brute force phase:  48.69%                              |              173264568320 |          2min 
+[=]      266 |    2656 | Brute force phase:  82.91%                              |              120920612864 |          2min 
+[=]      278 |    2656 | Brute force phase:  96.60%                              |               99970203648 |           78s 
+[=]      278 |    2656 | (4. guess: Sum(a8) = 224)                               |              131660103680 |          2min 
+[=]      278 |    2656 | Apply Sum(a8) and all bytes bitflip properties          |              131660070912 |          2min 
+[=]      278 |    2656 | (5. guess: Sum(a8) = 160)                               |              203798347776 |          3min 
+[=]      279 |    2656 | Apply Sum(a8) and all bytes bitflip properties          |              142138802176 |          2min 
+[=]      296 |    2656 | Brute force phase:  32.29%                              |              139513626624 |          2min 
+[=]      296 |    2656 | (6. guess: Sum(a8) = 144)                               |              290557460480 |          4min 
+[=]      297 |    2656 | Apply Sum(a8) and all bytes bitflip properties          |              192050020352 |          3min 
+[=]      320 |    2656 | Brute force phase:   7.59%                              |              190156587008 |          2min 
+[=]      342 |    2656 | Brute force phase:  48.56%                              |              179927859200 |          2min 
+[=]      343 |    2656 | (7. guess: Sum(a8) = 136)                               |              246086238208 |          3min 
+[=]      343 |    2656 | Apply Sum(a8) and all bytes bitflip properties          |              103192305664 |           81s 
+[=]      382 |    2656 | Brute force phase:  23.92%                              |               98754519040 |           77s 
+[=]      384 |    2656 | Brute force completed. Key found:          58FFBF49BDA8 |                         0 |            0s 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[+] Target sector   1 key type B -- found valid key [ 58FFBF49BDA8 ]
+[+] Target sector   2 key type B -- found valid key [ 58FFBF49BDA8 ]
+
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 2526 million (2^31.2) keys/s     |           140737488355328 |           15h 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  257 ms               |           140737488355328 |           15h 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |           15h 
+[#] AcquireEncryptedNonces: Auth1 error
+[=]        2 |     136 | Apply bit flip properties                               |               45847355392 |           18s 
+[=]        3 |     272 | Apply bit flip properties                               |               12059255808 |            5s 
+[=]        4 |     408 | Apply bit flip properties                               |                6700842496 |            3s 
+[=]        5 |     544 | Apply bit flip properties                               |                5054461440 |            2s 
+[=]        6 |     679 | Apply bit flip properties                               |                5054461440 |            2s 
+[=]        7 |     813 | Apply bit flip properties                               |                5054461440 |            2s 
+[=]        8 |     949 | Apply bit flip properties                               |                5054461440 |            2s 
+[=]        9 |    1084 | Apply bit flip properties                               |                5054461440 |            2s 
+[=]       10 |    1219 | Apply bit flip properties                               |                5054461440 |            2s 
+[=]       11 |    1350 | Apply Sum property. Sum(a0) = 136                       |                  21482844 |            0s 
+[=]       12 |    1350 | (1. guess: Sum(a8) = 128)                               |                  21482844 |            0s 
+[=]       12 |    1350 | Apply Sum(a8) and all bytes bitflip properties          |                  21482830 |            0s 
+[=]       12 |    1350 | (2. guess: Sum(a8) = 112)                               |                  17543804 |            0s 
+[=]       12 |    1350 | Apply Sum(a8) and all bytes bitflip properties          |                  17543804 |            0s 
+[=]       12 |    1350 | (3. guess: Sum(a8) = 96)                                |                  24803040 |            0s 
+[=]       12 |    1350 | Apply Sum(a8) and all bytes bitflip properties          |                  24803040 |            0s 
+[=]       12 |    1350 | Brute force completed. Key found:          EEB420209D0C |                         0 |            0s 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[+] Target sector   5 key type A -- found valid key [ EEB420209D0C ]
+[+] Target sector   5 key type B -- found valid key [ EEB420209D0C ]
+
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 2526 million (2^31.2) keys/s     |           140737488355328 |           15h 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  254 ms               |           140737488355328 |           15h 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |           15h 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]        2 |     136 | Apply bit flip properties                               |              151972970496 |           60s 
+[=]        3 |     271 | Apply bit flip properties                               |               30209556480 |           12s 
+[=]        4 |     407 | Apply bit flip properties                               |               29741737984 |           12s 
+[=]        5 |     543 | Apply bit flip properties                               |               29741737984 |           12s 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]        6 |     677 | Apply bit flip properties                               |               29741737984 |           12s 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]        7 |     811 | Apply bit flip properties                               |               29741737984 |           12s 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]        8 |     946 | Apply bit flip properties                               |               29741737984 |           12s 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[#] AcquireEncryptedNonces: Auth1 error
+[=]        9 |    1082 | Apply bit flip properties                               |               29741737984 |           12s 
+[#] AcquireEncryptedNonces: Auth1 error
+[=]       10 |    1216 | Apply bit flip properties                               |               29741737984 |           12s 
+[=]       11 |    1349 | Apply bit flip properties                               |               29741737984 |           12s 
+[=]       12 |    1484 | Apply Sum property. Sum(a0) = 136                       |                3086150144 |            1s 
+[=]       13 |    1618 | Apply bit flip properties                               |                1760071168 |            1s 
+[=]       14 |    1753 | Apply bit flip properties                               |                1352687360 |            1s 
+[=]       15 |    1886 | Apply bit flip properties                               |                 846526400 |            0s 
+[=]       16 |    1886 | (1. guess: Sum(a8) = 256)                               |                 846526400 |            0s 
+[=]       16 |    1886 | Apply Sum(a8) and all bytes bitflip properties          |                 835857536 |            0s 
+[=]       16 |    1886 | Brute force completed. Key found:          911E52FD7CE4 |                         0 |            0s 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[+] Target sector   6 key type A -- found valid key [ 911E52FD7CE4 ]
+[+] Target sector   6 key type B -- found valid key [ 911E52FD7CE4 ]
+
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 949 million (2^29.8) keys/s      |           140737488355328 |            2d 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  265 ms               |           140737488355328 |            2d 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |            2d 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]        2 |     135 | Apply bit flip properties                               |               74312130560 |           78s 
+[=]        3 |     271 | Apply bit flip properties                               |               20320057344 |           21s 
+[=]        4 |     406 | Apply bit flip properties                               |               13916919808 |           15s 
+[=]        5 |     539 | Apply bit flip properties                               |               12336292864 |           13s 
+[=]        6 |     672 | Apply bit flip properties                               |               12336292864 |           13s 
+[=]        7 |     807 | Apply bit flip properties                               |               12126828544 |           13s 
+[=]        8 |     942 | Apply bit flip properties                               |               12126828544 |           13s 
+[#] AcquireEncryptedNonces: Auth1 error
+[=]        9 |    1075 | Apply bit flip properties                               |               12126828544 |           13s 
+[=]       10 |    1206 | Apply bit flip properties                               |               12126828544 |           13s 
+[=]       11 |    1339 | Apply bit flip properties                               |               12126828544 |           13s 
+[=]       12 |    1473 | Apply bit flip properties                               |               12126828544 |           13s 
+[=]       13 |    1608 | Apply Sum property. Sum(a0) = 128                       |                1991708544 |            2s 
+[=]       14 |    1740 | Apply bit flip properties                               |                1991708544 |            2s 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]       15 |    1871 | Apply bit flip properties                               |                1991708544 |            2s 
+[=]       16 |    2001 | Apply bit flip properties                               |                1991708544 |            2s 
+[#] AcquireEncryptedNonces: Auth1 error
+[=]       17 |    2001 | (Ignoring Sum(a8) properties)                           |                1991708544 |            2s 
+[=]       27 |    2001 | Brute force completed. Key found:          752FBB5B7B45 |                         0 |            0s 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[+] Target sector   7 key type A -- found valid key [ 752FBB5B7B45 ]
+[+] Target sector   7 key type B -- found valid key [ 752FBB5B7B45 ]
+
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 1655 million (2^30.6) keys/s     |           140737488355328 |           24h 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  259 ms               |           140737488355328 |           24h 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |           24h 
+[=]        2 |     136 | Apply bit flip properties                               |              527573647360 |          5min 
+[#] AcquireEncryptedNonces: Auth1 error
+[=]        3 |     272 | Apply bit flip properties                               |              388174610432 |          4min 
+[=]        4 |     407 | Apply bit flip properties                               |              355892789248 |          4min 
+[=]        5 |     542 | Apply bit flip properties                               |              355892789248 |          4min 
+[=]        6 |     676 | Apply bit flip properties                               |              355892789248 |          4min 
+[=]        7 |     809 | Apply bit flip properties                               |              355892789248 |          4min 
+[#] AcquireEncryptedNonces: Auth1 error
+[=]        8 |     942 | Apply bit flip properties                               |              355892789248 |          4min 
+[=]        9 |    1074 | Apply bit flip properties                               |              355892789248 |          4min 
+[=]       10 |    1205 | Apply bit flip properties                               |              355892789248 |          4min 
+[=]       11 |    1337 | Apply bit flip properties                               |              355892789248 |          4min 
+[=]       12 |    1473 | Apply bit flip properties                               |              355892789248 |          4min 
+[=]       13 |    1604 | Apply bit flip properties                               |              355892789248 |          4min 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]       14 |    1733 | Apply bit flip properties                               |              355892789248 |          4min 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]       15 |    1865 | Apply bit flip properties                               |              355892789248 |          4min 
+[=]       16 |    1997 | Apply bit flip properties                               |              355892789248 |          4min 
+[#] AcquireEncryptedNonces: Auth1 error
+[=]       17 |    2132 | Apply Sum property. Sum(a0) = 128                       |               24739590144 |           15s 
+[=]       18 |    2263 | Apply bit flip properties                               |               24739590144 |           15s 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]       19 |    2395 | Apply bit flip properties                               |               24739590144 |           15s 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[#] AcquireEncryptedNonces: Auth1 error
+[=]       20 |    2523 | Apply bit flip properties                               |               24739590144 |           15s 
+[=]       21 |    2523 | (1. guess: Sum(a8) = 192)                               |               24739590144 |           15s 
+[=]       21 |    2523 | Apply Sum(a8) and all bytes bitflip properties          |               24686663680 |           15s 
+[=]       21 |    2523 | (2. guess: Sum(a8) = 128)                               |               37837914112 |           23s 
+[=]       22 |    2523 | Apply Sum(a8) and all bytes bitflip properties          |               20327118848 |           12s 
+[=]       25 |    2523 | Brute force completed. Key found:          66B03ACA6EE9 |                         0 |            0s 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[+] Target sector   8 key type A -- found valid key [ 66B03ACA6EE9 ]
+[+] Target sector   8 key type B -- found valid key [ 66B03ACA6EE9 ]
+
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 2451 million (2^31.2) keys/s     |           140737488355328 |           16h 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  252 ms               |           140737488355328 |           16h 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |           16h 
+[=]        2 |     135 | Apply bit flip properties                               |               31761403904 |           13s 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]        3 |     269 | Apply bit flip properties                               |               23079804928 |            9s 
+[=]        4 |     402 | Apply bit flip properties                               |               20510167040 |            8s 
+[=]        5 |     537 | Apply bit flip properties                               |               17286320128 |            7s 
+[=]        6 |     673 | Apply bit flip properties                               |               17286320128 |            7s 
+[=]        7 |     808 | Apply bit flip properties                               |               16534088704 |            7s 
+[=]        8 |     942 | Apply bit flip properties                               |               16534088704 |            7s 
+[=]        9 |    1077 | Apply bit flip properties                               |               16534088704 |            7s 
+[=]       10 |    1210 | Apply bit flip properties                               |               16534088704 |            7s 
+[=]       11 |    1344 | Apply bit flip properties                               |               16534088704 |            7s 
+[=]       12 |    1477 | Apply Sum property. Sum(a0) = 128                       |                2673584384 |            1s 
+[=]       13 |    1613 | Apply bit flip properties                               |                2673584384 |            1s 
+[=]       14 |    1747 | Apply bit flip properties                               |                2673584384 |            1s 
+[=]       15 |    1876 | Apply bit flip properties                               |                2673584384 |            1s 
+[=]       16 |    1876 | (Ignoring Sum(a8) properties)                           |                2673584384 |            1s 
+[=]       28 |    1876 | Brute force completed. Key found:          48734389EDC3 |                         0 |            0s 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[+] Target sector   9 key type A -- found valid key [ 48734389EDC3 ]
+[+] Target sector   9 key type B -- found valid key [ 48734389EDC3 ]
+
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 2079 million (2^31.0) keys/s     |           140737488355328 |           19h 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  258 ms               |           140737488355328 |           19h 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |           19h 
+[=]        2 |     136 | Apply bit flip properties                               |             9376561627136 |         75min 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]        3 |     272 | Apply bit flip properties                               |             8395782881280 |         67min 
+[=]        4 |     406 | Apply bit flip properties                               |             8378623459328 |         67min 
+[#] AcquireEncryptedNonces: Auth1 error
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]        5 |     541 | Apply bit flip properties                               |             8378623459328 |         67min 
+[=]        6 |     676 | Apply bit flip properties                               |             8378623459328 |         67min 
+[=]        7 |     809 | Apply bit flip properties                               |             8378623459328 |         67min 
+[=]        8 |     941 | Apply bit flip properties                               |             8378623459328 |         67min 
+[=]        9 |    1072 | Apply bit flip properties                               |             8378623459328 |         67min 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]       10 |    1206 | Apply Sum property. Sum(a0) = 0                         |              686337425408 |          6min 
+[=]       11 |    1338 | Apply bit flip properties                               |              188553953280 |          2min 
+[=]       12 |    1471 | Apply bit flip properties                               |              188553953280 |          2min 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]       13 |    1603 | Apply bit flip properties                               |              129238941696 |           62s 
+[#] AcquireEncryptedNonces: Auth1 error
+[=]       14 |    1737 | Apply bit flip properties                               |              129238941696 |           62s 
+[=]       15 |    1870 | Apply bit flip properties                               |               90954252288 |           44s 
+[=]       16 |    2002 | Apply bit flip properties                               |               70998425600 |           34s 
+[=]       17 |    2135 | Apply bit flip properties                               |               70998425600 |           34s 
+[#] AcquireEncryptedNonces: Auth1 error
+[=]       18 |    2264 | Apply bit flip properties                               |               70998425600 |           34s 
+[=]       19 |    2393 | Apply bit flip properties                               |               70995959808 |           34s 
+[=]       20 |    2393 | (1. guess: Sum(a8) = 256)                               |               70995959808 |           34s 
+[=]       20 |    2393 | Apply Sum(a8) and all bytes bitflip properties          |               29902268416 |           14s 
+[=]       22 |    2393 | Brute force completed. Key found:          17193709ADF4 |                         0 |            0s 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[+] Target sector  10 key type A -- found valid key [ 17193709ADF4 ]
+[+] Target sector  10 key type B -- found valid key [ 17193709ADF4 ]
+
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 2224 million (2^31.1) keys/s     |           140737488355328 |           18h 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  255 ms               |           140737488355328 |           18h 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |           18h 
+[=]        2 |     136 | Apply bit flip properties                               |               12663228416 |            6s 
+[=]        3 |     272 | Apply bit flip properties                               |                1353170304 |            1s 
+[=]        4 |     408 | Apply bit flip properties                               |                 571355136 |            0s 
+[=]        5 |     543 | Apply bit flip properties                               |                 571355136 |            0s 
+[=]        6 |     679 | Apply bit flip properties                               |                 571355136 |            0s 
+[=]        7 |     811 | Apply bit flip properties                               |                 571355136 |            0s 
+[=]        8 |     946 | Apply bit flip properties                               |                 571355136 |            0s 
+[=]        9 |    1080 | Apply bit flip properties                               |                 530947680 |            0s 
+[=]       10 |    1214 | Apply bit flip properties                               |                 530947680 |            0s 
+[=]       11 |    1349 | Apply bit flip properties                               |                 530947680 |            0s 
+[=]       12 |    1483 | Apply bit flip properties                               |                 530947680 |            0s 
+[=]       13 |    1614 | Apply Sum property. Sum(a0) = 136                       |                  35857536 |            0s 
+[=]       14 |    1614 | (Ignoring Sum(a8) properties)                           |                  35857536 |            0s 
+[=]       14 |    1614 | Brute force completed. Key found:          1ACC3189578C |                         0 |            0s 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[+] Target sector  11 key type A -- found valid key [ 1ACC3189578C ]
+[+] Target sector  11 key type B -- found valid key [ 1ACC3189578C ]
+
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 2441 million (2^31.2) keys/s     |           140737488355328 |           16h 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  254 ms               |           140737488355328 |           16h 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |           16h 
+[=]        2 |     136 | Apply bit flip properties                               |              283159691264 |          2min 
+[=]        3 |     272 | Apply bit flip properties                               |              163986472960 |           67s 
+[=]        4 |     408 | Apply bit flip properties                               |              157285236736 |           64s 
+[=]        5 |     543 | Apply bit flip properties                               |              157091528704 |           64s 
+[=]        6 |     676 | Apply bit flip properties                               |              157091528704 |           64s 
+[=]        7 |     812 | Apply bit flip properties                               |              157091528704 |           64s 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]        8 |     944 | Apply bit flip properties                               |              157091528704 |           64s 
+[=]        9 |    1079 | Apply bit flip properties                               |              157091528704 |           64s 
+[=]       10 |    1212 | Apply bit flip properties                               |              157091528704 |           64s 
+[=]       11 |    1345 | Apply bit flip properties                               |              157091528704 |           64s 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]       12 |    1479 | Apply Sum property. Sum(a0) = 224                       |                2862869504 |            1s 
+[=]       13 |    1609 | Apply bit flip properties                               |                2862869504 |            1s 
+[=]       14 |    1744 | Apply bit flip properties                               |                 859110016 |            0s 
+[=]       15 |    1878 | Apply bit flip properties                               |                 859110016 |            0s 
+[=]       16 |    1878 | (1. guess: Sum(a8) = 256)                               |                 859110016 |            0s 
+[=]       16 |    1878 | Apply Sum(a8) and all bytes bitflip properties          |                 698199296 |            0s 
+[=]       16 |    1878 | Brute force completed. Key found:          C2B7EC7D4EB1 |                         0 |            0s 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[+] Target sector  12 key type A -- found valid key [ C2B7EC7D4EB1 ]
+[+] Target sector  12 key type B -- found valid key [ C2B7EC7D4EB1 ]
+
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 2704 million (2^31.3) keys/s     |           140737488355328 |           14h 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  255 ms               |           140737488355328 |           14h 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |           14h 
+[=]        2 |     136 | Apply bit flip properties                               |              707541467136 |          4min 
+[=]        3 |     271 | Apply bit flip properties                               |              502904422400 |          3min 
+[=]        4 |     405 | Apply bit flip properties                               |              497112612864 |          3min 
+[=]        5 |     540 | Apply bit flip properties                               |              497112612864 |          3min 
+[=]        6 |     674 | Apply bit flip properties                               |              497112612864 |          3min 
+[=]        7 |     810 | Apply bit flip properties                               |              497112612864 |          3min 
+[=]        8 |     946 | Apply bit flip properties                               |              497112612864 |          3min 
+[=]        9 |    1081 | Apply bit flip properties                               |              497112612864 |          3min 
+[=]       10 |    1212 | Apply bit flip properties                               |              497112612864 |          3min 
+[=]       11 |    1345 | Apply bit flip properties                               |              497112612864 |          3min 
+[#] AcquireEncryptedNonces: Auth1 error
+[=]       12 |    1477 | Apply Sum property. Sum(a0) = 160                       |               14173117440 |            5s 
+[=]       13 |    1611 | Apply bit flip properties                               |               14173117440 |            5s 
+[#] AcquireEncryptedNonces: Can't select card (UID)
+[=]       14 |    1746 | Apply bit flip properties                               |                8726917120 |            3s 
+[=]       15 |    1877 | Apply bit flip properties                               |                5212130816 |            2s 
+[=]       16 |    2012 | Apply bit flip properties                               |                4735917568 |            2s 
+[=]       17 |    2147 | Apply bit flip properties                               |                3333735936 |            1s 
+[=]       18 |    2147 | (1. guess: Sum(a8) = 0)                                 |                3333735936 |            1s 
+[=]       18 |    2147 | Apply Sum(a8) and all bytes bitflip properties          |                3102611968 |            1s 
+[=]       18 |    2147 | (2. guess: Sum(a8) = 64)                                |               26215329792 |           10s 
+[=]       18 |    2147 | Apply Sum(a8) and all bytes bitflip properties          |               21122951168 |            8s 
+[=]       18 |    2147 | (3. guess: Sum(a8) = 32)                                |               36257570816 |           13s 
+[=]       19 |    2147 | Apply Sum(a8) and all bytes bitflip properties          |               35744641024 |           13s 
+[=]       19 |    2147 | (4. guess: Sum(a8) = 96)                                |              109854965760 |           41s 
+[=]       19 |    2147 | Apply Sum(a8) and all bytes bitflip properties          |               94089887744 |           35s 
+[=]       20 |    2147 | Brute force completed. Key found:          369A4663ACD2 |                         0 |            0s 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[+] Target sector  13 key type A -- found valid key [ 369A4663ACD2 ]
+[+] Target sector  13 key type B -- found valid key [ 369A4663ACD2 ]
+
+[+] -----+-----+--------------+---+--------------+----
+[+]  Sec | Blk | key A        |res| key B        |res
+[+] -----+-----+--------------+---+--------------+----
+[+]  000 | 003 | A0A1A2A3A4A5 | D | 0D258FE90296 | H 
+[+]  001 | 007 | F60EADCC27A0 | H | 58FFBF49BDA8 | H 
+[+]  002 | 011 | A0A1A2A3A4A5 | D | 58FFBF49BDA8 | R 
+[+]  003 | 015 | FFFFFFFFFFFF | D | FFFFFFFFFFFF | D 
+[+]  004 | 019 | FFFFFFFFFFFF | D | FFFFFFFFFFFF | D 
+[+]  005 | 023 | EEB420209D0C | H | EEB420209D0C | R 
+[+]  006 | 027 | 911E52FD7CE4 | H | 911E52FD7CE4 | R 
+[+]  007 | 031 | 752FBB5B7B45 | H | 752FBB5B7B45 | R 
+[+]  008 | 035 | 66B03ACA6EE9 | H | 66B03ACA6EE9 | R 
+[+]  009 | 039 | 48734389EDC3 | H | 48734389EDC3 | R 
+[+]  010 | 043 | 17193709ADF4 | H | 17193709ADF4 | R 
+[+]  011 | 047 | 1ACC3189578C | H | 1ACC3189578C | R 
+[+]  012 | 051 | C2B7EC7D4EB1 | H | C2B7EC7D4EB1 | R 
+[+]  013 | 055 | 369A4663ACD2 | H | 369A4663ACD2 | R 
+[+]  014 | 059 | FFFFFFFFFFFF | D | FFFFFFFFFFFF | D 
+[+]  015 | 063 | FFFFFFFFFFFF | D | FFFFFFFFFFFF | D 
+[+]  016 | 067 | 5C8FF9990DA2 | D | D01AFEEB890A | D ( * )
+[+]  017 | 071 | 75CCB59C9BED | D | 4B791BEA7BCC | D ( * )
+[+] -----+-----+--------------+---+--------------+----
+[=] --  D:Dictionary / S:darkSide / U:User / R:Reused / N:Nested  --
+[=] --  H:Hardnested / C:statiCnested / A:keyA                    --
+[=] ( * ) These sectors used for signature. Lays outside of user memory
+[?] Hint: MAD key detected. Try `hf mf mad` for more details
+
+
+[+] Generating binary key file
+[+] Found keys have been dumped to `/Users/cindersocket/hf-mf-6BA9925C-key-capture30.bin`
+[=] --[ FFFFFFFFFFFF ]-- has been inserted for unknown keys where res is 0
+[=] Transferring keys to simulator memory ( ok )
+[=] Dumping card content to emulator memory (Cmd Error: 04 can occur)
+[+] Dumped 72 / 72 blocks ( ok )
+[=] downloading card content from emulator memory
+[+] Saved 1152 bytes to binary file `/Users/cindersocket/hf-mf-6BA9925C-dump-capture30.bin`
+[+] Saved to json file /Users/cindersocket/hf-mf-6BA9925C-dump-capture30.json
+[=] Autopwn execution time: 10m 39s

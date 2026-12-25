@@ -1,0 +1,83 @@
+{
+  "origin": "official-published-example",
+  "source": {
+    "publisher": "NXP Semiconductors",
+    "document": "AN13452 MIFARE Ultralight AES features and hints",
+    "revision": "1.1",
+    "date": "2022-02-22",
+    "url": "https://www.nxp.com/docs/en/application-note/AN13452.pdf",
+    "local_pdf": "~/Documents/Reference Library/06_Technical_Documentation/MIFARE/Ultralight/AN13452.pdf",
+    "sha256": "cf19a2a5a1633953b0d25913d9d388d55b14d86f08e87a3ac42fc43eeeb67abe",
+    "byte_order_note": "Hex values are transcribed in the order printed. The signature example explicitly labels its values LSByte first."
+  },
+  "vectors": [
+    {
+      "id": "aes-auth-key0",
+      "provenance": "printed page 10, section 3.4, Table 4, steps 1-17",
+      "key_index": 0,
+      "key_hex": "00000000000000000000000000000000",
+      "crc_note": "Table 4 omits CRC bytes",
+      "setup_frames": [
+        {"command": "A22902000012", "response": "0A"},
+        {"command": "A22A80050000", "response": "0A"}
+      ],
+      "setup_note": "Reset and reactivate after configuration writes.",
+      "authentication_frames": [
+        {"command": "1A00", "response": "AF374142DAFB0AB97183D846EB7ED379E0"},
+        {"command": "AF794693B2A31E7F10964A2BD834590AC485F84E9F8B13197AB32433346F60B821", "response": "00A17673DCC20D27EE80584ACCFC39E0A3"}
+      ],
+      "rnd_b": "0D2BBA17011098E9864C8AA5192AF796",
+      "rnd_a": "42BDF7E08E110F14B6D3323D14F1C2B9",
+      "rnd_b_rotated": "2BBA17011098E9864C8AA5192AF7960D",
+      "rnd_a_rotated": "BDF7E08E110F14B6D3323D14F1C2B942",
+      "session_vector": "5AA50001008042BDFACB34060E0498E9864C8AA5192AF796B6D3323D14F1C2B9",
+      "session_key": "D6B4F8AC7A66CFA041DC179A154543BF"
+    },
+    {
+      "id": "aes-secure-messaging",
+      "provenance": "printed pages 12-13, section 4 and section 4.1, steps 1-15",
+      "depends_on": "aes-auth-key0",
+      "session_key": "D6B4F8AC7A66CFA041DC179A154543BF",
+      "crc_note": "Examples omit CRC bytes. CMACT is the even-byte truncation of the full CMAC.",
+      "operations": [
+        {
+          "name": "get-version",
+          "command_counter_input": "0000",
+          "cmac_input": "000060",
+          "full_cmac": "551D3B5D8FE8A902A9D6A3752E164C70",
+          "command": "601D5DE802D6751670",
+          "response": "0004030104000F03235C940315BE9A12",
+          "response_counter_input": "0100",
+          "response_cmac_input": "01000004030104000F03",
+          "response_cmact": "235C940315BE9A12"
+        },
+        {
+          "name": "read-page-04",
+          "command_counter_input": "0200",
+          "command": "3004FD9FC13ECFD0FDF2",
+          "response": "AABBCCDD00000000000000000000000076172B2C9F4B123C",
+          "response_counter_input": "0300",
+          "response_cmact": "76172B2C9F4B123C"
+        },
+        {
+          "name": "write-page-04",
+          "command_counter_input": "0400",
+          "command": "A204AABBCCDD876BA2ACF99B33A8",
+          "response": "EA81F87A65A80B91",
+          "response_counter_input": "0500",
+          "response_note": "CMAC only; the usual ACK status byte is absent."
+        }
+      ]
+    },
+    {
+      "id": "aes-originality-signature",
+      "provenance": "printed pages 18-20, section 6.1.2, Tables 5-6 and the following worked verification example",
+      "uid": "042F6892457080",
+      "signature": "1824472A4CC927C7CA423F2B75E8E15CD26F682D3D633B3E032879B11D2E7C0E5BDC720D7D4F3AB04DEC7229EC213C89",
+      "curve": "secp192r1",
+      "read_sig_command": "3C00",
+      "verification_expected": "valid",
+      "provenance_note": "The UID and signature are from NXP's worked verification example, not the physical specimen in this repository."
+    }
+  ]
+}

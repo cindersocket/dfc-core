@@ -1,0 +1,12 @@
+uid,capture_batch,otp_hex,first_visible_page_hex,last_visible_page_hex,visible_page_count,first_rejected_read_start_hex,provided_key_status,issuer_classification
+04C414DA287A80,20261225-26,04C4145C,00,05,6,03,rejected-both-orders-not-saflok-by-user-rule,not Saflok by key test
+04FA90CA287A80,20261225-25,04FA90E6,00,05,6,03,rejected-both-orders-not-saflok-by-user-rule,not Saflok by key test
+048F4382217A80,20261225-27,00000000,00,0C,13,0A,authenticated-confirmed-saflok,Saflok
+044C648A487880,20261224-17,00000000,00,0C,13,0A,untested,unconfirmed
+040EB26ACF7C80,20261225-18,00000000,00,0C,13,0A,authenticated-confirmed-saflok,Saflok
+044590FACE7C80,20261225-19,00000000,00,0C,13,0A,authenticated-confirmed-saflok,Saflok
+04AB39C2737A80,20261225-20,00000000,00,0C,13,0A,authenticated-confirmed-saflok,Saflok
+0468C9A2AC7B80,20261225-21,00000000,00,0C,13,0A,untested,unconfirmed
+0487D2CA737A80,20261225-22,00000000,00,0C,13,0A,authenticated-confirmed-saflok,Saflok
+04601132F47B80,20261225-23,00000000,00,0C,13,0A,untested,unconfirmed
+04E086729F7880,20261225-24,00000000,00,0C,13,0A,untested,unconfirmed
