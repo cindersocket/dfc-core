@@ -15,12 +15,8 @@ def require(ok, context):
 def decode(payload):
     first, second, third = bytes.fromhex(payload)[6:9]
     c1, c2, c3 = second >> 4, third & 15, third >> 4
-    require(
-        (first & 15, first >> 4, second & 15) == (15 - c1, 15 - c2, 15 - c3), payload
-    )
-    return tuple(
-        ((c1 >> i & 1) * 4 + (c2 >> i & 1) * 2 + (c3 >> i & 1)) for i in range(4)
-    )
+    require((first & 15, first >> 4, second & 15) == (15 - c1, 15 - c2, 15 - c3), payload)
+    return tuple(((c1 >> i & 1) * 4 + (c2 >> i & 1) * 2 + (c3 >> i & 1)) for i in range(4))
 
 
 def load_batch(folder, uid_bcc="2A87010FA3"):
@@ -52,9 +48,7 @@ def load_batch(folder, uid_bcc="2A87010FA3"):
             require(len(command) in (4, 8, 32), name)
             expected.append(("Rdr", len(bytes.fromhex(command)) * 8 + 16))
             if reply != "-":
-                require(
-                    reply in ("04", "00", "0A") or len(bytes.fromhex(reply)) == 16, name
-                )
+                require(reply in ("04", "00", "0A") or len(bytes.fromhex(reply)) == 16, name)
                 expected.append(("Tag", 144 if len(reply) == 32 else 4))
         # Compare storage width. PM3 marks some encrypted nibbles as 3 bits.
         observed = [(r[2], 4 if r[3] == "3" else int(r[3])) for r in rows[6:]]
@@ -126,18 +120,14 @@ def matrix(sessions):
                     }
                     require(commands == inputs[op], name)
                     usable = key == "A" or trailer != 1
-                    allowed = usable and bool(
-                        int(masks[data]) & (1 if key == "A" else 2)
-                    )
+                    allowed = usable and bool(int(masks[data]) & (1 if key == "A" else 2))
                     if allowed:
                         expected = {
                             "read": ["640000009BFFFFFF6400000004FB04FB"],
                             "write": ["0A", "0A"],
                             "transfer": ["0A", "-", "0A"],
                         }
-                        require(
-                            replies == expected.get(op, ["0A", "-"]), (name, replies)
-                        )
+                        require(replies == expected.get(op, ["0A", "-"]), (name, replies))
                     elif op == "transfer" and usable:
                         require(replies == ["0A", "-", "00"], (name, replies))
                     else:
@@ -174,9 +164,7 @@ def reversible(sessions):
             prefix = f"balance{mode}-{key}-"
             balance(sessions, prefix + "start", 100)
             balance(sessions, prefix + "debit", 97)
-            balance(
-                sessions, prefix + "credit", 102 if mode == 6 and key == "b" else 97
-            )
+            balance(sessions, prefix + "credit", 102 if mode == 6 and key == "b" else 97)
             balance(sessions, prefix + "final", 100)
     for i in range(4, 7):
         require(sessions[f"final{i}"][2] == [ZERO], i)
@@ -197,9 +185,7 @@ def permanent(sessions):
             tag = prefix + key + "-"
             ack = (sector, key) in ((2, "a"), (4, "b"))
             trailer_read(sessions, tag + "trailer", sector, key.upper(), image)
-            trailer_write(
-                sessions, tag + "factory-attempt", sector, key.upper(), FACTORY, ack
-            )
+            trailer_write(sessions, tag + "factory-attempt", sector, key.upper(), FACTORY, ack)
             trailer_read(sessions, tag + "verify", sector, "A", image)
             for i in range(3):
                 base = f"s{sector}d{i}{key}-"
@@ -224,8 +210,7 @@ def permanent(sessions):
                         require(replies == ["0A", "0A"], base + op)
                     else:
                         require(
-                            replies
-                            == (["0A", "-"] if op == "restore" else ["0A", "-", "0A"]),
+                            replies == (["0A", "-"] if op == "restore" else ["0A", "-", "0A"]),
                             base + op,
                         )
                 if not denied:

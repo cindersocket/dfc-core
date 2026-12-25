@@ -34,9 +34,12 @@ def verify():
         for start, end, source, bits, data in rows[1:]:
             tick, duration, flags = struct.unpack_from("<IHH", raw, offset)
             size = flags & 0x7FFF
-            actual = raw[offset + 8:offset + 8 + size].hex().upper()
+            actual = raw[offset + 8 : offset + 8 + size].hex().upper()
             assert (int(start), int(end), source, data) == (
-                tick, tick + duration, "Tag" if flags & 0x8000 else "Rdr", actual
+                tick,
+                tick + duration,
+                "Tag" if flags & 0x8000 else "Rdr",
+                actual,
             ), path
             assert int(bits) in (7, 8 * size), path
             offset += 8 + size + (size + 7) // 8
@@ -49,7 +52,7 @@ def verify():
 
     dump = (ROOT / "full-dump.bin").read_bytes()
     assert len(dump) == 56 + 16 * 4
-    memory = [dump[56 + 4 * page:60 + 4 * page] for page in range(16)]
+    memory = [dump[56 + 4 * page : 60 + 4 * page] for page in range(16)]
     assert memory[0] == bytes.fromhex("04D6D68C")
     assert memory[3] == bytes.fromhex("B603761D")
     assert memory[15] == bytes.fromhex("8D63ED78")
@@ -60,8 +63,14 @@ def verify():
     assert last_frame("read-page10") == ("Tag", "00")
     assert last_frame("read-pageff") == ("Tag", "00")
     assert last_frame("read-wrong-crc") == ("Tag", "01")
-    for name in ("read-missing-crc", "read-missing-address", "unsupported-opcode",
-                 "get-version", "fast-read", "ulc-auth-unsupported"):
+    for name in (
+        "read-missing-crc",
+        "read-missing-address",
+        "unsupported-opcode",
+        "get-version",
+        "fast-read",
+        "ulc-auth-unsupported",
+    ):
         assert last_frame(name)[0] == "Rdr", name
     for name in ("read-extra-byte", "read-after-errors", "final-read-page04"):
         assert last_frame(name) == last_frame("read-page04"), name

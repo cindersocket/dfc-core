@@ -64,15 +64,14 @@ def inventory(root):
     require({d for d in root.iterdir() if d.is_dir()} == folders, "batch inventory")
     for folder, expected in zip(sorted(folders), counts):
         traces = sorted(folder.glob("*.trace"))
-        frames = sum(
-            len(p.with_suffix(".tsv").read_text().splitlines()) - 1 for p in traces
-        )
+        frames = sum(len(p.with_suffix(".tsv").read_text().splitlines()) - 1 for p in traces)
         require((len(traces), frames) == expected, (folder, len(traces), frames))
         notes = (folder / "README.md").read_text()
         for header in (
             "origin: physical-card",
             "capture-batch: " + folder.name,
-            "capture-status: " + ("verified" if folder.name.startswith("20261225-") else "provisional"),
+            "capture-status: "
+            + ("verified" if folder.name.startswith("20261225-") else "provisional"),
         ):
             require(header in notes, (folder, header))
     return sum(n for n, _ in counts), sum(n for _, n in counts)
@@ -102,10 +101,7 @@ def modulation():
 
 def saflok_wipe():
     folder = ROOT / "20261224-18"
-    files = [
-        p for p in folder.iterdir()
-        if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")
-    ]
+    files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
     require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "Saflok checksums")
     for path in folder.glob("*.trace"):
@@ -118,15 +114,23 @@ def saflok_wipe():
     before = (folder / "prewipe-dump.bin").read_bytes()
     after = (folder / "postwipe-dump.bin").read_bytes()
     require(len(before) == len(after) == 1024, "Saflok dump length")
-    require(before[:16] == after[:16] == bytes.fromhex("F5C41D45690804006263646566676869"), "manufacturer block")
+    require(
+        before[:16] == after[:16] == bytes.fromhex("F5C41D45690804006263646566676869"),
+        "manufacturer block",
+    )
     trailer = bytes.fromhex("FFFFFFFFFFFFFF078069FFFFFFFFFFFF")
     for block in range(1, 64):
         expected_block = trailer if block % 4 == 3 else bytes(16)
-        require(after[block * 16:(block + 1) * 16] == expected_block, ("postwipe", block))
-    require(sum(before[i * 16:(i + 1) * 16] != after[i * 16:(i + 1) * 16] for i in range(64)) == 24, "Saflok changed blocks")
+        require(after[block * 16 : (block + 1) * 16] == expected_block, ("postwipe", block))
+    require(
+        sum(before[i * 16 : (i + 1) * 16] != after[i * 16 : (i + 1) * 16] for i in range(64)) == 24,
+        "Saflok changed blocks",
+    )
     require((folder / "postwipe-keys.bin").read_bytes() == b"\xff" * 192, "postwipe keys")
     keys = (folder / "prewipe-keys.bin").read_bytes()
-    require(len(keys) == 192 and keys[:12] == bytes.fromhex("216266CDE4DB2A2C13CC242A"), "prewipe keys")
+    require(
+        len(keys) == 192 and keys[:12] == bytes.fromhex("216266CDE4DB2A2C13CC242A"), "prewipe keys"
+    )
 
 
 def hotel_snapshot():
@@ -146,21 +150,31 @@ def hotel_snapshot():
     require(len(dump) == 72 * 16 and len(keys) == 18 * 12, "hotel full dump")
     require(dump[:16] == bytes.fromhex("10272D0812880400C801002000000024"), "hotel UID block")
     require(dump[16:32] == bytes.fromhex("D5010670057007700770077009700000"), "hotel MAD")
-    require(dump[20 * 16:21 * 16] == b"1425102423590923", "hotel block 20")
-    require(dump[21 * 16:22 * 16].startswith(b"037965"), "hotel block 21")
-    require(dump[24 * 16:25 * 16] == bytes.fromhex("A1648BB9F06767D81697623153326E0A"), "hotel block 24")
-    require(dump[67 * 16:68 * 16] == bytes.fromhex("5C8FF9990DA270F0F869D01AFEEB890A"), "originality sector")
+    require(dump[20 * 16 : 21 * 16] == b"1425102423590923", "hotel block 20")
+    require(dump[21 * 16 : 22 * 16].startswith(b"037965"), "hotel block 21")
+    require(
+        dump[24 * 16 : 25 * 16] == bytes.fromhex("A1648BB9F06767D81697623153326E0A"),
+        "hotel block 24",
+    )
+    require(
+        dump[67 * 16 : 68 * 16] == bytes.fromhex("5C8FF9990DA270F0F869D01AFEEB890A"),
+        "originality sector",
+    )
     require(keys[6:12] == bytes.fromhex("3001E7062D0D"), "sector 1 key A")
     require(keys[114:120] == bytes.fromhex("300153103714"), "sector 1 key B")
-    require(keys[108 + 6 * 6:108 + 7 * 6] == bytes.fromhex("4E492A367A0E"), "sector 6 key B")
-    require("Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(), "complete PM3 dump")
+    require(keys[108 + 6 * 6 : 108 + 7 * 6] == bytes.fromhex("4E492A367A0E"), "sector 6 key B")
+    require(
+        "Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(), "complete PM3 dump"
+    )
 
 
 def second_hotel_snapshot():
     folder = ROOT / "20261225-20"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
-    require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "second hotel checksums")
+    require(
+        set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "second hotel checksums"
+    )
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
@@ -171,16 +185,29 @@ def second_hotel_snapshot():
     dump = (folder / "hf-mf-8BC07635-dump-capture20.bin").read_bytes()
     keys = (folder / "hf-mf-8BC07635-key-capture20.bin").read_bytes()
     require(len(dump) == 72 * 16 and len(keys) == 18 * 12, "second hotel full dump")
-    require(dump[:16] == bytes.fromhex("8BC0763508880400C843002000000024"), "second hotel UID block")
+    require(
+        dump[:16] == bytes.fromhex("8BC0763508880400C843002000000024"), "second hotel UID block"
+    )
     require(dump[16:32] == bytes.fromhex("D5010670057007700770077009700000"), "second hotel MAD")
-    require(dump[20 * 16:21 * 16] == b"1426041023590925", "second hotel block 20")
-    require(dump[21 * 16:22 * 16].startswith(b"031363"), "second hotel block 21")
-    require(dump[24 * 16:25 * 16] == bytes.fromhex("5E36AAFB22459FE45B7327A8A8743BF0"), "second hotel block 24")
-    require(dump[67 * 16:68 * 16] == bytes.fromhex("5C8FF9990DA270F0F869D01AFEEB890A"), "second originality sector")
+    require(dump[20 * 16 : 21 * 16] == b"1426041023590925", "second hotel block 20")
+    require(dump[21 * 16 : 22 * 16].startswith(b"031363"), "second hotel block 21")
+    require(
+        dump[24 * 16 : 25 * 16] == bytes.fromhex("5E36AAFB22459FE45B7327A8A8743BF0"),
+        "second hotel block 24",
+    )
+    require(
+        dump[67 * 16 : 68 * 16] == bytes.fromhex("5C8FF9990DA270F0F869D01AFEEB890A"),
+        "second originality sector",
+    )
     require(keys[6:12] == bytes.fromhex("0B01A01FC60B"), "second sector 1 key A")
     require(keys[114:120] == bytes.fromhex("E30440784067"), "second sector 1 key B")
-    require(keys[108 + 6 * 6:108 + 7 * 6] == bytes.fromhex("53F055312636"), "second sector 6 key B")
-    require("Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(), "second complete PM3 dump")
+    require(
+        keys[108 + 6 * 6 : 108 + 7 * 6] == bytes.fromhex("53F055312636"), "second sector 6 key B"
+    )
+    require(
+        "Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "second complete PM3 dump",
+    )
 
 
 def onity_snapshot():
@@ -199,18 +226,31 @@ def onity_snapshot():
     keys = (folder / "hf-mf-44F967C7-key-capture21.bin").read_bytes()
     require(len(dump) == 64 * 16 and len(keys) == 16 * 12, "Onity full dump")
     require(dump[:16] == bytes.fromhex("44F967C71D0804006263646566676869"), "Onity UID block")
-    require(dump[4 * 16:5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"), "Onity block 4")
-    require(dump[5 * 16:6 * 16] == bytes.fromhex("002013C182000FF1B82CDCC80DBC1D00"), "Onity block 5")
-    require(dump[6 * 16:7 * 16] == bytes.fromhex("82AA2ADA724AC2000000000000000000"), "Onity block 6")
-    require(keys[6:12] == keys[96 + 6:96 + 12] == bytes.fromhex("8A19D40CF2B5"), "Onity sector 1 keys")
-    require("Dumped 64 / 64 blocks ( ok )" in (folder / "autopwn.log").read_text(), "complete Onity dump")
+    require(
+        dump[4 * 16 : 5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"), "Onity block 4"
+    )
+    require(
+        dump[5 * 16 : 6 * 16] == bytes.fromhex("002013C182000FF1B82CDCC80DBC1D00"), "Onity block 5"
+    )
+    require(
+        dump[6 * 16 : 7 * 16] == bytes.fromhex("82AA2ADA724AC2000000000000000000"), "Onity block 6"
+    )
+    require(
+        keys[6:12] == keys[96 + 6 : 96 + 12] == bytes.fromhex("8A19D40CF2B5"), "Onity sector 1 keys"
+    )
+    require(
+        "Dumped 64 / 64 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "complete Onity dump",
+    )
 
 
 def nxp_onity_snapshot():
     folder = ROOT / "20261225-22"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
-    require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "NXP Onity checksums")
+    require(
+        set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "NXP Onity checksums"
+    )
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
@@ -227,11 +267,26 @@ def nxp_onity_snapshot():
     keys = (folder / "hf-mf-00A51ABD-key-capture22.bin").read_bytes()
     require(len(dump) == 72 * 16 and len(keys) == 18 * 12, "NXP Onity full dump")
     require(dump[:16] == bytes.fromhex("00A51ABD02880400C817002000000023"), "NXP Onity UID block")
-    require(dump[4 * 16:5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"), "NXP Onity block 4")
-    require(dump[5 * 16:6 * 16] == bytes.fromhex("002011C182000DE0B09A995F6FA9EF00"), "NXP Onity block 5")
-    require(dump[7 * 16:8 * 16] == bytes.fromhex("8A19D40CF2B5FF0780698A19D40CF2B5"), "NXP Onity trailer")
-    require(keys[6:12] == keys[108 + 6:108 + 12] == bytes.fromhex("8A19D40CF2B5"), "NXP Onity sector 1 keys")
-    require("Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(), "complete NXP Onity dump")
+    require(
+        dump[4 * 16 : 5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"),
+        "NXP Onity block 4",
+    )
+    require(
+        dump[5 * 16 : 6 * 16] == bytes.fromhex("002011C182000DE0B09A995F6FA9EF00"),
+        "NXP Onity block 5",
+    )
+    require(
+        dump[7 * 16 : 8 * 16] == bytes.fromhex("8A19D40CF2B5FF0780698A19D40CF2B5"),
+        "NXP Onity trailer",
+    )
+    require(
+        keys[6:12] == keys[108 + 6 : 108 + 12] == bytes.fromhex("8A19D40CF2B5"),
+        "NXP Onity sector 1 keys",
+    )
+    require(
+        "Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "complete NXP Onity dump",
+    )
 
 
 def repeated_onity_snapshot():
@@ -239,7 +294,10 @@ def repeated_onity_snapshot():
     earlier = ROOT / "20261225-21"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
-    require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "repeated Onity checksums")
+    require(
+        set((folder / "SHA256SUMS").read_text().splitlines()) == expected,
+        "repeated Onity checksums",
+    )
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
@@ -252,14 +310,19 @@ def repeated_onity_snapshot():
             == (earlier / f"hf-mf-44F967C7-{label}-capture21.bin").read_bytes(),
             ("repeat mismatch", label),
         )
-    require("Dumped 64 / 64 blocks ( ok )" in (folder / "autopwn.log").read_text(), "repeated complete dump")
+    require(
+        "Dumped 64 / 64 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "repeated complete dump",
+    )
 
 
 def third_hotel_snapshot():
     folder = ROOT / "20261225-24"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
-    require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "third hotel checksums")
+    require(
+        set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "third hotel checksums"
+    )
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
@@ -272,19 +335,30 @@ def third_hotel_snapshot():
     require(len(dump) == 72 * 16 and len(keys) == 18 * 12, "third hotel full dump")
     require(dump[:16] == bytes.fromhex("BB797D358A880400C843002000000024"), "third hotel UID block")
     require(dump[16:32] == bytes.fromhex("D5010670057007700770077009700000"), "third hotel MAD")
-    require(dump[20 * 16:21 * 16] == b"1426041023590925", "third hotel block 20")
-    require(dump[24 * 16:25 * 16] == bytes.fromhex("11D81376B115DEB0CE4BB970D03C6BA7"), "third hotel block 24")
+    require(dump[20 * 16 : 21 * 16] == b"1426041023590925", "third hotel block 20")
+    require(
+        dump[24 * 16 : 25 * 16] == bytes.fromhex("11D81376B115DEB0CE4BB970D03C6BA7"),
+        "third hotel block 24",
+    )
     require(keys[6:12] == bytes.fromhex("5B09191ECD05"), "third sector 1 key A")
     require(keys[114:120] == bytes.fromhex("8965CFE52B61"), "third sector 1 key B")
-    require(keys[108 + 6 * 6:108 + 7 * 6] == bytes.fromhex("0B193F3B4B95"), "third sector 6 key B")
-    require("Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(), "third complete PM3 dump")
+    require(
+        keys[108 + 6 * 6 : 108 + 7 * 6] == bytes.fromhex("0B193F3B4B95"), "third sector 6 key B"
+    )
+    require(
+        "Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "third complete PM3 dump",
+    )
 
 
 def second_fudan_onity_snapshot():
     folder = ROOT / "20261225-25"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
-    require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "second Fudan Onity checksums")
+    require(
+        set((folder / "SHA256SUMS").read_text().splitlines()) == expected,
+        "second Fudan Onity checksums",
+    )
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
@@ -295,12 +369,30 @@ def second_fudan_onity_snapshot():
     dump = (folder / "hf-mf-580C31CC-dump-capture25.bin").read_bytes()
     keys = (folder / "hf-mf-580C31CC-key-capture25.bin").read_bytes()
     require(len(dump) == 64 * 16 and len(keys) == 16 * 12, "second Fudan Onity full dump")
-    require(dump[:16] == bytes.fromhex("580C31CCA90804006263646566676869"), "second Fudan Onity UID block")
-    require(dump[4 * 16:5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"), "second Fudan Onity block 4")
-    require(dump[5 * 16:6 * 16] == bytes.fromhex("002013C182000FF1C8532E00EA1F8900"), "second Fudan Onity block 5")
-    require(dump[6 * 16:7 * 16] == bytes.fromhex("7EA0C719CBEEE2000000000000000000"), "second Fudan Onity block 6")
-    require(keys[6:12] == keys[96 + 6:96 + 12] == bytes.fromhex("8A19D40CF2B5"), "second Fudan Onity sector 1 keys")
-    require("Dumped 64 / 64 blocks ( ok )" in (folder / "autopwn.log").read_text(), "second complete Fudan Onity dump")
+    require(
+        dump[:16] == bytes.fromhex("580C31CCA90804006263646566676869"),
+        "second Fudan Onity UID block",
+    )
+    require(
+        dump[4 * 16 : 5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"),
+        "second Fudan Onity block 4",
+    )
+    require(
+        dump[5 * 16 : 6 * 16] == bytes.fromhex("002013C182000FF1C8532E00EA1F8900"),
+        "second Fudan Onity block 5",
+    )
+    require(
+        dump[6 * 16 : 7 * 16] == bytes.fromhex("7EA0C719CBEEE2000000000000000000"),
+        "second Fudan Onity block 6",
+    )
+    require(
+        keys[6:12] == keys[96 + 6 : 96 + 12] == bytes.fromhex("8A19D40CF2B5"),
+        "second Fudan Onity sector 1 keys",
+    )
+    require(
+        "Dumped 64 / 64 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "second complete Fudan Onity dump",
+    )
 
 
 def mini_saflok_snapshot():
@@ -320,18 +412,28 @@ def mini_saflok_snapshot():
     require(len(dump) == 20 * 16 and len(keys) == 5 * 12, "complete Mini dump")
     require(dump[:16] == bytes.fromhex("EE9900BDCA8904004885145555602010"), "Mini UID block")
     require(dump[16:32] == bytes.fromhex("54DD1C26104BA958F2BF7FC25D20AC98"), "Mini block 1")
-    require(dump[4 * 16:5 * 16] == bytes.fromhex("0000000000000000000000C1000000C1"), "Mini block 4")
-    require(dump[12 * 16:13 * 16] == bytes.fromhex("03030303030303030000000000000000"), "Mini block 12")
+    require(
+        dump[4 * 16 : 5 * 16] == bytes.fromhex("0000000000000000000000C1000000C1"), "Mini block 4"
+    )
+    require(
+        dump[12 * 16 : 13 * 16] == bytes.fromhex("03030303030303030000000000000000"),
+        "Mini block 12",
+    )
     require(keys[:6] == bytes.fromhex("A981828015B0"), "Mini sector 0 key A")
     require(keys[6:12] == bytes.fromhex("2A2C13CC242A"), "Mini sector 1 key A")
-    require("Dumped 20 / 20 blocks ( ok )" in (folder / "autopwn.log").read_text(), "complete PM3 Mini dump")
+    require(
+        "Dumped 20 / 20 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "complete PM3 Mini dump",
+    )
 
 
 def fourth_hotel_snapshot():
     folder = ROOT / "20261225-27"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
-    require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "fourth hotel checksums")
+    require(
+        set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "fourth hotel checksums"
+    )
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
@@ -342,22 +444,35 @@ def fourth_hotel_snapshot():
     dump = (folder / "hf-mf-00D77D90-dump-capture27.bin").read_bytes()
     keys = (folder / "hf-mf-00D77D90-key-capture27.bin").read_bytes()
     require(len(dump) == 72 * 16 and len(keys) == 18 * 12, "fourth hotel full dump")
-    require(dump[:16] == bytes.fromhex("00D77D903A880400C805002000000023"), "fourth hotel UID block")
+    require(
+        dump[:16] == bytes.fromhex("00D77D903A880400C805002000000023"), "fourth hotel UID block"
+    )
     require(dump[16:32] == bytes.fromhex("D5010670057007700770077009700000"), "fourth hotel MAD")
-    require(dump[12 * 16:13 * 16] == b"27529084" + bytes(8), "fourth hotel block 12")
-    require(dump[20 * 16:21 * 16] == b"1000000001183597", "fourth hotel block 20")
-    require(dump[24 * 16:25 * 16] == bytes.fromhex("54C42F33D40F704D4643E87C71FD9674"), "fourth hotel block 24")
+    require(dump[12 * 16 : 13 * 16] == b"27529084" + bytes(8), "fourth hotel block 12")
+    require(dump[20 * 16 : 21 * 16] == b"1000000001183597", "fourth hotel block 20")
+    require(
+        dump[24 * 16 : 25 * 16] == bytes.fromhex("54C42F33D40F704D4643E87C71FD9674"),
+        "fourth hotel block 24",
+    )
     require(keys[6:12] == bytes.fromhex("A003971E1D03"), "fourth sector 1 key A")
     require(keys[114:120] == bytes.fromhex("0000AB96461E"), "fourth sector 1 key B")
-    require(keys[108 + 6 * 6:108 + 7 * 6] == bytes.fromhex("96A301BCE267"), "fourth sector 6 key B")
-    require("Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(), "fourth complete PM3 dump")
+    require(
+        keys[108 + 6 * 6 : 108 + 7 * 6] == bytes.fromhex("96A301BCE267"), "fourth sector 6 key B"
+    )
+    require(
+        "Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "fourth complete PM3 dump",
+    )
 
 
 def third_fudan_onity_snapshot():
     folder = ROOT / "20261225-28"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
-    require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "third Fudan Onity checksums")
+    require(
+        set((folder / "SHA256SUMS").read_text().splitlines()) == expected,
+        "third Fudan Onity checksums",
+    )
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
@@ -368,19 +483,40 @@ def third_fudan_onity_snapshot():
     dump = (folder / "hf-mf-2938A9A4-dump-capture28.bin").read_bytes()
     keys = (folder / "hf-mf-2938A9A4-key-capture28.bin").read_bytes()
     require(len(dump) == 64 * 16 and len(keys) == 16 * 12, "third Fudan Onity full dump")
-    require(dump[:16] == bytes.fromhex("2938A9A41C0804006263646566676869"), "third Fudan Onity UID block")
-    require(dump[4 * 16:5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"), "third Fudan Onity block 4")
-    require(dump[5 * 16:6 * 16] == bytes.fromhex("002013C182000FF054E9EA90D305B300"), "third Fudan Onity block 5")
-    require(dump[6 * 16:7 * 16] == bytes.fromhex("2DCACBB9A523BE000000000000000000"), "third Fudan Onity block 6")
-    require(keys[6:12] == keys[96 + 6:96 + 12] == bytes.fromhex("8A19D40CF2B5"), "third Fudan Onity sector 1 keys")
-    require("Dumped 64 / 64 blocks ( ok )" in (folder / "autopwn.log").read_text(), "third complete Fudan Onity dump")
+    require(
+        dump[:16] == bytes.fromhex("2938A9A41C0804006263646566676869"),
+        "third Fudan Onity UID block",
+    )
+    require(
+        dump[4 * 16 : 5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"),
+        "third Fudan Onity block 4",
+    )
+    require(
+        dump[5 * 16 : 6 * 16] == bytes.fromhex("002013C182000FF054E9EA90D305B300"),
+        "third Fudan Onity block 5",
+    )
+    require(
+        dump[6 * 16 : 7 * 16] == bytes.fromhex("2DCACBB9A523BE000000000000000000"),
+        "third Fudan Onity block 6",
+    )
+    require(
+        keys[6:12] == keys[96 + 6 : 96 + 12] == bytes.fromhex("8A19D40CF2B5"),
+        "third Fudan Onity sector 1 keys",
+    )
+    require(
+        "Dumped 64 / 64 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "third complete Fudan Onity dump",
+    )
 
 
 def second_nxp_onity_snapshot():
     folder = ROOT / "20261225-29"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
-    require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "second NXP Onity checksums")
+    require(
+        set((folder / "SHA256SUMS").read_text().splitlines()) == expected,
+        "second NXP Onity checksums",
+    )
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
@@ -396,19 +532,39 @@ def second_nxp_onity_snapshot():
     dump = (folder / "hf-mf-DB60FB70-dump-capture29.bin").read_bytes()
     keys = (folder / "hf-mf-DB60FB70-key-capture29.bin").read_bytes()
     require(len(dump) == 72 * 16 and len(keys) == 18 * 12, "second NXP Onity full dump")
-    require(dump[:16] == bytes.fromhex("DB60FB7030880400C813002000000025"), "second NXP Onity UID block")
-    require(dump[4 * 16:5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"), "second NXP Onity block 4")
-    require(dump[5 * 16:6 * 16] == bytes.fromhex("002011C182000DE0C4BAE6BE3F395000"), "second NXP Onity block 5")
-    require(dump[7 * 16:8 * 16] == bytes.fromhex("8A19D40CF2B5FF0780698A19D40CF2B5"), "second NXP Onity trailer")
-    require(keys[6:12] == keys[108 + 6:108 + 12] == bytes.fromhex("8A19D40CF2B5"), "second NXP Onity sector 1 keys")
-    require("Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(), "complete second NXP Onity dump")
+    require(
+        dump[:16] == bytes.fromhex("DB60FB7030880400C813002000000025"), "second NXP Onity UID block"
+    )
+    require(
+        dump[4 * 16 : 5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"),
+        "second NXP Onity block 4",
+    )
+    require(
+        dump[5 * 16 : 6 * 16] == bytes.fromhex("002011C182000DE0C4BAE6BE3F395000"),
+        "second NXP Onity block 5",
+    )
+    require(
+        dump[7 * 16 : 8 * 16] == bytes.fromhex("8A19D40CF2B5FF0780698A19D40CF2B5"),
+        "second NXP Onity trailer",
+    )
+    require(
+        keys[6:12] == keys[108 + 6 : 108 + 12] == bytes.fromhex("8A19D40CF2B5"),
+        "second NXP Onity sector 1 keys",
+    )
+    require(
+        "Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "complete second NXP Onity dump",
+    )
 
 
 def nxp_dormakaba_snapshot():
     folder = ROOT / "20261225-30"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
-    require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "NXP DORMA/KABA checksums")
+    require(
+        set((folder / "SHA256SUMS").read_text().splitlines()) == expected,
+        "NXP DORMA/KABA checksums",
+    )
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
@@ -418,18 +574,36 @@ def nxp_dormakaba_snapshot():
     dump = (folder / "hf-mf-6BA9925C-dump-capture30.bin").read_bytes()
     keys = (folder / "hf-mf-6BA9925C-key-capture30.bin").read_bytes()
     require(len(dump) == 72 * 16 and len(keys) == 18 * 12, "NXP DORMA/KABA full dump")
-    require(dump[:16] == bytes.fromhex("6BA9925C0C880400C808002000000025"), "NXP DORMA/KABA UID block")
-    require(dump[4 * 16:5 * 16] == bytes.fromhex("EE1D53EFC4C082939FC07E3389CDE1C5"), "NXP DORMA/KABA block 4")
-    require(dump[7 * 16:8 * 16] == bytes.fromhex("F60EADCC27A07877880458FFBF49BDA8"), "NXP DORMA/KABA trailer")
-    require("[9051] Access control - Hotel lodging system [DORMA/KABA]" in (folder / "mad.log").read_text(), "NXP DORMA/KABA MAD")
-    require("Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(), "complete NXP DORMA/KABA dump")
+    require(
+        dump[:16] == bytes.fromhex("6BA9925C0C880400C808002000000025"), "NXP DORMA/KABA UID block"
+    )
+    require(
+        dump[4 * 16 : 5 * 16] == bytes.fromhex("EE1D53EFC4C082939FC07E3389CDE1C5"),
+        "NXP DORMA/KABA block 4",
+    )
+    require(
+        dump[7 * 16 : 8 * 16] == bytes.fromhex("F60EADCC27A07877880458FFBF49BDA8"),
+        "NXP DORMA/KABA trailer",
+    )
+    require(
+        "[9051] Access control - Hotel lodging system [DORMA/KABA]"
+        in (folder / "mad.log").read_text(),
+        "NXP DORMA/KABA MAD",
+    )
+    require(
+        "Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "complete NXP DORMA/KABA dump",
+    )
 
 
 def fourth_fudan_onity_snapshot():
     folder = ROOT / "20261225-31"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
-    require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "fourth Fudan Onity checksums")
+    require(
+        set((folder / "SHA256SUMS").read_text().splitlines()) == expected,
+        "fourth Fudan Onity checksums",
+    )
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
@@ -439,18 +613,36 @@ def fourth_fudan_onity_snapshot():
     dump = (folder / "hf-mf-F9B1994A-dump-capture31.bin").read_bytes()
     keys = (folder / "hf-mf-F9B1994A-key-capture31.bin").read_bytes()
     require(len(dump) == 64 * 16 and len(keys) == 16 * 12, "fourth Fudan Onity full dump")
-    require(dump[:16] == bytes.fromhex("F9B1994A9B0804006263646566676869"), "fourth Fudan Onity UID block")
-    require(dump[4 * 16:5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"), "fourth Fudan Onity block 4")
-    require(dump[7 * 16:8 * 16] == bytes.fromhex("8A19D40CF2B5FF0780698A19D40CF2B5"), "fourth Fudan Onity trailer")
-    require("Dumped 64 / 64 blocks ( ok )" in (folder / "autopwn.log").read_text(), "complete fourth Fudan Onity dump")
-    require("Vendor........... Onity" in (folder / "autopwn.log").read_text(), "fourth Fudan Onity classifier")
+    require(
+        dump[:16] == bytes.fromhex("F9B1994A9B0804006263646566676869"),
+        "fourth Fudan Onity UID block",
+    )
+    require(
+        dump[4 * 16 : 5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"),
+        "fourth Fudan Onity block 4",
+    )
+    require(
+        dump[7 * 16 : 8 * 16] == bytes.fromhex("8A19D40CF2B5FF0780698A19D40CF2B5"),
+        "fourth Fudan Onity trailer",
+    )
+    require(
+        "Dumped 64 / 64 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "complete fourth Fudan Onity dump",
+    )
+    require(
+        "Vendor........... Onity" in (folder / "autopwn.log").read_text(),
+        "fourth Fudan Onity classifier",
+    )
 
 
 def third_nxp_onity_snapshot():
     folder = ROOT / "20261225-32"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
-    require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "third NXP Onity checksums")
+    require(
+        set((folder / "SHA256SUMS").read_text().splitlines()) == expected,
+        "third NXP Onity checksums",
+    )
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
@@ -463,18 +655,34 @@ def third_nxp_onity_snapshot():
     dump = (folder / "hf-mf-FB58FB70-dump-capture32.bin").read_bytes()
     keys = (folder / "hf-mf-FB58FB70-key-capture32.bin").read_bytes()
     require(len(dump) == 72 * 16 and len(keys) == 18 * 12, "third NXP Onity full dump")
-    require(dump[:16] == bytes.fromhex("FB58FB7028880400C813002000000025"), "third NXP Onity UID block")
-    require(dump[4 * 16:5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"), "third NXP Onity block 4")
-    require(dump[7 * 16:8 * 16] == bytes.fromhex("8A19D40CF2B5FF0780698A19D40CF2B5"), "third NXP Onity trailer")
-    require("Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(), "complete third NXP Onity dump")
-    require("Vendor........... Onity" in (folder / "autopwn.log").read_text(), "third NXP Onity classifier")
+    require(
+        dump[:16] == bytes.fromhex("FB58FB7028880400C813002000000025"), "third NXP Onity UID block"
+    )
+    require(
+        dump[4 * 16 : 5 * 16] == bytes.fromhex("4DB20000000000000000000000000000"),
+        "third NXP Onity block 4",
+    )
+    require(
+        dump[7 * 16 : 8 * 16] == bytes.fromhex("8A19D40CF2B5FF0780698A19D40CF2B5"),
+        "third NXP Onity trailer",
+    )
+    require(
+        "Dumped 72 / 72 blocks ( ok )" in (folder / "autopwn.log").read_text(),
+        "complete third NXP Onity dump",
+    )
+    require(
+        "Vendor........... Onity" in (folder / "autopwn.log").read_text(),
+        "third NXP Onity classifier",
+    )
 
 
 def static_nonce_factory_snapshot():
     folder = ROOT / "20261225-33"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
     expected = {hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files}
-    require(set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "static nonce checksums")
+    require(
+        set((folder / "SHA256SUMS").read_text().splitlines()) == expected, "static nonce checksums"
+    )
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))
@@ -483,19 +691,36 @@ def static_nonce_factory_snapshot():
         require(any(row[2] == "Tag" and row[4].startswith("EDE1BC1A") for row in rows[1:]), path)
     before = (folder / "hf-mf-EDE1BC1A-dump-capture33.bin").read_bytes()
     after = (folder / "hf-mf-EDE1BC1A-dump-capture33-after.bin").read_bytes()
-    require(len(before) == len(after) == 64 * 16 and before == after, "static nonce full restoration")
-    require(before[:16] == bytes.fromhex("EDE1BC1AAA0804006263646566676869"), "static nonce UID block")
-    require(before[4 * 16:6 * 16] == bytes(32), "static nonce blank scratch blocks")
-    require((folder / "hf-mf-EDE1BC1A-key-capture33.bin").read_bytes() ==
-            (folder / "hf-mf-EDE1BC1A-key-capture33-after.bin").read_bytes(), "static nonce key restoration")
-    require("Static nonce....... 01200145" in (folder / "autopwn.log").read_text(), "static nonce fingerprint")
+    require(
+        len(before) == len(after) == 64 * 16 and before == after, "static nonce full restoration"
+    )
+    require(
+        before[:16] == bytes.fromhex("EDE1BC1AAA0804006263646566676869"), "static nonce UID block"
+    )
+    require(before[4 * 16 : 6 * 16] == bytes(32), "static nonce blank scratch blocks")
+    require(
+        (folder / "hf-mf-EDE1BC1A-key-capture33.bin").read_bytes()
+        == (folder / "hf-mf-EDE1BC1A-key-capture33-after.bin").read_bytes(),
+        "static nonce key restoration",
+    )
+    require(
+        "Static nonce....... 01200145" in (folder / "autopwn.log").read_text(),
+        "static nonce fingerprint",
+    )
     log = (folder / "operations.log").read_text()
-    for marker in ("set value to : 100", "Value incremented by : 10",
-                   "Value decremented by : 3", "Transfer block no 4 to block 5",
-                   "Dec ...... : 107"):
+    for marker in (
+        "set value to : 100",
+        "Value incremented by : 10",
+        "Value decremented by : 3",
+        "Transfer block no 4 to block 5",
+        "Dec ...... : 107",
+    ):
         require(marker in log, ("static nonce value transition", marker))
     require(log.count("Write ( ok )") == 4, "static nonce write transitions")
-    require("Dumped 64 / 64 blocks ( ok )" in (folder / "after-autopwn.log").read_text(), "static nonce final dump")
+    require(
+        "Dumped 64 / 64 blocks ( ok )" in (folder / "after-autopwn.log").read_text(),
+        "static nonce final dump",
+    )
 
 
 def fudan():

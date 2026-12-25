@@ -25,12 +25,8 @@ def verify():
         folder = ROOT / batch
         traces = sorted(folder.glob("*.trace"))
         assert len(traces) == count, batch
-        expected_files = {p.name for p in traces} | {
-            p.with_suffix(".tsv").name for p in traces
-        }
-        actual_files = {
-            p.name for p in folder.iterdir() if p.suffix in (".trace", ".tsv")
-        }
+        expected_files = {p.name for p in traces} | {p.with_suffix(".tsv").name for p in traces}
+        actual_files = {p.name for p in folder.iterdir() if p.suffix in (".trace", ".tsv")}
         assert expected_files == actual_files, batch
         manifest = (folder / "SHA256SUMS").read_text().splitlines()
         hashes = {

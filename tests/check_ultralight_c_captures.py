@@ -82,19 +82,22 @@ def verify_compatibility_write() -> None:
 
 
 def verify_protected_boundary() -> None:
-    assert last_tag_frame("20261224-08", "read-page04").startswith(
-        "020000100006011011FF0000"
-    )
+    assert last_tag_frame("20261224-08", "read-page04").startswith("020000100006011011FF0000")
     for page in ("28", "2b", "2c", "2f", "30", "3f", "40", "ff"):
         assert last_tag_frame("20261224-08", f"read-page{page}") == "00"
     assert last_tag_frame("20261224-09", "read-page00").startswith(
         "04C84E0AE2027C801C480F00534C544F"
     )
-    for name in ("read-page04", "read-page05", "read-page28", "read-page2b", "unauth-write-page04", "read-page04-after-write"):
+    for name in (
+        "read-page04",
+        "read-page05",
+        "read-page28",
+        "read-page2b",
+        "unauth-write-page04",
+        "read-page04-after-write",
+    ):
         assert last_tag_frame("20261224-09", name) == "00"
-    assert last_tag_frame("20261224-10", "read-page04").startswith(
-        "0AD5B9C8085080735813FA00"
-    )
+    assert last_tag_frame("20261224-10", "read-page04").startswith("0AD5B9C8085080735813FA00")
     for name in ("read-page28", "read-page2b"):
         assert last_tag_frame("20261224-10", name) == "00"
 
@@ -102,17 +105,28 @@ def verify_protected_boundary() -> None:
 def verify_authenticated_transitions() -> None:
     batch = "20261224-11"
     for name in (
-        "default-key-auth", "auth-protected-mode", "write-only-auth",
-        "new-key-after-change", "new-key-after-real-change",
-        "default-key-after-restore", "auth-after-key-lock",
+        "default-key-auth",
+        "auth-protected-mode",
+        "write-only-auth",
+        "new-key-after-change",
+        "new-key-after-real-change",
+        "default-key-after-restore",
+        "auth-after-key-lock",
     ):
         assert len(last_tag_frame(batch, name)) == 22, name
     for name in (
-        "wrong-byte-order-auth", "zero-key-auth", "old-key-after-real-change",
-        "changed-key-after-restore", "protected-read-page04",
-        "protected-write-page04", "write-only-unauth-write-page04",
-        "counter-overflow-attempt", "write-locked-page16",
-        "write-locked-page32", "write-locked-auth0", "write-locked-auth1",
+        "wrong-byte-order-auth",
+        "zero-key-auth",
+        "old-key-after-real-change",
+        "changed-key-after-restore",
+        "protected-read-page04",
+        "protected-write-page04",
+        "write-only-unauth-write-page04",
+        "counter-overflow-attempt",
+        "write-locked-page16",
+        "write-locked-page32",
+        "write-locked-auth0",
+        "write-locked-auth1",
         "write-locked-key-page",
     ):
         assert last_tag_frame(batch, name) == "00", name
@@ -125,9 +139,13 @@ def verify_authenticated_transitions() -> None:
     assert last_tag_frame(batch, "counter-read-fffe").startswith("FEFF0000")
     assert last_tag_frame(batch, "counter-read-ffff").startswith("FFFF0000")
     assert last_tag_frame(batch, "counter-read-after-overflow").startswith("FFFF0000")
-    assert last_tag_frame(batch, "final-high-lock-read").startswith("53FF0000FFFF00003000000000000000")
+    assert last_tag_frame(batch, "final-high-lock-read").startswith(
+        "53FF0000FFFF00003000000000000000"
+    )
     assert last_tag_frame(batch, "verify-restored-page04").startswith("02000010")
-    assert last_tag_frame(batch, "verify-restored-config").startswith("00000000000000003000000000000000")
+    assert last_tag_frame(batch, "verify-restored-config").startswith(
+        "00000000000000003000000000000000"
+    )
     assert last_tag_frame(batch, "final-read-page27").startswith("0000000053FF0000FFFF000030000000")
     assert last_tag_frame(batch, "final-read-page29").startswith("FFFF0000300000000000000004BF6C5F")
     assert last_tag_frame(batch, "final-read-page2b").startswith("0000000004BF6C5FDABF7B809E480000")
@@ -154,12 +172,21 @@ def verify_feiju_protection() -> None:
     batch = "20261224-13"
     assert last_tag_frame(batch, "read-page00").startswith("045A2CFA08B92A811A480F00534C544F")
     for name in (
-        "read-page04", "read-page27", "read-page28", "read-page2b",
-        "read-page2c", "read-page30", "default-key-fail",
-        "unauth-write-page04", "write-locked-otp", "read-page04-after-write",
+        "read-page04",
+        "read-page27",
+        "read-page28",
+        "read-page2b",
+        "read-page2c",
+        "read-page30",
+        "default-key-fail",
+        "unauth-write-page04",
+        "write-locked-otp",
+        "read-page04-after-write",
     ):
         assert last_tag_frame(batch, name) == "00", name
-    assert last_tag_frame(batch, "verify-otp-and-lock").startswith("045A2CFA08B92A811A480F00534C544F")
+    assert last_tag_frame(batch, "verify-otp-and-lock").startswith(
+        "045A2CFA08B92A811A480F00534C544F"
+    )
     for name in ("get-version", "fast-read"):
         with (ROOT / batch / f"{name}.tsv").open(newline="") as stream:
             rows = list(csv.DictReader(stream, delimiter="\t"))
@@ -169,11 +196,19 @@ def verify_feiju_protection() -> None:
 def verify_nxp_salto_control() -> None:
     batch = "20261224-14"
     assert last_tag_frame(batch, "read-page00").startswith("045ADF09EA027C8014480F00534C544F")
-    assert last_tag_frame(batch, "verify-otp-and-lock").startswith("045ADF09EA027C8014480F00534C544F")
+    assert last_tag_frame(batch, "verify-otp-and-lock").startswith(
+        "045ADF09EA027C8014480F00534C544F"
+    )
     for name in (
-        "read-page04", "read-page28", "read-page2c", "read-page30",
-        "get-version", "fast-read", "default-key-fail",
-        "unauth-write-page04", "write-locked-otp",
+        "read-page04",
+        "read-page28",
+        "read-page2c",
+        "read-page30",
+        "get-version",
+        "fast-read",
+        "default-key-fail",
+        "unauth-write-page04",
+        "write-locked-otp",
     ):
         assert last_tag_frame(batch, name) == "00", name
 
@@ -204,10 +239,20 @@ def verify_page0d_boundary() -> None:
     batch = "20261224-17"
     assert last_tag_frame(batch, "read-page00").startswith("044C64A48A4878803A48000000000000")
     assert last_tag_frame(batch, "read-page09") == "00000000044C64A48A4878803A480000DDE8"
-    for name in ("read-page0a", "read-page0b", "read-page0c", "read-page10",
-                 "read-page27", "read-page28", "read-page2b", "default-key-fail",
-                 "write-page0c", "restore-page0c", "write-page0d-unauth",
-                 "read-page0a-after-denied-write"):
+    for name in (
+        "read-page0a",
+        "read-page0b",
+        "read-page0c",
+        "read-page10",
+        "read-page27",
+        "read-page28",
+        "read-page2b",
+        "default-key-fail",
+        "write-page0c",
+        "restore-page0c",
+        "write-page0d-unauth",
+        "read-page0a-after-denied-write",
+    ):
         assert last_tag_frame(batch, name) == "00", name
     assert last_tag_frame(batch, "read-page0c-written") == last_tag_frame(batch, "read-page09")
     assert last_tag_frame(batch, "verify-page0c-restored") == last_tag_frame(batch, "read-page09")
@@ -219,13 +264,23 @@ def verify_second_page0d_boundary() -> None:
     assert last_tag_frame(batch, "read-page00").startswith("040EB2306ACF7C805948000000000000")
     assert last_tag_frame(batch, "read-page04") == initial
     assert last_tag_frame(batch, "write-page04") == "0A"
-    assert last_tag_frame(batch, "read-page04-after-write") == "112233440006011011FF000000000000374C"
+    assert (
+        last_tag_frame(batch, "read-page04-after-write") == "112233440006011011FF000000000000374C"
+    )
     assert last_tag_frame(batch, "restore-page04") == "0A"
     assert last_tag_frame(batch, "verify-page04-restored") == initial
     assert last_tag_frame(batch, "read-page09") == last_tag_frame(batch, "verify-page0c-unchanged")
-    for name in ("read-page0a", "read-page10", "read-page27", "read-page28",
-                 "read-page2b", "get-version", "fast-read", "default-key-fail",
-                 "write-page0c-unauth"):
+    for name in (
+        "read-page0a",
+        "read-page10",
+        "read-page27",
+        "read-page28",
+        "read-page2b",
+        "get-version",
+        "fast-read",
+        "default-key-fail",
+        "write-page0c-unauth",
+    ):
         assert last_tag_frame(batch, name) == "00", name
 
 
@@ -233,7 +288,9 @@ def verify_third_page0d_boundary() -> None:
     batch = "20261225-19"
     assert last_tag_frame(batch, "read-page00").startswith("04459059FACE7C80C848000000000000")
     assert last_tag_frame(batch, "read-page04") == "020000100006011011FF0000000000007075"
-    assert last_tag_frame(batch, "read-page04-after-auth-fail") == last_tag_frame(batch, "read-page04")
+    assert last_tag_frame(batch, "read-page04-after-auth-fail") == last_tag_frame(
+        batch, "read-page04"
+    )
     assert last_tag_frame(batch, "read-page09") == "0000000004459059FACE7C80C84800008313"
     for name in ("read-page0a", "read-page27", "read-page28", "default-key-attempt"):
         assert last_tag_frame(batch, name) == "00", name
@@ -243,7 +300,9 @@ def verify_distinct_page04_data() -> None:
     batch = "20261225-20"
     assert last_tag_frame(batch, "read-page00").startswith("04AB391EC2737A804B48000000000000")
     assert last_tag_frame(batch, "read-page04") == "02D7C8000000000000000000000000003081"
-    assert last_tag_frame(batch, "read-page04-after-auth-fail") == last_tag_frame(batch, "read-page04")
+    assert last_tag_frame(batch, "read-page04-after-auth-fail") == last_tag_frame(
+        batch, "read-page04"
+    )
     assert last_tag_frame(batch, "read-page09") == "0000000004AB391EC2737A804B480000730D"
     for name in ("read-page0a", "read-page28", "default-key-attempt"):
         assert last_tag_frame(batch, name) == "00", name
@@ -253,7 +312,9 @@ def verify_zero_page04_specimen() -> None:
     batch = "20261225-21"
     assert last_tag_frame(batch, "read-page00").startswith("0468C92DA2AC7B80F548000000000000")
     assert last_tag_frame(batch, "read-page04") == "000000000000000000000000000000003749"
-    assert last_tag_frame(batch, "read-page04-after-auth-fail") == last_tag_frame(batch, "read-page04")
+    assert last_tag_frame(batch, "read-page04-after-auth-fail") == last_tag_frame(
+        batch, "read-page04"
+    )
     assert last_tag_frame(batch, "read-page09") == "000000000468C92DA2AC7B80F5480000CC0A"
     for name in ("read-page0a", "read-page28", "default-key-attempt"):
         assert last_tag_frame(batch, name) == "00", name
@@ -263,7 +324,9 @@ def verify_second_d7c8_specimen() -> None:
     batch = "20261225-22"
     assert last_tag_frame(batch, "read-page00").startswith("0487D2D9CA737A804348000000000000")
     assert last_tag_frame(batch, "read-page04") == "02D7C8000000000000000000000000003081"
-    assert last_tag_frame(batch, "read-page04-after-auth-fail") == last_tag_frame(batch, "read-page04")
+    assert last_tag_frame(batch, "read-page04-after-auth-fail") == last_tag_frame(
+        batch, "read-page04"
+    )
     assert last_tag_frame(batch, "read-page09") == "000000000487D2D9CA737A80434800004C4C"
     for name in ("read-page0a", "read-page28", "default-key-attempt"):
         assert last_tag_frame(batch, name) == "00", name
@@ -273,7 +336,9 @@ def verify_another_page0d_specimen() -> None:
     batch = "20261225-23"
     assert last_tag_frame(batch, "read-page00").startswith("046011FD32F47B803D48000000000000")
     assert last_tag_frame(batch, "read-page04") == "020000100006011011FF0000000000007075"
-    assert last_tag_frame(batch, "read-page04-after-auth-fail") == last_tag_frame(batch, "read-page04")
+    assert last_tag_frame(batch, "read-page04-after-auth-fail") == last_tag_frame(
+        batch, "read-page04"
+    )
     assert last_tag_frame(batch, "read-page09") == "00000000046011FD32F47B803D48000008C1"
     for name in ("read-page0a", "read-page28", "default-key-attempt"):
         assert last_tag_frame(batch, name) == "00", name
@@ -285,7 +350,9 @@ def verify_populated_page0d_specimen() -> None:
     assert last_tag_frame(batch, "read-page04") == "33313237343130383038323431313038FC47"
     assert last_tag_frame(batch, "read-page08") == "323431303030310004E086EA729F78804F39"
     assert last_tag_frame(batch, "read-page09") == "3030310004E086EA729F7880154800000228"
-    assert last_tag_frame(batch, "read-page04-after-auth-fail") == last_tag_frame(batch, "read-page04")
+    assert last_tag_frame(batch, "read-page04-after-auth-fail") == last_tag_frame(
+        batch, "read-page04"
+    )
     assert last_tag_frame(batch, "final-read-page04") == last_tag_frame(batch, "read-page04")
     for name in ("read-page0a", "read-page0c", "read-page28", "default-key-attempt"):
         assert last_tag_frame(batch, name) == "00", name
@@ -297,10 +364,22 @@ def verify_page06_boundary_specimen() -> None:
     assert last_tag_frame(batch, "read-page01") == "CA287A801848000004FA90E6CA287A8071BD"
     assert last_tag_frame(batch, "read-page02") == "1848000004FA90E6CA287A80184800009A18"
     assert last_tag_frame(batch, "final-read-page00") == last_tag_frame(batch, "read-page00")
-    for name in ("read-page03", "read-page04", "read-page05", "read-page06",
-                 "read-page07", "read-page08", "read-page09", "read-page0a",
-                 "read-page28", "default-key-attempt", "get-version", "fast-read",
-                 "provided-key-attempt", "provided-key-swapped-attempt"):
+    for name in (
+        "read-page03",
+        "read-page04",
+        "read-page05",
+        "read-page06",
+        "read-page07",
+        "read-page08",
+        "read-page09",
+        "read-page0a",
+        "read-page28",
+        "default-key-attempt",
+        "get-version",
+        "fast-read",
+        "provided-key-attempt",
+        "provided-key-swapped-attempt",
+    ):
         assert last_tag_frame(batch, name) == "00", name
 
 
@@ -310,10 +389,22 @@ def verify_second_page06_boundary_specimen() -> None:
     assert last_tag_frame(batch, "read-page01") == "DA287A800848000004C4145CDA287A80C99D"
     assert last_tag_frame(batch, "read-page02") == "0848000004C4145CDA287A8008480000F9C1"
     assert last_tag_frame(batch, "final-read-page00") == last_tag_frame(batch, "read-page00")
-    for name in ("read-page03", "read-page04", "read-page05", "read-page06",
-                 "read-page07", "read-page08", "read-page09", "read-page0a",
-                 "read-page28", "default-key-attempt", "get-version", "fast-read",
-                 "provided-key-attempt", "provided-key-swapped-attempt"):
+    for name in (
+        "read-page03",
+        "read-page04",
+        "read-page05",
+        "read-page06",
+        "read-page07",
+        "read-page08",
+        "read-page09",
+        "read-page0a",
+        "read-page28",
+        "default-key-attempt",
+        "get-version",
+        "fast-read",
+        "provided-key-attempt",
+        "provided-key-swapped-attempt",
+    ):
         assert last_tag_frame(batch, name) == "00", name
 
 
@@ -321,14 +412,16 @@ def verify_supplied_key_success(batch: str, uid_prefix: str) -> None:
     folder = ROOT / batch
     assert len(last_tag_frame(batch, "provided-key-attempt")) == 22
     assert last_tag_frame(batch, "provided-key-attempt") != "00"
-    read_name = "authenticated-read-page0a-retry" if batch == "20261225-18" else "authenticated-read-page0a"
+    read_name = (
+        "authenticated-read-page0a-retry" if batch == "20261225-18" else "authenticated-read-page0a"
+    )
     assert len(last_tag_frame(batch, read_name)) == 36
     assert last_tag_frame(batch, "authenticated-read-page2c") == "00"
     assert last_tag_frame(batch, "read-page0a-after-auth-reset") == "00"
     dump = (folder / "provided-key-dump.bin").read_bytes()
     assert len(dump) == 248
     assert dump[56:64].hex().upper().startswith(uid_prefix[:6])
-    assert dump[56 + 42 * 4:56 + 44 * 4] == bytes.fromhex("0A00000000000000")
+    assert dump[56 + 42 * 4 : 56 + 44 * 4] == bytes.fromhex("0A00000000000000")
     manifest = (folder / "DUMP_SHA256SUMS").read_text().splitlines()
     assert set(manifest) == {
         hashlib.sha256((folder / name).read_bytes()).hexdigest() + "  " + name
@@ -375,7 +468,7 @@ def verify_key_provenance_indexes() -> None:
             dump = (ROOT / batch / "provided-key-dump.bin").read_bytes()
             supplied_bytes = bytes.fromhex(key)
             stored_bytes = supplied_bytes[:8][::-1] + supplied_bytes[8:][::-1]
-            assert dump[56 + 44 * 4:56 + 48 * 4] == stored_bytes
+            assert dump[56 + 44 * 4 : 56 + 48 * 4] == stored_bytes
         elif uid in rejected:
             assert key_row["status"] == "rejected-both-orders-not-saflok-by-user-rule"
             assert row["issuer_classification"] == "not Saflok by key test"
@@ -393,19 +486,30 @@ def verify_zero_data_page0d_specimen() -> None:
     assert last_tag_frame(batch, "read-page04") == "000000000000000000000000000000003749"
     assert last_tag_frame(batch, "read-page09") == "00000000048F434082217A805948000027B7"
     assert last_tag_frame(batch, "final-read-page00") == last_tag_frame(batch, "read-page00")
-    for name in ("read-page0a", "read-page0b", "read-page0c", "read-page28",
-                 "default-key-attempt", "get-version", "fast-read"):
+    for name in (
+        "read-page0a",
+        "read-page0b",
+        "read-page0c",
+        "read-page28",
+        "default-key-attempt",
+        "get-version",
+        "fast-read",
+    ):
         assert last_tag_frame(batch, name) == "00", name
     assert last_tag_frame(batch, "provided-key-attempt") == "00CA18611EFE3A81E2BE56"
-    assert last_tag_frame(batch, "authenticated-read-page0a") == "000000000000000000000000000000003749"
-    assert last_tag_frame(batch, "authenticated-read-page28") == "00000000000000000A00000000000000E46F"
+    assert (
+        last_tag_frame(batch, "authenticated-read-page0a") == "000000000000000000000000000000003749"
+    )
+    assert (
+        last_tag_frame(batch, "authenticated-read-page28") == "00000000000000000A00000000000000E46F"
+    )
     for name in ("authenticated-read-page2c", "read-page0a-after-auth-reset"):
         assert last_tag_frame(batch, name) == "00", name
     folder = ROOT / batch
     dump = (folder / "provided-key-dump.bin").read_bytes()
     assert len(dump) == 248
     assert dump[56:64] == bytes.fromhex("048F434082217A80")
-    assert dump[56 + 42 * 4:56 + 44 * 4] == bytes.fromhex("0A00000000000000")
+    assert dump[56 + 42 * 4 : 56 + 44 * 4] == bytes.fromhex("0A00000000000000")
     manifest = (folder / "DUMP_SHA256SUMS").read_text().splitlines()
     assert set(manifest) == {
         hashlib.sha256((folder / name).read_bytes()).hexdigest() + "  " + name
@@ -469,10 +573,12 @@ if __name__ == "__main__":
     verify_page06_boundary_specimen()
     verify_second_page06_boundary_specimen()
     verify_zero_data_page0d_specimen()
-    for batch, uid in (("20261225-18", "040EB26ACF7C80"),
-                       ("20261225-19", "044590FACE7C80"),
-                       ("20261225-20", "04AB39C2737A80"),
-                       ("20261225-22", "0487D2CA737A80")):
+    for batch, uid in (
+        ("20261225-18", "040EB26ACF7C80"),
+        ("20261225-19", "044590FACE7C80"),
+        ("20261225-20", "04AB39C2737A80"),
+        ("20261225-22", "0487D2CA737A80"),
+    ):
         verify_supplied_key_success(batch, uid)
     verify_key_provenance_indexes()
     print(f"628 sessions, {count} frames")

@@ -36,9 +36,7 @@ def expected_sessions():
     for size in range(1, 5):
         uid = "2A87010FA3"
         prefix, suffix = uid[: 2 * size], uid[2 * size :]
-        second[f"prefix-select-{size}"] = (
-            f">26 <0400 >93{size + 2}0{prefix} <{suffix} {select}"
-        )
+        second[f"prefix-select-{size}"] = f">26 <0400 >93{size + 2}0{prefix} <{suffix} {select}"
     for name, command in {
         "read-reselect": "300426EE",
         "write-reselect": "A0047BF7",
@@ -104,9 +102,7 @@ def check_frames(raw, rows, expected=None, allow_full_byte_short=False):
             str(bits),
             data,
         ]:
-            raise ValueError(
-                f"frame {index} differs from recording or expected session"
-            )
+            raise ValueError(f"frame {index} differs from recording or expected session")
         if start < previous or duration == 0:
             raise ValueError(f"invalid timing at frame {index}")
         previous = start + duration
@@ -156,20 +152,14 @@ def verify(root=ROOT):
             names.add("client.tsv")
         actual = {p.name for p in folder.iterdir() if p.suffix in (".trace", ".tsv")}
         manifest = (folder / "SHA256SUMS").read_text().splitlines()
-        hashes = {
-            hashlib.sha256((folder / n).read_bytes()).hexdigest() + "  " + n
-            for n in names
-        }
+        hashes = {hashlib.sha256((folder / n).read_bytes()).hexdigest() + "  " + n for n in names}
         if names != actual or set(manifest) != hashes or len(manifest) != len(names):
             raise ValueError(f"{batch}: file inventory or checksum mismatch")
         for name, expected in sessions.items():
             raw = (folder / (name + ".trace")).read_bytes()
             with (folder / (name + ".tsv")).open(newline="") as stream:
                 rows = csv.reader(stream, delimiter="\t")
-                if (
-                    next(rows, None)
-                    != "start_ticks end_ticks source bits data_hex".split()
-                ):
+                if next(rows, None) != "start_ticks end_ticks source bits data_hex".split():
                     raise ValueError(f"{name}: bad header")
                 try:
                     total += check_frames(raw, rows, expected)

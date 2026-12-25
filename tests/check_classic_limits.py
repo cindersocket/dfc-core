@@ -26,9 +26,7 @@ def verify():
         outside = result < low or result > high
         replies = ["0A", "04", "-"] if outside else ["0A", "-", "0A"]
         ops = [opcode, amount.to_bytes(4, "little").hex().upper(), "B004"]
-        require(
-            s[label + "-seed"] == ("A", ["A004", value(start)], ["0A", "0A"]), label
-        )
+        require(s[label + "-seed"] == ("A", ["A004", value(start)], ["0A", "0A"]), label)
         require(s[label + "-before"][2] == [value(start)], label)
         require(s[label + "-op"] == ("A", ops, replies), label)
         require(s[label + "-after"][2] == [value(start if outside else result)], label)

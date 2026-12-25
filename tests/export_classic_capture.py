@@ -20,7 +20,9 @@ def export(path):
             raise ValueError(f"{path}: incomplete frame")
         data = raw[offset + 8 : offset + 8 + size]
         bits = 7 if size == 1 and data in (b"\x26", b"\x52") and not flags & 0x8000 else 8 * size
-        rows.append((start, start + duration, "Tag" if flags & 0x8000 else "Rdr", bits, data.hex().upper()))
+        rows.append(
+            (start, start + duration, "Tag" if flags & 0x8000 else "Rdr", bits, data.hex().upper())
+        )
         offset = end
     with path.with_suffix(".tsv").open("w", newline="") as stream:
         writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
