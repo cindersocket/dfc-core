@@ -44,7 +44,18 @@ def repository_markdown(root: Path) -> list[Path]:
 def broken_links(root: Path) -> list[str]:
     failures: list[str] = []
     for document in repository_markdown(root):
+        fence: str | None = None
         for number, line in enumerate(document.read_text(encoding="utf-8").splitlines(), 1):
+            marker = re.match(r"^\s*(`{3,}|~{3,})", line)
+            if marker:
+                current = marker.group(1)
+                if fence is None:
+                    fence = current
+                elif current[0] == fence[0] and len(current) >= len(fence):
+                    fence = None
+                continue
+            if fence is not None:
+                continue
             for raw in LINK.findall(line):
                 destination = raw.split("#", 1)[0].strip().strip("<>")
                 if not destination or "://" in destination or destination.startswith("mailto:"):

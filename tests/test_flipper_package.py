@@ -25,9 +25,7 @@ class FlipperPackageTests(unittest.TestCase):
             package_root = app_root / "lib/dfc-core"
             manifest = STAGER.stage(package_root)
 
-            release_version = json.loads((ROOT / "release-artifacts.json").read_text())[
-                "version"
-            ]
+            release_version = json.loads((ROOT / "release-artifacts.json").read_text())["version"]
             self.assertEqual(manifest["version"], release_version)
             self.assertEqual(
                 set(manifest["core_sources"] + manifest["text_codec_sources"]),
@@ -39,18 +37,14 @@ class FlipperPackageTests(unittest.TestCase):
                 <= set(manifest["core_sources"])
             )
             self.assertTrue(
-                (
-                    package_root / "src/dfc_emulator_native_command_registry.inc"
-                ).is_file()
+                (package_root / "src/dfc_emulator_native_command_registry.inc").is_file()
             )
             for source in manifest["core_sources"] + manifest["text_codec_sources"]:
                 self.assertTrue((package_root / source).is_file(), source)
             for excluded in ("tests", "bindings", "examples", ".git", "dependencies"):
                 self.assertFalse((package_root / excluded).exists(), excluded)
 
-            staged = json.loads(
-                (package_root / "manifest.json").read_text(encoding="utf-8")
-            )
+            staged = json.loads((package_root / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(staged, manifest)
             self.assertTrue((package_root / "README.md").is_file())
             self.assertTrue((package_root / "LICENSE").is_file())
@@ -60,9 +54,7 @@ class FlipperPackageTests(unittest.TestCase):
             app_root = Path(temporary) / "app"
             package_root = app_root / "lib/dfc-core"
             manifest = STAGER.stage(package_root)
-            helper = (package_root / "ports/flipper/dfc_core.fam").read_text(
-                encoding="utf-8"
-            )
+            helper = (package_root / "ports/flipper/dfc_core.fam").read_text(encoding="utf-8")
             namespace = {"Lib": lambda **kwargs: kwargs}
             exec(compile(helper, "dfc_core.fam", "exec"), namespace)  # noqa: S102
 
@@ -77,9 +69,7 @@ class FlipperPackageTests(unittest.TestCase):
         tiny = ROOT / "dependencies/tiny-crypto-c/src"
         compiler = shutil.which("cc")
         if not tiny.is_dir() or compiler is None:
-            self.skipTest(
-                "link check needs the pinned tiny-crypto-c checkout and a C compiler"
-            )
+            self.skipTest("link check needs the pinned tiny-crypto-c checkout and a C compiler")
         with tempfile.TemporaryDirectory() as temporary:
             package = Path(temporary) / "package"
             manifest = STAGER.stage(package)
@@ -116,8 +106,7 @@ class FlipperPackageTests(unittest.TestCase):
                 ),
                 *(
                     str(package / source)
-                    for source in manifest["core_sources"]
-                    + manifest["text_codec_sources"]
+                    for source in manifest["core_sources"] + manifest["text_codec_sources"]
                 ),
                 *(str(tiny / source) for source in tiny_sources),
                 str(ROOT / "port/host/dfc_port_host.c"),
@@ -128,9 +117,7 @@ class FlipperPackageTests(unittest.TestCase):
             ]
             build = subprocess.run(command, check=False, capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stderr)
-            subprocess.run(
-                [str(Path(temporary) / "smoke")], check=True, capture_output=True
-            )
+            subprocess.run([str(Path(temporary) / "smoke")], check=True, capture_output=True)
 
     def test_stage_rejects_nonempty_or_in_tree_destinations(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
