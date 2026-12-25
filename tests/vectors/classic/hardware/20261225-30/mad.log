@@ -1,0 +1,44 @@
+[=] Session log /Users/cindersocket/.proxmark3/logs/log_20261225011307.txt
+[+] loaded `/Users/cindersocket/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf mad -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-30/hf-mf-6BA9925C-dump-capture30.bin -v
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf mf mad -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-30/hf-mf-6BA9925C-dump-capture30.bin -v
+[+] Loaded 1152 bytes from binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-30/hf-mf-6BA9925C-dump-capture30.bin`
+[=] File size 1152 bytes, file blocks 72 (0x48)
+
+[=] --- MIFARE App Directory Information ----------------
+[+] Loaded file `/Users/cindersocket/Projects/proxmark3/client/resources/mad.json` 1959 records ( ok )
+
+[=] ------------ MAD v1 details -------------
+[+] GPB....... 0xC1
+[+] Version... 1
+[+] CRC8...... 0x6F ( ok )
+[+] Multi application card
+[+] Card publisher sector 0x01
+
+[=] ---------------- Listing ----------------
+[=]  00 MAD v1
+[=]  01 [9051] Access control - Hotel lodging system [DORMA/KABA]
+[+]      MAD................. 0x9051
+[+]      Application......... Access control - Hotel lodging system
+[+]      Company............. DORMA/KABA
+[+]      Service provider.... DORMA/KABA
+[+]      System integrator... DORMA/KABA
+[=]  02 [9051] continuation
+[=]  03 [0000] free
+[=]  04 [0000] free
+[=]  05 [0000] free
+[=]  06 [0000] free
+[=]  07 [0000] free
+[=]  08 [0000] free
+[=]  09 [0000] free
+[=]  10 [0000] free
+[=]  11 [0000] free
+[=]  12 [0000] free
+[=]  13 [0000] free
+[=]  14 [0000] free
+[=]  15 [0000] free

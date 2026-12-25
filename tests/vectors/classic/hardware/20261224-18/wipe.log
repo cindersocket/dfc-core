@@ -1,0 +1,79 @@
+[+] loaded `/Users/cindersocket/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf wipe -f /Users/cindersocket/hf-mf-F5C41D45-key.bin
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf mf wipe -f /Users/cindersocket/hf-mf-F5C41D45-key.bin
+[=] Loaded keys matching MIFARE Classic 1K
+[=] Skipping sector 0 / block 0
+
+[=]  blk | 
+[=] -----+------------------------------------------------------------
+[=]    1 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]    2 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]    3 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]    4 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]    5 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]    6 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]    7 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]    8 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]    9 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   10 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   11 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   12 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   13 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   14 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   15 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   16 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   17 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   18 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   19 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   20 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   21 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   22 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   23 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   24 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   25 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   26 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   27 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   28 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   29 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   30 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   31 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   32 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   33 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   34 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   35 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   36 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   37 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   38 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   39 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   40 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   41 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   42 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   43 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   44 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   45 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   46 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   47 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   48 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   49 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   50 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   51 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   52 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   53 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   54 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   55 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   56 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   57 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   58 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   59 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=]   60 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   61 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   62 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 - key B ( ok )
+[=]   63 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF - key B ( ok )
+[=] -----+------------------------------------------------------------
+
+[=] Done!

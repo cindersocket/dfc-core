@@ -1,0 +1,50 @@
+[+] loaded `/Users/cindersocket/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf autopwn -s 1 -b -k FFFFFFFFFFFF
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mf autopwn -s 1 -b -k FFFFFFFFFFFF
+
+[+] loaded 13 user keys
+[+] loaded 64 hardcoded keys
+[=] Running strategy 1
+
+[+] -----+-----+--------------+---+--------------+----
+[+]  Sec | Blk | key A        |res| key B        |res
+[+] -----+-----+--------------+---+--------------+----
+[+]  000 | 003 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+]  001 | 007 | 2A2C13CC242A | D | FFFFFFFFFFFF | D 
+[+]  002 | 011 | FFFFFFFFFFFF | D | FFFFFFFFFFFF | D 
+[+]  003 | 015 | FFFFFFFFFFFF | D | FFFFFFFFFFFF | D 
+[+]  004 | 019 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+]  005 | 023 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+]  006 | 027 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+]  007 | 031 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+]  008 | 035 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+]  009 | 039 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+]  010 | 043 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+]  011 | 047 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+]  012 | 051 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+]  013 | 055 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+]  014 | 059 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+]  015 | 063 | 216266CDE4DB | D | FFFFFFFFFFFF | D 
+[+] -----+-----+--------------+---+--------------+----
+[=] --  D:Dictionary / S:darkSide / U:User / R:Reused / N:Nested  --
+[=] --  H:Hardnested / C:statiCnested / A:keyA                    --
+
+
+[+] Generating binary key file
+[+] Found keys have been dumped to `/Users/cindersocket/hf-mf-F5C41D45-key.bin`
+[=] --[ FFFFFFFFFFFF ]-- has been inserted for unknown keys where res is 0
+[=] Transferring keys to simulator memory ( ok )
+[=] Dumping card content to emulator memory (Cmd Error: 04 can occur)
+[+] Dumped 64 / 64 blocks ( ok )
+[=] downloading card content from emulator memory
+[+] Saved 1024 bytes to binary file `/Users/cindersocket/hf-mf-F5C41D45-dump.bin`
+[+] Saved to json file /Users/cindersocket/hf-mf-F5C41D45-dump.json
+[=] Autopwn execution time: 0.9s
+
+[=] --- Hotel key ----------------------------------------------
+[+] Vendor........... dormakaba Saflok
