@@ -197,9 +197,9 @@ class UnitWorkflowTests(unittest.TestCase):
     def test_job_and_steps_have_hard_time_limits(self) -> None:
         job = unit_job()
 
-        self.assertIn("    timeout-minutes: 30\n", job)
+        self.assertIn("    timeout-minutes: 40\n", job)
         self.assertEqual(job.count("timeout-minutes: 5"), 3)
-        self.assertIn("timeout-minutes: 20", job)
+        self.assertIn("timeout-minutes: 30", job)
 
     def test_dependency_setup_matches_each_backend(self) -> None:
         job = unit_job()
@@ -240,7 +240,7 @@ class UnitWorkflowTests(unittest.TestCase):
             "SANITIZE=${{ matrix.sanitize }} RELEASE=${{ matrix.release }}"
         )
 
-        self.assertIn("- name: Run unit suite\n        timeout-minutes: 20", job)
+        self.assertIn("- name: Run unit suite\n        timeout-minutes: 30", job)
         self.assertIn(f"run: {command}", job)
 
     def test_rust_example_command_has_an_unambiguous_default_binary(self) -> None:
