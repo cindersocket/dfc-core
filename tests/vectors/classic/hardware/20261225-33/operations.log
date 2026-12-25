@@ -1,0 +1,129 @@
+[+] loaded `/Users/cindersocket/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a reader; hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF; trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-before; hf mf rdbl --blk 4 -b -k FFFFFFFFFFFF; trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-keyb; hf mf rdbl --blk 4 -a -k A0A1A2A3A4A5; trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-wrong-key; hf mf wrbl --blk 4 -a -k FFFFFFFFFFFF -d 00112233445566778899AABBCCDDEEFF; trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/write-block04-pattern; hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF; trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-pattern; hf mf wrbl --blk 4 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000; trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/write-block04-zero; hf mf value --blk 4 -a -k FFFFFFFFFFFF --set 100; trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-set100-block04; hf mf value --blk 4 -a -k FFFFFFFFFFFF --get; trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-get100-block04; hf mf value --blk 4 -a -k FFFFFFFFFFFF --inc 10; trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-inc10-block04; hf mf value --blk 4 -a -k FFFFFFFFFFFF --dec 3; trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-dec3-block04; hf mf value --blk 4 -a -k FFFFFFFFFFFF --get; trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-get107-block04; hf mf value --blk 4 -a -k FFFFFFFFFFFF --res --transfer 5; trace s
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf 14a reader
+[+]  UID: ED E1 BC 1A 
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-before
+[+] Saved 188 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-before.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -b -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-keyb
+[+] Saved 188 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-keyb.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k A0A1A2A3A4A5
+[#] Auth error
+
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-wrong-key
+[+] Saved 120 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-wrong-key.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 4 -a -k FFFFFFFFFFFF -d 00112233445566778899AABBCCDDEEFF
+[=] Writing block no 4, key type:A - FFFFFFFFFFFF
+[=] data: 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/write-block04-pattern
+[+] Saved 208 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/write-block04-pattern.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF | .."3DUfw........ 
+
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-pattern
+[+] Saved 188 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-pattern.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 4 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 4, key type:A - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/write-block04-zero
+[+] Saved 208 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/write-block04-zero.trace`
+[usb|script] pm3 --> hf mf value --blk 4 -a -k FFFFFFFFFFFF --set 100
+[=] set value to : 100
+[+] Update ... : success
+[+] Dec ...... : 100
+[+] Hex ...... : 0x64
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-set100-block04
+[+] Saved 188 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-set100-block04.trace`
+[usb|script] pm3 --> hf mf value --blk 4 -a -k FFFFFFFFFFFF --get
+[+] Dec ...... : 100
+[+] Hex ...... : 0x64
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-get100-block04
+[+] Saved 188 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-get100-block04.trace`
+[usb|script] pm3 --> hf mf value --blk 4 -a -k FFFFFFFFFFFF --inc 10
+[=] Value incremented by : 10
+[=] Writing block no 4, key type:A - FFFFFFFFFFFF
+[+] Update ... : success
+[+] Dec ...... : 110
+[+] Hex ...... : 0x6E
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-inc10-block04
+[+] Saved 188 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-inc10-block04.trace`
+[usb|script] pm3 --> hf mf value --blk 4 -a -k FFFFFFFFFFFF --dec 3
+[=] Value decremented by : 3
+[=] Writing block no 4, key type:A - FFFFFFFFFFFF
+[+] Update ... : success
+[+] Dec ...... : 107
+[+] Hex ...... : 0x6B
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-dec3-block04
+[+] Saved 188 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-dec3-block04.trace`
+[usb|script] pm3 --> hf mf value --blk 4 -a -k FFFFFFFFFFFF --get
+[+] Dec ...... : 107
+[+] Hex ...... : 0x6B
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-get107-block04
+[+] Saved 188 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-get107-block04.trace`
+[usb|script] pm3 --> hf mf value --blk 4 -a -k FFFFFFFFFFFF --res --transfer 5
+[=] Transfer block no 4 to block 5
+[+] Update ... : success
+[+] Dec ...... : 107
+[+] Hex ...... : 0x6B
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-restore-transfer-block05
+[+] Saved 188 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-restore-transfer-block05.trace`
+[usb|script] pm3 --> hf mf value --blk 5 -a -k FFFFFFFFFFFF --get
+[+] Dec ...... : 107
+[+] Hex ...... : 0x6B
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-get107-block05
+[+] Saved 188 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/value-get107-block05.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 4 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 4, key type:A - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/write-block04-final-zero
+[+] Saved 208 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/write-block04-final-zero.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 5 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 5, key type:A - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/write-block05-final-zero
+[+] Saved 208 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/write-block05-final-zero.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-final
+[+] Saved 188 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block04-final.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 5 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   5 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block05-final
+[+] Saved 188 bytes to binary file `/Users/cindersocket/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261225-33/read-block05-final.trace`

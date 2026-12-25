@@ -1,0 +1,112 @@
+session	step	client_input	client_output
+before-a	1	hf mf rdbl --blk 0 -a -k FFFFFFFFFFFF	[=]   # | sector 00 / 0x00                                | ascii / [=] ----+-------------------------------------------------+----------------- / [=]   0 | 2A 87 01 0F A3 88 04 00 C8 23 00 20 00 00 00 21 | *........#. ...!
+before-b	1	hf mf rdbl --blk 0 -b -k FFFFFFFFFFFF	[#] Block   0 Cmd 0x30 Cmd Error 04 / [#] Read block error
+write-zero-a	1	hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF	[+] 0A
+write-zero-a	2	hf 14a raw --crypto1 -c A000	[+] 04
+after-a	1	hf mf rdbl --blk 0 -a -k FFFFFFFFFFFF	[=]   # | sector 00 / 0x00                                | ascii / [=] ----+-------------------------------------------------+----------------- / [=]   0 | 2A 87 01 0F A3 88 04 00 C8 23 00 20 00 00 00 21 | *........#. ...!
+write-zero-b	1	hf 14a raw --crypto1 -skc 6100FFFFFFFFFFFF	[+] 0A
+write-zero-b	2	hf 14a raw --crypto1 -c A000	[+] 04
+after-b	1	hf mf rdbl --blk 0 -a -k FFFFFFFFFFFF	[=]   # | sector 00 / 0x00                                | ascii / [=] ----+-------------------------------------------------+----------------- / [=]   0 | 2A 87 01 0F A3 88 04 00 C8 23 00 20 00 00 00 21 | *........#. ...!
+initial-4	1	hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF	[=]   # | sector 01 / 0x01                                | ascii / [=] ----+-------------------------------------------------+----------------- / [=]   4 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................
+initial-5	1	hf mf rdbl --blk 5 -a -k FFFFFFFFFFFF	[=]   # | sector 01 / 0x01                                | ascii / [=] ----+-------------------------------------------------+----------------- / [=]   5 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................
+initial-6	1	hf mf rdbl --blk 6 -a -k FFFFFFFFFFFF	[=]   # | sector 01 / 0x01                                | ascii / [=] ----+-------------------------------------------------+----------------- / [=]   6 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................
+initial-7	1	hf mf rdbl --blk 7 -a -k FFFFFFFFFFFF	[=]   # | sector 01 / 0x01                                | ascii / [=] ----+-------------------------------------------------+----------------- / [=]   7 | 00 00 00 00 00 00 FF 07 80 69 FF FF FF FF FF FF | .........i......
+read-b	1	hf 14a raw --crypto1 -skc 6104FFFFFFFFFFFF	[+] 0A
+read-b	2	hf 14a raw --crypto1 -c 3004	[+] 04
+write-b	1	hf 14a raw --crypto1 -skc 6104FFFFFFFFFFFF	[+] 0A
+write-b	2	hf 14a raw --crypto1 -c A004	[+] 04
+abort-write	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+abort-write	2	hf 14a raw --crypto1 -c A004	[+] 0A
+check-abort	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+check-abort	2	hf 14a raw --crypto1 -c 3004	[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+write-pattern	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+write-pattern	2	hf 14a raw --crypto1 -kc A004	[+] 0A
+write-pattern	3	hf 14a raw --crypto1 -c 00112233445566778899AABBCCDDEEFF	[+] 0A
+read-pattern	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+read-pattern	2	hf 14a raw --crypto1 -c 3004	[+] 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF [ CC 69 ]
+inc-nonvalue	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+inc-nonvalue	2	hf 14a raw --crypto1 -kc C104	[+] 04
+inc-nonvalue	3	hf 14a raw --crypto1 -c 00000000	(no output)
+inc-denied	1	hf 14a raw --crypto1 -skc 6104FFFFFFFFFFFF	[+] 0A
+inc-denied	2	hf 14a raw --crypto1 -c C104	[+] 04
+dec-nonvalue	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+dec-nonvalue	2	hf 14a raw --crypto1 -kc C004	[+] 04
+dec-nonvalue	3	hf 14a raw --crypto1 -c 00000000	(no output)
+dec-denied	1	hf 14a raw --crypto1 -skc 6104FFFFFFFFFFFF	[+] 0A
+dec-denied	2	hf 14a raw --crypto1 -c C004	[+] 04
+restore-nonvalue	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+restore-nonvalue	2	hf 14a raw --crypto1 -kc C204	[+] 04
+restore-nonvalue	3	hf 14a raw --crypto1 -c 00000000	(no output)
+restore-denied	1	hf 14a raw --crypto1 -skc 6104FFFFFFFFFFFF	[+] 0A
+restore-denied	2	hf 14a raw --crypto1 -c C204	[+] 04
+transfer-denied	1	hf 14a raw --crypto1 -skc 6104FFFFFFFFFFFF	[+] 0A
+transfer-denied	2	hf 14a raw --crypto1 -c B004	[+] 04
+cross-sector	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+cross-sector	2	hf 14a raw --crypto1 -c 3008	[+] 04
+value-init	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+value-init	2	hf 14a raw --crypto1 -kc A004	[+] 0A
+value-init	3	hf 14a raw --crypto1 -c 640000009BFFFFFF6400000004FB04FB	[+] 0A
+value-check	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+value-check	2	hf 14a raw --crypto1 -c 3004	[+] 64 00 00 00 9B FF FF FF 64 00 00 00 04 FB 04 FB [ CB FA ]
+value-inc	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+value-inc	2	hf 14a raw --crypto1 -kc C104	[+] 0A
+value-inc	3	hf 14a raw --crypto1 -kc 0A000000	(no output)
+value-inc	4	hf 14a raw --crypto1 -c B004	[+] 0A
+read-inc	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+read-inc	2	hf 14a raw --crypto1 -c 3004	[+] 6E 00 00 00 91 FF FF FF 6E 00 00 00 04 FB 04 FB [ BA 90 ]
+abort-dec	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+abort-dec	2	hf 14a raw --crypto1 -kc C004	[+] 0A
+abort-dec	3	hf 14a raw --crypto1 -c 05000000	(no output)
+read-abort-dec	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+read-abort-dec	2	hf 14a raw --crypto1 -c 3004	[+] 6E 00 00 00 91 FF FF FF 6E 00 00 00 04 FB 04 FB [ BA 90 ]
+value-dec	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+value-dec	2	hf 14a raw --crypto1 -kc C004	[+] 0A
+value-dec	3	hf 14a raw --crypto1 -kc 05000000	(no output)
+value-dec	4	hf 14a raw --crypto1 -c B004	[+] 0A
+read-dec	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+read-dec	2	hf 14a raw --crypto1 -c 3004	[+] 69 00 00 00 96 FF FF FF 69 00 00 00 04 FB 04 FB [ 6F 3C ]
+copy-value	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+copy-value	2	hf 14a raw --crypto1 -kc C204	[+] 0A
+copy-value	3	hf 14a raw --crypto1 -kc 00000000	(no output)
+copy-value	4	hf 14a raw --crypto1 -c B005	[+] 0A
+read-copy	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+read-copy	2	hf 14a raw --crypto1 -c 3005	[+] 69 00 00 00 96 FF FF FF 69 00 00 00 04 FB 04 FB [ 6F 3C ]
+transfer-unstaged	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+transfer-unstaged	2	hf 14a raw --crypto1 -c B006	[+] 04
+read-unstaged	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+read-unstaged	2	hf 14a raw --crypto1 -c 3006	[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+reauth	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+reauth	2	hf 14a raw --crypto1 -kc 3004	[+] 69 00 00 00 96 FF FF FF 69 00 00 00 04 FB 04 FB [ 6F 3C ]
+reauth	3	hf 14a raw --crypto1 -kc 6008FFFFFFFFFFFF	[+] 0A
+reauth	4	hf 14a raw --crypto1 -c 3008	[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+auth-halt	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+auth-halt	2	hf 14a raw --crypto1 -c 5000	(no output)
+abort-inc	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+abort-inc	2	hf 14a raw --crypto1 -kc C104	[+] 0A
+abort-inc	3	hf 14a raw --crypto1 -c 01000000	(no output)
+abort-restore	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+abort-restore	2	hf 14a raw --crypto1 -kc C204	[+] 0A
+abort-restore	3	hf 14a raw --crypto1 -c 00000000	(no output)
+reset-transfer	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+reset-transfer	2	hf 14a raw --crypto1 -c B006	[+] 04
+read-after-aborts	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+read-after-aborts	2	hf 14a raw --crypto1 -c 3004	[+] 69 00 00 00 96 FF FF FF 69 00 00 00 04 FB 04 FB [ 6F 3C ]
+clear-4	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+clear-4	2	hf 14a raw --crypto1 -kc A004	[+] 0A
+clear-4	3	hf 14a raw --crypto1 -c 00000000000000000000000000000000	[+] 0A
+clear-5	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+clear-5	2	hf 14a raw --crypto1 -kc A005	[+] 0A
+clear-5	3	hf 14a raw --crypto1 -c 00000000000000000000000000000000	[+] 0A
+final-4	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+final-4	2	hf 14a raw --crypto1 -c 3004	[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+final-5	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+final-5	2	hf 14a raw --crypto1 -c 3005	[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+final-6	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+final-6	2	hf 14a raw --crypto1 -c 3006	[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+final-7	1	hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF	[+] 0A
+final-7	2	hf 14a raw --crypto1 -c 3007	[+] 00 00 00 00 00 00 FF 07 80 69 FF FF FF FF FF FF [ D4 55 ]
+repeat-zero-0	1	hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF	[+] 0A
+repeat-zero-0	2	hf 14a raw --crypto1 -c A000	[+] 04
+repeat-zero-1	1	hf 14a raw --crypto1 -skc 6100FFFFFFFFFFFF	[+] 0A
+repeat-zero-1	2	hf 14a raw --crypto1 -c A000	[+] 04
+final-zero	1	hf mf rdbl --blk 0 -a -k FFFFFFFFFFFF	[=]   # | sector 00 / 0x00                                | ascii / [=] ----+-------------------------------------------------+----------------- / [=]   0 | 2A 87 01 0F A3 88 04 00 C8 23 00 20 00 00 00 21 | *........#. ...!

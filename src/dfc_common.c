@@ -1,6 +1,7 @@
 #include "dfc_common.h"
 
 #if defined(DFC_CRYPTO_BACKEND_TINY)
+#include <tiny_crypto/common.h>
 #include <tiny_crypto/crc.h>
 #endif
 
@@ -111,9 +112,13 @@ bool dfc_aes_wire_mac(
 }
 
 void dfc_secure_wipe(void* buffer, size_t length) {
+#if defined(DFC_CRYPTO_BACKEND_TINY)
+    TC_secure_zero(buffer, length);
+#else
     volatile uint8_t* bytes = buffer;
     while(length--)
         *bytes++ = 0;
+#endif
 }
 
 uint16_t dfc_crc16_iso14443_extend(uint16_t crc, const uint8_t* data, size_t length) {

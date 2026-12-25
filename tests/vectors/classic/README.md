@@ -1,0 +1,44 @@
+# Classic physical capture inventory
+
+Classic 1K, compatible 1K, and Mini specimens, 1,286 hardware sessions and 16,578 recorded frames. Run both commands from dfc-core.
+
+```sh
+python3 -B tests/check_classic_vectors.py
+python3 -B tests/test_classic_vectors.py
+```
+
+The first checks manifests, binary records, TSV exports, inventory and selected behavioral assertions. The second exercises regression cases from independent review. Device timestamps, direction and stored bytes are checked against the TSV. Encrypted host results and RF bytes represent separate observations. Frame shapes can be checked without proving the decrypted contents. These captures still need a bit-aware emulator replay runner and append-only protection. Keep each batch intact and add new evidence in a new directory.
+
+## Early specimen comparison
+
+Batches 01–09 cover the first specimen. The operator identified specimen 02 as Fudan. [10](hardware/20261224-10/README.md) covers selection and recovery. [11](hardware/20261224-11/README.md) covers factory permissions, signed arithmetic, value transfers and restoration. Under the same visible factory access bytes, Key B reads returned data on specimen 02 and a rejection on specimen 01. Preserve this distinction in explicit profiles. Selection bytes alone are insufficient for choosing one. The exact Fudan part remains unspecified.
+
+[12](hardware/20261224-12/README.md) records selection, read rejection and HALT recovery on specimen 03. [13](hardware/20261224-13/README.md) records authentication, reads, failed trailer rewrites and readback after a partial standard wipe. Sector 1 retains access bytes `70 FF 08` and its earlier keys.
+
+## Command evidence
+
+Command scope follows the [NXP Classic EV1 1K datasheet](https://www.nxp.com/docs/en/data-sheet/MF1S50YYX_V1.pdf), sections 9–12. Filenames in the linked directories identify the sessions.
+
+| Commands | Positive evidence | Negative or recovery evidence |
+| --- | --- | --- |
+| REQA, WUPA, HALT | [01](hardware/20261224-01/README.md) wake, [02](hardware/20261224-02/README.md) reqa-select | active-reqa, active-wupa, halt-wakeup |
+| Anticollision and SELECT | 02 prefix-select-1 through -4 | prefix-other, ready-other-uid and ready-cl2 at level one |
+| AUTH A and B | [03](hardware/20261224-03/README.md) and [04](hardware/20261224-04/README.md) with assigned keys | [08](hardware/20261224-08/README.md) reauthentication after sector change. A denied data command does not prove failed authentication |
+| READ and WRITE | 03 write-pattern and read-pattern, 04 transitions | 03 write-zero-a/b, abort-write, 08 last ordinary block |
+| INCREMENT and DECREMENT | 04 balance groups, [06](hardware/20261224-06/README.md) signed limits | 03 nonvalue, 06 overflow, underflow and reset |
+| RESTORE and TRANSFER | [05](hardware/20261224-05/README.md) value copies, 08 local and reauthenticated transfers | 03 unstaged, 08 stage-cross-denied and failed-fresh |
+| SET_MOD_TYPE | [07](hardware/20261224-07/README.md) same strong setting and [09](hardware/20261224-09/README.md) strong to normal and back | Key A in sector 1 rejected, unchanged readback. Factory B rejection alone cannot isolate command privilege |
+| PERSONALIZE UID USAGE | Requires applicable seven-byte hardware | No session on this specimen |
+
+The 288 reversible and 180 permanent checks count operation scenarios. Of 78 transfer scenarios, 14 stopped at source RESTORE (eight in 04 and six in 05). Those establish source rejection only. The remaining 64 reached the destination. The five permanent sectors each have three data conditions, not all possible assignments of conditions to a whole sector.
+
+## Remaining evidence
+
+* Use a factory EV1 4K seven-byte card for level-two selection, blocks 127/128, large-sector access groups and block 255. Keep separate provenance for original Classic and EV1, 1K and 4K, and any compatible manufacturers.
+* UID configuration locks on completion. Testing every UIDF choice requires separate suitable specimens and explicit allocation. Preserve the current card's identity and originality sectors.
+* Keep protocol authentication failure separate from post-authentication permission denial. Batch 13 contains a failed factory-key attempt on specimen 03. A subsequent successful authentication within the same field remains outstanding.
+* An independent RF recording is needed to resolve ambiguous three/four-bit annotations. Status readbacks verify configuration transitions. RF amplitude remains unmeasured.
+
+## Later specimen index
+
+The [hardware evidence summary](../../../docs/mifare-family-hardware-evidence.md) indexes batches `20261225-19` through `20261225-33` by chip and credential. It distinguishes genuine NXP EV1, Fudan based compatible cards, and the Mini capacity profile. Onity cards with the same sector 1 key and access bytes show a measured NXP/Fudan Key B READ difference. Batch `20261225-23` repeats an earlier UID; it is not counted as an independent specimen. Batch `20261225-33` is a factory blank static-nonce card used for reversible scratch and client-reported value transitions, with byte-identical full dumps before and after.

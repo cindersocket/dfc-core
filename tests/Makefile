@@ -62,7 +62,7 @@ endif
 CFLAGS += -DDFC_CRYPTO_BACKEND_TINY=1 -I$(TINY_CRYPTO_DIR)/src \
 	-DTC_ENABLE_AES=1 -DTC_AES_ENABLE_CBC=1 -DTC_AES_ENABLE_CTR=0 \
 	-DTC_AES_ENABLE_CMAC=1 \
-	-DTC_AES_ENABLE_CMAC=1 -DTC_AES_SBOX_MODE=TC_AES_SBOX_MODE_$(shell echo $(TINY_AES_SBOX_MODE) | tr a-z A-Z) \
+	-DTC_AES_ENABLE_CMAC=1 -DTC_AES_CMAC_GENERATE_STREAM_WIDTHS=1 -DTC_AES_SBOX_MODE=TC_AES_SBOX_MODE_$(shell echo $(TINY_AES_SBOX_MODE) | tr a-z A-Z) \
 	-DTC_ENABLE_DES=1 -DTC_DES_ENABLE_ECB=1 -DTC_DES_ENABLE_CBC=1 -DTC_DES_ENABLE_CTR=0 \
 	-DTC_DES_ENABLE_CMAC=1 -DTC_DES_SBOX_MODE=TC_DES_SBOX_MODE_$(shell echo $(TINY_DES_SBOX_MODE) | tr a-z A-Z) -DTC_ENABLE_AN10922=1 \
 	-DTC_AN10922_ENABLE_AES128=1 -DTC_AN10922_ENABLE_TDEA2=1 -DTC_AN10922_ENABLE_TDEA3=1 \
@@ -72,8 +72,8 @@ CRYPTO_SRC := $(TINY_CRYPTO_DIR)/src/common.c $(TINY_CRYPTO_DIR)/src/block_modes
 	$(TINY_CRYPTO_DIR)/src/mac_core.c \
 	$(TINY_CRYPTO_DIR)/src/an10922.c \
 	$(TINY_CRYPTO_DIR)/src/crc.c \
-	$(TINY_CRYPTO_DIR)/src/aes.c $(TINY_CRYPTO_DIR)/src/aes_modes.c \
-	$(TINY_CRYPTO_DIR)/src/des.c $(TINY_CRYPTO_DIR)/src/des_modes.c
+	$(TINY_CRYPTO_DIR)/src/aes.c $(TINY_CRYPTO_DIR)/src/aes_cmac.c $(TINY_CRYPTO_DIR)/src/aes_mac.c $(TINY_CRYPTO_DIR)/src/aes_modes.c \
+	$(TINY_CRYPTO_DIR)/src/des.c $(TINY_CRYPTO_DIR)/src/des_mac.c $(TINY_CRYPTO_DIR)/src/des_modes.c
 else
 $(error CRYPTO_BACKEND must be 'mbedtls' or 'tiny')
 endif
@@ -185,7 +185,7 @@ FUZZ_DIR  ?= ../build-fuzz
 FUZZ_TIME ?= 300
 FUZZ_FLAGS := -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer -g -O1
 
-.PHONY: test test-backends coverage coverage-instrumented vectors replay-plans check-replay-plans vector-parser-regressions vector-profiles test-ev2-profile test-auth-profile check-cipher-profile-matrix \
+.PHONY: test test-backends coverage coverage-instrumented vectors replay-plans check-replay-plans check-mifare-vectors vector-parser-regressions vector-profiles test-ev2-profile test-auth-profile check-cipher-profile-matrix \
 	profile-builds role-builds ffi-role-builds \
 	codecs-disabled-link check-constant-time-auth check-command-modules check-command-registry check-teardown-wipes check-virtual-picc-staging check-iso-dep-block-numbers check-jni-wipes check-jni-result-buffers check-jni-export-inventory \
 	check-credential-passes \
@@ -205,6 +205,9 @@ $(READER_LINK_TESTS): dfc_reader_test_link.c
 test_dfc_decode_failure_atomicity: ../ffi/dfc_target_ffi.c
 test_dfc_decode_failure_atomicity: CFLAGS += -I../ffi
 
+# These suites inject failures through DFC's block cipher hooks. Production tiny
+# CMAC calls tiny-crypto-c directly, so keep the hook path only in these binaries.
+test_cmac_failures: CFLAGS += -DDFC_CMAC_TEST_BLOCK_HOOKS=1
 test_cmac_failures: test_cmac_failures.c $(CORE)/aes_cmac.c $(CORE)/des_cmac.c \
 		$(CORE)/dfc_an10922.c $(CRYPTO_SRC) munit/munit.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
@@ -214,16 +217,19 @@ test_des_chain_failures: test_des_chain_failures.c $(CORE)/dfc_crypto_des_chain.
 
 FAULT_CORE_SRC := $(filter-out $(CORE)/dfc_crypto.c,$(CORE_SRC))
 
+test_secure_messaging_failures: CFLAGS += -DDFC_CMAC_TEST_BLOCK_HOOKS=1
 test_secure_messaging_failures: test_secure_messaging_failures.c \
 		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(CRYPTO_SRC) \
 		$(HOST)/dfc_bytebuf_host.c munit/munit.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
+test_dfc_auth_backend_failures: CFLAGS += -DDFC_CMAC_TEST_BLOCK_HOOKS=1
 test_dfc_auth_backend_failures: test_dfc_auth_backend_failures.c auth_fault_test_support.c \
 		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(CRYPTO_SRC) \
 		$(HOST)/dfc_bytebuf_host.c munit/munit.c
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
+test_dfc_sdm_failures: CFLAGS += -DDFC_CMAC_TEST_BLOCK_HOOKS=1
 test_dfc_sdm_failures: test_dfc_sdm_failures.c auth_fault_test_support.c \
 		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(CRYPTO_SRC) \
 		$(HOST)/dfc_bytebuf_host.c munit/munit.c
@@ -267,7 +273,7 @@ test_dfc_transaction_snapshot_large: test_dfc_transaction_snapshot.c \
 $(TOOLS): %: %.c $(COMMON)
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
-test: check-common-runtime check-constant-time-auth check-command-modules check-command-registry check-teardown-wipes check-virtual-picc-staging check-iso-dep-block-numbers check-jni-wipes check-jni-result-buffers check-jni-export-inventory check-virtual-picc-auth-cleanup check-credential-passes check-snapshot-secret-policy check-decoder-registry check-random-failure-registry check-secure-messaging-policy check-ffi-export-inventory check-ffi-layout-registry check-cipher-profile-matrix vectors check-replay-plans vector-parser-regressions vector-profiles $(TESTS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) $(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) $(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(REDUCED_TESTS) $(TOOLS) profile-builds role-builds ffi-role-builds codecs-disabled-link test-ev2-profile test-auth-profile
+test: check-common-runtime check-constant-time-auth check-command-modules check-command-registry check-teardown-wipes check-virtual-picc-staging check-iso-dep-block-numbers check-jni-wipes check-jni-result-buffers check-jni-export-inventory check-virtual-picc-auth-cleanup check-credential-passes check-snapshot-secret-policy check-decoder-registry check-random-failure-registry check-secure-messaging-policy check-ffi-export-inventory check-ffi-layout-registry check-cipher-profile-matrix vectors check-replay-plans check-mifare-vectors vector-parser-regressions vector-profiles $(TESTS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) $(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) $(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(REDUCED_TESTS) $(TOOLS) profile-builds role-builds ffi-role-builds codecs-disabled-link test-ev2-profile test-auth-profile
 	@for t in $(TESTS); do echo "=== $$t ==="; ./$$t || exit 1; done
 	./$(FAULT_TEST)
 	./$(DES_CHAIN_FAULT_TEST)
@@ -333,6 +339,14 @@ replay-plans: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
 	mkdir -p $(PLAN_DIR)
 	./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --export-plans $(PLAN_DIR) $(DFC_FULL_CAPACITY_VECTORS)
 	./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR) $(DFC_COMPILE_CAPACITY_VECTORS)
+
+check-mifare-vectors:
+	python3 -B check_classic_vectors.py
+	python3 -B test_classic_vectors.py
+	python3 -B check_ultralight_captures.py
+	python3 -B check_ultralight_c_captures.py
+	python3 -B check_ultralight_ev1_captures.py
+	python3 -B check_ultralight_aes_captures.py
 
 check-replay-plans: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
 	@rm -rf $(PLAN_DIR).check && mkdir -p $(PLAN_DIR).check

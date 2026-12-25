@@ -56,6 +56,15 @@ class CheckDocsTests(unittest.TestCase):
                 ["README.md:1: missing.md"],
             )
 
+    def test_code_fence_is_not_checked_as_a_markdown_link(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            repository = Path(directory)
+            (repository / "README.md").write_text(
+                '```python\nvalue = mapping["item"](argument)\n```\n[missing](missing.md)\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(CHECK_DOCS.broken_links(repository), ["README.md:4: missing.md"])
+
     def test_exported_python_members_require_documentation(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             repository = Path(directory)

@@ -9,7 +9,7 @@ files:
 
 ```sh
 git submodule add https://github.com/cindersocket/dfc-core.git lib/dfc-core
-git -C lib/dfc-core checkout --detach flipper-v2.2.0
+git -C lib/dfc-core checkout --detach flipper-v2.2.1
 ```
 
 Keep tiny-crypto-c as its own pinned Flipper submodule at
@@ -24,7 +24,7 @@ app_root = Path(app_manifest_path).parent
 helper = app_root / "lib/dfc-core/ports/flipper/dfc_core.fam"
 dfc = {"Lib": Lib}
 exec(helper.read_text(encoding="utf-8"), dfc)
-DFC_CDEFINES, DFC_CORE_LIBRARY = getattr(dfc, "dfc_core")(app_root)
+DFC_CDEFINES, DFC_CORE_LIBRARY = dfc["dfc_core"](app_root)
 ```
 
 Use `dfc_core_text_codec(app_root)` for a text plugin and pass the same

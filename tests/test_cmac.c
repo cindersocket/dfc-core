@@ -125,6 +125,12 @@ static MunitResult
     munit_assert_true(dfc_aes_cmac_context_compute(
         &aes_context, &aes_segment, 1, aes_iv, DfcCmacFinalPrePadded, output));
     munit_assert_memory_equal(16, output, expected);
+    DfcCryptoSegment aes_split[] = {
+        {.data = aes_padded, .length = 1},
+        {.data = aes_padded + 1, .length = sizeof(aes_padded) - 1}};
+    munit_assert_true(dfc_aes_cmac_context_compute(
+        &aes_context, aes_split, 2, aes_iv, DfcCmacFinalPrePadded, output));
+    munit_assert_memory_equal(16, output, expected);
 
     memset(output, 0xA5, sizeof(output));
     munit_assert_false(dfc_aes_cmac_context_compute(
@@ -156,6 +162,12 @@ static MunitResult
     DfcCryptoSegment des_segment = {.data = des_padded, .length = sizeof(des_padded)};
     munit_assert_true(dfc_des_cmac_context_compute(
         &des_context, &des_segment, 1, des_iv, DfcCmacFinalPrePadded, output));
+    munit_assert_memory_equal(8, output, expected);
+    DfcCryptoSegment des_split[] = {
+        {.data = des_padded, .length = 1},
+        {.data = des_padded + 1, .length = sizeof(des_padded) - 1}};
+    munit_assert_true(dfc_des_cmac_context_compute(
+        &des_context, des_split, 2, des_iv, DfcCmacFinalPrePadded, output));
     munit_assert_memory_equal(8, output, expected);
 
     memset(output, 0xA5, sizeof(output));

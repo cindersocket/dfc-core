@@ -809,8 +809,6 @@ void dfc_emulator_advance_time(DfcEmulator* emulator, uint32_t elapsed_milliseco
     if(emulator->transaction_timer_elapsed_milliseconds >=
        emulator->transaction_timer_limit_milliseconds) {
         dfc_emulator_reset_activation(emulator);
-        emulator->transaction_timer_enabled = false;
-        emulator->transaction_timer_started = false;
     }
 #else
     DFC_UNUSED(emulator);

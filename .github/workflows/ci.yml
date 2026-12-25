@@ -233,6 +233,8 @@ jobs:
         uses: ./.github/actions/setup-tiny-crypto
       - name: Verify position-independent code selection
         run: TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" python3 scripts/check-cmake-pic.py
+      - name: Link the staged Flipper source package
+        run: python3 tests/test_flipper_package.py
 
   embedded-footprint:
     name: Cortex-M4 footprint

@@ -56,6 +56,8 @@ def core_sources(root: Path = ROOT) -> list[str]:
     if match is None:
         raise ValueError("CMake DFC_CORE_SOURCES block is missing")
     sources = re.findall(r"src/[A-Za-z0-9_]+\.c", match.group(1))
+    for append in re.findall(r"list\(APPEND DFC_CORE_SOURCES\s+([^)]*)\)", cmake, re.DOTALL):
+        sources.extend(re.findall(r"src/[A-Za-z0-9_]+\.c", append))
     if len(sources) != len(set(sources)) or not sources:
         raise ValueError("CMake DFC_CORE_SOURCES contains duplicates or is empty")
     if any(not (root / source).is_file() for source in sources):
@@ -113,7 +115,11 @@ def stage(destination: Path, root: Path = ROOT) -> dict[str, object]:
     }
     for folder in (root / "src",):
         for header in folder.rglob("*"):
-            if header.is_file() and not header.is_symlink() and header.suffix in {".h", ".hpp"}:
+            if (
+                header.is_file()
+                and not header.is_symlink()
+                and header.suffix in {".h", ".hpp", ".inc"}
+            ):
                 entries.add(header.relative_to(root))
     for relative in sorted(entries):
         source = _regular_file(root, relative)
