@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_README = Path("ports/flipper/README.md")
 PACKAGE_HELPER = Path("ports/flipper/dfc_core.fam")
+TEXT_CODEC_SOURCES = ("src/dfc_text.c", "src/dfc_text_lines.c")
 PORT_HEADERS = (Path("port/dfc_bytebuf.h"), Path("port/dfc_port.h"))
 FLIPPER_CDEFINES = [
     ["DFC_FIRMWARE_BUILD", "1"],
@@ -68,9 +69,9 @@ def core_sources(root: Path = ROOT) -> list[str]:
 def package_manifest(root: Path = ROOT) -> dict[str, object]:
     sources = core_sources(root)
     version = json.loads((root / "release-artifacts.json").read_text(encoding="utf-8"))["version"]
-    text_sources = [source for source in sources if source == "src/dfc_text.c"]
-    if len(text_sources) != 1:
-        raise ValueError("expected exactly one text codec source")
+    text_sources = [source for source in sources if source in TEXT_CODEC_SOURCES]
+    if len(text_sources) != len(TEXT_CODEC_SOURCES):
+        raise ValueError("a text codec source is missing")
     return {
         "schema": 1,
         "version": version,
@@ -142,7 +143,7 @@ def main() -> None:
     print(
         f"Staged dfc-core Flipper {manifest['version']}: "
         f"{len(manifest['core_sources'])} core sources, "
-        f"{len(manifest['text_codec_sources'])} text codec source"
+        f"{len(manifest['text_codec_sources'])} text codec sources"
     )
 
 

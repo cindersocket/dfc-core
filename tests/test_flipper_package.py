@@ -31,7 +31,7 @@ class FlipperPackageTests(unittest.TestCase):
                 set(manifest["core_sources"] + manifest["text_codec_sources"]),
                 set(STAGER.core_sources()),
             )
-            self.assertEqual(manifest["text_codec_sources"], ["src/dfc_text.c"])
+            self.assertEqual(manifest["text_codec_sources"], ["src/dfc_text.c", "src/dfc_text_lines.c"])
             self.assertTrue(
                 {"src/aes_cmac.c", "src/des_cmac.c", "src/dfc_crypto_des_chain.c"}
                 <= set(manifest["core_sources"])
@@ -62,7 +62,7 @@ class FlipperPackageTests(unittest.TestCase):
             text_codec = namespace["dfc_core_text_codec"](app_root)
             self.assertEqual(defines, [tuple(pair) for pair in manifest["cdefines"]])
             self.assertEqual(core["sources"], manifest["core_sources"])
-            self.assertEqual(text_codec["sources"], ["src/dfc_text.c"])
+            self.assertEqual(text_codec["sources"], ["src/dfc_text.c", "src/dfc_text_lines.c"])
             self.assertEqual(core["fap_include_paths"], ["src", "port"])
 
     def test_full_ev3_package_links_all_core_sources(self) -> None:

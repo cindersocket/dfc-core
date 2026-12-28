@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dfc_file.h"
 #include "dfc_port.h"
 
 #include "dfc.h"
@@ -53,14 +54,6 @@ _Static_assert(DFC_VIRTUAL_CARD_UID_MAX_LENGTH <= UINT8_MAX, "virtual UID length
 #define DFC_FILE_OWNER_PICC UINT8_MAX
 
 #define DFC_LIMITED_CREDIT_TRANSACTION_CONSUMED (-1)
-
-// One status vocabulary for the in-memory model and both credential codecs.
-typedef enum {
-    DfcModelOk = 0,
-    DfcModelMalformed,
-    DfcModelUnsupported,
-    DfcModelCapacity,
-} DfcModelStatus;
 
 #if DFC_ENABLE_SDM
 typedef enum {
@@ -274,13 +267,6 @@ typedef enum {
     DfcGenerationEv2 = 2,
     DfcGenerationEv3 = 3,
 } DfcGeneration;
-
-// Where the UID came from.
-typedef enum {
-    DfcUidProvenanceReal = 0,
-    DfcUidProvenanceRandom = 1,
-    DfcUidProvenanceUnknown = 2,
-} DfcUidProvenance;
 
 typedef struct {
     DfcGeneration generation;
