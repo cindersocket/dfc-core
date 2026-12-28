@@ -151,7 +151,7 @@ REDUCED_FORMAT_TEST := test_dfc_format_picc_reduced
 REDUCED_TEARDOWN_TEST := test_dfc_teardown_no_iso
 LARGE_SNAPSHOT_TEST := test_dfc_transaction_snapshot_large
 REDUCED_TESTS := $(REDUCED_PROFILE_TEST) $(REDUCED_READER_TEST) $(REDUCED_FORMAT_TEST) \
-	$(REDUCED_TEARDOWN_TEST) $(LARGE_SNAPSHOT_TEST)
+	$(REDUCED_TEARDOWN_TEST) $(LARGE_SNAPSHOT_TEST) test_dfc_ffi_mifare
 
 TESTS += test_dfc_ev2_capabilities test_dfc_static_signature
 
@@ -184,7 +184,8 @@ ROLE_DIR := role-build
 FFI_ROLE_DIR := role-build/ffi
 FFI_SRC := ../ffi/dfc_ffi.c ../ffi/dfc_ffi_an10922.c ../ffi/dfc_ffi_credential.c \
 	../ffi/dfc_ffi_model.c ../ffi/dfc_ffi_picc.c ../ffi/dfc_ffi_reader.c \
-	../ffi/dfc_ffi_response.c ../ffi/dfc_ffi_sdm.c ../ffi/dfc_ffi_transaction_mac.c
+	../ffi/dfc_ffi_response.c ../ffi/dfc_ffi_sdm.c ../ffi/dfc_ffi_transaction_mac.c \
+	../ffi/dfc_ffi_mifare.c
 ROLE_FORBIDDEN_target := dfc_text_ dfc_reader_ dfc_command_ dfc_desfire_command_name dfc_iso_dep_control_frame_name
 ROLE_FORBIDDEN_host := dfc_emulator_ dfc_virtual_picc_
 ROLE_FORBIDDEN_simulator :=
@@ -200,7 +201,7 @@ FUZZ_FLAGS := -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer -g -O1
 	check-credential-passes \
 	check-decoder-registry check-random-failure-registry check-snapshot-secret-policy \
 	check-secure-messaging-policy check-ffi-export-inventory \
-	check-ffi-layout-registry fuzz clean
+	check-ffi-layout-registry fuzz fuzz-mifare clean
 
 # One pattern rule serves every suite: each links the whole core, so a suite
 # cannot pass by omitting the translation unit it should have exercised.
@@ -268,6 +269,11 @@ test_dfc_ffi_reduced_profile: test_dfc_ffi_reduced_profile.c $(CORE_SRC) \
 	$(CC) $(CFLAGS) -I../ffi -I../port/ffi \
 		-DDFC_BUILD_ROLE=DFC_ROLE_TARGET \
 		-DDFC_BUILD_PROFILE=DFC_PROFILE_MINIMAL_EV1 -DDFC_ENABLE_FFI=1 \
+		-o $@ $^ $(LDFLAGS)
+
+test_dfc_ffi_mifare: test_dfc_ffi_mifare.c $(CORE_SRC) $(FFI_SRC) \
+		../port/ffi/dfc_port_ffi.c ../port/host/dfc_bytebuf_host.c $(CRYPTO_SRC) munit/munit.c
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) -DDFC_ENABLE_FFI=1 -I../ffi -I../port/ffi \
 		-o $@ $^ $(LDFLAGS)
 
 test_dfc_reader_reduced_command: test_dfc_reader_reduced_command.c $(COMMON)
@@ -471,6 +477,16 @@ coverage-instrumented: $(COVERAGE_TESTS) $(CONFORMANCE_COVERAGE_RUNNER) $(CONFOR
 $(FUZZ_DIR)/fuzz_dfc_codecs: fuzz_dfc_codecs.c $(CORE_SRC) $(HOST_SRC) $(CRYPTO_SRC)
 	mkdir -p $(FUZZ_DIR)
 	$(CC) $(CFLAGS) $(FUZZ_FLAGS) -o $@ $^ $(LDFLAGS) -fsanitize=fuzzer,address,undefined
+
+$(FUZZ_DIR)/fuzz_dfc_mifare: fuzz_dfc_mifare.c $(CORE_SRC) $(HOST_SRC) $(CRYPTO_SRC)
+	mkdir -p $(FUZZ_DIR)
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) $(FUZZ_FLAGS) -o $@ $^ $(LDFLAGS) \
+		-fsanitize=fuzzer,address,undefined
+
+fuzz-mifare: $(FUZZ_DIR)/fuzz_dfc_mifare
+	mkdir -p $(FUZZ_DIR)/mifare-corpus $(FUZZ_DIR)/artifacts
+	$(FUZZ_DIR)/fuzz_dfc_mifare $(FUZZ_DIR)/mifare-corpus \
+		-max_total_time=$(FUZZ_TIME) -timeout=5 -artifact_prefix=$(FUZZ_DIR)/artifacts/
 
 fuzz: $(FUZZ_DIR)/fuzz_dfc_codecs
 	mkdir -p $(FUZZ_DIR)/corpus $(FUZZ_DIR)/artifacts

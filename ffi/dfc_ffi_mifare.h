@@ -1,0 +1,121 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * Copyright (c) 2026 CinderSocket
+ *
+ * Flat interface to the emulated MIFARE cards.
+ *
+ * It is separate from dfc_ffi.h, whose ABI version does not cover it. Every
+ * library exports these functions. One built without MIFARE reports no types and
+ * answers DFC_FFI_UNSUPPORTED.
+ */
+#pragma once
+
+#include "dfc_ffi.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// Raised whenever something below changes meaning.
+#define DFC_FFI_MIFARE_ABI_VERSION 1
+
+#define DFC_FFI_MIFARE_MINI           0
+#define DFC_FFI_MIFARE_CLASSIC_1K     1
+#define DFC_FFI_MIFARE_CLASSIC_4K     2
+#define DFC_FFI_MIFARE_ULTRALIGHT     3
+#define DFC_FFI_MIFARE_ULTRALIGHT_C   4
+#define DFC_FFI_MIFARE_ULTRALIGHT_EV1 5
+#define DFC_FFI_MIFARE_ULTRALIGHT_AES 6
+#define DFC_FFI_MIFARE_PLUS           7
+
+// How a specimen differs from the usual silicon. An unknown bit is an error, and
+// so is one that does not belong to the card.
+// Classic family, and level 1 of a Plus:
+#define DFC_FFI_MIFARE_WEAK_NONCE                0x0001
+#define DFC_FFI_MIFARE_STATIC_NONCE              0x0002 // Every nonce is `static_nonce`
+#define DFC_FFI_MIFARE_READABLE_KEY_B_HAS_ACCESS 0x0004
+#define DFC_FFI_MIFARE_CHALLENGE_PAST_END        0x0008
+#define DFC_FFI_MIFARE_SET_MOD_TYPE              0x0010
+// Classic family and Ultralight family:
+#define DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN      0x0020
+// Ultralight family:
+#define DFC_FFI_MIFARE_REFUSES_UNKNOWN_COMMANDS  0x0040
+// Plus:
+#define DFC_FFI_MIFARE_HAS_LEVEL2                0x0080
+// Ultralight C. Both are marks of the USCUID-UL clone:
+#define DFC_FFI_MIFARE_REFUSES_READ_SIGNATURE    0x0100
+#define DFC_FFI_MIFARE_FULL_COUNTER_TAKES_ZERO   0x0200
+
+// A record holds what a card keeps outside its blocks or pages. Numbers in it are
+// little-endian. Ultralight EV1 and AES: version (8), signature (48), signature
+// lock (1), three counters (3 each), their torn flags (1 each), and failed logins
+// for each AES key (2 each, of which EV1 uses the first).
+#define DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH 73
+// Plus: level (1), card keys written (1), then 16 octets each for card keys 9000
+// to 9004, sector keys 4000 to 404F and settings B000 to B003.
+#define DFC_FFI_MIFARE_PLUS_RECORD_LENGTH       1426
+
+#define DFC_FFI_MIFARE_ATS_MAX 20
+
+typedef struct DfcFfiMifare DfcFfiMifare;
+
+typedef struct {
+    uint32_t type;
+    uint32_t behavior;
+    uint32_t static_nonce;
+    uint8_t uid[7];
+    uint8_t uid_length; // 4 or 7
+    uint8_t atqa[2]; // In transmission order
+    uint8_t sak; // A Plus derives its own from its level
+    uint8_t ats[DFC_FFI_MIFARE_ATS_MAX]; // Plus only. All zero selects a default
+    // The card's blocks or pages in order, keys included. Its length selects
+    // among sizes of one type.
+    const uint8_t* image;
+    size_t image_length;
+    const uint8_t* record; // NULL for the cards that keep none
+    size_t record_length;
+    // Draws the card's random octets. NULL uses the operating system.
+    DfcFfiRandomCallback random;
+    void* random_context;
+} DfcFfiMifareOptions;
+
+DFC_FFI_EXPORT uint32_t dfc_ffi_mifare_abi_version(void);
+// One bit for each type this library emulates, at the position of its value.
+DFC_FFI_EXPORT uint32_t dfc_ffi_mifare_types(void);
+
+// Copies everything it is given. `*out` is NULL on failure.
+DFC_FFI_EXPORT int32_t
+    dfc_ffi_mifare_create(const DfcFfiMifareOptions* options, DfcFfiMifare** out);
+DFC_FFI_EXPORT void dfc_ffi_mifare_free(DfcFfiMifare* card);
+
+// One frame each way, as it is on air: `bits` counts data bits without parity,
+// and each whole octet has a parity bit, first octet in the most significant bit.
+// Silence is a reply of zero bits. DFC_FFI_BUFFER_TOO_SMALL leaves the card
+// untouched: a reply never exceeds dfc_ffi_mifare_frame_capacity() octets.
+DFC_FFI_EXPORT size_t dfc_ffi_mifare_frame_capacity(void);
+DFC_FFI_EXPORT int32_t dfc_ffi_mifare_exchange(
+    DfcFfiMifare* card,
+    const uint8_t* request,
+    const uint8_t* request_parity,
+    size_t request_bits,
+    uint8_t* reply,
+    uint8_t* reply_parity,
+    size_t reply_capacity,
+    size_t* reply_bits);
+DFC_FFI_EXPORT int32_t dfc_ffi_mifare_field_off(DfcFfiMifare* card);
+
+// The card as it stands, in the form create() takes. `*length` is always set to
+// the length needed.
+DFC_FFI_EXPORT int32_t dfc_ffi_mifare_export_image(
+    const DfcFfiMifare* card,
+    uint8_t* out,
+    size_t capacity,
+    size_t* length);
+DFC_FFI_EXPORT int32_t dfc_ffi_mifare_export_record(
+    const DfcFfiMifare* card,
+    uint8_t* out,
+    size_t capacity,
+    size_t* length);
+
+#ifdef __cplusplus
+}
+#endif
