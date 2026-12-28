@@ -1,6 +1,6 @@
 #include "dfc_emulator_i.h"
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
 _Static_assert(DFC_FILE_POOL_SIZE <= UINT32_MAX, "transaction journal offsets must fit uint32_t");
@@ -816,4 +816,4 @@ void dfc_emulator_advance_time(DfcEmulator* emulator, uint32_t elapsed_milliseco
 #endif
 }
 
-#endif // DFC_ENABLE_EMULATOR
+#endif // DFC_ENABLE_DESFIRE_EMULATOR

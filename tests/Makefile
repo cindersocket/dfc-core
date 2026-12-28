@@ -109,7 +109,7 @@ CONFORMANCE_FULL_CAPACITY_RUNNER := $(CONFORMANCE_RUNNER)_full_capacity
 CONFORMANCE_COMMON := $(CORE_SRC) dfc_vector_replay_random.c \
 	$(HOST)/dfc_bytebuf_host.c $(CRYPTO_SRC)
 
-TESTS := test_dfc_crypto test_cmac test_dfc_an10922 test_dfc_session test_dfc_secure_messaging test_dfc_desfire_protocol \
+TESTS := test_dfc_crypto test_cmac test_dfc_an10922 test_dfc_shared_session test_dfc_session test_dfc_secure_messaging test_dfc_desfire_protocol \
 	test_dfc_virtual_picc_core test_dfc_virtual_picc_secure \
 	test_dfc_transaction_selection \
 	test_dfc_transaction_snapshot \
@@ -245,10 +245,10 @@ test_dfc_ev2_response_atomicity: test_dfc_ev2_response_atomicity.c \
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 test_dfc_roll_key_set_wipe: test_dfc_roll_key_set_wipe.c $(CORE)/dfc_credential.c \
-		$(CORE)/dfc_common.c $(CORE)/aes_cmac.c $(CORE)/dfc_crypto.c $(HOST)/dfc_port_host.c \
-		$(CRYPTO_SRC) munit/munit.c
-	$(CC) $(CFLAGS) -o $@ test_dfc_roll_key_set_wipe.c $(CORE)/dfc_common.c $(CORE)/aes_cmac.c \
-		$(CORE)/dfc_crypto.c $(HOST)/dfc_port_host.c $(CRYPTO_SRC) munit/munit.c $(LDFLAGS)
+		$(CORE)/dfc_base.c $(CORE)/dfc_common.c $(CORE)/aes_cmac.c $(CORE)/dfc_crypto.c \
+		$(HOST)/dfc_port_host.c $(CRYPTO_SRC) munit/munit.c
+	$(CC) $(CFLAGS) -o $@ test_dfc_roll_key_set_wipe.c $(CORE)/dfc_base.c $(CORE)/dfc_common.c \
+		$(CORE)/aes_cmac.c $(CORE)/dfc_crypto.c $(HOST)/dfc_port_host.c $(CRYPTO_SRC) munit/munit.c $(LDFLAGS)
 
 test_dfc_ffi_reduced_profile: test_dfc_ffi_reduced_profile.c $(CORE_SRC) \
 		../ffi/dfc_ffi.c ../ffi/dfc_ffi_an10922.c ../ffi/dfc_ffi_credential.c \

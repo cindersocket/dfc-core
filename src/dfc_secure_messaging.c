@@ -3,6 +3,8 @@
 #include "dfc_port.h"
 #include <string.h>
 
+#if DFC_ENABLE_DESFIRE
+
 #define TAG "DfcSecureMessaging"
 
 static bool cipher_accepts_key_length(uint8_t cipher, size_t key_len) {
@@ -903,3 +905,5 @@ size_t dfc_secure_messaging_verify_command(
                out_len :
                0;
 }
+
+#endif // DFC_ENABLE_DESFIRE

@@ -229,7 +229,6 @@ def main() -> None:
                 "encryption_key",
                 "mac_key",
                 "clear",
-                "expected",
                 "transaction",
                 "card_caps",
                 "reader_caps",

@@ -1,5 +1,7 @@
 #include "dfc_ev2_command.h"
 
+#if DFC_ENABLE_DESFIRE
+
 DfcEv2CommandMetadata dfc_ev2_command_metadata(uint8_t command) {
     DfcEv2CommandMetadata metadata = {.encrypted_header_length = DfcEv2NoEncryptedHeader};
     uint8_t base = dfc_file_command_base(command);
@@ -95,3 +97,5 @@ DfcEv2CommandMetadata dfc_ev2_command_metadata(uint8_t command) {
 
     return metadata;
 }
+
+#endif // DFC_ENABLE_DESFIRE

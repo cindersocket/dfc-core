@@ -46,6 +46,24 @@ if(DFC_ROLE STREQUAL "target")
 else()
     set(DFC_DEFAULT_BUILD_SHARED ON)
 endif()
+set(DFC_FEATURE_DEFINITIONS "" CACHE STRING
+    "Semicolon-separated DFC_ENABLE_* overrides, each ending in =0 or =1")
+
+function(dfc_resolve_feature name default_value output)
+    set(value "${default_value}")
+    foreach(definition IN LISTS DFC_FEATURE_DEFINITIONS)
+        if(definition MATCHES "^${name}=([01])$")
+            set(value "${CMAKE_MATCH_1}")
+        endif()
+    endforeach()
+    set(${output} "${value}" PARENT_SCOPE)
+endfunction()
+
+# The flat interface, its smoke tests and the JNI library speak DESFire only.
+dfc_resolve_feature(DFC_ENABLE_DESFIRE 1 DFC_FEATURE_DESFIRE)
+if(NOT DFC_FEATURE_DESFIRE)
+    set(DFC_DEFAULT_BUILD_SHARED OFF)
+endif()
 option(DFC_BUILD_SHARED "Build the shared library with the flat interface" ${DFC_DEFAULT_BUILD_SHARED})
 option(DFC_BUILD_STATIC_FFI "Build a static library with the flat interface" OFF)
 option(DFC_BUILD_RUST_TARGET_BRIDGE "Build the allocation-neutral Rust target bridge" OFF)
@@ -70,14 +88,19 @@ else()
 endif()
 
 option(DFC_HOST_CAPACITY "Size the credential model for a workstation" ${DFC_DEFAULT_HOST_CAPACITY})
-set(DFC_FEATURE_DEFINITIONS "" CACHE STRING
-    "Semicolon-separated DFC_ENABLE_* overrides, each ending in =0 or =1")
+if(NOT DFC_FEATURE_DESFIRE AND (DFC_BUILD_SHARED OR DFC_BUILD_STATIC_FFI OR DFC_BUILD_JNI OR
+        DFC_BUILD_RUST_TARGET_BRIDGE OR DFC_BUILD_FOOTPRINT_PROBE))
+    message(FATAL_ERROR "The flat interface, JNI, Rust bridge and footprint probe require DFC_ENABLE_DESFIRE")
+endif()
 
 string(TOUPPER "${DFC_ROLE}" DFC_ROLE_UPPER)
 string(TOUPPER "${DFC_PROFILE}" DFC_PROFILE_UPPER)
 
 set(DFC_CORE_SOURCES
+    src/dfc_aes_session.c
     src/dfc_an10922.c
+    src/dfc_base.c
+    src/dfc_challenge.c
     src/dfc_command.c
     src/dfc_common.c
     src/dfc_credential.c
@@ -136,17 +159,20 @@ if(DFC_PROFILE STREQUAL "full_ev3" OR DFC_PROFILE STREQUAL "minimal_ev3")
     set(DFC_PROFILE_EV3 ON)
 endif()
 
-function(dfc_resolve_feature name default_value output)
-    set(value "${default_value}")
-    foreach(definition IN LISTS DFC_FEATURE_DEFINITIONS)
-        if(definition MATCHES "^${name}=([01])$")
-            set(value "${CMAKE_MATCH_1}")
-        endif()
-    endforeach()
-    set(${output} "${value}" PARENT_SCOPE)
-endfunction()
+if(NOT DFC_FEATURE_DESFIRE)
+    set(DFC_PROFILE_FULL_EV1 OFF)
+    set(DFC_PROFILE_EV2 OFF)
+    set(DFC_PROFILE_EV3 OFF)
+    # What remains when no DESFire source is reachable.
+    set(DFC_CORE_SOURCES
+        src/dfc_aes_session.c
+        src/dfc_base.c
+        src/dfc_challenge.c
+        src/dfc_crypto.c
+        src/dfc_crypto_disabled.c)
+endif()
 
-dfc_resolve_feature(DFC_ENABLE_AUTH_D40 1 DFC_FEATURE_AUTH_D40)
+dfc_resolve_feature(DFC_ENABLE_AUTH_D40 ${DFC_FEATURE_DESFIRE} DFC_FEATURE_AUTH_D40)
 dfc_resolve_feature(DFC_ENABLE_AUTH_ISO ${DFC_PROFILE_FULL_EV1} DFC_FEATURE_AUTH_ISO)
 dfc_resolve_feature(DFC_ENABLE_AUTH_AES ${DFC_PROFILE_FULL_EV1} DFC_FEATURE_AUTH_AES)
 dfc_resolve_feature(DFC_ENABLE_ISO7816 ${DFC_PROFILE_FULL_EV1} DFC_FEATURE_ISO7816)
@@ -154,7 +180,7 @@ dfc_resolve_feature(DFC_ENABLE_ISO7816_AUTH ${DFC_FEATURE_ISO7816} DFC_FEATURE_I
 dfc_resolve_feature(DFC_ENABLE_EV2_SECURE_MESSAGING ${DFC_PROFILE_EV2} DFC_FEATURE_EV2_SM)
 dfc_resolve_feature(DFC_ENABLE_TRANSACTION_MAC ${DFC_PROFILE_EV2} DFC_FEATURE_TRANSACTION_MAC)
 dfc_resolve_feature(DFC_ENABLE_SDM 0 DFC_FEATURE_SDM)
-if(DFC_PROFILE STREQUAL "full_ev3")
+if(DFC_FEATURE_DESFIRE AND DFC_PROFILE STREQUAL "full_ev3")
     dfc_resolve_feature(DFC_ENABLE_SDM 1 DFC_FEATURE_SDM)
 endif()
 if(DFC_PROFILE_EV2 OR DFC_PROFILE_EV3)
@@ -336,12 +362,15 @@ target_link_libraries(dfc_core PUBLIC ${DFC_CRYPTO_LIBRARIES})
 
 if(DFC_BUILD_TESTS)
     enable_testing()
-    add_executable(test_cipher_profile tests/test_cipher_profile.c)
-    if(DFC_CRYPTO STREQUAL "tiny")
-        target_include_directories(test_cipher_profile PRIVATE ${DFC_CRYPTO_INCLUDES})
+    # This test checks the ciphers through DESFire key diversification.
+    if(DFC_FEATURE_DESFIRE)
+        add_executable(test_cipher_profile tests/test_cipher_profile.c)
+        if(DFC_CRYPTO STREQUAL "tiny")
+            target_include_directories(test_cipher_profile PRIVATE ${DFC_CRYPTO_INCLUDES})
+        endif()
+        target_link_libraries(test_cipher_profile PRIVATE dfc_core)
+        add_test(NAME cipher-profile COMMAND test_cipher_profile)
     endif()
-    target_link_libraries(test_cipher_profile PRIVATE dfc_core)
-    add_test(NAME cipher-profile COMMAND test_cipher_profile)
 endif()
 
 if(DFC_BUILD_FOOTPRINT_PROBE)

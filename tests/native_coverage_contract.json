@@ -369,7 +369,7 @@
       "rationale": "Internal validation inherits physical provenance from replayed transaction-MAC commands."
     },
     {
-      "file": "dfc_common.c",
+      "file": "dfc_base.c",
       "function": "dfc_rotate_left",
       "category": "library-only",
       "rationale": "Host-side buffer boundary behavior is covered deterministically and is not a card exchange."
@@ -1545,7 +1545,7 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_common.c",
+      "file": "dfc_aes_session.c",
       "function": "dfc_aes_wire_mac",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
@@ -2356,12 +2356,6 @@
     },
     {
       "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:iso_dep_max_inf_for_fsdi",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:iso_dep_card_max_inf",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
@@ -2551,6 +2545,36 @@
       "function": "dfc_emulator_refresh_transaction_timer",
       "category": "capture-derived",
       "rationale": "Timer refresh inherits physical provenance from replayed application selection and transaction timer commands."
+    },
+    {
+      "file": "dfc_aes_session.c",
+      "function": "dfc_aes_session_key",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_aes_session.c",
+      "function": "dfc_aes_session_mac",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_challenge.c",
+      "function": "dfc_challenge_open_token",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_challenge.c",
+      "function": "dfc_challenge_rotation_matches",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_emulator_commands_auth.c",
+      "function": "dfc_emulator_commands_auth.c:token_failure_status",
+      "category": "capture-required",
+      "rationale": "Wire-visible status of a refused login; close it with a replayable wrong-key exchange."
     }
   ]
 }

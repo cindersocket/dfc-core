@@ -5,7 +5,7 @@
 
 #include <string.h>
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
 
@@ -387,4 +387,4 @@ bool dfc_ev2_protect_response(
 
 #endif
 
-#endif // DFC_ENABLE_EMULATOR
+#endif // DFC_ENABLE_DESFIRE_EMULATOR

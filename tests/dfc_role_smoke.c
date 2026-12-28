@@ -1,11 +1,14 @@
 // Links one build role. Every object of the core goes into the link, so an
 // object that calls into a part the role omits fails here rather than on a
 // device. The references below keep the role's own entry points in the image.
+#include "dfc_base.h"
 #include "dfc_build_config.h"
+#if DFC_ENABLE_DESFIRE
 #include "dfc_credential.h"
 #include "dfc_der.h"
 #include "dfc_text.h"
-#if DFC_ENABLE_EMULATOR
+#endif
+#if DFC_ENABLE_DESFIRE_EMULATOR
 #include "dfc_virtual_picc.h"
 #endif
 #if DFC_ENABLE_READER
@@ -15,8 +18,11 @@
 typedef void (*DfcRoleEntry)(void);
 
 static const DfcRoleEntry entries[] = {
+    (DfcRoleEntry)dfc_secure_wipe,
+#if DFC_ENABLE_DESFIRE
     (DfcRoleEntry)dfc_credential_alloc,
     (DfcRoleEntry)dfc_credential_validate_model,
+#endif
 #if DFC_ENABLE_DER_DECODER
     (DfcRoleEntry)dfc_der_decode,
 #endif
@@ -27,7 +33,7 @@ static const DfcRoleEntry entries[] = {
     (DfcRoleEntry)dfc_text_parse,
     (DfcRoleEntry)dfc_text_write,
 #endif
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
     (DfcRoleEntry)dfc_virtual_picc_session_alloc,
     (DfcRoleEntry)dfc_virtual_picc_iso_dep_exchange,
 #endif

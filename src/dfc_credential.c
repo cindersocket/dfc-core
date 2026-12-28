@@ -2,6 +2,8 @@
 
 #include <stdio.h>
 
+#if DFC_ENABLE_DESFIRE
+
 DfcFile* dfc_credential_find_transaction_mac_file(DfcCredential* credential, size_t app_index) {
 #if DFC_ENABLE_TRANSACTION_MAC
     for(size_t i = 0; i < credential->num_files; i++) {
@@ -1295,3 +1297,5 @@ size_t dfc_credential_key_length(uint8_t key_settings_2) {
 bool dfc_credential_uid_is_detectable(DfcCredential* credential) {
     return dfc_desfire_uid_is_detectable(credential->uid, credential->uid_len);
 }
+
+#endif // DFC_ENABLE_DESFIRE

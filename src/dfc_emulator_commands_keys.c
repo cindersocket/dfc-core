@@ -3,7 +3,7 @@
 #include "dfc_ev2.h"
 #include "dfc_ev2_crypto.h"
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 
 #define emulator_current_app         dfc_emulator_current_app
 #define emulator_accepts_auth_cipher dfc_emulator_accepts_auth_cipher
@@ -1621,4 +1621,4 @@ void dfc_emulator_command_set_configuration(
 #endif
 }
 
-#endif // DFC_ENABLE_EMULATOR
+#endif // DFC_ENABLE_DESFIRE_EMULATOR

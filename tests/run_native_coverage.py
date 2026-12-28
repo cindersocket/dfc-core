@@ -253,7 +253,10 @@ def coverage_sources(repo_root: Path) -> list[Path]:
         for name in (
             "aes_cmac.c",
             "des_cmac.c",
+            "dfc_aes_session.c",
             "dfc_an10922.c",
+            "dfc_base.c",
+            "dfc_challenge.c",
             "dfc_common.c",
             "dfc_credential.c",
             "dfc_crypto.c",

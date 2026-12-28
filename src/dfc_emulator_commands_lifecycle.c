@@ -2,7 +2,7 @@
 #include "dfc_credential_i.h"
 #include "dfc_ev2_command.h"
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 
 #define TAG                  DFC_EMULATOR_TAG
 #define emulator_current_app dfc_emulator_current_app

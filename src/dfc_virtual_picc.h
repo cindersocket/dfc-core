@@ -65,7 +65,7 @@ typedef struct {
     bool iso_file_selected;
 } DfcVirtualPiccSession;
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 
 DfcVirtualPiccSession* dfc_virtual_picc_session_alloc(DfcCredential* credential);
 void dfc_virtual_picc_session_free(DfcVirtualPiccSession* session);
@@ -114,4 +114,4 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
     size_t response_capacity,
     size_t* response_len);
 
-#endif // DFC_ENABLE_EMULATOR
+#endif // DFC_ENABLE_DESFIRE_EMULATOR

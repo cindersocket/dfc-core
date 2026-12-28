@@ -190,11 +190,8 @@ static bool cbc_encrypt(
     const uint8_t* in,
     size_t len,
     uint8_t* out) {
-    if(cipher == DFC_CMD_AUTHENTICATE_AES) {
-        return dfc_worker_aes_cbc_encrypt(key, key_len, iv, len, in, out);
-    } else {
-        return dfc_worker_des_cbc_encrypt(key, key_len, iv, len, in, out);
-    }
+    return dfc_cipher_cbc(
+        dfc_cipher_for_authentication(cipher), true, key, key_len, iv, in, out, len);
 }
 
 static bool cbc_decrypt(
@@ -205,11 +202,8 @@ static bool cbc_decrypt(
     const uint8_t* in,
     size_t len,
     uint8_t* out) {
-    if(cipher == DFC_CMD_AUTHENTICATE_AES) {
-        return dfc_worker_aes_cbc_decrypt(key, key_len, iv, len, in, out);
-    } else {
-        return dfc_worker_des_cbc_decrypt(key, key_len, iv, len, in, out);
-    }
+    return dfc_cipher_cbc(
+        dfc_cipher_for_authentication(cipher), false, key, key_len, iv, in, out, len);
 }
 
 // A legacy reader decrypts in both directions: what it sends is
@@ -750,12 +744,8 @@ static DfcReaderStatus step_authenticate(
         dfc_secure_wipe(iv, sizeof(iv));
         return fail_auth(ex, DfcReaderProtocolError);
     }
-    uint8_t expected[16];
-    memcpy(expected, ex->auth_random_a, challenge);
-    dfc_rotate_left(expected, challenge);
-    if(!dfc_ct_equal(rotated, expected, challenge)) {
+    if(!dfc_challenge_rotation_matches(ex->auth_random_a, rotated, challenge)) {
         dfc_secure_wipe(rotated, sizeof(rotated));
-        dfc_secure_wipe(expected, sizeof(expected));
         dfc_secure_wipe(iv, sizeof(iv));
         return fail_auth(ex, DfcReaderIntegrityError);
     }
@@ -774,7 +764,6 @@ static DfcReaderStatus step_authenticate(
     dfc_secure_wipe(random_a, sizeof(random_a));
     dfc_secure_wipe(random_b, sizeof(random_b));
     dfc_secure_wipe(rotated, sizeof(rotated));
-    dfc_secure_wipe(expected, sizeof(expected));
     dfc_secure_wipe(iv, sizeof(iv));
     return finish_auth(ex, DfcReaderOk);
 }
@@ -849,7 +838,8 @@ static DfcReaderStatus step_authenticate_ev2(
         }
         uint8_t token[2 * DFC_EV2_RANDOM_LENGTH];
         memcpy(token, ex->auth_random_a, DFC_EV2_RANDOM_LENGTH);
-        dfc_ev2_rotate_left(ex->auth_random_b, token + DFC_EV2_RANDOM_LENGTH);
+        memcpy(token + DFC_EV2_RANDOM_LENGTH, ex->auth_random_b, DFC_EV2_RANDOM_LENGTH);
+        dfc_rotate_left(token + DFC_EV2_RANDOM_LENGTH, DFC_EV2_RANDOM_LENGTH);
         uint8_t encrypted[sizeof(token)];
         DfcReaderStatus result;
         memset(iv, 0, sizeof(iv));
@@ -885,11 +875,8 @@ static DfcReaderStatus step_authenticate_ev2(
     }
     const uint8_t* rotated = ex->auth_first ? clear + DFC_EV2_TRANSACTION_IDENTIFIER_LENGTH :
                                               clear;
-    uint8_t expected[DFC_EV2_RANDOM_LENGTH];
-    dfc_ev2_rotate_left(ex->auth_random_a, expected);
-    if(!dfc_ct_equal(rotated, expected, DFC_EV2_RANDOM_LENGTH)) {
+    if(!dfc_challenge_rotation_matches(ex->auth_random_a, rotated, DFC_EV2_RANDOM_LENGTH)) {
         dfc_secure_wipe(clear, sizeof(clear));
-        dfc_secure_wipe(expected, sizeof(expected));
         dfc_secure_wipe(iv, sizeof(iv));
         return fail_auth(ex, DfcReaderIntegrityError);
     }
@@ -940,7 +927,6 @@ ev2_confirmation_cleanup:
     dfc_secure_wipe(encryption_key, sizeof(encryption_key));
     dfc_secure_wipe(mac_key, sizeof(mac_key));
     dfc_secure_wipe(clear, sizeof(clear));
-    dfc_secure_wipe(expected, sizeof(expected));
     dfc_secure_wipe(transaction, sizeof(transaction));
     dfc_secure_wipe(card_caps, sizeof(card_caps));
     dfc_secure_wipe(reader_caps, sizeof(reader_caps));
