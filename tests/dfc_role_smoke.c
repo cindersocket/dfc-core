@@ -11,6 +11,9 @@
 #if DFC_ENABLE_DESFIRE_EMULATOR
 #include "dfc_virtual_picc.h"
 #endif
+#if DFC_ENABLE_CRYPTO1
+#include "dfc_mfc.h"
+#endif
 #if DFC_ENABLE_READER
 #include "dfc_reader.h"
 #endif
@@ -19,6 +22,10 @@ typedef void (*DfcRoleEntry)(void);
 
 static const DfcRoleEntry entries[] = {
     (DfcRoleEntry)dfc_secure_wipe,
+#if DFC_ENABLE_CRYPTO1
+    (DfcRoleEntry)dfc_mfc_init,
+    (DfcRoleEntry)dfc_mfc_exchange,
+#endif
 #if DFC_ENABLE_DESFIRE
     (DfcRoleEntry)dfc_credential_alloc,
     (DfcRoleEntry)dfc_credential_validate_model,

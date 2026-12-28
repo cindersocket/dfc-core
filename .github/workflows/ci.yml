@@ -286,6 +286,9 @@ jobs:
           - "DFC_ENABLE_EMULATOR=0;DFC_ENABLE_READER=1"
           - DFC_ENABLE_READER=0
           - DFC_ENABLE_FFI=0
+          - DFC_ENABLE_MIFARE_CLASSIC=1
+          - "DFC_ENABLE_DESFIRE=0;DFC_ENABLE_MIFARE_CLASSIC=1"
+          - "DFC_ENABLE_DESFIRE=0;DFC_ENABLE_MIFARE_MINI=1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-tiny-crypto

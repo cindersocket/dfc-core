@@ -14,6 +14,7 @@ REGISTRY = {
         "virtual_card_challenge",
     ): "test_random_failures_are_atomic",
     ("src/dfc_virtual_picc.c", "random_uid_tail"): "test_random_failures_are_atomic",
+    ("src/dfc_mfc.c", "random"): "test_random_failure_sends_no_challenge",
     (
         "src/dfc_emulator_commands_proximity.c",
         "proximity_random",

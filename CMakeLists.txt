@@ -172,6 +172,18 @@ if(NOT DFC_FEATURE_DESFIRE)
         src/dfc_crypto_disabled.c)
 endif()
 
+# MIFARE sources join the build only with a card that needs them.
+dfc_resolve_feature(DFC_ENABLE_MIFARE_CLASSIC 0 DFC_FEATURE_MIFARE_CLASSIC)
+dfc_resolve_feature(DFC_ENABLE_MIFARE_MINI 0 DFC_FEATURE_MIFARE_MINI)
+set(DFC_NEEDS_TYPE_A OFF)
+if(DFC_FEATURE_MIFARE_CLASSIC OR DFC_FEATURE_MIFARE_MINI)
+    list(APPEND DFC_CORE_SOURCES src/dfc_crypto1.c src/dfc_mfc.c)
+    set(DFC_NEEDS_TYPE_A ON)
+endif()
+if(DFC_NEEDS_TYPE_A)
+    list(APPEND DFC_CORE_SOURCES src/dfc_type_a.c)
+endif()
+
 dfc_resolve_feature(DFC_ENABLE_AUTH_D40 ${DFC_FEATURE_DESFIRE} DFC_FEATURE_AUTH_D40)
 dfc_resolve_feature(DFC_ENABLE_AUTH_ISO ${DFC_PROFILE_FULL_EV1} DFC_FEATURE_AUTH_ISO)
 dfc_resolve_feature(DFC_ENABLE_AUTH_AES ${DFC_PROFILE_FULL_EV1} DFC_FEATURE_AUTH_AES)

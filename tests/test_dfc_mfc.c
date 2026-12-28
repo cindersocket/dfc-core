@@ -1,0 +1,481 @@
+// MIFARE Classic behaviour that no capture covers. Every case here is
+// synthetic. What the captured cards did is tested by test_dfc_mifare_replay.
+#include <string.h>
+
+#include "dfc_base.h"
+#include "dfc_mfc.h"
+#include "dfc_port_host.h"
+#include "munit.h"
+
+#define NO_REPLY  (-1)
+#define NOT_SHORT (-2)
+
+static const uint8_t factory_key[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+static const uint8_t other_key[6] = {0x10, 0x21, 0x32, 0x43, 0x54, 0x65};
+static const uint8_t factory_access[4] = {0xFF, 0x07, 0x80, 0x69};
+
+// A card and the reader talking to it, each with its own cipher.
+typedef struct {
+    DfcMfc card;
+    uint8_t memory[256 * DFC_MFC_BLOCK_LENGTH];
+    DfcCrypto1 cipher;
+    bool encrypted;
+    // One more than the login octet whose parity bit is sent wrong, or zero.
+    unsigned wrong_parity;
+    DfcTypeAFrame reply;
+} Bench;
+
+static uint8_t* block_at(Bench* bench, unsigned block) {
+    return bench->memory + block * DFC_MFC_BLOCK_LENGTH;
+}
+
+static void set_trailer(Bench* bench, unsigned block, const uint8_t access[4]) {
+    memcpy(block_at(bench, block), factory_key, 6);
+    memcpy(block_at(bench, block) + 6, access, 4);
+    memcpy(block_at(bench, block) + 10, other_key, 6);
+}
+
+static DfcMfcConfig
+    bench_config(Bench* bench, DfcMfcType type, uint8_t uid_length, DfcMfcBehavior behavior) {
+    memset(bench, 0, sizeof(*bench));
+    DfcMfcConfig config = {
+        .identity = {{0x04, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66}, uid_length, {0x04, 0x00}, 0x08},
+        .type = type,
+        .behavior = behavior,
+        .memory = bench->memory,
+        .block_count = dfc_mfc_block_count(type),
+    };
+    for(unsigned block = 3; block < config.block_count; block += block < 127 ? 4 : 16)
+        set_trailer(bench, block, factory_access);
+    return config;
+}
+
+static void bench_init(Bench* bench, DfcMfcType type, DfcMfcBehavior behavior) {
+    DfcMfcConfig config = bench_config(bench, type, 4, behavior);
+    munit_assert_true(dfc_mfc_init(&bench->card, &config));
+}
+
+// Encrypts and sends octets, and leaves the reply as it was on air.
+static void transmit(Bench* bench, const uint8_t* data, size_t length, bool crc, bool damaged) {
+    DfcTypeAFrame frame;
+    dfc_type_a_reply(&frame, data, length, crc);
+    for(size_t i = 0; bench->encrypted && i < frame.bits / 8u; i++) {
+        bool parity = dfc_type_a_parity_bit(&frame, i);
+        frame.data[i] ^= dfc_crypto1_byte(&bench->cipher, 0, false);
+        dfc_type_a_set_parity_bit(&frame, i, parity ^ dfc_crypto1_peek(&bench->cipher));
+    }
+    if(damaged) dfc_type_a_set_parity_bit(&frame, 0, !dfc_type_a_parity_bit(&frame, 0));
+    dfc_mfc_exchange(&bench->card, &frame, &bench->reply);
+}
+
+// The same, with the reply decrypted. Returns a short reply's value.
+static int exchange(Bench* bench, const uint8_t* data, size_t length, bool crc, bool damaged) {
+    transmit(bench, data, length, crc, damaged);
+    if(bench->reply.bits == 0) return NO_REPLY;
+    if(bench->reply.bits != 4) {
+        for(size_t i = 0; bench->encrypted && i < bench->reply.bits / 8u; i++) {
+            bench->reply.data[i] ^= dfc_crypto1_byte(&bench->cipher, 0, false);
+            bool parity = dfc_type_a_parity_bit(&bench->reply, i);
+            munit_assert_uint(
+                parity ^ dfc_crypto1_peek(&bench->cipher),
+                ==,
+                dfc_type_a_odd_parity(bench->reply.data[i]));
+        }
+        return NOT_SHORT;
+    }
+    uint8_t value = bench->reply.data[0];
+    for(unsigned i = 0; bench->encrypted && i < 4; i++)
+        value ^= (uint8_t)(dfc_crypto1_bit(&bench->cipher, 0, false) << i);
+    return value;
+}
+
+static int command(Bench* bench, uint8_t code, uint8_t block) {
+    uint8_t data[2] = {code, block};
+    return exchange(bench, data, sizeof(data), true, false);
+}
+
+static bool wake(Bench* bench, uint8_t code) {
+    DfcTypeAFrame frame = {.data = {code}, .bits = 7};
+    dfc_mfc_exchange(&bench->card, &frame, &bench->reply);
+    bench->encrypted = false;
+    return bench->reply.bits == 16;
+}
+
+static void select_level(Bench* bench, uint8_t code) {
+    uint8_t anticollision[2] = {code, 0x20};
+    exchange(bench, anticollision, sizeof(anticollision), false, false);
+    munit_assert_uint(bench->reply.bits, ==, 40);
+    uint8_t select[7] = {code, 0x70};
+    memcpy(select + 2, bench->reply.data, 5);
+    exchange(bench, select, sizeof(select), true, false);
+    munit_assert_uint(bench->reply.bits, ==, 24);
+}
+
+static void new_field(Bench* bench) {
+    dfc_mfc_field_off(&bench->card);
+    munit_assert_true(wake(bench, 0x26));
+    select_level(bench, 0x93);
+    if(bench->card.config.identity.uid_length == 7) {
+        munit_assert_uint(bench->reply.data[0], ==, 0x04);
+        select_level(bench, 0x95);
+    }
+    munit_assert_uint(bench->reply.data[0], ==, 0x08);
+}
+
+static uint32_t load_be32(const uint8_t* data) {
+    return (uint32_t)data[0] << 24 | (uint32_t)data[1] << 16 | (uint32_t)data[2] << 8 | data[3];
+}
+
+// Runs the reader's half of a login. Returns the card's last reply.
+static int login(Bench* bench, uint8_t code, uint8_t block, const uint8_t key[6]) {
+    uint8_t request[2] = {code, block};
+    exchange(bench, request, sizeof(request), true, false);
+    if(bench->reply.bits != 32) return NO_REPLY;
+    const DfcTypeAIdentity* identity = &bench->card.config.identity;
+    uint32_t nonce = load_be32(bench->reply.data);
+    dfc_crypto1_init(&bench->cipher, key);
+    dfc_crypto1_word(
+        &bench->cipher, nonce ^ load_be32(identity->uid + identity->uid_length - 4), false);
+    static const uint8_t reader_nonce[4] = {0x12, 0x34, 0x56, 0x78};
+    uint32_t answer = dfc_crypto1_successor(nonce, 64);
+    DfcTypeAFrame frame = {.bits = 64};
+    for(unsigned i = 0; i < 8; i++) {
+        uint8_t plain = i < 4 ? reader_nonce[i] : (uint8_t)(answer >> (56 - 8 * i));
+        frame.data[i] = plain ^ dfc_crypto1_byte(&bench->cipher, i < 4 ? plain : 0, false);
+        dfc_type_a_set_parity_bit(
+            &frame,
+            i,
+            dfc_type_a_odd_parity(plain) ^ dfc_crypto1_peek(&bench->cipher) ^
+                (bench->wrong_parity == i + 1));
+    }
+    dfc_mfc_exchange(&bench->card, &frame, &bench->reply);
+    if(bench->reply.bits == 4) return bench->reply.data[0];
+    if(bench->reply.bits != 32) return NO_REPLY;
+    munit_assert_uint32(
+        load_be32(bench->reply.data) ^ dfc_crypto1_word(&bench->cipher, 0, false),
+        ==,
+        dfc_crypto1_successor(nonce, 96));
+    bench->encrypted = true;
+    return NOT_SHORT;
+}
+
+static void open_sector(Bench* bench, uint8_t code, uint8_t block) {
+    new_field(bench);
+    munit_assert_int(
+        login(bench, code, block, code == 0x60 ? factory_key : other_key), ==, NOT_SHORT);
+}
+
+static void put_value(uint8_t* block, uint32_t value) {
+    for(unsigned i = 0; i < 4; i++) {
+        block[i] = block[8 + i] = (uint8_t)(value >> (8 * i));
+        block[4 + i] = (uint8_t)~block[i];
+    }
+    block[12] = block[14] = 0x5A;
+    block[13] = block[15] = 0xA5;
+}
+
+static MunitResult test_configuration(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    DfcMfc card;
+    DfcMfcConfig config = bench_config(&bench, DfcMfc1K, 4, (DfcMfcBehavior){0});
+    munit_assert_true(dfc_mfc_init(&card, &config));
+    config.block_count = 72;
+    munit_assert_true(dfc_mfc_init(&card, &config));
+    config.block_count = 63;
+    munit_assert_false(dfc_mfc_init(&card, &config));
+    config.block_count = 64;
+    config.identity.uid_length = 5;
+    munit_assert_false(dfc_mfc_init(&card, &config));
+    config.identity.uid_length = 4;
+    config.memory = NULL;
+    munit_assert_false(dfc_mfc_init(&card, &config));
+    munit_assert_false(dfc_mfc_init(&card, NULL));
+    munit_assert_false(dfc_mfc_init(NULL, &config));
+    munit_assert_size(dfc_mfc_block_count(DfcMfcMini), ==, 20);
+    munit_assert_size(dfc_mfc_block_count(DfcMfc4K), ==, 256);
+    munit_assert_size(dfc_mfc_block_count((DfcMfcType)99), ==, 0);
+    return MUNIT_OK;
+}
+
+static MunitResult test_seven_byte_uid(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    DfcMfcConfig config = bench_config(&bench, DfcMfc1K, 7, (DfcMfcBehavior){0});
+    munit_assert_true(dfc_mfc_init(&bench.card, &config));
+    block_at(&bench, 4)[0] = 0x77;
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(command(&bench, 0x30, 4), ==, NOT_SHORT);
+    munit_assert_uint(bench.reply.data[0], ==, 0x77);
+    return MUNIT_OK;
+}
+
+static MunitResult test_damaged_frame(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const uint8_t read4[2] = {0x30, 4};
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){0});
+    put_value(block_at(&bench, 4), 7);
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(exchange(&bench, read4, 2, true, true), ==, 0x05);
+    munit_assert_int(command(&bench, 0x30, 4), ==, NOT_SHORT);
+
+    // A wrong CRC is damage too, and a value in the transfer buffer clears bit 2.
+    munit_assert_int(command(&bench, 0xC2, 4), ==, 0x0A);
+    munit_assert_int(exchange(&bench, (const uint8_t[4]){0}, 4, true, false), ==, NO_REPLY);
+    munit_assert_int(
+        exchange(&bench, (const uint8_t[4]){0x30, 4, 0, 0}, 4, false, false), ==, 0x01);
+    munit_assert_int(command(&bench, 0xB0, 5), ==, 0x0A);
+    munit_assert_memory_equal(16, block_at(&bench, 5), block_at(&bench, 4));
+
+    // Damaged write data leaves the block alone and abandons the write.
+    static const uint8_t pattern[16] = {1, 2, 3};
+    uint8_t before[16];
+    memcpy(before, block_at(&bench, 5), sizeof(before));
+    munit_assert_int(command(&bench, 0xA0, 5), ==, 0x0A);
+    munit_assert_int(exchange(&bench, pattern, 16, true, true), ==, 0x01);
+    munit_assert_memory_equal(16, block_at(&bench, 5), before);
+    munit_assert_int(command(&bench, 0x30, 5), ==, NOT_SHORT);
+    return MUNIT_OK;
+}
+
+static MunitResult test_failed_login(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){0});
+    new_field(&bench);
+    munit_assert_int(login(&bench, 0x60, 4, other_key), ==, NO_REPLY);
+    munit_assert_int(command(&bench, 0x30, 4), ==, NO_REPLY);
+    munit_assert_true(wake(&bench, 0x26));
+
+    // The right key with any one parity bit wrong.
+    for(bench.wrong_parity = 1; bench.wrong_parity <= 8; bench.wrong_parity++) {
+        new_field(&bench);
+        munit_assert_int(login(&bench, 0x60, 4, factory_key), ==, NO_REPLY);
+    }
+    bench.wrong_parity = 0;
+
+    // The refusing specimen's answer is encrypted under the card's own key.
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.refuses_failed_login = true});
+    new_field(&bench);
+    int answer = login(&bench, 0x60, 4, other_key);
+    munit_assert_int(answer, >=, 0);
+    munit_assert_false(bench.card.encrypted);
+    munit_assert_true(wake(&bench, 0x26));
+
+    // A weak generator never starts from zero, where it would stick.
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.nonce = DfcMfcNonceWeak});
+    new_field(&bench);
+    dfc_host_set_random_buffer((const uint8_t[2]){0, 0}, 2);
+    munit_assert_int(login(&bench, 0x60, 4, factory_key), ==, NOT_SHORT);
+    dfc_host_clear_random_buffer();
+    munit_assert_uint32(bench.card.nonce, !=, 0);
+    return MUNIT_OK;
+}
+
+// No random source: no challenge, rather than a predictable one.
+static MunitResult
+    test_random_failure_sends_no_challenge(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static uint8_t before[sizeof(bench.memory)];
+    for(unsigned nonce = DfcMfcNonceRandom; nonce <= DfcMfcNonceWeak; nonce++) {
+        bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.nonce = (DfcMfcNonce)nonce});
+        memcpy(before, bench.memory, sizeof(before));
+        new_field(&bench);
+        dfc_host_set_random_buffer((const uint8_t[1]){0}, 1);
+        munit_assert_int(command(&bench, 0x60, 4), ==, NO_REPLY);
+        dfc_host_clear_random_buffer();
+        munit_assert_false(bench.card.encrypted);
+        munit_assert_memory_equal(sizeof(before), bench.memory, before);
+        open_sector(&bench, 0x60, 4);
+    }
+    return MUNIT_OK;
+}
+
+static MunitResult test_corrupt_access_bits(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    // Each stored bit has a complement. Any single flip must lock the sector.
+    for(unsigned bit = 0; bit < 24; bit++) {
+        bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){0});
+        block_at(&bench, 7)[6 + bit / 8] ^= (uint8_t)(1u << (bit % 8));
+        for(uint8_t block = 4; block < 8; block++) {
+            open_sector(&bench, 0x60, 4);
+            munit_assert_int(command(&bench, 0x30, block), ==, 0x04);
+            open_sector(&bench, 0x60, 4);
+            munit_assert_int(command(&bench, 0xA0, block), ==, 0x04);
+        }
+    }
+    return MUNIT_OK;
+}
+
+static MunitResult test_large_sector_groups(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    // Group 1 never readable (111), the other data groups open, trailer 001.
+    static const uint8_t access[4] = {0xDD, 0x25, 0xA2, 0x00};
+    bench_init(&bench, DfcMfc4K, (DfcMfcBehavior){0});
+    set_trailer(&bench, 255, access);
+    for(unsigned block = 240; block < 256; block++) {
+        open_sector(&bench, 0x60, 240);
+        bool closed = block >= 245 && block < 250;
+        munit_assert_int(command(&bench, 0x30, (uint8_t)block), ==, closed ? 0x04 : NOT_SHORT);
+    }
+    // The neighbouring sector needs its own login.
+    open_sector(&bench, 0x60, 240);
+    munit_assert_int(command(&bench, 0x30, 239), ==, 0x04);
+    return MUNIT_OK;
+}
+
+static MunitResult test_mini(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    bench_init(&bench, DfcMfcMini, (DfcMfcBehavior){0});
+    put_value(block_at(&bench, 16), 40);
+    open_sector(&bench, 0x60, 16);
+    munit_assert_int(command(&bench, 0xC1, 16), ==, 0x0A);
+    munit_assert_int(exchange(&bench, (const uint8_t[4]){2}, 4, true, false), ==, NO_REPLY);
+    munit_assert_int(command(&bench, 0xB0, 18), ==, 0x0A);
+    munit_assert_uint(block_at(&bench, 18)[0], ==, 42);
+    munit_assert_uint(block_at(&bench, 18)[12], ==, 0x5A);
+    new_field(&bench);
+    munit_assert_int(login(&bench, 0x60, 20, factory_key), ==, NO_REPLY);
+    return MUNIT_OK;
+}
+
+static MunitResult test_readable_key_b(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.readable_key_b_has_access = true});
+    open_sector(&bench, 0x61, 4);
+    munit_assert_int(command(&bench, 0x30, 4), ==, NOT_SHORT);
+    munit_assert_int(command(&bench, 0xA0, 7), ==, 0x04);
+    return MUNIT_OK;
+}
+
+// The access bits, as stored, that give a sector one trailer condition and
+// leave its data blocks at 000.
+static void trailer_condition(unsigned condition, uint8_t access[4]) {
+    unsigned c1 = (condition >> 2 & 1) << 3, c2 = (condition >> 1 & 1) << 3;
+    unsigned c3 = (condition & 1) << 3;
+    access[0] = (uint8_t)((c2 ^ 15) << 4 | (c1 ^ 15));
+    access[1] = (uint8_t)(c1 << 4 | (c3 ^ 15));
+    access[2] = (uint8_t)(c3 << 4 | c2);
+    access[3] = 0x69;
+}
+
+// The public MF1S50YYX data sheet grants the keys and the access bits
+// separately. The captures rewrote trailers with the keys they already held,
+// so they do not show which keys a card keeps.
+static MunitResult test_trailer_writes(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    // For each condition: what Key A and then Key B may change.
+    static const char* const allowed[8][2] = {
+        {"keys", ""},
+        {"keys access", ""},
+        {"", ""},
+        {"", "keys access"},
+        {"", "keys"},
+        {"", "access"},
+        {"", ""},
+        {"", ""},
+    };
+    static const uint8_t written[16] = {
+        1, 2, 3, 4, 5, 6, 0xFF, 7, 0x80, 0x11, 7, 8, 9, 10, 11, 12};
+    for(unsigned condition = 0; condition < 8; condition++) {
+        for(unsigned key = 0; key < 2; key++) {
+            const char* rights = allowed[condition][key];
+            uint8_t access[4], expected[16];
+            trailer_condition(condition, access);
+            bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){0});
+            set_trailer(&bench, 7, access);
+            memcpy(expected, block_at(&bench, 7), sizeof(expected));
+            if(strstr(rights, "keys")) {
+                memcpy(expected, written, 6);
+                memcpy(expected + 10, written + 10, 6);
+            }
+            if(strstr(rights, "access")) memcpy(expected + 6, written + 6, 4);
+            open_sector(&bench, key ? 0x61 : 0x60, 4);
+            munit_assert_int(command(&bench, 0xA0, 7), ==, rights[0] ? 0x0A : 0x04);
+            if(rights[0]) munit_assert_int(exchange(&bench, written, 16, true, false), ==, 0x0A);
+            munit_assert_memory_equal(16, block_at(&bench, 7), expected);
+        }
+    }
+    return MUNIT_OK;
+}
+
+// Any frame at any time: no crash, no write to block 0, and always a way back.
+static MunitResult test_arbitrary_frames(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const uint8_t codes[] = {
+        0x30, 0xA0, 0xB0, 0xC0, 0xC1, 0xC2, 0x43, 0x50, 0x60, 0x61, 0x93, 0x95};
+    for(unsigned round = 0; round < 3000; round++) {
+        bench_init(
+            &bench, (DfcMfcType)(round % 3), (DfcMfcBehavior){.challenge_past_end = round & 1});
+        size_t end = bench.card.config.block_count * DFC_MFC_BLOCK_LENGTH;
+        memset(bench.memory + end, 0xEE, sizeof(bench.memory) - end);
+        uint8_t block0[16];
+        memcpy(block0, bench.memory, sizeof(block0));
+        open_sector(&bench, 0x60, (uint8_t)munit_rand_int_range(0, 19));
+        for(unsigned i = 0; i < 12; i++) {
+            uint8_t octets[DFC_TYPE_A_FRAME_MAX];
+            munit_rand_memory(sizeof(octets), octets);
+            octets[0] = codes[munit_rand_int_range(0, (int)sizeof(codes) - 1)];
+            size_t length = (size_t)munit_rand_int_range(0, 3) ? 2 : octets[1] % 17;
+            // Stay in step with the card, whatever the last frame did to it.
+            bench.encrypted = bench.card.encrypted;
+            bench.cipher = bench.card.cipher;
+            transmit(&bench, octets, length, true, munit_rand_int_range(0, 9) == 0);
+            munit_assert_uint(bench.reply.bits, <=, DFC_TYPE_A_FRAME_MAX * 8);
+        }
+        // Frames of any bit count, including ones longer than the buffer.
+        DfcTypeAFrame raw;
+        munit_rand_memory(sizeof(raw), (uint8_t*)&raw);
+        dfc_mfc_exchange(&bench.card, &raw, &bench.reply);
+        munit_assert_memory_equal(sizeof(block0), bench.memory, block0);
+        for(size_t i = end; i < sizeof(bench.memory); i++)
+            munit_assert_uint(bench.memory[i], ==, 0xEE);
+        new_field(&bench);
+    }
+    return MUNIT_OK;
+}
+
+static MunitTest tests[] = {
+    {"/configuration", test_configuration, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/seven-byte-uid", test_seven_byte_uid, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/damaged-frame", test_damaged_frame, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/failed-login", test_failed_login, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/random-failure",
+     test_random_failure_sends_no_challenge,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/corrupt-access-bits", test_corrupt_access_bits, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/large-sector-groups", test_large_sector_groups, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/mini", test_mini, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/readable-key-b", test_readable_key_b, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/trailer-writes", test_trailer_writes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/arbitrary-frames", test_arbitrary_frames, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+};
+
+static const MunitSuite suite = {"/mfc", tests, NULL, 1, MUNIT_SUITE_OPTION_NONE};
+
+int main(int argc, char* argv[]) {
+    return munit_suite_main(&suite, NULL, argc, argv);
+}

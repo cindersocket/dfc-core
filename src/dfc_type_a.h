@@ -1,0 +1,93 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * Copyright (c) 2026 CinderSocket
+ *
+ * ISO/IEC 14443-3 Type A, card side: frames with parity, short replies, and
+ * selection up to the point where a card-specific command arrives.
+ */
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "dfc_build_config.h"
+
+// The longest frame any enabled card exchanges, CRC included. FAST_READ of the
+// whole memory sets it for the two newer Ultralights.
+#if DFC_ENABLE_MIFARE_ULTRALIGHT_AES
+#define DFC_TYPE_A_FRAME_MAX 250 // 60 pages and a MAC
+#elif DFC_ENABLE_MIFARE_ULTRALIGHT_EV1
+#define DFC_TYPE_A_FRAME_MAX 166 // 41 pages
+#elif DFC_ENABLE_MIFARE_PLUS
+#define DFC_TYPE_A_FRAME_MAX 64 // The frame size its ATS announces
+#elif DFC_ENABLE_MIFARE_ULTRALIGHT_C
+#define DFC_TYPE_A_FRAME_MAX 19 // Second login message
+#else
+#define DFC_TYPE_A_FRAME_MAX 18 // Sixteen data octets
+#endif
+#define DFC_TYPE_A_ACK 0x0A
+
+typedef struct {
+    uint8_t data[DFC_TYPE_A_FRAME_MAX];
+    // One bit for each whole octet, first octet in the most significant bit.
+    // The values are those on air, so an encrypted frame carries encrypted parity.
+    uint8_t parity[(DFC_TYPE_A_FRAME_MAX + 7) / 8];
+    // Data bits, parity excluded. Zero means the card stays silent.
+    uint16_t bits;
+} DfcTypeAFrame;
+
+typedef struct {
+    uint8_t uid[7];
+    uint8_t uid_length; // 4 or 7
+    uint8_t atqa[2]; // In transmission order
+    uint8_t sak;
+} DfcTypeAIdentity;
+
+typedef enum {
+    DfcTypeAUnselected, // IDLE, or HALT when `halted` is set
+    DfcTypeALevel1, // READY, first cascade level
+    DfcTypeALevel2, // READY, second cascade level
+    DfcTypeASelected, // ACTIVE
+} DfcTypeAState;
+
+typedef struct {
+    DfcTypeAState state;
+    // The card was halted in this field, so an error returns it to HALT.
+    bool halted;
+} DfcTypeASelection;
+
+typedef enum {
+    DfcTypeAHandled, // The reply is complete, and may be silence
+    DfcTypeACommand, // The card is selected and this frame is for its commands
+} DfcTypeAOutcome;
+
+bool dfc_type_a_identity_valid(const DfcTypeAIdentity* identity);
+
+uint8_t dfc_type_a_odd_parity(uint8_t value);
+bool dfc_type_a_parity_bit(const DfcTypeAFrame* frame, size_t index);
+void dfc_type_a_set_parity_bit(DfcTypeAFrame* frame, size_t index, bool value);
+
+// Whole octets in the frame, or zero when it ends inside one.
+size_t dfc_type_a_octets(const DfcTypeAFrame* frame);
+bool dfc_type_a_parity_ok(const DfcTypeAFrame* frame);
+// Whether the last two octets are the CRC_A of the ones before them.
+bool dfc_type_a_crc_ok(const uint8_t* data, size_t length);
+
+void dfc_type_a_silent(DfcTypeAFrame* reply);
+// A plain reply, with the CRC appended when asked for.
+void dfc_type_a_reply(DfcTypeAFrame* reply, const uint8_t* data, size_t length, bool crc);
+// A four-bit acknowledgement or refusal.
+void dfc_type_a_reply_short(DfcTypeAFrame* reply, uint8_t code);
+
+// Loss of field.
+void dfc_type_a_reset(DfcTypeASelection* selection);
+// The card met an error and no longer answers until it is woken again.
+void dfc_type_a_release(DfcTypeASelection* selection);
+void dfc_type_a_halt(DfcTypeASelection* selection);
+bool dfc_type_a_is_halt(const uint8_t* data, size_t length);
+
+DfcTypeAOutcome dfc_type_a_receive(
+    DfcTypeASelection* selection,
+    const DfcTypeAIdentity* identity,
+    const DfcTypeAFrame* request,
+    DfcTypeAFrame* reply);

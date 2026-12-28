@@ -21,8 +21,19 @@
 #ifndef DFC_ENABLE_DESFIRE
 #define DFC_ENABLE_DESFIRE 1
 #endif
+// MIFARE Classic 1K and 4K.
+#ifndef DFC_ENABLE_MIFARE_CLASSIC
+#define DFC_ENABLE_MIFARE_CLASSIC 0
+#endif
+// MIFARE Mini, a Classic with five sectors.
+#ifndef DFC_ENABLE_MIFARE_MINI
+#define DFC_ENABLE_MIFARE_MINI 0
+#endif
+// Shared by the cards above. None of it is built when they are all off.
+#define DFC_ENABLE_CRYPTO1 (DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI)
+#define DFC_ENABLE_MIFARE DFC_ENABLE_CRYPTO1
 
-#if !DFC_ENABLE_DESFIRE
+#if !DFC_ENABLE_DESFIRE && !DFC_ENABLE_MIFARE
 #error "A build needs at least one card technology"
 #endif
 
@@ -212,6 +223,9 @@
 // Session-key derivation and message MACs over AES: DESFire EV2 messaging.
 #define DFC_ENABLE_AES_SESSION DFC_ENABLE_EV2_SECURE_MESSAGING
 
+#if DFC_ENABLE_MIFARE && !DFC_ENABLE_EMULATOR
+#error "MIFARE technologies require the emulator"
+#endif
 #if DFC_ENABLE_GENERATION_EV2 && !DFC_ENABLE_GENERATION_EV1
 #error "EV2 requires EV1 generation support"
 #endif
