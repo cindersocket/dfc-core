@@ -9,6 +9,7 @@
 - Add `dfc_mifare.h`, one interface for every enabled MIFARE card, and a flat
   version in `dfc_ffi_mifare.h` with its own ABI number. `dfc_ffi.h` is
   unchanged.
+- Emulate the Gen 1a magic Classic, its backdoor and its flaws included.
 - Replay the captured MIFARE sessions against the emulated cards, parity
   included, and add a fuzzer for them (`make -C tests fuzz-mifare`).
 - Update tiny-crypto-c to its v4.0.0 Flipper source package.

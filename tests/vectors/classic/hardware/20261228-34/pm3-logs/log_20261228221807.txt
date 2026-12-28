@@ -1,0 +1,62 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] Using UART port /dev/tty.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+  [ Proxmark3 ]
+
+    MCU....... AT91SAM7S512 Rev B
+    Memory.... 512 KB ( 94% used )
+    Target.... RDV4
+
+    Client.... Iceman/master/v4.23346-2603-g029c9b02d 2026-12-28 13:21:56
+    Bootrom... Iceman/master/v4.23346-2603-g029c9b02d-suspect 2026-12-28 13:21:19 7dba7762c
+    OS........ Iceman/master/v4.23346-2603-g029c9b02d-suspect 2026-12-28 13:21:24 7dba7762c
+
+
+[usb|script] pm3 --> hf search
+
+[=] ---------- ISO14443-A Information ----------
+[+]  UID: 52 21 C7 03   ( ONUID, re-used )
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+[+] Possible types:
+[+]    MIFARE Classic 1K
+
+[=] Proprietary non iso14443-4 card found
+[=] RATS not supported
+
+[+] Magic capabilities... Gen 1a
+
+[?] Hint: Use `hf mf c*` magic commands
+[?] Hint: Try `hf mf info`
+
+[+] Valid ISO 14443-A tag found
+
+[usb|script] pm3 --> hf mf info
+
+[=] --- ISO14443-a Information -----------------------------
+[+]  UID: 52 21 C7 03 
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+
+[=] --- Keys Information
+[+] Sector 0 key A... FFFFFFFFFFFF
+[+] Sector 0 key B... FFFFFFFFFFFF
+[+] Sector 1 key A... FFFFFFFFFFFF
+[+] Sector 1 key B... FFFFFFFFFFFF
+[+] Block 0.......... 5221C703B70804006263646566676869 | bcdefghi
+
+[=] --- Fingerprint
+[+] Fudan based card
+
+[=] --- Magic Tag Information
+
+[+] Magic capabilities... Gen 1a
+
+[=] --- PRNG Information
+[#] Static nonce....... 009080a2
+[+] Static nonce....... yes
+
+
+

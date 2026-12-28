@@ -29,12 +29,14 @@ extern "C" {
 
 // How a specimen differs from the usual silicon. An unknown bit is an error, and
 // so is one that does not belong to the card.
-// Classic family, and level 1 of a Plus:
+// Classic family, and all but the last two for level 1 of a Plus:
 #define DFC_FFI_MIFARE_WEAK_NONCE                0x0001
-#define DFC_FFI_MIFARE_STATIC_NONCE              0x0002 // Every nonce is `static_nonce`
+#define DFC_FFI_MIFARE_STATIC_NONCE              0x0002 // See `static_nonce`
 #define DFC_FFI_MIFARE_READABLE_KEY_B_HAS_ACCESS 0x0004
 #define DFC_FFI_MIFARE_CHALLENGE_PAST_END        0x0008
 #define DFC_FFI_MIFARE_SET_MOD_TYPE              0x0010
+#define DFC_FFI_MIFARE_REFUSES_WITH_5            0x0400 // Where NXP cards send 4
+#define DFC_FFI_MIFARE_GEN1A_BACKDOOR            0x0800 // A magic card
 // Classic family and Ultralight family:
 #define DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN      0x0020
 // Ultralight family:
@@ -61,7 +63,8 @@ typedef struct DfcFfiMifare DfcFfiMifare;
 typedef struct {
     uint32_t type;
     uint32_t behavior;
-    uint32_t static_nonce;
+    uint32_t static_nonce; // For a login with Key A
+    uint32_t static_nonce_b; // With Key B, usually the same
     uint8_t uid[7];
     uint8_t uid_length; // 4 or 7
     uint8_t atqa[2]; // In transmission order

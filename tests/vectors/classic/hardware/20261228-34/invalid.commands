@@ -1,0 +1,80 @@
+hf mf csetblk --blk 11 -d FFFFFFFFFFFFFE078069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-magic-set
+hf mf cgetblk --blk 11
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-magic-read
+hf mf rdbl --blk 8 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-read-a
+hf mf rdbl --blk 8 -b -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-read-b
+hf mf wrbl --blk 8 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-write-a
+hf mf wrbl --blk 8 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-write-b
+hf mf csetblk --blk 11 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-magic-repair
+hf mf rdbl --blk 8 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-read-recovered
+hf mf csetblk --blk 15 -d FFFFFFFFFFFFFF068069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-magic-set
+hf mf cgetblk --blk 15
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-magic-read
+hf mf rdbl --blk 12 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-normal-read-a
+hf mf rdbl --blk 12 -b -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-normal-read-b
+hf mf wrbl --blk 12 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-normal-write-a
+hf mf wrbl --blk 12 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-normal-write-b
+hf mf csetblk --blk 15 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-magic-repair
+hf mf rdbl --blk 12 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-read-recovered
+hf mf csetblk --blk 19 -d FFFFFFFFFFFFFF078169FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-magic-set
+hf mf cgetblk --blk 19
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-magic-read
+hf mf rdbl --blk 16 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-normal-read-a
+hf mf rdbl --blk 16 -b -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-normal-read-b
+hf mf wrbl --blk 16 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-normal-write-a
+hf mf wrbl --blk 16 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-normal-write-b
+hf mf csetblk --blk 19 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-magic-repair
+hf mf rdbl --blk 16 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-read-recovered
+hf mf csetblk --blk 23 -d FFFFFFFFFFFF00000069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-magic-set
+hf mf cgetblk --blk 23
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-magic-read
+hf mf rdbl --blk 20 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-normal-read-a
+hf mf rdbl --blk 20 -b -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-normal-read-b
+hf mf wrbl --blk 20 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-normal-write-a
+hf mf wrbl --blk 20 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-normal-write-b
+hf mf csetblk --blk 23 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-magic-repair
+hf mf rdbl --blk 20 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-read-recovered
+hf mf csetblk --blk 27 -d FFFFFFFFFFFFFFFFFF69FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-magic-set
+hf mf cgetblk --blk 27
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-magic-read
+hf mf rdbl --blk 24 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-normal-read-a
+hf mf rdbl --blk 24 -b -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-normal-read-b
+hf mf wrbl --blk 24 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-normal-write-a
+hf mf wrbl --blk 24 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-normal-write-b
+hf mf csetblk --blk 27 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-magic-repair
+hf mf rdbl --blk 24 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-read-recovered

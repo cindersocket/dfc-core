@@ -1,0 +1,35 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf csetblk --blk 0 -d 5221C703000804006263646566676869; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-write-invalid-bcc; hf 14a reader; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select-invalid-bcc; hf mf cgetblk --blk 0; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-invalid-bcc; hf mf csetblk --blk 0 -d 5221C703B70804006263646566676869; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-repair-invalid-bcc; hf 14a reader; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select-after-bcc-repair
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mf csetblk --blk 0 -d 5221C703000804006263646566676869
+[=] Writing block number: 0 data:5221C703000804006263646566676869
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-write-invalid-bcc
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-write-invalid-bcc.trace`
+[usb|script] pm3 --> hf 14a reader
+[#] BCC0 incorrect, got 0x00, expected 0xb7
+[#] Aborting
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select-invalid-bcc
+[+] Saved 10 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select-invalid-bcc.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 0
+
+[=]   # | sector 00 / 0x00                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   0 | 52 21 C7 03 00 08 04 00 62 63 64 65 66 67 68 69 | R!......bcdefghi
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-invalid-bcc
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-invalid-bcc.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 0 -d 5221C703B70804006263646566676869
+[=] Writing block number: 0 data:5221C703B70804006263646566676869
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-repair-invalid-bcc
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-repair-invalid-bcc.trace`
+[usb|script] pm3 --> hf 14a reader
+[+]  UID: 52 21 C7 03 
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select-after-bcc-repair
+[+] Saved 77 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select-after-bcc-repair.trace`

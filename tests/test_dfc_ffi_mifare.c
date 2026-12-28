@@ -179,7 +179,7 @@ static MunitResult test_bad_options(const MunitParameter params[], void* data) {
             shapes[i].type == DFC_FFI_MIFARE_ULTRALIGHT_C ? 0x360 :
             ultralight                                    ? 0x60 :
             shapes[i].type == DFC_FFI_MIFARE_PLUS         ? 0xBF :
-                                                            0x3F);
+                                                            0xC3F);
     }
     options = options_for(&shapes[6]);
     record[56] = 3;

@@ -1,0 +1,40 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf acl -h; hf mf rdbl --blk 7 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-factory-trailer-a; hf mf rdbl --blk 7 -b -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-factory-trailer-b
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf mf acl -h
+
+Print decoded MIFARE access rights (ACL), 
+  A = key A
+  B = key B
+  AB = both key A and B
+  ACCESS = access bytes inside sector trailer block
+  Increment, decrement, transfer, restore is for value blocks
+
+usage:
+    hf mf acloptions:
+
+examples/notes:
+    hf mf acl                     
+    hf mf acl -d FF0780           
+                                  
+
+[usb|script] pm3 --> hf mf rdbl --blk 7 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   7 | 00 00 00 00 00 00 FF 07 80 69 FF FF FF FF FF FF | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-factory-trailer-a
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-factory-trailer-a.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 7 -b -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   7 | 00 00 00 00 00 00 FF 07 80 69 FF FF FF FF FF FF | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-factory-trailer-b
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-factory-trailer-b.trace`

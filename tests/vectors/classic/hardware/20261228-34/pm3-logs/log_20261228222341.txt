@@ -1,0 +1,26 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf wrbl --blk 4 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restore-block04-zero; hf mf wrbl --blk 5 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restore-block05-zero; hf mf csave --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restored-before-ndef
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mf wrbl --blk 4 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 4, key type:A - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restore-block04-zero
+[+] Saved 208 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restore-block04-zero.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 5 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 5, key type:A - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restore-block05-zero
+[+] Saved 208 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restore-block05-zero.trace`
+[usb|script] pm3 --> hf mf csave --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restored-before-ndef
+[+] Dumping magic Gen1a MIFARE Classic 1K card memory
+[=] .................................................................
+[+] Saved 1024 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restored-before-ndef.bin`
+[+] Saved to json file /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restored-before-ndef.json

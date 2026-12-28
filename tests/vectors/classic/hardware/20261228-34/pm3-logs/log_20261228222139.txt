@@ -1,0 +1,48 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf csetuid -u 11223344; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-change-uid; hf 14a reader; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select-changed-uid; hf mf rdbl --blk 0 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-changed-block00; hf mf csetblk --blk 0 -d 5221C703B70804006263646566676869; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-restore-block00; hf 14a reader; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select-restored-uid; hf mf cgetblk --blk 0; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-restored-block00
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf mf csetuid -u 11223344
+[+] old block 0... 5221C703B70804006263646566676869
+[+] new block 0... 11223344440804006263646566676869
+[+] Old UID... 52 21 C7 03 
+[+] New UID... 11 22 33 44  ( verified )
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-change-uid
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-change-uid.trace`
+[usb|script] pm3 --> hf 14a reader
+[+]  UID: 11 22 33 44 
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select-changed-uid
+[+] Saved 77 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select-changed-uid.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 0 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 00 / 0x00                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   0 | 11 22 33 44 44 08 04 00 62 63 64 65 66 67 68 69 | ."3DD...bcdefghi
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-changed-block00
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-changed-block00.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 0 -d 5221C703B70804006263646566676869
+[=] Writing block number: 0 data:5221C703B70804006263646566676869
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-restore-block00
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-restore-block00.trace`
+[usb|script] pm3 --> hf 14a reader
+[+]  UID: 52 21 C7 03 
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select-restored-uid
+[+] Saved 77 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select-restored-uid.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 0
+
+[=]   # | sector 00 / 0x00                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   0 | 52 21 C7 03 B7 08 04 00 62 63 64 65 66 67 68 69 | R!......bcdefghi
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-restored-block00
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-restored-block00.trace`

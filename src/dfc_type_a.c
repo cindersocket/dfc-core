@@ -100,17 +100,20 @@ bool dfc_type_a_is_halt(const uint8_t* data, size_t length) {
 }
 
 // The four UID octets one cascade level carries, and their check octet.
-static void
-    level_octets(const DfcTypeAIdentity* identity, DfcTypeAState level, uint8_t output[5]) {
+static void level_octets(
+    const DfcTypeASelection* selection,
+    const DfcTypeAIdentity* identity,
+    uint8_t output[5]) {
     if(identity->uid_length == 4) {
         memcpy(output, identity->uid, 4);
-    } else if(level == DfcTypeALevel1) {
+    } else if(selection->state == DfcTypeALevel1) {
         output[0] = CASCADE_TAG;
         memcpy(output + 1, identity->uid, 3);
     } else {
         memcpy(output, identity->uid + 3, 4);
     }
     output[4] = output[0] ^ output[1] ^ output[2] ^ output[3];
+    if(identity->uid_length == 4) output[4] ^= selection->check_error;
 }
 
 // Answers a select or anticollision frame. False means the card drops out.
@@ -125,7 +128,7 @@ static bool answer_level(
     if(length < 2 || data[0] != command || !dfc_type_a_parity_ok(request)) return false;
 
     uint8_t uid[5];
-    level_octets(identity, selection->state, uid);
+    level_octets(selection, identity, uid);
     if(data[1] == NVB_SELECT) {
         if(length != 9 || !dfc_type_a_crc_ok(data, length) ||
            memcmp(data + 2, uid, sizeof(uid)) != 0)

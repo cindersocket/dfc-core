@@ -417,6 +417,43 @@ static MunitResult test_trailer_writes(const MunitParameter params[], void* data
 }
 
 // Any frame at any time: no crash, no write to block 0, and always a way back.
+static int knock(Bench* bench, uint8_t code, uint16_t bits) {
+    DfcTypeAFrame frame = {.data = {code}, .bits = bits};
+    if(bits == 8) dfc_type_a_set_parity_bit(&frame, 0, dfc_type_a_odd_parity(code));
+    bench->encrypted = false;
+    dfc_mfc_exchange(&bench->card, &frame, &bench->reply);
+    return bench->reply.bits == 4 ? bench->reply.data[0] : NO_REPLY;
+}
+
+// The captures cover an open backdoor. These are the ways it stays shut.
+static MunitResult test_backdoor_closed(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){0});
+    munit_assert_int(knock(&bench, 0x40, 7), ==, NO_REPLY);
+    munit_assert_int(knock(&bench, 0x43, 8), ==, NO_REPLY);
+    munit_assert_int(command(&bench, 0x30, 0), ==, NO_REPLY);
+
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.gen1a_backdoor = true});
+    munit_assert_int(knock(&bench, 0x40, 7), ==, DFC_TYPE_A_ACK);
+    munit_assert_int(knock(&bench, 0x43, 8), ==, DFC_TYPE_A_ACK);
+    munit_assert_int(command(&bench, 0x30, 3), ==, NOT_SHORT);
+    munit_assert_memory_equal(6, bench.reply.data, factory_key);
+    // HALT, loss of field and an ordinary wake-up each close it again.
+    munit_assert_int(command(&bench, 0x50, 0), ==, NO_REPLY);
+    munit_assert_int(command(&bench, 0x30, 3), ==, NO_REPLY);
+    knock(&bench, 0x40, 7);
+    knock(&bench, 0x43, 8);
+    dfc_mfc_field_off(&bench.card);
+    munit_assert_int(command(&bench, 0x30, 3), ==, NO_REPLY);
+    knock(&bench, 0x40, 7);
+    knock(&bench, 0x43, 8);
+    munit_assert_true(wake(&bench, 0x52));
+    munit_assert_int(command(&bench, 0x30, 3), ==, NO_REPLY);
+    return MUNIT_OK;
+}
+
 static MunitResult test_arbitrary_frames(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -470,6 +507,7 @@ static MunitTest tests[] = {
     {"/mini", test_mini, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/readable-key-b", test_readable_key_b, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/trailer-writes", test_trailer_writes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/backdoor-closed", test_backdoor_closed, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/arbitrary-frames", test_arbitrary_frames, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 };

@@ -1,6 +1,6 @@
 # Classic physical capture inventory
 
-Classic 1K, compatible 1K, and Mini specimens, 1,286 hardware sessions and 16,578 recorded frames. Run both commands from dfc-core.
+Classic 1K, compatible 1K, and Mini specimens, 1,552 hardware sessions and 20,109 recorded frames. Run both commands from dfc-core.
 
 ```sh
 python3 -B tests/check_classic_vectors.py
@@ -42,6 +42,8 @@ The 288 reversible and 180 permanent checks count operation scenarios. Of 78 tra
 ## Later specimen index
 
 The [hardware evidence summary](../../../docs/mifare-family-hardware-evidence.md) indexes batches `20261225-19` through `20261225-33` by chip and credential. It distinguishes genuine NXP EV1, Fudan based compatible cards, and the Mini capacity profile. Onity cards with the same sector 1 key and access bytes show a measured NXP/Fudan Key B READ difference. Batch `20261225-23` repeats an earlier UID; it is not counted as an independent specimen. Batch `20261225-33` is a factory blank static-nonce card used for reversible scratch and client-reported value transitions, with byte-identical full dumps before and after.
+
+Batch [20261228-34](hardware/20261228-34/README.md) is a Gen 1a magic card. It keeps one fixed challenge for Key A, `009080A2`, and another for Key B, `01200145`; the batch notes name only the first. It answers every refusal with 5. Its backdoor pads short writes, repeats the 64 blocks across the address range, sends whatever UID check octet block 0 holds, and acknowledges a new SAK and ATQA without keeping them. The emulated card does the same.
 
 ## Replay against the emulator
 

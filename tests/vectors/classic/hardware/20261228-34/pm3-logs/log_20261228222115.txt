@@ -1,0 +1,35 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf wrbl -h; hf mf cgetblk --blk 4; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-block04
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf mf wrbl -h
+
+Write MIFARE Classic block with 16 hex bytes of data
+ 
+Sector 0 / Block 0 - Manufacturer block
+When writing to block 0 you must use a VALID block 0 data (UID, BCC, SAK, ATQA)
+Writing an invalid block 0 means rendering your Magic GEN2 card undetectable. 
+Look in the magic_cards_notes.md file for help to resolve it.
+ 
+`--force` param is used to override warnings like bad ACL and BLOCK 0 writes.
+          if not specified, it will exit if detected
+
+usage:
+    hf mf wrbloptions:
+
+examples/notes:
+    hf mf wrbl --blk 1 -d 000102030405060708090a0b0c0d0e0f
+    hf mf wrbl --blk 1 -k A0A1A2A3A4A5 -d 000102030405060708090a0b0c0d0e0f
+                                  
+
+[usb|script] pm3 --> hf mf cgetblk --blk 4
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 6B 00 00 00 94 FF FF FF 6B 00 00 00 04 FB 04 FB | k.......k....... 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-block04
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-block04.trace`

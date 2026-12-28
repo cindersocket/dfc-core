@@ -54,6 +54,9 @@ typedef struct {
     DfcTypeAState state;
     // The card was halted in this field, so an error returns it to HALT.
     bool halted;
+    // Added to the check octet of a four-octet UID. A magic card sends the octet
+    // it has stored, right or wrong. Every other card leaves this at zero.
+    uint8_t check_error;
 } DfcTypeASelection;
 
 typedef enum {

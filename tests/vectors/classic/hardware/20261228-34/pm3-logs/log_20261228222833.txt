@@ -1,0 +1,55 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf cgetblk --blk 127; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-block127; hf mf cgetblk --blk 255; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-block255; hf mf csetblk --blk 68 -d 0123456789ABCDEFFEDCBA9876543210; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-write-block68-alias; hf mf cgetblk --blk 4; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-block4-after-alias; hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/normal-read-block4-after-alias; hf mf csetblk --blk 4 -d 00000000000000000000000000000000; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-repair-block4-after-alias; hf mf cgetblk --blk 4; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-block4-after-alias-repair
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mf cgetblk --blk 127
+
+[=]   # | sector 31 / 0x1F                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=] 127 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-block127
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-block127.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 255
+
+[=]   # | sector 39 / 0x27                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=] 255 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-block255
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-block255.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 68 -d 0123456789ABCDEFFEDCBA9876543210
+[=] Writing block number:68 data:0123456789ABCDEFFEDCBA9876543210
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-write-block68-alias
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-write-block68-alias.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 4
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 01 23 45 67 89 AB CD EF FE DC BA 98 76 54 32 10 | .#Eg........vT2. 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-block4-after-alias
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-block4-after-alias.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 01 23 45 67 89 AB CD EF FE DC BA 98 76 54 32 10 | .#Eg........vT2. 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/normal-read-block4-after-alias
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/normal-read-block4-after-alias.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 4 -d 00000000000000000000000000000000
+[=] Writing block number: 4 data:00000000000000000000000000000000
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-repair-block4-after-alias
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-repair-block4-after-alias.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 4
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-block4-after-alias-repair
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-block4-after-alias-repair.trace`
