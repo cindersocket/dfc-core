@@ -11,4 +11,5 @@ captures.EXPECTED = {
 
 if __name__ == "__main__":
     frames = captures.verify()
+    captures.verify_order("20261228-01")
     print(f"{sum(n for n, _, _ in captures.EXPECTED.values())} sessions, {frames} frames")

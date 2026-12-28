@@ -42,3 +42,9 @@ The 288 reversible and 180 permanent checks count operation scenarios. Of 78 tra
 ## Later specimen index
 
 The [hardware evidence summary](../../../docs/mifare-family-hardware-evidence.md) indexes batches `20261225-19` through `20261225-33` by chip and credential. It distinguishes genuine NXP EV1, Fudan based compatible cards, and the Mini capacity profile. Onity cards with the same sector 1 key and access bytes show a measured NXP/Fudan Key B READ difference. Batch `20261225-23` repeats an earlier UID; it is not counted as an independent specimen. Batch `20261225-33` is a factory blank static-nonce card used for reversible scratch and client-reported value transitions, with byte-identical full dumps before and after.
+
+## Replay against the emulator
+
+`tests/test_dfc_mifare_replay.c` sends every recorded reader frame to the emulated card and requires the recorded reply, parity included. `replay/sessions.txt` lists the starting memory, the card's behavior and the session order. It is assembled from the batch notes, session lists and dumps, and is not a capture.
+
+Every recording must be listed there, and all of them are replayed. The sector 1 keys for batch 20261224-13 were derived from its recorded logins. They belong to retired test credentials.

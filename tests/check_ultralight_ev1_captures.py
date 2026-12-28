@@ -60,5 +60,17 @@ def verify():
     return total
 
 
+def verify_order(batch):
+    """A batch that changes its card as it goes must replay in recorded order."""
+    with (ROOT / batch / "inventory.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert [int(row["order"]) for row in rows] == list(range(1, len(rows) + 1))
+    assert sum(int(row["frames"]) for row in rows) == EXPECTED[batch][1]
+    listed = (ROOT.parent / "replay" / "sessions.txt").read_text().splitlines()
+    prefix = f"run {batch}/"
+    replayed = [line[len(prefix) :] for line in listed if line.startswith(prefix)]
+    assert replayed == [row["session"] for row in rows]
+
+
 if __name__ == "__main__":
     print(f"{sum(n for n, _, _ in EXPECTED.values())} sessions, {verify()} frames")

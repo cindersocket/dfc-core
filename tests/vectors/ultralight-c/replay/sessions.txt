@@ -1,0 +1,1032 @@
+# Replay order and starting state for the captured MIFARE Ultralight C sessions.
+#
+# These files describe the captures. They are not captures themselves, and the
+# recordings under ../hardware are never changed. ../../ultralight/README.md
+# explains the entries.
+
+card c 048FDCB6021589 4400 00
+page 00 048FDCDFB602158928480000000000000BD061680619E36640D836FF00000000
+# Protection starts somewhere between pages 08 and 27.
+page 2A 0800000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-01/auth-start
+run 20261224-01/fast-read
+run 20261224-01/get-version
+run 20261224-01/read-beyond
+run 20261224-01/read-first
+run 20261224-01/read-last
+run 20261224-01/read-user
+run 20261224-01/write-page4
+run 20261224-01/readback-page4
+run 20261224-01/restore-page4
+run 20261224-01/final-page4
+
+card c 049D5042067280 4400 00 refuses-unknown
+page 00 049D504142067280B6480F00534C544F
+page 2A 0400000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-02/auth-start
+run 20261224-02/factory-key-check
+run 20261224-02/fast-unsupported
+run 20261224-02/read-beyond
+run 20261224-02/read-first
+run 20261224-02/read-last
+run 20261224-02/read-later
+run 20261224-02/read-user
+run 20261224-02/version-unsupported
+
+card c 044A4662291589 4400 00
+page 00 044A468062291589D748000000000000020000100006011011FF000000000000
+# Protection starts somewhere between pages 08 and 10.
+page 2A 0800000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-03/auth-start
+run 20261224-03/factory-key-check
+run 20261224-03/fast-unsupported
+run 20261224-03/read-beyond
+run 20261224-03/read-first
+run 20261224-03/read-last
+run 20261224-03/read-later
+run 20261224-03/read-user
+run 20261224-03/version-unsupported
+
+card c 04DACF58291589 4400 00
+page 00 04DACF9958291589ED48000000000000020000100006011011FF000000000000
+page 2A 0A00000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-04/read-first
+run 20261224-04/read-user
+run 20261224-04/read-page08
+run 20261224-04/read-page09
+run 20261224-04/read-page10
+run 20261224-04/read-page11
+run 20261224-04/read-page12
+run 20261224-04/read-page15
+run 20261224-04/read-page16
+run 20261224-04/read-last
+run 20261224-04/read-beyond
+run 20261224-04/version-unsupported
+run 20261224-04/fast-unsupported
+run 20261224-04/auth-start
+run 20261224-04/auth-malformed-step2
+run 20261224-04/factory-key-check
+run 20261224-04/write-page4
+run 20261224-04/read-written-page4
+run 20261224-04/restore-page4
+run 20261224-04/read-restored-page4
+run 20261224-04/write-protected-page11
+run 20261224-04/write-out-of-range
+run 20261224-04/write-short
+run 20261224-04/write-bad-crc
+run 20261224-04/read-after-invalid-writes
+run 20261224-04/otp-first-write
+# This specimen acknowledged the write but did not keep its first bit.
+page 03 00020304
+run 20261224-04/otp-first-read
+run 20261224-04/otp-clear-attempt
+run 20261224-04/otp-clear-read
+run 20261224-04/otp-or-write
+run 20261224-04/otp-or-read
+run 20261224-04/otp-bit0-retry
+run 20261224-04/otp-bit0-read
+run 20261224-04/lock-page4
+run 20261224-04/read-lock-page4
+run 20261224-04/write-locked-page4
+run 20261224-04/read-locked-page4
+# Three earlier writes by the same client call were not recorded.
+page 05 DEADBEEF0000000000000000
+run 20261224-04/client-16byte-write-last-page8
+run 20261224-04/read-after-client-16byte-write-page5
+run 20261224-04/restore-page5
+run 20261224-04/read-restored-page5
+run 20261224-04/otp-bit2-write
+run 20261224-04/otp-bit2-immediate-read
+run 20261224-04/otp-bit2-repeat-read
+run 20261224-04/restore-page6-after-compat
+run 20261224-04/read-restored-pages4-7
+run 20261224-04/read-restored-pages8-11
+run 20261224-04/lock-clear-attempt
+run 20261224-04/lock-clear-read
+run 20261224-04/block-lock-pages4-9
+run 20261224-04/block-lock-read
+run 20261224-04/lock-page5-after-block
+run 20261224-04/lock-page5-after-block-read
+run 20261224-04/write-page5-after-block-lock
+run 20261224-04/read-page5-after-block-lock
+run 20261224-04/restore-page5-after-block-lock
+run 20261224-04/lock-otp
+run 20261224-04/read-lock-otp
+run 20261224-04/write-locked-otp
+run 20261224-04/read-locked-otp
+run 20261224-04/final-read-pages4-7
+
+card c 049A7D64291589 4400 00
+page 00 049A7D6B64291589D148000000000000020000100006011011FF000000000000
+page 2A 0A00000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-05/read-first
+run 20261224-05/read-user
+run 20261224-05/read-page08
+run 20261224-05/read-page09
+run 20261224-05/read-page10
+run 20261224-05/version-unsupported
+run 20261224-05/fast-unsupported
+run 20261224-05/auth-start
+run 20261224-05/builtin-key-check
+run 20261224-05/factory-key-check
+run 20261224-05/factory-key-swapped-check
+# Three earlier writes by the same client call were not recorded.
+page 04 112233445566778899AABBCC
+run 20261224-05/client-16byte-write-last-page7
+run 20261224-05/read-after-client-16byte-write-pages4-7
+run 20261224-05/restore-page4
+run 20261224-05/restore-page5
+run 20261224-05/restore-page6
+run 20261224-05/restore-page7
+run 20261224-05/read-restored-pages4-7
+run 20261224-05/unsupported-c2-write-attempt
+run 20261224-05/read-after-unsupported-c2
+run 20261224-05/corrected-client-compat-write
+run 20261224-05/read-after-corrected-compat-write
+run 20261224-05/restore-after-corrected-compat-write
+run 20261224-05/final-read-pages4-7
+
+card c 041E5F1A0C7B80 4400 00 refuses-unknown
+page 00 041E5FCD1A0C7B80ED480000000000000AD591CC8481E7204113E80000000000
+page 2A 0A00000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-06/read-first
+run 20261224-06/read-user
+run 20261224-06/read-page08
+run 20261224-06/read-page09
+run 20261224-06/read-page10
+run 20261224-06/read-last
+run 20261224-06/read-beyond
+run 20261224-06/version-unsupported
+run 20261224-06/fast-unsupported
+run 20261224-06/auth-start
+run 20261224-06/auth-malformed-step2
+run 20261224-06/factory-key-check
+run 20261224-06/compat-write-page4
+run 20261224-06/read-after-compat-write
+run 20261224-06/restore-page4
+run 20261224-06/read-restored-page4
+run 20261224-06/compat-short-second-step
+run 20261224-06/compat-bad-crc-first-step
+run 20261224-06/write-protected-page13
+run 20261224-06/write-out-of-range
+run 20261224-06/read-after-invalid-writes
+
+card c 04DC41A2FA7B80 4400 00
+# Pages 03 and 04 were not read before they were first written.
+page 05 0006011011FF000000000000
+page 2A 0A00000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-07/factory-key-check
+run 20261224-07/write-page4
+run 20261224-07/read-written-page4
+run 20261224-07/write-prior-card-page4-value
+run 20261224-07/read-after-prior-card-page4-value
+run 20261224-07/read-user-after-write
+run 20261224-07/read-page09-after-write
+run 20261224-07/read-page10-after-write
+run 20261224-07/otp-first-write
+run 20261224-07/otp-first-read
+run 20261224-07/read-first-after-write
+run 20261224-07/otp-clear-attempt
+run 20261224-07/otp-clear-read
+run 20261224-07/otp-or-write
+run 20261224-07/otp-or-read
+run 20261224-07/lock-page4
+run 20261224-07/read-lock-page4
+run 20261224-07/write-locked-page4
+run 20261224-07/read-locked-page4
+run 20261224-07/lock-clear-attempt
+run 20261224-07/lock-clear-read
+run 20261224-07/block-lock-pages4-9
+run 20261224-07/block-lock-read
+run 20261224-07/lock-page5-after-block
+run 20261224-07/lock-page5-after-block-read
+run 20261224-07/write-page5-after-block
+run 20261224-07/read-page5-after-block
+run 20261224-07/restore-page5-after-block
+run 20261224-07/lock-otp
+run 20261224-07/write-locked-otp
+run 20261224-07/read-locked-otp
+run 20261224-07/final-read-pages4-7
+
+card c 04B841A2FA7B80 4400 00
+page 00 04B84175A2FA7B80A348000000000000020000100006011011FF000000000000
+# Protection starts somewhere between pages 08 and 28.
+page 2A 0800000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-08/factory-key-fail
+run 20261224-08/read-page00
+run 20261224-08/read-page04
+run 20261224-08/read-page28
+run 20261224-08/read-page2b
+run 20261224-08/read-page2c
+run 20261224-08/read-page2f
+run 20261224-08/read-page30
+run 20261224-08/read-page3f
+run 20261224-08/read-page40
+run 20261224-08/read-pageff
+
+card c 04C84EE2027C80 4400 00
+page 00 04C84E0AE2027C801C480F00534C544F
+page 2A 0400000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-09/factory-key-fail
+run 20261224-09/read-page00
+run 20261224-09/read-page03
+run 20261224-09/read-page04-after-write
+run 20261224-09/read-page04
+run 20261224-09/read-page05
+run 20261224-09/read-page28
+run 20261224-09/read-page2b
+run 20261224-09/unauth-write-page04
+
+card c 041983CAB67680 4400 00
+page 00 04198316CAB676808A480000000000000AD5B9C8085080735813FA0000000000
+page 2A 0A00000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-10/factory-key-fail
+run 20261224-10/read-page00
+run 20261224-10/read-page04
+run 20261224-10/read-page08
+run 20261224-10/read-page28
+run 20261224-10/read-page2b
+
+card c 04BF6CDABF7B80 4400 00
+page 00 04BF6C5FDABF7B809E48000000000000020000100006011011FF000000000000
+page 28 00000000000000003000000000000000
+key 49454D4B41455242214E4143554F5946
+run 20261224-11/default-key-auth
+run 20261224-11/wrong-byte-order-auth
+run 20261224-11/zero-key-auth
+run 20261224-11/read-config
+run 20261224-11/read-key-page
+run 20261224-11/counter-initial-read
+run 20261224-11/high-page-before-lock
+run 20261224-11/config-after-auth
+prefix 20261224-11/auth-keep-field 20261224-11/config-after-auth
+prefix 20261224-11/read-after-auth 20261224-11/config-after-auth
+run 20261224-11/set-auth0-page04
+run 20261224-11/protected-read-config
+run 20261224-11/protected-read-page03
+run 20261224-11/protected-read-page04
+run 20261224-11/protected-write-page04
+run 20261224-11/set-auth1-write-only
+prefix 20261224-11/auth-protected-mode 20261224-11/set-auth1-write-only
+prefix 20261224-11/authenticated-read-page04 20261224-11/set-auth1-write-only
+prefix 20261224-11/authenticated-write-page04 20261224-11/set-auth1-write-only
+prefix 20261224-11/authenticated-read-written-page04 20261224-11/set-auth1-write-only
+prefix 20261224-11/authenticated-restore-page04 20261224-11/set-auth1-write-only
+prefix 20261224-11/authenticated-read-restored-page04 20261224-11/set-auth1-write-only
+run 20261224-11/write-only-unauth-read-config
+run 20261224-11/write-only-unauth-read-page04
+run 20261224-11/write-only-unauth-write-page04
+run 20261224-11/write-only-auth-read-restored
+prefix 20261224-11/write-only-auth 20261224-11/write-only-auth-read-restored
+prefix 20261224-11/write-only-auth-write-page04 20261224-11/write-only-auth-read-restored
+prefix 20261224-11/write-only-auth-read-written 20261224-11/write-only-auth-read-restored
+prefix 20261224-11/write-only-auth-restore-page04 20261224-11/write-only-auth-read-restored
+run 20261224-11/write-only-unauth-read-after-write
+run 20261224-11/restore-auth0-unlocked
+prefix 20261224-11/auth-before-restore 20261224-11/restore-auth0-unlocked
+run 20261224-11/restore-auth1
+run 20261224-11/verify-restored-config
+run 20261224-11/verify-restored-page04
+run 20261224-11/change-key-page2c
+run 20261224-11/new-key-after-change
+run 20261224-11/old-key-after-change
+run 20261224-11/change-nonparity-key-bit
+run 20261224-11/old-key-after-real-change
+run 20261224-11/new-key-after-real-change
+run 20261224-11/restore-default-key
+run 20261224-11/default-key-after-restore
+run 20261224-11/changed-key-after-restore
+run 20261224-11/counter-initial-write-fffe
+run 20261224-11/counter-read-fffe
+run 20261224-11/counter-increment-to-ffff
+run 20261224-11/counter-read-ffff
+run 20261224-11/counter-overflow-attempt
+run 20261224-11/counter-read-after-overflow
+run 20261224-11/counter-zero-increment
+run 20261224-11/lock-pages16-19
+run 20261224-11/read-high-lock
+run 20261224-11/write-locked-page16
+run 20261224-11/read-locked-page16
+run 20261224-11/write-unlocked-page20
+run 20261224-11/read-written-page20
+run 20261224-11/restore-page20
+run 20261224-11/verify-page20-restored
+run 20261224-11/read-unlocked-page20
+run 20261224-11/lock-auth0
+run 20261224-11/read-lock-auth0
+run 20261224-11/write-locked-auth0
+run 20261224-11/verify-locked-auth0
+run 20261224-11/lock-auth1
+run 20261224-11/read-lock-auth1
+run 20261224-11/write-locked-auth1
+run 20261224-11/verify-locked-auth1
+run 20261224-11/lock-key-pages
+run 20261224-11/read-lock-key
+run 20261224-11/write-locked-key-page
+run 20261224-11/auth-after-key-lock
+run 20261224-11/lock-counter
+run 20261224-11/read-lock-counter
+run 20261224-11/write-locked-counter-zero
+run 20261224-11/read-locked-counter
+run 20261224-11/lock-pages32-35
+run 20261224-11/read-lock-pages32-35
+run 20261224-11/write-locked-page32
+run 20261224-11/read-locked-page32
+run 20261224-11/set-high-block-locks
+run 20261224-11/read-high-block-locks
+run 20261224-11/blocked-add-page20-and-28-locks
+run 20261224-11/verify-blocked-lock-addition
+run 20261224-11/attempt-clear-high-locks
+run 20261224-11/final-high-lock-read
+run 20261224-11/final-read-page27
+run 20261224-11/final-read-page29
+run 20261224-11/final-read-page2a
+run 20261224-11/final-read-page2b
+run 20261224-11/final-read-page2c
+run 20261224-11/final-read-page2f
+run 20261224-11/final-read-page30
+
+card c 046921F2EF7B80 4400 00
+page 00 046921C4F2EF7B80E648000000000000020000100006011011FF000000000000
+page 2A 0A00000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-12/default-key-fail
+run 20261224-12/failed-auth-keep-field
+run 20261224-12/read-after-reselect
+run 20261224-12/read-page00
+run 20261224-12/read-page04
+run 20261224-12/read-page08
+run 20261224-12/read-page28
+run 20261224-12/read-page2b
+run 20261224-12/read-without-reselect-after-failure
+
+card c 045A2C08B92A81 4400 00
+page 00 045A2CFA08B92A811A480F00534C544F
+page 2A 0400000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-13/default-key-fail
+run 20261224-13/fast-read
+run 20261224-13/get-version
+run 20261224-13/read-page00
+run 20261224-13/read-page03
+run 20261224-13/read-page04-after-write
+run 20261224-13/read-page04
+run 20261224-13/read-page27
+run 20261224-13/read-page28
+run 20261224-13/read-page2b
+run 20261224-13/read-page2c
+run 20261224-13/read-page30
+run 20261224-13/unauth-write-page04
+run 20261224-13/verify-otp-and-lock
+run 20261224-13/write-locked-otp
+
+card c 045ADFEA027C80 4400 00 refuses-unknown
+page 00 045ADF09EA027C8014480F00534C544F
+page 2A 0400000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-14/default-key-fail
+run 20261224-14/fast-read
+run 20261224-14/get-version
+run 20261224-14/read-page00
+run 20261224-14/read-page03
+run 20261224-14/read-page04
+run 20261224-14/read-page28
+run 20261224-14/read-page2c
+run 20261224-14/read-page30
+run 20261224-14/unauth-write-page04
+run 20261224-14/verify-otp-and-lock
+run 20261224-14/write-locked-otp
+
+card c 04DA2C08B92A81 4400 00
+page 00 04DA2C7A08B92A811A480F00534C544F
+page 2A 0400000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-15/default-key-fail
+run 20261224-15/fast-read
+run 20261224-15/get-version
+run 20261224-15/nonce-00
+run 20261224-15/nonce-01
+run 20261224-15/nonce-02
+run 20261224-15/nonce-03
+run 20261224-15/nonce-04
+run 20261224-15/nonce-05
+run 20261224-15/nonce-06
+run 20261224-15/nonce-07
+run 20261224-15/nonce-08
+run 20261224-15/nonce-09
+run 20261224-15/nonce-10
+run 20261224-15/nonce-11
+run 20261224-15/nonce-12
+run 20261224-15/nonce-13
+run 20261224-15/nonce-14
+run 20261224-15/nonce-15
+run 20261224-15/nonce-16
+run 20261224-15/nonce-17
+run 20261224-15/nonce-18
+run 20261224-15/nonce-19
+run 20261224-15/nonce-20
+run 20261224-15/nonce-21
+run 20261224-15/nonce-22
+run 20261224-15/nonce-23
+run 20261224-15/nonce-24
+run 20261224-15/nonce-25
+run 20261224-15/nonce-26
+run 20261224-15/nonce-27
+run 20261224-15/nonce-28
+run 20261224-15/nonce-29
+run 20261224-15/nonce-30
+run 20261224-15/nonce-31
+run 20261224-15/nonce-32
+run 20261224-15/nonce-33
+run 20261224-15/nonce-34
+run 20261224-15/nonce-35
+run 20261224-15/nonce-36
+run 20261224-15/nonce-37
+run 20261224-15/nonce-38
+run 20261224-15/nonce-39
+run 20261224-15/nonce-40
+run 20261224-15/nonce-41
+run 20261224-15/nonce-42
+run 20261224-15/nonce-43
+run 20261224-15/nonce-44
+run 20261224-15/nonce-45
+run 20261224-15/nonce-46
+run 20261224-15/nonce-47
+run 20261224-15/nonce-48
+run 20261224-15/nonce-49
+run 20261224-15/nonce-50
+run 20261224-15/nonce-51
+run 20261224-15/nonce-52
+run 20261224-15/nonce-53
+run 20261224-15/nonce-54
+run 20261224-15/nonce-55
+run 20261224-15/nonce-56
+run 20261224-15/nonce-57
+run 20261224-15/nonce-58
+run 20261224-15/nonce-59
+run 20261224-15/nonce-60
+run 20261224-15/nonce-61
+run 20261224-15/nonce-62
+run 20261224-15/nonce-63
+run 20261224-15/read-page00
+run 20261224-15/read-page04
+run 20261224-15/read-page28
+
+card c 041C83CAB67680 4400 00 refuses-unknown
+page 00 041C8313CAB676808A480000000000000AD5B9C8085080735813FA0000000000
+page 2A 0A00000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-16/default-key-fail
+run 20261224-16/fast-read
+run 20261224-16/get-version
+run 20261224-16/nonce-00
+run 20261224-16/nonce-01
+run 20261224-16/nonce-02
+run 20261224-16/nonce-03
+run 20261224-16/nonce-04
+run 20261224-16/nonce-05
+run 20261224-16/nonce-06
+run 20261224-16/nonce-07
+run 20261224-16/nonce-08
+run 20261224-16/nonce-09
+run 20261224-16/nonce-10
+run 20261224-16/nonce-11
+run 20261224-16/nonce-12
+run 20261224-16/nonce-13
+run 20261224-16/nonce-14
+run 20261224-16/nonce-15
+run 20261224-16/nonce-16
+run 20261224-16/nonce-17
+run 20261224-16/nonce-18
+run 20261224-16/nonce-19
+run 20261224-16/nonce-20
+run 20261224-16/nonce-21
+run 20261224-16/nonce-22
+run 20261224-16/nonce-23
+run 20261224-16/nonce-24
+run 20261224-16/nonce-25
+run 20261224-16/nonce-26
+run 20261224-16/nonce-27
+run 20261224-16/nonce-28
+run 20261224-16/nonce-29
+run 20261224-16/nonce-30
+run 20261224-16/nonce-31
+run 20261224-16/nonce-32
+run 20261224-16/nonce-33
+run 20261224-16/nonce-34
+run 20261224-16/nonce-35
+run 20261224-16/nonce-36
+run 20261224-16/nonce-37
+run 20261224-16/nonce-38
+run 20261224-16/nonce-39
+run 20261224-16/nonce-40
+run 20261224-16/nonce-41
+run 20261224-16/nonce-42
+run 20261224-16/nonce-43
+run 20261224-16/nonce-44
+run 20261224-16/nonce-45
+run 20261224-16/nonce-46
+run 20261224-16/nonce-47
+run 20261224-16/nonce-48
+run 20261224-16/nonce-49
+run 20261224-16/nonce-50
+run 20261224-16/nonce-51
+run 20261224-16/nonce-52
+run 20261224-16/nonce-53
+run 20261224-16/nonce-54
+run 20261224-16/nonce-55
+run 20261224-16/nonce-56
+run 20261224-16/nonce-57
+run 20261224-16/nonce-58
+run 20261224-16/nonce-59
+run 20261224-16/nonce-60
+run 20261224-16/nonce-61
+run 20261224-16/nonce-62
+run 20261224-16/nonce-63
+run 20261224-16/read-page00
+run 20261224-16/read-page04
+run 20261224-16/read-page08
+run 20261224-16/read-page28
+
+card c 044C648A487880 4400 00
+page 00 044C64A48A4878803A4800000000000000000000000000000000000000000000
+page 2A 0A00000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261224-17/default-key-fail
+run 20261224-17/read-page00
+run 20261224-17/read-page04
+run 20261224-17/read-page08
+run 20261224-17/read-page09
+run 20261224-17/read-page0a-after-denied-write
+run 20261224-17/read-page0a
+run 20261224-17/read-page0b
+run 20261224-17/read-page0c-written
+run 20261224-17/read-page0c
+run 20261224-17/read-page10
+run 20261224-17/read-page27
+run 20261224-17/read-page28
+run 20261224-17/read-page2b
+run 20261224-17/restore-page0c
+run 20261224-17/verify-page0c-restored
+run 20261224-17/write-page0c
+run 20261224-17/write-page0d-unauth
+
+card c 040EB26ACF7C80 4400 00 refuses-unknown
+page 00 040EB2306ACF7C805948000000000000020000100006011011FF000000000000
+page 20 0000000000000000E7C0636943ADAE83D4456D912B8AEB995200000001000000
+page 2A 0A00000000000000
+key 46B432660A5CC054702CC49A584AD6C6
+run 20261225-18/authenticated-read-page0a-retry
+run 20261225-18/authenticated-read-page28
+run 20261225-18/authenticated-read-page2c
+run 20261225-18/default-key-fail
+skip 20261225-18/diagnostic/authenticated-read-page0a the recorder lost the card's answer to anticollision
+run 20261225-18/fast-read
+run 20261225-18/get-version
+run 20261225-18/provided-key-attempt
+run 20261225-18/provided-key-dump
+run 20261225-18/read-page00
+run 20261225-18/read-page04
+run 20261225-18/read-page08
+run 20261225-18/read-page09
+run 20261225-18/read-page0a-after-auth-reset
+run 20261225-18/read-page0a
+run 20261225-18/read-page10
+run 20261225-18/read-page27
+run 20261225-18/read-page28
+run 20261225-18/read-page2b
+run 20261225-18/write-page04
+run 20261225-18/read-page04-after-write
+run 20261225-18/restore-page04
+run 20261225-18/verify-page04-restored
+run 20261225-18/write-page0c-unauth
+run 20261225-18/verify-page0c-unchanged
+
+card c 044590FACE7C80 4400 00
+page 00 04459059FACE7C80C848000000000000020000100006011011FF000000000000
+page 20 0000000000000000E7C0646943ADAE83D418851F2B8AEB995200000001000000
+page 2A 0A00000000000000
+key 2A908660A208AED646FEC8E6164A9C1E
+run 20261225-19/authenticated-read-page0a
+run 20261225-19/authenticated-read-page28
+run 20261225-19/authenticated-read-page2c
+run 20261225-19/default-key-attempt
+run 20261225-19/provided-key-attempt
+run 20261225-19/provided-key-dump
+run 20261225-19/read-page00
+run 20261225-19/read-page04-after-auth-fail
+run 20261225-19/read-page04
+run 20261225-19/read-page08
+run 20261225-19/read-page09
+run 20261225-19/read-page0a-after-auth-reset
+run 20261225-19/read-page0a
+run 20261225-19/read-page27
+run 20261225-19/read-page28
+
+card c 04AB39C2737A80 4400 00
+page 00 04AB391EC2737A804B4800000000000002D7C800000000000000000000000000
+page 20 00000000000000000DC018562CCA1EB617EE757F658A15E88A00000001000000
+page 2A 0A00000000000000
+key 609EA6949AF8D2783C529406EAC6B07A
+run 20261225-20/authenticated-read-page0a
+run 20261225-20/authenticated-read-page28
+run 20261225-20/authenticated-read-page2c
+run 20261225-20/default-key-attempt
+run 20261225-20/provided-key-attempt
+run 20261225-20/provided-key-dump
+run 20261225-20/read-page00
+run 20261225-20/read-page04-after-auth-fail
+run 20261225-20/read-page04
+run 20261225-20/read-page08
+run 20261225-20/read-page09
+run 20261225-20/read-page0a-after-auth-reset
+run 20261225-20/read-page0a
+run 20261225-20/read-page28
+
+card c 0468C9A2AC7B80 4400 00
+page 00 0468C92DA2AC7B80F54800000000000000000000000000000000000000000000
+page 2A 0A00000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261225-21/default-key-attempt
+run 20261225-21/read-page00
+run 20261225-21/read-page04-after-auth-fail
+run 20261225-21/read-page04
+run 20261225-21/read-page09
+run 20261225-21/read-page0a
+run 20261225-21/read-page28
+
+card c 0487D2CA737A80 4400 00
+page 00 0487D2D9CA737A80434800000000000002D7C800000000000000000000000000
+page 20 00000000000000000DC00E562CCA1EB61776187AAB0F15E88A00000001000000
+page 2A 0A00000000000000
+key 0EB44A3C88A6D02AC26A524E6EAE32DA
+run 20261225-22/authenticated-read-page0a
+run 20261225-22/authenticated-read-page28
+run 20261225-22/authenticated-read-page2c
+run 20261225-22/default-key-attempt
+run 20261225-22/provided-key-attempt
+run 20261225-22/provided-key-dump
+run 20261225-22/read-page00
+run 20261225-22/read-page04-after-auth-fail
+run 20261225-22/read-page04
+run 20261225-22/read-page09
+run 20261225-22/read-page0a-after-auth-reset
+run 20261225-22/read-page0a
+run 20261225-22/read-page28
+
+card c 04601132F47B80 4400 00
+page 00 046011FD32F47B803D48000000000000020000100006011011FF000000000000
+page 2A 0A00000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261225-23/default-key-attempt
+run 20261225-23/read-page00
+run 20261225-23/read-page04-after-auth-fail
+run 20261225-23/read-page04
+run 20261225-23/read-page09
+run 20261225-23/read-page0a
+run 20261225-23/read-page28
+
+card c 04E086729F7880 4400 00
+page 00 04E086EA729F7880154800000000000033313237343130383038323431313038
+page 08 3234313030303100
+page 2A 0A00000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261225-24/default-key-attempt
+run 20261225-24/final-read-page04
+run 20261225-24/read-page00
+run 20261225-24/read-page04-after-auth-fail
+run 20261225-24/read-page04
+run 20261225-24/read-page08
+run 20261225-24/read-page09
+run 20261225-24/read-page0a
+run 20261225-24/read-page0c
+run 20261225-24/read-page28
+
+card c 04FA90CA287A80 4400 00 refuses-unknown
+page 00 04FA90E6CA287A8018480000
+page 2A 0300000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261225-25/default-key-attempt
+run 20261225-25/fast-read
+run 20261225-25/final-read-page00
+run 20261225-25/get-version
+run 20261225-25/provided-key-attempt
+run 20261225-25/provided-key-swapped-attempt
+run 20261225-25/read-page00
+run 20261225-25/read-page01
+run 20261225-25/read-page02
+run 20261225-25/read-page03
+run 20261225-25/read-page04
+run 20261225-25/read-page05
+run 20261225-25/read-page06
+run 20261225-25/read-page07
+run 20261225-25/read-page08
+run 20261225-25/read-page09
+run 20261225-25/read-page0a
+run 20261225-25/read-page28
+
+card c 04C414DA287A80 4400 00 refuses-unknown
+page 00 04C4145CDA287A8008480000
+page 2A 0300000000000000
+# The key is unknown. This one only has to differ from those tried.
+key 000102030405060708090A0B0C0D0E0F
+run 20261225-26/default-key-attempt
+run 20261225-26/fast-read
+run 20261225-26/final-read-page00
+run 20261225-26/get-version
+run 20261225-26/provided-key-attempt
+run 20261225-26/provided-key-swapped-attempt
+run 20261225-26/read-page00
+run 20261225-26/read-page01
+run 20261225-26/read-page02
+run 20261225-26/read-page03
+run 20261225-26/read-page04
+run 20261225-26/read-page05
+run 20261225-26/read-page06
+run 20261225-26/read-page07
+run 20261225-26/read-page08
+run 20261225-26/read-page09
+run 20261225-26/read-page0a
+run 20261225-26/read-page28
+
+card c 048F4382217A80 4400 00 refuses-unknown
+page 00 048F434082217A80594800000000000000000000000000000000000000000000
+page 20 0000000000000000B1C08556B5CA440B9159877FFEADFC625200000001000000
+page 2A 0A00000000000000
+key 6E129AC446CC22D818D864C0548E2E78
+run 20261225-27/authenticated-read-page0a
+run 20261225-27/authenticated-read-page28
+run 20261225-27/authenticated-read-page2c
+run 20261225-27/default-key-attempt
+run 20261225-27/fast-read
+run 20261225-27/final-read-page00
+run 20261225-27/get-version
+run 20261225-27/provided-key-attempt
+run 20261225-27/provided-key-dump
+run 20261225-27/read-page00
+run 20261225-27/read-page01
+run 20261225-27/read-page02
+run 20261225-27/read-page03
+run 20261225-27/read-page04
+run 20261225-27/read-page08
+run 20261225-27/read-page09
+run 20261225-27/read-page0a-after-auth-reset
+run 20261225-27/read-page0a
+run 20261225-27/read-page0b
+run 20261225-27/read-page0c
+run 20261225-27/read-page28
+
+# A USCUID-UL set up as an Ultralight C, a clone and not an NXP card. Its changes
+# carry forward, so the order is that of the batch's inventory. The key is the
+# one these cards are delivered with.
+card c 048A2A6AE3C480 4400 00 refuses-signature full-counter-takes-zero
+page 00 048A2A2C6AE3C480CD48000000000000020000100006011011FF000000000000
+page 2A 3000000000000000
+key 49454D4B41455242214E4143554F5946
+run 20261228-28/map-start
+run 20261228-28/read-00
+run 20261228-28/read-08
+run 20261228-28/read-10
+run 20261228-28/read-18
+run 20261228-28/read-20
+run 20261228-28/read-28
+run 20261228-28/ranges
+run 20261228-28/authentication
+run 20261228-28/halt
+run 20261228-28/partial-select
+run 20261228-28/err-read-out
+run 20261228-28/err-read-ff
+run 20261228-28/err-short
+run 20261228-28/err-long
+run 20261228-28/err-badcrc
+run 20261228-28/err-unknown
+run 20261228-28/err-version
+run 20261228-28/err-fast
+run 20261228-28/err-sig
+run 20261228-28/err-wrongauth
+run 20261228-28/err-continuation
+run 20261228-28/err-compat-short
+run 20261228-28/err-write-short
+run 20261228-28/auth-read
+run 20261228-28/auth-crc
+run 20261228-28/auth-unknown
+run 20261228-28/auth-halt
+run 20261228-28/compat-interrupted
+run 20261228-28/compat-completed
+run 20261228-28/restore-page04
+run 20261228-28/auth0-03-set
+run 20261228-28/auth0-03-deny
+run 20261228-28/auth0-03-ok
+run 20261228-28/auth0-03-restore
+run 20261228-28/auth1-01-set
+run 20261228-28/auth0-04-set
+run 20261228-28/auth1-writeonly
+run 20261228-28/auth1-authorized
+run 20261228-28/auth1-restore
+run 20261228-28/counter-zero-first
+run 20261228-28/counter-initialize
+run 20261228-28/counter-zero-middle
+run 20261228-28/counter-one
+run 20261228-28/counter-extra-bytes
+run 20261228-28/counter-rf-reset
+run 20261228-28/counter-to-fffe
+run 20261228-28/counter-to-ffff
+run 20261228-28/counter-zero-max
+run 20261228-28/counter-overflow
+run 20261228-28/counter-overflow-reset
+run 20261228-28/key-test-0
+run 20261228-28/key-test-1
+run 20261228-28/key-test-2
+run 20261228-28/key-test-3
+run 20261228-28/auth-test
+run 20261228-28/key-default-0
+run 20261228-28/key-default-1
+run 20261228-28/key-default-2
+run 20261228-28/key-default-3
+run 20261228-28/auth-default
+run 20261228-28/key-pages-masked
+run 20261228-28/otp-first
+run 20261228-28/otp-second
+run 20261228-28/otp-clear
+run 20261228-28/lock-static-03
+run 20261228-28/locked-static-write-03
+run 20261228-28/lock-static-04
+run 20261228-28/locked-static-write-04
+run 20261228-28/lock-static-08
+run 20261228-28/locked-static-write-08
+run 20261228-28/lock-static-09
+run 20261228-28/locked-static-write-09
+run 20261228-28/lock-static-0a
+run 20261228-28/locked-static-write-0a
+run 20261228-28/lock-static-0f
+run 20261228-28/locked-static-write-0f
+run 20261228-28/block-static-0
+run 20261228-28/block-static-1
+run 20261228-28/block-static-2
+run 20261228-28/lock-high-1
+run 20261228-28/locked-high-write-1
+run 20261228-28/lock-high-2
+run 20261228-28/locked-high-write-2
+run 20261228-28/lock-high-3
+run 20261228-28/locked-high-write-3
+run 20261228-28/lock-high-5
+run 20261228-28/locked-high-write-5
+run 20261228-28/lock-high-6
+run 20261228-28/locked-high-write-6
+run 20261228-28/lock-high-7
+run 20261228-28/locked-high-write-7
+run 20261228-28/block-high-0
+run 20261228-28/block-high-1
+run 20261228-28/block-high-2
+run 20261228-28/block-high-3
+run 20261228-28/block-high-4
+run 20261228-28/block-high-5
+run 20261228-28/block-high-6
+run 20261228-28/block-high-7
+run 20261228-28/lock-frozen-add
+run 20261228-28/locks-final-read
+run 20261228-28/nonce-00
+run 20261228-28/nonce-01
+run 20261228-28/nonce-02
+run 20261228-28/nonce-03
+run 20261228-28/nonce-04
+run 20261228-28/nonce-05
+run 20261228-28/nonce-06
+run 20261228-28/nonce-07
+run 20261228-28/nonce-08
+run 20261228-28/nonce-09
+run 20261228-28/nonce-10
+run 20261228-28/nonce-11
+run 20261228-28/nonce-12
+run 20261228-28/nonce-13
+run 20261228-28/nonce-14
+run 20261228-28/nonce-15
+run 20261228-28/nonce-16
+run 20261228-28/nonce-17
+run 20261228-28/nonce-18
+run 20261228-28/nonce-19
+run 20261228-28/nonce-20
+run 20261228-28/nonce-21
+run 20261228-28/nonce-22
+run 20261228-28/nonce-23
+run 20261228-28/nonce-24
+run 20261228-28/nonce-25
+run 20261228-28/nonce-26
+run 20261228-28/nonce-27
+run 20261228-28/nonce-28
+run 20261228-28/nonce-29
+run 20261228-28/nonce-30
+run 20261228-28/nonce-31
+run 20261228-28/nonce-32
+run 20261228-28/nonce-33
+run 20261228-28/nonce-34
+run 20261228-28/nonce-35
+run 20261228-28/nonce-36
+run 20261228-28/nonce-37
+run 20261228-28/nonce-38
+run 20261228-28/nonce-39
+run 20261228-28/nonce-40
+run 20261228-28/nonce-41
+run 20261228-28/nonce-42
+run 20261228-28/nonce-43
+run 20261228-28/nonce-44
+run 20261228-28/nonce-45
+run 20261228-28/nonce-46
+run 20261228-28/nonce-47
+run 20261228-28/nonce-48
+run 20261228-28/nonce-49
+run 20261228-28/nonce-50
+run 20261228-28/nonce-51
+run 20261228-28/nonce-52
+run 20261228-28/nonce-53
+run 20261228-28/nonce-54
+run 20261228-28/nonce-55
+run 20261228-28/nonce-56
+run 20261228-28/nonce-57
+run 20261228-28/nonce-58
+run 20261228-28/nonce-59
+run 20261228-28/nonce-60
+run 20261228-28/nonce-61
+run 20261228-28/nonce-62
+run 20261228-28/nonce-63
+run 20261228-28/final-auth
+run 20261228-28/final-map
+run 20261228-28/flow-partial
+run 20261228-28/flow-interrupted
+run 20261228-28/flow-restart
+run 20261228-28/flow-bad-token
+run 20261228-28/flow-halt-mid
+run 20261228-28/locked-otp
+run 20261228-28/locked-page04
+run 20261228-28/locked-page08
+run 20261228-28/locked-page09
+run 20261228-28/locked-page0a
+run 20261228-28/locked-page0f
+run 20261228-28/locked-page10
+run 20261228-28/locked-page14
+run 20261228-28/locked-page18
+run 20261228-28/locked-page1c
+run 20261228-28/locked-page20
+run 20261228-28/locked-page24
+run 20261228-28/frozen-static
+run 20261228-28/frozen-high
+run 20261228-28/postlock-auth
+run 20261228-28/keyfail-zero
+run 20261228-28/keyfail-page-order
+run 20261228-28/keyfail-wrong
+run 20261228-28/key-same-after-lock
+run 20261228-28/auth0-same-after-lock
+run 20261228-28/auth1-same-after-lock
+run 20261228-28/counter-same-after-lock
+run 20261228-28/post-same-auth
+run 20261228-28/parity-byte-set
+run 20261228-28/parity-key-auth
+run 20261228-28/effective-byte-set
+run 20261228-28/effective-old-fails
+run 20261228-28/effective-new-works
+run 20261228-28/effective-byte-restore
+run 20261228-28/effective-old-restored
+run 20261228-28/final-verified
+run 20261228-28/des-degenerate-page0
+run 20261228-28/des-degenerate-page1
+run 20261228-28/des-degenerate-page2
+run 20261228-28/des-degenerate-page3
+run 20261228-28/des-degenerate-auth
+run 20261228-28/des-default-page0
+run 20261228-28/des-default-page1
+run 20261228-28/des-default-page2
+run 20261228-28/des-default-page3
+run 20261228-28/des-default-auth
+run 20261228-28/rf-short-nak
+run 20261228-28/rf-short-ack
+run 20261228-28/rf-full-control
