@@ -29,9 +29,25 @@
 #ifndef DFC_ENABLE_MIFARE_MINI
 #define DFC_ENABLE_MIFARE_MINI 0
 #endif
+// The original MIFARE Ultralight, and its three successors.
+#ifndef DFC_ENABLE_MIFARE_ULTRALIGHT
+#define DFC_ENABLE_MIFARE_ULTRALIGHT 0
+#endif
+#ifndef DFC_ENABLE_MIFARE_ULTRALIGHT_C
+#define DFC_ENABLE_MIFARE_ULTRALIGHT_C 0
+#endif
+#ifndef DFC_ENABLE_MIFARE_ULTRALIGHT_EV1
+#define DFC_ENABLE_MIFARE_ULTRALIGHT_EV1 0
+#endif
+#ifndef DFC_ENABLE_MIFARE_ULTRALIGHT_AES
+#define DFC_ENABLE_MIFARE_ULTRALIGHT_AES 0
+#endif
 // Shared by the cards above. None of it is built when they are all off.
 #define DFC_ENABLE_CRYPTO1 (DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI)
-#define DFC_ENABLE_MIFARE DFC_ENABLE_CRYPTO1
+#define DFC_ENABLE_ULTRALIGHT_FAMILY                                   \
+    (DFC_ENABLE_MIFARE_ULTRALIGHT || DFC_ENABLE_MIFARE_ULTRALIGHT_C || \
+     DFC_ENABLE_MIFARE_ULTRALIGHT_EV1 || DFC_ENABLE_MIFARE_ULTRALIGHT_AES)
+#define DFC_ENABLE_MIFARE (DFC_ENABLE_CRYPTO1 || DFC_ENABLE_ULTRALIGHT_FAMILY)
 
 #if !DFC_ENABLE_DESFIRE && !DFC_ENABLE_MIFARE
 #error "A build needs at least one card technology"
@@ -136,12 +152,14 @@
 
 // Cipher-family reachability is derived from protocol features. Build systems
 // use the same definitions to omit unused primitive and CMAC translation units.
-#define DFC_ENABLE_AES_CRYPTO                                                             \
-    (DFC_ENABLE_AUTH_AES || DFC_ENABLE_ISO7816_AUTH || DFC_ENABLE_EV2_SECURE_MESSAGING || \
-     DFC_ENABLE_SDM || DFC_ENABLE_PROXIMITY_CHECK || DFC_ENABLE_VIRTUAL_CARD ||           \
-     DFC_ENABLE_TRANSACTION_MAC || DFC_ENABLE_KEY_SETS || DFC_ENABLE_DELEGATED_APPLICATIONS)
-#define DFC_ENABLE_DES_CRYPTO \
-    (DFC_ENABLE_AUTH_D40 || DFC_ENABLE_AUTH_ISO || DFC_ENABLE_ISO7816_AUTH)
+#define DFC_ENABLE_AES_CRYPTO                                                                  \
+    (DFC_ENABLE_AUTH_AES || DFC_ENABLE_ISO7816_AUTH || DFC_ENABLE_EV2_SECURE_MESSAGING ||      \
+     DFC_ENABLE_SDM || DFC_ENABLE_PROXIMITY_CHECK || DFC_ENABLE_VIRTUAL_CARD ||                \
+     DFC_ENABLE_TRANSACTION_MAC || DFC_ENABLE_KEY_SETS || DFC_ENABLE_DELEGATED_APPLICATIONS || \
+     DFC_ENABLE_MIFARE_ULTRALIGHT_AES)
+#define DFC_ENABLE_DES_CRYPTO                                                 \
+    (DFC_ENABLE_AUTH_D40 || DFC_ENABLE_AUTH_ISO || DFC_ENABLE_ISO7816_AUTH || \
+     DFC_ENABLE_MIFARE_ULTRALIGHT_C)
 
 // Select one role. A role chooses which halves of the library a build carries,
 // independently of the profile, which chooses the card generation.
@@ -220,8 +238,10 @@
      DFC_ENABLE_FFI)
 #error "DESFire features require DFC_ENABLE_DESFIRE"
 #endif
-// Session-key derivation and message MACs over AES: DESFire EV2 messaging.
-#define DFC_ENABLE_AES_SESSION DFC_ENABLE_EV2_SECURE_MESSAGING
+// Session-key derivation and message MACs over AES: DESFire EV2 messaging
+// and MIFARE Ultralight AES.
+#define DFC_ENABLE_AES_SESSION \
+    (DFC_ENABLE_EV2_SECURE_MESSAGING || DFC_ENABLE_MIFARE_ULTRALIGHT_AES)
 
 #if DFC_ENABLE_MIFARE && !DFC_ENABLE_EMULATOR
 #error "MIFARE technologies require the emulator"
