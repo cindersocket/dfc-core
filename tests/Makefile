@@ -216,6 +216,11 @@ test_des_chain_failures: test_des_chain_failures.c $(CORE)/dfc_crypto_des_chain.
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 FAULT_CORE_SRC := $(filter-out $(CORE)/dfc_crypto.c,$(CORE_SRC))
+ifeq ($(CRYPTO_BACKEND),tiny)
+# Tiny-Crypto's CMAC does not call the block ciphers these suites replace.
+FAULT_CORE_SRC := $(filter-out $(CORE)/aes_cmac.c $(CORE)/des_cmac.c,$(FAULT_CORE_SRC)) \
+	tiny_cmac_fault_adapter.c
+endif
 
 test_secure_messaging_failures: CFLAGS += -DDFC_CMAC_TEST_BLOCK_HOOKS=1
 test_secure_messaging_failures: test_secure_messaging_failures.c \
