@@ -1,0 +1,5 @@
+start_ticks	end_ticks	source	bits	data_hex
+0	1056	Rdr	7	26
+2356	4724	Tag	16	4400
+163072	165536	Rdr	16	9520
+473088	476704	Rdr	24	60F832

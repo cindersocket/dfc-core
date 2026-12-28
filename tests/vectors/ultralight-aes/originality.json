@@ -1,0 +1,35 @@
+{
+  "curve": "secp192r1",
+  "input": "Seven UID bytes in displayed order, no additional hash",
+  "signature_encoding": "48 bytes, r then s, each 24 bytes big endian",
+  "public_keys": {
+    "published": {
+      "source": "NXP AN13452 rev 1.1 section 6.1 and operator PM3 report",
+      "point": "0453BF8C49B7BD9FE3207A91513B9C1D238ECAB07186B772104AB535F7D3AE63CF7C7F3DD0D169DA3E99E43C6399621A86"
+    },
+    "alternate": {
+      "source": "PM3 client/src/crypto/originality.c at 029c9b02d6d71fd0ec0e506289f33fa95dfe744a, NXP Ultralight AES (alt key), attributed to TagInfo. Interoperability fixture only.",
+      "point": "04DC34DAA903F2726A6225B11C692AF6AB4396575CA12810CBBCE3F781A097B3833B50AB364A70D9C2B641A728A599AE74"
+    }
+  },
+  "cases": [
+    {
+      "origin": "operator-pm3-info",
+      "uid": "048997F2F02190",
+      "signature": "517E4B114C971B7DBCF4F7295E4286A1CC3C0C1DC6D2A34E165831DE84265FD37F3305C1E9E8ABDADBDD37A0FFFBC53C",
+      "valid_key": "published"
+    },
+    {
+      "origin": "hardware/20261224-01/signature.tsv",
+      "uid": "04C068CA7B2190",
+      "signature": "3CE86ADFC76466028CC413FC70B3B3FEAFA6E49AFC5A69270A028839C32FC333EFFFAED46A98157D33B4A4C15AECCA32",
+      "valid_key": "alternate"
+    },
+    {
+      "origin": "official/an13452-rev1.1.json",
+      "uid": "042F6892457080",
+      "signature": "1824472A4CC927C7CA423F2B75E8E15CD26F682D3D633B3E032879B11D2E7C0E5BDC720D7D4F3AB04DEC7229EC213C89",
+      "valid_key": "published"
+    }
+  ]
+}

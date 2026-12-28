@@ -1,0 +1,371 @@
+id	kind	uid_mode	secure_config	state	protection	fixture	stimulus	expected_source	observed_frames	next_state_evidence	recovery	persistent_delta	trace	physical	client	tag	interoperability
+A01	family													open	open	open	open
+A02	family													open	open	open	open
+A03	family													open	open	open	open
+A04	family													open	open	open	open
+A05	family													open	open	open	open
+A06	family													open	open	open	open
+A07	family													open	open	open	open
+A08	family													open	open	open	open
+B01	family													open	open	open	open
+B02	family													open	open	open	open
+B03	family													open	open	open	open
+B04	family													open	open	open	open
+B05	family													open	open	open	open
+B06	family													open	open	open	open
+C01	family													open	open	open	open
+C02	family													open	open	open	open
+C03	family													open	open	open	open
+C04	family													open	open	open	open
+C05	family													open	open	open	open
+D01	family													open	open	open	open
+D02	family													open	open	open	open
+D03	family													open	open	open	open
+D04	family													open	open	open	open
+E01	family													open	open	open	open
+E02	family													open	open	open	open
+E03	family													open	open	open	open
+E04	family													open	open	open	open
+E05	family													open	open	open	open
+F01	family													open	open	open	open
+F02	family													open	open	open	open
+F03	family													open	open	open	open
+G01	family													open	open	open	open
+G02	family													open	open	open	open
+G03	family													open	open	open	open
+G04	family													open	open	open	open
+G05	family													open	open	open	open
+G06	family													open	open	open	open
+K01	family													open	open	open	open
+K02	family													open	open	open	open
+K03	family													open	open	open	open
+H01	family													open	open	open	open
+H02	family													open	open	open	open
+H03	family													open	open	open	open
+H04	family													open	open	open	open
+H05	family													open	open	open	open
+H06	family													open	open	open	open
+A04-M01	mode	fixed	off	ACTIVE	open									open	open	open	open
+A04-M02	mode	fixed	off	ACTIVE	write									open	open	open	open
+A04-M03	mode	fixed	off	ACTIVE	read-write									open	open	open	open
+A04-M04	mode	fixed	off	TRACEABLE	open									open	open	open	open
+A04-M05	mode	fixed	off	TRACEABLE	write									open	open	open	open
+A04-M06	mode	fixed	off	TRACEABLE	read-write									open	open	open	open
+A04-M07	mode	fixed	off	AUTHENTICATED	open									open	open	open	open
+A04-M08	mode	fixed	off	AUTHENTICATED	write									open	open	open	open
+A04-M09	mode	fixed	off	AUTHENTICATED	read-write									open	open	open	open
+A04-M10	mode	fixed	on	ACTIVE	open									open	open	open	open
+A04-M11	mode	fixed	on	ACTIVE	write									open	open	open	open
+A04-M12	mode	fixed	on	ACTIVE	read-write									open	open	open	open
+A04-M13	mode	fixed	on	TRACEABLE	open									open	open	open	open
+A04-M14	mode	fixed	on	TRACEABLE	write									open	open	open	open
+A04-M15	mode	fixed	on	TRACEABLE	read-write									open	open	open	open
+A04-M16	mode	fixed	on	AUTHENTICATED	open									open	open	open	open
+A04-M17	mode	fixed	on	AUTHENTICATED	write									open	open	open	open
+A04-M18	mode	fixed	on	AUTHENTICATED	read-write									open	open	open	open
+A04-M19	mode	random	off	ACTIVE	open									open	open	open	open
+A04-M20	mode	random	off	ACTIVE	write									open	open	open	open
+A04-M21	mode	random	off	ACTIVE	read-write									open	open	open	open
+A04-M22	mode	random	off	TRACEABLE	open									open	open	open	open
+A04-M23	mode	random	off	TRACEABLE	write									open	open	open	open
+A04-M24	mode	random	off	TRACEABLE	read-write									open	open	open	open
+A04-M25	mode	random	off	AUTHENTICATED	open									open	open	open	open
+A04-M26	mode	random	off	AUTHENTICATED	write									open	open	open	open
+A04-M27	mode	random	off	AUTHENTICATED	read-write									open	open	open	open
+A04-M28	mode	random	on	ACTIVE	open									open	open	open	open
+A04-M29	mode	random	on	ACTIVE	write									open	open	open	open
+A04-M30	mode	random	on	ACTIVE	read-write									open	open	open	open
+A04-M31	mode	random	on	TRACEABLE	open									open	open	open	open
+A04-M32	mode	random	on	TRACEABLE	write									open	open	open	open
+A04-M33	mode	random	on	TRACEABLE	read-write									open	open	open	open
+A04-M34	mode	random	on	AUTHENTICATED	open									open	open	open	open
+A04-M35	mode	random	on	AUTHENTICATED	write									open	open	open	open
+A04-M36	mode	random	on	AUTHENTICATED	read-write									open	open	open	open
+A06-M01	mode	fixed	off	ACTIVE	open									open	open	open	open
+A06-M02	mode	fixed	off	ACTIVE	write									open	open	open	open
+A06-M03	mode	fixed	off	ACTIVE	read-write									open	open	open	open
+A06-M04	mode	fixed	off	TRACEABLE	open									open	open	open	open
+A06-M05	mode	fixed	off	TRACEABLE	write									open	open	open	open
+A06-M06	mode	fixed	off	TRACEABLE	read-write									open	open	open	open
+A06-M07	mode	fixed	off	AUTHENTICATED	open									open	open	open	open
+A06-M08	mode	fixed	off	AUTHENTICATED	write									open	open	open	open
+A06-M09	mode	fixed	off	AUTHENTICATED	read-write									open	open	open	open
+A06-M10	mode	fixed	on	ACTIVE	open									open	open	open	open
+A06-M11	mode	fixed	on	ACTIVE	write									open	open	open	open
+A06-M12	mode	fixed	on	ACTIVE	read-write									open	open	open	open
+A06-M13	mode	fixed	on	TRACEABLE	open									open	open	open	open
+A06-M14	mode	fixed	on	TRACEABLE	write									open	open	open	open
+A06-M15	mode	fixed	on	TRACEABLE	read-write									open	open	open	open
+A06-M16	mode	fixed	on	AUTHENTICATED	open									open	open	open	open
+A06-M17	mode	fixed	on	AUTHENTICATED	write									open	open	open	open
+A06-M18	mode	fixed	on	AUTHENTICATED	read-write									open	open	open	open
+A06-M19	mode	random	off	ACTIVE	open									open	open	open	open
+A06-M20	mode	random	off	ACTIVE	write									open	open	open	open
+A06-M21	mode	random	off	ACTIVE	read-write									open	open	open	open
+A06-M22	mode	random	off	TRACEABLE	open									open	open	open	open
+A06-M23	mode	random	off	TRACEABLE	write									open	open	open	open
+A06-M24	mode	random	off	TRACEABLE	read-write									open	open	open	open
+A06-M25	mode	random	off	AUTHENTICATED	open									open	open	open	open
+A06-M26	mode	random	off	AUTHENTICATED	write									open	open	open	open
+A06-M27	mode	random	off	AUTHENTICATED	read-write									open	open	open	open
+A06-M28	mode	random	on	ACTIVE	open									open	open	open	open
+A06-M29	mode	random	on	ACTIVE	write									open	open	open	open
+A06-M30	mode	random	on	ACTIVE	read-write									open	open	open	open
+A06-M31	mode	random	on	TRACEABLE	open									open	open	open	open
+A06-M32	mode	random	on	TRACEABLE	write									open	open	open	open
+A06-M33	mode	random	on	TRACEABLE	read-write									open	open	open	open
+A06-M34	mode	random	on	AUTHENTICATED	open									open	open	open	open
+A06-M35	mode	random	on	AUTHENTICATED	write									open	open	open	open
+A06-M36	mode	random	on	AUTHENTICATED	read-write									open	open	open	open
+A07-M01	mode	fixed	off	ACTIVE	open									open	open	open	open
+A07-M02	mode	fixed	off	ACTIVE	write									open	open	open	open
+A07-M03	mode	fixed	off	ACTIVE	read-write									open	open	open	open
+A07-M04	mode	fixed	off	TRACEABLE	open									open	open	open	open
+A07-M05	mode	fixed	off	TRACEABLE	write									open	open	open	open
+A07-M06	mode	fixed	off	TRACEABLE	read-write									open	open	open	open
+A07-M07	mode	fixed	off	AUTHENTICATED	open									open	open	open	open
+A07-M08	mode	fixed	off	AUTHENTICATED	write									open	open	open	open
+A07-M09	mode	fixed	off	AUTHENTICATED	read-write									open	open	open	open
+A07-M10	mode	fixed	on	ACTIVE	open									open	open	open	open
+A07-M11	mode	fixed	on	ACTIVE	write									open	open	open	open
+A07-M12	mode	fixed	on	ACTIVE	read-write									open	open	open	open
+A07-M13	mode	fixed	on	TRACEABLE	open									open	open	open	open
+A07-M14	mode	fixed	on	TRACEABLE	write									open	open	open	open
+A07-M15	mode	fixed	on	TRACEABLE	read-write									open	open	open	open
+A07-M16	mode	fixed	on	AUTHENTICATED	open									open	open	open	open
+A07-M17	mode	fixed	on	AUTHENTICATED	write									open	open	open	open
+A07-M18	mode	fixed	on	AUTHENTICATED	read-write									open	open	open	open
+A07-M19	mode	random	off	ACTIVE	open									open	open	open	open
+A07-M20	mode	random	off	ACTIVE	write									open	open	open	open
+A07-M21	mode	random	off	ACTIVE	read-write									open	open	open	open
+A07-M22	mode	random	off	TRACEABLE	open									open	open	open	open
+A07-M23	mode	random	off	TRACEABLE	write									open	open	open	open
+A07-M24	mode	random	off	TRACEABLE	read-write									open	open	open	open
+A07-M25	mode	random	off	AUTHENTICATED	open									open	open	open	open
+A07-M26	mode	random	off	AUTHENTICATED	write									open	open	open	open
+A07-M27	mode	random	off	AUTHENTICATED	read-write									open	open	open	open
+A07-M28	mode	random	on	ACTIVE	open									open	open	open	open
+A07-M29	mode	random	on	ACTIVE	write									open	open	open	open
+A07-M30	mode	random	on	ACTIVE	read-write									open	open	open	open
+A07-M31	mode	random	on	TRACEABLE	open									open	open	open	open
+A07-M32	mode	random	on	TRACEABLE	write									open	open	open	open
+A07-M33	mode	random	on	TRACEABLE	read-write									open	open	open	open
+A07-M34	mode	random	on	AUTHENTICATED	open									open	open	open	open
+A07-M35	mode	random	on	AUTHENTICATED	write									open	open	open	open
+A07-M36	mode	random	on	AUTHENTICATED	read-write									open	open	open	open
+A08-M01	mode	fixed	off	ACTIVE	open									open	open	open	open
+A08-M02	mode	fixed	off	ACTIVE	write									open	open	open	open
+A08-M03	mode	fixed	off	ACTIVE	read-write									open	open	open	open
+A08-M04	mode	fixed	off	TRACEABLE	open									open	open	open	open
+A08-M05	mode	fixed	off	TRACEABLE	write									open	open	open	open
+A08-M06	mode	fixed	off	TRACEABLE	read-write									open	open	open	open
+A08-M07	mode	fixed	off	AUTHENTICATED	open									open	open	open	open
+A08-M08	mode	fixed	off	AUTHENTICATED	write									open	open	open	open
+A08-M09	mode	fixed	off	AUTHENTICATED	read-write									open	open	open	open
+A08-M10	mode	fixed	on	ACTIVE	open									open	open	open	open
+A08-M11	mode	fixed	on	ACTIVE	write									open	open	open	open
+A08-M12	mode	fixed	on	ACTIVE	read-write									open	open	open	open
+A08-M13	mode	fixed	on	TRACEABLE	open									open	open	open	open
+A08-M14	mode	fixed	on	TRACEABLE	write									open	open	open	open
+A08-M15	mode	fixed	on	TRACEABLE	read-write									open	open	open	open
+A08-M16	mode	fixed	on	AUTHENTICATED	open									open	open	open	open
+A08-M17	mode	fixed	on	AUTHENTICATED	write									open	open	open	open
+A08-M18	mode	fixed	on	AUTHENTICATED	read-write									open	open	open	open
+A08-M19	mode	random	off	ACTIVE	open									open	open	open	open
+A08-M20	mode	random	off	ACTIVE	write									open	open	open	open
+A08-M21	mode	random	off	ACTIVE	read-write									open	open	open	open
+A08-M22	mode	random	off	TRACEABLE	open									open	open	open	open
+A08-M23	mode	random	off	TRACEABLE	write									open	open	open	open
+A08-M24	mode	random	off	TRACEABLE	read-write									open	open	open	open
+A08-M25	mode	random	off	AUTHENTICATED	open									open	open	open	open
+A08-M26	mode	random	off	AUTHENTICATED	write									open	open	open	open
+A08-M27	mode	random	off	AUTHENTICATED	read-write									open	open	open	open
+A08-M28	mode	random	on	ACTIVE	open									open	open	open	open
+A08-M29	mode	random	on	ACTIVE	write									open	open	open	open
+A08-M30	mode	random	on	ACTIVE	read-write									open	open	open	open
+A08-M31	mode	random	on	TRACEABLE	open									open	open	open	open
+A08-M32	mode	random	on	TRACEABLE	write									open	open	open	open
+A08-M33	mode	random	on	TRACEABLE	read-write									open	open	open	open
+A08-M34	mode	random	on	AUTHENTICATED	open									open	open	open	open
+A08-M35	mode	random	on	AUTHENTICATED	write									open	open	open	open
+A08-M36	mode	random	on	AUTHENTICATED	read-write									open	open	open	open
+B01-M01	mode	fixed	off	ACTIVE	open									open	open	open	open
+B01-M02	mode	fixed	off	ACTIVE	write									open	open	open	open
+B01-M03	mode	fixed	off	ACTIVE	read-write									open	open	open	open
+B01-M04	mode	fixed	off	TRACEABLE	open									open	open	open	open
+B01-M05	mode	fixed	off	TRACEABLE	write									open	open	open	open
+B01-M06	mode	fixed	off	TRACEABLE	read-write									open	open	open	open
+B01-M07	mode	fixed	off	AUTHENTICATED	open									open	open	open	open
+B01-M08	mode	fixed	off	AUTHENTICATED	write									open	open	open	open
+B01-M09	mode	fixed	off	AUTHENTICATED	read-write									open	open	open	open
+B01-M10	mode	fixed	on	ACTIVE	open									open	open	open	open
+B01-M11	mode	fixed	on	ACTIVE	write									open	open	open	open
+B01-M12	mode	fixed	on	ACTIVE	read-write									open	open	open	open
+B01-M13	mode	fixed	on	TRACEABLE	open									open	open	open	open
+B01-M14	mode	fixed	on	TRACEABLE	write									open	open	open	open
+B01-M15	mode	fixed	on	TRACEABLE	read-write									open	open	open	open
+B01-M16	mode	fixed	on	AUTHENTICATED	open									open	open	open	open
+B01-M17	mode	fixed	on	AUTHENTICATED	write									open	open	open	open
+B01-M18	mode	fixed	on	AUTHENTICATED	read-write									open	open	open	open
+B01-M19	mode	random	off	ACTIVE	open									open	open	open	open
+B01-M20	mode	random	off	ACTIVE	write									open	open	open	open
+B01-M21	mode	random	off	ACTIVE	read-write									open	open	open	open
+B01-M22	mode	random	off	TRACEABLE	open									open	open	open	open
+B01-M23	mode	random	off	TRACEABLE	write									open	open	open	open
+B01-M24	mode	random	off	TRACEABLE	read-write									open	open	open	open
+B01-M25	mode	random	off	AUTHENTICATED	open									open	open	open	open
+B01-M26	mode	random	off	AUTHENTICATED	write									open	open	open	open
+B01-M27	mode	random	off	AUTHENTICATED	read-write									open	open	open	open
+B01-M28	mode	random	on	ACTIVE	open									open	open	open	open
+B01-M29	mode	random	on	ACTIVE	write									open	open	open	open
+B01-M30	mode	random	on	ACTIVE	read-write									open	open	open	open
+B01-M31	mode	random	on	TRACEABLE	open									open	open	open	open
+B01-M32	mode	random	on	TRACEABLE	write									open	open	open	open
+B01-M33	mode	random	on	TRACEABLE	read-write									open	open	open	open
+B01-M34	mode	random	on	AUTHENTICATED	open									open	open	open	open
+B01-M35	mode	random	on	AUTHENTICATED	write									open	open	open	open
+B01-M36	mode	random	on	AUTHENTICATED	read-write									open	open	open	open
+B02-M01	mode	fixed	off	ACTIVE	open									open	open	open	open
+B02-M02	mode	fixed	off	ACTIVE	write									open	open	open	open
+B02-M03	mode	fixed	off	ACTIVE	read-write									open	open	open	open
+B02-M04	mode	fixed	off	TRACEABLE	open									open	open	open	open
+B02-M05	mode	fixed	off	TRACEABLE	write									open	open	open	open
+B02-M06	mode	fixed	off	TRACEABLE	read-write									open	open	open	open
+B02-M07	mode	fixed	off	AUTHENTICATED	open									open	open	open	open
+B02-M08	mode	fixed	off	AUTHENTICATED	write									open	open	open	open
+B02-M09	mode	fixed	off	AUTHENTICATED	read-write									open	open	open	open
+B02-M10	mode	fixed	on	ACTIVE	open									open	open	open	open
+B02-M11	mode	fixed	on	ACTIVE	write									open	open	open	open
+B02-M12	mode	fixed	on	ACTIVE	read-write									open	open	open	open
+B02-M13	mode	fixed	on	TRACEABLE	open									open	open	open	open
+B02-M14	mode	fixed	on	TRACEABLE	write									open	open	open	open
+B02-M15	mode	fixed	on	TRACEABLE	read-write									open	open	open	open
+B02-M16	mode	fixed	on	AUTHENTICATED	open									open	open	open	open
+B02-M17	mode	fixed	on	AUTHENTICATED	write									open	open	open	open
+B02-M18	mode	fixed	on	AUTHENTICATED	read-write									open	open	open	open
+B02-M19	mode	random	off	ACTIVE	open									open	open	open	open
+B02-M20	mode	random	off	ACTIVE	write									open	open	open	open
+B02-M21	mode	random	off	ACTIVE	read-write									open	open	open	open
+B02-M22	mode	random	off	TRACEABLE	open									open	open	open	open
+B02-M23	mode	random	off	TRACEABLE	write									open	open	open	open
+B02-M24	mode	random	off	TRACEABLE	read-write									open	open	open	open
+B02-M25	mode	random	off	AUTHENTICATED	open									open	open	open	open
+B02-M26	mode	random	off	AUTHENTICATED	write									open	open	open	open
+B02-M27	mode	random	off	AUTHENTICATED	read-write									open	open	open	open
+B02-M28	mode	random	on	ACTIVE	open									open	open	open	open
+B02-M29	mode	random	on	ACTIVE	write									open	open	open	open
+B02-M30	mode	random	on	ACTIVE	read-write									open	open	open	open
+B02-M31	mode	random	on	TRACEABLE	open									open	open	open	open
+B02-M32	mode	random	on	TRACEABLE	write									open	open	open	open
+B02-M33	mode	random	on	TRACEABLE	read-write									open	open	open	open
+B02-M34	mode	random	on	AUTHENTICATED	open									open	open	open	open
+B02-M35	mode	random	on	AUTHENTICATED	write									open	open	open	open
+B02-M36	mode	random	on	AUTHENTICATED	read-write									open	open	open	open
+C01-M01	mode	fixed	off	ACTIVE	open									open	open	open	open
+C01-M02	mode	fixed	off	ACTIVE	write									open	open	open	open
+C01-M03	mode	fixed	off	ACTIVE	read-write									open	open	open	open
+C01-M04	mode	fixed	off	TRACEABLE	open									open	open	open	open
+C01-M05	mode	fixed	off	TRACEABLE	write									open	open	open	open
+C01-M06	mode	fixed	off	TRACEABLE	read-write									open	open	open	open
+C01-M07	mode	fixed	off	AUTHENTICATED	open									open	open	open	open
+C01-M08	mode	fixed	off	AUTHENTICATED	write									open	open	open	open
+C01-M09	mode	fixed	off	AUTHENTICATED	read-write									open	open	open	open
+C01-M10	mode	fixed	on	ACTIVE	open									open	open	open	open
+C01-M11	mode	fixed	on	ACTIVE	write									open	open	open	open
+C01-M12	mode	fixed	on	ACTIVE	read-write									open	open	open	open
+C01-M13	mode	fixed	on	TRACEABLE	open									open	open	open	open
+C01-M14	mode	fixed	on	TRACEABLE	write									open	open	open	open
+C01-M15	mode	fixed	on	TRACEABLE	read-write									open	open	open	open
+C01-M16	mode	fixed	on	AUTHENTICATED	open									open	open	open	open
+C01-M17	mode	fixed	on	AUTHENTICATED	write									open	open	open	open
+C01-M18	mode	fixed	on	AUTHENTICATED	read-write									open	open	open	open
+C01-M19	mode	random	off	ACTIVE	open									open	open	open	open
+C01-M20	mode	random	off	ACTIVE	write									open	open	open	open
+C01-M21	mode	random	off	ACTIVE	read-write									open	open	open	open
+C01-M22	mode	random	off	TRACEABLE	open									open	open	open	open
+C01-M23	mode	random	off	TRACEABLE	write									open	open	open	open
+C01-M24	mode	random	off	TRACEABLE	read-write									open	open	open	open
+C01-M25	mode	random	off	AUTHENTICATED	open									open	open	open	open
+C01-M26	mode	random	off	AUTHENTICATED	write									open	open	open	open
+C01-M27	mode	random	off	AUTHENTICATED	read-write									open	open	open	open
+C01-M28	mode	random	on	ACTIVE	open									open	open	open	open
+C01-M29	mode	random	on	ACTIVE	write									open	open	open	open
+C01-M30	mode	random	on	ACTIVE	read-write									open	open	open	open
+C01-M31	mode	random	on	TRACEABLE	open									open	open	open	open
+C01-M32	mode	random	on	TRACEABLE	write									open	open	open	open
+C01-M33	mode	random	on	TRACEABLE	read-write									open	open	open	open
+C01-M34	mode	random	on	AUTHENTICATED	open									open	open	open	open
+C01-M35	mode	random	on	AUTHENTICATED	write									open	open	open	open
+C01-M36	mode	random	on	AUTHENTICATED	read-write									open	open	open	open
+H01-M01	mode	fixed	off	ACTIVE	open									open	open	open	open
+H01-M02	mode	fixed	off	ACTIVE	write									open	open	open	open
+H01-M03	mode	fixed	off	ACTIVE	read-write									open	open	open	open
+H01-M04	mode	fixed	off	TRACEABLE	open									open	open	open	open
+H01-M05	mode	fixed	off	TRACEABLE	write									open	open	open	open
+H01-M06	mode	fixed	off	TRACEABLE	read-write									open	open	open	open
+H01-M07	mode	fixed	off	AUTHENTICATED	open									open	open	open	open
+H01-M08	mode	fixed	off	AUTHENTICATED	write									open	open	open	open
+H01-M09	mode	fixed	off	AUTHENTICATED	read-write									open	open	open	open
+H01-M10	mode	fixed	on	ACTIVE	open									open	open	open	open
+H01-M11	mode	fixed	on	ACTIVE	write									open	open	open	open
+H01-M12	mode	fixed	on	ACTIVE	read-write									open	open	open	open
+H01-M13	mode	fixed	on	TRACEABLE	open									open	open	open	open
+H01-M14	mode	fixed	on	TRACEABLE	write									open	open	open	open
+H01-M15	mode	fixed	on	TRACEABLE	read-write									open	open	open	open
+H01-M16	mode	fixed	on	AUTHENTICATED	open									open	open	open	open
+H01-M17	mode	fixed	on	AUTHENTICATED	write									open	open	open	open
+H01-M18	mode	fixed	on	AUTHENTICATED	read-write									open	open	open	open
+H01-M19	mode	random	off	ACTIVE	open									open	open	open	open
+H01-M20	mode	random	off	ACTIVE	write									open	open	open	open
+H01-M21	mode	random	off	ACTIVE	read-write									open	open	open	open
+H01-M22	mode	random	off	TRACEABLE	open									open	open	open	open
+H01-M23	mode	random	off	TRACEABLE	write									open	open	open	open
+H01-M24	mode	random	off	TRACEABLE	read-write									open	open	open	open
+H01-M25	mode	random	off	AUTHENTICATED	open									open	open	open	open
+H01-M26	mode	random	off	AUTHENTICATED	write									open	open	open	open
+H01-M27	mode	random	off	AUTHENTICATED	read-write									open	open	open	open
+H01-M28	mode	random	on	ACTIVE	open									open	open	open	open
+H01-M29	mode	random	on	ACTIVE	write									open	open	open	open
+H01-M30	mode	random	on	ACTIVE	read-write									open	open	open	open
+H01-M31	mode	random	on	TRACEABLE	open									open	open	open	open
+H01-M32	mode	random	on	TRACEABLE	write									open	open	open	open
+H01-M33	mode	random	on	TRACEABLE	read-write									open	open	open	open
+H01-M34	mode	random	on	AUTHENTICATED	open									open	open	open	open
+H01-M35	mode	random	on	AUTHENTICATED	write									open	open	open	open
+H01-M36	mode	random	on	AUTHENTICATED	read-write									open	open	open	open
+G03-M01	mode	fixed	off	ACTIVE	open									open	open	open	open
+G03-M02	mode	fixed	off	ACTIVE	write									open	open	open	open
+G03-M03	mode	fixed	off	ACTIVE	read-write									open	open	open	open
+G03-M04	mode	fixed	off	TRACEABLE	open									open	open	open	open
+G03-M05	mode	fixed	off	TRACEABLE	write									open	open	open	open
+G03-M06	mode	fixed	off	TRACEABLE	read-write									open	open	open	open
+G03-M07	mode	fixed	off	AUTHENTICATED	open									open	open	open	open
+G03-M08	mode	fixed	off	AUTHENTICATED	write									open	open	open	open
+G03-M09	mode	fixed	off	AUTHENTICATED	read-write									open	open	open	open
+G03-M10	mode	fixed	on	ACTIVE	open									open	open	open	open
+G03-M11	mode	fixed	on	ACTIVE	write									open	open	open	open
+G03-M12	mode	fixed	on	ACTIVE	read-write									open	open	open	open
+G03-M13	mode	fixed	on	TRACEABLE	open									open	open	open	open
+G03-M14	mode	fixed	on	TRACEABLE	write									open	open	open	open
+G03-M15	mode	fixed	on	TRACEABLE	read-write									open	open	open	open
+G03-M16	mode	fixed	on	AUTHENTICATED	open									open	open	open	open
+G03-M17	mode	fixed	on	AUTHENTICATED	write									open	open	open	open
+G03-M18	mode	fixed	on	AUTHENTICATED	read-write									open	open	open	open
+G03-M19	mode	random	off	ACTIVE	open									open	open	open	open
+G03-M20	mode	random	off	ACTIVE	write									open	open	open	open
+G03-M21	mode	random	off	ACTIVE	read-write									open	open	open	open
+G03-M22	mode	random	off	TRACEABLE	open									open	open	open	open
+G03-M23	mode	random	off	TRACEABLE	write									open	open	open	open
+G03-M24	mode	random	off	TRACEABLE	read-write									open	open	open	open
+G03-M25	mode	random	off	AUTHENTICATED	open									open	open	open	open
+G03-M26	mode	random	off	AUTHENTICATED	write									open	open	open	open
+G03-M27	mode	random	off	AUTHENTICATED	read-write									open	open	open	open
+G03-M28	mode	random	on	ACTIVE	open									open	open	open	open
+G03-M29	mode	random	on	ACTIVE	write									open	open	open	open
+G03-M30	mode	random	on	ACTIVE	read-write									open	open	open	open
+G03-M31	mode	random	on	TRACEABLE	open									open	open	open	open
+G03-M32	mode	random	on	TRACEABLE	write									open	open	open	open
+G03-M33	mode	random	on	TRACEABLE	read-write									open	open	open	open
+G03-M34	mode	random	on	AUTHENTICATED	open									open	open	open	open
+G03-M35	mode	random	on	AUTHENTICATED	write									open	open	open	open
+G03-M36	mode	random	on	AUTHENTICATED	read-write									open	open	open	open
