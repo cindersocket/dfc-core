@@ -1,0 +1,105 @@
+{
+  "origin": "official-published-example",
+  "source": {
+    "publisher": "NXP Semiconductors",
+    "document": "AN12706 MIFARE SAM AV3 - for MIFARE Plus",
+    "revision": "1.2",
+    "date": "12 May 2020",
+    "url": "https://www.nxp.com/docs/en/application-note/AN12706.pdf",
+    "sha256": "ccf124f536182049f9c039589498b98825ed2aebb7d4a3e6db3aa0c4b5e54bdc"
+  },
+  "notes": "Frames are card commands and replies without block prologue or CRC. Values named derived_* were recomputed from the printed bytes.",
+  "vectors": [
+    {
+      "id": "level1-aes-login",
+      "provenance": "Table 2",
+      "key": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+      "key_note": "Not printed; all-FF reproduces every printed value",
+      "frames": [
+        [
+          "760490",
+          "9009FEAAF9A70AFFAA2C2E1004E84CCD21"
+        ],
+        [
+          "7210876FFD4F87030A2966F8EC235AAA30747DE0B870C523C25D4A53A5A3B71CCA",
+          "904D4C03DFB3C5B4129B846D635CDF922C"
+        ]
+      ],
+      "derived_random_b": "B02AD5D2A66AAAECCE203A5EB39EF5D9"
+    },
+    {
+      "id": "switch-to-level3",
+      "provenance": "Table 3",
+      "key": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+      "key_note": "Not printed; all-FF reproduces every printed value",
+      "frames": [
+        [
+          "760390",
+          "90301A48F04A433BFD6ECD07F5D5ADA33B"
+        ],
+        [
+          "7256B865122809158E61E408A90B6FDF37698F32640C822F0FA28023412162C2C0",
+          "90D4CD9501C4BC8A92AD148F4E31C6A0CE"
+        ]
+      ],
+      "derived_random_b": "6D50565A887ADEE16BBFC17F4B4633EE"
+    },
+    {
+      "id": "level3-first-login",
+      "provenance": "Table 4",
+      "key": "52EE0408D0C3270B4FE91B73235736C5",
+      "key_note": "All-FF key diversified with UID 044555A9612880 as AN10922 describes",
+      "frames": [
+        [
+          "70044000",
+          "909F3087182F94778DEB437FBF8D8AE8DC"
+        ],
+        [
+          "72E867F59E464796779760B9084D616C826B028E99DD7A4A37C042C56413962BDE",
+          "90377272162B849E9734781E6E8C5B66A517D8F660D6F0CD66D91ED5F9490F7131"
+        ]
+      ],
+      "derived_random_b": "5B07D2084EC3A8497198B9994691320F",
+      "derived_transaction_id": "3908B69C"
+    },
+    {
+      "id": "level3-read",
+      "provenance": "Table 5",
+      "depends_on": "level3-first-login",
+      "frames": [
+        [
+          "310800033D23D7C1D54980CF",
+          "9001B4C5DFF1EF0EFD845AB40DC28FF77E30327D1492712D7DB37AAC666EDB30E00637DAA81A051D4E843DAA4CB18B5FE668D31A68AA3D8361"
+        ]
+      ],
+      "plain": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "level3-write",
+      "provenance": "Table 6",
+      "depends_on": "level3-read",
+      "frames": [
+        [
+          "A108009DFC4D442D3DC57E71DABC211337C8CC768CB8CFE37E0A8F47641C3F8D7E4DB3B2DB04AD9D3B3BD0",
+          "907C32C3FD70E45B2E"
+        ]
+      ],
+      "plain": "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F"
+    },
+    {
+      "id": "personalization",
+      "provenance": "Table 1",
+      "note": "Frame layout only. The printed key does not follow from the printed inputs.",
+      "frames": [
+        [
+          "A800907299CE10F5DCD7B994A59E17B5753372",
+          "90"
+        ],
+        [
+          "AA",
+          "90"
+        ]
+      ]
+    }
+  ]
+}

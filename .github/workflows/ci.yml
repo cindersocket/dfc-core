@@ -293,6 +293,7 @@ jobs:
           - "DFC_ENABLE_DESFIRE=0;DFC_ENABLE_MIFARE_ULTRALIGHT_C=1"
           - "DFC_ENABLE_DESFIRE=0;DFC_ENABLE_MIFARE_ULTRALIGHT_EV1=1"
           - "DFC_ENABLE_DESFIRE=0;DFC_ENABLE_MIFARE_ULTRALIGHT_AES=1"
+          - "DFC_ENABLE_DESFIRE=0;DFC_ENABLE_MIFARE_PLUS=1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-tiny-crypto
