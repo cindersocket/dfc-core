@@ -551,9 +551,11 @@ if __name__ == "__main__":
         "20261225-26": (18, 222, "04C414DA287A80"),
         "20261225-27": (21, 365, "048F4382217A80"),
         "20261228-28": (217, 3154, "048A2A6AE3C480"),
+        "20261228-29": (853, 12583, "04456732C27B80"),
     }
     count = verify_type_a()
-    captures.verify_order("20261228-28")
+    for batch in ("20261228-28", "20261228-29"):
+        captures.verify_order(batch)
     verify_full_batch_uids()
     verify_destructive_transitions()
     verify_compatibility_write()

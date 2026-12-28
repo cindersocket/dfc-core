@@ -31,7 +31,8 @@ typedef enum {
 
 // Where silicon differs. Each has been captured both ways.
 typedef struct {
-    // Refuse a command the card does not have, where others stay silent.
+    // Refuse a command the card does not have, where others stay silent. Such an
+    // Ultralight C also refuses a login started over before it is finished.
     bool refuses_unknown_commands;
     // Refuse a wrong EV1 password, where NXP cards stay silent.
     bool refuses_failed_login;

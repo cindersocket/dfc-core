@@ -18,6 +18,6 @@ Write, OTP, and static-lock transitions remain a separate physical capture gate.
 | `prefix <session> <longer session>` | The recorder saved the same field session twice; the longer copy must contain this one |
 | `skip <session> <reason>` | Not replayed |
 
-Some behaviours differ between specimens. `refuses-unknown` answers an unsupported command with NAK 0 where others stay silent. `refuses-failed-login` does the same for a wrong EV1 password. The USCUID-UL clone needs two of its own as an Ultralight C: `refuses-signature` answers READ_SIG with NAK 0, and `full-counter-takes-zero` accepts a zero step at `FFFF`. Memory carries over from one session to the next until the next card.
+Some behaviours differ between specimens. `refuses-unknown` answers an unsupported command with NAK 0 where others stay silent, and on an Ultralight C does the same for a login started over before it is finished. `refuses-failed-login` does the same for a wrong EV1 password. The USCUID-UL clone needs two of its own as an Ultralight C: `refuses-signature` answers READ_SIG with NAK 0, and `full-counter-takes-zero` accepts a zero step at `FFFF`. Memory carries over from one session to the next until the next card.
 
 Where a key or protected setting was never seen, the scenario uses a placeholder and says so. A placeholder key reproduces the recorded challenge and refusal, but proves nothing about the real key.
