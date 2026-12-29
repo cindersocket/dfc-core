@@ -26,6 +26,7 @@ extern "C" {
 #define DFC_FFI_MIFARE_ULTRALIGHT_EV1 5
 #define DFC_FFI_MIFARE_ULTRALIGHT_AES 6
 #define DFC_FFI_MIFARE_PLUS           7
+#define DFC_FFI_MIFARE_GEN4           8 // The Ultimate Magic Card
 
 // How a specimen differs from the usual silicon. An unknown bit is an error, and
 // so is one that does not belong to the card.
@@ -60,6 +61,9 @@ extern "C" {
 // to 9004, sector keys 4000 to 404F and settings B000 to B003. A 2K card has sector
 // keys up to 403F.
 #define DFC_FFI_MIFARE_PLUS_RECORD_LENGTH       1426
+// Ultimate Magic Card: its settings, in the order that its command C6 reports them. They
+// and the image decide the identity, so the options for that are ignored.
+#define DFC_FFI_MIFARE_GEN4_RECORD_LENGTH       30
 
 #define DFC_FFI_MIFARE_ATS_MAX 20
 

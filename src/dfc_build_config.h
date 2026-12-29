@@ -46,10 +46,15 @@
 #ifndef DFC_ENABLE_MIFARE_PLUS
 #define DFC_ENABLE_MIFARE_PLUS 0
 #endif
+// The Ultimate Magic Card, also sold as Gen 4 GTU.
+#ifndef DFC_ENABLE_MIFARE_GEN4
+#define DFC_ENABLE_MIFARE_GEN4 0
+#endif
 // Shared by the cards above. None of it is built when they are all off. Plus
-// brings the Classic engine for its level 1.
-#define DFC_ENABLE_CRYPTO1 \
-    (DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI || DFC_ENABLE_MIFARE_PLUS)
+// brings the Classic engine for its level 1, and Gen 4 for its Classic modes.
+#define DFC_ENABLE_CRYPTO1                                                            \
+    (DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI || DFC_ENABLE_MIFARE_PLUS || \
+     DFC_ENABLE_MIFARE_GEN4)
 #define DFC_ENABLE_ULTRALIGHT_FAMILY                                   \
     (DFC_ENABLE_MIFARE_ULTRALIGHT || DFC_ENABLE_MIFARE_ULTRALIGHT_C || \
      DFC_ENABLE_MIFARE_ULTRALIGHT_EV1 || DFC_ENABLE_MIFARE_ULTRALIGHT_AES)
@@ -171,7 +176,7 @@
      DFC_ENABLE_MIFARE_ULTRALIGHT_AES || DFC_ENABLE_MIFARE_PLUS)
 #define DFC_ENABLE_DES_CRYPTO                                                 \
     (DFC_ENABLE_AUTH_D40 || DFC_ENABLE_AUTH_ISO || DFC_ENABLE_ISO7816_AUTH || \
-     DFC_ENABLE_MIFARE_ULTRALIGHT_C)
+     DFC_ENABLE_MIFARE_ULTRALIGHT_C || DFC_ENABLE_MIFARE_GEN4)
 
 // Select one role. A role chooses which halves of the library a build carries,
 // independently of the profile, which chooses the card generation.

@@ -182,6 +182,7 @@ class FlipperPackageTests(unittest.TestCase):
                     "desfire",
                     "text",
                     "classic",
+                    "gen4",
                     "ultralight",
                     "ultralight_c",
                     "ultralight_aes",

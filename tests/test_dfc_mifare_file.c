@@ -31,13 +31,16 @@ static const Shape shapes[] = {
     {DfcCardUltralightAes, 240, 7, 0x20},
     {DfcCardPlus, 2048, 7, 0xBE},
     {DfcCardPlus, 4096, 4, 0xBD},
+    {DfcCardGen4, 4096, 10, 0}, // As a Classic
+    {DfcCardGen4, 4096, 7, 0}, // As an Ultralight
 };
 #define SHAPES (sizeof(shapes) / sizeof(shapes[0]))
 
-#define BINARY_MAX 8192
+#define BINARY_MAX 12288
 #define TEXT_MAX   32768
 
 static uint8_t memory[DFC_MIFARE_MEMORY_MAX];
+static uint8_t store[DFC_MIFARE_MEMORY_MAX];
 static DfcMfpRecord plus;
 static uint8_t binary[BINARY_MAX], again[BINARY_MAX];
 static char text[TEXT_MAX], text_again[TEXT_MAX];
@@ -47,6 +50,16 @@ static const uint8_t extensions[] = {0xC1, 0x02, 0xAA, 0xBB, 0xE4, 0x00};
 static void fill(void* out, size_t length, uint8_t seed) {
     for(size_t i = 0; i < length; i++)
         ((uint8_t*)out)[i] = (uint8_t)(i * 31 + i / 256 + seed);
+}
+
+// Its settings and memory decide the identity of an Ultimate Magic Card.
+static void identify_gen4(DfcMifareFile* file, uint8_t uid_length) {
+    if(file->card_type != DfcCardGen4) return;
+    fill(file->settings, sizeof(file->settings), 0x20);
+    file->settings[DfcGen4Ultralight] = uid_length == 7;
+    file->settings[DfcGen4UidLength] = (uint8_t)((uid_length - 4) / 3);
+    file->settings[DfcGen4AtsLength] = DFC_GEN4_ATS_MAX;
+    munit_assert_true(dfc_gen4_identity(file->settings, file->memory, &file->identity));
 }
 
 // A card with something in every field it has, or in none but the required ones.
@@ -69,6 +82,7 @@ static DfcMifareFile card_for(const Shape* shape, bool full) {
         plus.personalized = 0x1F;
         if(shape->memory_length == 2048) memset(plus.sector_keys[64], 0, 16 * 16);
     }
+    identify_gen4(&file, shape->uid_length);
     if(!full) return file;
     file.uid_provenance = DfcUidProvenanceUnknown;
     file.behavior = shape->behavior;
@@ -105,6 +119,13 @@ static DfcMifareFile card_for(const Shape* shape, bool full) {
         else
             file.known[i / 8] |= (uint8_t)(0x80 >> i % 8);
     }
+    if(shape->card_type == DfcCardGen4) {
+        memcpy(store, memory, sizeof(store));
+        fill(store + 16, 16, 9);
+        fill(store + 4080, 16, 9);
+        file.store = store;
+        identify_gen4(&file, shape->uid_length);
+    }
     file.extensions = extensions;
     file.extensions_length = sizeof(extensions);
     return file;
@@ -118,6 +139,9 @@ static void assert_same(const DfcMifareFile* a, const DfcMifareFile* b) {
     munit_assert_memory_equal(a->extensions_length, a->extensions, b->extensions);
     munit_assert(!a->plus == !b->plus);
     if(a->plus) munit_assert_memory_equal(sizeof(*a->plus), a->plus, b->plus);
+    munit_assert(!a->store == !b->store);
+    if(a->store) munit_assert_memory_equal(a->memory_length, a->store, b->store);
+    munit_assert_memory_equal(sizeof(a->settings), a->settings, b->settings);
     munit_assert_uint8(a->card_type, ==, b->card_type);
     munit_assert_int(a->uid_provenance, ==, b->uid_provenance);
     munit_assert_memory_equal(sizeof(a->identity), &a->identity, &b->identity);
@@ -278,7 +302,8 @@ static MunitResult test_rules(const MunitParameter params[], void* data) {
         REFUSES(bad.memory = NULL);
         REFUSES(bad.memory_length -= 1);
         REFUSES(bad.memory_length = 0);
-        REFUSES(bad.identity.uid_length = 10);
+        bool is_gen4 = shape->card_type == DfcCardGen4;
+        REFUSES(bad.identity.uid_length = shape->uid_length == 10 ? 7 : 10);
         REFUSES(bad.uid_provenance = 3);
         REFUSES(bad.static_nonce = 1);
         REFUSES(bad.backdoor_key[5] = 1);
@@ -291,6 +316,15 @@ static MunitResult test_rules(const MunitParameter params[], void* data) {
         if(classic) REFUSES(bad.behavior = 3);
         if(!is_plus) REFUSES(bad.plus = &plus);
         if(!is_plus) REFUSES(bad.ats[0] = 5);
+        if(!is_gen4) REFUSES(bad.settings[29] = 1);
+        if(!is_gen4) REFUSES(bad.store = store);
+        if(is_gen4) {
+            REFUSES(bad.identity.uid[6] ^= 1);
+            REFUSES(bad.identity.atqa[0] ^= 1);
+            REFUSES(bad.identity.sak ^= 1);
+            REFUSES(bad.settings[DfcGen4UidLength] = 3);
+            REFUSES(bad.settings[DfcGen4AtsLength] = DFC_GEN4_ATS_MAX + 1);
+        }
         if(is_plus) REFUSES(bad.ats[0] = 1);
         if(is_plus) REFUSES(bad.ats[0] = 21);
         if(is_plus) REFUSES(bad.identity.sak = 0x20);
@@ -315,8 +349,9 @@ static MunitResult test_rules(const MunitParameter params[], void* data) {
     return MUNIT_OK;
 }
 
-#define EV1_SHAPE (&shapes[6])
-#define C_SHAPE   (&shapes[5])
+#define EV1_SHAPE  (&shapes[6])
+#define C_SHAPE    (&shapes[5])
+#define GEN4_SHAPE (&shapes[11])
 
 // Replaces the first `from` in the text of a small card and reads it.
 static DfcTextStatus
@@ -383,6 +418,17 @@ static MunitResult test_text_errors(const MunitParameter params[], void* data) {
         parse_with(C_SHAPE, "RefusesFailedLogin, ", "RefusesFailedLogin,", &error),
         ==,
         DfcTextMalformed);
+    // What is in store is listed only where it differs from what is shown.
+    munit_assert_int(parse_with(GEN4_SHAPE, "Store 01", "Store 02", &error), ==, DfcTextOk);
+    munit_assert_int(parse_with(GEN4_SHAPE, "Store 01", "Store FF", &error), ==, DfcTextMalformed);
+    munit_assert_int(
+        parse_with(
+            GEN4_SHAPE,
+            "Store 01: 09 28 47 66 85 A4 C3 E2 01 20 3F 5E 7D 9C BB DA",
+            "Store 01: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+            &error),
+        ==,
+        DfcTextMalformed);
     // Comments may be longer than the streaming window. Other lines may not.
     static char longer[2000];
     memset(longer, 'x', sizeof(longer) - 1);
@@ -399,7 +445,8 @@ static MunitResult test_small_storage(const MunitParameter params[], void* data)
     (void)data;
     for(size_t i = 0; i < SHAPES; i++) {
         DfcMifareFile file = card_for(&shapes[i], true), decoded;
-        size_t needed = file.memory_length + (file.plus ? sizeof(plus) : 0) + sizeof(extensions);
+        size_t needed = file.memory_length + (file.plus ? sizeof(plus) : 0) +
+                        (file.store ? sizeof(store) : 0) + sizeof(extensions);
         size_t length = 0;
         munit_assert_int(dfc_mifare_text_write(&file, text, sizeof(text), &length), ==, DfcTextOk);
         munit_assert_int(
@@ -446,6 +493,16 @@ static MunitResult test_open_and_sync(const MunitParameter params[], void* data)
     dfc_mifare_file_sync(&file, &card);
     munit_assert_false(file.partial);
     munit_assert_int(dfc_mifare_file_validate(&file), ==, DfcModelOk);
+
+    // A command can change the settings of an Ultimate Magic Card, and so what it is.
+    file = card_for(GEN4_SHAPE, false);
+    munit_assert_int(dfc_mifare_file_open(&file, &card), ==, DfcModelOk);
+    file.settings[DfcGen4UidLength] = 0;
+    file.settings[DfcGen4Sak] = 0x28;
+    dfc_mifare_file_sync(&file, &card);
+    munit_assert_uint8(file.identity.uid_length, ==, 4);
+    munit_assert_uint8(file.identity.sak, ==, 0x28);
+    munit_assert_int(dfc_mifare_file_validate(&file), ==, DfcModelOk);
     return MUNIT_OK;
 }
 
@@ -474,7 +531,8 @@ static MunitResult test_examples(const MunitParameter params[], void* data) {
         "ultralight-c",
         "ultralight-ev1",
         "ultralight-aes",
-        "plus"};
+        "plus",
+        "ultimate-magic"};
     for(size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
         DfcMifareFile file;
         static DfcMifare card;
@@ -503,7 +561,13 @@ static MunitResult test_select(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     static const char* const names[] = {
-        "mini", "classic-1k-clone", "classic-4k-partial", "ultralight-c", "ultralight-aes", "plus"};
+        "mini",
+        "classic-1k-clone",
+        "classic-4k-partial",
+        "ultralight-c",
+        "ultralight-aes",
+        "plus",
+        "ultimate-magic"};
     static const uint8_t halt[] = {0x50, 0x00};
     static const uint8_t read[] = {0x30, 0x00};
     for(size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {

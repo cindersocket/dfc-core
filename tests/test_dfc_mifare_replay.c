@@ -14,6 +14,7 @@
 #include <string.h>
 
 #include "dfc_challenge.h"
+#include "dfc_gen4.h"
 #include "dfc_mfc.h"
 #include "dfc_mfu.h"
 #include "dfc_mifare_text.h"
@@ -42,6 +43,9 @@ typedef struct {
 // What a card family brings to the shared replay.
 typedef struct {
     const char* root;
+    // The replies after which the card hears nothing for a while, and how long.
+    bool (*is_deaf_after)(const TraceFrame* captured, const DfcTypeAFrame* reply);
+    uint32_t deaf_ticks;
     void (*start_card)(char* arguments);
     // An entry that changes the card. False when the word is not known.
     bool (*entry)(const char* word, char* arguments);
@@ -175,7 +179,8 @@ static bool split_reply_matches(const DfcTypeAFrame* actual, const TraceFrame* e
 }
 
 static bool packed_reply_matches(const DfcTypeAFrame* actual, const TraceFrame* expected) {
-    size_t bits = air_bits(expected);
+    // The clock stops before the longest frames end.
+    size_t bits = expected->duration == UINT16_MAX ? actual->bits / 8u * 9 : air_bits(expected);
     if(actual->bits % 8 != 0 || bits != actual->bits / 8u * 9 ||
        expected->length != (bits + 7) / 8)
         return false;
@@ -193,7 +198,9 @@ static bool reply_matches(
     const DfcTypeAFrame* actual,
     const TraceFrame* expected) {
     if(!expected) return actual->bits == 0;
-    if((request->data[0] == 0x93 || request->data[0] == 0x95) && request->bits % 8 != 0)
+    bool selects = request->data[0] == 0x93 || request->data[0] == 0x95 ||
+                   request->data[0] == 0x97;
+    if(selects && (request->bits % 8 != 0 || (actual->bits % 8 != 0 && actual->bits != 4)))
         return actual->bits % 8 != 0 && split_reply_matches(actual, expected);
     if(air_bits(expected) == 4)
         return actual->bits == 4 && actual->data[0] == (expected->data[0] & 0x0F);
@@ -219,7 +226,8 @@ static bool is_wake_up(const TraceFrame* frame) {
     return air_bits(frame) == 7 && (frame->data[0] == 0x26 || frame->data[0] == 0x52);
 }
 
-static void replay_session(Replay* replay, const char* name) {
+// Replays the frames before `end`, or all of them.
+static void replay_session(Replay* replay, const char* name, size_t end) {
     static uint8_t trace[TRACE_MAX];
     const Family* family = replay->family;
     size_t length = read_trace(family->root, name, trace, sizeof(trace));
@@ -232,7 +240,7 @@ static void replay_session(Replay* replay, const char* name) {
     TraceFrame request, next;
     bool more = next_frame(trace, length, &offset, &request);
     munit_assert_true(more);
-    while(more) {
+    while(more && index < end) {
         munit_assert_false(request.from_card);
         munit_assert_size(request.length, <=, DFC_TYPE_A_FRAME_MAX);
         more = next_frame(trace, length, &offset, &next);
@@ -262,9 +270,8 @@ static void replay_session(Replay* replay, const char* name) {
         }
         if(expected) {
             replay->replies++;
-            bool refused = air_bits(expected) == 4 && reply.bits == 4 &&
-                           expected->data[0] != DFC_TYPE_A_ACK;
-            hears_from = refused ? expected->start + expected->duration + DEAF_TICKS : 0;
+            bool deaf = family->is_deaf_after && family->is_deaf_after(expected, &reply);
+            hears_from = deaf ? expected->start + expected->duration + family->deaf_ticks : 0;
             index++;
             more = next_frame(trace, length, &offset, &next);
         }
@@ -300,15 +307,20 @@ static uint8_t classic_memory[DUMP_BLOCKS_MAX * DFC_MFC_BLOCK_LENGTH];
 // The challenge the card must draw to send the recorded one. A later login in a
 // session sends it encrypted, and only the sector key recovers it. A wrong key
 // cannot hide here: the reply's parity and the reader's answer both depend on it.
-static void queue_classic_nonce(uint8_t command, uint8_t block, const TraceFrame* reply) {
+static void queue_classic_nonce(
+    const DfcMfc* card,
+    uint8_t command,
+    uint8_t block,
+    const uint8_t drawn[4]) {
+    const DfcMfcConfig* config = &card->config;
     // Only these bits of a login matter to a card with loose opcodes.
-    if(classic.config.behavior.loose_opcodes && (command & 0xF0) == 0x60) command &= 0x65;
-    bool backdoor = classic.config.behavior.has_backdoor_key && (command & 0xFE) == 0x64;
-    if(reply->length != 4 || ((command & 0xFE) != 0x60 && !backdoor)) return;
-    const DfcMfcConfig* config = &classic.config;
+    if(config->behavior.loose_opcodes && (command & 0xF0) == 0x60) command &= 0x65;
+    bool backdoor = config->behavior.has_backdoor_key && (command & 0xFE) == 0x64;
+    if((command & 0xFE) != 0x60 && !backdoor) return;
+    const uint8_t* uid = config->identity.uid + config->identity.uid_length - 4;
     uint8_t nonce[4];
-    memcpy(nonce, reply->data, sizeof(nonce));
-    if(classic.encrypted && block < config->block_count) {
+    memcpy(nonce, drawn, sizeof(nonce));
+    if(card->encrypted && block < config->block_count) {
         size_t trailer = block | (block < 128 ? 3u : 15u);
         const uint8_t* key =
             backdoor ? config->behavior.backdoor_key :
@@ -316,7 +328,7 @@ static void queue_classic_nonce(uint8_t command, uint8_t block, const TraceFrame
         DfcCrypto1 cipher;
         dfc_crypto1_init(&cipher, key);
         for(size_t i = 0; i < sizeof(nonce); i++)
-            nonce[i] ^= dfc_crypto1_byte(&cipher, reply->data[i] ^ config->identity.uid[i], true);
+            nonce[i] ^= dfc_crypto1_byte(&cipher, drawn[i] ^ uid[i], true);
     }
     if(config->behavior.nonce == DfcMfcNonceWeak) {
         // Winding the generator round its whole period but 32 steps finds the
@@ -390,7 +402,7 @@ static void start_classic(char* arguments) {
     munit_assert_true(dfc_mfc_init(&classic, &config));
 }
 
-static void load_classic_blank(const char* block0) {
+static void load_blank_blocks(uint8_t* memory, size_t block_count, const char* block0) {
     static const uint8_t trailer[DFC_MFC_BLOCK_LENGTH] = {
         0xFF,
         0xFF,
@@ -408,9 +420,9 @@ static void load_classic_blank(const char* block0) {
         0xFF,
         0xFF,
         0xFF};
-    for(size_t block = 3; block < classic.config.block_count; block += block < 127 ? 4 : 16)
-        memcpy(classic_memory + block * DFC_MFC_BLOCK_LENGTH, trailer, sizeof(trailer));
-    munit_assert_size(parse_hex(block0, classic_memory, DFC_MFC_BLOCK_LENGTH), ==, 16);
+    for(size_t block = 3; block < block_count; block += block < 127 ? 4 : 16)
+        memcpy(memory + block * DFC_MFC_BLOCK_LENGTH, trailer, sizeof(trailer));
+    munit_assert_size(parse_hex(block0, memory, DFC_MFC_BLOCK_LENGTH), ==, 16);
 }
 
 static void load_classic_dump(const char* name) {
@@ -426,7 +438,7 @@ static void load_classic_dump(const char* name) {
 
 static bool classic_entry(const char* word, char* arguments) {
     if(strcmp(word, "blank") == 0) {
-        load_classic_blank(arguments);
+        load_blank_blocks(classic_memory, classic.config.block_count, arguments);
     } else if(strcmp(word, "dump") == 0) {
         load_classic_dump(arguments);
     } else if(strcmp(word, "block") == 0) {
@@ -458,14 +470,20 @@ static bool classic_entry(const char* word, char* arguments) {
     return true;
 }
 
-static void prepare_classic(const TraceFrame* request, const TraceFrame* expected) {
-    if(request->length != 4) return;
+static void
+    prepare_login(const DfcMfc* card, const TraceFrame* request, const TraceFrame* expected) {
+    DfcTypeAFrame sent = request_on_air(request), drawn = request_on_air(expected);
+    if(dfc_type_a_octets(&sent) != 4 || dfc_type_a_octets(&drawn) != 4) return;
     // Follow the cipher on a copy to see which key a login asks for.
-    DfcCrypto1 cipher = classic.cipher;
-    uint8_t plain[2] = {request->data[0], request->data[1]};
-    for(size_t i = 0; classic.encrypted && i < sizeof(plain); i++)
+    DfcCrypto1 cipher = card->cipher;
+    uint8_t plain[2] = {sent.data[0], sent.data[1]};
+    for(size_t i = 0; card->encrypted && i < sizeof(plain); i++)
         plain[i] ^= dfc_crypto1_byte(&cipher, 0, false);
-    queue_classic_nonce(plain[0], plain[1], expected);
+    queue_classic_nonce(card, plain[0], plain[1], drawn.data);
+}
+
+static void prepare_classic(const TraceFrame* request, const TraceFrame* expected) {
+    prepare_login(&classic, request, expected);
 }
 
 static void exchange_classic(const DfcTypeAFrame* request, DfcTypeAFrame* reply) {
@@ -677,9 +695,16 @@ static void ultralight_field_off(void) {
     dfc_mfu_field_off(&ultralight);
 }
 
+static bool is_refusal(const TraceFrame* captured, const DfcTypeAFrame* reply) {
+    // Of four bits that end anticollision, the last is parity.
+    return air_bits(captured) == 4 && reply->bits == 4 && captured->data[0] != DFC_TYPE_A_ACK;
+}
+
 #define ULTRALIGHT_FAMILY(directory)       \
     {                                      \
         .root = "vectors/" directory "/",  \
+        .is_deaf_after = is_refusal,       \
+        .deaf_ticks = DEAF_TICKS,          \
         .start_card = start_ultralight,    \
         .entry = ultralight_entry,         \
         .begin = begin_ultralight,         \
@@ -693,6 +718,96 @@ static const Family ultralight_families[] = {
     ULTRALIGHT_FAMILY("ultralight-c"),
     ULTRALIGHT_FAMILY("ultralight-ev1"),
     ULTRALIGHT_FAMILY("ultralight-aes"),
+};
+
+#define GEN4_ROOT "vectors/gen4/"
+
+static DfcGen4 gen4;
+static uint8_t gen4_memory[DFC_GEN4_MEMORY_LENGTH], gen4_store[DFC_GEN4_MEMORY_LENGTH];
+static uint8_t gen4_settings[DFC_GEN4_SETTINGS_LENGTH];
+
+static void start_gen4(char* arguments) {
+    const DfcGen4Config config = {
+        .memory = gen4_memory, .settings = gen4_settings, .store = gen4_store};
+    munit_assert_size(
+        parse_hex(arguments, gen4_settings, sizeof(gen4_settings)), ==, sizeof(gen4_settings));
+    memset(gen4_memory, 0, sizeof(gen4_memory));
+    memset(gen4_store, 0, sizeof(gen4_store));
+    munit_assert_true(dfc_gen4_init(&gen4, &config));
+}
+
+static void load_gen4_block(uint8_t* memory, const char* arguments) {
+    char* bytes;
+    size_t offset = strtoul(arguments, &bytes, 16) * DFC_MFC_BLOCK_LENGTH;
+    munit_assert_size(offset, <, DFC_GEN4_MEMORY_LENGTH);
+    munit_assert_size(
+        parse_hex(bytes + 1, memory + offset, DFC_MFC_BLOCK_LENGTH), ==, DFC_MFC_BLOCK_LENGTH);
+}
+
+static bool gen4_entry(const char* word, char* arguments) {
+    if(strcmp(word, "blank") == 0) {
+        load_blank_blocks(gen4_memory, DFC_GEN4_BLOCKS, arguments);
+        memcpy(gen4_store, gen4_memory, sizeof(gen4_store));
+    } else if(strcmp(word, "block") == 0) {
+        load_gen4_block(gen4_memory, arguments);
+        load_gen4_block(gen4_store, arguments);
+    } else if(strcmp(word, "store") == 0) {
+        // The copy that a shadow mode keeps, where it differs from what is shown.
+        load_gen4_block(gen4_store, arguments);
+    } else if(strcmp(word, "settings") == 0) {
+        munit_assert_size(
+            parse_hex(arguments, gen4_settings, sizeof(gen4_settings)), ==, sizeof(gen4_settings));
+    } else if(strcmp(word, "buffer") == 0) {
+        // What came before in the receive buffer, which a short command stores.
+        parse_hex(arguments, gen4.received, sizeof(gen4.received));
+    } else {
+        return false;
+    }
+    return true;
+}
+
+static void prepare_gen4(const TraceFrame* request, const TraceFrame* expected) {
+    if(request->data[0] != 0x1A || gen4.classic.encrypted || expected->length != 11) {
+        prepare_login(&gen4.classic, request, expected);
+        return;
+    }
+    // The key as pages 2C to 2F hold it, each half from its last octet.
+    uint8_t key[16], iv[8] = {0}, challenge[8];
+    for(size_t i = 0; i < sizeof(key); i++) {
+        size_t from = i ^ 7;
+        key[i] = gen4_memory[(0x2C + from / 4) * DFC_MFC_BLOCK_LENGTH + from % 4];
+    }
+    munit_assert_true(dfc_cipher_cbc(
+        DfcCipherDes, false, key, sizeof(key), iv, expected->data + 1, challenge, 8));
+    dfc_host_set_random_buffer(challenge, sizeof(challenge));
+}
+
+static void exchange_gen4(const DfcTypeAFrame* request, DfcTypeAFrame* reply) {
+    dfc_gen4_exchange(&gen4, request, reply);
+}
+
+// The card hears nothing while it stores what a report of its settings resets.
+#define GEN4_DEAF_TICKS 250000
+
+static bool is_gen4_report(const TraceFrame* captured, const DfcTypeAFrame* reply) {
+    (void)reply;
+    return captured->length == DFC_GEN4_SETTINGS_LENGTH + 4 &&
+           memcmp(captured->data + DFC_GEN4_SETTINGS_LENGTH, "\x4F\x6B", 2) == 0;
+}
+
+static void gen4_field_off(void) {
+    dfc_gen4_field_off(&gen4);
+}
+
+static const Family gen4_family = {
+    .root = GEN4_ROOT,
+    .is_deaf_after = is_gen4_report,
+    .deaf_ticks = GEN4_DEAF_TICKS,
+    .start_card = start_gen4,
+    .entry = gen4_entry,
+    .prepare = prepare_gen4,
+    .exchange = exchange_gen4,
+    .field_off = gen4_field_off,
 };
 
 static void list_session(const char* name) {
@@ -761,7 +876,15 @@ static MunitResult replay_family(const Family* family) {
         munit_assert_true(replay.ready);
         if(strcmp(line, "run") == 0) {
             list_session(arguments);
-            replay_session(&replay, arguments);
+            replay_session(&replay, arguments, SIZE_MAX);
+        } else if(strcmp(line, "until") == 0) {
+            // The session up to a frame that nothing could reproduce, and why.
+            char* end = strchr(arguments, ' ');
+            munit_assert_not_null(end);
+            *end++ = '\0';
+            munit_assert_not_null(strchr(end, ' '));
+            list_session(arguments);
+            replay_session(&replay, arguments, strtoul(end, NULL, 10));
         } else if(strcmp(line, "prefix") == 0) {
             check_prefix(family->root, arguments);
             contained++;
@@ -807,6 +930,12 @@ static MunitResult test_ultralight_sessions(const MunitParameter params[], void*
     return MUNIT_OK;
 }
 
+static MunitResult test_gen4_sessions(const MunitParameter params[], void* data) {
+    (void)params;
+    from_files = data != NULL;
+    return replay_family(&gen4_family);
+}
+
 static void* use_files(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -816,6 +945,7 @@ static void* use_files(const MunitParameter params[], void* data) {
 static MunitTest tests[] = {
     {"/classic", test_classic_sessions, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ultralight", test_ultralight_sessions, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/gen4", test_gen4_sessions, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/classic-from-files", test_classic_sessions, use_files, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ultralight-from-files",
      test_ultralight_sessions,

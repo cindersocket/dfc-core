@@ -45,6 +45,8 @@ const char* dfc_card_type_name(uint8_t type) {
         return "MIFARE Ultralight AES";
     case DfcCardPlus:
         return "MIFARE Plus";
+    case DfcCardGen4:
+        return "Ultimate Magic Card";
     default:
         return NULL;
     }
@@ -151,7 +153,8 @@ static uint8_t text_card_type(Span key, Span value) {
         DfcCardUltralightC,
         DfcCardUltralightEv1,
         DfcCardUltralightAes,
-        DfcCardPlus};
+        DfcCardPlus,
+        DfcCardGen4};
     bool generation = span_is(key, "Card Generation");
     if(!generation && !span_is(key, "Card Type")) return DfcCardUnknown;
     for(size_t i = 0; i < sizeof(types); i++) {

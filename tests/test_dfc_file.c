@@ -101,7 +101,7 @@ static MunitResult test_types(const MunitParameter params[], void* data) {
         munit_assert_int(probe_text(line, &info), ==, DfcModelOk);
         munit_assert_uint8(info.card_type, ==, type);
     }
-    munit_assert_size(named, ==, 8);
+    munit_assert_size(named, ==, 9);
     return MUNIT_OK;
 }
 

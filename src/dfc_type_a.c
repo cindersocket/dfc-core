@@ -12,14 +12,14 @@
 #define REQA           0x26
 #define WUPA           DFC_TYPE_A_WUPA
 #define SELECT_LEVEL1  0x93
-#define SELECT_LEVEL2  0x95
 #define NVB_SELECT     0x70
 #define CASCADE_TAG    0x88
 #define SAK_INCOMPLETE 0x04
 #define SELECT_LENGTH  9 // CRC included
 
 bool dfc_type_a_identity_valid(const DfcTypeAIdentity* identity) {
-    return identity && (identity->uid_length == 4 || identity->uid_length == 7);
+    return identity && identity->uid_length <= DFC_TYPE_A_UID_MAX &&
+           identity->uid_length % 3 == 1 && identity->uid_length != 1;
 }
 
 uint8_t dfc_type_a_odd_parity(uint8_t value) {
@@ -103,22 +103,72 @@ bool dfc_type_a_is_halt(const uint8_t* data, size_t length) {
     return length == 4 && data[0] == 0x50 && data[1] == 0x00 && dfc_type_a_crc_ok(data, length);
 }
 
+// Every level but the last carries three octets of the UID behind a cascade tag.
+static size_t level_of(const DfcTypeASelection* selection) {
+    return (size_t)(selection->state - DfcTypeALevel1);
+}
+
+static bool is_last_level(const DfcTypeASelection* selection, const DfcTypeAIdentity* identity) {
+    return identity->uid_length == 4 + 3 * level_of(selection);
+}
+
 // The four UID octets one cascade level carries, and their check octet.
 static void level_octets(
     const DfcTypeASelection* selection,
     const DfcTypeAIdentity* identity,
     uint8_t output[5]) {
-    if(identity->uid_length == 4) {
-        memcpy(output, identity->uid, 4);
-    } else if(selection->state == DfcTypeALevel1) {
-        output[0] = CASCADE_TAG;
-        memcpy(output + 1, identity->uid, 3);
+    const uint8_t* uid = identity->uid + 3 * level_of(selection);
+    if(is_last_level(selection, identity)) {
+        memcpy(output, uid, 4);
     } else {
-        memcpy(output, identity->uid + 3, 4);
+        output[0] = CASCADE_TAG;
+        memcpy(output + 1, uid, 3);
     }
     output[4] = output[0] ^ output[1] ^ output[2] ^ output[3];
     if(identity->uid_length == 4) output[4] ^= selection->check_error;
 }
+
+static void answer_select(
+    DfcTypeASelection* selection,
+    const DfcTypeAIdentity* identity,
+    DfcTypeAFrame* reply) {
+    bool complete = is_last_level(selection, identity);
+    uint8_t sak = complete ? identity->sak : SAK_INCOMPLETE;
+    selection->state = complete ? DfcTypeASelected : (DfcTypeAState)(selection->state + 1);
+    dfc_type_a_reply(reply, &sak, 1, true);
+}
+
+#if DFC_ENABLE_MIFARE_GEN4
+static bool answer_count(
+    DfcTypeASelection* selection,
+    const DfcTypeAIdentity* identity,
+    const DfcTypeAFrame* request,
+    DfcTypeAFrame* reply) {
+    uint8_t uid[6] = {0}; // A zero follows the check octet
+    level_octets(selection, identity, uid);
+    uint8_t count = request->data[1];
+    size_t split = count & 0x0F;
+    if(count < 0x20 || count > 0x77 || split > 7 ||
+       !dfc_type_a_parity_ok_up_to(request, request->bits / 8))
+        return false;
+    size_t known = 8 * ((size_t)(count >> 4) - 2) + split;
+    for(size_t i = 0; i < known && i + 16 < request->bits; i++) {
+        if((request->data[2 + i / 8] ^ uid[i / 8]) >> (i % 8) & 1) return false;
+    }
+    if(count == NVB_SELECT) {
+        answer_select(selection, identity, reply);
+        return true;
+    }
+    size_t first = known / 8;
+    dfc_type_a_reply(reply, uid + first, (first < 5 ? 5 : 6) - first, false);
+    if(split != 0) {
+        reply->data[0] >>= split;
+        dfc_type_a_set_parity_bit(reply, 0, dfc_type_a_odd_parity(reply->data[0]));
+        reply->bits -= (uint16_t)split;
+    }
+    return true;
+}
+#endif
 
 // Answers a select or anticollision frame. False means the card drops out.
 static bool answer_level(
@@ -128,8 +178,11 @@ static bool answer_level(
     DfcTypeAFrame* reply) {
     size_t length = request->bits / 8, split = request->bits % 8;
     const uint8_t* data = request->data;
-    uint8_t command = selection->state == DfcTypeALevel1 ? SELECT_LEVEL1 : SELECT_LEVEL2;
+    uint8_t command = (uint8_t)(SELECT_LEVEL1 + 2 * level_of(selection));
     if(length < 2 || data[0] != command) return false;
+#if DFC_ENABLE_MIFARE_GEN4
+    if(selection->trusts_count) return answer_count(selection, identity, request, reply);
+#endif
 
     uint8_t uid[5];
     level_octets(selection, identity, uid);
@@ -140,10 +193,7 @@ static bool answer_level(
                !dfc_type_a_parity_ok_up_to(request, SELECT_LENGTH - 2) :
                !dfc_type_a_parity_ok(request) || !dfc_type_a_crc_ok(data, length))
             return false;
-        bool complete = identity->uid_length == 4 || selection->state == DfcTypeALevel2;
-        uint8_t sak = complete ? identity->sak : SAK_INCOMPLETE;
-        selection->state = complete ? DfcTypeASelected : DfcTypeALevel2;
-        dfc_type_a_reply(reply, &sak, 1, true);
+        answer_select(selection, identity, reply);
         return true;
     }
     // Anticollision. The count of octets and further bits covers the two command
@@ -170,7 +220,8 @@ DfcTypeAOutcome dfc_type_a_receive(
     const DfcTypeAFrame* request,
     DfcTypeAFrame* reply) {
     dfc_type_a_silent(reply);
-    bool wake = request->bits == 7 &&
+    bool wake = (request->bits == 7 ||
+                 (request->bits >= 6 && request->bits <= 8 && selection->trusts_count)) &&
                 (request->data[0] == WUPA || (request->data[0] == REQA && !selection->halted));
     if(selection->state == DfcTypeAUnselected) {
         if(wake) {

@@ -56,6 +56,7 @@ typedef enum {
     DfcCardUltralightEv1 = 0x22,
     DfcCardUltralightAes = 0x23,
     DfcCardPlus = 0x30,
+    DfcCardGen4 = 0x40, // The Ultimate Magic Card
 } DfcCardType;
 
 // Name of a card type, NULL for one this version does not know. For a card other

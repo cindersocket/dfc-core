@@ -38,6 +38,7 @@ _Static_assert(DFC_FFI_MIFARE_ULTRALIGHT_C == DfcMifareUltralightC, "type values
 _Static_assert(DFC_FFI_MIFARE_ULTRALIGHT_EV1 == DfcMifareUltralightEv1, "type values drifted");
 _Static_assert(DFC_FFI_MIFARE_ULTRALIGHT_AES == DfcMifareUltralightAes, "type values drifted");
 _Static_assert(DFC_FFI_MIFARE_PLUS == DfcMifarePlus, "type values drifted");
+_Static_assert(DFC_FFI_MIFARE_GEN4 == DfcMifareGen4, "type values drifted");
 
 #define SAME_BEHAVIOR(name) \
     _Static_assert(DFC_FFI_MIFARE_##name == DFC_MIFARE_##name, "behavior values drifted")
@@ -62,6 +63,9 @@ _Static_assert(DFC_FFI_MIFARE_ATS_MAX == DFC_MFP_ATS_MAX, "ATS length drifted");
 _Static_assert(
     sizeof(DfcMfpRecord) == DFC_FFI_MIFARE_PLUS_RECORD_LENGTH,
     "Plus record layout drifted");
+_Static_assert(
+    DFC_GEN4_SETTINGS_LENGTH == DFC_FFI_MIFARE_GEN4_RECORD_LENGTH,
+    "Gen 4 record layout drifted");
 // The signature sits after the version here, and in a field of its own in a file.
 _Static_assert(
     DFC_MIFARE_ULTRALIGHT_STATE_LENGTH + DFC_MFU_SIGNATURE_AES ==
@@ -74,7 +78,7 @@ struct DfcFfiMifare {
     DfcFfiRandomCallback random;
     void* random_context;
     size_t octets_length;
-    uint8_t octets[]; // The image, then the record of a Plus
+    uint8_t octets[]; // The image, then the record of a Plus or the store of a Gen 4
 };
 
 static size_t record_length(DfcMifareType type) {
@@ -84,6 +88,8 @@ static size_t record_length(DfcMifareType type) {
         return DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH;
     case DfcMifarePlus:
         return DFC_FFI_MIFARE_PLUS_RECORD_LENGTH;
+    case DfcMifareGen4:
+        return DFC_FFI_MIFARE_GEN4_RECORD_LENGTH;
     default:
         return 0;
     }
@@ -142,6 +148,13 @@ static bool describe(DfcFfiMifare* card, const DfcFfiMifareOptions* options) {
             options->nested_seeds,
             options->nested_seed_count * sizeof(file->nested_seeds[0]));
     }
+    if(options->type == DFC_FFI_MIFARE_GEN4) {
+        if(options->image_length != DFC_GEN4_MEMORY_LENGTH) return false;
+        memcpy(file->settings, options->record, sizeof(file->settings));
+        file->store = card->octets + options->image_length;
+        memcpy(file->store, card->octets, options->image_length);
+        return dfc_gen4_identity(file->settings, file->memory, &file->identity);
+    }
     if(options->type == DFC_FFI_MIFARE_PLUS) {
         file->identity.sak = 0;
         file->plus = (DfcMfpRecord*)(card->octets + options->image_length);
@@ -165,8 +178,10 @@ int32_t dfc_ffi_mifare_create(const DfcFfiMifareOptions* options, DfcFfiMifare**
        options->record_length != record_length((DfcMifareType)options->type) ||
        (options->record_length != 0) != (options->record != NULL))
         return DFC_FFI_INVALID_ARGUMENT;
-    size_t octets = options->image_length +
-                    (options->type == DFC_FFI_MIFARE_PLUS ? options->record_length : 0);
+    size_t octets =
+        options->image_length + (options->type == DFC_FFI_MIFARE_PLUS ? options->record_length :
+                                 options->type == DFC_FFI_MIFARE_GEN4 ? options->image_length :
+                                                                        0);
     DfcFfiMifare* card = calloc(1, sizeof(*card) + octets);
     if(!card) return DFC_FFI_OUT_OF_MEMORY;
     card->octets_length = octets;
@@ -212,6 +227,12 @@ static DfcModelStatus
 #else
     (void)length;
 #endif
+    // The card needs a store, which a file leaves out when nothing is hidden there.
+    // Both callers' buffers end in room for it.
+    if(card->file.card_type == DfcCardGen4 && !card->file.store) {
+        card->file.store = card->octets + card->octets_length - card->file.memory_length;
+        memcpy(card->file.store, card->file.memory, card->file.memory_length);
+    }
     if(status == DfcModelOk) status = dfc_mifare_file_open(&card->file, &card->card);
     if(status == DfcModelUnsupported)
         snprintf(detail->message, sizeof(detail->message), "this build leaves the card out");
@@ -237,6 +258,10 @@ int32_t dfc_ffi_mifare_load(
                     length > DFC_DER_MAX_SIZE ? DFC_DER_MAX_SIZE + 1 :
                                                 length;
     if(!text && length > octets) length = octets;
+    DfcFileInfo info;
+    if(!text && dfc_file_probe(content, length, &info) == DfcModelOk &&
+       info.card_type == DfcCardGen4)
+        octets += DFC_GEN4_MEMORY_LENGTH;
     DfcFfiMifare* card = calloc(1, sizeof(*card) + octets);
     if(!card) return DFC_FFI_OUT_OF_MEMORY;
     card->octets_length = octets;
@@ -369,6 +394,8 @@ int32_t dfc_ffi_mifare_export_record(
     if(*length == 0) return DFC_FFI_OK;
     if(card->file.plus)
         memcpy(out, card->file.plus, *length);
+    else if(card->file.card_type == DfcCardGen4)
+        memcpy(out, card->file.settings, *length);
     else
         store_ultralight_record(&card->file.ultralight, out);
     return DFC_FFI_OK;

@@ -63,6 +63,14 @@ bool dfc_mifare_init_plus(DfcMifare* card, const DfcMfpConfig* config) {
 }
 #endif
 
+#if DFC_ENABLE_MIFARE_GEN4
+bool dfc_mifare_init_gen4(DfcMifare* card, const DfcGen4Config* config) {
+    if(!card || !config) return false;
+    card->type = DfcMifareGen4;
+    return offered(card->type) && dfc_gen4_init(&card->card.gen4, config);
+}
+#endif
+
 void dfc_mifare_exchange(DfcMifare* card, const DfcTypeAFrame* request, DfcTypeAFrame* reply) {
     switch(card->type) {
 #if DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI
@@ -83,6 +91,11 @@ void dfc_mifare_exchange(DfcMifare* card, const DfcTypeAFrame* request, DfcTypeA
 #if DFC_ENABLE_MIFARE_PLUS
     case DfcMifarePlus:
         dfc_mfp_exchange(&card->card.plus, request, reply);
+        return;
+#endif
+#if DFC_ENABLE_MIFARE_GEN4
+    case DfcMifareGen4:
+        dfc_gen4_exchange(&card->card.gen4, request, reply);
         return;
 #endif
     default:
@@ -113,6 +126,11 @@ void dfc_mifare_field_off(DfcMifare* card) {
         dfc_mfp_field_off(&card->card.plus);
         return;
 #endif
+#if DFC_ENABLE_MIFARE_GEN4
+    case DfcMifareGen4:
+        dfc_gen4_field_off(&card->card.gen4);
+        return;
+#endif
     default:
         return;
     }
@@ -137,6 +155,10 @@ bool dfc_mifare_is_selected(const DfcMifare* card) {
     case DfcMifarePlus:
         return card->card.plus.classic.selection.state == DfcTypeASelected;
 #endif
+#if DFC_ENABLE_MIFARE_GEN4
+    case DfcMifareGen4:
+        return card->card.gen4.classic.selection.state == DfcTypeASelected;
+#endif
     default:
         return false;
     }
@@ -154,7 +176,7 @@ bool dfc_mifare_select(DfcMifare* card, DfcTypeAIdentity* identity) {
     memset(identity, 0, sizeof(*identity));
     memcpy(identity->atqa, reply.data, sizeof(identity->atqa));
 
-    for(uint8_t level = 0; level < 2; level++) {
+    for(uint8_t level = 0; level < (DFC_TYPE_A_UID_MAX - 1) / 3; level++) {
         uint8_t select[7] = {(uint8_t)(0x93 + 2 * level), 0x20};
         dfc_type_a_reply(&request, select, 2, false);
         dfc_mifare_exchange(card, &request, &reply);
@@ -165,7 +187,7 @@ bool dfc_mifare_select(DfcMifare* card, DfcTypeAIdentity* identity) {
         dfc_mifare_exchange(card, &request, &reply);
         if(reply.bits != 24) return false;
         bool selected = dfc_mifare_is_selected(card);
-        // Level 1 of a longer UID starts with the cascade tag.
+        // Every level but the last starts with the cascade tag.
         size_t skip = selected ? 0 : 1;
         memcpy(identity->uid + identity->uid_length, select + 2 + skip, 4 - skip);
         identity->uid_length = (uint8_t)(identity->uid_length + 4 - skip);

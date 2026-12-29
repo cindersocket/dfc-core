@@ -12,7 +12,7 @@ them produces version 8.
 | [v8-auth-commands.dfc](v8-auth-commands.dfc) / [v8-auth-commands.dfcb](v8-auth-commands.dfcb) | Multiple applications, 2TDEA and AES command masks, preferred commands, version overrides, data/value/record files, and application secure-messaging disable. |
 | [v8-maximal.dfc](v8-maximal.dfc) / [v8-maximal.dfcb](v8-maximal.dfcb) | Every optional field group, including delete-with-AppMaster, every file type, key sets and ordinary keys, all six authentication command choices, and all supported key families. |
 
-And one pair for each MIFARE card:
+And one pair for each MIFARE card and the magic card:
 
 | Pair | Shows |
 | --- | --- |
@@ -25,6 +25,7 @@ And one pair for each MIFARE card:
 | [v8-ultralight-ev1.dfc](v8-ultralight-ev1.dfc) / [v8-ultralight-ev1.dfcb](v8-ultralight-ev1.dfcb) | An Ultralight EV1 with counters, a torn flag and a placeholder signature. |
 | [v8-ultralight-aes.dfc](v8-ultralight-aes.dfc) / [v8-ultralight-aes.dfcb](v8-ultralight-aes.dfcb) | An Ultralight AES with failed logins on record. |
 | [v8-plus.dfc](v8-plus.dfc) / [v8-plus.dfcb](v8-plus.dfcb) | A MIFARE Plus 2K in security level 3. |
+| [v8-ultimate-magic.dfc](v8-ultimate-magic.dfc) / [v8-ultimate-magic.dfcb](v8-ultimate-magic.dfcb) | An Ultimate Magic Card as a Classic 1K, with a block hidden by its shadow mode. |
 
 The `v7-auth-commands` pair is also an independent vector in the
 `dfc-conformance` corpus.

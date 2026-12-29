@@ -5,6 +5,10 @@
 - Add card emulation for MIFARE Classic 1K/4K, Mini, Ultralight, Ultralight C,
   Ultralight EV1, Ultralight AES and MIFARE Plus (levels 0, 1 and 3). Each has
   its own `DFC_ENABLE_MIFARE_*` switch and all are off by default.
+- Emulate the Ultimate Magic Card (Gen 4 GTU) with `DFC_ENABLE_MIFARE_GEN4`: its
+  settings commands, shadow modes, UIDs of 4, 7 and 10 octets, and Classic and
+  Ultralight modes, as 322 recordings of version 03A0 show them. Credential files hold
+  one as card type `40`.
 - Advance credential writers to version 8, with a card type any loader can read
   through `dfc_file_probe` and optional extension fields that survive a save.
   Versions 4 through 7 still load.
