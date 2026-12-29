@@ -270,6 +270,50 @@ int32_t dfc_ffi_credential_get_file_data(
     return DfcDerOk;
 }
 
+// The default key, all zero without one, and then the extensions as they are in a file.
+int32_t dfc_ffi_credential_get_optional_fields(
+    const DfcFfiCredential* credential,
+    uint8_t* out,
+    size_t cap,
+    size_t* len) {
+    if(!credential || !len || (!out && cap)) return DFC_FFI_INVALID_ARGUMENT;
+    const DfcCredential* c = &credential->model;
+    if(!dfc_extensions_can_be_written(&c->extensions)) return DfcDerCapacity;
+    const size_t extensions = c->extensions.length;
+    *len = dfc_credential_has_default_key(c) || extensions ? DFC_DEFAULT_KEY_LENGTH + extensions :
+                                                             0;
+    if(!out) return DfcDerOk;
+    if(*len > cap) return DFC_FFI_BUFFER_TOO_SMALL;
+    if(*len == 0) return DfcDerOk;
+    memcpy(out, c->picc_default_key, DFC_DEFAULT_KEY_LENGTH);
+#if DFC_EXTENSION_CAPACITY > 0
+    memcpy(out + DFC_DEFAULT_KEY_LENGTH, c->extensions.data, extensions);
+#endif
+    return DfcDerOk;
+}
+
+int32_t dfc_ffi_credential_set_optional_fields(
+    DfcFfiCredential* credential,
+    const uint8_t* data,
+    size_t len) {
+    if(!credential || (!data && len) || (len && len < DFC_DEFAULT_KEY_LENGTH))
+        return DFC_FFI_INVALID_ARGUMENT;
+    DfcCredential* c = &credential->model;
+    const size_t extensions = len ? len - DFC_DEFAULT_KEY_LENGTH : 0;
+    if(extensions > DFC_EXTENSION_CAPACITY) return DfcDerCapacity;
+    if(extensions && !dfc_extensions_are_well_formed(data + DFC_DEFAULT_KEY_LENGTH, extensions))
+        return DfcDerMalformed;
+    memset(c->picc_default_key, 0, sizeof(c->picc_default_key));
+    memset(&c->extensions, 0, sizeof(c->extensions));
+    if(len == 0) return DfcDerOk;
+    memcpy(c->picc_default_key, data, DFC_DEFAULT_KEY_LENGTH);
+    c->extensions.length = (uint16_t)extensions;
+#if DFC_EXTENSION_CAPACITY > 0
+    memcpy(c->extensions.data, data + DFC_DEFAULT_KEY_LENGTH, extensions);
+#endif
+    return DfcDerOk;
+}
+
 // The owner's application, or NULL for the PICC. False for a bad index.
 static bool owner_application(const DfcCredential* c, int32_t owner, const DfcApplication** app) {
     if(owner == DFC_FFI_OWNER_PICC) {

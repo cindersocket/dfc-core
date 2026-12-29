@@ -19,7 +19,7 @@ public sealed class AdvancedApiTests
         var capabilities = DfcLibrary.GetCapabilities();
         Assert.Multiple(() =>
         {
-            Assert.That(capabilities.AbiVersion, Is.EqualTo(9));
+            Assert.That(capabilities.AbiVersion, Is.EqualTo(10));
             Assert.That(capabilities.BuildRole, Is.EqualTo(DfcBuildRole.Simulator));
             Assert.That(capabilities.BuildProfile, Is.EqualTo(DfcBuildProfile.FullEv3));
             Assert.That(capabilities.Features.HasFlag(DfcCapabilities.Storage16K), Is.True);

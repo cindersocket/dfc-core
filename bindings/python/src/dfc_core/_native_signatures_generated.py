@@ -380,6 +380,25 @@ def signatures(types: Mapping[str, Any]) -> tuple[tuple[str, Any, tuple[tuple[st
             ),
         ),
         (
+            "dfc_ffi_credential_get_optional_fields",
+            C.c_int32,
+            (
+                ("credential", Handle),
+                ("out", P8),
+                ("cap", C.c_size_t),
+                ("len", C.POINTER(C.c_size_t)),
+            ),
+        ),
+        (
+            "dfc_ffi_credential_set_optional_fields",
+            C.c_int32,
+            (
+                ("credential", Handle),
+                ("data", P8),
+                ("len", C.c_size_t),
+            ),
+        ),
+        (
             "dfc_ffi_credential_get_key",
             C.c_int32,
             (
