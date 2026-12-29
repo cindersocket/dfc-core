@@ -51,6 +51,9 @@ because native code takes ownership without cloning the credential pools.
 transport owns device I/O; DFC owns command framing, authentication state, and
 secure messaging. A transport failure clears the protocol session before the
 error is returned. Handles are `Send`, but deliberately not `Sync`.
+A card that departs from the EV2 and EV3 rules needs `Reader::set_card`.
+`Credential::optional_fields` and `set_optional_fields` carry the fields that no
+structure has into a rebuilt credential.
 `Command::select_application` accepts the same human-readable AID byte order
 returned by `Credential::application` and converts it to wire order.
 Credential accessors expose v7 application-delete and additional-access

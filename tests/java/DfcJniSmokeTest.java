@@ -192,5 +192,7 @@ public final class DfcJniSmokeTest {
       if (callbackReader[0] != null)
         callbackReader[0].close();
     }
+
+    DfcReaderSessionCases.run(arguments[1]);
   }
 }

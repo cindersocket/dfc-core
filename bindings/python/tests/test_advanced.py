@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import threading
+
 import pytest
 
 from dfc_core import (
@@ -13,6 +15,7 @@ from dfc_core import (
     SdmVerificationError,
     TransactionMacError,
     TransactionMacVerifier,
+    _native,
     decode_application_ids,
     decode_file_settings,
     diversify_key,
@@ -159,3 +162,34 @@ def test_transaction_input_helpers_validate_before_native_narrowing() -> None:
             verifier.add_data(0x100, 2, 0, 0, b"")
         with pytest.raises(ValueError):
             verifier.add_record_update(0xDB, 3, 1 << 32, 0, 0, b"")
+
+
+def test_transaction_verifier_close_waits_for_a_running_call(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verifier = TransactionMacVerifier(bytes(16), bytes(7), 1)
+    library = _native.library()
+    entered, release, closed = threading.Event(), threading.Event(), threading.Event()
+
+    def blocked_add(*_: object) -> int:
+        entered.set()
+        assert release.wait(5)
+        return 0
+
+    def close() -> None:
+        verifier.close()
+        closed.set()
+
+    monkeypatch.setattr(library, "dfc_ffi_transaction_mac_add_clear_record", blocked_add)
+    add_thread = threading.Thread(target=verifier.add_clear_record, args=(1,))
+    close_thread = threading.Thread(target=close)
+    add_thread.start()
+    assert entered.wait(5)
+    close_thread.start()
+    try:
+        assert not closed.wait(0.1)
+    finally:
+        release.set()
+        add_thread.join(5)
+        close_thread.join(5)
+    assert closed.is_set()

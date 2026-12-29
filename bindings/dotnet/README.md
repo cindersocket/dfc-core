@@ -66,6 +66,11 @@ var version = exchanged.Value;
 `DfcVirtualPicc` implements `IDfcApduExchange`. For hardware, implement that
 interface over PC/SC, NFC, or a serial bridge and pass it to `DfcReader`.
 Transport failures clear the managed reader session.
+Operations on one `DfcReader` take turns: asynchronous ones wait, and
+synchronous members such as `Session` block until the running one ends. A
+transport or random source that calls back into its reader, other than to dispose
+it, gets an `InvalidOperationException`. A card that departs from the EV2 and EV3
+rules needs `DfcReader.SetCard`.
 `DfcCommand.SelectApplication` accepts the same human-readable AID byte order
 used by `DfcApplication.Aid` and converts it to wire order.
 

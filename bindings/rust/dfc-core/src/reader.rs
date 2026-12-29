@@ -566,6 +566,25 @@ impl<E: core::fmt::Display> core::fmt::Display for ReaderError<E> {
 
 impl<E: std::error::Error + 'static> std::error::Error for ReaderError<E> {}
 
+/// How a card differs from the EV2 and EV3 rules that the reader follows.
+///
+/// The default is no difference.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ReaderCard {
+    /// An EV1: the card's own key stays logged in after it has deleted an application.
+    pub keeps_session_after_delete: bool,
+    /// A NonFirst login starts the command counter again.
+    pub nonfirst_resets_command_counter: bool,
+}
+
+impl ReaderCard {
+    fn bits(self) -> u32 {
+        // DFC_FFI_READER_CARD_* in dfc_ffi.h.
+        u32::from(self.keeps_session_after_delete)
+            | (u32::from(self.nonfirst_resets_command_counter) << 1)
+    }
+}
+
 /// Stateful command reader over a caller-supplied transport.
 ///
 /// The reader owns the native session and exchange handles. It is `Send` when
@@ -624,6 +643,13 @@ impl<T: Transport> Reader<T> {
             apdu,
             _not_sync: PhantomData,
         })
+    }
+
+    /// Sets how this card differs from the rules that the reader follows.
+    ///
+    /// [`Reader::clear`] keeps the setting.
+    pub fn set_card(&mut self, card: ReaderCard) -> Result<(), Error> {
+        status(unsafe { sys::dfc_ffi_reader_session_set_card(self.session.as_ptr(), card.bits()) })
     }
 
     /// Returns a copy of the reader's current public state.
@@ -723,6 +749,13 @@ impl<T: Transport> Reader<T> {
         random_a: &[u8; 16],
         capabilities: &[u8],
     ) -> Result<Response, ReaderError<T::Error>> {
+        // The native reader takes the pointer, not the length, to say whether
+        // there are capabilities.
+        let capabilities_ptr = if capabilities.is_empty() {
+            core::ptr::null()
+        } else {
+            capabilities.as_ptr()
+        };
         status(unsafe {
             sys::dfc_ffi_reader_authenticate_ev2_begin(
                 self.exchange.as_ptr(),
@@ -732,7 +765,7 @@ impl<T: Transport> Reader<T> {
                 key_no,
                 key.as_ptr(),
                 random_a.as_ptr(),
-                capabilities.as_ptr(),
+                capabilities_ptr,
                 capabilities.len(),
             )
         })

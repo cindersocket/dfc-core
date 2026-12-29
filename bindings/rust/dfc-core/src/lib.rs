@@ -38,13 +38,15 @@ use core::{
 use dfc_core_sys as sys;
 
 #[cfg(not(feature = "role-target"))]
-pub use credential::{Credential, CredentialFile, CredentialKey, CredentialPiccSettings};
+pub use credential::{
+    Credential, CredentialFile, CredentialKey, CredentialOptionalFields, CredentialPiccSettings,
+};
 #[cfg(not(feature = "role-target"))]
 pub use crypto::{DiversificationAlgorithm, diversify_key};
 #[cfg(not(feature = "role-target"))]
 pub use reader::{
-    AuthenticationMode, Command, CommunicationMode, Framing, Reader, ReaderError, ReaderState,
-    Response, Transport, iso_append_record_apdu, parse_iso7816_response,
+    AuthenticationMode, Command, CommunicationMode, Framing, Reader, ReaderCard, ReaderError,
+    ReaderState, Response, Transport, iso_append_record_apdu, parse_iso7816_response,
 };
 #[cfg(not(feature = "role-target"))]
 pub use responses::{

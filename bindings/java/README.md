@@ -84,6 +84,15 @@ the JNI call. Public `DfcVirtualPicc.advanceTime` reports that range as an
 
 `DfcReader` is blocking and serializes its methods. Hardware transports should
 throw `IOException` when their link fails; the reader then clears its session.
+A transport must not call back into the reader that is calling it; such a call
+throws `IllegalStateException`.
+
+A `DfcCommand` holds one native frame, so its range writes end at 248 bytes.
+`DfcReader.writeData`, `writeRecord`, and `updateRecord` split a longer payload
+into as many commands as it needs. `changeKey`, `changeKeyEv2`, and
+`createDelegatedApplication` build their protected data inside the native core.
+`setCard` takes a `DfcReaderCard` for a card that differs from the EV2 and EV3
+rules, such as an EV1 that stays logged in after deleting an application.
 `DfcCommand.selectApplication` accepts the same human-readable AID byte order
 used by credential text and converts it to wire order.
 

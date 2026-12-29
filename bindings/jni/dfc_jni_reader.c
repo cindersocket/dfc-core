@@ -276,6 +276,325 @@ cleanup:
     jni_handle_release(handle, JniHandleReader);
 }
 
+JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerSetCard(
+    JNIEnv* env,
+    jclass type,
+    jlong handle,
+    jint card) {
+    (void)type;
+    JniReader* wrapper = reader_handle(env, handle);
+    if(wrapper == NULL) return;
+    uint32_t flags = 0;
+    if(jint_to_u32(env, card, "card flags out of range", &flags)) {
+        int32_t status = dfc_ffi_reader_session_set_card(wrapper->session, flags);
+        if(status != DFC_FFI_OK) throw_dfc(env, status, 0, 0, "could not set reader card");
+    }
+    jni_handle_release(handle, JniHandleReader);
+}
+
+JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerWrite(
+    JNIEnv* env,
+    jclass type,
+    jlong handle,
+    jint framing,
+    jint instruction,
+    jint file_number,
+    jint record_number,
+    jint offset,
+    jbyteArray data,
+    jint communication) {
+    (void)type;
+    JniReader* wrapper = reader_handle(env, handle);
+    if(wrapper == NULL) return;
+    uint8_t ins = 0, file = 0, comm_mode = 0;
+    uint32_t framing_id = 0, record = 0, position = 0;
+    if(!jint_to_u32(env, framing, "framing out of range", &framing_id) ||
+       !jint_to_u8(env, instruction, "instruction out of range", &ins) ||
+       !jint_to_u8(env, file_number, "file number out of range", &file) ||
+       !jint_to_u32(env, record_number, "record number out of range", &record) ||
+       !jint_to_u32(env, offset, "offset out of range", &position) ||
+       !jint_to_u8(env, communication, "communication mode out of range", &comm_mode)) {
+        jni_handle_release(handle, JniHandleReader);
+        return;
+    }
+    size_t length = 0;
+    uint8_t* bytes = copy_array(env, data, &length, false);
+    if((*env)->ExceptionCheck(env)) {
+        jni_handle_release(handle, JniHandleReader);
+        return;
+    }
+    // The exchange reads the payload until its last step.
+    reader_clear_pending(wrapper);
+    wrapper->pending_data = bytes;
+    wrapper->pending_data_len = length;
+    int32_t status = DFC_FFI_INVALID_ARGUMENT;
+    if(ins == DFC_CMD_WRITE_DATA) {
+        status = dfc_ffi_reader_write_data_begin(
+            wrapper->exchange,
+            wrapper->session,
+            framing_id,
+            file,
+            position,
+            bytes,
+            length,
+            comm_mode);
+    } else if(ins == DFC_CMD_WRITE_RECORD) {
+        status = dfc_ffi_reader_write_record_begin(
+            wrapper->exchange,
+            wrapper->session,
+            framing_id,
+            file,
+            position,
+            bytes,
+            length,
+            comm_mode);
+    } else if(ins == DFC_CMD_UPDATE_RECORD) {
+        status = dfc_ffi_reader_update_record_begin(
+            wrapper->exchange,
+            wrapper->session,
+            framing_id,
+            file,
+            record,
+            position,
+            bytes,
+            length,
+            comm_mode);
+    }
+    if(status != DFC_FFI_OK) {
+        reader_clear_pending(wrapper);
+        throw_dfc(env, status, 0, 0, "could not begin write");
+    }
+    jni_handle_release(handle, JniHandleReader);
+}
+
+JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerChangeKey(
+    JNIEnv* env,
+    jclass type,
+    jlong handle,
+    jint framing,
+    jint key_number,
+    jbyteArray new_key,
+    jbyteArray current_key,
+    jboolean aes_key,
+    jint new_version) {
+    (void)type;
+    JniReader* wrapper = reader_handle(env, handle);
+    if(wrapper == NULL) return;
+    uint8_t key_no = 0, version = 0;
+    uint32_t framing_id = 0;
+    if(!jint_to_u32(env, framing, "framing out of range", &framing_id) ||
+       !jint_to_u8(env, key_number, "key number out of range", &key_no) ||
+       !jint_to_u8(env, new_version, "key version out of range", &version)) {
+        jni_handle_release(handle, JniHandleReader);
+        return;
+    }
+    uint8_t new_bytes[DFC_MAX_KEY_LEN];
+    uint8_t current_bytes[DFC_MAX_KEY_LEN];
+    uint8_t command_data[JNI_CHANGE_KEY_DATA_MAX];
+    size_t new_len = 0, current_len = 0, cryptogram_len = 0;
+    if(!copy_bounded_array(
+           env, new_key, new_bytes, sizeof(new_bytes), &new_len, "new key is too large") ||
+       !copy_bounded_array(
+           env,
+           current_key,
+           current_bytes,
+           sizeof(current_bytes),
+           &current_len,
+           "current key is too large"))
+        goto cleanup;
+    if(current_len != 0 && current_len != new_len) {
+        throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "ChangeKey key lengths differ");
+        goto cleanup;
+    }
+    command_data[0] = key_no;
+    int32_t status = dfc_ffi_reader_change_key_cryptogram(
+        wrapper->session,
+        key_no,
+        new_bytes,
+        new_len,
+        current_len == 0 ? NULL : current_bytes,
+        aes_key ? 1 : 0,
+        version,
+        command_data + 1,
+        sizeof(command_data) - 1,
+        &cryptogram_len);
+    if(status == DFC_FFI_OK) {
+        reader_clear_pending(wrapper);
+        status = dfc_ffi_reader_exchange_begin(
+            wrapper->exchange,
+            wrapper->session,
+            framing_id,
+            DFC_CMD_CHANGE_KEY,
+            command_data,
+            1 + cryptogram_len,
+            DFC_FFI_COMM_PLAIN,
+            -1);
+    }
+    if(status != DFC_FFI_OK) throw_dfc(env, status, 0, 0, "could not begin ChangeKey");
+cleanup:
+    dfc_ffi_secure_zero(new_bytes, sizeof(new_bytes));
+    dfc_ffi_secure_zero(current_bytes, sizeof(current_bytes));
+    dfc_ffi_secure_zero(command_data, sizeof(command_data));
+    jni_handle_release(handle, JniHandleReader);
+}
+
+JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerChangeKeyEv2(
+    JNIEnv* env,
+    jclass type,
+    jlong handle,
+    jint framing,
+    jint key_set_number,
+    jint key_number,
+    jbyteArray new_key,
+    jbyteArray current_key,
+    jint new_version) {
+    (void)type;
+    JniReader* wrapper = reader_handle(env, handle);
+    if(wrapper == NULL) return;
+    uint8_t key_set = 0, key_no = 0, version = 0;
+    uint32_t framing_id = 0;
+    if(!jint_to_u32(env, framing, "framing out of range", &framing_id) ||
+       !jint_to_u8(env, key_set_number, "key set number out of range", &key_set) ||
+       !jint_to_u8(env, key_number, "key number out of range", &key_no) ||
+       !jint_to_u8(env, new_version, "key version out of range", &version)) {
+        jni_handle_release(handle, JniHandleReader);
+        return;
+    }
+    uint8_t new_bytes[DFC_AES_KEY_LENGTH];
+    uint8_t current_bytes[DFC_AES_KEY_LENGTH];
+    uint8_t command_data[JNI_CHANGE_KEY_DATA_MAX];
+    size_t new_len = 0, current_len = 0, data_len = 0;
+    if(!copy_bounded_array(
+           env, new_key, new_bytes, sizeof(new_bytes), &new_len, "new EV2 key is too large") ||
+       !copy_bounded_array(
+           env,
+           current_key,
+           current_bytes,
+           sizeof(current_bytes),
+           &current_len,
+           "current EV2 key is too large"))
+        goto cleanup;
+    if(new_len != DFC_AES_KEY_LENGTH || (current_len != 0 && current_len != DFC_AES_KEY_LENGTH)) {
+        throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "EV2 keys must be 16 bytes");
+        goto cleanup;
+    }
+    int32_t status = dfc_ffi_reader_change_key_ev2_data(
+        wrapper->session,
+        key_set,
+        key_no,
+        new_bytes,
+        current_len == 0 ? NULL : current_bytes,
+        version,
+        command_data,
+        sizeof(command_data),
+        &data_len);
+    if(status == DFC_FFI_OK) {
+        reader_clear_pending(wrapper);
+        status = dfc_ffi_reader_exchange_begin(
+            wrapper->exchange,
+            wrapper->session,
+            framing_id,
+            DFC_CMD_CHANGE_KEY_EV2,
+            command_data,
+            data_len,
+            DFC_FFI_COMM_PLAIN,
+            -1);
+    }
+    if(status != DFC_FFI_OK) throw_dfc(env, status, 0, 0, "could not begin ChangeKeyEV2");
+cleanup:
+    dfc_ffi_secure_zero(new_bytes, sizeof(new_bytes));
+    dfc_ffi_secure_zero(current_bytes, sizeof(current_bytes));
+    dfc_ffi_secure_zero(command_data, sizeof(command_data));
+    jni_handle_release(handle, JniHandleReader);
+}
+
+JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerCreateDelegatedApplication(
+    JNIEnv* env,
+    jclass type,
+    jlong handle,
+    jint framing,
+    jbyteArray header,
+    jbyteArray dam_encryption_key,
+    jbyteArray dam_mac_key,
+    jbyteArray random_prefix,
+    jbyteArray initial_key,
+    jint initial_version) {
+    (void)type;
+    JniReader* wrapper = reader_handle(env, handle);
+    if(wrapper == NULL) return;
+    uint8_t version = 0;
+    uint32_t framing_id = 0;
+    if(!jint_to_u32(env, framing, "framing out of range", &framing_id) ||
+       !jint_to_u8(env, initial_version, "key version out of range", &version)) {
+        jni_handle_release(handle, JniHandleReader);
+        return;
+    }
+    uint8_t header_bytes[JNI_DELEGATED_HEADER_LENGTH];
+    uint8_t encryption_bytes[DFC_AES_KEY_LENGTH];
+    uint8_t mac_bytes[DFC_AES_KEY_LENGTH];
+    uint8_t prefix_bytes[DFC_DELEGATED_RANDOM_PREFIX_LENGTH];
+    uint8_t initial_bytes[DFC_MAX_KEY_LEN];
+    size_t header_len = 0, encryption_len = 0, mac_len = 0, prefix_len = 0, initial_len = 0;
+    if(!copy_bounded_array(
+           env,
+           header,
+           header_bytes,
+           sizeof(header_bytes),
+           &header_len,
+           "delegated header is too large") ||
+       !copy_bounded_array(
+           env,
+           dam_encryption_key,
+           encryption_bytes,
+           sizeof(encryption_bytes),
+           &encryption_len,
+           "DAM encryption key is too large") ||
+       !copy_bounded_array(
+           env, dam_mac_key, mac_bytes, sizeof(mac_bytes), &mac_len, "DAM MAC key is too large") ||
+       !copy_bounded_array(
+           env,
+           random_prefix,
+           prefix_bytes,
+           sizeof(prefix_bytes),
+           &prefix_len,
+           "delegated random prefix is too large") ||
+       !copy_bounded_array(
+           env,
+           initial_key,
+           initial_bytes,
+           sizeof(initial_bytes),
+           &initial_len,
+           "initial key is too large"))
+        goto cleanup;
+    if(header_len != sizeof(header_bytes) || encryption_len != sizeof(encryption_bytes) ||
+       mac_len != sizeof(mac_bytes) || prefix_len != sizeof(prefix_bytes)) {
+        throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "delegated-application field length");
+        goto cleanup;
+    }
+    reader_clear_pending(wrapper);
+    int32_t status = dfc_ffi_reader_create_delegated_application_begin(
+        wrapper->exchange,
+        wrapper->session,
+        framing_id,
+        header_bytes,
+        header_len,
+        encryption_bytes,
+        mac_bytes,
+        prefix_bytes,
+        initial_bytes,
+        initial_len,
+        version);
+    if(status != DFC_FFI_OK)
+        throw_dfc(env, status, 0, 0, "could not begin delegated application creation");
+cleanup:
+    dfc_ffi_secure_zero(header_bytes, sizeof(header_bytes));
+    dfc_ffi_secure_zero(encryption_bytes, sizeof(encryption_bytes));
+    dfc_ffi_secure_zero(mac_bytes, sizeof(mac_bytes));
+    dfc_ffi_secure_zero(prefix_bytes, sizeof(prefix_bytes));
+    dfc_ffi_secure_zero(initial_bytes, sizeof(initial_bytes));
+    jni_handle_release(handle, JniHandleReader);
+}
+
 JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_readerStep(
     JNIEnv* env,
     jclass type,
