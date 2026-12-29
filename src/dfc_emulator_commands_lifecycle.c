@@ -655,8 +655,14 @@ void dfc_emulator_command_get_file_settings(
     } else {
         // Standard and backup data files include their three-byte file size.
         uint8_t settings[7];
+        uint8_t comm_settings = file->comm_settings;
+#if DFC_ENABLE_SDM
+        // That a file was created for SDM shows only while SDM is on.
+        if(!dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled))
+            comm_settings &= (uint8_t)~DFC_SDM_ENABLED_MASK;
+#endif
         dfc_encode_standard_data_file_settings(
-            file->type, file->comm_settings, file->access_rights, file->data_len, settings);
+            file->type, comm_settings, file->access_rights, file->data_len, settings);
         dfc_bytebuf_append_bytes(tx_buffer, settings, sizeof(settings));
     }
     if((file->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) != 0) {
@@ -726,15 +732,90 @@ static uint8_t sdm_fields_present(uint8_t options, uint16_t access_rights) {
 }
 #endif
 
+#if DFC_ENABLE_SDM
+typedef struct {
+    uint32_t start;
+    uint32_t length;
+    bool present;
+} SdmSpan;
+
+static bool sdm_spans_overlap(SdmSpan a, SdmSpan b) {
+    return a.present && b.present && a.start < b.start + b.length && b.start < a.start + a.length;
+}
+
+// Whether the offsets of these SDM settings are ones the card takes: every mirror inside the
+// file and clear of the others, and the enciphered part in whole blocks between the start of
+// the MAC input and the MAC (hardware_physical_ev3_8k_sdm_refused.vec).
+static bool sdm_offsets_are_valid(
+    const uint32_t values[DfcSdmFieldCount],
+    uint8_t fields,
+    uint32_t file_size,
+    size_t uid_len,
+    uint32_t reads_so_far) {
+#define SDM_HAS(field) ((fields & (1u << (field))) != 0)
+    const uint32_t mac_start = values[DfcSdmFieldMacOffset];
+    const uint32_t enciphered = values[DfcSdmFieldEncryptedFileOffset];
+    const uint32_t enciphered_len = values[DfcSdmFieldEncryptedFileLength];
+    const SdmSpan spans[] = {
+        {values[DfcSdmFieldUidOffset],
+         (uint32_t)uid_len * DFC_SDM_HEX_EXPANSION,
+         SDM_HAS(DfcSdmFieldUidOffset)},
+        // An offset of FFFFFF counts the reads without showing the count.
+        {values[DfcSdmFieldCounterOffset],
+         3 * DFC_SDM_HEX_EXPANSION,
+         SDM_HAS(DfcSdmFieldCounterOffset) &&
+             values[DfcSdmFieldCounterOffset] != DFC_SDM_HIDDEN_COUNTER_OFFSET},
+        {values[DfcSdmFieldPiccDataOffset],
+         DFC_SDM_PICC_DATA_BLOCK_LENGTH * DFC_SDM_HEX_EXPANSION *
+             (uid_len == DFC_DESFIRE_UID_MAX_LENGTH ? 2u : 1u),
+         SDM_HAS(DfcSdmFieldPiccDataOffset)},
+        {mac_start, DFC_WIRE_MAC_LENGTH * DFC_SDM_HEX_EXPANSION, SDM_HAS(DfcSdmFieldMacOffset)},
+        {enciphered, enciphered_len, SDM_HAS(DfcSdmFieldEncryptedFileOffset)},
+    };
+    const size_t count = sizeof(spans) / sizeof(spans[0]);
+    for(size_t i = 0; i < count; i++) {
+        if(!spans[i].present) continue;
+        if(spans[i].start > file_size || spans[i].length > file_size - spans[i].start)
+            return false;
+        for(size_t j = i + 1; j < count; j++)
+            if(sdm_spans_overlap(spans[i], spans[j])) return false;
+    }
+    if(SDM_HAS(DfcSdmFieldMacInputOffset) && values[DfcSdmFieldMacInputOffset] > mac_start)
+        return false;
+    if(SDM_HAS(DfcSdmFieldEncryptedFileOffset) &&
+       (enciphered_len == 0 ||
+        enciphered_len % (DFC_AES_KEY_LENGTH * DFC_SDM_HEX_EXPANSION) != 0 ||
+        enciphered < values[DfcSdmFieldMacInputOffset] || enciphered + enciphered_len > mac_start))
+        return false;
+    // The limit has to leave at least one read.
+    return !SDM_HAS(DfcSdmFieldCounterLimit) || values[DfcSdmFieldCounterLimit] > reads_so_far;
+#undef SDM_HAS
+}
+
+// What the card refuses in the option bits before it counts the octets that follow them.
+static bool sdm_options_contradict(uint8_t options, uint16_t access_rights) {
+    const uint8_t meta_read = (uint8_t)(access_rights >> DFC_SDM_META_READ_SHIFT);
+    const uint8_t file_read =
+        (uint8_t)((access_rights >> DFC_SDM_FILE_READ_SHIFT) & DFC_SDM_ACCESS_MASK);
+    const uint8_t mirrors = DFC_SDM_UID_MIRROR_MASK | DFC_SDM_COUNTER_MIRROR_MASK;
+    if((options & mirrors) == 0 && meta_read != DFC_SDM_DENIED_ACCESS) return true;
+    return (options & DFC_SDM_ENCRYPTED_FILE_MASK) != 0 && file_read == DFC_SDM_DENIED_ACCESS;
+}
+#endif
+
 // How long the option bits say that new file settings are. The card goes by this before it
 // looks at any value (hardware_physical_ev2_4k_file_settings.vec and
 // hardware_physical_ev3_8k_file_settings.vec). SIZE_MAX when the additional access rights
 // alone are longer than what was sent. An EV2 has no counter limit; it counts the SDM
 // settings like an EV3, although it then refuses them (hardware_physical_ev2_4k_ev2_sdm.vec).
-static size_t
-    file_settings_length(DfcGeneration generation, const uint8_t* body, size_t body_len) {
+static size_t file_settings_length(
+    DfcGeneration generation,
+    size_t key_count,
+    const uint8_t* body,
+    size_t body_len) {
     size_t length = 3;
     if(body_len < length) return length;
+    DFC_UNUSED(key_count); // read by SDM only
     const bool ev3 = generation == DfcGenerationEv3;
     const bool sdm = generation != DfcGenerationEv1 && (body[0] & DFC_SDM_ENABLED_MASK) != 0;
     if(generation != DfcGenerationEv1 && (body[0] & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) != 0) {
@@ -751,6 +832,8 @@ static size_t
         const uint8_t* rights = body + options + DFC_SDM_ACCESS_RIGHTS_OFFSET;
         uint8_t fields = sdm_fields_present(
             body[options + DFC_SDM_OPTIONS_OFFSET], (uint16_t)(rights[0] | (rights[1] << 8)));
+        // A key the application does not have asks for no enciphered PICC data.
+        if((rights[1] >> 4) >= key_count) fields &= (uint8_t)~(1u << DfcSdmFieldPiccDataOffset);
         for(; fields != 0; fields >>= 1)
             if((fields & 1u) != 0) length += DFC_SDM_OFFSET_LENGTH;
     }
@@ -784,7 +867,29 @@ static void apply_change_file_settings(
     }
     DFC_UNUSED(settings_offset); // read by SDM only
     const size_t expected_len =
-        file_settings_length(emulator->credential->card.generation, body, body_len);
+        file_settings_length(emulator->credential->card.generation, key_count, body, body_len);
+#if DFC_ENABLE_SDM
+    if(emulator->credential->card.generation == DfcGenerationEv3 &&
+       (body[0] & DFC_SDM_ENABLED_MASK) != 0 && !has_additional_rights) {
+        const uint8_t* sdm = body + settings_offset;
+        const bool has_options = body_len >= settings_offset + DFC_SDM_BASE_SETTINGS_LENGTH;
+        const uint8_t meta_read = has_options ? sdm[DFC_SDM_ACCESS_RIGHTS_OFFSET + 1] >> 4 : 0;
+        // Too short is said first, a contradiction next and octets left over last, but for
+        // PICC data under a key that does not exist only the length counts.
+        // Unknown bits beside the SDM bit come before the length only where no options follow
+        // (hardware_physical_ev3_8k_file_settings.vec has the other order).
+        if((!has_options && (body[0] & 0x1Cu) != 0) ||
+           (has_options && body_len >= expected_len &&
+            (meta_read >= DFC_SDM_FREE_ACCESS || meta_read < key_count) &&
+            sdm_options_contradict(
+                sdm[DFC_SDM_OPTIONS_OFFSET],
+                (uint16_t)(sdm[DFC_SDM_ACCESS_RIGHTS_OFFSET] |
+                           (sdm[DFC_SDM_ACCESS_RIGHTS_OFFSET + 1] << 8))))) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+            return;
+        }
+    }
+#endif
     if(body_len != expected_len) {
         // Only a list of additional rights that runs past the end is called a parameter error.
         dfc_bytebuf_append_byte(
@@ -826,6 +931,7 @@ static void apply_change_file_settings(
     const uint8_t* settings = NULL;
     uint8_t sdm_options = 0;
     uint8_t sdm_fields = 0;
+    uint32_t sdm_values[DfcSdmFieldCount] = {0};
     uint16_t sdm_access_rights = 0;
     if((comm_settings & DFC_SDM_ENABLED_MASK) != 0) {
         if(emulator->credential->card.generation != DfcGenerationEv3) {
@@ -834,12 +940,17 @@ static void apply_change_file_settings(
         }
         // SDM may be enabled only on a standard data file other than 0x1F.
         // Reject other file types without writing through the state union.
-        if(file->type != DFC_FILE_TYPE_STANDARD_DATA || file->number == DFC_EV1_MAX_FILE_NUMBER) {
+        if((file->type != DFC_FILE_TYPE_STANDARD_DATA &&
+            file->type != DFC_FILE_TYPE_BACKUP_DATA) ||
+           file->number == DFC_EV1_MAX_FILE_NUMBER) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
         }
-        bool enables_sdm = (file->comm_settings & DFC_SDM_ENABLED_MASK) == 0;
-        if(enables_sdm && !dfc_emulator_command_is_authenticated_as_master(emulator)) {
+        // Only a file created for SDM takes these settings from whoever may change it.
+        const bool created_for_sdm = (file->comm_settings & DFC_SDM_ENABLED_MASK) != 0;
+        const bool enables_sdm = file->type != DFC_FILE_TYPE_STANDARD_DATA ||
+                                 !dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled);
+        if(!created_for_sdm && !dfc_emulator_command_is_authenticated_as_master(emulator)) {
             dfc_bytebuf_append_byte(
                 tx_buffer,
                 has_additional_rights ? DFC_STATUS_PARAMETER_ERROR : DFC_STATUS_PERMISSION_DENIED);
@@ -854,6 +965,12 @@ static void apply_change_file_settings(
         const uint8_t sdm_file_read =
             (uint8_t)((sdm_access_rights >> DFC_SDM_FILE_READ_SHIFT) & DFC_SDM_ACCESS_MASK);
         sdm_fields = sdm_fields_present(sdm_options, sdm_access_rights);
+        const uint8_t* cursor = settings + DFC_SDM_BASE_SETTINGS_LENGTH;
+        for(size_t i = 0; i < DfcSdmFieldCount; i++) {
+            if((sdm_fields & (1u << i)) == 0) continue;
+            sdm_values[i] = read_uint24_le(cursor);
+            cursor += DFC_SDM_OFFSET_LENGTH;
+        }
         if((sdm_access_rights & 0x00F0u) != 0x00F0u) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
@@ -864,7 +981,7 @@ static void apply_change_file_settings(
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
         }
-        if((sdm_options & DFC_SDM_ASCII_ENCODING_MASK) == 0) {
+        if((sdm_options & DFC_SDM_ASCII_ENCODING_MASK) == 0 || (sdm_options & 0x0Eu) != 0) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
         }
@@ -877,16 +994,22 @@ static void apply_change_file_settings(
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
         }
-        // Enciphering part of the file takes a key that reads it.
+        // Enciphering part of the file takes both the UID and the counter.
+        const uint8_t mirrors = DFC_SDM_UID_MIRROR_MASK | DFC_SDM_COUNTER_MIRROR_MASK;
         if((sdm_options & DFC_SDM_ENCRYPTED_FILE_MASK) != 0 &&
-           sdm_file_read == DFC_SDM_DENIED_ACCESS) {
+           (sdm_options & mirrors) != mirrors) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
         }
-        // Valid settings still need a file that has an ISO file id, as at its creation
-        // (hardware_physical_ev3_8k_ev2_sdm.vec).
-        if(!file->has_iso_file_id) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+        uint32_t file_size = 0;
+        (void)dfc_file_get_declared_size(file, &file_size);
+        if(!sdm_offsets_are_valid(
+               sdm_values,
+               sdm_fields,
+               file_size,
+               emulator->credential->uid_len,
+               enables_sdm ? 0 : file->state.data.sdm_read_counter)) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
         }
     }
@@ -895,10 +1018,6 @@ static void apply_change_file_settings(
     // SDM exists only on standard data files; on any other kind (backup data included) the flag
     // and the settings body are refused rather than stored.
     const bool data_file = file->type == DFC_FILE_TYPE_STANDARD_DATA;
-    if(settings && !data_file) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-        return;
-    }
 #endif
     uint32_t key_references = access_rights;
 #if DFC_ENABLE_SDM
@@ -914,6 +1033,15 @@ static void apply_change_file_settings(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
     }
+#if DFC_ENABLE_SDM
+    // Valid settings still need a standard file that was created for SDM, which takes an ISO
+    // file id (hardware_physical_ev3_8k_ev2_sdm.vec). The stored flag remembers that.
+    if(settings && (!data_file || (file->comm_settings & DFC_SDM_ENABLED_MASK) == 0)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+        return;
+    }
+    comm_settings |= file->comm_settings & DFC_SDM_ENABLED_MASK;
+#endif
     file->comm_settings = comm_settings;
     file->access_rights = access_rights;
     file->additional_access_rights_count = additional_count;
@@ -924,26 +1052,19 @@ static void apply_change_file_settings(
     // union, so the SDM part overlaps the record count and limits of a record
     // file and the limits and balance of a value file: clearing it for those
     // kinds would silently destroy their contents.
+    const bool had_sdm = data_file && dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled);
     if(data_file) memset(&file->state.data.sdm, 0, sizeof(file->state.data.sdm));
+    // The count of reads starts again when SDM is switched on, not when its settings change.
+    if(settings && !had_sdm) file->state.data.sdm_read_counter = 0;
     if(settings) {
-        memset(&file->state.data.sdm, 0, sizeof(file->state.data.sdm));
         file->state.data.sdm.options = sdm_options;
         file->state.data.sdm.access_rights = sdm_access_rights;
-        const uint8_t* cursor = settings + DFC_SDM_BASE_SETTINGS_LENGTH;
-        for(size_t i = 0; i < DfcSdmFieldCount; i++, sdm_fields >>= 1) {
-            if((sdm_fields & 1u) == 0) continue;
-            uint32_t value = read_uint24_le(cursor);
-            cursor += DFC_SDM_OFFSET_LENGTH;
-            set_sdm_field(file, i, value);
-        }
+        for(size_t i = 0; i < DfcSdmFieldCount; i++)
+            if((sdm_fields & (1u << i)) != 0) set_sdm_field(file, i, sdm_values[i]);
         dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
-        emulator->sdm_read_cache_valid = false;
-    } else if(
-        file->type == DFC_FILE_TYPE_STANDARD_DATA &&
-        dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled)) {
-        memset(&file->state.data.sdm, 0, sizeof(file->state.data.sdm));
-        dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, false);
-        emulator->sdm_read_cache_valid = false;
+        dfc_emulator_retire_sdm_read_cache(emulator);
+    } else if(had_sdm) {
+        dfc_emulator_retire_sdm_read_cache(emulator);
     }
 #endif
     dfc_credential_mark_dirty(emulator->credential);
@@ -1004,21 +1125,33 @@ void dfc_emulator_command_change_file_settings(
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
             return;
         }
-        clear_len = dfc_emulator_command_unwrap_write_payload(
-            emulator,
-            apdu,
-            apdu_len,
-            1,
-            protection,
-            emulator->pending_chain,
-            sizeof(emulator->pending_chain),
-            &body,
-            &scratch_len);
-        // The card looks for the CRC where the option bits put it.
+        // The card looks for the CRC where the option bits put it, which shows only once the
+        // settings are deciphered. A CRC that ends in 00 is found one octet early without.
+        const uint8_t generation = emulator->credential->card.generation;
+        uint8_t prior_iv[DFC_SM_MAX_CIPHER_BLOCK_SIZE];
+        memcpy(prior_iv, emulator->secure_messaging->iv, sizeof(prior_iv));
+        size_t announced = SIZE_MAX;
+        for(size_t attempt = 0; attempt < 2; attempt++) {
+            clear_len = dfc_emulator_command_unwrap_write_payload(
+                emulator,
+                apdu,
+                apdu_len,
+                1,
+                protection,
+                announced,
+                emulator->pending_chain,
+                sizeof(emulator->pending_chain),
+                &body,
+                &scratch_len);
+            if(clear_len == SIZE_MAX || protection == DFC_COMM_PLAIN) break;
+            announced =
+                file_settings_length(generation, emulator_num_keys(emulator), body, clear_len);
+            if(announced != clear_len + 1 || attempt > 0) break;
+            memcpy(emulator->secure_messaging->iv, prior_iv, sizeof(prior_iv));
+        }
+        dfc_secure_wipe(prior_iv, sizeof(prior_iv));
         if(clear_len == SIZE_MAX ||
-           (protection == DFC_COMM_ENCIPHERED &&
-            clear_len !=
-                file_settings_length(emulator->credential->card.generation, body, clear_len))) {
+           (protection == DFC_COMM_ENCIPHERED && clear_len != announced)) {
             dfc_secure_wipe(emulator->pending_chain, scratch_len);
             dfc_emulator_reset_session(emulator);
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
@@ -1145,6 +1278,14 @@ static void create_application(
         return;
     }
     if(!application_parameters_are_valid(credential->card.generation, apdu)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return;
+    }
+    // A reserved ISO file identifier is refused before the AID is looked up
+    // (hardware_physical_ev3_8k_names_and_ids.vec).
+    if((apdu[5] & DFC_KS2_EXTENDED_SETTINGS) == 0 && payload_len >= 7 &&
+       !dfc_credential_can_hold_iso_file_id(
+           credential, (uint16_t)(apdu[6] | ((uint16_t)apdu[7] << 8)))) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
     }
@@ -1419,9 +1560,19 @@ void dfc_emulator_command_delete_application(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
     }
+    bool delegated_login = false;
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    delegated_login = credential->picc_has_dam_keys && emulator->ev2_session_active &&
+                      emulator->ev2_authenticated_key_no == DFC_DAM_AUTH_KEY_NUMBER;
+    // Only that login sends a second MAC.
+    if(emulator->ev2_session_active && !delegated_login && apdu_len != 4) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
+        return;
+    }
+#endif
     // Measured: at PICC level an unauthenticated delete answers an
     // authentication error whether or not the application exists.
-    if(emulator->selected_application == DfcEmulatorSelectedApplicationPicc &&
+    if(emulator->selected_application == DfcEmulatorSelectedApplicationPicc && !delegated_login &&
        !dfc_emulator_command_is_authenticated_as_master(emulator)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
         return;
@@ -1464,14 +1615,19 @@ void dfc_emulator_command_delete_application(
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     // Delegated deletion uses PICCDAMAuthKey plus a command-and-AID MAC. The
     // target must itself be delegated.
-    if(!authorized && credential->picc_has_dam_keys && emulator->ev2_session_active &&
-       emulator->ev2_authenticated_key_no == DFC_DAM_AUTH_KEY_NUMBER) {
+    if(!authorized && delegated_login) {
         if(!app->delegated) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
             return;
         }
         if(apdu_len != 4 + DFC_WIRE_MAC_LENGTH) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
+            // Without that MAC an EV2 sees a login that may not delete
+            // (hardware_physical_ev2_4k_ev2_delegated.vec).
+            dfc_bytebuf_append_byte(
+                tx_buffer,
+                apdu_len == 4 && credential->card.generation == DfcGenerationEv2 ?
+                    DFC_STATUS_AUTHENTICATION_ERR :
+                    DFC_STATUS_LENGTH_ERROR);
             return;
         }
         uint8_t dam_input[4] = {DFC_CMD_DELETE_APPLICATION, apdu[1], apdu[2], apdu[3]};
@@ -1497,6 +1653,9 @@ void dfc_emulator_command_delete_application(
     update_nonvolatile_memory_high_water(emulator);
     credential->card.application_slots =
         (uint8_t)application_slots_needed(credential, credential->num_apps);
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    dfc_credential_keep_delegated_slot(credential, app);
+#endif
     dfc_credential_delete_application_at(credential, app_index);
     dfc_credential_mark_dirty(credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
@@ -1964,6 +2123,7 @@ void dfc_emulator_command_create_transaction_mac_file(
             buffer_len,
             DfcEv2CreateTransactionMacHeaderLength,
             DFC_COMM_ENCIPHERED,
+            DFC_AES_KEY_LENGTH + 1,
             clear_body,
             sizeof(clear_body),
             &clear,

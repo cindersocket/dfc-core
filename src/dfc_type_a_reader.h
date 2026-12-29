@@ -15,13 +15,10 @@
 
 #include "dfc_build_config.h"
 
-#if DFC_ENABLE_MIFARE_READER
+#if DFC_ENABLE_READER
 
 #include "dfc_reader_status.h"
 #include "dfc_type_a.h"
-
-// In `refusal` of the readers below: the card said nothing at all.
-#define DFC_READER_SILENCE 0xFF
 
 typedef struct {
     DfcTypeAIdentity identity; // Complete once a step returns DfcReaderOk
@@ -54,4 +51,4 @@ typedef enum {
 } DfcTypeAAnswer;
 DfcTypeAAnswer dfc_type_a_read_answer(const DfcTypeAFrame* answer, uint8_t* code, size_t* length);
 
-#endif // DFC_ENABLE_MIFARE_READER
+#endif // DFC_ENABLE_READER

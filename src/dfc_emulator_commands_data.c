@@ -27,8 +27,10 @@ static bool sdm_derive_key(
     uint8_t output[DFC_AES_KEY_LENGTH]) {
     bool includes_uid = (file->state.data.sdm.options & DFC_SDM_UID_MIRROR_MASK) != 0;
     uint8_t meta_read = (uint8_t)(file->state.data.sdm.access_rights >> DFC_SDM_META_READ_SHIFT);
+    // Only a count that the reply shows goes into the keys, openly or enciphered
+    // (hardware_physical_ev3_8k_sdm_mirrors.vec).
     bool includes_counter = (file->state.data.sdm.options & DFC_SDM_COUNTER_MIRROR_MASK) != 0 &&
-                            (meta_read != DFC_SDM_FREE_ACCESS ||
+                            (meta_read < DFC_SDM_FREE_ACCESS ||
                              dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterOffset));
     return dfc_sdm_derive_session_key(
         static_key,
@@ -52,12 +54,12 @@ static bool sdm_read_cache_matches(
     DfcSdmReadFamily family) {
     return emulator->sdm_read_cache_valid &&
            emulator->sdm_read_cache_file_number == file->number &&
+           emulator->sdm_read_cache_len == file->data_len &&
            emulator->sdm_read_cache_family == family;
 }
 
-static DfcSdmRenderStatus
-    render_sdm_read_in_place(DfcEmulator* emulator, DfcFile* file, DfcSdmReadFamily family) {
-    if(sdm_read_cache_matches(emulator, file, family)) return DfcSdmRenderOk;
+// Writes the file as this read shows it to `output`, file->data_len octets.
+static DfcSdmRenderStatus render_sdm_read(DfcEmulator* emulator, DfcFile* file, uint8_t* output) {
     DfcSdmRenderStatus status = DfcSdmRenderFailed;
     size_t pending_scratch_len = 0;
     uint8_t picc_clear[DFC_SDM_PICC_DATA_BLOCK_LENGTH * 2] = {0};
@@ -72,10 +74,16 @@ static DfcSdmRenderStatus
     uint8_t file_iv[DFC_AES_KEY_LENGTH] = {0};
 
     if(file->state.data.sdm_read_counter >= 0xFFFFFFu) goto cleanup;
-    if(file->data_len > sizeof(emulator->sdm_read_cache)) goto cleanup;
-    size_t picc_clear_len = emulator->credential->uid_len == DFC_DESFIRE_UID_MAX_LENGTH ?
-                                DFC_SDM_PICC_DATA_BLOCK_LENGTH * 2 :
-                                DFC_SDM_PICC_DATA_BLOCK_LENGTH;
+    // The enciphered card data has the UID and the counter that are switched on
+    // (hardware_physical_ev3_8k_sdm_mirrors.vec).
+    const bool counted = (file->state.data.sdm.options & DFC_SDM_COUNTER_MIRROR_MASK) != 0;
+    const size_t picc_uid_len = (file->state.data.sdm.options & DFC_SDM_UID_MIRROR_MASK) != 0 ?
+                                    emulator->credential->uid_len :
+                                    0;
+    const bool picc_uid_last = picc_uid_len == DFC_DESFIRE_UID_MAX_LENGTH && !counted;
+    const size_t picc_clear_len = picc_uid_len == DFC_DESFIRE_UID_MAX_LENGTH ?
+                                      DFC_SDM_PICC_DATA_BLOCK_LENGTH * 2 :
+                                      DFC_SDM_PICC_DATA_BLOCK_LENGTH;
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagUidOffset) &&
        !sdm_range_fits(
            file,
@@ -105,30 +113,24 @@ static DfcSdmRenderStatus
             file->state.data.sdm.encrypted_file_offset,
             file->state.data.sdm.encrypted_file_length) ||
         file->state.data.sdm.encrypted_file_length / DFC_SDM_HEX_EXPANSION >
-            DFC_SDM_READ_CACHE_SIZE))
+            sizeof(emulator->pending_chain)))
         goto cleanup;
     const uint8_t* source = dfc_file_data_const(emulator->credential, file);
     if(!source) goto cleanup;
     size_t random_padding_len = 0;
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagPiccDataOffset)) {
-        size_t clear_len = picc_clear_len;
-        random_padding_len = clear_len - 1 - emulator->credential->uid_len;
-        if((file->state.data.sdm.options & DFC_SDM_COUNTER_MIRROR_MASK) != 0)
-            random_padding_len -= 3;
-        size_t random_offset =
-            emulator->credential->uid_len == DFC_DESFIRE_UID_MAX_LENGTH &&
-                    (file->state.data.sdm.options & DFC_SDM_COUNTER_MIRROR_MASK) == 0 ?
-                1 :
-                1 + emulator->credential->uid_len +
-                    ((file->state.data.sdm.options & DFC_SDM_COUNTER_MIRROR_MASK) != 0 ? 3 : 0);
+        random_padding_len = picc_clear_len - 1 - picc_uid_len - (counted ? 3 : 0);
+        const size_t random_offset = picc_uid_last ? 1 : 1 + picc_uid_len + (counted ? 3 : 0);
         if(!dfc_random_fill(picc_clear + random_offset, random_padding_len)) {
-            status = DfcSdmRenderRandomExhausted;
+            status = DfcSdmRenderNoResources;
             goto cleanup;
         }
     }
-    memcpy(emulator->sdm_read_cache, source, file->data_len);
+    memcpy(output, source, file->data_len);
 
-    uint32_t counter = ++file->state.data.sdm_read_counter;
+    // Reads are counted only while the counter is switched on.
+    if(counted) file->state.data.sdm_read_counter++;
+    const uint32_t counter = file->state.data.sdm_read_counter;
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterLimit) &&
        counter > file->state.data.sdm.counter_limit)
         goto cleanup;
@@ -151,9 +153,7 @@ static DfcSdmRenderStatus
         if(!emulator->credential->picc_random_id)
             memcpy(uid, emulator->credential->uid, emulator->credential->uid_len);
         sdm_write_ascii_hex(
-            emulator->sdm_read_cache + file->state.data.sdm.uid_offset,
-            uid,
-            emulator->credential->uid_len);
+            output + file->state.data.sdm.uid_offset, uid, emulator->credential->uid_len);
         dfc_secure_wipe(uid, sizeof(uid));
     }
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterOffset)) {
@@ -161,9 +161,7 @@ static DfcSdmRenderStatus
         uint8_t counter_bytes[] = {
             (uint8_t)(counter >> 16), (uint8_t)(counter >> 8), (uint8_t)counter};
         sdm_write_ascii_hex(
-            emulator->sdm_read_cache + file->state.data.sdm.counter_offset,
-            counter_bytes,
-            sizeof(counter_bytes));
+            output + file->state.data.sdm.counter_offset, counter_bytes, sizeof(counter_bytes));
         dfc_secure_wipe(counter_bytes, sizeof(counter_bytes));
     }
 
@@ -171,32 +169,16 @@ static DfcSdmRenderStatus
         size_t clear_len = picc_clear_len;
         size_t encoded_len = clear_len * DFC_SDM_HEX_EXPANSION;
         if(!sdm_range_fits(file, file->state.data.sdm.picc_data_offset, encoded_len)) goto cleanup;
-        picc_clear[0] =
-            (uint8_t)(DFC_SDM_PICC_UID_TAG_MASK |
-                      ((file->state.data.sdm.options & DFC_SDM_COUNTER_MIRROR_MASK) != 0 ?
-                           DFC_SDM_COUNTER_MIRROR_MASK :
-                           0) |
-                      emulator->credential->uid_len);
-        size_t padding_len = clear_len - 1 - emulator->credential->uid_len;
-        if((file->state.data.sdm.options & DFC_SDM_COUNTER_MIRROR_MASK) != 0) padding_len -= 3;
-        if(emulator->credential->uid_len == DFC_DESFIRE_UID_MAX_LENGTH &&
-           (file->state.data.sdm.options & DFC_SDM_COUNTER_MIRROR_MASK) == 0) {
-            memcpy(
-                picc_clear + 1 + padding_len,
-                emulator->credential->uid,
-                emulator->credential->uid_len);
-        } else {
-            size_t payload_offset = 1;
-            memcpy(
-                picc_clear + payload_offset,
-                emulator->credential->uid,
-                emulator->credential->uid_len);
-            payload_offset += emulator->credential->uid_len;
-            if((file->state.data.sdm.options & DFC_SDM_COUNTER_MIRROR_MASK) != 0) {
-                picc_clear[payload_offset++] = (uint8_t)counter;
-                picc_clear[payload_offset++] = (uint8_t)(counter >> 8);
-                picc_clear[payload_offset++] = (uint8_t)(counter >> 16);
-            }
+        picc_clear[0] = (uint8_t)((picc_uid_len ? DFC_SDM_PICC_UID_TAG_MASK : 0) |
+                                  (counted ? DFC_SDM_COUNTER_MIRROR_MASK : 0) | picc_uid_len);
+        memcpy(
+            picc_clear + (picc_uid_last ? clear_len - picc_uid_len : 1),
+            emulator->credential->uid,
+            picc_uid_len);
+        if(counted) {
+            picc_clear[1 + picc_uid_len] = (uint8_t)counter;
+            picc_clear[2 + picc_uid_len] = (uint8_t)(counter >> 8);
+            picc_clear[3 + picc_uid_len] = (uint8_t)(counter >> 16);
         }
         uint8_t meta_key_number = (uint8_t)(file->state.data.sdm.access_rights >> 12);
         uint8_t* meta_key = app ? dfc_credential_key(emulator->credential, app, meta_key_number) :
@@ -206,9 +188,7 @@ static DfcSdmRenderStatus
                meta_key, DFC_AES_KEY_LENGTH, picc_iv, clear_len, picc_clear, picc_encrypted))
             goto cleanup;
         sdm_write_ascii_hex(
-            emulator->sdm_read_cache + file->state.data.sdm.picc_data_offset,
-            picc_encrypted,
-            clear_len);
+            output + file->state.data.sdm.picc_data_offset, picc_encrypted, clear_len);
     }
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEncryptedFile)) {
         if(file->state.data.sdm.encrypted_file_length == 0 ||
@@ -220,7 +200,7 @@ static DfcSdmRenderStatus
                file->state.data.sdm.encrypted_file_offset,
                file->state.data.sdm.encrypted_file_length) ||
            file->state.data.sdm.encrypted_file_length / DFC_SDM_HEX_EXPANSION >
-               sizeof(emulator->sdm_read_cache))
+               sizeof(emulator->pending_chain))
             goto cleanup;
         if(!sdm_derive_key(
                file_read_key,
@@ -232,7 +212,6 @@ static DfcSdmRenderStatus
                session_encryption_key))
             goto cleanup;
         size_t clear_len = file->state.data.sdm.encrypted_file_length / DFC_SDM_HEX_EXPANSION;
-        if(clear_len > DFC_SDM_READ_CACHE_SIZE) goto cleanup;
         uint8_t* encrypted = emulator->pending_chain;
         memcpy(encrypted, source + file->state.data.sdm.encrypted_file_offset, clear_len);
         pending_scratch_len = clear_len;
@@ -250,9 +229,7 @@ static DfcSdmRenderStatus
                session_encryption_key, DFC_AES_KEY_LENGTH, file_iv, clear_len, encrypted, encrypted))
             goto cleanup;
         sdm_write_ascii_hex(
-            emulator->sdm_read_cache + file->state.data.sdm.encrypted_file_offset,
-            encrypted,
-            clear_len);
+            output + file->state.data.sdm.encrypted_file_offset, encrypted, clear_len);
     }
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagMacInputOffset) &&
        dfc_file_sdm_flag_is_set(file, DfcSdmFlagMacOffset)) {
@@ -272,21 +249,14 @@ static DfcSdmRenderStatus
            !aes_cmac(
                session_mac_key,
                DFC_AES_KEY_LENGTH,
-               emulator->sdm_read_cache + file->state.data.sdm.mac_input_offset,
+               output + file->state.data.sdm.mac_input_offset,
                file->state.data.sdm.mac_offset - file->state.data.sdm.mac_input_offset,
                full_mac))
             goto cleanup;
         dfc_truncate_aes_wire_mac(full_mac, wire_mac);
-        sdm_write_ascii_hex(
-            emulator->sdm_read_cache + file->state.data.sdm.mac_offset,
-            wire_mac,
-            sizeof(wire_mac));
+        sdm_write_ascii_hex(output + file->state.data.sdm.mac_offset, wire_mac, sizeof(wire_mac));
     }
     DFC_UNUSED(counter);
-    emulator->sdm_read_cache_valid = true;
-    emulator->sdm_read_cache_file_number = file->number;
-    emulator->sdm_read_cache_family = (uint8_t)family;
-    emulator->sdm_read_cache_len = file->data_len;
     status = DfcSdmRenderOk;
 
 cleanup:
@@ -304,38 +274,42 @@ cleanup:
     return status;
 }
 
+bool dfc_emulator_sdm_reads_are_used_up(const DfcEmulator* emulator, const DfcFile* file) {
+    return !emulator->sdm_read_cache_valid &&
+           dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterLimit) &&
+           file->state.data.sdm_read_counter >= file->state.data.sdm.counter_limit;
+}
+
 DfcSdmRenderStatus dfc_emulator_render_sdm_read_status(
     DfcEmulator* emulator,
     DfcFile* file,
     DfcSdmReadFamily family) {
     if(!emulator || !file) return DfcSdmRenderFailed;
-    _Static_assert(
-        DFC_EMULATOR_CHAIN_BUFFER_SIZE >= DFC_SDM_READ_CACHE_SIZE * 2,
-        "SDM rollback requires two cache-sized regions");
     if(emulator->command_chain_active ||
        emulator->pending_chain_len > emulator->pending_chain_offset) {
         return DfcSdmRenderFailed;
     }
-    /* A matching cache is already the committed result. Leave rollback scratch untouched. */
     if(sdm_read_cache_matches(emulator, file, family)) return DfcSdmRenderOk;
-    uint8_t* saved_cache = emulator->pending_chain + DFC_SDM_READ_CACHE_SIZE;
-    memcpy(saved_cache, emulator->sdm_read_cache, sizeof(emulator->sdm_read_cache));
-    uint32_t saved_counter = file->state.data.sdm_read_counter;
-    bool saved_valid = emulator->sdm_read_cache_valid;
-    uint8_t saved_file_number = emulator->sdm_read_cache_file_number;
-    uint8_t saved_family = emulator->sdm_read_cache_family;
-    size_t saved_len = emulator->sdm_read_cache_len;
-    DfcSdmRenderStatus status = render_sdm_read_in_place(emulator, file, family);
+    if(file->data_len == 0) return DfcSdmRenderFailed;
+    // What an earlier read rendered stays until this one has succeeded.
+    const size_t length = file->data_len;
+    uint8_t* rendered = dfc_platform_alloc(length, DfcAllocSdmRead);
+    if(!rendered) return DfcSdmRenderNoResources;
+    const uint32_t saved_counter = file->state.data.sdm_read_counter;
+    DfcSdmRenderStatus status = render_sdm_read(emulator, file, rendered);
     if(status != DfcSdmRenderOk) {
-        memcpy(emulator->sdm_read_cache, saved_cache, sizeof(emulator->sdm_read_cache));
         file->state.data.sdm_read_counter = saved_counter;
-        emulator->sdm_read_cache_valid = saved_valid;
-        emulator->sdm_read_cache_file_number = saved_file_number;
-        emulator->sdm_read_cache_family = saved_family;
-        emulator->sdm_read_cache_len = saved_len;
+        dfc_secure_wipe(rendered, length);
+        dfc_platform_free(rendered);
+        return status;
     }
-    dfc_secure_wipe(saved_cache, sizeof(emulator->sdm_read_cache));
-    return status;
+    dfc_emulator_retire_sdm_read_cache(emulator);
+    emulator->sdm_read_cache = rendered;
+    emulator->sdm_read_cache_len = length;
+    emulator->sdm_read_cache_file_number = file->number;
+    emulator->sdm_read_cache_family = (uint8_t)family;
+    emulator->sdm_read_cache_valid = true;
+    return DfcSdmRenderOk;
 }
 
 bool dfc_emulator_render_sdm_read(DfcEmulator* emulator, DfcFile* file) {
@@ -348,10 +322,30 @@ void dfc_emulator_retire_sdm_read_cache(DfcEmulator* emulator) {
     emulator->sdm_read_cache_valid = false;
     emulator->sdm_read_cache_file_number = 0;
     emulator->sdm_read_cache_family = 0;
+    if(emulator->sdm_read_cache) {
+        dfc_secure_wipe(emulator->sdm_read_cache, emulator->sdm_read_cache_len);
+        dfc_platform_free(emulator->sdm_read_cache);
+    }
+    emulator->sdm_read_cache = NULL;
     emulator->sdm_read_cache_len = 0;
-    dfc_secure_wipe(emulator->sdm_read_cache, sizeof(emulator->sdm_read_cache));
 }
 #endif
+
+// Without a login, SDM lets anyone read a file that its own rights keep closed, as long as a
+// key is named for it (hardware_physical_ev3_8k_sdm_refused.vec, rights 00F0).
+static bool sdm_opens_read(const DfcEmulator* emulator, const DfcFile* file) {
+#if DFC_ENABLE_SDM
+    return file->type == DFC_FILE_TYPE_STANDARD_DATA &&
+           dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled) &&
+           ((file->state.data.sdm.access_rights >> DFC_SDM_FILE_READ_SHIFT) &
+            DFC_SDM_ACCESS_MASK) != DFC_SDM_DENIED_ACCESS &&
+           !dfc_emulator_command_secure_session_open(emulator);
+#else
+    DFC_UNUSED(emulator);
+    DFC_UNUSED(file);
+    return false;
+#endif
+}
 
 bool dfc_emulator_command_read_data(
     DfcEmulator* emulator,
@@ -379,7 +373,7 @@ bool dfc_emulator_command_read_data(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
         return true;
     }
-    if(!dfc_emulator_command_file_allows_read(file, emulator)) {
+    if(!dfc_emulator_command_file_allows_read(file, emulator) && !sdm_opens_read(emulator, file)) {
         dfc_bytebuf_append_byte(
             tx_buffer, dfc_emulator_command_file_access_refusal_status(file, false));
         return true;
@@ -387,13 +381,19 @@ bool dfc_emulator_command_read_data(
 
     uint32_t offset = read_uint24_le(apdu + 2);
     uint32_t requested_len = read_uint24_le(apdu + 5);
-    if(offset >= file->data_len ||
-       (requested_len != 0 && (size_t)offset + (size_t)requested_len > file->data_len)) {
+    size_t file_len = file->data_len;
+#if DFC_ENABLE_TRANSACTION_MAC
+    // A transaction MAC file reads as the last counter and its MAC.
+    uint8_t transaction_mac[DFC_TRANSACTION_MAC_FILE_LENGTH];
+    if(file->type == DFC_FILE_TYPE_TRANSACTION_MAC) file_len = sizeof(transaction_mac);
+#endif
+    if(offset >= file_len ||
+       (requested_len != 0 && (size_t)offset + (size_t)requested_len > file_len)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
         return true;
     }
 
-    size_t available = file->data_len - offset;
+    size_t available = file_len - offset;
     size_t read_len = requested_len == 0 ? available : (size_t)requested_len;
 
 #if DFC_ENABLE_TRANSACTION_MAC
@@ -406,6 +406,13 @@ bool dfc_emulator_command_read_data(
 
     const uint8_t* file_bytes = dfc_file_data_const(emulator->credential, file);
     bool committed_data_is_zero = false;
+#if DFC_ENABLE_TRANSACTION_MAC
+    if(file->type == DFC_FILE_TYPE_TRANSACTION_MAC) {
+        dfc_write_uint32_le(transaction_mac, file->state.transaction_mac.counter);
+        memcpy(transaction_mac + 4, file->state.transaction_mac.mac, DFC_WIRE_MAC_LENGTH);
+        file_bytes = transaction_mac;
+    }
+#endif
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
     // Backup reads keep showing the committed image until CommitTransaction.
     if(file->type == DFC_FILE_TYPE_BACKUP_DATA)
@@ -415,9 +422,7 @@ bool dfc_emulator_command_read_data(
 #if DFC_ENABLE_SDM
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled) &&
        !dfc_emulator_command_secure_session_open(emulator)) {
-        if(!emulator->sdm_read_cache_valid &&
-           dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterLimit) &&
-           file->state.data.sdm_read_counter >= file->state.data.sdm.counter_limit) {
+        if(dfc_emulator_sdm_reads_are_used_up(emulator, file)) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
             return true;
         }
@@ -425,7 +430,7 @@ bool dfc_emulator_command_read_data(
                                                                      DfcSdmReadFamilyNative;
         DfcSdmRenderStatus render_status =
             dfc_emulator_render_sdm_read_status(emulator, file, family);
-        if(render_status == DfcSdmRenderRandomExhausted) {
+        if(render_status == DfcSdmRenderNoResources) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_MEMORY_ERROR);
             return true;
         }
@@ -434,6 +439,8 @@ bool dfc_emulator_command_read_data(
             return true;
         }
         file_bytes = emulator->sdm_read_cache;
+        emulator->sdm_reply = true;
+        emulator->sdm_reply_offset = offset;
     }
 #endif
     const uint8_t* read_data = read_len && file_bytes ? file_bytes + offset : NULL;
@@ -594,6 +601,7 @@ void dfc_emulator_command_write_data(
         apdu_len,
         7,
         comm,
+        declared_len,
         emulator->pending_chain,
         sizeof(emulator->pending_chain),
         &clear,

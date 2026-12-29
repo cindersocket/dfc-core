@@ -41,7 +41,7 @@ libraries of one, tiny-crypto-c included:
 | `ultralight` | MIFARE Ultralight and Ultralight EV1 |
 | `ultralight_c` | MIFARE Ultralight C |
 | `ultralight_aes` | MIFARE Ultralight AES |
-| `plus` | MIFARE Plus |
+| `plus` | MIFARE Plus | | `gen4` | The Ultimate Magic Card, a clone; no official card needs it |
 | `text` | Converts `.dfc` text to and from `.dfcb` for all of them |
 | `loader` | For the application itself: recognises files, decodes none |
 

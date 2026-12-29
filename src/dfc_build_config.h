@@ -239,6 +239,8 @@
 #define DFC_ENABLE_DESFIRE_READER   (DFC_ENABLE_DESFIRE && DFC_ENABLE_READER)
 #define DFC_ENABLE_MIFARE_EMULATOR  (DFC_ENABLE_MIFARE && DFC_ENABLE_EMULATOR)
 #define DFC_ENABLE_MIFARE_READER    (DFC_ENABLE_MIFARE && DFC_ENABLE_READER)
+// Frames and selection. A DESFire is selected like any other card.
+#define DFC_ENABLE_TYPE_A           (DFC_ENABLE_MIFARE || DFC_ENABLE_READER)
 
 // DFC_ENABLE_BINARY_CODEC predates the split between the two directions of the
 // .dfcb codec. Setting it still sets both.

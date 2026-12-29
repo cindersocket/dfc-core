@@ -315,6 +315,67 @@ bool dfc_credential_delete_application_at(DfcCredential* credential, size_t app_
     return true;
 }
 
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+static size_t empty_delegated_slot_index(const DfcCredential* credential, uint16_t slot) {
+    size_t i = 0;
+    while(i < credential->picc_delegated_slot_count &&
+          dfc_read_uint16_be(credential->picc_delegated_slots[i]) != slot)
+        i++;
+    return i;
+}
+
+const uint8_t*
+    dfc_credential_empty_delegated_slot(const DfcCredential* credential, uint16_t slot) {
+    const size_t i = empty_delegated_slot_index(credential, slot);
+    return i < credential->picc_delegated_slot_count ? credential->picc_delegated_slots[i] : NULL;
+}
+
+void dfc_credential_forget_delegated_slot(DfcCredential* credential, uint16_t slot) {
+    const size_t i = empty_delegated_slot_index(credential, slot);
+    if(i >= credential->picc_delegated_slot_count) return;
+    const size_t after = --credential->picc_delegated_slot_count - i;
+    memmove(
+        credential->picc_delegated_slots[i],
+        credential->picc_delegated_slots[i] + DFC_DELEGATED_SLOT_LENGTH,
+        after * DFC_DELEGATED_SLOT_LENGTH);
+}
+
+void dfc_credential_keep_delegated_slot(DfcCredential* credential, const DfcApplication* app) {
+    if(!app->delegated) return;
+    dfc_credential_forget_delegated_slot(credential, app->delegated_slot_number);
+    if(credential->picc_delegated_slot_count == DFC_DELEGATED_EMPTY_SLOTS)
+        dfc_credential_forget_delegated_slot(
+            credential, dfc_read_uint16_be(credential->picc_delegated_slots[0]));
+    uint8_t* row = credential->picc_delegated_slots[credential->picc_delegated_slot_count++];
+    row[0] = (uint8_t)(app->delegated_slot_number >> 8);
+    row[1] = (uint8_t)app->delegated_slot_number;
+    row[2] = app->delegated_slot_version;
+    row[3] = (uint8_t)(app->delegated_quota_limit >> 8);
+    row[4] = (uint8_t)app->delegated_quota_limit;
+}
+
+bool dfc_credential_restore_delegated_slots(
+    DfcCredential* credential,
+    const uint8_t* slots,
+    size_t length) {
+    credential->picc_delegated_slot_count = 0;
+    if(length == 0 || length > DFC_DELEGATED_EMPTY_SLOTS_LENGTH ||
+       length % DFC_DELEGATED_SLOT_LENGTH != 0)
+        return false;
+    for(size_t at = 0; at < length; at += DFC_DELEGATED_SLOT_LENGTH) {
+        const uint8_t* row = slots + at;
+        if((row[3] | row[4]) == 0 ||
+           dfc_credential_empty_delegated_slot(credential, dfc_read_uint16_be(row)))
+            return false;
+        memcpy(
+            credential->picc_delegated_slots[credential->picc_delegated_slot_count++],
+            row,
+            DFC_DELEGATED_SLOT_LENGTH);
+    }
+    return true;
+}
+#endif
+
 void dfc_credential_format_picc(DfcCredential* credential) {
     // The PICC record survives a format; move its key slice to the head of the
     // pool in one pass and wipe whatever application key material trailed it.
@@ -358,6 +419,9 @@ void dfc_credential_format_picc(DfcCredential* credential) {
     credential->num_apps = 0;
     credential->num_files = 0;
     credential->file_pool_used = 0;
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    credential->picc_delegated_slot_count = 0;
+#endif
 }
 
 DfcFile* dfc_credential_find_file(DfcCredential* credential, uint8_t number) {
@@ -374,10 +438,15 @@ DfcFile*
     return NULL;
 }
 
-// Measured on a genuine EV1 (hardware_genuine_ev1_2k_iso_file_ids.vec): a new
-// file takes the first place a deleted one left, and lists follow the places.
+// Measured on a genuine EV1 (hardware_genuine_ev1_2k_iso_file_ids.vec) and an EV3
+// (hardware_physical_ev3_8k_names_and_ids.vec): a new file takes the first place a deleted
+// one left, and lists follow the places. No EV2 was seen to do that.
+static bool reuses_file_slots(const DfcCredential* credential) {
+    return credential->card.generation != DfcGenerationEv2;
+}
+
 static void number_file_slots(DfcCredential* credential, size_t app_index) {
-    if(credential->card.generation != DfcGenerationEv1) return;
+    if(!reuses_file_slots(credential)) return;
     uint8_t slot = 0;
     for(size_t i = 0; i < credential->num_files; i++) {
         DfcFile* file = &credential->files[i];
@@ -388,7 +457,7 @@ static void number_file_slots(DfcCredential* credential, size_t app_index) {
 }
 
 static uint8_t first_free_file_slot(const DfcCredential* credential, size_t app_index) {
-    if(credential->card.generation != DfcGenerationEv1) return 0;
+    if(!reuses_file_slots(credential)) return 0;
     for(uint8_t slot = 1;; slot++) {
         bool used = false;
         for(size_t i = 0; i < credential->num_files && !used; i++)
@@ -708,6 +777,40 @@ bool dfc_file_resize(DfcCredential* credential, DfcFile* file, size_t data_len) 
     memset(credential->file_pool + file->data_offset, 0, data_len);
     credential->file_pool_used = (DfcFilePoolSize)(credential->file_pool_used + data_len);
     return true;
+}
+
+void dfc_credential_reserve_records(DfcCredential* credential) {
+    if(!credential) return;
+    for(size_t i = 0; i < credential->num_files; i++) {
+        DfcFile* file = &credential->files[i];
+        if(file->type != DFC_FILE_TYPE_LINEAR_RECORD && file->type != DFC_FILE_TYPE_CYCLIC_RECORD)
+            continue;
+        const uint64_t size = file->state.record.size;
+        const uint64_t room = size * file->state.record.max_records;
+        if(size == 0 || file->data_len != size * file->state.record.count ||
+           room <= file->data_len || room > DFC_MAX_FILE_DATA ||
+           room - file->data_len > dfc_credential_file_pool_free(credential))
+            continue;
+        if(file->data_len == 0) {
+            (void)dfc_file_resize(credential, file, (size_t)room);
+            continue;
+        }
+        const size_t extra = (size_t)room - file->data_len;
+        const size_t end = (size_t)file->data_offset + file->data_len;
+        memmove(
+            credential->file_pool + end + extra,
+            credential->file_pool + end,
+            credential->file_pool_used - end);
+        memset(credential->file_pool + end, 0, extra);
+        for(size_t j = 0; j < credential->num_files; j++) {
+            DfcFile* other = &credential->files[j];
+            if(other->data_offset != DFC_FILE_POOL_NONE && other->data_len > 0 &&
+               other->data_offset >= end)
+                other->data_offset = (DfcFilePoolSize)(other->data_offset + extra);
+        }
+        file->data_len = (DfcFilePoolSize)room;
+        credential->file_pool_used = (DfcFilePoolSize)(credential->file_pool_used + extra);
+    }
 }
 
 void dfc_file_release(DfcCredential* credential, DfcFile* file) {

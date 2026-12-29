@@ -31,6 +31,9 @@ void dfc_emulator_free(DfcEmulator* emulator) {
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
     dfc_emulator_discard_transaction_snapshot(emulator);
 #endif
+#if DFC_ENABLE_SDM
+    dfc_emulator_retire_sdm_read_cache(emulator);
+#endif
     if(emulator->secure_messaging) {
         dfc_secure_messaging_free(emulator->secure_messaging);
     }
@@ -671,6 +674,7 @@ void dfc_emulator_retire_authentication(DfcEmulator* emulator) {
 #endif
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     emulator->ev2_response_plain = false;
+    emulator->ev2_plain_answer_pending = false;
     emulator->ev2_authentication_pending = false;
     emulator->ev2_authentication_non_first = false;
     emulator->ev2_session_active = false;
@@ -771,6 +775,9 @@ void dfc_emulator_reset_activation(DfcEmulator* emulator) {
     dfc_emulator_discard_command_chain(emulator);
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
     dfc_emulator_discard_transaction_snapshot(emulator);
+#endif
+#if DFC_ENABLE_SDM
+    dfc_emulator_retire_sdm_read_cache(emulator);
 #endif
 
     if(tx_buffer) dfc_secure_wipe(tx_buffer, sizeof(*tx_buffer));

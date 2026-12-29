@@ -72,7 +72,8 @@ void dfc_emulator_publish_transaction(DfcEmulator* emulator);
 #if DFC_ENABLE_SDM
 typedef enum {
     DfcSdmRenderFailed,
-    DfcSdmRenderRandomExhausted,
+    // No random numbers, or no memory.
+    DfcSdmRenderNoResources,
     DfcSdmRenderOk,
 } DfcSdmRenderStatus;
 typedef enum {
@@ -80,6 +81,8 @@ typedef enum {
     DfcSdmReadFamilyNativeIsoDep,
     DfcSdmReadFamilyIso7816,
 } DfcSdmReadFamily;
+// The file's SDM counter has reached its limit, so it is not read without a login.
+bool dfc_emulator_sdm_reads_are_used_up(const DfcEmulator* emulator, const DfcFile* file);
 DfcSdmRenderStatus dfc_emulator_render_sdm_read_status(
     DfcEmulator* emulator,
     DfcFile* file,

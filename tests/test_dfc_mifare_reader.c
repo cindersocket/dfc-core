@@ -879,6 +879,7 @@ static MunitResult test_iso_dep_rules(const MunitParameter params[], void* data)
         DfcReaderStatus status;
     } wrong[] = {
         {"0301", DfcReaderProtocolError}, // Another block's number
+        {"12", DfcReaderProtocolError}, // Goes on but brings nothing
         {"A2", DfcReaderProtocolError}, // Asks for more when there is none
         {"B2", DfcReaderProtocolError}, // Only a reader sends a NAK
         {"0A0001", DfcReaderProtocolError}, // A card number we never gave
@@ -981,6 +982,9 @@ static MunitResult test_magic(const MunitParameter params[], void* data) {
         dfc_gen4_init(&card, &(DfcGen4Config){.memory = memory, .settings = settings}));
     select_card(magic_card, &card);
 
+    // No length makes up for a function that does not exist.
+    munit_assert_false(
+        dfc_gen4_build_command(&request, password, (DfcGen4Function)0xF1, arguments, SIZE_MAX));
     memset(arguments + 1, 0x77, 16);
     munit_assert_true(
         dfc_gen4_build_command(&request, password, DfcGen4WriteBlock, arguments, 17));

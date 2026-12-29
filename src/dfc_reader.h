@@ -142,6 +142,7 @@ typedef struct {
     bool selects_picc;
     bool special_success;
     bool requires_response_data;
+    size_t expected_data_len; // SIZE_MAX when the command does not say
 
     union {
         struct {

@@ -10,23 +10,7 @@
 #include "dfc_aes_session.h"
 #include "dfc_base.h"
 #include "dfc_challenge.h"
-
-#define CMD_AUTHENTICATE 0x1A
-#define CMD_PASSWORD     0x1B
-#define CMD_READ         0x30
-#define CMD_READ_COUNTER 0x39
-#define CMD_FAST_READ    0x3A
-#define CMD_READ_SIG     0x3C
-#define CMD_CHECK_TEAR   0x3E
-#define CMD_VIRTUAL_CARD 0x4B
-#define CMD_HALT         0x50
-#define CMD_GET_VERSION  0x60
-#define CMD_COMPAT_WRITE 0xA0
-#define CMD_WRITE        0xA2
-#define CMD_INCREMENT    0xA5
-#define CMD_WRITE_SIG    0xA9
-#define CMD_LOCK_SIG     0xAC
-#define CMD_CONTINUE     0xAF
+#include "dfc_mifare_protocol.h"
 
 #define HAS_LOGIN (DFC_ENABLE_MIFARE_ULTRALIGHT_C || DFC_ENABLE_MIFARE_ULTRALIGHT_AES)
 
@@ -105,12 +89,12 @@ static DfcReaderStatus begin(
 }
 
 DfcReaderStatus dfc_mfu_reader_begin_read(DfcMfuReader* reader, uint8_t page) {
-    const uint8_t command[] = {CMD_READ, page};
+    const uint8_t command[] = {DFC_MF_READ, page};
     return begin(reader, ON_EVERY, 16, command, sizeof(command), NULL, 0);
 }
 
 DfcReaderStatus dfc_mfu_reader_begin_fast_read(DfcMfuReader* reader, uint8_t first, uint8_t last) {
-    const uint8_t command[] = {CMD_FAST_READ, first, last};
+    const uint8_t command[] = {DFC_MFU_FAST_READ, first, last};
     if(first > last) return DfcReaderInvalid;
     size_t length = DFC_MFU_PAGE_LENGTH * ((size_t)last - first + 1);
     if(length + 2 > DFC_TYPE_A_FRAME_MAX) return DfcReaderInvalid;
@@ -119,7 +103,7 @@ DfcReaderStatus dfc_mfu_reader_begin_fast_read(DfcMfuReader* reader, uint8_t fir
 
 DfcReaderStatus
     dfc_mfu_reader_begin_write(DfcMfuReader* reader, uint8_t page, const uint8_t data[4]) {
-    const uint8_t command[] = {CMD_WRITE, page};
+    const uint8_t command[] = {DFC_MFU_WRITE, page};
     return begin(reader, ON_EVERY, NO_ANSWER, command, sizeof(command), data, 4);
 }
 
@@ -127,7 +111,7 @@ DfcReaderStatus dfc_mfu_reader_begin_compatible_write(
     DfcMfuReader* reader,
     uint8_t page,
     const uint8_t data[4]) {
-    const uint8_t command[] = {CMD_COMPAT_WRITE, page};
+    const uint8_t command[] = {DFC_MFU_COMPATIBLE_WRITE, page};
     DfcReaderStatus status =
         begin(reader, ON_EVERY & ~ON(DfcMfuAes), NO_ANSWER, command, sizeof(command), data, 4);
     if(status == DfcReaderOk) reader->phase = PhaseCompatible;
@@ -135,30 +119,30 @@ DfcReaderStatus dfc_mfu_reader_begin_compatible_write(
 }
 
 DfcReaderStatus dfc_mfu_reader_begin_password(DfcMfuReader* reader, const uint8_t password[4]) {
-    const uint8_t command[] = {CMD_PASSWORD};
+    const uint8_t command[] = {DFC_MFU_PASSWORD};
     return begin(reader, ON(DfcMfuEv1), 2, command, sizeof(command), password, 4);
 }
 
 DfcReaderStatus dfc_mfu_reader_begin_version(DfcMfuReader* reader) {
-    const uint8_t command[] = {CMD_GET_VERSION};
+    const uint8_t command[] = {DFC_MFU_GET_VERSION};
     return begin(reader, ON_NEWER, DFC_MFU_VERSION_LENGTH, command, sizeof(command), NULL, 0);
 }
 
 DfcReaderStatus dfc_mfu_reader_begin_read_signature(DfcMfuReader* reader) {
-    const uint8_t command[] = {CMD_READ_SIG, 0};
+    const uint8_t command[] = {DFC_MFU_READ_SIGNATURE, 0};
     size_t length = reader->type == DfcMfuEv1 ? DFC_MFU_SIGNATURE_EV1 : DFC_MFU_SIGNATURE_AES;
     return begin(reader, ON_NEWER, length, command, sizeof(command), NULL, 0);
 }
 
 DfcReaderStatus dfc_mfu_reader_begin_read_counter(DfcMfuReader* reader, uint8_t counter) {
-    const uint8_t command[] = {CMD_READ_COUNTER, counter};
+    const uint8_t command[] = {DFC_MFU_READ_COUNTER, counter};
     return begin(reader, ON_NEWER, 3, command, sizeof(command), NULL, 0);
 }
 
 DfcReaderStatus
     dfc_mfu_reader_begin_increment(DfcMfuReader* reader, uint8_t counter, uint32_t step) {
     if(step > DFC_MFU_COUNTER_MAX) return DfcReaderInvalid;
-    const uint8_t command[] = {CMD_INCREMENT, counter};
+    const uint8_t command[] = {DFC_MFU_INCREMENT, counter};
     // Three octets count. The card overlooks the fourth.
     const uint8_t amount[] = {(uint8_t)step, (uint8_t)(step >> 8), (uint8_t)(step >> 16), 0};
     return begin(reader, ON_NEWER, NO_ANSWER, command, sizeof(command), amount, sizeof(amount));
@@ -168,14 +152,14 @@ DfcReaderStatus dfc_mfu_reader_begin_select_virtual_card(
     DfcMfuReader* reader,
     const uint8_t installation[16],
     const uint8_t capabilities[4]) {
-    uint8_t command[17] = {CMD_VIRTUAL_CARD};
+    uint8_t command[17] = {DFC_MFU_VIRTUAL_CARD};
     if(!installation) return DfcReaderInvalid;
     memcpy(command + 1, installation, 16);
     return begin(reader, ON_NEWER, 1, command, sizeof(command), capabilities, 4);
 }
 
 DfcReaderStatus dfc_mfu_reader_begin_check_tearing(DfcMfuReader* reader, uint8_t counter) {
-    const uint8_t command[] = {CMD_CHECK_TEAR, counter};
+    const uint8_t command[] = {DFC_MFU_CHECK_TEARING, counter};
     return begin(reader, ON(DfcMfuEv1), 1, command, sizeof(command), NULL, 0);
 }
 
@@ -183,18 +167,18 @@ DfcReaderStatus dfc_mfu_reader_begin_write_signature(
     DfcMfuReader* reader,
     uint8_t part,
     const uint8_t data[4]) {
-    const uint8_t command[] = {CMD_WRITE_SIG, part};
+    const uint8_t command[] = {DFC_MFU_WRITE_SIGNATURE, part};
     return begin(reader, ON(DfcMfuAes), NO_ANSWER, command, sizeof(command), data, 4);
 }
 
 DfcReaderStatus
     dfc_mfu_reader_begin_lock_signature(DfcMfuReader* reader, DfcMfuSignatureLock lock) {
-    const uint8_t command[] = {CMD_LOCK_SIG, (uint8_t)lock};
+    const uint8_t command[] = {DFC_MFU_LOCK_SIGNATURE, (uint8_t)lock};
     return begin(reader, ON(DfcMfuAes), NO_ANSWER, command, sizeof(command), NULL, 0);
 }
 
 DfcReaderStatus dfc_mfu_reader_begin_halt(DfcMfuReader* reader) {
-    const uint8_t command[] = {CMD_HALT, 0};
+    const uint8_t command[] = {DFC_MF_HALT, 0};
     DfcReaderStatus status = begin(reader, ON_EVERY, NO_ANSWER, command, sizeof(command), NULL, 0);
     if(status == DfcReaderOk) reader->phase = PhaseHalt;
     return status;
@@ -205,10 +189,9 @@ void dfc_mfu_reader_key_pages(
     DfcMfuType type,
     const uint8_t key[DFC_MFU_KEY_LENGTH],
     uint8_t pages[DFC_MFU_KEY_LENGTH]) {
-    // Each eight octets of a 3DES key, and all sixteen of an AES key, last octet first.
-    size_t last = type == DfcMfuC ? 7 : 15;
+    const size_t part = type == DfcMfuC ? 8 : 16;
     for(size_t i = 0; i < DFC_MFU_KEY_LENGTH; i++)
-        pages[i] = key[i ^ last];
+        pages[i] = key[dfc_mfu_key_place(i, part)];
 }
 
 static DfcCipher login_cipher(const DfcMfuReader* reader) {
@@ -225,7 +208,7 @@ DfcReaderStatus dfc_mfu_reader_begin_login(
     const uint8_t key[DFC_MFU_KEY_LENGTH],
     const uint8_t* random,
     bool messaging) {
-    const uint8_t command[] = {CMD_AUTHENTICATE, number};
+    const uint8_t command[] = {DFC_MFU_AUTHENTICATE, number};
     if(!key || !random || (reader->type == DfcMfuC && (number || messaging)))
         return DfcReaderInvalid;
     DfcReaderStatus status =
@@ -257,10 +240,10 @@ static DfcReaderStatus continue_login(
     DfcTypeAFrame* request) {
     size_t challenge = challenge_length(reader);
     bool first = reader->phase == PhaseChallenge;
-    if(length != 1 + challenge || data[0] != (first ? CMD_CONTINUE : 0))
+    if(length != 1 + challenge || data[0] != (first ? DFC_MFU_CONTINUE : 0))
         return fail(reader, DfcReaderProtocolError);
     if(first) {
-        uint8_t message[1 + 2 * DFC_CHALLENGE_MAX] = {CMD_CONTINUE};
+        uint8_t message[1 + 2 * DFC_CHALLENGE_MAX] = {DFC_MFU_CONTINUE};
         bool ready = dfc_cipher_cbc(
             login_cipher(reader),
             false,
@@ -299,7 +282,11 @@ static DfcReaderStatus continue_login(
 #if DFC_ENABLE_MIFARE_ULTRALIGHT_AES
     if(reader->wants_messaging) {
         if(!dfc_aes_session_key(
-               reader->key, 0x5AA5, reader->random_a, reader->random_b, reader->mac_key))
+               reader->key,
+               DFC_MFU_MAC_KEY_LABEL,
+               reader->random_a,
+               reader->random_b,
+               reader->mac_key))
             return fail(reader, DfcReaderUnsupported);
         reader->messaging = true;
         reader->message_counter = 0;
@@ -389,12 +376,11 @@ DfcReaderStatus
         reader->phase = PhaseReply;
         return DfcReaderPending;
     }
-    bool protected = false;
+    bool with_mac = false;
 #if DFC_ENABLE_MIFARE_ULTRALIGHT_AES
-protected
-    = reader->messaging;
+    with_mac = reader->messaging;
 #endif
-    if(reader->phase != PhaseReply || reader->expected != NO_ANSWER || protected)
+    if(reader->phase != PhaseReply || reader->expected != NO_ANSWER || with_mac)
         return fail(reader, DfcReaderProtocolError);
     return done(reader);
 }

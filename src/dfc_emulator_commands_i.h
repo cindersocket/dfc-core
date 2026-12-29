@@ -86,13 +86,19 @@ static inline size_t dfc_emulator_record_usable_capacity(const DfcFile* file) {
         return file->state.record.max_records > 1 ? (size_t)file->state.record.max_records - 1 : 0;
     return file->state.record.max_records;
 }
+// Whether every record the file has is stored, which is enough to read them.
+static inline bool dfc_emulator_records_are_stored(const DfcFile* file) {
+    return file && file->state.record.size > 0 &&
+           file->state.record.count <= file->state.record.max_records &&
+           (uint64_t)file->state.record.count * file->state.record.size <= file->data_len;
+}
 // Whether the bytes actually stored for a record file cover every record its own
-// header says it can hold. A credential that was read back only partly can
+// header says it can hold, which it takes to change one. A credential that was read back only partly can
 // declare more records than it stores, and every record command indexes the
 // file's bytes by record number times record size. Without this check an
 // unauthenticated reader could read, or overwrite, whatever follows the file in
 // the credential's file pool: other files, and the keys behind them. Every
-// record read, write, update and clear refuses such a file.
+// record write, update and clear refuses such a file.
 static inline bool dfc_emulator_record_storage_is_consistent(const DfcFile* file) {
     return file && file->state.record.size > 0 &&
            file->state.record.count <= file->state.record.max_records &&
@@ -115,6 +121,7 @@ size_t dfc_emulator_command_unwrap_write_payload(
     size_t apdu_len,
     size_t header_len,
     uint8_t comm,
+    size_t expected_len,
     uint8_t* scratch,
     size_t scratch_cap,
     const uint8_t** clear,

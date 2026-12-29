@@ -134,6 +134,8 @@ set(DFC_CORE_SOURCES
     src/dfc_text_lines.c
     src/dfc_tlv.c
     src/dfc_transaction_mac.c
+    src/dfc_type_a.c
+    src/dfc_type_a_reader.c
     src/dfc_virtual_picc.c)
 
 set(DFC_DEFINITIONS
@@ -174,7 +176,9 @@ if(NOT DFC_FEATURE_DESFIRE)
         src/dfc_challenge.c
         src/dfc_crypto.c
         src/dfc_crypto_disabled.c
-        src/dfc_iso_dep_reader.c)
+        src/dfc_iso_dep_reader.c
+        src/dfc_type_a.c
+        src/dfc_type_a_reader.c)
 endif()
 
 # MIFARE sources join the build only with a card that needs them.
@@ -205,7 +209,7 @@ if(DFC_FEATURE_MIFARE_ULTRALIGHT OR DFC_FEATURE_MIFARE_ULTRALIGHT_C OR
     set(DFC_NEEDS_TYPE_A ON)
 endif()
 if(DFC_NEEDS_TYPE_A)
-    list(APPEND DFC_CORE_SOURCES src/dfc_mifare.c src/dfc_type_a.c src/dfc_type_a_reader.c)
+    list(APPEND DFC_CORE_SOURCES src/dfc_mifare.c)
 endif()
 dfc_resolve_feature(DFC_ENABLE_MIFARE_FILES ${DFC_NEEDS_TYPE_A} DFC_FEATURE_MIFARE_FILES)
 if(DFC_NEEDS_TYPE_A OR DFC_FEATURE_MIFARE_FILES)

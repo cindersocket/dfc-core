@@ -31,7 +31,8 @@ typedef struct {
     uint8_t max_inf;
     uint8_t ats[DFC_ISO_DEP_ATS_MAX]; // Starts with its length. Longer ones are cut
     // After a step that is pending: how many times its usual limit the card asked to have
-    // for the next answer. Zero when it asked for nothing.
+    // for the next answer. Zero when it asked for nothing. It may ask without end, so the
+    // caller decides how long is too long.
     uint8_t extra_time;
     const uint8_t* message;
     size_t message_length;

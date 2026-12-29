@@ -198,6 +198,11 @@ extern const uint8_t DFC_ISO_AID[7];
     (DFC_CHANGE_KEY_EV2_SAME_KEY_CLEAR_LENGTH + DFC_CHANGE_KEY_EV2_CRC_LENGTH)
 #define DFC_DELEGATED_CREATE_HEADER_LENGTH  11
 #define DFC_DELEGATED_INFO_COMMAND_LENGTH   3
+// An empty slot as it is kept and stored: its number, its version and its quota, high octet
+// first. The numbers are the card's; how many are kept is this library's limit.
+#define DFC_DELEGATED_SLOT_LENGTH           5
+#define DFC_DELEGATED_EMPTY_SLOTS           8
+#define DFC_DELEGATED_EMPTY_SLOTS_LENGTH    (DFC_DELEGATED_EMPTY_SLOTS * DFC_DELEGATED_SLOT_LENGTH)
 #define DFC_DAM_AUTH_KEY_NUMBER             0x10
 #define DFC_DAM_MAC_KEY_NUMBER              0x11
 #define DFC_DAM_ENCRYPTION_KEY_NUMBER       0x12
@@ -207,8 +212,6 @@ extern const uint8_t DFC_ISO_AID[7];
 #define DFC_VC_SELECT_ENCRYPTION_KEY_NUMBER 0x23
 #define DFC_CARD_KEY_COUNT                  7
 #define DFC_CARD_KEY_STATE_LENGTH           (1 + DFC_CARD_KEY_COUNT + DFC_AES_KEY_LENGTH)
-#define DFC_DAM_MAC_KEY_NUMBER              0x11
-#define DFC_DAM_ENCRYPTION_KEY_NUMBER       0x12
 #define DFC_DELEGATED_ENCRYPTED_KEY_LENGTH  32
 #define DFC_DELEGATED_MAC_LENGTH            DFC_WIRE_MAC_LENGTH
 #define DFC_DELEGATED_SECOND_FRAME_LENGTH \
@@ -249,6 +252,10 @@ static inline uint8_t dfc_access_nibble(uint16_t access_rights, unsigned shift) 
 }
 
 // Store the little-endian counters and CRC values used by native commands.
+static inline uint16_t dfc_read_uint16_be(const uint8_t input[2]) {
+    return (uint16_t)((input[0] << 8) | input[1]);
+}
+
 static inline void dfc_write_uint32_le(uint8_t output[4], uint32_t value) {
     output[0] = (uint8_t)value;
     output[1] = (uint8_t)(value >> 8);

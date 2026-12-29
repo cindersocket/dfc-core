@@ -657,7 +657,20 @@ static MunitResult test_reader(const MunitParameter params[], void* data) {
             // Anything else goes as a message. This is a command it does not have.
             munit_assert_int32(
                 RUN(OP(MESSAGE), .data = block, .data_length = 1), ==, DFC_FFI_READER_OK);
+            // A refusal ends the session but not ISO-DEP, which only DESELECT does.
+            munit_assert_int32(
+                RUN(OP(LOGIN),
+                    .address = 0x4000,
+                    .option = 1,
+                    .key = reader_random,
+                    .key_length = 16,
+                    .random = reader_random,
+                    .random_length = 16),
+                !=,
+                DFC_FFI_READER_OK);
+            munit_assert_uint8(dfc_ffi_mifare_reader_refusal(reader), !=, 0);
             munit_assert_int32(RUN(OP(DESELECT)), ==, DFC_FFI_READER_OK);
+            munit_assert_int32(RUN(OP(DESELECT)), ==, DFC_FFI_READER_INVALID);
         } else {
             uint8_t key[16] = {0};
             if(type == DFC_FFI_MIFARE_ULTRALIGHT_C || type == DFC_FFI_MIFARE_ULTRALIGHT_AES)
@@ -706,6 +719,18 @@ static MunitResult test_reader(const MunitParameter params[], void* data) {
         } else {
             munit_assert_int32(RUN(OP(SETTINGS), .address = 0xCC), !=, DFC_FFI_READER_OK);
         }
+        // The radio failed on the way.
+        dfc_ffi_mifare_field_off(card);
+        munit_assert_int32(RUN(OP(SELECT)), ==, DFC_FFI_READER_OK);
+        dfc_ffi_mifare_reader_abort(reader);
+        munit_assert_int32(dfc_ffi_mifare_reader_identity(reader, &identity), ==, DFC_FFI_OK);
+        munit_assert_int32(
+            dfc_ffi_mifare_reader_begin(reader, &(DfcFfiMifareOperation){OP(HALT)}),
+            ==,
+            DFC_FFI_READER_OK);
+        dfc_ffi_mifare_reader_abort(reader);
+        munit_assert_int32(RUN(OP(HALT)), ==, DFC_FFI_READER_INVALID);
+
         // A radio that selects cards itself.
         dfc_ffi_mifare_field_off(card);
         munit_assert_int32(
@@ -725,6 +750,8 @@ static MunitResult test_reader(const MunitParameter params[], void* data) {
     munit_assert_int32(dfc_ffi_mifare_reader_new(99, &reader), ==, DFC_FFI_INVALID_ARGUMENT);
     munit_assert_null(reader);
     dfc_ffi_mifare_reader_free(NULL);
+    dfc_ffi_mifare_reader_abort(NULL);
+    munit_assert_size(dfc_ffi_mifare_frame_capacity(), >, 0);
     return MUNIT_OK;
 }
 

@@ -528,7 +528,11 @@ static uint32_t read_le(const uint8_t* data, size_t length) {
     return value;
 }
 
-static void add_operation(const DfcCommand* command, const uint8_t* reply, size_t length) {
+static void add_operation(
+    const DfcCommand* command,
+    const DfcFile* file,
+    const uint8_t* reply,
+    size_t length) {
     Transaction* transaction = &open_transaction;
     if(transaction->count == OperationMaximum) {
         transaction->incomplete = true;
@@ -558,7 +562,13 @@ static void add_operation(const DfcCommand* command, const uint8_t* reply, size_
     case DFC_CMD_READ_RECORDS_ISO:
         operation.offset = read_le(command->data + 1, 3);
         operation.length = read_le(command->data + 4, 3);
-        if(operation.length == 0) operation.length = (uint32_t)length;
+        // "All" enters the MAC as the number of octets, or of records.
+        if(operation.length == 0) {
+            const bool records = command->ins == DFC_CMD_READ_RECORDS ||
+                                 command->ins == DFC_CMD_READ_RECORDS_ISO;
+            const uint32_t size = records && file ? file->state.record.size : 1;
+            operation.length = (uint32_t)length / (size ? size : 1);
+        }
         break;
     case DFC_CMD_CREDIT:
     case DFC_CMD_DEBIT:
@@ -691,7 +701,9 @@ static bool check_contents(
         return true;
     }
 #if DFC_ENABLE_SDM || DFC_ENABLE_TRANSACTION_MAC
-    const bool read = command->ins == DFC_CMD_READ_DATA || command->ins == DFC_CMD_READ_DATA_ISO;
+    const bool read = command->ins == DFC_CMD_READ_DATA || command->ins == DFC_CMD_READ_DATA_ISO ||
+                      command->ins == DFC_CMD_READ_RECORDS ||
+                      command->ins == DFC_CMD_READ_RECORDS_ISO;
     const DfcFile* file = NULL;
     for(size_t i = 0; read && i < emulator->credential->num_files; i++) {
         const DfcFile* candidate = &emulator->credential->files[i];
@@ -724,7 +736,7 @@ static bool check_contents(
         if(length == 4 + DFC_WIRE_MAC_LENGTH) receipt = data;
     } else if(mac_file) {
         const size_t before = open_transaction.count;
-        add_operation(command, data, length);
+        add_operation(command, file, data, length);
         if(command->ins == DFC_CMD_COMMIT_READER_ID && open_transaction.count > before) {
             Operation* operation = &open_transaction.operations[before];
             uint8_t* end = open_transaction.data + open_transaction.data_length;

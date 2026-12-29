@@ -218,7 +218,7 @@ FUZZ_FLAGS := -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer -g -O1
 	check-credential-passes \
 	check-decoder-registry check-random-failure-registry check-snapshot-secret-policy \
 	check-secure-messaging-policy check-ffi-export-inventory \
-	check-ffi-layout-registry fuzz fuzz-mifare clean
+	check-ffi-layout-registry fuzz fuzz-mifare fuzz-mifare-reader clean
 
 # Headers and flags count as inputs. Without them a binary from another configuration,
 # or from before a header changed, would pass for a current one.
@@ -228,7 +228,8 @@ BINARIES := $(TESTS) $(REDUCED_TESTS) $(TOOLS) $(FAULT_TEST) $(DES_CHAIN_FAULT_T
 	$(CONFORMANCE_COVERAGE_RUNNER) $(CONFORMANCE_FULL_CAPACITY_RUNNER) \
 	$(CONFORMANCE_PROFILE_RUNNERS) $(CONFORMANCE_RUNNER)_full_ev2 \
 	test_dfc_static_signature_ev2 test_dfc_der_no_iso \
-	$(FUZZ_DIR)/fuzz_dfc_codecs $(FUZZ_DIR)/fuzz_dfc_mifare
+	$(FUZZ_DIR)/fuzz_dfc_codecs $(FUZZ_DIR)/fuzz_dfc_mifare \
+	$(FUZZ_DIR)/fuzz_dfc_mifare_reader $(FUZZ_DIR)/fuzz_dfc_plus_reader
 HEADERS := $(wildcard *.h munit/*.h $(CORE)/*.h $(CORE)/*.inc $(PORT)/*.h $(HOST)/*.h \
 	../ffi/*.h ../ffi/*.inc ../port/ffi/*.h $(TINY_CRYPTO_DIR)/src/*.h)
 BUILD_FLAGS := $(CC) $(CFLAGS) $(LDFLAGS)
@@ -389,12 +390,13 @@ DFC_FEATURE_GATED_VECTORS := $(wildcard vectors/desfire/v*/emulator/value_*.vec)
 	vectors/desfire/v6/synthetic/limited-credit-transaction-semantics.vec \
 	vectors/desfire/v6/synthetic/prfy-limited-credit-debit-accumulates.vec \
 	vectors/desfire/v7/hardware/hardware_physical_ev3_8k_ev2_memory.vec \
-	vectors/desfire/v7/hardware/hardware_physical_ev3_8k_free_memory.vec
+	vectors/desfire/v7/hardware/hardware_physical_ev3_8k_free_memory.vec \
+	$(wildcard vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pcsc_*value*.vec)
 DFC_PROFILE_VECTORS := $(filter-out $(DFC_EV2_PHYSICAL_VECTORS) $(DFC_FEATURE_GATED_VECTORS),$(DFC_VECTORS))
 
 # What the client side (dfc_vector_reader.c) must at least have followed in the vectors:
 # commands, those in a session, logins, SDM messages, transaction MACs, altered replies refused.
-READER_MINIMUM := 33000,6700,5400,6,2,1500
+READER_MINIMUM := 36500,7500,6400,60,75,1900
 vectors: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
 	@test -n "$(DFC_VECTORS)" || (echo "no DESFire conformance vectors found"; exit 1)
 	./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --reader-minimum $(READER_MINIMUM) $(DFC_FULL_CAPACITY_VECTORS)
@@ -537,6 +539,21 @@ $(FUZZ_DIR)/fuzz_dfc_mifare: fuzz_dfc_mifare.c $(CORE_SRC) $(HOST_SRC) $(CRYPTO_
 	mkdir -p $(FUZZ_DIR)
 	$(CC) $(CFLAGS) $(MIFARE_FLAGS) $(FUZZ_FLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS) \
 		-fsanitize=fuzzer,address,undefined
+
+# A second build has nothing but the Plus, whose frames are shorter than its messages.
+$(FUZZ_DIR)/fuzz_dfc_plus_reader: MIFARE_FLAGS := -DDFC_ENABLE_DESFIRE=0 -DDFC_ENABLE_MIFARE_PLUS=1
+$(FUZZ_DIR)/fuzz_dfc_mifare_reader $(FUZZ_DIR)/fuzz_dfc_plus_reader: fuzz_dfc_mifare_reader.c \
+		../ffi/dfc_ffi_mifare_reader.c $(CORE_SRC) $(HOST_SRC) $(CRYPTO_SRC)
+	mkdir -p $(FUZZ_DIR)
+	$(CC) $(CFLAGS) -I../ffi $(MIFARE_FLAGS) $(FUZZ_FLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS) \
+		-fsanitize=fuzzer,address,undefined
+
+fuzz-mifare-reader: $(FUZZ_DIR)/fuzz_dfc_mifare_reader $(FUZZ_DIR)/fuzz_dfc_plus_reader
+	mkdir -p $(FUZZ_DIR)/reader-corpus $(FUZZ_DIR)/plus-corpus $(FUZZ_DIR)/artifacts
+	$(FUZZ_DIR)/fuzz_dfc_mifare_reader $(FUZZ_DIR)/reader-corpus -max_len=2048 \
+		-max_total_time=$(FUZZ_TIME) -timeout=5 -artifact_prefix=$(FUZZ_DIR)/artifacts/
+	$(FUZZ_DIR)/fuzz_dfc_plus_reader $(FUZZ_DIR)/plus-corpus -max_len=2048 \
+		-max_total_time=$(FUZZ_TIME) -timeout=5 -artifact_prefix=$(FUZZ_DIR)/artifacts/
 
 fuzz-mifare: $(FUZZ_DIR)/fuzz_dfc_mifare
 	mkdir -p $(FUZZ_DIR)/mifare-corpus $(FUZZ_DIR)/artifacts

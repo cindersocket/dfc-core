@@ -3,7 +3,7 @@
  */
 #include "dfc_type_a_reader.h"
 
-#if DFC_ENABLE_MIFARE_READER
+#if DFC_ENABLE_READER
 
 #include <string.h>
 
@@ -137,4 +137,4 @@ DfcTypeAAnswer dfc_type_a_read_answer(const DfcTypeAFrame* answer, uint8_t* code
     return DfcTypeAAnswerData;
 }
 
-#endif // DFC_ENABLE_MIFARE_READER
+#endif // DFC_ENABLE_READER

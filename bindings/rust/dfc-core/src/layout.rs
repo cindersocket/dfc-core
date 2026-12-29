@@ -32,6 +32,8 @@ pub(crate) const DFC_FFI_ISO_AUTH_AES: i64 = 9;
 pub(crate) const DFC_FFI_PICC_BUFFER_TOO_SMALL: i64 = 3;
 pub(crate) const DFC_FFI_MESSAGE_MAX: i64 = 96;
 pub(crate) const DFC_FFI_OWNER_PICC: i64 = -1;
+pub(crate) const DFC_FFI_READER_CARD_KEEPS_SESSION_AFTER_DELETE: i64 = 1;
+pub(crate) const DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER: i64 = 2;
 pub(crate) const DFC_FFI_RESPONSE_VERSION_SIZE: i64 = 28;
 pub(crate) const DFC_FFI_RESPONSE_KEY_SETTINGS_SIZE: i64 = 9;
 pub(crate) const DFC_FFI_RESPONSE_FILE_SETTINGS_SIZE: i64 = 32;
@@ -102,6 +104,8 @@ pub(crate) fn expected_layout_fingerprint() -> u64 {
     hash = word(hash, 3i64 as u64);
     hash = word(hash, 96i64 as u64);
     hash = word(hash, -1i64 as u64);
+    hash = word(hash, 1i64 as u64);
+    hash = word(hash, 2i64 as u64);
     hash = word(hash, 28i64 as u64);
     hash = word(hash, 9i64 as u64);
     hash = word(hash, 32i64 as u64);

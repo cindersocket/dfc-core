@@ -185,6 +185,93 @@ static MunitResult test_card_keys_round_trip(const MunitParameter params[], void
     return MUNIT_OK;
 }
 
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+// The version and quota of a slot outlive its application, also in a saved card.
+static MunitResult
+    test_delegated_slots_round_trip(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static DfcCredential credential, decoded;
+    static uint8_t der[DFC_DER_MAX_SIZE];
+    static char text[DFC_TEXT_MAX_SIZE];
+    size_t der_len = 0, text_len = 0;
+    dfc_credential_clear(&credential);
+    credential.uid_len = DFC_DESFIRE_UID_LEN;
+    memcpy(credential.uid, "\x04\x22\x33\x44\x55\x66\x77", credential.uid_len);
+    credential.card.generation = DfcGenerationEv3;
+    credential.card.storage = 8192;
+    credential.card.uid_provenance = DfcUidProvenanceReal;
+    credential.picc_key_settings_1 = 0x0F;
+    credential.picc_key_settings_2 = DFC_KEY_TYPE_AES | 1;
+    munit_assert_true(dfc_credential_keys_resize(&credential, NULL, 1, DFC_AES_KEY_LENGTH));
+
+    DfcApplication app = {0};
+    dfc_credential_keep_delegated_slot(&credential, &app);
+    munit_assert_uint8(credential.picc_delegated_slot_count, ==, 0);
+    app.delegated = true;
+    // One more than there are places: the slot kept longest makes room.
+    for(uint16_t i = 0; i <= DFC_DELEGATED_EMPTY_SLOTS; i++) {
+        app.delegated_slot_number = (uint16_t)(0x1230 + i);
+        app.delegated_slot_version = (uint8_t)(i + 1);
+        app.delegated_quota_limit = (uint16_t)(0x0140 + i);
+        dfc_credential_keep_delegated_slot(&credential, &app);
+    }
+    munit_assert_uint8(credential.picc_delegated_slot_count, ==, DFC_DELEGATED_EMPTY_SLOTS);
+    munit_assert_null(dfc_credential_empty_delegated_slot(&credential, 0x1230));
+    munit_assert_memory_equal(
+        DFC_DELEGATED_SLOT_LENGTH,
+        dfc_credential_empty_delegated_slot(&credential, 0x1232),
+        "\x12\x32\x03\x01\x42");
+    // Keeping a slot again replaces what was known about it.
+    app.delegated_slot_number = 0x1232;
+    dfc_credential_keep_delegated_slot(&credential, &app);
+    munit_assert_uint8(credential.picc_delegated_slot_count, ==, DFC_DELEGATED_EMPTY_SLOTS);
+    dfc_credential_forget_delegated_slot(&credential, 0x1231);
+    dfc_credential_forget_delegated_slot(&credential, 0x9999);
+    munit_assert_uint8(credential.picc_delegated_slot_count, ==, DFC_DELEGATED_EMPTY_SLOTS - 1);
+
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    const size_t length = (DFC_DELEGATED_EMPTY_SLOTS - 1) * DFC_DELEGATED_SLOT_LENGTH;
+    for(int as_text = 0; as_text < 2; as_text++) {
+        DfcTextError detail = {0};
+        if(as_text)
+            munit_assert_int(dfc_text_parse(&decoded, text, text_len, &detail), ==, DfcTextOk);
+        else
+            munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+        munit_assert_uint8(
+            decoded.picc_delegated_slot_count, ==, credential.picc_delegated_slot_count);
+        munit_assert_memory_equal(
+            length, decoded.picc_delegated_slots, credential.picc_delegated_slots);
+    }
+
+    // Refused: no slot, half a slot, too many, no quota, and one slot twice.
+    static const uint8_t twice[] = {0, 1, 0, 0, 9, 0, 1, 2, 0, 9};
+    static const uint8_t no_quota[] = {0, 1, 0, 0, 0};
+    uint8_t many[DFC_DELEGATED_EMPTY_SLOTS_LENGTH + DFC_DELEGATED_SLOT_LENGTH];
+    for(size_t i = 0; i < sizeof(many); i++)
+        many[i] = (uint8_t)(i / DFC_DELEGATED_SLOT_LENGTH + 1);
+    munit_assert_false(dfc_credential_restore_delegated_slots(&decoded, twice, 0));
+    munit_assert_false(dfc_credential_restore_delegated_slots(&decoded, twice, 4));
+    munit_assert_false(dfc_credential_restore_delegated_slots(&decoded, twice, sizeof(twice)));
+    munit_assert_false(
+        dfc_credential_restore_delegated_slots(&decoded, no_quota, sizeof(no_quota)));
+    munit_assert_false(dfc_credential_restore_delegated_slots(&decoded, many, sizeof(many)));
+    munit_assert_true(
+        dfc_credential_restore_delegated_slots(&decoded, many, DFC_DELEGATED_EMPTY_SLOTS_LENGTH));
+
+    // The field is new in version 8, and formatting the card forgets every slot.
+    const uint8_t version[] = {0x80, 0x01, DFC_FORMAT_VERSION};
+    const size_t version_at = find_bytes(der, der_len, version, sizeof(version));
+    munit_assert_size(version_at, <, 8);
+    der[version_at + 2] = 7;
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+    dfc_credential_format_picc(&credential);
+    munit_assert_uint8(credential.picc_delegated_slot_count, ==, 0);
+    return MUNIT_OK;
+}
+#endif
+
 static uint8_t send_configuration(Link* link, uint8_t value, uint8_t comm_mode) {
     DfcCommand command;
     DfcReaderExchange exchange;
@@ -902,6 +989,9 @@ static MunitTest tests[] = {
      NULL},
     {"/default-key-round-trips", test_default_key_round_trips, NULL, NULL, 0, NULL},
     {"/card-keys-round-trip", test_card_keys_round_trip, NULL, NULL, 0, NULL},
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    {"/delegated-slots-round-trip", test_delegated_slots_round_trip, NULL, NULL, 0, NULL},
+#endif
     {"/ev1-options", test_ev1_options, NULL, NULL, 0, NULL},
     {"/corrupt-full-command-is-atomic", test_corrupt_full_command_is_atomic, NULL, NULL, 0, NULL},
     {NULL, NULL, NULL, NULL, 0, NULL},

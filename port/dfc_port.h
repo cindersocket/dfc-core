@@ -80,6 +80,7 @@ typedef enum {
     DfcAllocByteBuf,
     DfcAllocCommandChain,
     DfcAllocTransactionSnapshot,
+    DfcAllocSdmRead,
     DfcAllocCount,
 } DfcAllocTag;
 

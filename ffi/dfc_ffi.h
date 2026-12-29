@@ -693,6 +693,14 @@ DFC_FFI_EXPORT void dfc_ffi_reader_session_free(DfcFfiReaderSession* session);
 DFC_FFI_EXPORT void dfc_ffi_reader_session_clear(DfcFfiReaderSession* session);
 DFC_FFI_EXPORT int32_t
     dfc_ffi_reader_session_state(const DfcFfiReaderSession* session, DfcFfiReaderState* out);
+// How this card differs from the EV2 and EV3 rules that the reader follows. None at first,
+// and a session that is cleared keeps them. An unknown bit is an error.
+// An EV1: the card's own key stays logged in after it has deleted an application.
+#define DFC_FFI_READER_CARD_KEEPS_SESSION_AFTER_DELETE      0x01
+// A NonFirst login starts the command counter again.
+#define DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER 0x02
+DFC_FFI_EXPORT
+    int32_t dfc_ffi_reader_session_set_card(DfcFfiReaderSession* session, uint32_t card);
 
 // An exchange runs against the session it was begun with. `framing` is a
 // DfcReaderFraming value.

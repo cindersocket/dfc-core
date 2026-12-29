@@ -45,6 +45,14 @@ def signatures(types: Mapping[str, Any]) -> tuple[tuple[str, Any, tuple[tuple[st
             ),
         ),
         (
+            "dfc_ffi_reader_session_set_card",
+            C.c_int32,
+            (
+                ("session", Handle),
+                ("card", C.c_uint32),
+            ),
+        ),
+        (
             "dfc_ffi_reader_exchange_new",
             C.c_int32,
             (

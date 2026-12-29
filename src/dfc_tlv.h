@@ -60,7 +60,7 @@ void dfc_tlv_put_constructed(DfcTlvWriter* w, uint8_t tag, DfcTlvBody fn, const 
 
 #if DFC_ENABLE_DER_DECODER
 
-#define DFC_TLV_FIELDS_MAX   19
+#define DFC_TLV_FIELDS_MAX   20
 #define DFC_TLV_FIELD_ABSENT UINT16_MAX // An offset no field can have
 
 typedef struct {
@@ -74,11 +74,16 @@ typedef struct {
 _Static_assert(DFC_DER_MAX_SIZE <= DFC_TLV_FIELD_ABSENT, "DER offsets must fit uint16_t");
 
 #if DFC_BUILD_ROLE == DFC_ROLE_TARGET && SIZE_MAX == UINT32_MAX
-_Static_assert(sizeof(DfcTlvFields) <= 48, "DER field index must remain stack-bounded");
+_Static_assert(sizeof(DfcTlvFields) <= 52, "DER field index must remain stack-bounded");
 #endif
 
 // Cuts the extensions off the end of a root component's body, and checks them.
 bool dfc_extensions_split(DfcTlvSlice* root, DfcTlvSlice* extensions);
+
+// The number of tags in an array. One too long for DfcTlvFields does not compile,
+// because dfc_tlv_fields would refuse every file.
+#define DFC_TLV_ORDER_LENGTH(tags) \
+    (sizeof(tags) + 0 * sizeof(char[sizeof(tags) <= DFC_TLV_FIELDS_MAX ? 1 : -1]))
 
 bool dfc_tlv_fields(DfcTlvSlice body, const uint8_t* order, size_t order_len, DfcTlvFields* out);
 const uint8_t* dfc_tlv_find(const DfcTlvFields* f, uint8_t tag);

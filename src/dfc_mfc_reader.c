@@ -8,14 +8,7 @@
 #include <string.h>
 
 #include "dfc_base.h"
-
-#define CMD_READ     0x30
-#define CMD_SET_MOD  0x43
-#define CMD_HALT     0x50
-#define CMD_WRITE    0xA0
-#define CMD_TRANSFER 0xB0
-#define KNOCK_FIRST  0x40
-#define KNOCK_SECOND 0x43
+#include "dfc_mifare_protocol.h"
 
 enum {
     PhaseIdle,
@@ -36,6 +29,7 @@ void dfc_mfc_reader_forget(DfcMfcReader* reader) {
     dfc_secure_wipe(&reader->cipher, sizeof(reader->cipher));
     dfc_secure_wipe(reader->key, sizeof(reader->key));
     dfc_secure_wipe(reader->random, sizeof(reader->random));
+    dfc_secure_wipe(reader->data, sizeof(reader->data));
     reader->encrypted = reader->authenticated = reader->unlocked = false;
     reader->phase = PhaseIdle;
 }
@@ -52,6 +46,8 @@ static DfcReaderStatus fail(DfcMfcReader* reader, DfcReaderStatus status) {
 }
 
 static DfcReaderStatus done(DfcMfcReader* reader) {
+    // What was written may have been a trailer with its keys.
+    if(reader->phase != PhaseRead) dfc_secure_wipe(reader->data, sizeof(reader->data));
     reader->phase = PhaseIdle;
     return DfcReaderOk;
 }
@@ -95,14 +91,15 @@ DfcReaderStatus dfc_mfc_reader_begin_login(
 }
 
 DfcReaderStatus dfc_mfc_reader_begin_read(DfcMfcReader* reader, uint8_t block) {
-    return begin(reader, PhaseRead, CMD_READ, block);
+    return begin(reader, PhaseRead, DFC_MF_READ, block);
 }
 
 DfcReaderStatus dfc_mfc_reader_begin_write(
     DfcMfcReader* reader,
     uint8_t block,
     const uint8_t data[DFC_MFC_BLOCK_LENGTH]) {
-    DfcReaderStatus status = data ? begin(reader, PhaseWrite, CMD_WRITE, block) : DfcReaderInvalid;
+    DfcReaderStatus status = data ? begin(reader, PhaseWrite, DFC_MFC_WRITE, block) :
+                                    DfcReaderInvalid;
     if(status == DfcReaderOk) memcpy(reader->data, data, sizeof(reader->data));
     return status;
 }
@@ -126,19 +123,19 @@ DfcReaderStatus dfc_mfc_reader_begin_value(
 
 DfcReaderStatus dfc_mfc_reader_begin_transfer(DfcMfcReader* reader, uint8_t block) {
     return reader->unlocked ? DfcReaderInvalid :
-                              begin(reader, PhaseAcknowledged, CMD_TRANSFER, block);
+                              begin(reader, PhaseAcknowledged, DFC_MFC_TRANSFER, block);
 }
 
 DfcReaderStatus dfc_mfc_reader_begin_modulation(DfcMfcReader* reader, bool strong) {
     return reader->unlocked ? DfcReaderInvalid :
-                              begin(reader, PhaseAcknowledged, CMD_SET_MOD, strong);
+                              begin(reader, PhaseAcknowledged, DFC_MFC_SET_MODULATION, strong);
 }
 
 DfcReaderStatus dfc_mfc_reader_begin_halt(DfcMfcReader* reader) {
     if(reader->phase != PhaseIdle) return DfcReaderInvalid;
     bool authenticated = reader->authenticated;
     reader->authenticated = true; // A selected card can be halted before any login.
-    DfcReaderStatus status = begin(reader, PhaseHalt, CMD_HALT, 0);
+    DfcReaderStatus status = begin(reader, PhaseHalt, DFC_MF_HALT, 0);
     reader->authenticated = authenticated;
     return status;
 }
@@ -189,8 +186,7 @@ static DfcReaderStatus
     dfc_type_a_reply(request, message, sizeof(message), false);
     for(size_t i = 0; i < sizeof(message); i++) {
         request->data[i] ^= dfc_crypto1_byte(&reader->cipher, i < 4 ? message[i] : 0, false);
-        bool parity = dfc_type_a_parity_bit(request, i);
-        dfc_type_a_set_parity_bit(request, i, parity ^ dfc_crypto1_peek(&reader->cipher));
+        dfc_crypto1_hide_parity(&reader->cipher, request, i);
     }
     reader->phase = PhaseProof;
     return DfcReaderPending;
@@ -210,9 +206,9 @@ static DfcReaderStatus check_proof(DfcMfcReader* reader, const DfcTypeAFrame* fr
 
 static DfcReaderStatus knock(DfcMfcReader* reader, DfcTypeAFrame* request) {
     bool first = reader->phase == PhaseKnock;
-    request->data[0] = first ? KNOCK_FIRST : KNOCK_SECOND;
+    request->data[0] = first ? DFC_MFC_KNOCK_FIRST : DFC_MFC_KNOCK_SECOND;
     request->bits = first ? 7 : 8;
-    if(!first) dfc_type_a_set_parity_bit(request, 0, dfc_type_a_odd_parity(KNOCK_SECOND));
+    if(!first) dfc_type_a_set_parity_bit(request, 0, dfc_type_a_odd_parity(DFC_MFC_KNOCK_SECOND));
     reader->phase = first ? PhaseKnockAgain : PhaseOpen;
     return DfcReaderPending;
 }

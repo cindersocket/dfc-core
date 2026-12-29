@@ -616,7 +616,7 @@ static bool read_card(DfcTlvSlice card, uint8_t* data, DfcMifareFile* file) {
     DfcTlvFields fields;
     uint64_t value;
     bool present;
-    if(!dfc_tlv_fields(card, order, sizeof(order), &fields)) return false;
+    if(!dfc_tlv_fields(card, order, DFC_TLV_ORDER_LENGTH(order), &fields)) return false;
 
     const uint8_t* field = dfc_tlv_find(&fields, TAG_UID);
     if(!field) return false;
@@ -679,7 +679,7 @@ static DfcModelStatus decode(DfcMifareFile* file, uint8_t* data, size_t length) 
     DfcTlvFields fields;
     if(!dfc_tlv_next(&input, &root) || input.len ||
        !dfc_extensions_split(&root.body, &extensions) ||
-       !dfc_tlv_fields(root.body, order, sizeof(order), &fields))
+       !dfc_tlv_fields(root.body, order, DFC_TLV_ORDER_LENGTH(order), &fields))
         return DfcModelMalformed;
     if(extensions.len) {
         file->extensions = extensions.p;

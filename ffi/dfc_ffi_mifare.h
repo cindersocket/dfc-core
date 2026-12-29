@@ -28,6 +28,12 @@ extern "C" {
 #define DFC_FFI_MIFARE_PLUS           7
 #define DFC_FFI_MIFARE_GEN4           8 // The Ultimate Magic Card
 
+// The DfcModelStatus values that probing and loading a file report.
+#define DFC_FFI_MODEL_OK          0
+#define DFC_FFI_MODEL_MALFORMED   1
+#define DFC_FFI_MODEL_UNSUPPORTED 2
+#define DFC_FFI_MODEL_CAPACITY    3
+
 // How a specimen differs from the usual silicon. An unknown bit is an error, and
 // so is one that does not belong to the card.
 // Classic family. Those up to SET_MOD_TYPE also apply to level 1 of a Plus:
@@ -139,6 +145,8 @@ DFC_FFI_EXPORT int32_t
 
 // One frame each way, as it is on air: `bits` counts data bits without parity,
 // and each whole octet has a parity bit, first octet in the most significant bit.
+// A frame takes (bits + 7) / 8 octets and its parity (bits / 8 + 7) / 8. Neither side
+// writes more than the capacity in octets and an eighth of it, rounded up, in parity.
 // Silence is a reply of zero bits. DFC_FFI_BUFFER_TOO_SMALL leaves the card
 // untouched: a reply never exceeds dfc_ffi_mifare_frame_capacity() octets.
 DFC_FFI_EXPORT size_t dfc_ffi_mifare_frame_capacity(void);
@@ -171,7 +179,12 @@ DFC_FFI_EXPORT int32_t dfc_ffi_mifare_export_record(
 // Talks to a card through a radio of the caller's. Begin an operation, then pass each
 // answer of the card to the step function, none at first, and send what it returns for as
 // long as that is DFC_FFI_READER_PENDING. Any DfcReaderStatus but that and OK leaves the
-// card unselected: select it again.
+// card unselected: select it again. The exception is a Plus after ACTIVATE. It is out of its
+// session but still selected, and has to be sent DESELECT before SELECT finds it again.
+// Take the field away when even that goes unanswered.
+//
+// The type is what the card acts as. An Ultimate Magic Card in its Ultralight mode is read
+// as an Ultralight, and DFC_FFI_MIFARE_GEN4 adds its settings to a Classic.
 
 typedef struct DfcFfiMifareReader DfcFfiMifareReader;
 
@@ -269,10 +282,14 @@ DFC_FFI_EXPORT int32_t dfc_ffi_mifare_reader_step(
     uint8_t* request_parity,
     size_t request_capacity,
     size_t* request_bits);
+// Ends an operation whose exchange failed on the way, such as when the radio did. The card
+// then has to be selected again. Without an operation under way it does nothing.
+DFC_FFI_EXPORT void dfc_ffi_mifare_reader_abort(DfcFfiMifareReader* reader);
 // The card that is selected.
 DFC_FFI_EXPORT int32_t
     dfc_ffi_mifare_reader_identity(const DfcFfiMifareReader* reader, DfcFfiMifareIdentity* out);
-// What the last operation brought. `*length` is always set to the length needed.
+// What the last operation brought. `*length` is always set to the length needed. It is wiped
+// when the next one begins and when the reader is freed.
 DFC_FFI_EXPORT int32_t dfc_ffi_mifare_reader_result(
     const DfcFfiMifareReader* reader,
     uint8_t* out,
@@ -280,7 +297,8 @@ DFC_FFI_EXPORT int32_t dfc_ffi_mifare_reader_result(
     size_t* length);
 // Why the card refused: its code or status, or FF for silence.
 DFC_FFI_EXPORT uint8_t dfc_ffi_mifare_reader_refusal(const DfcFfiMifareReader* reader);
-// How many times its usual limit a card asked to have for the next answer. Usually zero.
+// How many times its usual limit a card asked to have for the next answer. Usually zero. It
+// may ask without end: dfc_ffi_mifare_reader_abort stops waiting.
 DFC_FFI_EXPORT uint32_t dfc_ffi_mifare_reader_extra_time(const DfcFfiMifareReader* reader);
 
 #ifdef __cplusplus

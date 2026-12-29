@@ -7,6 +7,7 @@
 #include "dfc_emulator_i.h"
 #include "dfc_emulator_commands_i.h"
 #include "dfc_sdm_i.h"
+#include "dfc_sdm_test_cache.h"
 
 #include <string.h>
 
@@ -901,12 +902,8 @@ static void assert_change_file_settings_rejected_atomically(
     uint8_t file_before[sizeof(*file)];
     memcpy(file_before, file, sizeof(file_before));
 #if DFC_ENABLE_SDM
-    session->emulator->sdm_read_cache_valid = true;
-    session->emulator->sdm_read_cache_file_number = file->number;
-    session->emulator->sdm_read_cache_len = 23;
-    memset(session->emulator->sdm_read_cache, 0xA5, sizeof(session->emulator->sdm_read_cache));
-    uint8_t cache_before[DFC_SDM_READ_CACHE_SIZE];
-    memcpy(cache_before, session->emulator->sdm_read_cache, sizeof(cache_before));
+    dfc_emulator_retire_sdm_read_cache(session->emulator);
+    fill_sdm_read_cache(session->emulator, file->number, 0, 0xA5, 23);
 #endif
     dfc_credential_clear_dirty(credential);
 
@@ -918,9 +915,7 @@ static void assert_change_file_settings_rejected_atomically(
 #if DFC_ENABLE_SDM
     munit_assert_true(session->emulator->sdm_read_cache_valid);
     munit_assert_uint8(session->emulator->sdm_read_cache_file_number, ==, file->number);
-    munit_assert_size(session->emulator->sdm_read_cache_len, ==, 23);
-    munit_assert_memory_equal(
-        sizeof(cache_before), cache_before, session->emulator->sdm_read_cache);
+    assert_sdm_read_cache_holds(session->emulator, 0xA5, 23);
 #endif
 }
 
@@ -1316,10 +1311,8 @@ static void set_sdm_settings_sentinels(DfcVirtualPiccSession* session, DfcFile* 
     file->state.data.sdm.counter_limit = 0x654321;
     file->state.data.sdm_read_counter = 0x123456;
 
-    session->emulator->sdm_read_cache_valid = true;
-    session->emulator->sdm_read_cache_file_number = file->number;
-    session->emulator->sdm_read_cache_len = 23;
-    memset(session->emulator->sdm_read_cache, 0xA5, sizeof(session->emulator->sdm_read_cache));
+    dfc_emulator_retire_sdm_read_cache(session->emulator);
+    fill_sdm_read_cache(session->emulator, file->number, 0, 0xA5, 23);
     dfc_credential_clear_dirty(session->credential);
 }
 
@@ -1330,10 +1323,9 @@ static void assert_rejected_change_is_atomic(
     size_t native_len,
     uint8_t expected_status) {
     uint8_t before[sizeof(*file)];
-    uint8_t cache_before[DFC_SDM_READ_CACHE_SIZE];
     memcpy(before, file, sizeof(before));
     uint32_t counter_before = file->state.data.sdm_read_counter;
-    memcpy(cache_before, session->emulator->sdm_read_cache, sizeof(cache_before));
+    const uint8_t* cache_before = session->emulator->sdm_read_cache;
     bool cache_valid_before = session->emulator->sdm_read_cache_valid;
     uint8_t cache_file_before = session->emulator->sdm_read_cache_file_number;
     size_t cache_len_before = session->emulator->sdm_read_cache_len;
@@ -1353,8 +1345,8 @@ static void assert_rejected_change_is_atomic(
     munit_assert_int(session->emulator->sdm_read_cache_valid, ==, cache_valid_before);
     munit_assert_uint8(session->emulator->sdm_read_cache_file_number, ==, cache_file_before);
     munit_assert_size(session->emulator->sdm_read_cache_len, ==, cache_len_before);
-    munit_assert_memory_equal(
-        sizeof(cache_before), cache_before, session->emulator->sdm_read_cache);
+    munit_assert_ptr_equal(session->emulator->sdm_read_cache, cache_before);
+    if(cache_before) assert_sdm_read_cache_holds(session->emulator, 0xA5, cache_len_before);
 }
 
 static MunitResult

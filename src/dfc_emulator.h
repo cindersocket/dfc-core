@@ -8,7 +8,6 @@
 #include "dfc_secure_messaging.h"
 #include "dfc_transaction_mac_i.h"
 
-#define DFC_SDM_READ_CACHE_SIZE          192
 #define DFC_TRANSACTION_FILE_BITMAP_SIZE ((DFC_MAX_FILES + 7u) / 8u)
 #define DFC_GET_VERSION_DATA_LENGTH      28u
 
@@ -88,6 +87,13 @@ typedef struct {
     // Largest a final frame may carry. A secured answer keeps its MAC on the
     // last frame, so its final frame runs to the full limit above the block size.
     size_t pending_chain_last;
+#if DFC_ENABLE_SDM
+    // An SDM reply is going out: where in the file it began and how much of it went out
+    // before pending_chain begins. The mirrors decide where its frames end.
+    bool sdm_reply;
+    uint32_t sdm_reply_offset;
+    size_t pending_chain_base;
+#endif
     size_t command_chain_len;
     size_t command_chain_expected;
     size_t df_names_next;
@@ -107,6 +113,8 @@ typedef struct {
     size_t proximity_transcript_len;
 #endif
 #if DFC_ENABLE_SDM
+    // The file as the first read rendered it, sdm_read_cache_len octets. Owned.
+    uint8_t* sdm_read_cache;
     size_t sdm_read_cache_len;
     uint8_t sdm_read_cache_family;
 #endif
@@ -143,6 +151,7 @@ typedef struct {
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     uint16_t ev2_command_counter;
     bool ev2_response_plain;
+    bool ev2_plain_answer_pending;
     bool ev2_authentication_pending;
     bool ev2_authentication_non_first;
     bool ev2_session_active;
@@ -222,7 +231,6 @@ typedef struct {
 #if DFC_ENABLE_SDM
     bool sdm_read_cache_valid;
     uint8_t sdm_read_cache_file_number;
-    uint8_t sdm_read_cache[DFC_SDM_READ_CACHE_SIZE];
 #endif
 #if DFC_ENABLE_TRANSACTION_MAC
     DfcTransactionMacAccumulator transaction_mac;
