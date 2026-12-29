@@ -5910,6 +5910,20 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev3_8k_delegated_quota.vec",
+      "sha256": "cb4b8973732f70ef309f536c6b119fcd4352e1e627b39e326d4e6173d91ce52c",
+      "size": 25427,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, what files take from the quota of a delegated application",
+        "case-id": "hardware-physical-ev3-8k-delegated-quota",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 366
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev3_8k_delegated_slots.vec",
       "sha256": "67e756ebe3122e7bb7e45125e25b1f175e38881420f98aa35e8326751ea3c7de",
       "size": 47290,
@@ -6425,6 +6439,20 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 124
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_login_switches.vec",
+      "sha256": "2bbb222022bab4f5bf05ebb0ef3938601a110c3b4194a2b09305eb9b11a9b358",
+      "size": 43011,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, older logins switched off in applications of each key type",
+        "case-id": "hardware-physical-ev3-8k-login-switches",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 930
       }
     },
     {

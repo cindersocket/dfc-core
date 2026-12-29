@@ -1120,12 +1120,14 @@ static void handle_create_delegated_application_continuation(
     uint16_t overhead_blocks =
         dfc_emulator_command_delegated_application_overhead_blocks(num_keys, key_length);
     if(quota_limit < overhead_blocks) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
+        // hardware_physical_ev3_8k_delegated_quota.vec
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
         goto cleanup;
     }
     // Using a slot again requires the same quota and either version 0xFF or a version
     // greater than the last one, also after its application was deleted
     // (hardware_physical_ev3_8k_delegated_slots.vec).
+    uint16_t new_blocks = quota_limit;
     {
         uint8_t taken_version = 0;
         uint16_t taken_quota = 0;
@@ -1150,7 +1152,14 @@ static void handle_create_delegated_application_continuation(
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
             goto cleanup;
         }
+        // A slot keeps its memory when its application is deleted.
+        if(taken_quota != 0) new_blocks = 0;
     }
+    if(!dfc_emulator_command_has_free_blocks(emulator, new_blocks)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
+        goto cleanup;
+    }
+    const uint32_t used_before = emulator->credential->card.nonvolatile_memory_high_water;
     uint8_t create_command[] = {
         DFC_CMD_CREATE_APPLICATION,
         header[DFC_DELEGATED_AID_OFFSET],
@@ -1241,6 +1250,8 @@ static void handle_create_delegated_application_continuation(
         }
     }
     dfc_bytebuf_append_bytes(tx_buffer, secured_response, secured_response_len);
+    app->file_slots = 0;
+    dfc_emulator_command_charge_blocks(emulator, used_before, new_blocks);
     success = true;
 
 cleanup:
