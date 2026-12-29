@@ -1,0 +1,55 @@
+# Full capture retained. Native replay first differs at original line 38: the reader does not accept the card's reply
+replayable: false
+name: EV3 8K Proxmark3 ridvc locked08 native proximity after mandatory ISO selection in rounds 8
+case-id: hardware-physical-ev3-8k-pm3-ridvc-locked08-native-rounds-1-8
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,ev2-secure-messaging,auth-aes
+uid: 040C6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 040C6F32A02290
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+picc-format-disabled: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 0874E268 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 74E268
+scan
+inject-random 09CEE5596536F8BBE9855326F4C3AAAC
+exchange iso-apdu 00A4040007D276000085010000 => 6F22852009CEE5596536F8BBE9855326F4C3AAACF51557E10E8FA0A4E473AFEE6C6253C69000
+exchange iso-apdu 008200000869676A1A2AF7E1CB => 9000
+inject-random 55EBC4B6A072F0B5
+exchange native F0 => 9001032000
+exchange native F2080001020304050607 => 55EBC4B6A072F0B5
+exchange native FD385A6607838587B3 => 90CE08CABE5E11769E
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 08168C4A ATQA 0304 SAK 20 ATS 067577810280
+inject-random 168C4A
+scan
+inject-random F79F0D9616B5A7CB459A3CCAC596BF37
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520F79F0D9616B5A7CB459A3CCAC596BF3727110958694D7A1989458A45854227539000
+exchange iso-apdu 00820000083619A485CD9407C5 => 9000
+inject-random AABCD936D4B178AB8FF30E68A1363B2E
+inject-random A9BC09EB
+exchange native-apdu 9071000002000000 => 842ED4F5136E8C1A716246AC8302C56291AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F47344603396FD0B5DB3BE24DAC16A767C3295400 => D47B3984BE7035E6618D7B885F5BE2CBC2E05A449A51D407EB3C386FF3BE36309100
+exchange native-apdu 9051000008B556B1C95147F19400 => 3849015B799385FCD424769A1365BAB6464542A8BD3DE9769100
+exchange native-apdu 906A0000083F6B3BE97E45D0BE00 => 6FB55EFE9E17BB389100
