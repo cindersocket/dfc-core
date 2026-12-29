@@ -243,6 +243,13 @@ jobs:
         run: TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" python3 scripts/check-cmake-pic.py
       - name: Link the staged Flipper source package
         run: python3 tests/test_flipper_package.py
+      - name: Build for a card with a single application
+        run: |
+          cmake -S . -B build-single-application -DCMAKE_BUILD_TYPE=Release \
+            -DDFC_ROLE=target -DDFC_PROFILE=full_ev3 -DDFC_CRYPTO=tiny \
+            -DDFC_BUILD_SHARED=OFF -DDFC_MAX_APPS=1 -DDFC_WARNINGS_AS_ERRORS=ON \
+            -DDFC_TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c"
+          cmake --build build-single-application --parallel
 
   embedded-footprint:
     name: Cortex-M4 footprint

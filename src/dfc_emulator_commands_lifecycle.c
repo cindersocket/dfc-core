@@ -395,19 +395,24 @@ void dfc_emulator_command_free_mem(DfcEmulator* emulator, DfcByteBuf* tx_buffer)
     dfc_bytebuf_append_bytes(tx_buffer, free_mem, sizeof(free_mem));
 }
 
+// The first application from `index` on that GetDFNames lists, or the number of applications.
+static size_t next_df_name(const DfcCredential* credential, size_t index) {
+    // The second limit is for GCC, which can not see that the count respects it.
+    while(index < credential->num_apps && index < DFC_MAX_APPS &&
+          !credential->apps[index].has_iso_file_id)
+        index++;
+    return index;
+}
+
 void dfc_emulator_command_df_names_continuation(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
     const DfcCredential* credential = emulator->credential;
-    size_t index = emulator->df_names_next;
-    while(index < credential->num_apps && !credential->apps[index].has_iso_file_id)
-        index++;
+    size_t index = next_df_name(credential, emulator->df_names_next);
     if(index >= credential->num_apps) {
         dfc_emulator_command_clear_pending_chain(emulator);
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
         return;
     }
-    size_t next = index + 1;
-    while(next < credential->num_apps && !credential->apps[next].has_iso_file_id)
-        next++;
+    size_t next = next_df_name(credential, index + 1);
     bool more = next < credential->num_apps;
     const DfcApplication* app = &credential->apps[index];
     dfc_bytebuf_append_byte(tx_buffer, more ? DFC_CMD_ADDITIONAL_FRAME : DFC_STATUS_OK);
