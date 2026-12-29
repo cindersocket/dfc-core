@@ -1,0 +1,14 @@
+# PROVENANCE: Captured from genuine MIFARE Classic EV1 1K silicon through Proxmark3.
+name: EV1 1K refuses a read before a session opens
+requires: ev1
+source: captured read sent to a selected card with no session
+uid: 40CA4FC9
+atqa: 0004
+sak: 08
+block0: 40CA4FC90C880400C828002000000023
+raw 26/7 => 0400
+raw 9320 => 40CA4FC90C
+raw crc 937040CA4FC90C => 08
+raw crc 3000 => nak
+# The refusal returned the card to idle, so a request is answered again.
+raw 26/7 => 0400

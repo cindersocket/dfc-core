@@ -1,0 +1,15 @@
+# PROVENANCE: Captured from genuine MIFARE Classic EV1 1K silicon through Proxmark3.
+name: EV1 1K gives no usable session for a readable key B
+requires: ev1
+source: captured key B authentication while the access bits leave key B readable
+uid: 40CA4FC9
+atqa: 0004
+sak: 08
+block0: 40CA4FC90C880400C828002000000023
+# FF0780 leaves key B readable from the trailer, so key B cannot carry a session.
+# The client reported the three pass as successful and then every frame was
+# refused, so the capture fixes the outcome and not the wire signalling.
+auth B 08 FFFFFFFFFFFF => refused
+field-off
+auth A 08 FFFFFFFFFFFF => open
+send 3008 => 00000000000000000000000000000000

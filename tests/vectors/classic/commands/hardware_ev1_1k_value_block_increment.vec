@@ -1,0 +1,18 @@
+# PROVENANCE: Captured from genuine MIFARE Classic EV1 1K silicon through Proxmark3.
+name: EV1 1K value block increment and transfer
+requires: ev1
+source: captured value block format, increment, transfer, and read back
+uid: 40CA4FC9
+atqa: 0004
+sak: 08
+block0: 40CA4FC90C880400C828002000000023
+auth A 04 FFFFFFFFFFFF => open
+send A004 => ack
+send 00000000FFFFFFFF0000000004FB04FB => ack
+send 3004 => 00000000FFFFFFFF0000000004FB04FB
+send C104 => ack
+# The card answers the operand frame with silence.
+send 05000000 => silent
+send B004 => ack
+send 3004 => 05000000FAFFFFFF0500000004FB04FB
+assert image.block[4] = 05000000FAFFFFFF0500000004FB04FB

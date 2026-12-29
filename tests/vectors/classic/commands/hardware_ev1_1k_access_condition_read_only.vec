@@ -1,0 +1,21 @@
+# PROVENANCE: Captured from genuine MIFARE Classic EV1 1K silicon through Proxmark3.
+name: EV1 1K enforces a read only data block
+requires: ev1
+source: captured access bit change to BF0784 and the write it refused
+uid: 40CA4FC9
+atqa: 0004
+sak: 08
+block0: 40CA4FC90C880400C828002000000023
+auth A 3F FFFFFFFFFFFF => open
+send A03E => ack
+send AABBCCDDEEFF00112233445566778899 => ack
+send A03F => ack
+# BF0784 keeps the trailer writable with key A and makes the third data block of
+# the sector read only.
+send FFFFFFFFFFFFBF078469FFFFFFFFFFFF => ack
+field-off
+auth A 3F FFFFFFFFFFFF => open
+send 303F => 000000000000BF078469FFFFFFFFFFFF
+send 303E => AABBCCDDEEFF00112233445566778899
+send A03E => nak
+assert image.block[62] = AABBCCDDEEFF00112233445566778899

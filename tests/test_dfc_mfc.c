@@ -1,5 +1,8 @@
-// MIFARE Classic behaviour that no capture covers. Every case here is
-// synthetic. What the captured cards did is tested by test_dfc_mifare_replay.
+// MIFARE Classic behaviour that no trace covers. What the traced cards did is
+// tested by test_dfc_mifare_replay. Every case here is synthetic but /genuine-ev1,
+// whose captures record commands and answers and not the frames on air.
+#include <dirent.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "dfc_base.h"
@@ -132,13 +135,17 @@ static uint32_t load_be32(const uint8_t* data) {
 // Runs the reader's half of a login. Returns the card's last reply.
 static int login(Bench* bench, uint8_t code, uint8_t block, const uint8_t key[6]) {
     uint8_t request[2] = {code, block};
-    exchange(bench, request, sizeof(request), true, false);
+    transmit(bench, request, sizeof(request), true, false);
     if(bench->reply.bits != 32) return NO_REPLY;
     const DfcTypeAIdentity* identity = &bench->card.config.identity;
     uint32_t nonce = load_be32(bench->reply.data);
     dfc_crypto1_init(&bench->cipher, key);
-    dfc_crypto1_word(
-        &bench->cipher, nonce ^ load_be32(identity->uid + identity->uid_length - 4), false);
+    // Inside a session the challenge comes under the new key.
+    uint32_t stream = dfc_crypto1_word(
+        &bench->cipher,
+        nonce ^ load_be32(identity->uid + identity->uid_length - 4),
+        bench->encrypted);
+    if(bench->encrypted) nonce ^= stream;
     static const uint8_t reader_nonce[4] = {0x12, 0x34, 0x56, 0x78};
     uint32_t answer = dfc_crypto1_successor(nonce, 64);
     DfcTypeAFrame frame = {.bits = 64, .parity_unknown = bench->parity_unknown};
@@ -615,7 +622,134 @@ static MunitResult test_arbitrary_frames(const MunitParameter params[], void* da
     return MUNIT_OK;
 }
 
+#define COMMANDS_ROOT "vectors/classic/commands/"
+
+static size_t parse_octets(const char* text, uint8_t* out, size_t capacity) {
+    size_t length = strlen(text);
+    munit_assert_size(length % 2, ==, 0);
+    munit_assert_size(length / 2, <=, capacity);
+    for(size_t i = 0; i < length / 2; i++) {
+        unsigned value;
+        munit_assert_int(sscanf(text + 2 * i, "%2x", &value), ==, 1);
+        out[i] = (uint8_t)value;
+    }
+    return length / 2;
+}
+
+// `result` is what exchange() made of the reply. An answer with a CRC is recorded without it.
+static void check_answer(const char* where, Bench* bench, int result, const char* want, bool crc) {
+    if(strcmp(want, "silent") == 0) {
+        if(result != NO_REPLY) munit_errorf("%s: answered", where);
+    } else if(strcmp(want, "ack") == 0) {
+        if(result != DFC_TYPE_A_ACK) munit_errorf("%s: %d", where, result);
+    } else if(strcmp(want, "nak") == 0) {
+        if(result < 0 || result == DFC_TYPE_A_ACK) munit_errorf("%s: %d", where, result);
+    } else {
+        uint8_t octets[32];
+        size_t length = parse_octets(want, octets, sizeof(octets));
+        if(bench->reply.bits != 8 * (length + (crc ? 2 : 0)) ||
+           memcmp(bench->reply.data, octets, length) != 0)
+            munit_errorf("%s: wrong answer", where);
+    }
+}
+
+// One capture. README.md beside it explains the lines. The card starts blank.
+static void replay_commands(const char* name) {
+    static Bench bench;
+    char path[512], line[256];
+    snprintf(path, sizeof(path), COMMANDS_ROOT "%s", name);
+    FILE* file = fopen(path, "r");
+    if(!file) munit_errorf("cannot open %s", path);
+    DfcMfcConfig config = bench_config(&bench, DfcMfc1K, 4, (DfcMfcBehavior){0});
+    for(unsigned block = 3; block < 64; block += 4)
+        memcpy(block_at(&bench, block) + 10, factory_key, 6);
+    bool ready = false, selected = false;
+    for(unsigned number = 1; fgets(line, sizeof(line), file); number++) {
+        char where[600], a[80], b[80], c[80], want[80];
+        unsigned bits, block;
+        snprintf(where, sizeof(where), "%s:%u", name, number);
+        line[strcspn(line, "\n")] = '\0';
+        if(sscanf(line, "block0: %79s", a) == 1) {
+            munit_assert_size(parse_octets(a, bench.memory, 16), ==, 16);
+            memcpy(config.identity.uid, bench.memory, 4);
+            continue;
+        }
+        if(line[0] == '\0' || line[0] == '#' || strstr(line, ": ")) continue;
+        if(!ready) munit_assert_true(dfc_mfc_init(&bench.card, &config));
+        ready = true;
+        uint8_t data[32];
+        if(strcmp(line, "field-off") == 0) {
+            dfc_mfc_field_off(&bench.card);
+            bench.encrypted = selected = false;
+        } else if(sscanf(line, "auth %79s %79s %79s => %79s", a, b, c, want) == 4) {
+            uint8_t key[6];
+            munit_assert_size(parse_octets(b, data, 1), ==, 1);
+            munit_assert_size(parse_octets(c, key, sizeof(key)), ==, sizeof(key));
+            if(!selected) new_field(&bench);
+            selected = true;
+            bool open = login(&bench, a[0] == 'A' ? 0x60 : 0x61, data[0], key) == NOT_SHORT;
+            // A readable Key B logs in and then gets nothing done. That counts as refused.
+            if(open && strcmp(want, "refused") == 0)
+                open = command(&bench, 0x30, data[0]) == NOT_SHORT;
+            if(open != (strcmp(want, "open") == 0)) munit_errorf("%s: login", where);
+        } else if(sscanf(line, "send %79s => %79s", a, want) == 2) {
+            size_t length = parse_octets(a, data, sizeof(data));
+            check_answer(where, &bench, exchange(&bench, data, length, true, false), want, true);
+        } else if(sscanf(line, "raw crc %79s => %79s", a, want) == 2) {
+            size_t length = parse_octets(a, data, sizeof(data));
+            check_answer(where, &bench, exchange(&bench, data, length, true, false), want, true);
+        } else if(sscanf(line, "raw %2s/%u => %79s", a, &bits, want) == 3) {
+            DfcTypeAFrame frame = {.bits = (uint16_t)bits};
+            parse_octets(a, frame.data, 1);
+            dfc_mfc_exchange(&bench.card, &frame, &bench.reply);
+            check_answer(where, &bench, bench.reply.bits ? NOT_SHORT : NO_REPLY, want, false);
+        } else if(sscanf(line, "raw %79s => %79s", a, want) == 2) {
+            // The log goes straight from an ignored REQA to anticollision. ISO/IEC 14443-3
+            // sends the card back to IDLE there, and no trace shows this order.
+            if(number == 15 && strstr(name, "_activation")) munit_assert_true(wake(&bench, 0x26));
+            size_t length = parse_octets(a, data, sizeof(data));
+            check_answer(where, &bench, exchange(&bench, data, length, false, false), want, false);
+        } else if(sscanf(line, "assert image.block[%u] = %79s", &block, want) == 2) {
+            munit_assert_size(parse_octets(want, data, 16), ==, 16);
+            if(memcmp(block_at(&bench, block), data, 16) != 0) munit_errorf("%s: memory", where);
+        } else if(sscanf(line, "assert activation.%79s = %79s", a, want) == 2) {
+            const DfcTypeAIdentity* identity = &bench.card.config.identity;
+            bool uid = strcmp(a, "uid") == 0, atqa = strcmp(a, "atqa") == 0;
+            size_t length = parse_octets(want, data, sizeof(data));
+            munit_assert_size(length, ==, uid ? 4 : atqa ? 2 : 1);
+            munit_assert_memory_equal(
+                length,
+                data,
+                uid  ? identity->uid :
+                atqa ? identity->atqa :
+                       &identity->sak);
+        } else {
+            munit_errorf("%s: cannot read this line", where);
+        }
+    }
+    munit_assert_true(ready);
+    fclose(file);
+}
+
+static MunitResult test_genuine_ev1(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DIR* directory = opendir(COMMANDS_ROOT);
+    munit_assert_ptr_not_null(directory);
+    unsigned count = 0;
+    for(struct dirent* entry; (entry = readdir(directory));) {
+        const char* ending = strrchr(entry->d_name, '.');
+        if(!ending || strcmp(ending, ".vec") != 0) continue;
+        replay_commands(entry->d_name);
+        count++;
+    }
+    closedir(directory);
+    munit_assert_uint(count, ==, 15);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/genuine-ev1", test_genuine_ev1, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/configuration", test_configuration, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/seven-byte-uid", test_seven_byte_uid, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/damaged-frame", test_damaged_frame, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

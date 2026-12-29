@@ -1,0 +1,18 @@
+# PROVENANCE: Captured from genuine MIFARE Classic EV1 1K silicon through Proxmark3.
+name: EV1 1K restore transfers the register unchanged
+requires: ev1
+source: captured restore of block 4 and transfer into block 5
+uid: 40CA4FC9
+atqa: 0004
+sak: 08
+block0: 40CA4FC90C880400C828002000000023
+auth A 04 FFFFFFFFFFFF => open
+send A004 => ack
+send 03000000FCFFFFFF0300000004FB04FB => ack
+send C204 => ack
+send 00000000 => silent
+send B005 => ack
+# The transfer writes the register as it stands, so the address octets still name
+# block 4.
+send 3005 => 03000000FCFFFFFF0300000004FB04FB
+assert image.block[5] = 03000000FCFFFFFF0300000004FB04FB
