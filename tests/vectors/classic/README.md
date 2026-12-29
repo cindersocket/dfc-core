@@ -49,6 +49,10 @@ Batches [20261228-35](hardware/20261228-35/README.md) and [20261228-36](hardware
 
 Batch [20261229-41](hardware/20261229-41/README.md) is another Fudan chip. It has the fixed challenges of batch 34 without the backdoor, and a constant one for the first nested login. It refuses a damaged frame where the FM11RF08S mostly stays silent.
 
+Batch [20261229-42](hardware/20261229-42/README.md) is Fudan's 4K chip, the FM11RF32N. It is the first here with recordings from sectors of sixteen blocks.
+
+Batch [20261229-43](hardware/20261229-43/README.md) is a genuine NXP EV1 given every frame that the Fudan chips got. Until then, what the emulator did with damaged frames, value overflow and blocks past the end was an assumption, and most of it was wrong.
+
 ## Replay against the emulator
 
 `tests/test_dfc_mifare_replay.c` sends every recorded reader frame to the emulated card and requires the recorded reply, parity included. `replay/sessions.txt` lists the starting memory, the card's behavior and the session order. It is assembled from the batch notes, session lists and dumps, and is not a capture.

@@ -10,6 +10,8 @@
 #include "dfc_base.h"
 #include "dfc_port.h"
 
+// The card halts at 50 with anything behind it, up to this length.
+#define HALT_LENGTH_MAX     12
 #define CMD_AUTH_A          0x60
 #define CMD_AUTH_B          0x61
 #define CMD_AUTH_BACKDOOR_A 0x64
@@ -193,9 +195,10 @@ void dfc_mfc_forget_session(DfcMfc* card) {
 void dfc_mfc_field_off(DfcMfc* card) {
     dfc_mfc_forget_session(card);
     card->backdoor = DfcMfcBackdoorClosed;
+    card->marked_sector = 0;
     dfc_type_a_reset(&card->selection);
-    card->selection.skips_split_bit = card->config.behavior.damage_ends_session;
-    card->selection.counts_sent_bits = card->config.behavior.refuses_damage;
+    card->selection.skips_split_bit = card->config.behavior.silent_on_damage;
+    card->selection.counts_sent_bits = card->config.behavior.refuses_in_clear;
 }
 
 static void drop_out(DfcMfc* card, DfcTypeAFrame* reply) {
@@ -228,16 +231,24 @@ static void send_short(DfcMfc* card, uint8_t code, DfcTypeAFrame* reply) {
     dfc_type_a_reply_short(reply, code);
 }
 
-// The card did not receive a frame cleanly. It reports that and keeps the session.
-static void reject_frame(DfcMfc* card, DfcTypeAFrame* reply) {
-    card->phase = DfcMfcPhaseCommand;
-    send_short(card, card->transfer_valid ? NAK_FRAME & ~NAK_NO_TRANSFER : NAK_FRAME, reply);
-}
-
-// A damaged operand ends the session. Only a bad CRC gets an answer first, as if
-// the transfer buffer were full. Measured on a Fudan card.
-static void reject_operand(DfcMfc* card, bool complete, DfcTypeAFrame* reply) {
-    if(complete) send_short(card, NAK_FRAME & ~NAK_NO_TRANSFER, reply);
+// A frame arrived damaged, or with a length the card does not expect. `sound` says that
+// only its CRC suffered. The card must be selected again.
+static void
+    take_damage(DfcMfc* card, uint8_t opcode, bool complete, bool sound, DfcTypeAFrame* reply) {
+    const DfcMfcBehavior* behavior = &card->config.behavior;
+    bool command = card->phase == DfcMfcPhaseCommand;
+    bool login = command && (opcode & 0xF0) == CMD_AUTH_A;
+    bool answers = complete && !behavior->gen4;
+    uint8_t code = NAK_FRAME;
+    if(card->phase == DfcMfcPhaseOperand || card->transfer_valid)
+        code &= (uint8_t)~NAK_NO_TRANSFER;
+    if(behavior->silent_on_damage && command)
+        answers = answers && sound && (!login || behavior->fm11rf32n);
+    if(behavior->refuses_in_clear) {
+        code = command ? NAK_FRAME : NAK_FRAME & ~NAK_NO_TRANSFER;
+        if(login) card->encrypted = false;
+    }
+    if(answers) send_short(card, code, reply);
     dfc_mfc_forget_session(card);
     dfc_type_a_release(&card->selection);
 }
@@ -246,7 +257,7 @@ static void reject_operand(DfcMfc* card, bool complete, DfcTypeAFrame* reply) {
 // reader must select the card again.
 static void refuse(DfcMfc* card, DfcTypeAFrame* reply) {
     uint8_t code = card->config.behavior.refuses_with_5 ? NAK_FRAME : NAK_NO_TRANSFER;
-    if(card->transfer_valid && !card->config.behavior.refuses_damage)
+    if(card->transfer_valid && !card->config.behavior.refuses_in_clear)
         code &= (uint8_t)~NAK_NO_TRANSFER;
     send_short(card, code, reply);
     dfc_mfc_forget_session(card);
@@ -301,8 +312,9 @@ static uint32_t nested_nonce(uint16_t seed, const uint8_t key[DFC_CRYPTO1_KEY_LE
 static void
     begin_login(DfcMfc* card, bool key_b, bool backdoor, uint8_t block, DfcTypeAFrame* reply) {
     bool present = block < card->config.block_count;
-    if(!present && card->config.behavior.refuses_damage) {
-        card->encrypted = false;
+    if(!present && !card->config.behavior.challenge_past_end &&
+       !card->config.behavior.silent_on_damage) {
+        if(card->config.behavior.refuses_in_clear) card->encrypted = false;
         refuse(card, reply);
         return;
     }
@@ -364,7 +376,7 @@ static void finish_login(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFra
             dfc_crypto1_byte(&card->cipher, reader_nonce ? request->data[i] : 0, reader_nonce);
         if(!reader_nonce)
             accepted &= card->config.behavior.gen4 || plain == (uint8_t)(expected >> (56 - 8 * i));
-        accepted &= request->parity_unknown || card->config.behavior.damage_ends_session ||
+        accepted &= request->parity_unknown || card->config.behavior.silent_on_damage ||
                     dfc_type_a_parity_bit(request, i) ==
                         (dfc_type_a_odd_parity(plain) ^ dfc_crypto1_peek(&card->cipher));
     }
@@ -389,19 +401,22 @@ static void finish_login(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFra
 
 bool dfc_mfc_load(const DfcMfc* card, uint8_t block, uint8_t data[DFC_MFC_BLOCK_LENGTH]) {
     uint8_t condition;
+    // The first of NXP's two originality sectors takes a login and then shows nothing.
+    // Dump files carry access bits for it that no card has shown.
+    if(card->config.type == DfcMfc1K && !card->config.hidden_sectors &&
+       dfc_mfc_sector_of(block) == 16)
+        return false;
     if(!access_condition(card, block, &condition)) return false;
     memcpy(data, block_data(card, block), DFC_MFC_BLOCK_LENGTH);
     if(block != dfc_mfc_trailer_of(block)) return permitted(card, data_access[condition].read);
-    // A usable Key B that is also readable sees what Key A sees. The originality
-    // sectors do not show their trailers at all.
+    // A usable Key B that is also readable sees what Key A sees.
     const TrailerAccess* access = &trailer_access[condition];
     uint8_t shared = access->read_key_b != 0 ? KEY_B : 0;
     // Key A is never readable.
     memset(data + KEY_A_OFFSET, 0, DFC_CRYPTO1_KEY_LENGTH);
     if(!permitted(card, access->read_key_b | shared))
         memset(data + KEY_B_OFFSET, 0, DFC_CRYPTO1_KEY_LENGTH);
-    return (block < dfc_mfc_block_count(card->config.type) || card->config.hidden_sectors) &&
-           permitted(card, access->read_access | shared);
+    return permitted(card, access->read_access | shared);
 }
 
 static void read_block(DfcMfc* card, uint8_t block, DfcTypeAFrame* reply) {
@@ -505,11 +520,15 @@ static void apply_operand(DfcMfc* card, const uint8_t* operand, DfcTypeAFrame* r
     }
     if(card->command != CMD_RESTORE) {
         uint32_t raw = load_le32(operand);
+        raw &= INT32_MAX;
         int32_t change;
         memcpy(&change, &raw, sizeof(change));
         int64_t result = card->command == CMD_INCREMENT ? (int64_t)value + change :
                                                           (int64_t)value - change;
-        if(result > INT32_MAX || result < INT32_MIN) {
+        // A decrement of a negative value by zero counts as one too.
+        bool negative_less_zero = card->command == CMD_DECREMENT && !raw && value < 0;
+        if(result > INT32_MAX || result < INT32_MIN || negative_less_zero) {
+            card->transfer_valid = false;
             refuse(card, reply);
             return;
         }
@@ -562,6 +581,15 @@ static void run_command(DfcMfc* card, uint8_t opcode, uint8_t block, DfcTypeAFra
             dfc_type_a_halt(&card->selection);
             return;
         }
+    }
+    if(card->config.behavior.fm11rf32n && (command & 0xF0) == CMD_AUTH_A) {
+        uint8_t sector = dfc_mfc_sector_of(block) + 1;
+        bool odd = opcode & 2 && command < CMD_AUTH_BACKDOOR_A && !card->encrypted;
+        card->sector_refuses = odd && sector == card->marked_sector;
+        if(!(opcode & 2)) card->marked_sector = sector;
+    } else if(card->sector_refuses && card->authenticated) {
+        refuse(card, reply);
+        return;
     }
     if(command == CMD_AUTH_A || command == CMD_AUTH_B) {
         if(card->config.behavior.gen4 && block > card->config.behavior.last_block) {
@@ -623,8 +651,7 @@ static void run_command(DfcMfc* card, uint8_t opcode, uint8_t block, DfcTypeAFra
                 return;
             }
             store_value(block_data(card, block), card->transfer_value, card->transfer_address);
-            if(card->config.behavior.gen4 || card->config.behavior.refuses_damage)
-                card->transfer_valid = false;
+            card->transfer_valid = card->config.behavior.fm11rf32n;
             send_short(card, DFC_TYPE_A_ACK, reply);
             return;
         default:
@@ -729,29 +756,12 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
     size_t body = card->phase == DfcMfcPhaseWrite   ? DFC_MFC_BLOCK_LENGTH :
                   card->phase == DfcMfcPhaseOperand ? 4 :
                                                       2;
+    bool halts = card->phase == DfcMfcPhaseCommand && intact && length > 4 &&
+                 length <= HALT_LENGTH_MAX && plain[0] == CMD_HALT &&
+                 dfc_type_a_crc_ok(plain, length);
+    if(halts) body = length - 2;
     if(!intact || length != body + 2 || !dfc_type_a_crc_ok(plain, length)) {
-        if(card->config.behavior.gen4) {
-            drop_out(card, reply);
-        } else if(card->config.behavior.refuses_damage) {
-            bool command = card->phase == DfcMfcPhaseCommand;
-            if(command && (plain[0] & 0xFE) == CMD_AUTH_A) card->encrypted = false;
-            if(length == body + 2)
-                send_short(card, command ? NAK_FRAME : NAK_FRAME & ~NAK_NO_TRANSFER, reply);
-            dfc_mfc_forget_session(card);
-            dfc_type_a_release(&card->selection);
-        } else if(card->phase == DfcMfcPhaseOperand) {
-            reject_operand(card, length == body + 2, reply);
-        } else if(card->config.behavior.damage_ends_session) {
-            // Wrong parity in a command itself, or any damage to a login, gets no answer.
-            bool command = card->phase == DfcMfcPhaseCommand;
-            bool login = command && (plain[0] & 0xF0) == 0x60;
-            bool answers = !login && (!command || sound >= body);
-            if(answers && length == body + 2) send_short(card, NAK_FRAME, reply);
-            dfc_mfc_forget_session(card);
-            dfc_type_a_release(&card->selection);
-        } else {
-            reject_frame(card, reply);
-        }
+        take_damage(card, plain[0], length == body + 2, sound >= body, reply);
     } else if(card->phase == DfcMfcPhaseWrite && card->command != CMD_WRITE) {
         // Acknowledged as a write, and then dropped.
         drop_out(card, reply);
@@ -762,8 +772,8 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
     } else if(card->phase == DfcMfcPhaseOperand) {
         apply_operand(card, plain, reply);
     } else if(
-        (!card->config.behavior.loose_opcodes && dfc_type_a_is_halt(plain, length)) ||
-        (card->config.behavior.refuses_damage && plain[0] == CMD_HALT)) {
+        !card->config.behavior.loose_opcodes && !card->config.behavior.gen4 &&
+        plain[0] == CMD_HALT) {
         dfc_mfc_forget_session(card);
         dfc_type_a_halt(&card->selection);
     } else {

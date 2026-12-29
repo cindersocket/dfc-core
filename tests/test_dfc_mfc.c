@@ -228,33 +228,119 @@ static MunitResult test_seven_byte_uid(const MunitParameter params[], void* data
     return MUNIT_OK;
 }
 
+// What NXP's EV1 does with a frame it cannot use, as recorded in batch 20261229-43.
 static MunitResult test_damaged_frame(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     static Bench bench;
-    static const uint8_t read4[2] = {0x30, 4};
+    static const uint8_t zero[4] = {0}, pattern[17] = {1, 2, 3};
+    static const uint8_t read4[5] = {0x30, 4}, bad_crc[4] = {0x30, 4, 0, 0};
     bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){0});
     put_value(block_at(&bench, 4), 7);
-    open_sector(&bench, 0x60, 4);
-    munit_assert_int(exchange(&bench, read4, 2, true, true), ==, 0x05);
-    munit_assert_int(command(&bench, 0x30, 4), ==, NOT_SHORT);
-
-    // A wrong CRC is damage too, and a value in the transfer buffer clears bit 2.
-    munit_assert_int(command(&bench, 0xC2, 4), ==, 0x0A);
-    munit_assert_int(exchange(&bench, (const uint8_t[4]){0}, 4, true, false), ==, NO_REPLY);
-    munit_assert_int(
-        exchange(&bench, (const uint8_t[4]){0x30, 4, 0, 0}, 4, false, false), ==, 0x01);
-    munit_assert_int(command(&bench, 0xB0, 5), ==, 0x0A);
-    munit_assert_memory_equal(16, block_at(&bench, 5), block_at(&bench, 4));
-
-    // Damaged write data leaves the block alone and abandons the write.
-    static const uint8_t pattern[16] = {1, 2, 3};
     uint8_t before[16];
     memcpy(before, block_at(&bench, 5), sizeof(before));
-    munit_assert_int(command(&bench, 0xA0, 5), ==, 0x0A);
-    munit_assert_int(exchange(&bench, pattern, 16, true, true), ==, 0x01);
-    munit_assert_memory_equal(16, block_at(&bench, 5), before);
-    munit_assert_int(command(&bench, 0x30, 5), ==, NOT_SHORT);
+    for(unsigned kind = 0; kind < 8; kind++) {
+        open_sector(&bench, 0x60, 4);
+        int answer = 0, expected = 5;
+        switch(kind) {
+        case 0: // Parity
+            answer = exchange(&bench, read4, 2, true, true);
+            break;
+        case 1:
+            answer = exchange(&bench, bad_crc, 4, false, false);
+            break;
+        case 2: // Length
+            answer = exchange(&bench, read4, 3, true, false);
+            expected = NO_REPLY;
+            break;
+        case 3: // With a value waiting for its transfer
+            munit_assert_int(command(&bench, 0xC2, 4), ==, DFC_TYPE_A_ACK);
+            munit_assert_int(exchange(&bench, zero, 4, true, false), ==, NO_REPLY);
+            answer = exchange(&bench, bad_crc, 4, false, false);
+            expected = 1;
+            break;
+        case 4:
+            munit_assert_int(command(&bench, 0xC2, 4), ==, DFC_TYPE_A_ACK);
+            answer = exchange(&bench, zero, 4, true, true);
+            expected = 1;
+            break;
+        case 5:
+            munit_assert_int(command(&bench, 0xA0, 5), ==, DFC_TYPE_A_ACK);
+            answer = exchange(&bench, pattern, 16, true, true);
+            break;
+        case 6:
+            munit_assert_int(command(&bench, 0xA0, 5), ==, DFC_TYPE_A_ACK);
+            answer = exchange(&bench, pattern, 17, true, false);
+            expected = NO_REPLY;
+            break;
+        default: // A login, still inside the cipher
+            answer = exchange(&bench, (const uint8_t[]){0x60, 8}, 2, true, true);
+        }
+        munit_assert_int(answer, ==, expected);
+        // Whatever it was, the session is over and the card not halted.
+        munit_assert_int(command(&bench, 0x30, 4), ==, NO_REPLY);
+        munit_assert_true(wake(&bench, 0x26));
+        munit_assert_memory_equal(16, block_at(&bench, 5), before);
+    }
+    return MUNIT_OK;
+}
+
+static MunitResult test_halt_lengths(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){0});
+    for(size_t length = 1; length <= 12; length++) {
+        uint8_t halt[12] = {0x50, (uint8_t)length};
+        bool halts = length >= 2 && length <= 10;
+        for(unsigned session = 0; session < 2; session++) {
+            if(session)
+                open_sector(&bench, 0x60, 4);
+            else
+                new_field(&bench);
+            munit_assert_int(exchange(&bench, halt, length, true, false), ==, NO_REPLY);
+            munit_assert_int(wake(&bench, 0x26), ==, !halts);
+            munit_assert_true(wake(&bench, 0x52) || !halts);
+        }
+    }
+    return MUNIT_OK;
+}
+
+// Loaded from a dump as the Proxmark3 client writes it, which gives both the same bits.
+static MunitResult test_originality_sectors(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const uint8_t access[4] = {0x70, 0xF0, 0xF8, 0x69};
+    DfcMfcConfig config = bench_config(&bench, DfcMfc1K, 4, (DfcMfcBehavior){0});
+    config.block_count = 72;
+    set_trailer(&bench, 67, access);
+    set_trailer(&bench, 71, access);
+    munit_assert_true(dfc_mfc_init(&bench.card, &config));
+    for(uint8_t block = 64; block < 72; block++) {
+        for(uint8_t code = 0x60; code <= 0x61; code++) {
+            open_sector(&bench, code, block);
+            bool shown = block == 71 || (block >= 68 && code == 0x61);
+            munit_assert_int(command(&bench, 0x30, block), ==, shown ? NOT_SHORT : 4);
+            open_sector(&bench, code, block);
+            munit_assert_int(command(&bench, 0xA0, block), ==, 4);
+        }
+    }
+    return MUNIT_OK;
+}
+
+static MunitResult test_login_past_the_end(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const DfcMfcBehavior silent = {.silent_on_damage = true};
+    for(unsigned round = 0; round < 2; round++) {
+        bench_init(&bench, DfcMfc1K, round ? silent : (DfcMfcBehavior){0});
+        new_field(&bench);
+        munit_assert_int(command(&bench, 0x60, 64), ==, round ? NO_REPLY : 4);
+        open_sector(&bench, 0x60, 4);
+        munit_assert_int(command(&bench, 0x61, 255), ==, round ? NO_REPLY : 4);
+    }
     return MUNIT_OK;
 }
 
@@ -519,13 +605,13 @@ static MunitResult test_loose_opcodes(const MunitParameter params[], void* data)
 }
 
 // How a card that ends the session on damage answers each kind of it.
-static MunitResult test_damage_ends_session(const MunitParameter params[], void* data) {
+static MunitResult test_silent_on_damage(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     static Bench bench;
     static const uint8_t read[2] = {0x30, 4}, wrong_check[4] = {0x30, 4, 0, 0};
     static const uint8_t payload[16] = {0x11};
-    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.damage_ends_session = true});
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.silent_on_damage = true});
 
     // Wrong parity in the command itself, then only a wrong CRC
     open_sector(&bench, 0x60, 4);
@@ -544,7 +630,7 @@ static MunitResult test_damage_ends_session(const MunitParameter params[], void*
     // UID octet 0 is 04. The reader sends its first three bits, a one last. The card
     // sends five zeros, and parity as if that one had not been there.
     for(unsigned skips = 0; skips < 2; skips++) {
-        bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.damage_ends_session = skips});
+        bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.silent_on_damage = skips});
         dfc_mfc_field_off(&bench.card);
         munit_assert_true(wake(&bench, 0x26));
         DfcTypeAFrame split = {.data = {0x93, 0x23, 0x04}, .bits = 19, .parity_unknown = true};
@@ -557,12 +643,13 @@ static MunitResult test_damage_ends_session(const MunitParameter params[], void*
 }
 
 // How a card that refuses damage answers each kind of it. The captures cover the rest.
-static MunitResult test_refuses_damage(const MunitParameter params[], void* data) {
+static MunitResult test_refuses_in_clear(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     static Bench bench;
     static const uint8_t read[2] = {0x30, 4}, payload[16] = {0x11};
-    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.refuses_damage = true, .refuses_with_5 = true});
+    bench_init(
+        &bench, DfcMfc1K, (DfcMfcBehavior){.refuses_in_clear = true, .refuses_with_5 = true});
 
     open_sector(&bench, 0x60, 4);
     munit_assert_int(exchange(&bench, read, sizeof(read), true, true), ==, 5);
@@ -581,6 +668,115 @@ static MunitResult test_refuses_damage(const MunitParameter params[], void* data
     munit_assert_int(command(&bench, 0x50, 4), ==, NO_REPLY);
     munit_assert_false(wake(&bench, 0x26));
     munit_assert_true(wake(&bench, 0x52));
+    return MUNIT_OK;
+}
+
+// Value sums as measured on NXP's EV1 and the same on an FM11RF32N, and then the two
+// rules of the latter that a plain Fudan card lacks.
+static MunitResult test_fm11rf32n(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const struct {
+        uint8_t code;
+        uint32_t value, operand, result;
+        bool refused;
+    } sums[] = {
+        {0xC1, 5, 0x80000005, 10, false},
+        {0xC1, 5, 0xFFFFFFFF, 0, true},
+        {0xC1, (uint32_t)-5, 0xFFFFFFFF, 0x7FFFFFFA, false},
+        {0xC0, 5, 0x80000000, 5, false},
+        {0xC0, 0, 0, 0, false},
+        {0xC0, 5, 0xFFFFFFFF, 0x80000006, false},
+        {0xC0, (uint32_t)-5, 0, 0, true},
+        {0xC0, (uint32_t)-5, 0x80000000, 0, true},
+        {0xC0, (uint32_t)-5, 0x80000001, (uint32_t)-6, false},
+    };
+    const DfcMfcBehavior plain = {.loose_opcodes = true, .silent_on_damage = true};
+    DfcMfcBehavior behavior = plain;
+    behavior.fm11rf32n = true;
+    for(size_t i = 0; i < sizeof(sums) / sizeof(sums[0]); i++) {
+        bench_init(&bench, DfcMfc1K, behavior);
+        put_value(block_at(&bench, 4), sums[i].value);
+        open_sector(&bench, 0x60, 4);
+        munit_assert_int(command(&bench, sums[i].code, 4), ==, DFC_TYPE_A_ACK);
+        uint8_t operand[4];
+        for(unsigned j = 0; j < 4; j++)
+            operand[j] = (uint8_t)(sums[i].operand >> (8 * j));
+        int answer = exchange(&bench, operand, sizeof(operand), true, false);
+        munit_assert_int(answer, ==, sums[i].refused ? 4 : NO_REPLY);
+        if(sums[i].refused) continue;
+        uint8_t expected[DFC_MFC_BLOCK_LENGTH];
+        put_value(expected, sums[i].result);
+        munit_assert_int(command(&bench, 0xB0, 5), ==, DFC_TYPE_A_ACK);
+        munit_assert_memory_equal(12, block_at(&bench, 5), expected);
+        munit_assert_int(command(&bench, 0xB0, 6), ==, DFC_TYPE_A_ACK);
+        munit_assert_memory_equal(12, block_at(&bench, 6), expected);
+    }
+
+    // Code 62 opens the sector of the latest plain login to nothing, any other to all.
+    // Without the profile it is a login like 60.
+    for(unsigned round = 0; round < 2; round++) {
+        bench_init(&bench, DfcMfc1K, round ? plain : behavior);
+        const uint8_t codes[] = {0x62, 0x60, 0x62, 0x62, 0x60, 0x62};
+        const uint8_t blocks[] = {4, 4, 4, 8, 8, 4};
+        new_field(&bench);
+        for(size_t i = 0; i < sizeof(codes); i++) {
+            munit_assert_int(login(&bench, codes[i], blocks[i], factory_key), ==, NOT_SHORT);
+            int answer = command(&bench, 0x30, blocks[i]);
+            munit_assert_int(answer, ==, i == 2 && !round ? 4 : NOT_SHORT);
+            munit_assert_int(command(&bench, 0x50, 0), ==, NO_REPLY);
+            munit_assert_true(wake(&bench, 0x52));
+            select_level(&bench, 0x93);
+        }
+    }
+
+    // A login with a wrong CRC is refused in the clear.
+    static const uint8_t bad_login[4] = {0x60, 0x04, 0x12, 0x34};
+    for(unsigned round = 0; round < 2; round++) {
+        bench_init(&bench, DfcMfc1K, round ? plain : behavior);
+        new_field(&bench);
+        munit_assert_int(
+            exchange(&bench, bad_login, sizeof(bad_login), false, false),
+            ==,
+            round ? NO_REPLY : 5);
+    }
+    return MUNIT_OK;
+}
+
+// A value cannot leave through block 0, and every octet of its format counts.
+static MunitResult test_value_limits(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const uint8_t operand[4] = {0};
+    uint8_t before[DFC_MFC_BLOCK_LENGTH];
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){0});
+    put_value(block_at(&bench, 0), 9);
+    memcpy(before, block_at(&bench, 0), sizeof(before));
+    put_value(block_at(&bench, 1), 7);
+    open_sector(&bench, 0x60, 1);
+    munit_assert_int(command(&bench, 0xC2, 1), ==, DFC_TYPE_A_ACK);
+    munit_assert_int(exchange(&bench, operand, sizeof(operand), true, false), ==, NO_REPLY);
+    munit_assert_int(command(&bench, 0xB0, 0), ==, 0);
+    munit_assert_memory_equal(sizeof(before), block_at(&bench, 0), before);
+    open_sector(&bench, 0x60, 0);
+    munit_assert_int(command(&bench, 0xC2, 0), ==, 4);
+    // A transfer empties the buffer.
+    open_sector(&bench, 0x60, 4);
+    put_value(block_at(&bench, 4), 7);
+    munit_assert_int(command(&bench, 0xC2, 4), ==, DFC_TYPE_A_ACK);
+    munit_assert_int(exchange(&bench, operand, sizeof(operand), true, false), ==, NO_REPLY);
+    munit_assert_int(command(&bench, 0xB0, 5), ==, DFC_TYPE_A_ACK);
+    munit_assert_int(command(&bench, 0xB0, 6), ==, 4);
+
+    for(unsigned i = 0; i <= DFC_MFC_BLOCK_LENGTH; i++) {
+        put_value(block_at(&bench, 1), 7);
+        if(i < DFC_MFC_BLOCK_LENGTH) block_at(&bench, 1)[i] ^= 1;
+        open_sector(&bench, 0x60, 1);
+        munit_assert_int(
+            command(&bench, 0xC1, 1), ==, i < DFC_MFC_BLOCK_LENGTH ? 4 : DFC_TYPE_A_ACK);
+    }
     return MUNIT_OK;
 }
 
@@ -796,8 +992,13 @@ static MunitTest tests[] = {
     {"/trailer-writes", test_trailer_writes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/backdoor-key", test_backdoor_key, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/loose-opcodes", test_loose_opcodes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
-    {"/damage-ends-session", test_damage_ends_session, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
-    {"/refuses-damage", test_refuses_damage, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/silent-on-damage", test_silent_on_damage, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/refuses-in-clear", test_refuses_in_clear, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/halt-lengths", test_halt_lengths, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/originality-sectors", test_originality_sectors, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/login-past-the-end", test_login_past_the_end, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/value-limits", test_value_limits, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/fm11rf32n", test_fm11rf32n, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/backdoor-closed", test_backdoor_closed, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/arbitrary-frames", test_arbitrary_frames, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

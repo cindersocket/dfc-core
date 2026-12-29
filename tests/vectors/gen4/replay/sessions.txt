@@ -10,7 +10,8 @@
 #   store <n> <16 octets>     the same, only in store
 #   buffer <octets>           what an earlier command left in the receive buffer
 #   run <batch>/<session>     replay one recording in a new field
-#   until <batch>/<session> <frame> <reason>   the same, up to a frame
+#   except <batch>/<session> <frame,...> <reason>
+#                             the same, but those frames must differ
 #
 # Memory and settings carry over from one session to the next. Many sessions of this
 # batch were not kept, so the entries between them stand for what those had changed.
@@ -208,16 +209,16 @@ run 20261229-40/identity-s70u10
 settings 00000000000002090978009102BDAC191310111213141516040008006B00
 block 00 A1B2C3D4040804006263646566676869
 run 20261229-40/ats-06-sak08-set
-until 20261229-40/ats-06-sak08 295 a stray answer is left over from the report before it
+except 20261229-40/ats-06-sak08 295,297,299,300,302,304,306,310,311,313,314,316,318,320,322 a stray answer is left over from the report before it
 settings 00000000000002090978009102BDAC191310111213141516040008006B00
 run 20261229-40/ats-06-sak28-set
 run 20261229-40/ats-06-sak28
 settings 00000000000002090978009102BDAC191310111213141516040008006B00
 run 20261229-40/ats-06-sak20-set
-until 20261229-40/ats-06-sak20 297 the card is still selected after a report, which happens now and then
+except 20261229-40/ats-06-sak20 297,299,300,302,304,306,310,311,313,314,316,318,320,322 the card is still selected after a report, which happens now and then
 settings 00000000000002090978009102BDAC191310111213141516040008006B00
 run 20261229-40/ats-16-sak20-set
-until 20261229-40/ats-16-sak20 309 the ISO layer answers a second command in a way that no other session shows
+except 20261229-40/ats-16-sak20 309 the ISO layer answers a second command in a way that no other session shows
 settings 00000000000002090978009102BDAC191310111213141516040008006B00
 run 20261229-40/ats-00-sak08-set
 run 20261229-40/ats-00-sak08
@@ -424,7 +425,7 @@ run 20261229-40/malformed-02
 run 20261229-40/malformed-from-halt
 run 20261229-40/login-damaged-parity
 run 20261229-40/login-wrong
-until 20261229-40/login-short 138 an answer with extra bits draws an odd reply
+except 20261229-40/login-short 138,152,166 an answer with extra bits draws an odd reply
 run 20261229-40/login-wrong-parity-00
 run 20261229-40/login-interrupted-00
 run 20261229-40/login-interrupted-01
@@ -471,7 +472,7 @@ run 20261229-40/opcodes-idle-d0
 run 20261229-40/opcodes-idle-e0
 run 20261229-40/opcodes-idle-f0
 run 20261229-40/opcodes-key-a-00
-until 20261229-40/opcodes-key-a-10 91 the recorder merged a wake-up with the command before it
+except 20261229-40/opcodes-key-a-10 91 the recorder merged a wake-up with the command before it
 run 20261229-40/opcodes-key-a-20
 run 20261229-40/opcodes-key-a-30
 run 20261229-40/opcodes-key-a-40
@@ -508,8 +509,8 @@ run 20261229-40/value-zero
 run 20261229-40/value-negative
 run 20261229-40/value-largest
 run 20261229-40/value-smallest
-until 20261229-40/value-malformed 131 the recorder merged a wake-up with the command before it
-until 20261229-40/value-order 136 the recorder merged a wake-up with the command before it
+except 20261229-40/value-malformed 131 the recorder merged a wake-up with the command before it
+except 20261229-40/value-order 136,201,224,247 the recorder merged a wake-up with the command before it
 block 04 404142434445464748494A4B4C4D4E4F
 block 05 505152535455565758595A5B5C5D5E5F
 block 08 09000000F6FFFFFF0900000008F708F7
@@ -532,7 +533,7 @@ run 20261229-40/access-t1-d4-a
 run 20261229-40/access-t1-d4-b
 block 08 09000000F6FFFFFF0900000008F708F7
 block 0B FFFFFFFFFFFFF870F069B0B1B2B3B4B5
-until 20261229-40/access-t1-d5-a 97 the recorder merged a wake-up with the command before it
+except 20261229-40/access-t1-d5-a 97 the recorder merged a wake-up with the command before it
 run 20261229-40/access-t1-d5-b
 block 0B FFFFFFFFFFFF88778769B0B1B2B3B4B5
 run 20261229-40/access-t1-d6-a

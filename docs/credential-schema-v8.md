@@ -73,11 +73,12 @@ Text joins the names with `, ` in the order of their bits.
 | `0200` | `FullCounterTakesZero` | Ultralight C |
 | `0400` | `RefusesWith5` | Classic |
 | `0800` | `Gen1aBackdoor` | Classic |
-| `1000` | `DamageEndsSession` | Classic |
+| `1000` | `SilentOnDamage` | Classic |
 | `2000` | `HasBackdoorKey` | Classic |
 | `4000` | `HiddenSectors` | Classic 1K with 72 blocks |
 | `8000` | `LooseOpcodes` | Classic |
-| `10000` | `RefusesDamage` | Classic, not with `DamageEndsSession` |
+| `10000` | `RefusesInClear` | Classic, not with `SilentOnDamage` |
+| `20000` | `Fm11rf32n` | Classic, only with `SilentOnDamage` and `LooseOpcodes` |
 
 "Classic" includes Mini. `src/dfc_mfc.h`, `src/dfc_mfu.h` and `src/dfc_mfp.h` say
 what each one does. A flag or name that a reader does not know is unsupported.

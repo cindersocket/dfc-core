@@ -337,12 +337,19 @@ static MunitResult test_rules(const MunitParameter params[], void* data) {
         for(uint32_t bit = 0; bit < DFC_MIFARE_BEHAVIOR_COUNT; bit++) {
             if(shape->behavior >> bit & 1 || (bit < 2 && (classic || is_plus))) continue;
             // A Classic may have either of these, but not both.
-            const uint32_t damage = DFC_MIFARE_DAMAGE_ENDS_SESSION | DFC_MIFARE_REFUSES_DAMAGE;
+            const uint32_t damage = DFC_MIFARE_SILENT_ON_DAMAGE | DFC_MIFARE_REFUSES_IN_CLEAR;
             if(classic && (1u << bit & damage)) {
                 REFUSES(bad.behavior |= damage);
                 continue;
             }
             REFUSES(bad.behavior = 1u << bit);
+        }
+        // An FM11RF32N builds on both other Fudan marks, and cannot do without either.
+        if(classic) {
+            const uint32_t fudan = DFC_MIFARE_LOOSE_OPCODES | DFC_MIFARE_SILENT_ON_DAMAGE;
+            const uint32_t others = shape->behavior & ~(fudan | DFC_MIFARE_REFUSES_IN_CLEAR);
+            REFUSES(bad.behavior = others | DFC_MIFARE_FM11RF32N | DFC_MIFARE_LOOSE_OPCODES);
+            REFUSES(bad.behavior = others | DFC_MIFARE_FM11RF32N | DFC_MIFARE_SILENT_ON_DAMAGE);
         }
         if(is_plus) {
             plus.level = 2;
