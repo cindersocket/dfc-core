@@ -7,7 +7,7 @@
 #include <string.h>
 
 #include "dfc_base.h"
-#include "dfc_mifare.h"
+#include "dfc_mifare_file.h"
 #include "dfc_port_ffi.h"
 
 uint32_t dfc_ffi_mifare_abi_version(void) {
@@ -29,26 +29,43 @@ _Static_assert(DFC_FFI_MIFARE_ULTRALIGHT_EV1 == DfcMifareUltralightEv1, "type va
 _Static_assert(DFC_FFI_MIFARE_ULTRALIGHT_AES == DfcMifareUltralightAes, "type values drifted");
 _Static_assert(DFC_FFI_MIFARE_PLUS == DfcMifarePlus, "type values drifted");
 
-// The largest image: 256 blocks of 16 octets.
-#define IMAGE_MAX  4096
-// The most sectors: those of a 4K card.
-#define SECTOR_MAX 40
+#define SAME_BEHAVIOR(name) \
+    _Static_assert(DFC_FFI_MIFARE_##name == DFC_MIFARE_##name, "behavior values drifted")
+SAME_BEHAVIOR(WEAK_NONCE);
+SAME_BEHAVIOR(STATIC_NONCE);
+SAME_BEHAVIOR(READABLE_KEY_B_HAS_ACCESS);
+SAME_BEHAVIOR(CHALLENGE_PAST_END);
+SAME_BEHAVIOR(SET_MOD_TYPE);
+SAME_BEHAVIOR(REFUSES_FAILED_LOGIN);
+SAME_BEHAVIOR(REFUSES_UNKNOWN_COMMANDS);
+SAME_BEHAVIOR(HAS_LEVEL2);
+SAME_BEHAVIOR(REFUSES_READ_SIGNATURE);
+SAME_BEHAVIOR(FULL_COUNTER_TAKES_ZERO);
+SAME_BEHAVIOR(REFUSES_WITH_5);
+SAME_BEHAVIOR(GEN1A_BACKDOOR);
+SAME_BEHAVIOR(DAMAGE_ENDS_SESSION);
+SAME_BEHAVIOR(HAS_BACKDOOR_KEY);
+SAME_BEHAVIOR(HIDDEN_SECTORS);
+SAME_BEHAVIOR(LOOSE_OPCODES);
+
+_Static_assert(DFC_FFI_MIFARE_ATS_MAX == DFC_MFP_ATS_MAX, "ATS length drifted");
+_Static_assert(
+    sizeof(DfcMfpRecord) == DFC_FFI_MIFARE_PLUS_RECORD_LENGTH,
+    "Plus record layout drifted");
+// The signature sits after the version here, and in a field of its own in a file.
+#define SIGNATURE_LENGTH sizeof(((DfcMfuRecord*)0)->signature)
+_Static_assert(
+    DFC_MIFARE_ULTRALIGHT_STATE_LENGTH + SIGNATURE_LENGTH ==
+        DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH,
+    "Ultralight record layout drifted");
 
 struct DfcFfiMifare {
     DfcMifare card;
+    DfcMifareFile file;
     DfcFfiRandomCallback random;
     void* random_context;
-    size_t image_length;
-#if DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI
-    uint16_t nested_seeds[SECTOR_MAX];
-#endif
-#if DFC_ENABLE_ULTRALIGHT_FAMILY
-    DfcMfuRecord ultralight_record;
-#endif
-#if DFC_ENABLE_MIFARE_PLUS
-    DfcMfpRecord plus_record;
-#endif
-    uint8_t image[];
+    size_t octets_length;
+    uint8_t octets[]; // The image, then the record of a Plus
 };
 
 static size_t record_length(DfcMifareType type) {
@@ -63,205 +80,64 @@ static size_t record_length(DfcMifareType type) {
     }
 }
 
-#if DFC_ENABLE_CRYPTO1
-// What genuine silicon does, at level 1 of a Plus as well.
-#define CRYPTO1_BEHAVIOR                                                            \
-    (DFC_FFI_MIFARE_WEAK_NONCE | DFC_FFI_MIFARE_STATIC_NONCE |                      \
-     DFC_FFI_MIFARE_READABLE_KEY_B_HAS_ACCESS | DFC_FFI_MIFARE_CHALLENGE_PAST_END | \
-     DFC_FFI_MIFARE_SET_MOD_TYPE | DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN)
-// What clones and magic cards add. None is known to pose as a Plus.
-#define CLASSIC_BEHAVIOR                                                                \
-    (CRYPTO1_BEHAVIOR | DFC_FFI_MIFARE_REFUSES_WITH_5 | DFC_FFI_MIFARE_GEN1A_BACKDOOR | \
-     DFC_FFI_MIFARE_DAMAGE_ENDS_SESSION | DFC_FFI_MIFARE_HAS_BACKDOOR_KEY |             \
-     DFC_FFI_MIFARE_HIDDEN_SECTORS | DFC_FFI_MIFARE_LOOSE_OPCODES)
-
-static bool classic_behavior(const DfcFfiMifareOptions* options, DfcMfcBehavior* behavior) {
-    uint32_t flags = options->behavior;
-    bool weak = flags & DFC_FFI_MIFARE_WEAK_NONCE;
-    bool fixed = flags & DFC_FFI_MIFARE_STATIC_NONCE;
-    if(weak && fixed) return false;
-    *behavior = (DfcMfcBehavior){
-        .nonce = weak  ? DfcMfcNonceWeak :
-                 fixed ? DfcMfcNonceStatic :
-                         DfcMfcNonceRandom,
-        .static_nonce = options->static_nonce,
-        .static_nonce_b = options->static_nonce_b,
-        .readable_key_b_has_access = flags & DFC_FFI_MIFARE_READABLE_KEY_B_HAS_ACCESS,
-        .refuses_failed_login = flags & DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN,
-        .challenge_past_end = flags & DFC_FFI_MIFARE_CHALLENGE_PAST_END,
-        .set_mod_type = flags & DFC_FFI_MIFARE_SET_MOD_TYPE,
-        .refuses_with_5 = flags & DFC_FFI_MIFARE_REFUSES_WITH_5,
-        .gen1a_backdoor = flags & DFC_FFI_MIFARE_GEN1A_BACKDOOR,
-        .damage_ends_session = flags & DFC_FFI_MIFARE_DAMAGE_ENDS_SESSION,
-        .loose_opcodes = flags & DFC_FFI_MIFARE_LOOSE_OPCODES,
-        .has_backdoor_key = flags & DFC_FFI_MIFARE_HAS_BACKDOOR_KEY,
-    };
-    memcpy(behavior->backdoor_key, options->backdoor_key, sizeof(behavior->backdoor_key));
-    return true;
-}
-#endif
-
-#if DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI
-static size_t sector_count(size_t blocks) {
-    return blocks <= 128 ? blocks / 4 : 32 + (blocks - 128) / 16;
-}
-
-static bool open_classic(
-    DfcFfiMifare* card,
-    const DfcFfiMifareOptions* options,
-    const DfcTypeAIdentity* identity) {
-    DfcMfcConfig config = {
-        .identity = *identity,
-        .type = options->type == DfcMifareMini      ? DfcMfcMini :
-                options->type == DfcMifareClassic1K ? DfcMfc1K :
-                                                      DfcMfc4K,
-        .memory = card->image,
-        .block_count = options->image_length / DFC_MFC_BLOCK_LENGTH,
-        .hidden_sectors = options->behavior & DFC_FFI_MIFARE_HIDDEN_SECTORS,
-    };
-    if(options->nested_seed_count) {
-        if(!options->nested_seeds ||
-           options->nested_seed_count != sector_count(config.block_count) ||
-           options->nested_seed_count > SECTOR_MAX)
-            return false;
-        memcpy(
-            card->nested_seeds,
-            options->nested_seeds,
-            options->nested_seed_count * sizeof(card->nested_seeds[0]));
-        config.nested_seeds = card->nested_seeds;
-    }
-    return options->image_length % DFC_MFC_BLOCK_LENGTH == 0 &&
-           (options->behavior & ~(uint32_t)CLASSIC_BEHAVIOR) == 0 &&
-           classic_behavior(options, &config.behavior) &&
-           dfc_mifare_init_classic(&card->card, &config);
-}
-#endif
-
-#if DFC_ENABLE_ULTRALIGHT_FAMILY
-#define ULTRALIGHT_BEHAVIOR \
-    (DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN | DFC_FFI_MIFARE_REFUSES_UNKNOWN_COMMANDS)
-#define ULTRALIGHT_C_BEHAVIOR \
-    (DFC_FFI_MIFARE_REFUSES_READ_SIGNATURE | DFC_FFI_MIFARE_FULL_COUNTER_TAKES_ZERO)
-
 static bool load_ultralight_record(DfcMfuRecord* record, const uint8_t* data) {
-    memcpy(record->version, data, 8);
-    memcpy(record->signature, data + 8, 48);
-    record->signature_lock = data[56];
-    data += 57;
-    for(size_t i = 0; i < DFC_MFU_COUNTERS; i++, data += 3)
-        record->counters[i] = (uint32_t)data[0] | (uint32_t)data[1] << 8 | (uint32_t)data[2] << 16;
-    for(size_t i = 0; i < DFC_MFU_COUNTERS; i++, data++) {
-        if(*data > 1) return false;
-        record->counter_torn[i] = *data != 0;
-    }
-    for(size_t i = 0; i < 2; i++, data += 2)
-        record->failed_logins[i] = (uint16_t)(data[0] | data[1] << 8);
-    return record->signature_lock <= DfcMfuSignatureFrozen;
+    uint8_t state[DFC_MIFARE_ULTRALIGHT_STATE_LENGTH];
+    memcpy(state, data, 8);
+    memcpy(record->signature, data + 8, SIGNATURE_LENGTH);
+    memcpy(state + 8, data + 8 + SIGNATURE_LENGTH, sizeof(state) - 8);
+    return dfc_mifare_ultralight_state_load(record, state);
 }
 
 static void store_ultralight_record(const DfcMfuRecord* record, uint8_t* data) {
-    memcpy(data, record->version, 8);
-    memcpy(data + 8, record->signature, 48);
-    data[56] = record->signature_lock;
-    data += 57;
-    for(size_t i = 0; i < DFC_MFU_COUNTERS; i++, data += 3) {
-        data[0] = (uint8_t)record->counters[i];
-        data[1] = (uint8_t)(record->counters[i] >> 8);
-        data[2] = (uint8_t)(record->counters[i] >> 16);
-    }
-    for(size_t i = 0; i < DFC_MFU_COUNTERS; i++)
-        *data++ = record->counter_torn[i];
-    for(size_t i = 0; i < 2; i++, data += 2) {
-        data[0] = (uint8_t)record->failed_logins[i];
-        data[1] = (uint8_t)(record->failed_logins[i] >> 8);
-    }
+    uint8_t state[DFC_MIFARE_ULTRALIGHT_STATE_LENGTH];
+    dfc_mifare_ultralight_state_store(record, state);
+    memcpy(data, state, 8);
+    memcpy(data + 8, record->signature, SIGNATURE_LENGTH);
+    memcpy(data + 8 + SIGNATURE_LENGTH, state + 8, sizeof(state) - 8);
 }
 
-static bool open_ultralight(
-    DfcFfiMifare* card,
-    const DfcFfiMifareOptions* options,
-    const DfcTypeAIdentity* identity) {
-    uint32_t allowed = ULTRALIGHT_BEHAVIOR;
-    if(options->type == DFC_FFI_MIFARE_ULTRALIGHT_C) allowed |= ULTRALIGHT_C_BEHAVIOR;
-    const DfcMfuConfig config = {
-        .identity = *identity,
-        .type = (DfcMfuType)(options->type - DfcMifareUltralight + DfcMfuOriginal),
-        .behavior =
-            {
-                .refuses_unknown_commands = options->behavior &
-                                            DFC_FFI_MIFARE_REFUSES_UNKNOWN_COMMANDS,
-                .refuses_failed_login = options->behavior & DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN,
-                .refuses_read_signature = options->behavior &
-                                          DFC_FFI_MIFARE_REFUSES_READ_SIGNATURE,
-                .full_counter_takes_zero = options->behavior &
-                                           DFC_FFI_MIFARE_FULL_COUNTER_TAKES_ZERO,
-            },
-        .memory = card->image,
-        .page_count = options->image_length / DFC_MFU_PAGE_LENGTH,
-        .record = &card->ultralight_record,
+// `file` describes the card in terms of the caller's options, whose image and
+// record are already in `card`.
+static bool describe(DfcFfiMifare* card, const DfcFfiMifareOptions* options) {
+    DfcMifareFile* file = &card->file;
+    *file = (DfcMifareFile){
+        .card_type = dfc_mifare_card_type((DfcMifareType)options->type),
+        .uid_provenance = DfcUidProvenanceUnknown,
+        .identity = {.uid_length = options->uid_length, .sak = options->sak},
+        .behavior = options->behavior,
+        .memory = card->octets,
+        .memory_length = options->image_length,
     };
-    return options->image_length % DFC_MFU_PAGE_LENGTH == 0 &&
-           (options->behavior & ~allowed) == 0 &&
-           (options->record_length == 0 ||
-            load_ultralight_record(&card->ultralight_record, options->record)) &&
-           dfc_mifare_init_ultralight(&card->card, &config);
-}
-#endif
-
-#if DFC_ENABLE_MIFARE_PLUS
-// Octets throughout, so the record is its own flat form.
-_Static_assert(
-    sizeof(DfcMfpRecord) == DFC_FFI_MIFARE_PLUS_RECORD_LENGTH,
-    "Plus record layout drifted");
-_Static_assert(DFC_FFI_MIFARE_ATS_MAX == DFC_MFP_ATS_MAX, "ATS length drifted");
-
-#define PLUS_BEHAVIOR (CRYPTO1_BEHAVIOR | DFC_FFI_MIFARE_HAS_LEVEL2)
-
-static bool open_plus(
-    DfcFfiMifare* card,
-    const DfcFfiMifareOptions* options,
-    const DfcTypeAIdentity* identity) {
-    DfcMfpConfig config = {
-        .identity = *identity,
-        .has_level2 = options->behavior & DFC_FFI_MIFARE_HAS_LEVEL2,
-        .memory = card->image,
-        .block_count = options->image_length / DFC_MFC_BLOCK_LENGTH,
-        .record = &card->plus_record,
-    };
-    memcpy(config.ats, options->ats, sizeof(config.ats));
-    memcpy(&card->plus_record, options->record, sizeof(card->plus_record));
-    return options->image_length % DFC_MFC_BLOCK_LENGTH == 0 &&
-           (options->behavior & ~(uint32_t)PLUS_BEHAVIOR) == 0 &&
-           classic_behavior(options, &config.classic) &&
-           dfc_mifare_init_plus(&card->card, &config);
-}
-#endif
-
-static bool open_card(DfcFfiMifare* card, const DfcFfiMifareOptions* options) {
-    DfcTypeAIdentity identity = {.uid_length = options->uid_length, .sak = options->sak};
-    memcpy(identity.uid, options->uid, sizeof(identity.uid));
-    memcpy(identity.atqa, options->atqa, sizeof(identity.atqa));
-    switch(options->type) {
-#if DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI
-    case DFC_FFI_MIFARE_MINI:
-    case DFC_FFI_MIFARE_CLASSIC_1K:
-    case DFC_FFI_MIFARE_CLASSIC_4K:
-        return open_classic(card, options, &identity);
-#endif
-#if DFC_ENABLE_ULTRALIGHT_FAMILY
-    case DFC_FFI_MIFARE_ULTRALIGHT:
-    case DFC_FFI_MIFARE_ULTRALIGHT_C:
-    case DFC_FFI_MIFARE_ULTRALIGHT_EV1:
-    case DFC_FFI_MIFARE_ULTRALIGHT_AES:
-        return open_ultralight(card, options, &identity);
-#endif
-#if DFC_ENABLE_MIFARE_PLUS
-    case DFC_FFI_MIFARE_PLUS:
-        return open_plus(card, options, &identity);
-#endif
-    default:
-        return false;
+    if(options->uid_length > sizeof(options->uid)) return false;
+    memcpy(file->identity.uid, options->uid, options->uid_length);
+    memcpy(file->identity.atqa, options->atqa, sizeof(file->identity.atqa));
+    // Options that do not apply are ignored rather than refused.
+    if(options->behavior & DFC_FFI_MIFARE_STATIC_NONCE) {
+        file->static_nonce = options->static_nonce;
+        file->static_nonce_b = options->static_nonce_b;
     }
+    if(options->behavior & DFC_FFI_MIFARE_HAS_BACKDOOR_KEY)
+        memcpy(file->backdoor_key, options->backdoor_key, sizeof(file->backdoor_key));
+    if(options->nested_seed_count) {
+        if(!options->nested_seeds || options->nested_seed_count > DFC_MIFARE_SECTORS_MAX)
+            return false;
+        file->nested_seed_count = (uint8_t)options->nested_seed_count;
+        memcpy(
+            file->nested_seeds,
+            options->nested_seeds,
+            options->nested_seed_count * sizeof(file->nested_seeds[0]));
+    }
+    if(options->type == DFC_FFI_MIFARE_PLUS) {
+        file->identity.sak = 0;
+        file->plus = (DfcMfpRecord*)(card->octets + options->image_length);
+        memcpy(file->plus, options->record, sizeof(*file->plus));
+        size_t ats = options->ats[0];
+        if(ats > sizeof(file->ats)) return false;
+        if(ats > 1) memcpy(file->ats, options->ats, ats);
+        return true;
+    }
+    return options->record_length == 0 ||
+           load_ultralight_record(&file->ultralight, options->record);
 }
 
 int32_t dfc_ffi_mifare_create(const DfcFfiMifareOptions* options, DfcFfiMifare** out) {
@@ -269,17 +145,20 @@ int32_t dfc_ffi_mifare_create(const DfcFfiMifareOptions* options, DfcFfiMifare**
     *out = NULL;
     if(!options || options->type >= DfcMifareTypeCount) return DFC_FFI_INVALID_ARGUMENT;
     if((dfc_mifare_types() >> options->type & 1) == 0) return DFC_FFI_UNSUPPORTED;
-    if(!options->image || options->image_length == 0 || options->image_length > IMAGE_MAX ||
+    if(!options->image || options->image_length == 0 ||
+       options->image_length > DFC_MIFARE_MEMORY_MAX ||
        options->record_length != record_length((DfcMifareType)options->type) ||
        (options->record_length != 0) != (options->record != NULL))
         return DFC_FFI_INVALID_ARGUMENT;
-    DfcFfiMifare* card = calloc(1, sizeof(*card) + options->image_length);
+    size_t octets = options->image_length +
+                    (options->type == DFC_FFI_MIFARE_PLUS ? options->record_length : 0);
+    DfcFfiMifare* card = calloc(1, sizeof(*card) + octets);
     if(!card) return DFC_FFI_OUT_OF_MEMORY;
-    card->image_length = options->image_length;
-    memcpy(card->image, options->image, options->image_length);
+    card->octets_length = octets;
+    memcpy(card->octets, options->image, options->image_length);
     card->random = options->random;
     card->random_context = options->random_context;
-    if(!open_card(card, options)) {
+    if(!describe(card, options) || dfc_mifare_file_open(&card->file, &card->card) != DfcModelOk) {
         dfc_ffi_mifare_free(card);
         return DFC_FFI_INVALID_ARGUMENT;
     }
@@ -289,7 +168,7 @@ int32_t dfc_ffi_mifare_create(const DfcFfiMifareOptions* options, DfcFfiMifare**
 
 void dfc_ffi_mifare_free(DfcFfiMifare* card) {
     if(!card) return;
-    dfc_secure_wipe(card, sizeof(*card) + card->image_length);
+    dfc_secure_wipe(card, sizeof(*card) + card->octets_length);
     free(card);
 }
 
@@ -348,10 +227,10 @@ int32_t dfc_ffi_mifare_export_image(
     size_t capacity,
     size_t* length) {
     if(!length) return DFC_FFI_INVALID_ARGUMENT;
-    *length = card ? card->image_length : 0;
+    *length = card ? card->file.memory_length : 0;
     if(!card || (!out && capacity)) return DFC_FFI_INVALID_ARGUMENT;
     if(capacity < *length) return DFC_FFI_BUFFER_TOO_SMALL;
-    memcpy(out, card->image, *length);
+    memcpy(out, card->file.memory, *length);
     return DFC_FFI_OK;
 }
 
@@ -365,15 +244,10 @@ int32_t dfc_ffi_mifare_export_record(
     if(!card || (!out && capacity)) return DFC_FFI_INVALID_ARGUMENT;
     if(capacity < *length) return DFC_FFI_BUFFER_TOO_SMALL;
     if(*length == 0) return DFC_FFI_OK;
-#if DFC_ENABLE_MIFARE_PLUS
-    if(card->card.type == DfcMifarePlus) {
-        memcpy(out, &card->plus_record, *length);
-        return DFC_FFI_OK;
-    }
-#endif
-#if DFC_ENABLE_ULTRALIGHT_FAMILY
-    store_ultralight_record(&card->ultralight_record, out);
-#endif
+    if(card->file.plus)
+        memcpy(out, card->file.plus, *length);
+    else
+        store_ultralight_record(&card->file.ultralight, out);
     return DFC_FFI_OK;
 }
 

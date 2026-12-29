@@ -5,7 +5,7 @@
 
 // File type codes, from the table in section 1.5.
 
-#if DFC_ENABLE_TEXT_CODEC
+#if DFC_ENABLE_TEXT_CODEC && DFC_ENABLE_DESFIRE
 
 bool dfc_credential_content_is_binary(const uint8_t* content, size_t len) {
     return content && len > 0 && content[0] == DFC_DER_CREDENTIAL_TAG;
@@ -28,7 +28,6 @@ bool dfc_credential_content_is_binary(const uint8_t* content, size_t len) {
 #define KEY_MAX    DFC_TEXT_KEY_MAX
 
 static const char* const GENERATION_NAMES[] = {"EV1", "EV2", "EV3"};
-static const char* const PROVENANCE_NAMES[] = {"Real", "Random", "Unknown"};
 static const char* const AUTH_NAMES[] = {"D40", "ISO", "AES"};
 static const char* const AUTH_COMMAND_NAMES[] =
     {"D40", "ISO", "AES", "EV2First", "EV2NonFirst", "ISO7816"};
@@ -927,6 +926,18 @@ static bool parse_picc(DfcTextReader* p) {
     return true;
 }
 
+static bool parse_extensions(DfcTextReader* p, DfcExtensions* extensions) {
+#if DFC_EXTENSION_CAPACITY > 0
+    uint8_t* out = extensions->data;
+#else
+    uint8_t* out = NULL;
+#endif
+    size_t length = 0;
+    if(!dfc_text_opt_extensions(p, out, DFC_EXTENSION_CAPACITY, &length)) return false;
+    extensions->length = (uint16_t)length;
+    return true;
+}
+
 // Fills `credential` in place. Like the binary decoder, it is only reached
 // through its public entry point, which owns the failure contract.
 static DfcTextStatus parse_credential(
@@ -957,22 +968,9 @@ static DfcTextStatus parse_credential(
     dfc_credential_clear(credential);
 
     do {
-        if(!dfc_text_prescan(&p)) break;
-
+        if(!dfc_text_header(&p)) break;
+        unsigned format_version = p.format_version;
         DfcTextLine l;
-        if(!dfc_text_required(&p, "Filetype", &l)) break;
-        if(l.value_len != 14 || memcmp(l.value, "DFC Credential", 14) != 0) {
-            dfc_text_fail(&p, l.number, "Filetype shall be 'DFC Credential'");
-            break;
-        }
-        if(!dfc_text_required(&p, "Version", &l)) break;
-        if(l.value_len != 1 || l.value[0] < '0' + DFC_MIN_READ_FORMAT_VERSION ||
-           l.value[0] > '0' + DFC_FORMAT_VERSION) {
-            dfc_text_fail_class(&p, DfcTextUnsupported, l.number, "Version shall be 4 to 8");
-            break;
-        }
-        unsigned format_version = (unsigned)(l.value[0] - '0');
-        p.format_version = format_version;
         if(format_version >= 8 && dfc_text_peek_line(&p, &l) && l.key_len == 9 &&
            memcmp(l.key, "Card Type", 9) == 0) {
             dfc_text_fail_class(&p, DfcTextUnsupported, l.number, "not a DESFire card");
@@ -1004,7 +1002,7 @@ static DfcTextStatus parse_credential(
             break;
         }
         credential->uid_len = (uint8_t)uid_len;
-        if(!dfc_text_req_token(&p, "UID Provenance", PROVENANCE_NAMES, 3, &index)) break;
+        if(!dfc_text_req_token(&p, "UID Provenance", dfc_text_provenance_names, 3, &index)) break;
         credential->card.uid_provenance = (DfcUidProvenance)index;
         if(!parse_static_signature(&p)) break;
         if(format_version >= 5) {
@@ -1047,7 +1045,7 @@ static DfcTextStatus parse_credential(
         if(!parse_picc(&p)) break;
         if(!parse_files(&p, "PICC", DFC_FILE_OWNER_PICC)) break;
         if(!parse_applications(&p)) break;
-        if(format_version >= 8 && !dfc_text_opt_extensions(&p, &credential->extensions)) break;
+        if(format_version >= 8 && !parse_extensions(&p, &credential->extensions)) break;
 
         if(!dfc_text_finish(&p)) break;
     } while(false);
@@ -1355,7 +1353,7 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
     dfc_text_put_line(w, "Card Generation", GENERATION_NAMES[c->card.generation - 1]);
     dfc_text_put_uint(w, "Card Storage", c->card.storage);
     dfc_text_put_hex(w, "UID", c->uid, c->uid_len);
-    dfc_text_put_line(w, "UID Provenance", PROVENANCE_NAMES[c->card.uid_provenance]);
+    dfc_text_put_line(w, "UID Provenance", dfc_text_provenance_names[c->card.uid_provenance]);
 #if DFC_ENABLE_STATIC_SIGNATURE
     if(c->picc_has_static_signature) {
         dfc_text_put_hex(
@@ -1543,7 +1541,13 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
             dfc_text_put_bool(w, key, true);
         }
     }
-    if(!dfc_text_put_extensions(w, &c->extensions)) return DfcTextCapacity;
+#if DFC_EXTENSION_CAPACITY > 0
+    if(c->extensions.length <= DFC_EXTENSION_CAPACITY) {
+        dfc_text_put_extensions(w, c->extensions.data, c->extensions.length);
+        return DfcTextOk;
+    }
+#endif
+    if(c->extensions.length) return DfcTextCapacity;
     return DfcTextOk;
 }
 

@@ -164,7 +164,7 @@ REDUCED_TESTS := $(REDUCED_PROFILE_TEST) $(REDUCED_READER_TEST) $(REDUCED_FORMAT
 TESTS += test_dfc_ev2_capabilities test_dfc_static_signature
 
 # MIFARE cards are off by default, so only their own suites turn them on.
-MIFARE_TESTS := test_dfc_mfc test_dfc_mfp test_dfc_mfu test_dfc_mifare_replay
+MIFARE_TESTS := test_dfc_mfc test_dfc_mfp test_dfc_mfu test_dfc_mifare_file test_dfc_mifare_replay
 TESTS += $(MIFARE_TESTS)
 MIFARE_FLAGS := -DDFC_ENABLE_MIFARE_CLASSIC=1 -DDFC_ENABLE_MIFARE_MINI=1 \
 	-DDFC_ENABLE_MIFARE_ULTRALIGHT=1 -DDFC_ENABLE_MIFARE_ULTRALIGHT_C=1 \
@@ -484,7 +484,8 @@ coverage-instrumented: $(COVERAGE_TESTS) $(CONFORMANCE_COVERAGE_RUNNER) $(CONFOR
 
 $(FUZZ_DIR)/fuzz_dfc_codecs: fuzz_dfc_codecs.c $(CORE_SRC) $(HOST_SRC) $(CRYPTO_SRC)
 	mkdir -p $(FUZZ_DIR)
-	$(CC) $(CFLAGS) $(FUZZ_FLAGS) -o $@ $^ $(LDFLAGS) -fsanitize=fuzzer,address,undefined
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) $(FUZZ_FLAGS) -o $@ $^ $(LDFLAGS) \
+		-fsanitize=fuzzer,address,undefined
 
 $(FUZZ_DIR)/fuzz_dfc_mifare: fuzz_dfc_mifare.c $(CORE_SRC) $(HOST_SRC) $(CRYPTO_SRC)
 	mkdir -p $(FUZZ_DIR)

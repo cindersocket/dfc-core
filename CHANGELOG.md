@@ -8,6 +8,8 @@
 - Advance credential writers to version 8, with a card type any loader can read
   through `dfc_file_probe` and optional extension fields that survive a save.
   Versions 4 through 7 still load.
+- Store MIFARE Classic, Mini, Ultralight and Plus cards in `.dfc` and `.dfcb`
+  files. `DFC_ENABLE_MIFARE_FILES` builds the format, with any MIFARE card or alone.
 - Compile `tlv.c` of tiny-crypto-c with either crypto backend. An mbedTLS build
   now needs that source too.
 - Add `DFC_ENABLE_DESFIRE`, on by default, so a build can leave DESFire out.

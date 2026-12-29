@@ -42,6 +42,10 @@ typedef struct {
 // and returns false to abort (for example on a storage error).
 typedef bool (*DfcTextSink)(void* context, const char* data, size_t len);
 
+// The other way: gives the next octets, up to `capacity`, and zero at the end.
+// Returns false on a storage error.
+typedef bool (*DfcTextSource)(void* context, char* out, size_t capacity, size_t* length);
+
 #if DFC_ENABLE_TEXT_CODEC
 
 const char* dfc_text_status_name(DfcTextStatus status);
@@ -59,6 +63,14 @@ typedef struct {
     size_t len;
     void* model; // For the grammar that uses this reader
     unsigned format_version;
+
+    // Set to read a file piece by piece. `text` then points at `window`, which
+    // holds the octets from the cursor on, and must fit the longest line.
+    DfcTextSource source;
+    void* source_context;
+    char* window;
+    size_t window_capacity;
+    bool source_ended;
 
     // Significant lines seen, and how many of them a rule claimed. Every claim
     // targets a distinct key, so equality at the end means every line was
@@ -84,7 +96,8 @@ bool dfc_text_fail_class(DfcTextReader* p, DfcTextStatus status, size_t line, co
 bool dfc_text_raw_line(const DfcTextReader* p, size_t* pos, const char** start, size_t* n);
 bool dfc_text_line_is_skipped(const char* s, size_t n);
 bool dfc_text_split_line(DfcTextReader* p, const char* s, size_t n, size_t number, DfcTextLine* out);
-bool dfc_text_prescan(DfcTextReader* p);
+// Filetype and Version, which start every file. Sets `format_version`.
+bool dfc_text_header(DfcTextReader* p);
 bool dfc_text_peek_line(DfcTextReader* p, DfcTextLine* out);
 bool dfc_text_lookup(DfcTextReader* p, const char* key, DfcTextLine* out, bool claim);
 bool dfc_text_required(DfcTextReader* p, const char* key, DfcTextLine* out);
@@ -124,7 +137,7 @@ bool dfc_text_req_token(
     size_t count,
     size_t* index);
 // The optional rows of `Extension Data`, which end a file.
-bool dfc_text_opt_extensions(DfcTextReader* p, DfcExtensions* extensions);
+bool dfc_text_opt_extensions(DfcTextReader* p, uint8_t* out, size_t capacity, size_t* length);
 bool dfc_text_finish(DfcTextReader* p);
 
 // Collects text, or counts it when `buf` is NULL. Sticky overflow, so one check
@@ -148,7 +161,9 @@ void dfc_text_put_uint(DfcTextWriter* w, const char* key, uint32_t value);
 void dfc_text_put_int(DfcTextWriter* w, const char* key, int32_t value);
 void dfc_text_put_hex(DfcTextWriter* w, const char* key, const uint8_t* bytes, size_t n);
 void dfc_text_put_bool(DfcTextWriter* w, const char* key, bool value);
-// False when this build does not hold them.
-bool dfc_text_put_extensions(DfcTextWriter* w, const DfcExtensions* extensions);
+void dfc_text_put_extensions(DfcTextWriter* w, const uint8_t* data, size_t length);
+
+// What both directions of every grammar use.
+extern const char* const dfc_text_provenance_names[3];
 
 #endif // DFC_ENABLE_TEXT_CODEC

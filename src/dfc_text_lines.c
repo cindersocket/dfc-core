@@ -11,6 +11,8 @@
 
 #if DFC_ENABLE_TEXT_CODEC
 
+const char* const dfc_text_provenance_names[3] = {"Real", "Random", "Unknown"};
+
 const char* dfc_text_status_name(DfcTextStatus status) {
     return dfc_der_status_name(status);
 }
@@ -97,7 +99,7 @@ bool dfc_text_split_line(
 
 // Validate every line once, count the significant ones, and check that the two
 // header keys lead (section 2.1.3).
-bool dfc_text_prescan(DfcTextReader* p) {
+static bool prescan(DfcTextReader* p) {
     size_t pos = 0;
     size_t number = 0;
     DfcTextLine first = {0}, second = {0};
@@ -121,6 +123,48 @@ bool dfc_text_prescan(DfcTextReader* p) {
     return true;
 }
 
+bool dfc_text_header(DfcTextReader* p) {
+    DfcTextLine l;
+    if(!p->source && !prescan(p)) return false;
+    if(!dfc_text_required(p, "Filetype", &l)) return false;
+    if(l.value_len != 14 || memcmp(l.value, "DFC Credential", 14) != 0)
+        return dfc_text_fail(p, l.number, "Filetype shall be 'DFC Credential'");
+    if(!dfc_text_required(p, "Version", &l)) return false;
+    if(l.value_len != 1 || l.value[0] < '0' + DFC_MIN_READ_FORMAT_VERSION ||
+       l.value[0] > '0' + DFC_FORMAT_VERSION)
+        return dfc_text_fail_class(p, DfcTextUnsupported, l.number, "Version shall be 4 to 8");
+    p->format_version = (unsigned)(l.value[0] - '0');
+    return true;
+}
+
+// Fetches until the window holds a whole line from `*pos` on, or the file ends.
+// Lines before `*pos`, the last of them `number`, are dropped.
+static bool fill_window(DfcTextReader* p, size_t* pos, size_t number) {
+    while(!p->source_ended && !memchr(p->text + *pos, '\n', p->len - *pos)) {
+        if(*pos) {
+            p->len -= *pos;
+            memmove(p->window, p->window + *pos, p->len);
+            *pos = 0;
+            p->cursor_pos = 0;
+            p->cursor_line = number;
+            p->last_key = NULL;
+        }
+        if(p->len == p->window_capacity) {
+            // Only the first octet of a comment matters.
+            if(p->window[0] != '#') return dfc_text_fail(p, number + 1, "the line is too long");
+            p->len = 1;
+        }
+        size_t added = 0;
+        if(!p->source(p->source_context, p->window + p->len, p->window_capacity - p->len, &added) ||
+           added > p->window_capacity - p->len)
+            return dfc_text_fail_class(
+                p, DfcTextCapacity, number + 1, "the file could not be read");
+        if(added == 0) p->source_ended = true;
+        p->len += added;
+    }
+    return true;
+}
+
 // Peek at the next significant line. Grammar rules request keys in wire order,
 // so valid documents are consumed in one forward pass rather than rescanned
 // from byte zero for every field.
@@ -134,6 +178,7 @@ bool dfc_text_peek_line(DfcTextReader* p, DfcTextLine* out) {
     while(true) {
         const char* s;
         size_t n;
+        if(p->source && !fill_window(p, &pos, number)) return false;
         if(!dfc_text_raw_line(p, &pos, &s, &n)) return false;
         number++;
         if(dfc_text_line_is_skipped(s, n)) continue;
@@ -429,7 +474,7 @@ static void extension_key(char key[24], size_t row) {
 }
 
 // Rows of 32 octets, only the last one shorter.
-bool dfc_text_opt_extensions(DfcTextReader* p, DfcExtensions* extensions) {
+bool dfc_text_opt_extensions(DfcTextReader* p, uint8_t* out, size_t capacity, size_t* total) {
     size_t length = 0;
     size_t line = 0;
     for(size_t row = 0; length % EXTENSION_ROW == 0; row++) {
@@ -445,23 +490,34 @@ bool dfc_text_opt_extensions(DfcTextReader* p, DfcExtensions* extensions) {
         if(!dfc_text_hex_count(p, &l, key, &n)) return false;
         if(n > EXTENSION_ROW || length + n > DFC_EXTENSION_MAX)
             return dfc_text_fail(p, line, "%s: too long", key);
-        if(length + n > DFC_EXTENSION_CAPACITY)
+        if(length + n > capacity)
             return dfc_text_fail_class(
                 p, DfcTextCapacity, line, "%s: extensions exceed this build", key);
-#if DFC_EXTENSION_CAPACITY > 0
-        dfc_text_hex_decode(&l, extensions->data + length, n);
-#endif
+        dfc_text_hex_decode(&l, out + length, n);
         length += n;
     }
-    extensions->length = (uint16_t)length;
-    if(!dfc_extensions_are_valid(extensions))
+    *total = length;
+    if(!dfc_extensions_are_well_formed(out, length))
         return dfc_text_fail(p, line, "Extension Data: not a list of extensions");
     return true;
+}
+
+static bool fail_unrecognised(DfcTextReader* p, const DfcTextLine* bad) {
+    char name[DFC_TEXT_KEY_MAX];
+    size_t copy = bad->key_len < sizeof(name) ? bad->key_len : sizeof(name) - 1;
+    memcpy(name, bad->key, copy);
+    name[copy] = '\0';
+    return dfc_text_fail(p, bad->number, "unrecognised or out of order key %s", name);
 }
 
 // Every significant line shall have been claimed by the grammar (rule 4).
 bool dfc_text_finish(DfcTextReader* p) {
     if(p->failed) return false;
+    if(p->source) {
+        DfcTextLine bad;
+        if(dfc_text_peek_line(p, &bad)) return fail_unrecognised(p, &bad);
+        return !p->failed;
+    }
     if(p->consumed != p->total) {
         bool named = false;
         DfcTextLine bad;
@@ -485,11 +541,7 @@ bool dfc_text_finish(DfcTextReader* p) {
                 }
             }
             if(!named) {
-                char name[DFC_TEXT_KEY_MAX];
-                size_t copy = bad.key_len < sizeof(name) ? bad.key_len : sizeof(name) - 1;
-                memcpy(name, bad.key, copy);
-                name[copy] = '\0';
-                dfc_text_fail(p, bad.number, "unrecognised or out of order key %s", name);
+                fail_unrecognised(p, &bad);
                 named = true;
             }
         }
@@ -559,19 +611,13 @@ void dfc_text_put_bool(DfcTextWriter* w, const char* key, bool value) {
     dfc_text_put_line(w, key, value ? "1" : "0");
 }
 
-bool dfc_text_put_extensions(DfcTextWriter* w, const DfcExtensions* extensions) {
-    if(!dfc_extensions_can_be_written(extensions)) return false;
-#if DFC_EXTENSION_CAPACITY > 0
-    for(size_t offset = 0; offset < extensions->length; offset += EXTENSION_ROW) {
+void dfc_text_put_extensions(DfcTextWriter* w, const uint8_t* data, size_t length) {
+    for(size_t offset = 0; offset < length; offset += EXTENSION_ROW) {
         char key[24];
         extension_key(key, offset / EXTENSION_ROW);
-        size_t left = extensions->length - offset;
-        dfc_text_put_hex(w, key, extensions->data + offset, DFC_MIN(left, (size_t)EXTENSION_ROW));
+        size_t left = length - offset;
+        dfc_text_put_hex(w, key, data + offset, DFC_MIN(left, (size_t)EXTENSION_ROW));
     }
-#else
-    (void)w;
-#endif
-    return true;
 }
 
 #endif // DFC_ENABLE_TEXT_CODEC

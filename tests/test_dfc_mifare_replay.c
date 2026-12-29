@@ -16,6 +16,7 @@
 #include "dfc_challenge.h"
 #include "dfc_mfc.h"
 #include "dfc_mfu.h"
+#include "dfc_mifare_text.h"
 #include "dfc_port_host.h"
 #include "munit.h"
 
@@ -190,6 +191,24 @@ static void replay_session(Replay* replay, const char* name) {
         request = next;
     }
     replay->replayed++;
+}
+
+// Set to start each session from a credential file of the card as it stands. What
+// the file leaves out then shows as a wrong reply.
+static bool from_files;
+
+// The card, by way of the text and binary encodings.
+static void through_files(DfcMifareFile* file, DfcMifare* card) {
+    static uint8_t binary[8192], storage[DFC_MIFARE_TEXT_STORAGE_MAX];
+    static char text[32768];
+    size_t length = 0;
+    file->uid_provenance = DfcUidProvenanceReal;
+    munit_assert_int(dfc_mifare_der_encode(file, binary, sizeof(binary), &length), ==, DfcModelOk);
+    munit_assert_int(dfc_mifare_der_decode(file, binary, length), ==, DfcModelOk);
+    munit_assert_int(dfc_mifare_text_write(file, text, sizeof(text), &length), ==, DfcTextOk);
+    munit_assert_int(
+        dfc_mifare_text_parse(file, text, length, storage, sizeof(storage), NULL), ==, DfcTextOk);
+    munit_assert_int(dfc_mifare_file_open(file, card), ==, DfcModelOk);
 }
 
 #define CLASSIC_ROOT "vectors/classic/"
@@ -372,7 +391,51 @@ static void exchange_classic(const DfcTypeAFrame* request, DfcTypeAFrame* reply)
     dfc_mfc_exchange(&classic, request, reply);
 }
 
+static void classic_through_files(void) {
+    const DfcMfcConfig* config = &classic.config;
+    const DfcMfcBehavior* behavior = &config->behavior;
+    static const uint8_t types[] = {
+        [DfcMfcMini] = DfcCardMini, [DfcMfc1K] = DfcCardClassic1K, [DfcMfc4K] = DfcCardClassic4K};
+    static DfcMifareFile file;
+    static DfcMifare card;
+    file = (DfcMifareFile){
+        .card_type = types[config->type],
+        .identity = config->identity,
+        .behavior =
+            (behavior->nonce == DfcMfcNonceWeak ? DFC_MIFARE_WEAK_NONCE : 0) |
+            (behavior->nonce == DfcMfcNonceStatic ? DFC_MIFARE_STATIC_NONCE : 0) |
+            (behavior->readable_key_b_has_access ? DFC_MIFARE_READABLE_KEY_B_HAS_ACCESS : 0) |
+            (behavior->refuses_failed_login ? DFC_MIFARE_REFUSES_FAILED_LOGIN : 0) |
+            (behavior->challenge_past_end ? DFC_MIFARE_CHALLENGE_PAST_END : 0) |
+            (behavior->set_mod_type ? DFC_MIFARE_SET_MOD_TYPE : 0) |
+            (behavior->refuses_with_5 ? DFC_MIFARE_REFUSES_WITH_5 : 0) |
+            (behavior->gen1a_backdoor ? DFC_MIFARE_GEN1A_BACKDOOR : 0) |
+            (behavior->damage_ends_session ? DFC_MIFARE_DAMAGE_ENDS_SESSION : 0) |
+            (behavior->loose_opcodes ? DFC_MIFARE_LOOSE_OPCODES : 0) |
+            (behavior->has_backdoor_key ? DFC_MIFARE_HAS_BACKDOOR_KEY : 0) |
+            (config->hidden_sectors ? DFC_MIFARE_HIDDEN_SECTORS : 0),
+        .static_nonce = behavior->static_nonce,
+        .static_nonce_b = behavior->static_nonce_b,
+        .memory = classic_memory,
+        .memory_length = config->block_count * DFC_MFC_BLOCK_LENGTH,
+    };
+    memcpy(file.backdoor_key, behavior->backdoor_key, sizeof(file.backdoor_key));
+    if(config->nested_seeds) {
+        file.nested_seed_count = (uint8_t)dfc_mifare_classic_sectors(config->block_count);
+        memcpy(file.nested_seeds, config->nested_seeds, 2u * file.nested_seed_count);
+    }
+    through_files(&file, &card);
+    classic = card.card.classic;
+    memcpy(classic_memory, file.memory, file.memory_length);
+    classic.config.memory = classic_memory;
+    if(file.nested_seed_count) {
+        memcpy(classic_nested, file.nested_seeds, 2u * file.nested_seed_count);
+        classic.config.nested_seeds = classic_nested;
+    }
+}
+
 static void classic_field_off(void) {
+    if(from_files) classic_through_files();
     dfc_mfc_field_off(&classic);
 }
 
@@ -503,7 +566,33 @@ static void exchange_ultralight(const DfcTypeAFrame* request, DfcTypeAFrame* rep
     dfc_mfu_exchange(&ultralight, request, reply);
 }
 
+static void ultralight_through_files(void) {
+    const DfcMfuConfig* config = &ultralight.config;
+    const DfcMfuBehavior* behavior = &config->behavior;
+    static DfcMifareFile file;
+    static DfcMifare card;
+    file = (DfcMifareFile){
+        .card_type = (uint8_t)(DfcCardUltralight + (config->type - DfcMfuOriginal)),
+        .identity = config->identity,
+        .behavior =
+            (behavior->refuses_unknown_commands ? DFC_MIFARE_REFUSES_UNKNOWN_COMMANDS : 0) |
+            (behavior->refuses_failed_login ? DFC_MIFARE_REFUSES_FAILED_LOGIN : 0) |
+            (behavior->refuses_read_signature ? DFC_MIFARE_REFUSES_READ_SIGNATURE : 0) |
+            (behavior->full_counter_takes_zero ? DFC_MIFARE_FULL_COUNTER_TAKES_ZERO : 0),
+        .memory = ultralight_memory,
+        .memory_length = config->page_count * DFC_MFU_PAGE_LENGTH,
+        .ultralight = ultralight_record,
+    };
+    through_files(&file, &card);
+    ultralight_record = file.ultralight;
+    memcpy(ultralight_memory, file.memory, file.memory_length);
+    ultralight = card.card.ultralight;
+    ultralight.config.memory = ultralight_memory;
+    ultralight.config.record = &ultralight_record;
+}
+
 static void ultralight_field_off(void) {
+    if(from_files) ultralight_through_files();
     dfc_mfu_field_off(&ultralight);
 }
 
@@ -625,21 +714,34 @@ static MunitResult replay_family(const Family* family) {
 
 static MunitResult test_classic_sessions(const MunitParameter params[], void* data) {
     (void)params;
-    (void)data;
+    from_files = data != NULL;
     return replay_family(&classic_family);
 }
 
 static MunitResult test_ultralight_sessions(const MunitParameter params[], void* data) {
     (void)params;
-    (void)data;
+    from_files = data != NULL;
     for(size_t i = 0; i < sizeof(ultralight_families) / sizeof(ultralight_families[0]); i++)
         replay_family(&ultralight_families[i]);
     return MUNIT_OK;
 }
 
+static void* use_files(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    return &from_files;
+}
+
 static MunitTest tests[] = {
     {"/classic", test_classic_sessions, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ultralight", test_ultralight_sessions, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/classic-from-files", test_classic_sessions, use_files, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/ultralight-from-files",
+     test_ultralight_sessions,
+     use_files,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 };
 

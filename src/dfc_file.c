@@ -206,8 +206,8 @@ DfcModelStatus dfc_file_probe(const uint8_t* data, size_t length, DfcFileInfo* i
 
 // -------------------------------------------------------------- extensions ---
 
-#if DFC_EXTENSION_CAPACITY > 0 || DFC_ENABLE_DER_DECODER
-static bool extensions_are_well_formed(DfcTlvSlice slice) {
+bool dfc_extensions_are_well_formed(const uint8_t* data, size_t length) {
+    DfcTlvSlice slice = {data, length};
     if(slice.len > DFC_EXTENSION_MAX) return false;
     uint8_t last = 0;
     while(slice.len) {
@@ -219,12 +219,10 @@ static bool extensions_are_well_formed(DfcTlvSlice slice) {
     return true;
 }
 
-#endif
-
 bool dfc_extensions_are_valid(const DfcExtensions* extensions) {
 #if DFC_EXTENSION_CAPACITY > 0
     if(dfc_extensions_can_be_written(extensions))
-        return extensions_are_well_formed((DfcTlvSlice){extensions->data, extensions->length});
+        return dfc_extensions_are_well_formed(extensions->data, extensions->length);
 #endif
     return extensions->length <= DFC_EXTENSION_MAX;
 }
@@ -239,7 +237,7 @@ bool dfc_extensions_split(DfcTlvSlice* root, DfcTlvSlice* extensions) {
     }
     root->len -= rest.len;
     *extensions = rest;
-    return extensions_are_well_formed(rest);
+    return dfc_extensions_are_well_formed(rest.p, rest.len);
 }
 
 size_t dfc_der_length(const uint8_t* data, size_t capacity) {

@@ -93,6 +93,7 @@ typedef struct {
 #endif
 } DfcExtensions;
 
+bool dfc_extensions_are_well_formed(const uint8_t* data, size_t length);
 // Whether `extensions` is well formed, as far as this build holds it.
 bool dfc_extensions_are_valid(const DfcExtensions* extensions);
 static inline bool dfc_extensions_can_be_written(const DfcExtensions* extensions) {
