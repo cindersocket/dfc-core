@@ -1220,7 +1220,7 @@ static void check_standalone_api_success_and_boundaries(void) {
 }
 
 // A caller that rebuilds a credential from the structures carries the rest along.
-static void test_optional_fields(void) {
+static void check_optional_fields(void) {
     DfcFfiCredential* source = parse_test_credential();
     DfcFfiCredential* target = parse_test_credential();
     if(!source || !target) return;
@@ -1262,7 +1262,7 @@ static void test_optional_fields(void) {
     CHECK(
         dfc_ffi_credential_set_optional_fields(target, fields, DFC_DEFAULT_KEY_LENGTH - 1) ==
         DFC_FFI_INVALID_ARGUMENT);
-    CHECK(dfc_ffi_credential_set_optional_fields(target, fields, length - 1) == DFC_FFI_MALFORMED);
+    CHECK(dfc_ffi_credential_set_optional_fields(target, fields, length - 1) == DfcDerMalformed);
     CHECK(target->model.extensions.length == sizeof(extension));
     CHECK(dfc_ffi_credential_set_optional_fields(target, NULL, 0) == DFC_FFI_OK);
     CHECK(!dfc_credential_has_default_key(&target->model));
@@ -1286,7 +1286,7 @@ int main(void) {
     check_non_data_declared_size_is_canonical();
     check_pool_resize_boundaries();
     check_delegated_format_ffi_round_trip();
-    check_limited_credit_value_ffi_round_trip();
+    check_limited_credit_value_ffi_round_trip(); check_optional_fields();
 
     CHECK(dfc_ffi_abi_version() == DFC_FFI_ABI_VERSION);
     CHECK(dfc_ffi_layout_fingerprint() != 0);
