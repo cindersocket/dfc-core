@@ -5,6 +5,9 @@ implementations. Some were captured from physical cards. Others are synthetic
 cases built to exercise protocol boundaries, error handling, and model state.
 Each vector declares its origin and source in its header.
 
+See [EV3 8K capture testing](../../../docs/ev3-8k-capture-testing.md) for
+the full-session runner and [PC/SC observations](../../../docs/ev3-8k-pcsc-captures.md).
+
 The vectors are organized by credential format version and by provenance:
 
 - `hardware/` contains byte-exact exchanges captured from physical cards.

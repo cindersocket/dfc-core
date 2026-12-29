@@ -1,0 +1,32 @@
+name: EV3 8K Proxmark3 configuration and format scope in ordinary iso application
+case-id: hardware-physical-ev3-8k-pm3-config-scope-iso
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: auth-iso
+uid: 04668232A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F4300 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 9045000000 => 0F439100
+inject-random 2D45DE1164C8708DB30193062738406B
+exchange native-apdu 901A0000010000 => 9EA0FCF5EA9A9BBCB86B9106FCC79E0C91AF
+exchange native-apdu 90AF000020C63CA23D056BAAD18E8BA70E0A4F532F757AEDE12FF4C3090D31912835059D0300 => A47C9E7B166E1F70980B0893E97E86999100
+exchange native-apdu 90FC000000 => 919D
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 3F897F944D9465FD
+exchange native-apdu 901A0000010000 => 81123150E1E6AF2B91AF
+exchange native-apdu 90AF000010A3D2E09800B13ECCC870E593A71FE66500 => 5FA609E5AB4DBECC9100
+exchange native-apdu 90FC000000 => 50CDD9DAF479A27A9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100

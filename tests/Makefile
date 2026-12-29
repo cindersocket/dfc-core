@@ -420,6 +420,7 @@ DFC_FEATURE_GATED_VECTORS := $(wildcard vectors/desfire/v*/emulator/value_*.vec)
 	vectors/desfire/v6/synthetic/prfy-limited-credit-debit-accumulates.vec \
 	vectors/desfire/v7/hardware/hardware_physical_ev3_8k_ev2_memory.vec \
 	vectors/desfire/v7/hardware/hardware_physical_ev3_8k_free_memory.vec \
+	vectors/desfire/v7/hardware/hardware_physical_ev3_8k_free_memory_original_session.vec \
 	$(wildcard vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pcsc_*value*.vec)
 DFC_PROFILE_VECTORS := $(filter-out $(DFC_EV2_PHYSICAL_VECTORS) $(DFC_FEATURE_GATED_VECTORS),$(DFC_VECTORS))
 
