@@ -88,6 +88,10 @@
 - Answer anticollision that stops inside an octet, on every MIFARE card.
 - Follow Fudan's FM11RF08S in what it makes of wrong parity: overlooked in a login
   answer, silence in a command, a refusal in its CRC and in the data of a write.
+- Decipher the answer to GetFileCounters in the reader, and check the MAC of the answer to
+  DeleteApplication, as genuine cards send them. `DfcReaderSession.card` tells the reader
+  that a card keeps its login after deleting an application, as an EV1 does, or restarts the
+  command counter with a NonFirst login, which only one recording of an EV3 4K shows.
 - Read the length of a credential file in a buffer larger than 65,535 octets correctly.
 - Refuse switch combinations that cannot work when they are compiled, each with its reason.
 - Describe a self-contained plugin for each kind of card in the Flipper package.

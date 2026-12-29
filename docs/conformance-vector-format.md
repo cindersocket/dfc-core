@@ -203,6 +203,12 @@ activations. What is left still has to match the card octet for octet, and every
 behavior of the corpus stays in at least one plan. A behavior is the card generation,
 the command, its status and the branches of the core that the step went through.
 
+The C runner also checks the client side. `DfcReader` has to build every recorded command
+octet for octet, accept the recorded answer and refuse it with one bit changed, and end up
+with the session keys and counters of the emulated card. SDM messages and transaction MACs
+are verified as well. Commands that a client would not send, such as malformed ones, are
+counted as not followed. `READER_MINIMUM` in `tests/Makefile` is the least that must be.
+
 After adding a long vector, run `scripts/find-cut-points.py`, which finds the cuts and
 regenerates the plans. A vector that changed since then fails the export until it has run.
 With `--check` it only confirms that every behavior is still in a plan, which CI does.

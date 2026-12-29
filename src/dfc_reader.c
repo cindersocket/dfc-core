@@ -136,11 +136,14 @@ void dfc_reader_session_init(DfcReaderSession* session) {
     session->selected_application_is_picc = true;
 }
 
+// Forgets the keys but not which card this is and what is selected on it.
 void dfc_reader_session_clear(DfcReaderSession* session) {
     if(!session) return;
-    bool selected_application_is_picc = session->selected_application_is_picc;
+    const bool selected_application_is_picc = session->selected_application_is_picc;
+    const DfcReaderCard card = session->card;
     dfc_reader_session_init(session);
     session->selected_application_is_picc = selected_application_is_picc;
+    session->card = card;
 }
 
 bool dfc_reader_session_is_authenticated(const DfcReaderSession* session) {
@@ -158,9 +161,7 @@ static void open_legacy_session(
     uint8_t key_no,
     const uint8_t* session_key,
     size_t session_key_len) {
-    bool selected_application_is_picc = session->selected_application_is_picc;
-    dfc_reader_session_init(session);
-    session->selected_application_is_picc = selected_application_is_picc;
+    dfc_reader_session_clear(session);
     session->auth_mode = cipher;
     session->key_no = key_no;
     session->sm.cipher = cipher;
@@ -907,14 +908,13 @@ static DfcReaderStatus step_authenticate_ev2(
         result = fail_auth(ex, DfcReaderIntegrityError);
         goto ev2_confirmation_cleanup;
     }
-    bool selected_application_is_picc = session->selected_application_is_picc;
-    uint16_t command_counter = session->ev2_command_counter;
-    dfc_reader_session_init(session);
-    session->selected_application_is_picc = selected_application_is_picc;
+    const bool keeps_counter = !ex->auth_first && !session->card.nonfirst_resets_command_counter;
+    const uint16_t command_counter = keeps_counter ? session->ev2_command_counter : 0;
+    dfc_reader_session_clear(session);
     session->auth_mode = DFC_READER_AUTH_EV2;
     session->key_no = ex->auth_key_no;
     memcpy(session->ev2_transaction_identifier, transaction, sizeof(transaction));
-    session->ev2_command_counter = ex->auth_first ? 0 : command_counter;
+    session->ev2_command_counter = command_counter;
     memcpy(session->ev2_encryption_key, encryption_key, sizeof(encryption_key));
     memcpy(session->ev2_mac_key, mac_key, sizeof(mac_key));
     memcpy(session->ev2_card_capabilities, card_caps, sizeof(card_caps));
@@ -940,7 +940,8 @@ static bool is_file_read(uint8_t ins) {
 }
 
 static bool response_is_always_full(uint8_t ins) {
-    return ins == DFC_CMD_GET_CARD_UID || ins == DFC_CMD_READ_SIGNATURE;
+    return ins == DFC_CMD_GET_CARD_UID || ins == DFC_CMD_READ_SIGNATURE ||
+           ins == DFC_CMD_GET_FILE_COUNTERS;
 }
 
 static bool command_requires_response_data(const DfcCommand* command) {
@@ -1011,8 +1012,9 @@ static size_t next_stream_emit_capacity(const DfcReaderExchange* exchange) {
 static bool invalidates_session(const DfcReaderSession* session, const DfcCommand* command) {
     switch(command->ins) {
     case DFC_CMD_SELECT_APPLICATION:
-    case DFC_CMD_DELETE_APPLICATION:
         return true;
+    case DFC_CMD_DELETE_APPLICATION:
+        return !session->selected_application_is_picc || !session->card.keeps_session_after_delete;
     case DFC_CMD_FORMAT_PICC:
         return session->selected_application_is_picc;
     case DFC_CMD_CHANGE_KEY:
@@ -1157,7 +1159,7 @@ static DfcReaderStatus
         return prepare_wrapped_file_write(ex, command, ex->comm_mode, header_len);
     }
     if(is_file_read(ins) && ex->comm_mode == DFC_COMM_MAC) ex->response_plan = PlanD40Mac;
-    if(ins == DFC_CMD_GET_CARD_UID ||
+    if(ins == DFC_CMD_GET_CARD_UID || ins == DFC_CMD_GET_FILE_COUNTERS ||
        (is_file_read(ins) && ex->comm_mode == DFC_COMM_ENCIPHERED)) {
         ex->response_plan = PlanD40Decrypt;
     }
@@ -1597,26 +1599,21 @@ static DfcReaderStatus card_error(DfcReaderExchange* ex) {
 
 static DfcReaderStatus verify_ev1_frame(DfcReaderExchange* ex, size_t frame_start, uint8_t status);
 
-// The reassembled answer is complete: check and unwrap it.
-static DfcReaderStatus finish_answer(DfcReaderExchange* ex) {
+// The command succeeded and took the login with it.
+static DfcReaderStatus end_session(DfcReaderExchange* ex) {
     DfcReaderSession* session = ex->session;
-    uint8_t status = ex->status;
+    dfc_reader_session_clear(session);
+    if(ex->ins == DFC_CMD_SELECT_APPLICATION)
+        session->selected_application_is_picc = ex->selects_picc;
+    else if(ex->ins == DFC_CMD_DELETE_APPLICATION)
+        session->selected_application_is_picc = true;
+    return finish_command(ex, DfcReaderOk);
+}
 
-    // A special success carries no EV1 MAC, but an EV2 card still MACs it and
-    // counts the command. The signature is enciphered in both.
-    bool ev2_plan = ex->response_plan == PlanEv2Plain || ex->response_plan == PlanEv2Mac ||
-                    ex->response_plan == PlanEv2MacDecrypt;
-    if(ex->special_success && !ev2_plan && ex->response_plan != PlanEv1Decrypt)
-        return finish_command(ex, DfcReaderOk);
-    if(status != DFC_STATUS_OK && !ex->special_success) return card_error(ex);
-    if(ex->invalidates_session) {
-        dfc_reader_session_clear(session);
-        if(ex->ins == DFC_CMD_SELECT_APPLICATION) {
-            session->selected_application_is_picc = ex->selects_picc;
-        }
-        return finish_command(ex, DfcReaderOk);
-    }
-
+// Checks and unwraps the answer to a command that succeeded.
+static DfcReaderStatus check_answer(DfcReaderExchange* ex) {
+    DfcReaderSession* session = ex->session;
+    const uint8_t status = ex->status;
     size_t clear_len = 0;
     switch(ex->response_plan) {
     case PlanPlain:
@@ -1713,6 +1710,23 @@ static DfcReaderStatus finish_answer(DfcReaderExchange* ex) {
     default:
         return finish_command(ex, DfcReaderInvalid);
     }
+}
+
+// The reassembled answer is complete: check and unwrap it.
+static DfcReaderStatus finish_answer(DfcReaderExchange* ex) {
+    uint8_t status = ex->status;
+
+    // A special success carries no EV1 MAC, but an EV2 card still MACs it and
+    // counts the command. The signature is enciphered in both.
+    bool ev2_plan = ex->response_plan == PlanEv2Plain || ex->response_plan == PlanEv2Mac ||
+                    ex->response_plan == PlanEv2MacDecrypt;
+    if(ex->special_success && !ev2_plan && ex->response_plan != PlanEv1Decrypt)
+        return finish_command(ex, DfcReaderOk);
+    if(status != DFC_STATUS_OK && !ex->special_success) return card_error(ex);
+    // The key that the session had may be gone, and then the answer has no MAC.
+    if(ex->invalidates_session && ex->data_len == 0) return end_session(ex);
+    const DfcReaderStatus result = check_answer(ex);
+    return result == DfcReaderOk && ex->invalidates_session ? end_session(ex) : result;
 }
 
 // Check the CMAC that closes the frame starting at `frame_start`, over the
