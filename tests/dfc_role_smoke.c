@@ -19,6 +19,8 @@
 #endif
 #if DFC_ENABLE_MIFARE
 #include "dfc_mifare.h"
+#include "dfc_mifare_file.h"
+#include "dfc_mifare_text.h"
 #endif
 #if DFC_ENABLE_READER
 #include "dfc_reader.h"
@@ -47,18 +49,25 @@ static const DfcRoleEntry entries[] = {
 #if DFC_ENABLE_MIFARE
     (DfcRoleEntry)dfc_mifare_exchange,
     (DfcRoleEntry)dfc_mifare_field_off,
+    (DfcRoleEntry)dfc_mifare_file_open,
+#if DFC_ENABLE_DER_ENCODER
+    (DfcRoleEntry)dfc_mifare_der_encode,
+#endif
+#if DFC_ENABLE_TEXT_CODEC
+    (DfcRoleEntry)dfc_mifare_text_write,
+#endif
 #endif
 #if DFC_ENABLE_DESFIRE
     (DfcRoleEntry)dfc_credential_alloc,
     (DfcRoleEntry)dfc_credential_validate_model,
 #endif
-#if DFC_ENABLE_DER_DECODER
+#if DFC_ENABLE_DESFIRE && DFC_ENABLE_DER_DECODER
     (DfcRoleEntry)dfc_der_decode,
 #endif
-#if DFC_ENABLE_DER_ENCODER
+#if DFC_ENABLE_DESFIRE && DFC_ENABLE_DER_ENCODER
     (DfcRoleEntry)dfc_der_encode,
 #endif
-#if DFC_ENABLE_TEXT_CODEC
+#if DFC_ENABLE_DESFIRE && DFC_ENABLE_TEXT_CODEC
     (DfcRoleEntry)dfc_text_parse,
     (DfcRoleEntry)dfc_text_write,
 #endif

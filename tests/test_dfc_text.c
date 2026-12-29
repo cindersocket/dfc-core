@@ -654,7 +654,79 @@ static MunitResult test_write_stream_matches_buffered(const MunitParameter param
     return MUNIT_OK;
 }
 
+// Two applications that each stay inside their own limit but not inside the build's.
+static MunitResult test_too_many_files(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static DfcCredential credential;
+    static char text[DFC_TEXT_MAX_SIZE];
+    for(size_t extra = 0; extra < 2; extra++) {
+        const char* counts = strstr(MINIMAL, "Application Count: 1\n");
+        munit_assert_not_null(counts);
+        size_t length = (size_t)(counts - MINIMAL);
+        memcpy(text, MINIMAL, length);
+        length += (size_t)snprintf(text + length, sizeof(text) - length, "Application Count: 2\n");
+        const size_t files[] = {
+            DFC_EV1_MAX_FILES_PER_APP, DFC_MAX_FILES % DFC_EV1_MAX_FILES_PER_APP + extra};
+        for(size_t app = 0; app < 2; app++) {
+            length += (size_t)snprintf(
+                text + length,
+                sizeof(text) - length,
+                "Application %02zX AID: %02zX 00 00\n"
+                "Application %02zX Key Settings 1: 0F\n"
+                "Application %02zX Key Settings 2: 01\n"
+                "Application %02zX Authentication Mode: D40\n"
+                "Application %02zX Key Count: 1\n"
+                "Application %02zX Key 00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+                "Application %02zX Key 00 Version: 00\n"
+                "Application %02zX File Count: %zu\n",
+                app,
+                app + 1,
+                app,
+                app,
+                app,
+                app,
+                app,
+                app,
+                app,
+                files[app]);
+            for(size_t file = 0; file < files[app]; file++)
+                length += (size_t)snprintf(
+                    text + length,
+                    sizeof(text) - length,
+                    "Application %02zX File %02zX Number: %02zX\n"
+                    "Application %02zX File %02zX Type: Standard Data\n"
+                    "Application %02zX File %02zX Communication Settings: 00\n"
+                    "Application %02zX File %02zX Access Rights: EE EE\n"
+                    "Application %02zX File %02zX Size: 1\n"
+                    "Application %02zX File %02zX Data: 00\n"
+                    "Application %02zX File %02zX Data Complete: 1\n",
+                    app,
+                    file,
+                    file,
+                    app,
+                    file,
+                    app,
+                    file,
+                    app,
+                    file,
+                    app,
+                    file,
+                    app,
+                    file,
+                    app,
+                    file);
+        }
+        DfcTextError detail = {0};
+        DfcTextStatus status = dfc_text_parse(&credential, text, length, &detail);
+        log_detail(&detail);
+        munit_assert_int(status, ==, extra ? DfcTextCapacity : DfcTextOk);
+    }
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/too-many-files", test_too_many_files, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/write-stream-matches-buffered",
      test_write_stream_matches_buffered,
      NULL,

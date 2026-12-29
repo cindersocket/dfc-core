@@ -8,6 +8,7 @@ tests/test_*
 __pycache__/
 *.pyc
 tests/role-build/
+tests/.build-flags
 /build*/
 /dist/
 /dependencies/

@@ -1232,8 +1232,19 @@ static void check_optional_fields(void) {
         dfc_ffi_credential_get_optional_fields(NULL, NULL, 0, &length) ==
         DFC_FFI_INVALID_ARGUMENT);
 
-    memset(source->model.picc_default_key, 0x5A, sizeof(source->model.picc_default_key));
     static const uint8_t extension[] = {0xC0, 0x02, 0xAB, 0xCD};
+    // Either one alone is enough, and a buffer that just fits will do.
+    const size_t fixed = DFC_DEFAULT_KEY_LENGTH + DFC_CARD_KEY_STATE_LENGTH;
+    memcpy(target->model.extensions.data, extension, sizeof(extension));
+    target->model.extensions.length = sizeof(extension);
+    CHECK(
+        dfc_ffi_credential_get_optional_fields(
+            target, fields, fixed + sizeof(extension), &length) == DFC_FFI_OK);
+    CHECK(length == fixed + sizeof(extension));
+    target->model.extensions.length = 0;
+    memset(source->model.picc_default_key, 0x5A, sizeof(source->model.picc_default_key));
+    CHECK(dfc_ffi_credential_get_optional_fields(source, fields, fixed, &length) == DFC_FFI_OK);
+    CHECK(length == fixed);
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     // The virtual card configuration key, which no structure has.
     static const uint8_t card_key[DFC_AES_KEY_LENGTH] = {1, 2, 3};
@@ -1286,7 +1297,8 @@ int main(void) {
     check_non_data_declared_size_is_canonical();
     check_pool_resize_boundaries();
     check_delegated_format_ffi_round_trip();
-    check_limited_credit_value_ffi_round_trip(); check_optional_fields();
+    check_limited_credit_value_ffi_round_trip();
+    check_optional_fields();
 
     CHECK(dfc_ffi_abi_version() == DFC_FFI_ABI_VERSION);
     CHECK(dfc_ffi_layout_fingerprint() != 0);

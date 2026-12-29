@@ -245,11 +245,12 @@ bool dfc_extensions_split(DfcTlvSlice* root, DfcTlvSlice* extensions) {
 
 size_t dfc_der_length(const uint8_t* data, size_t capacity) {
     if(!data) return 0;
+    // A larger buffer is fine. A larger file is not.
+    if(capacity > DFC_DER_MAX_SIZE) capacity = DFC_DER_MAX_SIZE;
     DfcTlvSlice input = {data, capacity};
     DfcTlv tlv;
     if(!dfc_tlv_next(&input, &tlv) || tlv.tag != DFC_DER_CREDENTIAL_TAG) return 0;
-    size_t length = capacity - input.len;
-    return length <= DFC_DER_MAX_SIZE ? length : 0;
+    return capacity - input.len;
 }
 
 #endif // DFC_ENABLE_DER_DECODER

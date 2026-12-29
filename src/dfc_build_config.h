@@ -279,6 +279,12 @@
 #if DFC_ENABLE_ISO7816_AUTH && !DFC_ENABLE_ISO7816
 #error "ISO 7816 authentication requires ISO 7816 support"
 #endif
+#if DFC_ENABLE_KEY_SETS && !DFC_ENABLE_EV2_SECURE_MESSAGING
+#error "Key sets require EV2 secure messaging"
+#endif
+#if DFC_ENABLE_DELEGATED_APPLICATIONS && !DFC_ENABLE_EV2_SECURE_MESSAGING
+#error "Delegated applications require EV2 secure messaging"
+#endif
 #if DFC_ENABLE_TRANSACTION_MAC && !DFC_ENABLE_EV2_SECURE_MESSAGING
 #error "Transaction MAC requires EV2 secure messaging"
 #endif

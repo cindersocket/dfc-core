@@ -20,6 +20,9 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     outputs:
       version: ${{ steps.version.outputs.value }}
     steps:
@@ -44,6 +47,12 @@ jobs:
             target=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag" --jq .object.sha)
             if [[ "$verified" != true || "$target" != "$GITHUB_SHA" ]]; then
               echo "publication requires a verified signed tag for $GITHUB_SHA" >&2
+              exit 1
+            fi
+            passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+              --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+            if [[ "$passed" == 0 ]]; then
+              echo "publication requires a successful CI run for $GITHUB_SHA" >&2
               exit 1
             fi
           fi
