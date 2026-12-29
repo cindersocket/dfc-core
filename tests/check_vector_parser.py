@@ -103,6 +103,16 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as temporary:
         directory = Path(temporary)
         check_cut_points(runner, directory)
+        retained = directory / "retained.vec"
+        retained.write_text("replayable: false\n" + HEADER + "status 906A000000 => FF\n")
+        for flags, expected, summary in (
+            ([], 0, "1 skipped"),
+            (["--include-nonreplayable"], 1, "retained.vec FAIL"),
+        ):
+            result = subprocess.run([runner, *flags, retained], capture_output=True, text=True)
+            assert_clean_diagnostics("retained", result)
+            if result.returncode != expected or summary not in result.stdout:
+                raise AssertionError(f"retained vector {flags}: {result.stdout} {result.stderr}")
         false_program = shutil.which("false")
         if false_program:
             try:
