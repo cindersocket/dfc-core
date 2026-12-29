@@ -11,6 +11,7 @@ This index accompanies the [implementation plan](mifare-family-implementation-pl
 | Ultralight C and compatible | [ULC inventory](../tests/vectors/ultralight-c/README.md) | `python3 -B tests/check_ultralight_c_captures.py` |
 | Ultralight EV1 | [EV1 inventory](../tests/vectors/ultralight-ev1/README.md) | `python3 -B tests/check_ultralight_ev1_captures.py` |
 | Ultralight AES | [AES inventory](../tests/vectors/ultralight-aes/README.md) | `python3 -B tests/check_ultralight_aes_captures.py` |
+| Ultimate Magic Card | [Gen 4 inventory](../tests/vectors/gen4/README.md) | `python3 -B tests/check_gen4_captures.py` |
 
 Run `make -C tests check-mifare-vectors` to execute the inventory checks and the Classic regression tests together.
 

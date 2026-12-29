@@ -66,7 +66,7 @@ def trace_frames(raw):
             packed = air % 9 == 0 and air != 9 * size
             bits = air if packed else air - air // 9
             # Anticollision that stops inside an octet
-            split = data[:1] in (b"\x93", b"\x95") and not packed and bits % 8 != 0
+            split = data[:1] in (b"\x93", b"\x95", b"\x97") and not packed and bits % 8 != 0
         elif split:
             bits = air - (air + 8) // 9  # The first octet is short, and has parity
         else:
@@ -166,8 +166,8 @@ def verify_order(batch):
     assert [int(row["order"]) for row in rows] == list(range(1, len(rows) + 1))
     assert sum(int(row["frames"]) for row in rows) == EXPECTED[batch][1]
     listed = (ROOT.parent / "replay" / "sessions.txt").read_text().splitlines()
-    prefix = f"run {batch}/"
-    replayed = [line[len(prefix) :] for line in listed if line.startswith(prefix)]
+    entries = [line.split() for line in listed if line.startswith(("run ", "until "))]
+    replayed = [name for _, path, *_ in entries for b, name in [path.split("/")] if b == batch]
     assert replayed == [row["session"] for row in rows]
 
 
