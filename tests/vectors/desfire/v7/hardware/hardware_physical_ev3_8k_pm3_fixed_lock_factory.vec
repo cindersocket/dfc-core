@@ -1,0 +1,33 @@
+# Full capture retained. Native replay first differs at original line 21: response mismatch
+replayable: false
+name: EV3 8K Proxmark3 initial version and identity before fixed UID format restriction
+case-id: hardware-physical-ev3-8k-pm3-fixed-lock-factory
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: auth-iso,static-signature
+uid: 040D8832A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+field-off
+# Proxmark3 reader UID 040D8832A02290 ATQA 0344 SAK 20 ATS 067577810280
+scan
+exchange native-apdu 9060000000 => 04010133001A0591AF
+exchange native-apdu 90AF000000 => 04010103001A0591AF
+exchange native-apdu 90AF000000 => 040D8832A02290213752303034259100
+exchange native-apdu 9045000000 => 0F019100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 906E000000 => 0020009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 15C131A9CEDE9147
+exchange native-apdu 901A0000010000 => 1C24ED36A5A458E691AF
+exchange native-apdu 90AF000010FE038193378FF94938CDD9A20DA3BE9D00 => CFAECA42774E38409100
+exchange native-apdu 9051000000 => C9422B13499CED57FFDFC3F40FF94A6B9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 903C0000010000 => 927B64734D29051BC9FC8D866107D6691838A2EF33A3C8C56C8582C0BAE79FD77C8893A1776414624BACFE7A86D402073A7DDC092C174E839190

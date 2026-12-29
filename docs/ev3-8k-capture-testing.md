@@ -1,12 +1,12 @@
 # Testing the EV3 8K captures
 
-Run `make -C tests vectors` for normal regression testing. This includes 401
-of the 597 additions below. A captured refusal passes when the implementation
-reproduces it. The other 196 sessions have at least one unresolved difference.
+Run `make -C tests vectors` for normal regression testing. This includes 431
+of the 657 additions below. A captured refusal passes when the implementation
+reproduces it. The other 226 sessions have at least one unresolved difference.
 They retain the measured exchange and are excluded from default replay and
 plan export.
 
-Run all 597 from the repository root without a reader or a card.
+Run all 657 from the repository root without a reader or a card.
 
 ```sh
 make -C tests test_dfc_conformance_vectors_full_capacity
@@ -16,7 +16,7 @@ tests/test_dfc_conformance_vectors_full_capacity --include-nonreplayable \
   tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_*_original_session.vec
 ```
 
-At intake this exits 1 with 401 passes, 196 failures and no skips. Each
+At intake this exits 1 with 431 passes, 226 failures and no skips. Each
 session stops on its first mismatch. For example, isolate a chained backup
 write with the following command.
 
@@ -37,9 +37,10 @@ The number of failing sessions does not count independent defects.
 | 04668232A02290, Proxmark3 | 212 | 143 | 69 |
 | 042A1F32A02290, Proxmark3 | 122 | 76 | 46 |
 | 04BC5E32A02290, Proxmark3 | 91 | 58 | 33 |
+| 040D8832A02290, Proxmark3 | 60 | 30 | 30 |
 | 047D689A9A1190, earlier full sessions | 49 | 23 | 26 |
 
-All five cards are EV3. Legacy modes here document compatibility on EV3.
+All six cards are EV3. Legacy modes here document compatibility on EV3.
 The December 28 full sessions overlap previously checked-in excerpts.
 They preserve 39,807 exchanges, 1,853 frame exchanges and 626 expected
 errors. One additional archived session already had an identical transcript.
@@ -254,3 +255,45 @@ Final authenticated checks found an empty directory, 8,192 bytes free and
 key settings 0F81. Format remains available. Random ID uses prefix 08 and
 proximity is mandatory. Virtual selection is optional. The AES master,
 proximity, configuration and delegated test keys use 16 zero bytes.
+
+## Fixed UID and permanent format disable on 040D8832A02290
+
+The 60 sessions contain 2,558 exchanges. The raw log SHA-256 is
+`dd66dd95c70e0c9b048eb05b0658358394d4404f95bbd05466d86eabb80de6ea`.
+The [timing file](ev3-proximity-delays.csv) adds 76 rounds from 24 traces
+with frame contents and CRCs verified. The UID stayed fixed throughout.
+
+[Format under the factory master](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_disable.vec)
+returned 9100 before disable and 911C afterward. The file still contained
+12345678. After switching the master to AES, the first 28 comparison
+sessions required virtual selection alone. The next 28 required both
+selection and proximity. Four other sessions record the initial state and
+the configuration changes.
+
+| Directory read after | Selection required | Both required |
+| --- | --- | --- |
+| Proximity alone | 910B | 910B |
+| Selection alone | 9100 | 910B |
+| Proximity then selection | 9100 | 910B |
+| Selection then proximity | 9100 | 9100 |
+
+The [selection-only](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_reverse_4.vec)
+and [both-required](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_reverse_4.vec)
+examples use four rounds. The results also held for one, two and eight
+rounds. The signature read returned the same 56 factory bytes once the
+active requirements were met.
+
+[Enabling mandatory proximity](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_require_pc.vec)
+preserved the committed encrypted backup. In both configurations, plain,
+MACed and encrypted readbacks across two applications retained the committed
+backup, value and record data after abort and field loss.
+
+Thirty sessions pass. Eight first differ on free memory, including all six
+dual application sessions where replay starts without the card's allocation
+history. Three differ on GetVersion. Ten stop at runner transport error 4
+and nine at native proximity replies rejected by the replay reader.
+
+The final directory was empty with 1,824 bytes free. Format is disabled.
+Virtual selection with installation identifier D2760000850100 must precede
+proximity. Key settings are 0F81. The AES master, configuration, selection
+and proximity test keys use 16 zero bytes.
