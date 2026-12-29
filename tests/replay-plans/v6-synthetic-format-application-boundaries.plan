@@ -21,7 +21,7 @@ step assert files[0].number 1
 step assert files[0].data_len 4
 step assert files[0].data A1A2A3A4
 step assert credential.dirty 0
-step exchange 90FC000000 919D
+step exchange 90FC000000 91AE
 step assert emulator.selected_application 2
 step assert credential.num_apps 1
 step assert apps[0].aid 000001

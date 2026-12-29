@@ -18,6 +18,17 @@
   needs the final `Le` of a wrapped command, as EV2 and EV3 already did.
 - Count the memory of a DESFire EV3 as genuine 2K, 4K and 8K cards do: FreeMem and the
   point where a card is full now match.
+- Follow genuine EV2 4K and EV3 8K cards in the length checks of every command, in their
+  memory accounting, and in what ISO SELECT finds. An EV2 answers a request for a name
+  it does not have as another virtual card would, and is then locked until selected.
+- Correct the selection of virtual cards, in the emulator and the reader: the card sends its
+  challenge in the clear, and the proof is made from that. A card that insists on the
+  selection or on a proximity check now refuses everything else before it.
+- Let the master key and the virtual card configuration key change the card-level keys
+  10 to 12 and 20 to 23, with their versions, and take logins with keys 10 and 20.
+  `PICC Card Key State` saves them, an optional field of version 8.
+- Allow a proximity check in an AES or EV2 session without a proximity key, and keep a
+  passed one until the next activation, also when an application is selected.
 - Give an empty DESFire EV1 8K its 7,936 octets, and refuse to delete another application
   from inside one, as a genuine card does.
 - Keep the optional fields of a credential, such as the default key of an EV1, when .NET

@@ -210,7 +210,10 @@ static void expect_ordinary_refusal(uint8_t auth_key_no, bool authenticate_first
     dfc_credential_clear_dirty(&fixture.credential);
     DfcCredential before = fixture.credential;
 
-    expect_format_status(&fixture, DFC_STATUS_PERMISSION_DENIED);
+    // The login comes before the level (format-application-boundaries.vec).
+    expect_format_status(
+        &fixture,
+        authenticate_first ? DFC_STATUS_PERMISSION_DENIED : DFC_STATUS_AUTHENTICATION_ERR);
     expect_credential_unchanged(&before, &fixture.credential);
     munit_assert_int(
         fixture.session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationApp);

@@ -65,6 +65,7 @@
 #define PICC_PREFERRED_AUTH   P(15)
 #define PICC_RANDOM_ID_LEGACY P(16)
 #define PICC_DEFAULT_KEY      P(17)
+#define PICC_CARD_KEYS        P(18)
 
 // ProximityContents
 #define PROX_KEY       P(0)
@@ -468,6 +469,14 @@ static void body_picc(DfcTlvWriter* w, const void* p) {
     if(c->picc_random_id_legacy) dfc_tlv_put_bool(w, PICC_RANDOM_ID_LEGACY, true);
     if(dfc_credential_has_default_key(c))
         dfc_tlv_put(w, PICC_DEFAULT_KEY, c->picc_default_key, sizeof(c->picc_default_key));
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(c->picc_card_keys_set) {
+        uint8_t state[DFC_CARD_KEY_STATE_LENGTH];
+        dfc_credential_card_key_state(c, state);
+        dfc_tlv_put(w, PICC_CARD_KEYS, state, sizeof(state));
+        dfc_secure_wipe(state, sizeof(state));
+    }
+#endif
 }
 
 #if DFC_ENABLE_KEY_SETS
@@ -1875,7 +1884,8 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         PICC_DAM,
         PICC_PREFERRED_AUTH,
         PICC_RANDOM_ID_LEGACY,
-        PICC_DEFAULT_KEY};
+        PICC_DEFAULT_KEY,
+        PICC_CARD_KEYS};
     const uint8_t* picc = dfc_tlv_find(&cf, CRED_PICC);
     DfcTlvFields pf;
     if(!picc || !dfc_tlv_fields(dfc_tlv_body(picc), porder, TAG_COUNT(porder), &pf)) {
@@ -1983,6 +1993,19 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
     if(dam) {
         st = decode_dam(credential, dfc_tlv_body(dam));
         if(st != DfcDerOk) return st;
+    }
+    const uint8_t* card_keys = dfc_tlv_find(&pf, PICC_CARD_KEYS);
+    if(card_keys) {
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+        uint8_t state[DFC_CARD_KEY_STATE_LENGTH];
+        const bool restored = version >= 8 &&
+                              dfc_tlv_get_octets(card_keys, sizeof(state), state) &&
+                              dfc_credential_restore_card_key_state(credential, state);
+        dfc_secure_wipe(state, sizeof(state));
+        if(!restored) return DfcDerMalformed;
+#else
+        return DfcDerUnsupported;
+#endif
     }
 
     // Applications, before PICC files so app_index values resolve.

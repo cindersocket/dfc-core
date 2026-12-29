@@ -773,6 +773,43 @@ enum {
     DfcVirtualCardExternalAuthenticateDataOffset = 5,
 };
 
+// A new selection ends the session and a proximity check that was passed.
+static void forget_selection(DfcEmulator* emulator) {
+    dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationPicc, 0);
+    emulator->virtual_card_selected = false;
+    emulator->virtual_card_hidden = false;
+#if DFC_ENABLE_PROXIMITY_CHECK
+    emulator->proximity_verified = false;
+#endif
+}
+
+// An EV2 does not admit that it has nothing by the name asked for, when the reader wants
+// data back. It answers as another virtual card would, with random data, and from then on
+// refuses everything until it is selected by a name it has
+// (hardware_physical_ev2_4k_iso_names.vec).
+static DfcVirtualPiccStatus answer_as_unknown_virtual_card(
+    DfcVirtualPiccSession* session,
+    uint8_t* response,
+    size_t response_capacity,
+    size_t* response_len) {
+    uint8_t made_up_card[DFC_VIRTUAL_CARD_CHALLENGE_LENGTH + DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH];
+    const size_t data_len = sizeof(made_up_card);
+    if(response_capacity < 4 + data_len + DFC_ISO7816_STATUS_WORD_LENGTH)
+        return DfcVirtualPiccStatusBufferTooSmall;
+    if(!dfc_random_fill(made_up_card, data_len)) return DfcVirtualPiccStatusProtocolError;
+    memcpy(response + 4, made_up_card, data_len);
+    response[0] = DfcVirtualCardFciTag;
+    response[1] = DfcVirtualCardFciLength;
+    response[2] = DfcVirtualCardDataTag;
+    response[3] = DfcVirtualCardDataLength;
+    response[4 + data_len] = DFC_ISO7816_SW_OK_HI;
+    response[5 + data_len] = DFC_ISO7816_SW_OK_LO;
+    *response_len = 4 + data_len + DFC_ISO7816_STATUS_WORD_LENGTH;
+    forget_selection(session->emulator);
+    session->emulator->virtual_card_hidden = true;
+    return DfcVirtualPiccStatusOk;
+}
+
 static DfcVirtualPiccStatus handle_virtual_card_select(
     DfcVirtualPiccSession* session,
     const uint8_t* command,
@@ -785,6 +822,18 @@ static DfcVirtualPiccStatus handle_virtual_card_select(
        !credential->virtual_card_authentication_mandatory ||
        command_len < DfcVirtualCardSelectHeaderLength)
         return DfcVirtualPiccStatusUnsupportedProtocol;
+    session->emulator->virtual_card_authentication_expected = false;
+    if(command[2] != DFC_ISO7816_SELECT_BY_DF_NAME) {
+        // Until it is selected by name it does not look at anything else.
+        if(session->emulator->virtual_card_selected)
+            return DfcVirtualPiccStatusUnsupportedProtocol;
+        return write_status_word(
+            DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
+            DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
+            response,
+            response_capacity,
+            response_len);
+    }
 
     size_t identifier_len = command[DfcVirtualCardSelectLengthOffset];
     if(command_len < DfcVirtualCardSelectDataOffset + identifier_len ||
@@ -794,6 +843,16 @@ static DfcVirtualPiccStatus handle_virtual_card_select(
            credential->virtual_card_installation_id,
            identifier_len))
         return DfcVirtualPiccStatusUnsupportedProtocol;
+    // The answer is all there is to this selection, so the reader has to ask for it.
+    if(command[3] != 0)
+        return write_status_word(
+            DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
+            DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
+            response,
+            response_capacity,
+            response_len);
+    if(command_len == DfcVirtualCardSelectDataOffset + identifier_len || command[command_len - 1])
+        return write_status_word(0x6C, 0x00, response, response_capacity, response_len);
 
     const size_t selection_len =
         DFC_VIRTUAL_CARD_CHALLENGE_LENGTH + DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH;
@@ -803,9 +862,8 @@ static DfcVirtualPiccStatus handle_virtual_card_select(
     DfcEmulator* emulator = session->emulator;
     uint8_t virtual_card_challenge[DFC_VIRTUAL_CARD_CHALLENGE_LENGTH] = {0};
     uint8_t virtual_card_clear_data[DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH] = {0};
-    uint8_t clear[DFC_VIRTUAL_CARD_CHALLENGE_LENGTH + DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH] = {0};
     uint8_t iv[DFC_AES_KEY_LENGTH] = {0};
-    uint8_t encrypted[sizeof(clear)] = {0};
+    uint8_t encrypted[DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH] = {0};
     DfcVirtualPiccStatus result = DfcVirtualPiccStatusProtocolError;
     if(!dfc_random_fill(virtual_card_challenge, sizeof(virtual_card_challenge))) {
         goto virtual_card_select_cleanup;
@@ -821,17 +879,15 @@ static DfcVirtualPiccStatus handle_virtual_card_select(
         credential->virtual_card_uid,
         credential->virtual_card_uid_len);
 
-    memcpy(clear, virtual_card_challenge, DFC_VIRTUAL_CARD_CHALLENGE_LENGTH);
-    memcpy(
-        clear + DFC_VIRTUAL_CARD_CHALLENGE_LENGTH,
-        virtual_card_clear_data,
-        DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH);
+    // The challenge goes out in the clear and serves as the initial vector of the card
+    // data (hardware_physical_ev2_4k_selection_authenticated.vec).
+    memcpy(iv, virtual_card_challenge, sizeof(iv));
     if(!dfc_worker_aes_cbc_encrypt(
            credential->virtual_card_select_encryption_key,
            DFC_AES_KEY_LENGTH,
            iv,
-           sizeof(clear),
-           clear,
+           sizeof(virtual_card_clear_data),
+           virtual_card_clear_data,
            encrypted)) {
         goto virtual_card_select_cleanup;
     }
@@ -840,9 +896,10 @@ static DfcVirtualPiccStatus handle_virtual_card_select(
     response[1] = DfcVirtualCardFciLength;
     response[2] = DfcVirtualCardDataTag;
     response[3] = DfcVirtualCardDataLength;
-    memcpy(response + 4, encrypted, sizeof(encrypted));
-    response[4 + sizeof(encrypted)] = DFC_ISO7816_SW_OK_HI;
-    response[5 + sizeof(encrypted)] = DFC_ISO7816_SW_OK_LO;
+    memcpy(response + 4, virtual_card_challenge, sizeof(virtual_card_challenge));
+    memcpy(response + 4 + sizeof(virtual_card_challenge), encrypted, sizeof(encrypted));
+    response[4 + selection_len] = DFC_ISO7816_SW_OK_HI;
+    response[5 + selection_len] = DFC_ISO7816_SW_OK_LO;
     *response_len = fci_len;
     memcpy(
         emulator->virtual_card_challenge, virtual_card_challenge, sizeof(virtual_card_challenge));
@@ -850,12 +907,12 @@ static DfcVirtualPiccStatus handle_virtual_card_select(
         emulator->virtual_card_clear_data,
         virtual_card_clear_data,
         sizeof(virtual_card_clear_data));
+    forget_selection(emulator);
     emulator->virtual_card_authentication_expected = true;
     emulator->virtual_card_selection_pending = true;
     result = DfcVirtualPiccStatusOk;
 
 virtual_card_select_cleanup:
-    dfc_secure_wipe(clear, sizeof(clear));
     dfc_secure_wipe(encrypted, sizeof(encrypted));
     dfc_secure_wipe(iv, sizeof(iv));
     dfc_secure_wipe(virtual_card_challenge, sizeof(virtual_card_challenge));
@@ -873,20 +930,18 @@ static DfcVirtualPiccStatus handle_virtual_card_external_authenticate(
     DfcEmulator* emulator = session->emulator;
     if(response_capacity < DFC_ISO7816_STATUS_WORD_LENGTH)
         return DfcVirtualPiccStatusBufferTooSmall;
-    if(!emulator->virtual_card_authentication_expected)
+    if(!emulator->virtual_card_authentication_expected && !emulator->virtual_card_hidden)
         return write_status_word(
             DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_HI,
             DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_LO,
             response,
             response_capacity,
             response_len);
-    if(command_len != DfcVirtualCardExternalAuthenticateLength)
+    if(command_len != DfcVirtualCardExternalAuthenticateLength) {
+        emulator->virtual_card_authentication_expected = false;
         return write_status_word(
-            DFC_ISO7816_SW_WRONG_LENGTH_HI,
-            DFC_ISO7816_SW_WRONG_LENGTH_LO,
-            response,
-            response_capacity,
-            response_len);
+            DFC_ISO7816_SW_NOT_FOUND_HI, 0x87, response, response_capacity, response_len);
+    }
 
     uint8_t input[DFC_VIRTUAL_CARD_CHALLENGE_LENGTH + DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH];
     memcpy(input, emulator->virtual_card_challenge, DFC_VIRTUAL_CARD_CHALLENGE_LENGTH);
@@ -1684,6 +1739,9 @@ static DfcVirtualPiccStatus select_iso_master_file(
     size_t response_capacity,
     size_t* response_len) {
     dfc_emulator_select_application(session->emulator, DfcEmulatorSelectedApplicationPicc, 0);
+#if DFC_ENABLE_VIRTUAL_CARD
+    forget_selection(session->emulator);
+#endif
     session->iso_file_selected = false;
     session->iso_master_file_selected = true;
     return write_status_word(
@@ -1711,7 +1769,7 @@ static DfcVirtualPiccStatus handle_iso_select(
             response_len);
     }
     const bool ev1 = session->credential->card.generation == DfcGenerationEv1;
-    if(ev1 && p1 > 0x07)
+    if(p1 > (ev1 ? 0x07 : DFC_ISO7816_SELECT_BY_DF_NAME))
         return write_status_word(0x6A, 0x86, response, response_capacity, response_len);
     size_t lc = (command_len > 4) ? command[4] : 0;
     size_t data_offset = 5;
@@ -1732,9 +1790,9 @@ static DfcVirtualPiccStatus handle_iso_select(
     }
     const uint8_t* data = (lc > 0 && body_len >= lc) ? &command[data_offset] : NULL;
 
-    if(ev1) {
-        // Measured on a genuine EV1 (hardware_genuine_ev1_2k_iso_commands.vec),
-        // which is particular about the data each way of selecting takes: none
+    {
+        // Measured on a genuine EV1 (hardware_genuine_ev1_2k_iso_commands.vec), EV2 and
+        // EV3. They are particular about the data each way of selecting takes: none
         // or two octets for a file identifier (none means the master file), two
         // for a child DF or EF, none for the parent. Anything else is 6A87.
         bool by_identifier = p1 <= DFC_ISO7816_SELECT_CHILD_EF;
@@ -1754,35 +1812,6 @@ static DfcVirtualPiccStatus handle_iso_select(
                 return write_status_word(0x6A, 0x82, response, response_capacity, response_len);
             return select_iso_master_file(session, response, response_capacity, response_len);
         }
-    }
-
-    if(p1 == DFC_ISO7816_SELECT_PARENT && lc == 0) {
-        session->iso_file_selected = false;
-        return write_status_word(
-            DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO, response, response_capacity, response_len);
-    }
-    if(p1 == DFC_ISO7816_SELECT_PARENT && lc > 0) {
-        // Measured: selecting the parent with data is an inconsistent Lc.
-        return write_status_word(0x6A, 0x87, response, response_capacity, response_len);
-    }
-    if((p1 == DFC_ISO7816_SELECT_PATH_FROM_MF || p1 == DFC_ISO7816_SELECT_PATH_FROM_DF)) {
-        return write_status_word(
-            DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-            DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-            response,
-            response_capacity,
-            response_len);
-    }
-    if(!data) {
-        // Measured: a SELECT whose Lc promises data that is not there, or a
-        // header-only SELECT by name, is an inconsistent Lc (6A87).
-        bool inconsistent_lc = lc > 0 || (p1 == DFC_ISO7816_SELECT_BY_DF_NAME && command_len == 4);
-        return write_status_word(
-            DFC_ISO7816_SW_NOT_FOUND_HI,
-            inconsistent_lc ? 0x87 : DFC_ISO7816_SW_NOT_FOUND_LO,
-            response,
-            response_capacity,
-            response_len);
     }
 
     // Measured on a genuine EV1 (hardware_genuine_ev1_2k_iso_names.vec): applications
@@ -1825,12 +1854,13 @@ static DfcVirtualPiccStatus handle_iso_select(
     if((p1 == DFC_ISO7816_SELECT_BY_FILE_ID || p1 == DFC_ISO7816_SELECT_CHILD_DF) &&
        lc == DFC_ISO7816_STATUS_WORD_LENGTH) {
         uint16_t file_id = (uint16_t)(((uint16_t)data[0] << 8) | data[1]);
-        if(file_id == DFC_ISO7816_MASTER_FILE_ID &&
-           !(ev1 && p1 != DFC_ISO7816_SELECT_BY_FILE_ID)) {
+        if(file_id == DFC_ISO7816_MASTER_FILE_ID && p1 == DFC_ISO7816_SELECT_BY_FILE_ID) {
             return select_iso_master_file(session, response, response_capacity, response_len);
         }
         for(size_t i = 0; applications_visible && i < session->credential->num_apps; i++) {
             DfcApplication* app = &session->credential->apps[i];
+            // From within an application only that application itself is found.
+            if(in_application && (ev1 || i != session->emulator->selected_app_index)) continue;
             if(app->has_iso_file_id && app->iso_file_id == file_id) {
                 if(standard_iso_files_blocked_by_transaction_mac(session->credential, i))
                     return write_iso_conditions_not_satisfied(
@@ -1871,7 +1901,19 @@ static DfcVirtualPiccStatus handle_iso_select(
         }
     }
 
-    if(!ev1) dfc_emulator_reset_session(session->emulator);
+    if(!ev1 && p1 == DFC_ISO7816_SELECT_BY_DF_NAME) {
+#if DFC_ENABLE_VIRTUAL_CARD
+        if(session->credential->card.generation == DfcGenerationEv2 && command[3] == 0 &&
+           body_len > lc)
+            return answer_as_unknown_virtual_card(
+                session, response, response_capacity, response_len);
+#endif
+        // An EV3 falls back to the card level.
+        dfc_emulator_select_application(session->emulator, DfcEmulatorSelectedApplicationPicc, 0);
+        session->iso_file_selected = false;
+    } else if(!ev1) {
+        dfc_emulator_reset_session(session->emulator);
+    }
     return write_status_word(
         DFC_ISO7816_SW_NOT_FOUND_HI,
         DFC_ISO7816_SW_NOT_FOUND_LO,
@@ -2442,8 +2484,8 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
         DfcByteBuf* rejection_tx = session->emulator->tx_buffer;
         if(rejection_tx) {
             dfc_bytebuf_reset(rejection_tx);
-            if(command_len > 0 && dfc_emulator_reject_after_proximity_failure(
-                                      session->emulator, command[0], rejection_tx)) {
+            if(command_len > 0 &&
+               dfc_emulator_reject_while_locked(session->emulator, command[0], rejection_tx)) {
                 const uint8_t* rejected = dfc_bytebuf_get_data(rejection_tx);
                 size_t rejected_len = dfc_bytebuf_get_size_bytes(rejection_tx);
                 status =
@@ -2841,7 +2883,9 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
         }
 #if DFC_ENABLE_VIRTUAL_CARD
         if(command[1] == DFC_ISO7816_INS_EXTERNAL_AUTHENTICATE &&
-           session->emulator->virtual_card_authentication_expected)
+           (session->emulator->virtual_card_authentication_expected ||
+            session->emulator->virtual_card_hidden ||
+            session->credential->virtual_card_authentication_mandatory))
             return handle_virtual_card_external_authenticate(
                 session, command, command_len, response, response_capacity, response_len);
 #endif

@@ -67,7 +67,6 @@ def check(source: str) -> None:
         (
             "dfc_secure_wipe(virtual_card_challenge, sizeof(virtual_card_challenge))",
             "dfc_secure_wipe(virtual_card_clear_data, sizeof(virtual_card_clear_data))",
-            "dfc_secure_wipe(clear, sizeof(clear))",
             "dfc_secure_wipe(iv, sizeof(iv))",
             "dfc_secure_wipe(encrypted, sizeof(encrypted))",
         ),

@@ -31,6 +31,11 @@ static inline bool dfc_emulator_command_secure_session_open(const DfcEmulator* e
     return open;
 }
 
+#if DFC_ENABLE_VIRTUAL_CARD
+/* Whether the reader has to select this virtual card first. */
+bool dfc_emulator_waits_for_selection(const DfcEmulator* emulator);
+#endif
+
 /* Private seams shared by the native command-family translation units. */
 int32_t dfc_emulator_command_read_int32_le(const uint8_t* data);
 void dfc_emulator_command_append_int32_le(DfcByteBuf* tx_buffer, int32_t value);
@@ -121,7 +126,10 @@ const uint8_t* dfc_emulator_command_auth_key(
     uint8_t* factory,
     size_t factory_capacity,
     size_t* key_len);
-bool dfc_emulator_command_picc_disabled_special_key(DfcEmulator* emulator, uint8_t key_no);
+bool dfc_emulator_command_picc_disabled_special_key(
+    DfcEmulator* emulator,
+    uint8_t key_no,
+    bool login);
 bool dfc_emulator_command_is_available_authentication_key(DfcEmulator* emulator, uint8_t key_no);
 bool dfc_emulator_command_has_pending_additional_work(const DfcEmulator* emulator);
 void dfc_emulator_command_get_key_settings(DfcEmulator* emulator, DfcByteBuf* tx_buffer);

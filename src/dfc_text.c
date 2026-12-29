@@ -872,6 +872,23 @@ static bool parse_dam_keys(DfcTextReader* p) {
 #endif
 }
 
+static bool parse_card_keys(DfcTextReader* p) {
+    DfcTextLine probe;
+    if(!dfc_text_lookup(p, "PICC Card Key State", &probe, false)) return !p->failed;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    uint8_t state[DFC_CARD_KEY_STATE_LENGTH];
+    if(!dfc_text_req_hex(p, "PICC Card Key State", state, sizeof(state))) return false;
+    const bool restored = dfc_credential_restore_card_key_state(credential_of(p), state);
+    dfc_secure_wipe(state, sizeof(state));
+    if(!restored)
+        return dfc_text_fail_class(
+            p, DfcTextMalformed, 0, "PICC Card Key State: names keys that are not there");
+    return true;
+#else
+    return dfc_text_fail_class(p, DfcTextUnsupported, 0, "PICC Card Key State: not in this build");
+#endif
+}
+
 static bool parse_picc(DfcTextReader* p) {
     DfcCredential* c = credential_of(p);
     if(!dfc_text_req_hex(p, "PICC Key Settings 1", &c->picc_key_settings_1, 1)) return false;
@@ -939,6 +956,7 @@ static bool parse_picc(DfcTextReader* p) {
     if(!parse_proximity(p)) return false;
     if(!parse_virtual_card(p)) return false;
     if(!parse_dam_keys(p)) return false;
+    if(!parse_card_keys(p)) return false;
     return true;
 }
 
@@ -1477,6 +1495,14 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
             "PICC DAM Encryption Key",
             c->picc_dam_encryption_key,
             sizeof(c->picc_dam_encryption_key));
+    }
+#endif
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(c->picc_card_keys_set) {
+        uint8_t state[DFC_CARD_KEY_STATE_LENGTH];
+        dfc_credential_card_key_state(c, state);
+        dfc_text_put_hex(w, "PICC Card Key State", state, sizeof(state));
+        dfc_secure_wipe(state, sizeof(state));
     }
 #endif
 

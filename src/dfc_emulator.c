@@ -662,7 +662,6 @@ void dfc_emulator_retire_authentication(DfcEmulator* emulator) {
 #endif
 #if DFC_ENABLE_PROXIMITY_CHECK
     emulator->proximity_active = false;
-    emulator->proximity_verified = false;
     emulator->proximity_offset = 0;
     emulator->proximity_published_len = 0;
     emulator->proximity_transcript_len = 0;

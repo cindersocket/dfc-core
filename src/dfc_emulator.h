@@ -237,6 +237,10 @@ typedef struct {
     // adding it does not move any previously published structure field.
     bool proximity_failed;
 #endif
+#if DFC_ENABLE_VIRTUAL_CARD
+    // Selected by a name the card does not have, so it plays another card.
+    bool virtual_card_hidden;
+#endif
 } DfcEmulator;
 
 #if DFC_ENABLE_ISO7816_AUTH
@@ -294,7 +298,7 @@ bool dfc_emulator_handle_command_secured(
     size_t buffer_len,
     DfcByteBuf* tx_buffer,
     void* context);
-bool dfc_emulator_reject_after_proximity_failure(
+bool dfc_emulator_reject_while_locked(
     DfcEmulator* emulator,
     uint8_t command,
     DfcByteBuf* tx_buffer);

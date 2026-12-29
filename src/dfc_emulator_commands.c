@@ -67,17 +67,25 @@ uint8_t dfc_emulator_command_current_key_settings_2(DfcEmulator* emulator) {
 // supplied here, where the key is used, so a credential that omits the entry is
 // never rewritten to carry it. `factory` is the caller's scratch, used only when
 // the credential holds no material for this slot.
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+// Of the card-level keys besides the master key, only these two can log in.
+static bool opens_card_key_session(const DfcEmulator* emulator, uint8_t key_no) {
+    return emulator->selected_application == DfcEmulatorSelectedApplicationPicc &&
+           (key_no == DFC_DAM_AUTH_KEY_NUMBER || key_no == DFC_VC_CONFIGURATION_KEY_NUMBER) &&
+           dfc_credential_card_key_is_set(emulator->credential, key_no);
+}
+#endif
+
 const uint8_t* dfc_emulator_command_auth_key(
     DfcEmulator* emulator,
     uint8_t key_no,
     uint8_t* factory,
     size_t factory_cap,
     size_t* out_key_len) {
-#if DFC_ENABLE_DELEGATED_APPLICATIONS
-    if(emulator->selected_application == DfcEmulatorSelectedApplicationPicc &&
-       emulator->credential->picc_has_dam_keys && key_no == DFC_DAM_AUTH_KEY_NUMBER) {
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(opens_card_key_session(emulator, key_no)) {
         *out_key_len = DFC_AES_KEY_LENGTH;
-        return emulator->credential->picc_dam_auth_key;
+        return dfc_credential_card_key(emulator->credential, key_no);
     }
 #endif
     DfcApplication* auth_app = dfc_emulator_authentication_app(emulator, key_no);
@@ -115,19 +123,27 @@ const uint8_t* dfc_emulator_command_auth_key(
 }
 
 #if DFC_ENABLE_SPECIAL_KEY_STATUS
-bool dfc_emulator_command_picc_disabled_special_key(DfcEmulator* emulator, uint8_t key_no) {
+bool dfc_emulator_command_picc_disabled_special_key(
+    DfcEmulator* emulator,
+    uint8_t key_no,
+    bool login) {
     if(emulator->selected_application != DfcEmulatorSelectedApplicationPicc) return false;
-    if(key_no == DFC_DAM_AUTH_KEY_NUMBER) {
-#if DFC_ENABLE_DELEGATED_APPLICATIONS
-        return !emulator->credential->picc_has_dam_keys;
+    const bool card_key =
+        (key_no >= DFC_DAM_AUTH_KEY_NUMBER && key_no <= DFC_DAM_ENCRYPTION_KEY_NUMBER) ||
+        (key_no >= DFC_VC_CONFIGURATION_KEY_NUMBER &&
+         key_no <= DFC_VC_SELECT_ENCRYPTION_KEY_NUMBER);
+    if(!card_key) return false;
+    if(emulator->credential->card.generation == DfcGenerationEv1)
+        return key_no == DFC_DAM_AUTH_KEY_NUMBER || key_no == DFC_VC_CONFIGURATION_KEY_NUMBER;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    // The others are never good for a login.
+    if(login && key_no != DFC_DAM_AUTH_KEY_NUMBER && key_no != DFC_VC_CONFIGURATION_KEY_NUMBER)
+        return true;
+    return !dfc_credential_card_key_is_set(emulator->credential, key_no);
 #else
-        return true;
+    DFC_UNUSED(login);
+    return true;
 #endif
-    }
-    if(key_no == DFC_VC_CONFIGURATION_KEY_NUMBER) {
-        return true;
-    }
-    return false;
 }
 #endif
 
@@ -136,10 +152,8 @@ static bool allows_free_directory_access(uint8_t key_settings_1) {
 }
 
 bool dfc_emulator_command_is_available_authentication_key(DfcEmulator* emulator, uint8_t key_no) {
-#if DFC_ENABLE_DELEGATED_APPLICATIONS
-    if(emulator->selected_application == DfcEmulatorSelectedApplicationPicc &&
-       emulator->credential->picc_has_dam_keys && key_no == DFC_DAM_AUTH_KEY_NUMBER)
-        return true;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(opens_card_key_session(emulator, key_no)) return true;
 #endif
     if((key_no & 0x80u) != 0) {
         DfcApplication* app = dfc_emulator_authentication_app(emulator, key_no);
@@ -1583,44 +1597,75 @@ static void replace_overflowed_response(DfcByteBuf* tx_buffer) {
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
 }
 
-bool dfc_emulator_reject_after_proximity_failure(
+#if DFC_ENABLE_VIRTUAL_CARD
+bool dfc_emulator_waits_for_selection(const DfcEmulator* emulator) {
+    return emulator->credential->virtual_card_authentication_mandatory ?
+               !emulator->virtual_card_selected :
+               emulator->virtual_card_hidden;
+}
+#endif
+
+// Whether the card still waits for the reader to select it or to prove that it is near.
+static bool waits_for_reader(const DfcEmulator* emulator) {
+    bool waits = false;
+#if DFC_ENABLE_VIRTUAL_CARD
+    waits = dfc_emulator_waits_for_selection(emulator);
+#if DFC_ENABLE_PROXIMITY_CHECK
+    waits = waits || (emulator->credential->virtual_card_proximity_mandatory &&
+                      !emulator->proximity_verified);
+#endif
+#endif
+#if DFC_ENABLE_PROXIMITY_CHECK
+    waits = waits || emulator->proximity_failed;
+#endif
+    DFC_UNUSED(emulator);
+    return waits;
+}
+
+bool dfc_emulator_reject_while_locked(
     DfcEmulator* emulator,
     uint8_t command,
     DfcByteBuf* tx_buffer) {
+    if(!waits_for_reader(emulator)) return false;
 #if DFC_ENABLE_PROXIMITY_CHECK
-    if(emulator->proximity_failed && command != DFC_CMD_PREPARE_PROXIMITY_CHECK &&
-       command != DFC_CMD_PROXIMITY_CHECK && command != DFC_CMD_VERIFY_PROXIMITY_CHECK) {
-        dfc_emulator_reset_session(emulator);
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_UNEXPECTED_COMMAND);
-        return true;
-    }
-#else
-    DFC_UNUSED(emulator);
-    DFC_UNUSED(command);
-    DFC_UNUSED(tx_buffer);
+    if(command == DFC_CMD_PREPARE_PROXIMITY_CHECK || command == DFC_CMD_PROXIMITY_CHECK ||
+       command == DFC_CMD_VERIFY_PROXIMITY_CHECK)
+        return false;
 #endif
-    return false;
+    DFC_UNUSED(command);
+#if DFC_ENABLE_VIRTUAL_CARD
+    emulator->virtual_card_authentication_expected = false;
+#endif
+    dfc_emulator_reset_session(emulator);
+    dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_UNEXPECTED_COMMAND);
+    return true;
 }
 
-// The commands of an EV1 with the shortest and longest data each takes, measured
-// on a genuine 2K card (hardware_genuine_ev1_2k_command_lengths.vec and the two
-// command sweeps). It checks the code first, then the length, then everything else.
-static const struct {
+// A command with the shortest and longest data it takes outside a session. A card checks
+// the code first, then the length, then everything else.
+typedef struct {
     uint8_t command;
     uint8_t shortest;
     uint8_t longest;
-} ev1_commands[] = {
+} CommandLength;
+
+// Data that may be sent in several frames.
+#define NO_LONGEST UINT8_MAX
+
+// Measured on a genuine EV1 2K (hardware_genuine_ev1_2k_command_lengths.vec and the two
+// command sweeps).
+static const CommandLength ev1_commands[] = {
     {DFC_CMD_AUTHENTICATE_LEGACY, 1, 1},
     {DFC_CMD_CREDIT, 5, 5},
     {DFC_CMD_AUTHENTICATE_ISO, 1, 1},
     {DFC_CMD_LIMITED_CREDIT, 5, 5},
-    {DFC_CMD_WRITE_RECORD, 7, UINT8_MAX},
-    {DFC_CMD_WRITE_DATA, 7, UINT8_MAX},
+    {DFC_CMD_WRITE_RECORD, 7, NO_LONGEST},
+    {DFC_CMD_WRITE_DATA, 7, NO_LONGEST},
     {DFC_CMD_GET_KEY_SETTINGS, 0, 0},
     {DFC_CMD_GET_CARD_UID, 0, 0},
-    {DFC_CMD_CHANGE_KEY_SETTINGS, 8, UINT8_MAX},
+    {DFC_CMD_CHANGE_KEY_SETTINGS, 8, NO_LONGEST},
     {DFC_CMD_SELECT_APPLICATION, 3, 3},
-    {DFC_CMD_SET_CONFIGURATION, 0, UINT8_MAX},
+    {DFC_CMD_SET_CONFIGURATION, 0, NO_LONGEST},
     {DFC_CMD_CHANGE_FILE_SETTINGS, 4, 4},
     {DFC_CMD_GET_VERSION, 0, 0},
     {DFC_CMD_GET_ISO_FILE_IDS, 0, 0},
@@ -1632,14 +1677,14 @@ static const struct {
     {DFC_CMD_GET_FILE_IDS, 0, 0},
     {DFC_CMD_ABORT_TRANSACTION, 0, 0},
     {DFC_CMD_AUTHENTICATE_AES, 1, 1},
-    {DFC_CMD_ADDITIONAL_FRAME, 0, UINT8_MAX},
+    {DFC_CMD_ADDITIONAL_FRAME, 0, NO_LONGEST},
     {DFC_CMD_READ_RECORDS, 7, 7},
     {DFC_CMD_READ_DATA, 7, 7},
     {DFC_CMD_CREATE_CYCLIC_RECORD_FILE, 10, 12},
     {DFC_CMD_CREATE_LINEAR_RECORD_FILE, 10, 12},
-    {DFC_CMD_CHANGE_KEY, 9, UINT8_MAX},
+    {DFC_CMD_CHANGE_KEY, 9, NO_LONGEST},
     {DFC_CMD_COMMIT_TRANSACTION, 0, 0},
-    {DFC_CMD_CREATE_APPLICATION, 5, UINT8_MAX},
+    {DFC_CMD_CREATE_APPLICATION, 5, NO_LONGEST},
     {DFC_CMD_CREATE_BACKUP_DATA_FILE, 7, 9},
     {DFC_CMD_CREATE_VALUE_FILE, 17, 17},
     {DFC_CMD_CREATE_STD_DATA_FILE, 7, 9},
@@ -1651,46 +1696,103 @@ static const struct {
     {DFC_CMD_FORMAT_PICC, 0, 0},
 };
 
+// The same for a genuine EV2 4K and EV3 8K. What is not listed is left to the handlers.
+static const CommandLength ev2_commands[] = {
+    {DFC_CMD_AUTHENTICATE_LEGACY, 1, 1},
+    {DFC_CMD_CREDIT, 5, 5},
+    {DFC_CMD_AUTHENTICATE_ISO, 1, 1},
+    {DFC_CMD_LIMITED_CREDIT, 5, 5},
+    {DFC_CMD_WRITE_RECORD, 7, NO_LONGEST},
+    {DFC_CMD_WRITE_RECORD_ISO, 7, NO_LONGEST},
+    {DFC_CMD_WRITE_DATA, 7, NO_LONGEST},
+    {DFC_CMD_WRITE_DATA_ISO, 7, NO_LONGEST},
+    {DFC_CMD_CHANGE_KEY_SETTINGS, 4, NO_LONGEST},
+    {DFC_CMD_SET_CONFIGURATION, 1, NO_LONGEST},
+    {DFC_CMD_CHANGE_FILE_SETTINGS, 4, NO_LONGEST},
+    {DFC_CMD_GET_KEY_VERSION, 1, 2},
+    {DFC_CMD_GET_VALUE, 1, 1},
+    {DFC_CMD_AUTHENTICATE_AES, 1, 1},
+    {DFC_CMD_READ_RECORDS, 7, 7},
+    {DFC_CMD_READ_RECORDS_ISO, 7, 7},
+    {DFC_CMD_READ_DATA, 7, 7},
+    {DFC_CMD_READ_DATA_ISO, 7, 7},
+    {DFC_CMD_CREATE_CYCLIC_RECORD_FILE, 10, 12},
+    {DFC_CMD_CREATE_LINEAR_RECORD_FILE, 10, 12},
+    {DFC_CMD_CHANGE_KEY, 4, NO_LONGEST},
+    {DFC_CMD_CREATE_APPLICATION, 5, NO_LONGEST},
+    {DFC_CMD_CREATE_BACKUP_DATA_FILE, 7, 9},
+    {DFC_CMD_CREATE_VALUE_FILE, 17, 17},
+    {DFC_CMD_CREATE_STD_DATA_FILE, 7, 9},
+    {DFC_CMD_DELETE_APPLICATION, 3, 3},
+    {DFC_CMD_DEBIT, 5, 5},
+    {DFC_CMD_DELETE_FILE, 1, 1},
+    {DFC_CMD_CLEAR_RECORD_FILE, 1, 1},
+    {DFC_CMD_GET_FILE_SETTINGS, 1, 1},
+    {DFC_CMD_FORMAT_PICC, 0, 0},
+#if DFC_ENABLE_TRANSACTION_MAC
+    {DFC_CMD_COMMIT_READER_ID, 1, NO_LONGEST},
+#endif
+};
+
 // Not a command an EV1 documents or answers, but one whose length it checks.
 #define EV1_UNKNOWN_COMMAND_WITH_LENGTH 0xB7
+// Nor is this one of an EV3, which refuses it at every length up to 48.
+#define EV3_UNKNOWN_COMMAND             0x7C
+#define EV3_UNKNOWN_COMMAND_LONGEST     48u
 
-static uint8_t ev1_command_status(DfcEmulator* emulator, uint8_t command, size_t data_len) {
+static uint8_t command_status(DfcEmulator* emulator, uint8_t command, size_t data_len) {
+    const uint8_t generation = emulator->credential->card.generation;
     // Once disabled, formatting is gone for everyone, in an application too
     // (hardware_genuine_ev1_2k_format_disabled.vec).
     if(command == DFC_CMD_FORMAT_PICC && data_len == 0 &&
        emulator->credential->picc_format_disabled)
         return DFC_STATUS_ILLEGAL_COMMAND_CODE;
-    // These two need a login before anything else about them counts.
-    if((command == DFC_CMD_SET_CONFIGURATION ||
-        (command == DFC_CMD_FORMAT_PICC && data_len == 0)) &&
-       !dfc_emulator_native_authentication_active(emulator))
-        return DFC_STATUS_AUTHENTICATION_ERR;
-    if(command == EV1_UNKNOWN_COMMAND_WITH_LENGTH && data_len > 0) return DFC_STATUS_LENGTH_ERROR;
-    for(size_t i = 0; i < sizeof(ev1_commands) / sizeof(ev1_commands[0]); i++) {
-        if(ev1_commands[i].command != command) continue;
-        // In a session the data may carry a MAC or be enciphered, and the
-        // handlers know by how much.
-        if(dfc_emulator_native_authentication_active(emulator)) return DFC_STATUS_OK;
-        bool fits = data_len >= ev1_commands[i].shortest && data_len <= ev1_commands[i].longest;
-        // The longest form of the creation commands has an ISO file id, which
-        // only an application made for them takes. Cryptograms are whole blocks.
-        if(ev1_commands[i].longest == ev1_commands[i].shortest + 2 &&
-           data_len > ev1_commands[i].shortest) {
-            const DfcApplication* app = emulator->selected_application ==
-                                                DfcEmulatorSelectedApplicationApp ?
-                                            dfc_emulator_current_app(emulator) :
-                                            NULL;
-            fits = data_len == ev1_commands[i].longest && app &&
-                   (app->key_settings_2 & DFC_KS2_ISO_FILE_IDS) != 0;
-        }
+    if(generation == DfcGenerationEv1 && command == EV1_UNKNOWN_COMMAND_WITH_LENGTH &&
+       data_len > 0)
+        return DFC_STATUS_LENGTH_ERROR;
+    if(generation == DfcGenerationEv3 && command == EV3_UNKNOWN_COMMAND)
+        return data_len > EV3_UNKNOWN_COMMAND_LONGEST ? DFC_STATUS_LENGTH_ERROR :
+                                                        DFC_STATUS_NO_CHANGES;
+    // In a session the data may carry a MAC or be enciphered, and the handlers know by
+    // how much.
+    const bool session = dfc_emulator_command_secure_session_open(emulator);
+    const CommandLength* commands = ev1_commands;
+    size_t count = sizeof(ev1_commands) / sizeof(ev1_commands[0]);
+    if(generation != DfcGenerationEv1) {
+        commands = ev2_commands;
+        count = sizeof(ev2_commands) / sizeof(ev2_commands[0]);
+    }
+    const CommandLength* found = NULL;
+    for(size_t i = 0; i < count && !found; i++)
+        if(commands[i].command == command) found = &commands[i];
+    if(!found)
+        return generation == DfcGenerationEv1 ? DFC_STATUS_ILLEGAL_COMMAND_CODE : DFC_STATUS_OK;
+    if(session) return DFC_STATUS_OK;
+    bool fits = data_len >= found->shortest &&
+                (data_len <= found->longest || found->longest == NO_LONGEST);
+    // The longest form of the creation commands has an ISO file id, which only an
+    // application made for them takes.
+    if(found->longest == found->shortest + 2 && data_len > found->shortest) {
+        const DfcApplication* app = emulator->selected_application ==
+                                            DfcEmulatorSelectedApplicationApp ?
+                                        dfc_emulator_current_app(emulator) :
+                                        NULL;
+        fits = data_len == found->longest && app &&
+               (app->key_settings_2 & DFC_KS2_ISO_FILE_IDS) != 0;
+    }
+    if(generation == DfcGenerationEv1) {
+        // Cryptograms are whole blocks.
         if(command == DFC_CMD_CHANGE_KEY_SETTINGS)
             fits = fits && data_len % DFC_SM_LEGACY_BLOCK_SIZE == 0;
         if(command == DFC_CMD_CHANGE_KEY) fits = fits && data_len % DFC_SM_LEGACY_BLOCK_SIZE == 1;
         // CreateApplication takes an ISO file id of two octets or none.
         if(command == DFC_CMD_CREATE_APPLICATION) fits = fits && data_len != 6;
-        return fits ? DFC_STATUS_OK : DFC_STATUS_LENGTH_ERROR;
     }
-    return DFC_STATUS_ILLEGAL_COMMAND_CODE;
+    if(!fits) return DFC_STATUS_LENGTH_ERROR;
+    // These two need a login before anything else about them counts.
+    return command == DFC_CMD_SET_CONFIGURATION || command == DFC_CMD_FORMAT_PICC ?
+               DFC_STATUS_AUTHENTICATION_ERR :
+               DFC_STATUS_OK;
 }
 
 static bool dispatch_native_command(
@@ -1706,7 +1808,7 @@ static bool dispatch_native_command(
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     emulator->ev2_response_plain = false;
 #endif
-    if(dfc_emulator_reject_after_proximity_failure(emulator, cmd, tx_buffer)) return true;
+    if(dfc_emulator_reject_while_locked(emulator, cmd, tx_buffer)) return true;
     if(emulator->command_chain_active) {
         if(cmd != DFC_CMD_ADDITIONAL_FRAME) {
             dfc_emulator_discard_command_chain(emulator);
@@ -1754,12 +1856,10 @@ static bool dispatch_native_command(
         return true;
     }
 
-    if(emulator->credential->card.generation == DfcGenerationEv1) {
-        uint8_t status = ev1_command_status(emulator, cmd, buffer_len - 1);
-        if(status != DFC_STATUS_OK) {
-            dfc_bytebuf_append_byte(tx_buffer, status);
-            return true;
-        }
+    const uint8_t status = command_status(emulator, cmd, buffer_len - 1);
+    if(status != DFC_STATUS_OK) {
+        dfc_bytebuf_append_byte(tx_buffer, status);
+        return true;
     }
 
     if(emulator->command_chain_expected != SIZE_MAX && chained_write_header_len(cmd) != 0 &&
@@ -2034,8 +2134,7 @@ bool dfc_emulator_handle_command_secured(
     DfcByteBuf* tx_buffer,
     void* context) {
     DFC_UNUSED(context);
-    if(buffer_len > 0 &&
-       dfc_emulator_reject_after_proximity_failure(emulator, buffer[0], tx_buffer))
+    if(buffer_len > 0 && dfc_emulator_reject_while_locked(emulator, buffer[0], tx_buffer))
         return true;
     // The clear command normally fits the stock 256-byte frame, but a reassembled
     // native command chain (a large enciphered WriteData/WriteRecord/UpdateRecord)

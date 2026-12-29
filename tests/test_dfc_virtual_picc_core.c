@@ -871,7 +871,7 @@ static MunitResult test_iso_command_aborts_ev2_first_and_non_first(
 #endif
 
 #if DFC_ENABLE_VIRTUAL_CARD
-static MunitResult test_virtual_card_select_does_not_abort_native_response_chain(
+static MunitResult test_virtual_card_select_locks_native_response_chain(
     const MunitParameter params[],
     void* user_data) {
     (void)params;
@@ -896,9 +896,9 @@ static MunitResult test_virtual_card_select_does_not_abort_native_response_chain
 
     uint8_t response[128];
     size_t response_len = 0;
+    // The card lists its applications only to a reader that has selected it.
+    session->emulator->virtual_card_selected = true;
     start_application_id_response_chain(session, response, sizeof(response), &response_len);
-    const size_t pending_len = session->emulator->pending_chain_len;
-    const size_t pending_offset = session->emulator->pending_chain_offset;
 
     const uint8_t select_virtual_card[] = {
         DFC_ISO7816_CLA_STANDARD,
@@ -908,7 +908,8 @@ static MunitResult test_virtual_card_select_does_not_abort_native_response_chain
         sizeof(installation_id),
         installation_id[0],
         installation_id[1],
-        installation_id[2]};
+        installation_id[2],
+        0x00};
     munit_assert_int(
         dfc_virtual_picc_iso_dep_exchange(
             session,
@@ -921,8 +922,6 @@ static MunitResult test_virtual_card_select_does_not_abort_native_response_chain
         DfcVirtualPiccStatusOk);
     munit_assert_memory_equal(2, response + response_len - 2, ((uint8_t[]){0x90, 0x00}));
     munit_assert_true(session->emulator->virtual_card_authentication_expected);
-    munit_assert_size(session->emulator->pending_chain_len, ==, pending_len);
-    munit_assert_size(session->emulator->pending_chain_offset, ==, pending_offset);
 
     const uint8_t additional_frame[] = {
         DFC_ISO7816_CLA_WRAPPER, DFC_CMD_ADDITIONAL_FRAME, 0, 0, 0};
@@ -936,7 +935,9 @@ static MunitResult test_virtual_card_select_does_not_abort_native_response_chain
             &response_len),
         ==,
         DfcVirtualPiccStatusOk);
-    munit_assert_uint8(response[0], !=, DFC_STATUS_ILLEGAL_COMMAND_CODE);
+    // A new selection locks it again until the reader has given its proof.
+    munit_assert_size(response_len, ==, 2);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, 0x0B}));
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
@@ -2873,8 +2874,8 @@ static MunitTest tests[] = {
      NULL},
 #endif
 #if DFC_ENABLE_VIRTUAL_CARD
-    {"/virtual-card-select-preserves-native-response-chain",
-     test_virtual_card_select_does_not_abort_native_response_chain,
+    {"/virtual-card-select-locks-native-response-chain",
+     test_virtual_card_select_locks_native_response_chain,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,
