@@ -153,6 +153,7 @@ static bool answer_level(
        !dfc_type_a_parity_ok_up_to(request, length) || memcmp(data + 2, uid, known) != 0)
         return false;
     if(((data[length] ^ uid[known]) & ((1u << split) - 1)) != 0) return false;
+    if(selection->keeps_check_whole && known == sizeof(uid) - 1 && split != 0) return false;
     dfc_type_a_reply(reply, uid + known, sizeof(uid) - known, false);
     reply->data[0] >>= split;
     reply->bits -= (uint16_t)split;

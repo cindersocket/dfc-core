@@ -410,22 +410,6 @@ def verify_second_page06_boundary_specimen() -> None:
         assert last_tag_frame(batch, name) == "00", name
 
 
-def verify_damaged_frames() -> None:
-    folder = ROOT / "20261228-37"
-    with (folder / "analysis" / "parity-errors.tsv").open(newline="") as stream:
-        listed = [tuple(row.values()) for row in csv.DictReader(stream, delimiter="\t")]
-    found = []
-    for name in dict.fromkeys(row[0] for row in listed):
-        for index, frame in enumerate(
-            captures.trace_frames((folder / f"{name}.trace").read_bytes())
-        ):
-            damaged = captures.unpack_damaged(frame)
-            if damaged:
-                octets, wrong = damaged
-                found.append((name, str(index), octets.hex().upper(), " ".join(map(str, wrong))))
-    assert found == listed and len(listed) == 103
-
-
 def verify_supplied_key_success(batch: str, uid_prefix: str) -> None:
     folder = ROOT / batch
     assert len(last_tag_frame(batch, "provided-key-attempt")) == 22
@@ -597,7 +581,7 @@ if __name__ == "__main__":
     verify_page06_boundary_specimen()
     verify_second_page06_boundary_specimen()
     verify_zero_data_page0d_specimen()
-    verify_damaged_frames()
+    captures.verify_damaged_frames("20261228-37", 103)
     for batch, uid in (
         ("20261225-18", "040EB26ACF7C80"),
         ("20261225-19", "044590FACE7C80"),
