@@ -3,7 +3,7 @@
 // Executes a canonical DESFire vector file against the engine.
 //
 // Usage: test_dfc_conformance_vectors <vector-file> [<vector-file> ...]
-//        test_dfc_conformance_vectors --export-plans <directory> <vector-file> ...
+//        test_dfc_conformance_vectors --export-plans <directory> [--cuts <file>] <vector-file> ...
 //
 // --export-plans also writes one language-neutral replay plan per replayable
 // vector (see docs/conformance-vector-format.md, "Replay plans"). The language
@@ -1158,6 +1158,76 @@ static bool
     return true;
 }
 
+// Cut points: the lines of a vector that a replay plan leaves out, because other
+// lines or vectors show the same. See docs/conformance-vector-format.md.
+typedef struct {
+    int first;
+    int last;
+} VectorCut;
+
+static const char* g_cuts_path;
+static VectorCut g_cuts[1024];
+static size_t g_cut_count;
+static int g_cut_vector_lines; // Lines the vector had when it was cut, or zero
+static bool g_cut_whole_vector;
+
+static bool same_vector(const char* path, const char* name) {
+    size_t length = strlen(path), tail = strlen(name);
+    return length > tail && path[length - tail - 1] == '/' &&
+           strcmp(path + length - tail, name) == 0;
+}
+
+static bool parse_cut_line(char* line) {
+    for(char* word = strtok(line, " \r\n"); word; word = strtok(NULL, " \r\n")) {
+        int first = 0, last = 0, used = 0;
+        if(strcmp(word, "all") == 0) {
+            g_cut_whole_vector = true;
+            continue;
+        }
+        if(sscanf(word, "%d-%d%n", &first, &last, &used) != 2 || word[used] != 0 || first < 1 ||
+           last < first || g_cut_count == sizeof(g_cuts) / sizeof(g_cuts[0]) ||
+           (g_cut_count > 0 && first <= g_cuts[g_cut_count - 1].last))
+            return false;
+        g_cuts[g_cut_count++] = (VectorCut){first, last};
+    }
+    return true;
+}
+
+static bool load_cuts(const char* vector_path) {
+    g_cut_count = 0;
+    g_cut_vector_lines = 0;
+    g_cut_whole_vector = false;
+    if(!g_cuts_path) return true;
+    FILE* file = fopen(g_cuts_path, "r");
+    if(!file) return false;
+    char line[VectorMaximumLineLength];
+    bool mine = false, ok = true;
+    VectorLineResult result = VectorLineOk;
+    while(ok && (result = read_vector_line(file, line, sizeof(line))) == VectorLineOk) {
+        char name[256];
+        int lines = 0;
+        if(line[0] == '#' || line[0] == '\n') continue;
+        if(sscanf(line, "vector %255s %d", name, &lines) == 2) {
+            mine = same_vector(vector_path, name);
+            if(mine) g_cut_vector_lines = lines;
+        } else if(strncmp(line, "cut ", 4) != 0) {
+            ok = false;
+        } else if(mine) {
+            ok = parse_cut_line(line + 4);
+        }
+    }
+    fclose(file);
+    return ok && result == VectorLineEof;
+}
+
+static bool line_is_cut(int line) {
+    static size_t next;
+    if(next >= g_cut_count || line <= g_cuts[0].first) next = 0;
+    while(next < g_cut_count && g_cuts[next].last < line)
+        next++;
+    return next < g_cut_count && g_cuts[next].first <= line;
+}
+
 static bool run_vector(const char* path) {
     plan_reset();
     bool plan_started = false;
@@ -1216,6 +1286,7 @@ static bool run_vector(const char* path) {
             plan_started = true;
             plan_begin(path, finite_random_source, &credential);
         }
+        if(line_is_cut(st.line_no)) continue;
 
         char* verb = strtok(p, " \t");
         if(!verb) continue;
@@ -1597,6 +1668,8 @@ static bool run_vector(const char* path) {
     if(line_result == VectorLineTooLong)
         fail(&st, "line exceeds %d bytes", VectorMaximumLineLength - 1);
 
+    if(g_cut_vector_lines != 0 && !st.failed && st.line_no != g_cut_vector_lines)
+        fail(&st, "changed since its cut points were found, see scripts/find-cut-points.py");
     if(!plan_finish(path, plan_started, st.failed, &credential)) st.failed = true;
     plan_reset();
     if(session) dfc_virtual_picc_session_free(session);
@@ -1665,9 +1738,16 @@ int main(int argc, char** argv) {
     if(argc >= 3 && strcmp(argv[1], "--export-plans") == 0) {
         g_plan_directory = argv[2];
         first_vector = 3;
+        if(argc >= 5 && strcmp(argv[3], "--cuts") == 0) {
+            g_cuts_path = argv[4];
+            first_vector = 5;
+        }
     }
     if(argc <= first_vector) {
-        fprintf(stderr, "usage: %s [--export-plans <directory>] <vector-file> [...]\n", argv[0]);
+        fprintf(
+            stderr,
+            "usage: %s [--export-plans <directory> [--cuts <file>]] <vector-file> [...]\n",
+            argv[0]);
         return 2;
     }
     int failed = 0;
@@ -1680,6 +1760,15 @@ int main(int argc, char** argv) {
             continue;
         }
         if(runnable == 0) {
+            skipped++;
+            continue;
+        }
+        if(!load_cuts(argv[i])) {
+            fprintf(stderr, "  %s: unreadable cut points in %s\n", argv[i], g_cuts_path);
+            failed++;
+            continue;
+        }
+        if(g_cut_whole_vector) {
             skipped++;
             continue;
         }

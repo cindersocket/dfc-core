@@ -23,29 +23,11 @@ step field-off
 step scan
 step exchange 5A123456 00
 step exchange 00A4000C021006 9000
-step exchange 3D05000000040000A2A2A2A2 00
-step exchange 00D600000422222222 9000
-step exchange A7 0C
-step exchange BD05000000000000 00A2A2A2A2000000000000000000000000
-step exchange BD06000000000000 0022222222000000000000000000000000
-step exchange 6C04 0064000000
-step field-off
-step scan
-step exchange 5A123456 00
-step exchange 00A4000C021006 9000
 step exchange DC0405000000 00
 step exchange 00D600000433333333 9000
 step exchange 6C04 005F000000
 step exchange A7 0C
 step exchange 6C04 005F000000
-step field-off
-step scan
-step exchange 5A123456 00
-step exchange 00A4000C021005 9000
-step exchange 00D600000444444444 9000
-step exchange BD05000000000000 0044444444000000000000000000000000
-step exchange C7 0C
-step exchange BD05000000000000 0044444444000000000000000000000000
 step field-off
 step scan
 step exchange 5A123456 00
