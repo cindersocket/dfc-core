@@ -627,6 +627,7 @@ run 20261225-18/restore-page04
 run 20261225-18/verify-page04-restored
 run 20261225-18/write-page0c-unauth
 run 20261225-18/verify-page0c-unchanged
+expect 20261225-18/provided-key-dump.bin
 
 card c 044590FACE7C80 4400 00
 page 00 04459059FACE7C80C848000000000000020000100006011011FF000000000000
@@ -648,6 +649,7 @@ run 20261225-19/read-page0a-after-auth-reset
 run 20261225-19/read-page0a
 run 20261225-19/read-page27
 run 20261225-19/read-page28
+expect 20261225-19/provided-key-dump.bin
 
 card c 04AB39C2737A80 4400 00
 page 00 04AB391EC2737A804B4800000000000002D7C800000000000000000000000000
@@ -668,6 +670,7 @@ run 20261225-20/read-page09
 run 20261225-20/read-page0a-after-auth-reset
 run 20261225-20/read-page0a
 run 20261225-20/read-page28
+expect 20261225-20/provided-key-dump.bin
 
 card c 0468C9A2AC7B80 4400 00
 page 00 0468C92DA2AC7B80F54800000000000000000000000000000000000000000000
@@ -700,6 +703,7 @@ run 20261225-22/read-page09
 run 20261225-22/read-page0a-after-auth-reset
 run 20261225-22/read-page0a
 run 20261225-22/read-page28
+expect 20261225-22/provided-key-dump.bin
 
 card c 04601132F47B80 4400 00
 page 00 046011FD32F47B803D48000000000000020000100006011011FF000000000000
@@ -805,6 +809,7 @@ run 20261225-27/read-page0a
 run 20261225-27/read-page0b
 run 20261225-27/read-page0c
 run 20261225-27/read-page28
+expect 20261225-27/provided-key-dump.bin
 
 # A USCUID-UL set up as an Ultralight C, a clone and not an NXP card. Its changes
 # carry forward, so the order is that of the batch's inventory. The key is the

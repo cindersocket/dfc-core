@@ -10,6 +10,7 @@
 #   run <batch>/<session>     replay one recording in a new field
 #   skip <batch>/<session>    not replayed, with the reason
 #   expect <file>             memory must now equal this dump
+#   expect-masked <file>      the same, for a dump that shows both keys as zeros
 #
 # Memory carries over from one session to the next until the next card.
 
@@ -1416,6 +1417,7 @@ run 20261228-34/magic-write-block00-same
 run 20261228-34/magic-read-block00-after-same
 run 20261228-34/normal-read-block00-after-magic
 run 20261228-34/raw-auth-read-block04
+expect 20261228-34/hf-mf-5221C703-dump-capture34.bin
 run 20261228-34/value-set100-readback
 run 20261228-34/raw-value-increment-transfer-read
 run 20261228-34/raw-value-decrement-transfer-read
@@ -1471,6 +1473,7 @@ run 20261228-34/magic-repair-invalid-acl
 run 20261228-34/read-after-invalid-acl-repair
 run 20261228-34/restore-block04-zero
 run 20261228-34/restore-block05-zero
+expect 20261228-34/restored-before-ndef.bin
 # This writes a trailer with Key B. Whether the trailer still held the factory
 # access bits is not recorded, so the replay starts from the formatted one.
 dump 20261228-34/ndef-formatted.bin
@@ -1483,6 +1486,7 @@ run 20261228-34/ndef-write-valid-text-final-operation
 expect 20261228-34/ndef-valid-message.bin
 run 20261228-34/ndef-read-valid-text-final-operation
 run 20261228-34/magic-restore-from-ndef-final-operation
+expect 20261228-34/restored-after-ndef.bin
 run 20261228-34/invalid-s2-fe0780-magic-set
 run 20261228-34/invalid-s2-fe0780-magic-read
 run 20261228-34/invalid-s2-fe0780-normal-read-a
@@ -1537,6 +1541,7 @@ run 20261228-34/backdoor-manual-valid-write-readback
 run 20261228-34/backdoor-manual-valid-write-normal-read
 run 20261228-34/backdoor-manual-valid-write-restore
 run 20261228-34/backdoor-manual-valid-write-restored-read
+expect 20261228-34/restored-after-backdoor-short-write.bin
 run 20261228-34/backdoor-crc-eight-good-crc-write
 run 20261228-34/backdoor-crc-eight-good-crc-read
 run 20261228-34/backdoor-crc-eight-good-crc-repair
@@ -1580,11 +1585,13 @@ run 20261228-34/normal-read-block4-after-alias
 run 20261228-34/backdoor-repair-block4-after-alias
 run 20261228-34/backdoor-read-block4-after-alias-repair
 run 20261228-34/final-select
+expect 20261228-34/final-auth.bin
 run 20261228-34/backdoor-isolated-write-interrupted-by-read
 run 20261228-34/backdoor-isolated-read-after-interrupted-write
 run 20261228-34/backdoor-isolated-repair-interrupted-write
 run 20261228-34/backdoor-isolated-read-after-repair
 run 20261228-34/crypto1-halt-reqa-wupa-reselect
+expect 20261228-34/final-after-interrupted-write.bin
 run 20261228-34/raw-invalid-s2-fe0780-backdoor-set
 run 20261228-34/raw-invalid-s2-fe0780-auth-a-read
 run 20261228-34/raw-invalid-s2-fe0780-auth-b-read
@@ -1654,6 +1661,7 @@ run 20261228-34/raw-locked-auth-b-rewrite-trailer-denied
 run 20261228-34/raw-locked-backdoor-read-trailer
 run 20261228-34/raw-locked-backdoor-repair
 run 20261228-34/raw-locked-auth-a-recovery-read
+expect 20261228-34/final-after-raw-matrix.bin
 run 20261228-34/raw-keys-normal-write-new-keys
 run 20261228-34/raw-keys-old-a-auth-rejected
 run 20261228-34/raw-keys-old-b-auth-rejected
@@ -1667,6 +1675,7 @@ run 20261228-34/raw-normal-write-block0-a-denied
 run 20261228-34/raw-normal-write-block0-b-denied
 run 20261228-34/raw-normal-read-block0-after-denials
 run 20261228-34/raw-mad-before-format
+expect 20261228-34/final-auth-after-raw-matrix.bin
 run 20261228-34/ndef-image-backdoor-load
 run 20261228-34/raw-mad-block1
 run 20261228-34/raw-mad-block2
@@ -1675,6 +1684,7 @@ run 20261228-34/raw-ndef-text-block4
 run 20261228-34/ndef-image-backdoor-restore
 run 20261228-34/raw-ndef-restored-factory-read
 expect 20261228-34/final-magic.bin
+expect 20261228-34/final-after-raw-ndef.bin
 
 # An FM11RF08S: a backdoor key that reads everything, two hidden sectors, and a
 # fixed challenge for each nested login. The dumps leave the hidden keys out.
@@ -1691,6 +1701,8 @@ block 71 C78DAE0AF950000000000000F0459AEF
 # The seed of each sector. Nothing logged in to the last one, so its own is unknown.
 nested 6B84 3A40 BF49 D4A2 A151 5A7E 5E1E 1E75 9418 5174 F625 2B38 CC15 CF73 C01A B3E2 7C99 0000
 run 20261228-35/raw-oob-sector32-keya-read-all
+expect 20261228-35/hf-mf-5477CD08-dump-capture35.bin
+expect-masked 20261228-35/hidden-baseline-80-87.bin
 run 20261228-35/raw-oob-sector32-keyb-read-block128
 run 20261228-35/raw-oob-sector32-wrong-key
 run 20261228-35/raw-normal-sector1-read-oob-denied
@@ -2260,6 +2272,7 @@ run 20261228-35/raw-hidden-payload-a-oob32-valid-84
 run 20261228-35/raw-hidden-payload-a-oob32-valid-84-readback
 run 20261228-35/raw-hidden-after-write-attempts
 run 20261228-35/raw-locked-s3-factory-trailer-read-a
+expect 20261228-35/pre-destructive-auth.bin
 run 20261228-35/raw-locked-s3-set-locked-acl
 run 20261228-35/raw-locked-s3-locked-read-block12-a
 run 20261228-35/raw-locked-s3-locked-read-block12-b
@@ -2428,6 +2441,9 @@ run 20261228-35/raw-recovery-unknown-opcode
 run 20261228-35/raw-recovery-reserved-opcode
 run 20261228-35/raw-recovery-valid-write-denied
 run 20261228-35/raw-recovery-fresh-sector1-block4
+expect-masked 20261228-35/hidden-after-write-attempts.bin
+expect-masked 20261228-35/final-backdoor-hidden.bin
+expect-masked 20261228-35/final-backdoor-normal-masked.bin
 run 20261228-36/raw-opcode-key-a-00
 run 20261228-36/raw-opcode-key-a-01
 run 20261228-36/raw-opcode-key-a-02
@@ -4795,6 +4811,8 @@ run 20261228-36/raw-final-block-84
 run 20261228-36/raw-final-block-85
 run 20261228-36/raw-final-block-86
 run 20261228-36/raw-final-block-87
+expect-masked 20261228-36/final-backdoor-hidden.bin
+expect-masked 20261228-36/final-backdoor-normal-masked.bin
 
 # The same card, with frames it cannot use before, during and after a login.
 run 20261228-39/state-select

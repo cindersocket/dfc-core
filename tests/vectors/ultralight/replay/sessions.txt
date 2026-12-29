@@ -26,3 +26,4 @@ run 20261225-01/read-pageff
 run 20261225-01/read-wrong-crc
 run 20261225-01/ulc-auth-unsupported
 run 20261225-01/unsupported-opcode
+expect 20261225-01/full-dump.bin
