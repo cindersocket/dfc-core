@@ -21,6 +21,13 @@
 - Follow genuine EV2 4K and EV3 8K cards in the length checks of every command, in their
   memory accounting, and in what ISO SELECT finds. An EV2 answers a request for a name
   it does not have as another virtual card would, and is then locked until selected.
+- Hold EV2 and EV3 to the ISO-DEP rules of a genuine card: frames longer than announced and
+  malformed blocks go unanswered, and a wrapped command carries at most 54 octets of data
+  unless its command can be chained.
+- Follow them in the ISO file commands: their status words, `Le` 00 as at most 256 octets,
+  APPEND RECORD committing what is pending, and cyclic records read oldest first.
+- Follow them in what ChangeFileSettings, ChangeKey, CreateApplication and SetConfiguration
+  check, and in which order. The default key and the change of an ISO name are new.
 - Correct the selection of virtual cards, in the emulator and the reader: the card sends its
   challenge in the clear, and the proof is made from that. A card that insists on the
   selection or on a proximity check now refuses everything else before it.

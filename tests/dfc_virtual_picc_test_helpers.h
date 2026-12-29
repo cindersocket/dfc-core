@@ -53,6 +53,15 @@ size_t build_legacy_encrypted_payload(
     size_t clear_len,
     uint8_t* out);
 
+// The same, with an 80 after the checksum when the length has to be found by it.
+size_t build_legacy_marked_payload(
+    const uint8_t* session_key,
+    size_t session_key_len,
+    const uint8_t* clear,
+    size_t clear_len,
+    bool marked,
+    uint8_t* out);
+
 size_t build_legacy_change_other_key_payload(
     const uint8_t* session_key,
     size_t session_key_len,

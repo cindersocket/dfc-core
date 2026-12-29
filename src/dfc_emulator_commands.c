@@ -309,12 +309,17 @@ void dfc_emulator_command_append_status_payload(
     }
 }
 
+// An EV1 fills a frame, the later ones leave an octet of it free.
+static size_t max_response_payload(const DfcEmulator* emulator) {
+    return emulator->credential->card.generation == DfcGenerationEv1 ?
+               DFC_EV1_MAX_FRAME_PAYLOAD :
+               DFC_EV3_MAX_RESPONSE_PAYLOAD;
+}
+
 // Encrypted responses end intermediate frames on cipher-block boundaries.
 // Clear and MACed listings use every octet they can without splitting entries.
 static size_t ev1_frame_payload(const DfcEmulator* emulator, size_t entry, bool block_aligned) {
-    size_t limit = emulator->credential->card.generation == DfcGenerationEv3 ?
-                       DFC_EV3_MAX_RESPONSE_PAYLOAD :
-                       DFC_EV1_MAX_FRAME_PAYLOAD;
+    const size_t limit = max_response_payload(emulator);
     if(block_aligned) {
         size_t block = dfc_block_size_for_cipher(emulator->secure_messaging->cipher);
         return (limit / block) * block;
@@ -456,10 +461,7 @@ void dfc_emulator_command_emit_payload_with_chaining_comm(
     }
     // A secured answer runs its final frame to the wire limit, carrying the MAC
     // after the last block; an unsecured one ends on a whole entry.
-    size_t last = is_secured ? (emulator->credential->card.generation == DfcGenerationEv3 ?
-                                    DFC_EV3_MAX_RESPONSE_PAYLOAD :
-                                    DFC_EV1_MAX_FRAME_PAYLOAD) :
-                               frame;
+    size_t last = is_secured ? max_response_payload(emulator) : frame;
     emulator->pending_chain_frame = frame;
     emulator->pending_chain_last = last;
     if(payload_len <= last) {

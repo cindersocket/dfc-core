@@ -11,8 +11,9 @@ static size_t build_set_config(
     size_t data_len,
     uint8_t* out) {
     uint8_t enc[32];
-    size_t enc_len =
-        build_legacy_encrypted_payload(session_key, session_key_len, data, data_len, enc);
+    // The length of a user ATS is found by the 80 after its checksum.
+    const size_t enc_len = build_legacy_marked_payload(
+        session_key, session_key_len, data, data_len, option == 0x02, enc);
     size_t n = 0;
     out[n++] = 0x90;
     out[n++] = 0x5C;

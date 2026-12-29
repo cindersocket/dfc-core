@@ -1501,8 +1501,8 @@
     },
     {
       "path": "v4/emulator/vecb-iso-read-binary-short-eof-ev2.vec",
-      "sha256": "f5fa1af8c6d0a211c88d3695c9c0af2e9ef093f9736e80b85309e3ae44d993f3",
-      "size": 1579,
+      "sha256": "a23776fedd05811989586d65403e1573d95cc67bc6924610af7e584d63dc3b77",
+      "size": 1665,
       "role": "emulator-vector",
       "metadata": {
         "name": "vecB ISO READ BINARY end of file on EV2",
@@ -3069,8 +3069,8 @@
     },
     {
       "path": "v6/synthetic/binding-picc-response-capacity-retry.vec",
-      "sha256": "c98417c800361d2c93be1f2f8d60b42637896202c21ead57c3e38c0323cf2934",
-      "size": 2641,
+      "sha256": "3f78e3b3ce230df6e2a80d8c8ed70e5dd5c807ba8b644efd6fda22a6fba19ac0",
+      "size": 3311,
       "role": "emulator-vector",
       "metadata": {
         "name": "ISO reads cross the binding response-buffer boundary",
@@ -3078,7 +3078,7 @@
         "source": "generated retained-response retry regression",
         "origin": "synthetic",
         "replayable": true,
-        "steps": 14
+        "steps": 16
       }
     },
     {
@@ -3685,7 +3685,7 @@
     },
     {
       "path": "v6/synthetic/vecC-chained-immediate-write-survives-abort.vec",
-      "sha256": "2ab00d781a620a2d1e94976291ae24f244258a5f8959b431c23ff396ca255867",
+      "sha256": "0c9c9d9d9943b200bcf7438c096c3142b27aaf21c113d49c1e5cfb275daba577",
       "size": 1741,
       "role": "emulator-vector",
       "metadata": {

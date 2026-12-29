@@ -88,8 +88,7 @@ DFC_NATIVE_COMMAND(DFC_CMD_GET_KEY_SETTINGS)
         dfc_emulator_command_get_key_settings(emulator, tx_buffer);
         return true;
 DFC_NATIVE_COMMAND(DFC_CMD_GET_KEY_VERSION)
-        if(buffer_len < 2 ||
-           (buffer_len != 2 && !dfc_emulator_command_secure_session_open(emulator))) {
+        if(buffer_len < 2) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
             return true;
         }
