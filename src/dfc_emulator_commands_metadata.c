@@ -139,6 +139,29 @@ void dfc_emulator_command_read_signature(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_ILLEGAL_COMMAND_CODE);
         return;
     }
+    // A session enciphers it (hardware_physical_ev3_8k_ev2_signature.vec). The transport does
+    // that for an EV2 session, and no capture shows a D40 one.
+    if(dfc_emulator_native_authentication_active(emulator) &&
+       emulator->secure_messaging->cipher != DFC_CMD_AUTHENTICATE_LEGACY) {
+        uint8_t response[DFC_STATIC_SIGNATURE_LENGTH + DFC_SM_MAX_CIPHER_BLOCK_SIZE];
+        const size_t response_len = dfc_secure_messaging_generate_response(
+            emulator->secure_messaging,
+            DFC_COMM_ENCIPHERED,
+            DFC_STATUS_SPECIAL_SUCCESS,
+            emulator->credential->picc_static_signature,
+            DFC_STATIC_SIGNATURE_LENGTH,
+            response,
+            sizeof(response));
+        if(response_len == 0) {
+            dfc_emulator_reset_session(emulator);
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
+            return;
+        }
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_SPECIAL_SUCCESS);
+        dfc_bytebuf_append_bytes(tx_buffer, response, response_len);
+        emulator->response_secured = true;
+        return;
+    }
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_SPECIAL_SUCCESS);
     dfc_bytebuf_append_bytes(
         tx_buffer, emulator->credential->picc_static_signature, DFC_STATIC_SIGNATURE_LENGTH);

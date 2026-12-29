@@ -274,7 +274,7 @@ static MunitResult test_aborted_native_reauthentication_clears_authorization(
             response[response_len - 1],
             ==,
             abort_kind == AbortWithOtherCommand ? DFC_STATUS_COMMAND_ABORTED :
-                                                  DFC_STATUS_AUTHENTICATION_ERR);
+                                                  DFC_STATUS_LENGTH_ERROR);
 
         assert_native_authentication_pending_cleared(emulator);
         munit_assert_not_null(emulator->secure_messaging);
@@ -3952,26 +3952,9 @@ static MunitResult test_interrupted_authenticated_chains_are_plain_terminal(
 
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
             if(is_ev2) {
-                size_t status_tail = framing == DfcReaderFramingIso7816 ? 2 : 0;
-                size_t status_head = framing == DfcReaderFramingNative ? 1 : 0;
-                size_t body_len = response_len - status_head - status_tail;
-                munit_assert_size(body_len, >=, DFC_WIRE_MAC_LENGTH);
-                size_t clear_len = body_len - DFC_WIRE_MAC_LENGTH;
-                const uint8_t* body = response + status_head;
-                uint16_t next = (uint16_t)(link.session.ev2_command_counter + 1);
-                uint8_t expected_mac[DFC_WIRE_MAC_LENGTH];
-                munit_assert_true(dfc_ev2_mac(
-                    link.session.ev2_mac_key,
-                    DFC_CMD_ADDITIONAL_FRAME,
-                    next,
-                    link.session.ev2_transaction_identifier,
-                    body,
-                    clear_len,
-                    NULL,
-                    0,
-                    expected_mac));
-                munit_assert_memory_equal(sizeof(expected_mac), body + clear_len, expected_mac);
-                link.session.ev2_command_counter = next;
+                // One MAC over all frames comes with the last one.
+                munit_assert_size(
+                    response_len, ==, 7 + (framing == DfcReaderFramingIso7816 ? 2 : 1));
             } else
 #endif
             {
@@ -5033,7 +5016,7 @@ static MunitResult
             link.credential.picc_auth_commands,
             ==,
             cases[i].type_changes ?
-                dfc_credential_default_auth_commands(
+                dfc_credential_default_picc_auth_commands(
                     link.credential.picc_key_settings_2, link.credential.card.generation) :
                 DFC_AUTH_COMMAND_EV2_FIRST);
         uint8_t expected_auth_command =

@@ -72,6 +72,13 @@ bool dfc_emulator_file_access_allowed(
     return false;
 }
 
+// How a stored communication setting moves data: mode 2 is as plain as mode 0
+// (hardware_physical_ev3_8k_ev2_file_modes.vec).
+static uint8_t transfer_mode(uint8_t setting) {
+    setting &= DFC_COMM_MODE_MASK;
+    return setting == DFC_COMM_PLAIN_ALTERNATE ? DFC_COMM_PLAIN : setting;
+}
+
 uint8_t dfc_emulator_file_effective_comm_settings_for_rights(
     const DfcEmulator* emulator,
     const DfcFile* file,
@@ -79,7 +86,7 @@ uint8_t dfc_emulator_file_effective_comm_settings_for_rights(
     bool write,
     bool rw,
     uint8_t configured_comm) {
-    configured_comm &= DFC_COMM_MODE_MASK;
+    configured_comm = transfer_mode(configured_comm);
     bool authenticated = dfc_emulator_native_authentication_active(emulator)
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
                          || emulator->ev2_session_active
@@ -143,7 +150,7 @@ uint8_t dfc_emulator_file_effective_comm_settings(
     // The stored byte also carries the SDM flag (0x40). Only its mode bits say how
     // the file is protected; comparing the whole byte would let the flag turn
     // enciphered or MACed into something else and downgrade the protection.
-    configured_comm &= DFC_COMM_MODE_MASK;
+    configured_comm = transfer_mode(configured_comm);
     bool authenticated = dfc_emulator_native_authentication_active(emulator)
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
                          || emulator->ev2_session_active

@@ -625,6 +625,8 @@ uint8_t dfc_credential_card_key_version(const DfcCredential* credential, uint8_t
 void dfc_credential_card_key_state(
     const DfcCredential* credential,
     uint8_t state[DFC_CARD_KEY_STATE_LENGTH]);
+// The keys whose values the credential has, one bit each as in that state.
+uint8_t dfc_credential_possible_card_keys(const DfcCredential* credential);
 // False when it names keys whose values the credential does not have.
 bool dfc_credential_restore_card_key_state(
     DfcCredential* credential,

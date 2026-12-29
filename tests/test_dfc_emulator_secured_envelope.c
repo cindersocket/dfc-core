@@ -157,7 +157,8 @@ static MunitResult
 
     // ChangeKeyEV2 (0xC6) requires a valid secured body and MAC. This deliberately
     // malformed frame must take the invalid-envelope branch.
-    const uint8_t secured_cmd[] = {DFC_CMD_CHANGE_KEY_EV2, 0x00, 0x11, 0x22, 0x33, 0x44};
+    const uint8_t secured_cmd[1 + 2 + DFC_AES_KEY_LENGTH + DFC_WIRE_MAC_LENGTH] = {
+        DFC_CMD_CHANGE_KEY_EV2};
     munit_assert_true(dfc_emulator_handle_command_secured(
         emulator, secured_cmd, sizeof(secured_cmd), &tx, NULL));
 

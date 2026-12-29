@@ -270,7 +270,10 @@ int32_t dfc_ffi_credential_get_file_data(
     return DfcDerOk;
 }
 
-// The default key, all zero without one, and then the extensions as they are in a file.
+// The default key and the state of the card-level keys, each all zero without one, and then
+// the extensions as they are in a file.
+#define OPTIONAL_FIELDS_LENGTH (DFC_DEFAULT_KEY_LENGTH + DFC_CARD_KEY_STATE_LENGTH)
+
 int32_t dfc_ffi_credential_get_optional_fields(
     const DfcFfiCredential* credential,
     uint8_t* out,
@@ -280,14 +283,21 @@ int32_t dfc_ffi_credential_get_optional_fields(
     const DfcCredential* c = &credential->model;
     if(!dfc_extensions_can_be_written(&c->extensions)) return DfcDerCapacity;
     const size_t extensions = c->extensions.length;
-    *len = dfc_credential_has_default_key(c) || extensions ? DFC_DEFAULT_KEY_LENGTH + extensions :
-                                                             0;
+    bool present = dfc_credential_has_default_key(c) || extensions != 0;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    present = present || c->picc_card_keys_set != 0;
+#endif
+    *len = present ? OPTIONAL_FIELDS_LENGTH + extensions : 0;
     if(!out) return DfcDerOk;
     if(*len > cap) return DFC_FFI_BUFFER_TOO_SMALL;
     if(*len == 0) return DfcDerOk;
+    memset(out, 0, OPTIONAL_FIELDS_LENGTH);
     memcpy(out, c->picc_default_key, DFC_DEFAULT_KEY_LENGTH);
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(c->picc_card_keys_set) dfc_credential_card_key_state(c, out + DFC_DEFAULT_KEY_LENGTH);
+#endif
 #if DFC_EXTENSION_CAPACITY > 0
-    memcpy(out + DFC_DEFAULT_KEY_LENGTH, c->extensions.data, extensions);
+    memcpy(out + OPTIONAL_FIELDS_LENGTH, c->extensions.data, extensions);
 #endif
     return DfcDerOk;
 }
@@ -296,20 +306,32 @@ int32_t dfc_ffi_credential_set_optional_fields(
     DfcFfiCredential* credential,
     const uint8_t* data,
     size_t len) {
-    if(!credential || (!data && len) || (len && len < DFC_DEFAULT_KEY_LENGTH))
+    if(!credential || (!data && len) || (len && len < OPTIONAL_FIELDS_LENGTH))
         return DFC_FFI_INVALID_ARGUMENT;
     DfcCredential* c = &credential->model;
-    const size_t extensions = len ? len - DFC_DEFAULT_KEY_LENGTH : 0;
+    const size_t extensions = len ? len - OPTIONAL_FIELDS_LENGTH : 0;
     if(extensions > DFC_EXTENSION_CAPACITY) return DfcDerCapacity;
-    if(extensions && !dfc_extensions_are_well_formed(data + DFC_DEFAULT_KEY_LENGTH, extensions))
+    if(extensions && !dfc_extensions_are_well_formed(data + OPTIONAL_FIELDS_LENGTH, extensions))
         return DfcDerMalformed;
     memset(c->picc_default_key, 0, sizeof(c->picc_default_key));
     memset(&c->extensions, 0, sizeof(c->extensions));
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    c->picc_card_keys_set = 0;
+    memset(c->picc_card_key_versions, 0, sizeof(c->picc_card_key_versions));
+#endif
     if(len == 0) return DfcDerOk;
     memcpy(c->picc_default_key, data, DFC_DEFAULT_KEY_LENGTH);
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    // Keys that the caller has removed from the card since leave the state too.
+    uint8_t state[DFC_CARD_KEY_STATE_LENGTH];
+    memcpy(state, data + DFC_DEFAULT_KEY_LENGTH, sizeof(state));
+    state[0] &= dfc_credential_possible_card_keys(c);
+    if(state[0]) dfc_credential_restore_card_key_state(c, state);
+    dfc_secure_wipe(state, sizeof(state));
+#endif
     c->extensions.length = (uint16_t)extensions;
 #if DFC_EXTENSION_CAPACITY > 0
-    memcpy(c->extensions.data, data + DFC_DEFAULT_KEY_LENGTH, extensions);
+    memcpy(c->extensions.data, data + OPTIONAL_FIELDS_LENGTH, extensions);
 #endif
     return DfcDerOk;
 }

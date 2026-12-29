@@ -230,7 +230,6 @@ static size_t block_application_bytes(uint8_t generation, const DfcApplication* 
     if(app->num_key_sets > 1) {
         sets = app->num_key_sets;
         key = app->key_storage_len;
-        names += MEMORY_BLOCK;
     }
 #endif
     return names +
@@ -610,8 +609,15 @@ void dfc_emulator_command_get_file_settings(
         dfc_emulator_command_append_int32_le(tx_buffer, file->state.value.lower_limit);
         dfc_emulator_command_append_int32_le(tx_buffer, file->state.value.upper_limit);
         // File settings expose the committed reusable limit, not the balance
-        // and not a debit that is still pending in the current transaction.
-        dfc_emulator_command_append_int32_le(tx_buffer, file->state.value.limited_credit_value);
+        // and not a debit that is still pending in the current transaction. On an
+        // EV2 or EV3 it reads as zero while limited credit is off
+        // (hardware_physical_ev3_8k_values.vec).
+        dfc_emulator_command_append_int32_le(
+            tx_buffer,
+            emulator->credential->card.generation == DfcGenerationEv1 ||
+                    (file->state.value.limited_credit & DFC_VALUE_OPTION_LIMITED_CREDIT) != 0 ?
+                file->state.value.limited_credit_value :
+                0);
         dfc_bytebuf_append_byte(tx_buffer, file->state.value.limited_credit);
     } else if(file->type == DFC_FILE_TYPE_LINEAR_RECORD || file->type == DFC_FILE_TYPE_CYCLIC_RECORD) {
         // Record files report their record size, how many records they can hold,
@@ -723,19 +729,20 @@ static uint8_t sdm_fields_present(uint8_t options, uint16_t access_rights) {
 // How long the option bits say that new file settings are. The card goes by this before it
 // looks at any value (hardware_physical_ev2_4k_file_settings.vec and
 // hardware_physical_ev3_8k_file_settings.vec). SIZE_MAX when the additional access rights
-// alone are longer than what was sent. An EV2 knows neither SDM nor the counter limit.
+// alone are longer than what was sent. An EV2 has no counter limit; it counts the SDM
+// settings like an EV3, although it then refuses them (hardware_physical_ev2_4k_ev2_sdm.vec).
 static size_t
     file_settings_length(DfcGeneration generation, const uint8_t* body, size_t body_len) {
     size_t length = 3;
     if(body_len < length) return length;
     const bool ev3 = generation == DfcGenerationEv3;
-    const bool sdm = ev3 && (body[0] & DFC_SDM_ENABLED_MASK) != 0;
+    const bool sdm = generation != DfcGenerationEv1 && (body[0] & DFC_SDM_ENABLED_MASK) != 0;
     if(generation != DfcGenerationEv1 && (body[0] & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) != 0) {
         if(body_len <= length) return length + 1;
         length += 1 + 2 * (size_t)body[length];
-        if(body_len < length && !sdm) return SIZE_MAX;
+        if(body_len < length && !(ev3 && sdm)) return SIZE_MAX;
     }
-    if(ev3 && (body[0] & DFC_FILE_OPTION_COUNTER_LIMIT) != 0) length += sizeof(uint32_t);
+    if((ev3 || sdm) && (body[0] & DFC_FILE_OPTION_COUNTER_LIMIT) != 0) length += sizeof(uint32_t);
 #if DFC_ENABLE_SDM
     if(sdm) {
         const size_t options = length;
@@ -821,6 +828,10 @@ static void apply_change_file_settings(
     uint8_t sdm_fields = 0;
     uint16_t sdm_access_rights = 0;
     if((comm_settings & DFC_SDM_ENABLED_MASK) != 0) {
+        if(emulator->credential->card.generation != DfcGenerationEv3) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+            return;
+        }
         // SDM may be enabled only on a standard data file other than 0x1F.
         // Reject other file types without writing through the state union.
         if(file->type != DFC_FILE_TYPE_STANDARD_DATA || file->number == DFC_EV1_MAX_FILE_NUMBER) {
@@ -864,6 +875,18 @@ static void apply_change_file_settings(
         }
         if((sdm_fields & (1u << DfcSdmFieldMacInputOffset)) != 0 && sdm_file_read >= key_count) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+            return;
+        }
+        // Enciphering part of the file takes a key that reads it.
+        if((sdm_options & DFC_SDM_ENCRYPTED_FILE_MASK) != 0 &&
+           sdm_file_read == DFC_SDM_DENIED_ACCESS) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+            return;
+        }
+        // Valid settings still need a file that has an ISO file id, as at its creation
+        // (hardware_physical_ev3_8k_ev2_sdm.vec).
+        if(!file->has_iso_file_id) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
             return;
         }
     }
@@ -1227,10 +1250,7 @@ static void create_application(
             df_name = apdu + optional_offset + 2;
             df_name_len = apdu_len - (optional_offset + 2);
             if(df_name_len > sizeof(((DfcApplication*)0)->iso_aid)) {
-                dfc_bytebuf_append_byte(
-                    tx_buffer,
-                    credential->card.generation == DfcGenerationEv1 ? DFC_STATUS_LENGTH_ERROR :
-                                                                      DFC_STATUS_PARAMETER_ERROR);
+                dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
                 return;
             }
             if(dfc_emulator_command_df_name_in_use(
@@ -1516,7 +1536,11 @@ static bool new_file_number_is_available(
     DfcByteBuf* tx_buffer) {
     DfcCredential* credential = emulator->credential;
     if(file_number > DFC_EV1_MAX_FILE_NUMBER) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        // The top bit names a second application, in which nothing can be created here.
+        const bool second = credential->card.generation != DfcGenerationEv1 &&
+                            (file_number & 0x7Fu) <= DFC_EV1_MAX_FILE_NUMBER;
+        dfc_bytebuf_append_byte(
+            tx_buffer, second ? DFC_STATUS_PERMISSION_DENIED : DFC_STATUS_PARAMETER_ERROR);
         return false;
     }
     if(dfc_credential_find_file_in_app(credential, emulator->selected_app_index, file_number)) {
@@ -1577,20 +1601,36 @@ static void publish_created_file(DfcEmulator* emulator, DfcFile* file, DfcByteBu
 // A new file's communication mode and access rights may be stored only if the mode is one the
 // card knows and every right is free, denied or names a key the application has. Measured for
 // all 256 pairs of rights on a genuine EV1 (hardware_genuine_ev1_2k_create_file_rights.vec).
-static bool new_file_settings_are_valid(
+//
+// The status says what is wrong with the communication mode. The SDM flag is good only on an
+// EV3, on a standard data file that has an ISO file id. An EV3 calls that flag and the one
+// below it a matter of permission as long as no other unknown bit is set
+// (hardware_physical_ev3_8k_create_file_parameters.vec).
+static uint8_t new_file_settings_status(
     DfcEmulator* emulator,
     uint8_t comm_settings,
     uint16_t access_rights,
-    bool sdm_flag_allowed) {
-    // The SDM flag may be set at creation only on a standard data file that has an ISO file
-    // id; on every other file type the card refuses it (9E). See
-    // hardware_physical_ev3_2k_create_comm_bytes.vec and the SDM captures.
-    if(emulator->credential->card.generation == DfcGenerationEv1 &&
-       comm_settings > DFC_COMM_ENCIPHERED)
-        return false;
-    return (sdm_flag_allowed || (comm_settings & DFC_SDM_ENABLED_MASK) == 0) &&
-           dfc_communication_settings_is_valid(comm_settings) &&
-           dfc_access_rights_are_valid(access_rights, emulator_num_keys(emulator));
+    uint8_t file_type,
+    bool has_iso_file_id) {
+    const DfcGeneration generation = emulator->credential->card.generation;
+    if(!dfc_access_rights_are_valid(access_rights, emulator_num_keys(emulator)))
+        return DFC_STATUS_PARAMETER_ERROR;
+    if(generation == DfcGenerationEv1)
+        return comm_settings <= DFC_COMM_ENCIPHERED ? DFC_STATUS_OK : DFC_STATUS_PARAMETER_ERROR;
+    const uint8_t flags = comm_settings &
+                          (uint8_t)~(DFC_FILE_OPTION_ADDITIONAL_RIGHTS | DFC_COMM_MODE_MASK);
+    if(flags == 0) return DFC_STATUS_OK;
+    if(generation != DfcGenerationEv3 ||
+       (flags & (uint8_t)~(DFC_SDM_ENABLED_MASK | DFC_FILE_OPTION_COUNTER_LIMIT)) != 0)
+        return DFC_STATUS_PARAMETER_ERROR;
+    if((flags & DFC_FILE_OPTION_COUNTER_LIMIT) != 0) return DFC_STATUS_PERMISSION_DENIED;
+    if(file_type != DFC_FILE_TYPE_STANDARD_DATA) return DFC_STATUS_PARAMETER_ERROR;
+    if(!has_iso_file_id) return DFC_STATUS_PERMISSION_DENIED;
+#if DFC_ENABLE_SDM
+    return DFC_STATUS_OK;
+#else
+    return DFC_STATUS_PARAMETER_ERROR;
+#endif
 }
 
 void dfc_emulator_command_create_std_data_file(
@@ -1668,24 +1708,11 @@ void dfc_emulator_command_create_std_data_file(
        !new_file_allocation_is_available(emulator, &candidate, tx_buffer))
         return;
 
-    // The communication mode must be one the card defines (plain, MACed or
-    // enciphered); anything else is refused rather than stored. Checked after the
-    // free-memory checks, which the card answers first.
-    // A standard data file created with the SDM flag but no ISO file id is refused with 9D
-    // (a genuine EV3, hardware_physical_ev3_2k_create_comm_bytes.vec); with an ISO file id it
-    // is accepted (the SDM captures).
-    if(credential->card.generation != DfcGenerationEv1 &&
-       file_type == DFC_FILE_TYPE_STANDARD_DATA && (comm_settings & DFC_SDM_ENABLED_MASK) != 0 &&
-       !has_iso_file_id) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
-        return;
-    }
-    if(!new_file_settings_are_valid(
-           emulator,
-           comm_settings,
-           access_rights,
-           file_type == DFC_FILE_TYPE_STANDARD_DATA && has_iso_file_id)) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+    // Checked after the free memory, which the card answers for first.
+    const uint8_t status = new_file_settings_status(
+        emulator, comm_settings, access_rights, file_type, has_iso_file_id);
+    if(status != DFC_STATUS_OK) {
+        dfc_bytebuf_append_byte(tx_buffer, status);
         return;
     }
     DfcFile* file = dfc_credential_create_file(credential, emulator->selected_app_index, file_no);
@@ -1779,13 +1806,13 @@ void dfc_emulator_command_create_record_file(
     if(!new_file_allocation_is_available(emulator, &candidate, tx_buffer)) return;
     if(!new_file_count_is_available(emulator, tx_buffer)) return;
 
-    // The communication mode must be one the card defines (plain, MACed or
-    // enciphered); anything else is refused rather than stored. Checked after the
-    // free-memory checks, which the card answers first.
+    // Checked after the free memory, which the card answers for first.
     uint16_t access_rights = dfc_emulator_command_access_rights_from_wire(
         apdu[settings_offset + 1], apdu[settings_offset + 2]);
-    if(!new_file_settings_are_valid(emulator, apdu[settings_offset], access_rights, false)) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+    const uint8_t settings_status = new_file_settings_status(
+        emulator, apdu[settings_offset], access_rights, candidate.type, false);
+    if(settings_status != DFC_STATUS_OK) {
+        dfc_bytebuf_append_byte(tx_buffer, settings_status);
         return;
     }
     DfcFile* file = dfc_credential_create_file(credential, emulator->selected_app_index, file_no);
@@ -1841,15 +1868,15 @@ void dfc_emulator_command_create_value_file(
     DfcFile candidate = {.type = DFC_FILE_TYPE_VALUE};
     if(!new_file_allocation_is_available(emulator, &candidate, tx_buffer)) return;
 
-    // The communication mode must be one the card defines (plain, MACed or
-    // enciphered); anything else is refused rather than stored. Checked after the
-    // free-memory checks, which the card answers first.
-    if(!new_file_settings_are_valid(
-           emulator,
-           apdu[2],
-           dfc_emulator_command_access_rights_from_wire(apdu[3], apdu[4]),
-           false)) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+    // Checked after the free memory, which the card answers for first.
+    const uint8_t settings_status = new_file_settings_status(
+        emulator,
+        apdu[2],
+        dfc_emulator_command_access_rights_from_wire(apdu[3], apdu[4]),
+        candidate.type,
+        false);
+    if(settings_status != DFC_STATUS_OK) {
+        dfc_bytebuf_append_byte(tx_buffer, settings_status);
         return;
     }
     DfcFile* file = dfc_credential_create_file(credential, emulator->selected_app_index, file_no);

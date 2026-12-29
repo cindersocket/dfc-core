@@ -1216,7 +1216,7 @@ static size_t iso_dep_chunk_limit(const DfcVirtualPiccSession* session) {
  *     session is ignored (a new ISO 14443-3 selection starts over).
  *
  * All of them also (hardware_genuine_ev1_2k_iso_dep_blocks.vec and
- * hardware_physical_ev2_4k_iso_dep_blocks.vec):
+ * hardware_physical_ev3_8k_iso_dep_blocks.vec):
  *
  *  8. ignore blocks whose fixed bits are wrong, an R- or S-block with anything
  *     behind it, and frames that are longer than they announced;
@@ -2131,10 +2131,6 @@ static DfcVirtualPiccStatus handle_iso_file_command(
     // Refusals that do not depend on which file is named come first. A refused
     // caller then learns nothing about which short identifiers exist, and the
     // current file does not move.
-#if DFC_ENABLE_EV2_SECURE_MESSAGING
-    if(session->emulator->ev2_session_active)
-        return write_iso_security_status(response, response_capacity, response_len);
-#endif
     if(session->emulator->selected_application == DfcEmulatorSelectedApplicationApp &&
        standard_iso_files_blocked_by_transaction_mac(
            session->credential, session->emulator->selected_app_index)) {
@@ -2190,6 +2186,11 @@ static DfcVirtualPiccStatus handle_iso_file_command(
                 response_len);
         }
     }
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    // Only a file that is not there comes before this.
+    if(session->emulator->ev2_session_active)
+        return write_iso_security_status(response, response_capacity, response_len);
+#endif
     DfcFile* file = iso_current_file(session);
     if(!file) {
         if(ev1) return write_status_word(0x6A, 0x82, response, response_capacity, response_len);
@@ -2742,6 +2743,7 @@ static DfcVirtualPiccStatus handle_native_exchange(
         session->emulator->selected_application;
     const size_t index_before = session->emulator->selected_app_index;
     const size_t files_before = session->credential->num_files;
+    session->emulator->native_frames = !iso_wrapped;
     DfcVirtualPiccStatus status = handle_native_exchange_inner(
         session,
         command,
@@ -2884,6 +2886,16 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
     }
 #endif
     if(command_len >= 4 && command[0] == DFC_ISO7816_CLA_STANDARD) {
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+        // An EV2 session does not outlive an ISO command, whatever that answers
+        // (hardware_physical_ev3_8k_ev2_session_errors.vec).
+        // The file commands need it for their refusal and then drop it themselves.
+        if(session->emulator->ev2_session_active && command[1] != DFC_ISO7816_INS_READ_BINARY &&
+           command[1] != DFC_ISO7816_INS_UPDATE_BINARY &&
+           command[1] != DFC_ISO7816_INS_READ_RECORD &&
+           command[1] != DFC_ISO7816_INS_APPEND_RECORD)
+            dfc_emulator_reset_session(session->emulator);
+#endif
         if(command[1] == DFC_ISO7816_INS_SELECT) {
 #if DFC_ENABLE_VIRTUAL_CARD
             DfcVirtualPiccStatus virtual_card_status = handle_virtual_card_select(
@@ -2924,8 +2936,13 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
 #endif
 
         if(command[1] == DFC_ISO7816_INS_APPEND_RECORD) {
-            return handle_iso_append_record(
+            DfcVirtualPiccStatus append_status = handle_iso_append_record(
                 session, command, command_len, response, response_capacity, response_len);
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+            if(session->emulator->ev2_session_active && append_status == DfcVirtualPiccStatusOk)
+                dfc_emulator_reset_session(session->emulator);
+#endif
+            return append_status;
         }
 
         if(command[1] == DFC_ISO7816_INS_READ_BINARY ||
@@ -2987,10 +3004,14 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
         if(!well_formed) {
             // Even a malformed wrapped APDU terminates an in-progress native
             // multipass command. It must not leave CmdState accepting a later AF.
-            // On an EV1 it also ends an ISO or AES login, as every error does.
-            const bool ends_login = ev1 && session->emulator->secure_messaging &&
-                                    session->emulator->secure_messaging->cipher !=
-                                        DFC_CMD_AUTHENTICATE_LEGACY;
+            // It also ends an ISO, AES or EV2 login, as every error does
+            // (hardware_physical_ev3_8k_protected_transfers.vec).
+            bool ends_login = session->emulator->secure_messaging &&
+                              session->emulator->secure_messaging->cipher !=
+                                  DFC_CMD_AUTHENTICATE_LEGACY;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+            ends_login = ends_login || session->emulator->ev2_session_active;
+#endif
             if(dfc_emulator_abort_pending_native_work(session->emulator) || ends_login)
                 dfc_emulator_reset_session(session->emulator);
             if(response_capacity < 2) return DfcVirtualPiccStatusBufferTooSmall;

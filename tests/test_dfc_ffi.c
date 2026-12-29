@@ -1234,10 +1234,17 @@ static void test_optional_fields(void) {
 
     memset(source->model.picc_default_key, 0x5A, sizeof(source->model.picc_default_key));
     static const uint8_t extension[] = {0xC0, 0x02, 0xAB, 0xCD};
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    // The virtual card configuration key, which no structure has.
+    static const uint8_t card_key[DFC_AES_KEY_LENGTH] = {1, 2, 3};
+    source->model.card.generation = target->model.card.generation = DfcGenerationEv3;
+    CHECK(dfc_credential_set_card_key(
+        &source->model, DFC_VC_CONFIGURATION_KEY_NUMBER, card_key, 0x42));
+#endif
     memcpy(source->model.extensions.data, extension, sizeof(extension));
     source->model.extensions.length = sizeof(extension);
     CHECK(dfc_ffi_credential_get_optional_fields(source, NULL, 0, &length) == DFC_FFI_OK);
-    CHECK(length == DFC_DEFAULT_KEY_LENGTH + sizeof(extension));
+    CHECK(length == DFC_DEFAULT_KEY_LENGTH + DFC_CARD_KEY_STATE_LENGTH + sizeof(extension));
     CHECK(
         dfc_ffi_credential_get_optional_fields(source, fields, length - 1, &length) ==
         DFC_FFI_BUFFER_TOO_SMALL);
@@ -1259,6 +1266,9 @@ static void test_optional_fields(void) {
     CHECK(target->model.extensions.length == sizeof(extension));
     CHECK(dfc_ffi_credential_set_optional_fields(target, NULL, 0) == DFC_FFI_OK);
     CHECK(!dfc_credential_has_default_key(&target->model));
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    CHECK(target->model.picc_card_keys_set == 0);
+#endif
     CHECK(target->model.extensions.length == 0);
     dfc_ffi_credential_free(source);
     dfc_ffi_credential_free(target);

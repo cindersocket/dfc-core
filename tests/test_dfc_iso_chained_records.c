@@ -291,9 +291,9 @@ static MunitResult
     dfc_bytebuf_reset(&response);
     munit_assert_true(dfc_emulator_handle_command(
         fixture.picc->emulator, empty_continuation, sizeof(empty_continuation), &response, NULL));
-    assert_native_status(&response, DFC_STATUS_LENGTH_ERROR);
-    munit_assert_false(fixture.picc->emulator->command_chain_active);
-    munit_assert_null(fixture.picc->emulator->command_chain);
+    // An empty frame changes nothing (hardware_physical_ev3_8k_data_ranges.vec).
+    assert_native_status(&response, DFC_CMD_ADDITIONAL_FRAME);
+    munit_assert_true(fixture.picc->emulator->command_chain_active);
 
     fixture_close(&fixture);
     return MUNIT_OK;

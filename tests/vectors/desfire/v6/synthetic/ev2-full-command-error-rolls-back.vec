@@ -31,9 +31,8 @@ assert session.mac_key = 7EF008F05E67CC4DA9C0B00EA97B1BA9
 assert session.command_counter = 0000
 exchange native-apdu 903D00000B02000000040000AABBCCDD00 => 9100
 assert session.command_counter = 0100
-# A valid MAC proves command authentication succeeded. The out-of-range length
-# then produces the original boundary status without response protection.
-exchange native-apdu 90BD00000F0100000005000076667D45596C122500 => 91BE
+# The file is free, so its commands carry no MAC. The out-of-range length ends the session.
+exchange native-apdu 90BD0000070100000005000000 => 91BE
 assert emulator.secure_messaging = null
 exchange native-apdu 90BD0000070200000004000000 => 112233449100
 exchange native-apdu 90BD0000070100000001000000 => 91AE

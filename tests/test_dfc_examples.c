@@ -303,6 +303,11 @@ static MunitResult test_upgrade(const MunitParameter params[], void* data) {
             size_t length = fread(old, 1, sizeof(old), file);
             fclose(file);
             munit_assert_int(dfc_credential_load(&from_text, old, length, NULL), ==, DfcTextOk);
+#if DFC_ENABLE_VIRTUAL_CARD
+            // The version 8 card is open, so that the example programs can read it.
+            from_text.virtual_card_authentication_mandatory = false;
+            from_text.virtual_card_proximity_mandatory = false;
+#endif
             size_t written = 0;
             munit_assert_int(
                 dfc_der_encode(&from_text, binary_output, sizeof(binary_output), &written),

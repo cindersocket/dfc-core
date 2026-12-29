@@ -67,10 +67,8 @@ uint8_t dfc_credential_default_auth_commands(uint8_t key_settings_2, DfcGenerati
 uint8_t
     dfc_credential_default_picc_auth_commands(uint8_t key_settings_2, DfcGeneration generation) {
     uint8_t commands = dfc_credential_default_auth_commands(key_settings_2, generation);
-    // A genuine EV1 always takes the ISO login for the card's own key.
-    if(generation == DfcGenerationEv1)
-        commands |= DFC_AUTH_COMMAND_ISO7816 & dfc_credential_compiled_auth_commands();
-    return commands;
+    // Genuine cards always take the ISO login for the card's own key.
+    return commands | (DFC_AUTH_COMMAND_ISO7816 & dfc_credential_compiled_auth_commands());
 }
 
 uint8_t dfc_credential_picc_auth_commands(const DfcCredential* credential) {
@@ -1361,9 +1359,8 @@ void dfc_credential_card_key_state(
         DFC_AES_KEY_LENGTH);
 }
 
-bool dfc_credential_restore_card_key_state(
-    DfcCredential* credential,
-    const uint8_t state[DFC_CARD_KEY_STATE_LENGTH]) {
+uint8_t dfc_credential_possible_card_keys(const DfcCredential* credential) {
+    if(credential->card.generation == DfcGenerationEv1) return 0;
     uint8_t possible = 0x08;
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     if(credential->picc_has_dam_keys) possible |= 0x07;
@@ -1374,9 +1371,14 @@ bool dfc_credential_restore_card_key_state(
 #if DFC_ENABLE_VIRTUAL_CARD
     if(credential->virtual_card_configured) possible |= 0x60;
 #endif
-    if(state[0] == 0 || (state[0] & (uint8_t)~possible) != 0 ||
-       credential->card.generation == DfcGenerationEv1)
-        return false;
+    return possible;
+}
+
+bool dfc_credential_restore_card_key_state(
+    DfcCredential* credential,
+    const uint8_t state[DFC_CARD_KEY_STATE_LENGTH]) {
+    const uint8_t possible = dfc_credential_possible_card_keys(credential);
+    if(state[0] == 0 || (state[0] & (uint8_t)~possible) != 0) return false;
     credential->picc_card_keys_set = state[0];
     memcpy(credential->picc_card_key_versions, state + 1, DFC_CARD_KEY_COUNT);
     memcpy(

@@ -606,7 +606,10 @@ static MunitResult test_iso_command_aborts_incoming_native_write_chain(
     munit_assert_size(dfc_host_allocation_count(DfcAllocEmulator), ==, emulator_allocations);
     munit_assert_size(dfc_host_allocation_count(DfcAllocCommandChain), ==, chain_allocations + 1);
     munit_assert_true(session->emulator->command_chain_active);
-    munit_assert_memory_equal(sizeof(credential), &credential, credential_before);
+    // The card has written what it received so far.
+    munit_assert_memory_equal(
+        DFC_EV1_MAX_WRAPPED_DATA - 7, dfc_file_data(&credential, file), first + 12);
+    dfc_credential_copy_model(credential_before, &credential);
 
     VirtualPiccFreeAudit audit = {
         .target = session->emulator->command_chain,
