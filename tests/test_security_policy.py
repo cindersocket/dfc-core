@@ -41,18 +41,20 @@ class SecurityPolicyTests(unittest.TestCase):
         )
         self.assertIsNotNone(heading)
         released = heading.group(1) != "Unreleased"
-        expected_rows = [
-            (
-                f"| {current.rsplit('.', 1)[0]}.x | Supported |"
-                if released
-                else f"| {current.rsplit('.', 1)[0]}.x (unreleased) | Development fixes |"
-            ),
+        line = current.rsplit(".", 1)[0]
+        expected_rows = [f"| {line}.x | Supported |"]
+        if not released:
+            # The last released line stays supported while the next one is developed.
+            previous = re.search(
+                r"^## ([0-9]+\.[0-9]+)\.[0-9]+ \(\d{4}-\d{2}-\d{2}\)$", changelog, re.MULTILINE
+            )
+            self.assertIsNotNone(previous)
+            expected_rows = [f"| {line}.x (unreleased) | Development fixes |"]
+            if previous.group(1) != line:
+                expected_rows.append(f"| {previous.group(1)}.x | Supported |")
+        expected_rows += [
             "| 2.0.x | Supported |",
-            (
-                "| 1.2.x | Not supported |"
-                if released
-                else f"| 1.2.x | Supported until {current} is released |"
-            ),
+            "| 1.2.x | Not supported |",
             "| Earlier releases | Not supported |",
         ]
         table_rows = [

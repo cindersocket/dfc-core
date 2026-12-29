@@ -11,7 +11,7 @@ plugins {
 }
 
 group = "com.cindersocket"
-version = "2.2.1"
+version = "2.3.0"
 
 dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
