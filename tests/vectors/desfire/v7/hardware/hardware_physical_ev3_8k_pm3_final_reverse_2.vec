@@ -1,0 +1,63 @@
+# Full capture retained. Native replay first differs at original line 38: transport error 4
+replayable: false
+name: EV3 8K Proxmark3 final proximity before and after virtual selection in 2 rounds
+case-id: hardware-physical-ev3-8k-pm3-final-reverse-2
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 04668232A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 04668232A02290
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+vc-pc-mandatory: 1
+picc-format-disabled: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 08BF8F8D ATQA 0304 SAK 20 ATS 067577810280
+inject-random BF8F8D
+scan
+inject-random 31FD8C0B890DF5FF
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F2000005040001020300 => 31FD8C0B9190
+exchange native-apdu 90F2000005040405060700 => 890DF5FF9190
+exchange native-apdu 90FD000008B912A5CD5C16AED900 => 3CF6E3BB58CF9C999190
+exchange native-apdu 906A000000 => 910B
+inject-random FDE00708178F79BA5F33618234F984B0
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520FDE00708178F79BA5F33618234F984B013FC2005A5C04B7028D35209A67061E89000
+exchange iso-apdu 00820000084EF12F09BE0B197F => 9000
+exchange native-apdu 906A000000 => 910B
+field-off
+# Proxmark3 reader UID 0846DCA3 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 46DCA3
+scan
+inject-random A8124D21B8CF95D62421E3543F16C62F
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520A8124D21B8CF95D62421E3543F16C62FDC34F203975D99800CE466EAC747A57E9000
+exchange iso-apdu 008200000853744B6A4EF45A6F => 9000
+inject-random 159717692F2C1EDC
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F2000005040001020300 => 159717699190
+exchange native-apdu 90F2000005040405060700 => 2F2C1EDC9190
+exchange native-apdu 90FD0000082D6EF26384FBE04600 => 2B8436CCA8ED75659190
+inject-random 9B3458C51BA68F10C1BC105638A77D21
+inject-random 83992C78
+exchange native-apdu 9071000002000000 => 0E58C5ACBD3FECC1E6D717386BED563E91AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446AEFFFAB26BCFAFD6A69108F92FA86B6300 => A3E661F18AF4DE6C9F71F3B7128AD013642D0673DEC8564FBC2E270443A296409100
+exchange native-apdu 905100000826950C3DC0E1500D00 => 0BF0051566D3DCE666F67522B5BDCAD9CF23D4C3DEA220AE9100
+exchange native-apdu 906A000008971AF11267296A8D00 => BC2E468F531A33039100
