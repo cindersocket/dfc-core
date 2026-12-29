@@ -1,0 +1,77 @@
+# Capture only. Replay classification pending.
+replayable: false
+name: EV1 2K Proxmark3 disable format with fixed UID and committed backup
+case-id: hardware-physical-ev1-2k-pm3-fixed-disable-format
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: ev1,auth-iso,backup-files
+uid: 045193CA677680
+picc-generation: EV1
+picc-storage: 2048
+picc-hardware-version: 04010101001605
+picc-software-version: 04010101041605
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+# Proxmark3 activation UID 045193CA677680
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 77AD905CA365095F
+exchange native-apdu 901A0000010000 => 434667133BEDF12591AF
+exchange native-apdu 90AF0000103815F6A038EC14021925737454760A9300 => 2B513F66256A945F9100
+exchange native-apdu 9051000000 => 3AB2F8B0BC377A8F8258369D7ACB98B29100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 0009009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random DC9CFD7AF3344C6A
+exchange native-apdu 901A0000010000 => 0CA88073382BA50091AF
+exchange native-apdu 90AF00001077A9F277AF10D08AA8B53BD7B65D83BE00 => 821F823755C2797B9100
+exchange native-apdu 90FC000000 => 9CC8E20F350C93AC9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F0100 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CB0000070100EEEE20000000 => 9100
+exchange native-apdu 903D00000B010000000400001234567800 => 9100
+exchange native-apdu 90C7000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 57AF74978AA12AF1
+exchange native-apdu 901A0000010000 => 29CC099A53CAFE8D91AF
+exchange native-apdu 90AF00001004828D52EF38F935B65FED635DFA71FA00 => CC17846872A091A29100
+exchange native-apdu 905C0000090075F149672850410600 => 6E8DAC23C3632C239100
+field-off
+scan
+# Proxmark3 activation UID 045193CA677680
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 9060000000 => 0401010100160591AF
+exchange native-apdu 90AF000000 => 0401010104160591AF
+exchange native-apdu 90AF000000 => 045193CA677680B90C224D9039229100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 52AEFF8A66689B0C
+exchange native-apdu 901A0000010000 => 444312A2D816446F91AF
+exchange native-apdu 90AF000010F62700C764B2156B9072A3EFAA1A207E00 => 7FA7BE84DBDB0F699100
+exchange native-apdu 9051000000 => CD447C7C6F2E0999579D68019C9751969100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => B1C2D39100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 4008009100
+exchange native-apdu 90FC000000 => 911C
+exchange native-apdu 905A00000300000000 => 9100
+inject-random D0C28C18C503DF68
+exchange native-apdu 901A0000010000 => C7DC828434A4140391AF
+exchange native-apdu 90AF000010D55D448AA4C99CF0E8D7BDC443E9989300 => B0EC0F975BC4EA0A9100
+exchange native-apdu 90FC000000 => 911C
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90BD0000070100000004000000 => 123456789100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random AB0E29110EE06C2C
+exchange native-apdu 901A0000010000 => 3233A5C44F01F57D91AF
+exchange native-apdu 90AF00001033310AC519AA73C22E1937A40A4E2D1F00 => E28B7D1A1C814ACB9100
+exchange native-apdu 90DA000003B1C2D300 => 2261E33411AA1A919100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 4008009100

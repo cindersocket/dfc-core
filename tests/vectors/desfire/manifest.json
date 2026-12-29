@@ -4286,6 +4286,916 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_allocation_backup_bytes.vec",
+      "sha256": "b1747e8cbe4fb1f22494f1d8dd4db315a3df5fc912641a2d11654e2d4e60e314",
+      "size": 10363,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 allocation boundary after format for backup bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-allocation-backup-bytes",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 192
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_allocation_cyclic_count.vec",
+      "sha256": "43f9e82f90066c7a7a427303e34a3581081fe1e7259b46663a71673c06d872a6",
+      "size": 7745,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 allocation boundary after format for cyclic count",
+        "case-id": "hardware-physical-ev1-2k-pm3-allocation-cyclic-count",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 140
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_allocation_cyclic_size.vec",
+      "sha256": "cbbc33b34ce18f325bb4b1480389ea3269e225f0f7deeaf4e53e3f22db308961",
+      "size": 9097,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 allocation boundary after format for cyclic size",
+        "case-id": "hardware-physical-ev1-2k-pm3-allocation-cyclic-size",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 166
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_allocation_linear_count.vec",
+      "sha256": "ca903a2d3b2fd3c2af87d3712ae40e5cf12703da82b33408fdcc2cc7ea9b8bdb",
+      "size": 7745,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 allocation boundary after format for linear count",
+        "case-id": "hardware-physical-ev1-2k-pm3-allocation-linear-count",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 140
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_allocation_linear_size.vec",
+      "sha256": "23ff656f9a3490530e85396171276f23dafd06a495d49bb399c9964da7da988a",
+      "size": 9097,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 allocation boundary after format for linear size",
+        "case-id": "hardware-physical-ev1-2k-pm3-allocation-linear-size",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 166
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_allocation_standard_bytes.vec",
+      "sha256": "ae3ea82f08016285112a71caf30260246ed8c739a2e8ab3fb970320de0a1e3d9",
+      "size": 11025,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 allocation boundary after format for standard bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-allocation-standard-bytes",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 205
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_fixed_disable_format.vec",
+      "sha256": "a61750852f0eada65d84d036799dc355f6205166b8308499f5f1601f4f3f6911",
+      "size": 3614,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 disable format with fixed UID and committed backup",
+        "case-id": "hardware-physical-ev1-2k-pm3-fixed-disable-format",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 58
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_fixed_factory.vec",
+      "sha256": "863f6c224bed1dbb9831abcd57c0407997f88a10d22cac19bcf9066238ddb5b7",
+      "size": 1150,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 fixed UID before allocation and format changes",
+        "case-id": "hardware-physical-ev1-2k-pm3-fixed-factory",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 12
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_fixed_locked_recovery.vec",
+      "sha256": "471047a167fcb0c315c838886ba2a7e79cb100e560e93b627884c724f0037dd5",
+      "size": 3452,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 fixed UID after clearing disabled format flag and RF recovery",
+        "case-id": "hardware-physical-ev1-2k-pm3-fixed-locked-recovery",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 54
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_fixed_locked_to_random.vec",
+      "sha256": "1e26782231e6d84e497e9a6eee0b224fe3a3886fc05cd7e60df7406df1249cdc",
+      "size": 3533,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 enable Random ID after permanent format disable with backup",
+        "case-id": "hardware-physical-ev1-2k-pm3-fixed-locked-to-random",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 56
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_isodep_backup_complete.vec",
+      "sha256": "d3a9cdc2a7099082672963e1771116711c01e152bd88a09f292476b2f9abfd15",
+      "size": 2824,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup ISO-DEP chaining field loss target complete",
+        "case-id": "hardware-physical-ev1-2k-pm3-isodep-backup-complete",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_isodep_backup_first.vec",
+      "sha256": "b9e9f0ff822497b26871bf4437416ce3ec9a19ba194e4102175d5c879ca7da62",
+      "size": 2560,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup ISO-DEP chaining field loss target first",
+        "case-id": "hardware-physical-ev1-2k-pm3-isodep-backup-first",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 36
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_isodep_backup_second.vec",
+      "sha256": "6a7915d29358dee25551dffa020d6bb9bcd1a293a716350c1a84da3c3c02f13f",
+      "size": 2694,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup ISO-DEP chaining field loss target second",
+        "case-id": "hardware-physical-ev1-2k-pm3-isodep-backup-second",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 37
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_isodep_standard_complete.vec",
+      "sha256": "9bf16686b5c893b12d8380b90f1c075b01c46738199a7fce9f7728363774103e",
+      "size": 2775,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard ISO-DEP chaining field loss target complete",
+        "case-id": "hardware-physical-ev1-2k-pm3-isodep-standard-complete",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 37
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_isodep_standard_first.vec",
+      "sha256": "f35669be604dfcdd50e691696121b496df36fa85c632dcb17b1fcf08794aa1e5",
+      "size": 2511,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard ISO-DEP chaining field loss target first",
+        "case-id": "hardware-physical-ev1-2k-pm3-isodep-standard-first",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 35
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_isodep_standard_second.vec",
+      "sha256": "c59d378128a7e6af2309635245716ac4fa0f93c0ad7bbbc5f921c7c656cc5156",
+      "size": 2645,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard ISO-DEP chaining field loss target second",
+        "case-id": "hardware-physical-ev1-2k-pm3-isodep-standard-second",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 36
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_abort.vec",
+      "sha256": "647e89d786b02c2129cd26a16eb6e58b0f1aa761b91786872c7fc2dab57f1ade",
+      "size": 3343,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after abort",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-abort",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 43
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_commit.vec",
+      "sha256": "f509609ade08b824dfabc1b347a1d3a6d4043ce1029df97fbdc660bced367567",
+      "size": 3345,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after commit",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-commit",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 43
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_complete.vec",
+      "sha256": "6415d764bcb2cdfbfe20c286cad5c7cc67fd5a946728a0c16a5c5e23e27d8b6c",
+      "size": 3309,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after complete",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-complete",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 42
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_cut_127.vec",
+      "sha256": "5d968519c3394949191919bebd93e26ba4ff543271262cf89f3d41bec51e9742",
+      "size": 3233,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after 127 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-cut-127",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 41
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_cut_128.vec",
+      "sha256": "7c36b41611e84f0db360d4c6a64526faa22e177e4a503ed2f87231ce70714439",
+      "size": 3235,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after 128 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-cut-128",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 41
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_cut_129.vec",
+      "sha256": "250f6c3043462e93b4c02a563a54620a465bda740711c0f73916bdf84be832d6",
+      "size": 3237,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after 129 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-cut-129",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 41
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_cut_15.vec",
+      "sha256": "5004e70c8ce108ee58ed8f98e947f22baedecd3df9fa5f74ac3646ffa8d4db99",
+      "size": 2923,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after 15 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-cut-15",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 39
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_cut_16.vec",
+      "sha256": "7d22d67062d1956867757cd9189b11baf9479184e3265333e87b6e843496da06",
+      "size": 2925,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after 16 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-cut-16",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 39
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_cut_17.vec",
+      "sha256": "924d0c719d0ce5451a829d236726517a172a3044abdcbf9f3fe11fe11cb65785",
+      "size": 2927,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after 17 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-cut-17",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 39
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_cut_31.vec",
+      "sha256": "e3322e84ff8c4547c57dbf2625ecde7ff328ff0656cccffe2a6574c2c7afbce2",
+      "size": 2955,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after 31 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-cut-31",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 39
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_cut_32.vec",
+      "sha256": "86b172702248eebb0c1cdbe75f731aaf1a4ff57118a1155d86162799a00211d0",
+      "size": 2957,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after 32 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-cut-32",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 39
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_cut_33.vec",
+      "sha256": "b9cafd15284ab7823431e1cf44d343c136082a05a6024e658659665e89f71d31",
+      "size": 2959,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after 33 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-cut-33",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 39
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_cut_95.vec",
+      "sha256": "78e703f267caff6dd82caab796f3ac93fddc47476a4ade21db31fd04c4eefaac",
+      "size": 3167,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after 95 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-cut-95",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 41
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_cut_96.vec",
+      "sha256": "aaa39ae13c43a8af8817b895163246648efb8e87ff4ce7b862a80dbdd78ed676",
+      "size": 3169,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after 96 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-cut-96",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 41
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_cut_97.vec",
+      "sha256": "fc80ba1d329b5d33023f5f23a54dc376d3f700cdc8a75a48a174c608c513a33d",
+      "size": 3171,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after 97 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-cut-97",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 41
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_first.vec",
+      "sha256": "9cbf35d290fa2ee3b2c921a32a7496ad4d4cfad744c0c9c360cf1a2ed5d44dad",
+      "size": 2969,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after first",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-first",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 39
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_second.vec",
+      "sha256": "4143d25ea2b8c133989a40f6f10ef8a925d0e40c6c148c49c3cec4812e5fd771",
+      "size": 3109,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after second",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-second",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 40
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_backup_third.vec",
+      "sha256": "155cb8d4ae4d80916ed6d4d1eda337975492a3a9b7bbd25dfbd43afc527800e6",
+      "size": 3245,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup chained WriteData field loss after third",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-backup-third",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 41
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_abort.vec",
+      "sha256": "1cb1441f986d65a0ae1e2b6d2b4829fa4399219deef362c0050227a7ecf5c493",
+      "size": 3294,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after abort",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-abort",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 42
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_commit.vec",
+      "sha256": "7c1e327415cd96049a866d4fcccedfb58cd1c08566e74e33e8211f2f3140ca60",
+      "size": 3296,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after commit",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-commit",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 42
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_complete.vec",
+      "sha256": "ae9a9e5aa8dadb65bd93d6b4128457015e311ae96835ca168c50d75c7206f498",
+      "size": 3260,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after complete",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-complete",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 41
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_cut_127.vec",
+      "sha256": "1461dcaa529a40b5aa5c1cd5689526c2d9910c5a25ebc44ec94df1d4456d497a",
+      "size": 3184,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after 127 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-cut-127",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 40
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_cut_128.vec",
+      "sha256": "dc08f90d77b19f88238e183ca08e9548fd991116c8b17afc74670cc8ea2061c9",
+      "size": 3186,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after 128 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-cut-128",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 40
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_cut_129.vec",
+      "sha256": "d454ffcf2691fcbb2ceef54cc3f78bcfcef7886b25b29cfb8a88eb6b9b6ccb91",
+      "size": 3188,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after 129 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-cut-129",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 40
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_cut_15.vec",
+      "sha256": "563fe37fa05a7bfa313351a27f5a66bb51a1975ca76f99dbd98bd802d9361242",
+      "size": 2874,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after 15 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-cut-15",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_cut_16.vec",
+      "sha256": "c2b3cf699993d13aba30f728b20f45a69e8b35f9b03837b2a4e5c0b3d84bfd3f",
+      "size": 2876,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after 16 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-cut-16",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_cut_17.vec",
+      "sha256": "4ebdfa8a73631fe65671789206c6e9f19e925a6e8b7f33edcab286b84237b225",
+      "size": 2878,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after 17 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-cut-17",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_cut_31.vec",
+      "sha256": "90c5747a2b4794021bb65d897aaa2cc2d8510eda03e7b531e0e510d58202019f",
+      "size": 2906,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after 31 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-cut-31",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_cut_32.vec",
+      "sha256": "baaeebe7e853cde2a29500ee3a1ccaa6ae5dc14a8551adc3ef4906bbe3078de0",
+      "size": 2908,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after 32 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-cut-32",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_cut_33.vec",
+      "sha256": "5c05e7d61413a6815243103fc147e33b52259ad9a166ae4328927c01760a6053",
+      "size": 2910,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after 33 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-cut-33",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_cut_95.vec",
+      "sha256": "3994701d2650b1d5f588ab0a1144bce4fa040101192a4c1e8fcc61c09e5e1a21",
+      "size": 3118,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after 95 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-cut-95",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 40
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_cut_96.vec",
+      "sha256": "b6a9a565801060f0d59d954a77d93b0e4855a942012dfd885505b1ba42eb57e7",
+      "size": 3120,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after 96 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-cut-96",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 40
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_cut_97.vec",
+      "sha256": "a617da32e64e44a1f55af0e54e128e050a1b394136da23e8125fcc29c07b5e15",
+      "size": 3122,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after 97 bytes",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-cut-97",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 40
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_first.vec",
+      "sha256": "a8c2bf3b7741630ceb5989871df2edca2ed75daa8b2932f3688026ee183f96ec",
+      "size": 2920,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after first",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-first",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_second.vec",
+      "sha256": "76cbcea155a96e1a7bac42914d37a4072255c56d991252b38e42f369f58fbab3",
+      "size": 3060,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after second",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-second",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 39
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_loss_standard_third.vec",
+      "sha256": "ec7b32df7b5632c8dd291bb87da31c73d47c31eab47a1f026694766bf8ef3f43",
+      "size": 3196,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard chained WriteData field loss after third",
+        "case-id": "hardware-physical-ev1-2k-pm3-loss-standard-third",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 40
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_random_locked_recovery.vec",
+      "sha256": "ebf0092152abc9fdc44b53c0e1bd338f0a97fa593d446c1a73f062c3d890c265",
+      "size": 3997,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 random UID and disabled format after clearing configuration flags",
+        "case-id": "hardware-physical-ev1-2k-pm3-random-locked-recovery",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 65
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_reuse_backup_apps.vec",
+      "sha256": "493cf697523021fd5380482bcda08bbbb21a482e1d489d6c433de2623c402496",
+      "size": 3857,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup middle deletion and space reuse across apps",
+        "case-id": "hardware-physical-ev1-2k-pm3-reuse-backup-apps",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 69
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_reuse_backup_files.vec",
+      "sha256": "c46d32b9443f5c10be58d29b7d4c70c3e3afc8a874f6ef6682bc9548789a3e09",
+      "size": 3152,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup middle deletion and space reuse across files",
+        "case-id": "hardware-physical-ev1-2k-pm3-reuse-backup-files",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 56
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_reuse_standard_apps.vec",
+      "sha256": "298bd5a68cbc7e70f45ec4b1d85dac15ce41601193479f29350518cc8e19368c",
+      "size": 3848,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard middle deletion and space reuse across apps",
+        "case-id": "hardware-physical-ev1-2k-pm3-reuse-standard-apps",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 69
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_reuse_standard_files.vec",
+      "sha256": "385fa17996b97cd75e33cfbca8e86185585ba24c8d03feec2e6b0d2fd165a64e",
+      "size": 3143,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard middle deletion and space reuse across files",
+        "case-id": "hardware-physical-ev1-2k-pm3-reuse-standard-files",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 56
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_short_isodep_backup_commit.vec",
+      "sha256": "9d3aa712de1ca757dc5bbf0293a70668d928a8ed94a1b572fd2a8d75d6d949bb",
+      "size": 2662,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup short ISO-DEP chaining field loss target commit",
+        "case-id": "hardware-physical-ev1-2k-pm3-short-isodep-backup-commit",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 39
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_short_isodep_backup_complete.vec",
+      "sha256": "8fadc5a165c0a69698a10282e86df3c05159190b1261d01644405cd1cf410833",
+      "size": 2628,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup short ISO-DEP chaining field loss target complete",
+        "case-id": "hardware-physical-ev1-2k-pm3-short-isodep-backup-complete",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_short_isodep_backup_first.vec",
+      "sha256": "2494ba26f1c06358c2292ba69637a354d374d587d558d7461cec23c81da910f2",
+      "size": 2500,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup short ISO-DEP chaining field loss target first",
+        "case-id": "hardware-physical-ev1-2k-pm3-short-isodep-backup-first",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 36
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_short_isodep_backup_second.vec",
+      "sha256": "6b41b22702f17b905dc53d2029aa02f24561b4db4755abd608686a152ad55cfc",
+      "size": 2562,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 backup short ISO-DEP chaining field loss target second",
+        "case-id": "hardware-physical-ev1-2k-pm3-short-isodep-backup-second",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 37
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_short_isodep_standard_commit.vec",
+      "sha256": "f9f1026d37380257c92583c14b1f7bdd0e2a95571736c2c65c593c198e684e46",
+      "size": 2613,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard short ISO-DEP chaining field loss target commit",
+        "case-id": "hardware-physical-ev1-2k-pm3-short-isodep-standard-commit",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_short_isodep_standard_complete.vec",
+      "sha256": "5955aeca834b2b10785d35fc3031ded2dcf70786ce0fa18d788380363326fbdf",
+      "size": 2579,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard short ISO-DEP chaining field loss target complete",
+        "case-id": "hardware-physical-ev1-2k-pm3-short-isodep-standard-complete",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 37
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_short_isodep_standard_first.vec",
+      "sha256": "677bc28698ecc2250207fc04f549f7ff552c345a23d339a902bccba17dccb800",
+      "size": 2451,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard short ISO-DEP chaining field loss target first",
+        "case-id": "hardware-physical-ev1-2k-pm3-short-isodep-standard-first",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 35
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev1_2k_pm3_short_isodep_standard_second.vec",
+      "sha256": "46d9d8052cc81cc7aa4037c514c210e9bb218ca04fb1eea397bcdcfc7fd546c4",
+      "size": 2513,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 2K Proxmark3 standard short ISO-DEP chaining field loss target second",
+        "case-id": "hardware-physical-ev1-2k-pm3-short-isodep-standard-second",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 36
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev1_8k_application_deletion.vec",
       "sha256": "f6f2e8d23cdc0165fe7c1434648f9e7a20630c13d1fc72969c037e276ea2e6c1",
       "size": 10761,
