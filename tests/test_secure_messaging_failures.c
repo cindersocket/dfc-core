@@ -2132,6 +2132,7 @@ static DfcFile* configure_sdm_fault_file(FaultLink* link) {
     file->state.data.sdm.encrypted_file_offset = 96;
     file->state.data.sdm.encrypted_file_length = 32;
     file->state.data.sdm.access_rights = 0;
+    file->state.data.sdm.options = DFC_SDM_UID_MIRROR_MASK | DFC_SDM_COUNTER_MIRROR_MASK;
     file->state.data.sdm_read_counter = 41;
     return file;
 }

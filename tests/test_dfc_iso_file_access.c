@@ -1381,6 +1381,10 @@ static MunitResult test_sdm_renders_files_of_any_size(const MunitParameter param
         file->state.data.sdm.uid_offset = offset;
         file->state.data.sdm.options = DFC_SDM_UID_MIRROR_MASK;
         file->state.data.sdm_read_counter = 41;
+        // Reads are counted only while the counter is switched on
+        // (hardware_physical_ev3_8k_sdm_counter.vec).
+        const bool counted = i % 2 == 0;
+        if(counted) file->state.data.sdm.options |= DFC_SDM_COUNTER_MIRROR_MASK;
 
         uint8_t read[] = {
             0,
@@ -1412,7 +1416,7 @@ static MunitResult test_sdm_renders_files_of_any_size(const MunitParameter param
         read[2] = read[3] = 0;
         exchange(session, read, sizeof(read), response, sizeof(response), &length);
         munit_assert_uint8(response[0], ==, '-');
-        munit_assert_uint32(file->state.data.sdm_read_counter, ==, 42);
+        munit_assert_uint32(file->state.data.sdm_read_counter, ==, counted ? 42 : 41);
 
         // Native reads of the file go the same way.
         dfc_emulator_retire_sdm_read_cache(session->emulator);
@@ -1433,7 +1437,7 @@ static MunitResult test_sdm_renders_files_of_any_size(const MunitParameter param
         dfc_host_fail_next_allocation(DfcAllocSdmRead);
         exchange(session, native, sizeof(native), response, sizeof(response), &length);
         munit_assert_uint8(response[length - 1], ==, DFC_STATUS_MEMORY_ERROR);
-        munit_assert_uint32(file->state.data.sdm_read_counter, ==, 42);
+        munit_assert_uint32(file->state.data.sdm_read_counter, ==, counted ? 42 : 41);
         dfc_virtual_picc_session_free(session);
     }
     return MUNIT_OK;
@@ -1451,6 +1455,7 @@ static MunitResult
     DfcFile* file = &credential.files[0];
     file->access_rights = ACCESS_FREE;
     dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
+    file->state.data.sdm.options = DFC_SDM_COUNTER_MIRROR_MASK;
     file->state.data.sdm_read_counter = 41;
     munit_assert_null(session->emulator->sdm_read_cache);
 
