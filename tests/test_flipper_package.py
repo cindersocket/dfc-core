@@ -212,6 +212,22 @@ class FlipperPackageTests(unittest.TestCase):
                     }.get(name, set()),
                 )
 
+    def test_loopback_sources_go_where_an_app_needs_them(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            package_root = Path(temporary) / "package"
+            manifest = STAGER.stage(package_root)
+            for name, plugin in manifest["plugins"].items():
+                with self.subTest(plugin=name):
+                    sources = set(plugin["sources"])
+                    self.assertEqual("src/dfc_loopback_line.c" in sources, name == "loader")
+                    self.assertEqual(
+                        "src/dfc_loopback_card.c" in sources, name not in {"loader", "text"}
+                    )
+            for header in ("dfc_loopback_line.h", "dfc_loopback_card.h"):
+                self.assertTrue((package_root / "src" / header).is_file(), header)
+            # Off unless an application asks for it.
+            self.assertNotIn("DFC_ENABLE_LOOPBACK", dict(manifest["cdefines"]))
+
     def test_every_plugin_uses_the_table_ciphers(self) -> None:
         # The computed S-boxes take about 240 ms to encipher 2048 octets on the
         # Flipper, and the card has under 20 ms to start its answer.

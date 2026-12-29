@@ -162,6 +162,7 @@ REDUCED_TESTS := $(REDUCED_PROFILE_TEST) $(REDUCED_READER_TEST) $(REDUCED_FORMAT
 	test_dfc_mifare_replay_nxp test_dfc_ffi_mifare_nxp
 
 TESTS += test_dfc_ev2_capabilities test_dfc_static_signature test_dfc_command_refusals
+TESTS += test_dfc_loopback
 
 # MIFARE cards are off by default, so only their own suites turn them on.
 MIFARE_TESTS := test_dfc_gen4 test_dfc_mfc test_dfc_mfp test_dfc_mfu test_dfc_mifare_file test_dfc_mifare_reader test_dfc_mifare_replay test_dfc_type_a
@@ -175,6 +176,13 @@ MIFARE_FLAGS := $(NXP_MIFARE_FLAGS) -DDFC_ENABLE_MIFARE_CLASSIC_CLONES=1 \
 	-DDFC_ENABLE_MIFARE_GEN1A=1 -DDFC_ENABLE_MIFARE_ULTRALIGHT_CLONES=1 \
 	-DDFC_ENABLE_MIFARE_GEN4=1
 $(MIFARE_TESTS): CFLAGS += $(MIFARE_FLAGS)
+
+# The loopback interface is off by default too. Its suite has every card, and the
+# host program that stands in for a device takes workstation capacities.
+LOOPBACK_FLAGS := -DDFC_ENABLE_LOOPBACK=1
+test_dfc_loopback: CFLAGS += $(MIFARE_FLAGS) $(LOOPBACK_FLAGS)
+LOOPBACK_HOST := dfc_loopback_host
+LOOPBACK_HOST_FLAGS := $(MIFARE_FLAGS) $(LOOPBACK_FLAGS) -DDFC_MAX_APPS=254 -DDFC_MAX_FILES=512
 
 # Keep alternate build profiles out of one merged profile. Compiling the same
 # function under different feature macros gives LLVM incompatible mappings.
@@ -212,7 +220,7 @@ FUZZ_DIR  ?= ../build-fuzz
 FUZZ_TIME ?= 300
 FUZZ_FLAGS := -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer -g -O1
 
-.PHONY: test test-backends coverage coverage-instrumented vectors replay-plans check-replay-plans check-mifare-vectors vector-parser-regressions vector-profiles test-ev2-profile test-auth-profile check-cipher-profile-matrix \
+.PHONY: test test-loopback loopback-builds fuzz-loopback test-backends coverage coverage-instrumented vectors replay-plans check-replay-plans check-mifare-vectors vector-parser-regressions vector-profiles test-ev2-profile test-auth-profile check-cipher-profile-matrix \
 	profile-builds role-builds mifare-role-builds ffi-role-builds \
 	codecs-disabled-link check-constant-time-auth check-command-modules check-command-registry check-teardown-wipes check-virtual-picc-staging check-iso-dep-block-numbers check-jni-wipes check-jni-result-buffers check-jni-export-inventory \
 	check-credential-passes \
@@ -222,14 +230,15 @@ FUZZ_FLAGS := -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer -g -O1
 
 # Headers and flags count as inputs. Without them a binary from another configuration,
 # or from before a header changed, would pass for a current one.
-BINARIES := $(TESTS) $(REDUCED_TESTS) $(TOOLS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) \
+BINARIES := $(LOOPBACK_HOST) $(TESTS) $(REDUCED_TESTS) $(TOOLS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) \
 	$(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) \
 	$(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(CONFORMANCE_RUNNER) \
 	$(CONFORMANCE_COVERAGE_RUNNER) $(CONFORMANCE_FULL_CAPACITY_RUNNER) \
 	$(CONFORMANCE_PROFILE_RUNNERS) $(CONFORMANCE_RUNNER)_full_ev2 \
 	test_dfc_static_signature_ev2 test_dfc_der_no_iso \
 	$(FUZZ_DIR)/fuzz_dfc_codecs $(FUZZ_DIR)/fuzz_dfc_mifare \
-	$(FUZZ_DIR)/fuzz_dfc_mifare_reader $(FUZZ_DIR)/fuzz_dfc_plus_reader
+	$(FUZZ_DIR)/fuzz_dfc_mifare_reader $(FUZZ_DIR)/fuzz_dfc_plus_reader \
+	$(FUZZ_DIR)/fuzz_dfc_loopback
 HEADERS := $(wildcard *.h munit/*.h $(CORE)/*.h $(CORE)/*.inc $(PORT)/*.h $(HOST)/*.h \
 	../ffi/*.h ../ffi/*.inc ../port/ffi/*.h $(TINY_CRYPTO_DIR)/src/*.h)
 BUILD_FLAGS := $(CC) $(CFLAGS) $(LDFLAGS)
@@ -338,7 +347,27 @@ test_dfc_transaction_snapshot_large: test_dfc_transaction_snapshot.c \
 $(TOOLS): %: %.c $(COMMON)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
-test: check-common-runtime check-constant-time-auth check-command-modules check-command-registry check-teardown-wipes check-virtual-picc-staging check-iso-dep-block-numbers check-jni-wipes check-jni-result-buffers check-jni-export-inventory check-virtual-picc-auth-cleanup check-credential-passes check-snapshot-secret-policy check-decoder-registry check-random-failure-registry check-secure-messaging-policy check-ffi-export-inventory check-ffi-layout-registry check-cipher-profile-matrix vectors check-replay-plans check-mifare-vectors vector-parser-regressions vector-profiles $(TESTS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) $(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) $(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(REDUCED_TESTS) $(TOOLS) profile-builds role-builds mifare-role-builds ffi-role-builds codecs-disabled-link test-ev2-profile test-auth-profile
+# It includes the host port to put the script in front of its random source.
+$(LOOPBACK_HOST): dfc_loopback_host.c $(filter-out $(HOST)/dfc_port_host.c,$(COMMON))
+	$(CC) $(CFLAGS) $(LOOPBACK_HOST_FLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
+
+# The client against the host program.
+test-loopback: test_dfc_loopback $(LOOPBACK_HOST) loopback-builds
+	./test_dfc_loopback
+	python3 -B test_loopback_client.py
+
+# Every single-card build takes the interface, in either role that has a card.
+loopback-builds:
+	@echo "=== loopback compiles for each card ==="
+	@for c in DESFIRE $(ROLE_CARDS); do for r in target simulator; do \
+		printf "  %-10s %-14s " "$$r" "$$c"; \
+		flags="-DDFC_ENABLE_LOOPBACK=1 -DDFC_BUILD_ROLE=DFC_ROLE_$$(echo $$r | tr a-z A-Z)"; \
+		[ $$c = DESFIRE ] || flags="$$flags -DDFC_ENABLE_DESFIRE=0 -DDFC_ENABLE_MIFARE_$$c=1"; \
+		$(CC) $(CFLAGS) $$flags -fsyntax-only $(CORE)/dfc_loopback_line.c $(CORE)/dfc_loopback_card.c || exit 1; \
+		echo ok; \
+	done; done
+
+test: test-loopback check-common-runtime check-constant-time-auth check-command-modules check-command-registry check-teardown-wipes check-virtual-picc-staging check-iso-dep-block-numbers check-jni-wipes check-jni-result-buffers check-jni-export-inventory check-virtual-picc-auth-cleanup check-credential-passes check-snapshot-secret-policy check-decoder-registry check-random-failure-registry check-secure-messaging-policy check-ffi-export-inventory check-ffi-layout-registry check-cipher-profile-matrix vectors check-replay-plans check-mifare-vectors vector-parser-regressions vector-profiles $(TESTS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) $(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) $(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(REDUCED_TESTS) $(TOOLS) profile-builds role-builds mifare-role-builds ffi-role-builds codecs-disabled-link test-ev2-profile test-auth-profile
 	@for t in $(TESTS); do echo "=== $$t ==="; ./$$t || exit 1; done
 	./$(FAULT_TEST)
 	./$(DES_CHAIN_FAULT_TEST)
@@ -561,6 +590,16 @@ fuzz-mifare: $(FUZZ_DIR)/fuzz_dfc_mifare
 	$(FUZZ_DIR)/fuzz_dfc_mifare $(FUZZ_DIR)/mifare-corpus \
 		-max_total_time=$(FUZZ_TIME) -timeout=5 -artifact_prefix=$(FUZZ_DIR)/artifacts/
 
+$(FUZZ_DIR)/fuzz_dfc_loopback: fuzz_dfc_loopback.c $(CORE_SRC) $(HOST_SRC) $(CRYPTO_SRC)
+	mkdir -p $(FUZZ_DIR)
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) $(LOOPBACK_FLAGS) $(FUZZ_FLAGS) -o $@ $(filter %.c,$^) \
+		$(LDFLAGS) -fsanitize=fuzzer,address,undefined
+
+fuzz-loopback: $(FUZZ_DIR)/fuzz_dfc_loopback
+	mkdir -p $(FUZZ_DIR)/loopback-corpus $(FUZZ_DIR)/artifacts
+	$(FUZZ_DIR)/fuzz_dfc_loopback $(FUZZ_DIR)/loopback-corpus -max_len=1024 \
+		-max_total_time=$(FUZZ_TIME) -timeout=5 -artifact_prefix=$(FUZZ_DIR)/artifacts/
+
 fuzz: $(FUZZ_DIR)/fuzz_dfc_codecs
 	mkdir -p $(FUZZ_DIR)/corpus $(FUZZ_DIR)/artifacts
 	cp ../examples/credentials/*.dfc ../examples/credentials/*.dfcb $(FUZZ_DIR)/corpus/
@@ -648,4 +687,4 @@ codecs-disabled-link:
 	echo "  target, no codecs ok"
 
 clean:
-	rm -rf .build-flags $(TESTS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) $(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) $(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(REDUCED_TESTS) $(TOOLS) $(CONFORMANCE_RUNNER) $(CONFORMANCE_COVERAGE_RUNNER) $(CONFORMANCE_PROFILE_RUNNERS) $(CONFORMANCE_FULL_CAPACITY_RUNNER) test_dfc_static_signature_ev2 test_dfc_der_no_iso *.dSYM $(ROLE_DIR)
+	rm -rf .build-flags $(TESTS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) $(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) $(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(REDUCED_TESTS) $(TOOLS) $(LOOPBACK_HOST) $(CONFORMANCE_RUNNER) $(CONFORMANCE_COVERAGE_RUNNER) $(CONFORMANCE_PROFILE_RUNNERS) $(CONFORMANCE_FULL_CAPACITY_RUNNER) test_dfc_static_signature_ev2 test_dfc_der_no_iso *.dSYM $(ROLE_DIR)

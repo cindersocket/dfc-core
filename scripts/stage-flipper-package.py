@@ -111,6 +111,11 @@ TEXT_PLUGIN_SOURCES = (
     "src/dfc_tlv.c",
 )
 LOADER_SOURCES = ("src/dfc_file.c", "src/dfc_tlv.c")
+# The development interface. Both files compile to nothing unless an app sets
+# DFC_ENABLE_LOOPBACK: the line part goes with the loader, the card part with
+# each card.
+LOOPBACK_LINE_SOURCE = "src/dfc_loopback_line.c"
+LOOPBACK_CARD_SOURCE = "src/dfc_loopback_card.c"
 TINY_SOURCES = ("src/common.c", "src/crc.c", "src/tlv.c")
 TINY_CIPHER_SOURCES = {
     "AES": ("src/aes.c", "src/aes_cmac.c", "src/aes_mac.c", "src/aes_modes.c"),
@@ -142,13 +147,17 @@ def _plugin(
 def plugins(core: list[str]) -> dict[str, dict[str, object]]:
     """Sources and definitions of each plugin, complete without the others."""
     result = {
-        "desfire": _plugin(core, ("AES", "DES"), {"DFC_ENABLE_TEXT_CODEC": "0"}),
+        "desfire": _plugin(
+            [*core, LOOPBACK_CARD_SOURCE], ("AES", "DES"), {"DFC_ENABLE_TEXT_CODEC": "0"}
+        ),
         "text": _plugin(TEXT_PLUGIN_SOURCES, (), {"DFC_ENABLE_MIFARE_FILES": "1"}),
         # What an app needs to choose a plugin. It decodes no card.
-        "loader": _plugin(LOADER_SOURCES, (), {"DFC_ENABLE_TEXT_CODEC": "0"}),
+        "loader": _plugin(
+            (*LOADER_SOURCES, LOOPBACK_LINE_SOURCE), (), {"DFC_ENABLE_TEXT_CODEC": "0"}
+        ),
     }
     for name, (cards, ciphers, extra) in MIFARE_PLUGINS.items():
-        sources = {*MIFARE_SOURCES, *extra}
+        sources = {*MIFARE_SOURCES, *extra, LOOPBACK_CARD_SOURCE}
         for cipher in ciphers:
             sources.update(CIPHER_SOURCES[cipher])
         changes = {"DFC_ENABLE_DESFIRE": "0", "DFC_ENABLE_TEXT_CODEC": "0"}

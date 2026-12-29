@@ -2,6 +2,9 @@
 
 ## 2.3.0 (Unreleased)
 
+- Add a development interface, off by default (`DFC_ENABLE_LOOPBACK`), that drives an
+  emulated card with text lines without a radio, and `scripts/dfc-loopback.py` to use it
+  and to replay recordings over it. See [docs/loopback.md](docs/loopback.md).
 - Add card emulation for MIFARE Classic 1K/4K, Mini, Ultralight, Ultralight C,
   Ultralight EV1, Ultralight AES and MIFARE Plus (levels 0, 1 and 3). Each has
   its own `DFC_ENABLE_MIFARE_*` switch and all are off by default.
