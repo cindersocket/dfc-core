@@ -270,6 +270,9 @@ static inline void dfc_write_uint32_le(uint8_t output[4], uint32_t value) {
 // Octets one answer frame carries, whether the command came wrapped or native.
 // Under secure messaging a frame carries the whole cipher blocks that fit.
 #define DFC_EV1_MAX_FRAME_PAYLOAD        59
+// Octets one wrapped command may carry. A genuine EV1 refuses a wrapped command
+// of more than 60 octets, header and Le included, with 917E.
+#define DFC_EV1_MAX_WRAPPED_DATA         54
 #define DFC_EV3_MAX_RESPONSE_PAYLOAD     58
 #define DFC_EV3_ISO_FIDS_PER_FRAME       27
 #define DFC_ISO_FID_SIZE                 2

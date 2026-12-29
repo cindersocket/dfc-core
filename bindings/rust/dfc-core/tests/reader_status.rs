@@ -62,7 +62,8 @@ fn card_status_survives_a_grown_command_buffer() {
     let result = reader.exchange(&command, CommunicationMode::Plain, None);
 
     assert!(matches!(result, Err(ReaderError::Card(0x1c))), "{result:?}");
-    assert!(reader.transport_mut().command_len > 64);
+    // The longest wrapped command, which the buffer has to grow for.
+    assert_eq!(reader.transport_mut().command_len, 60);
 
     let result = reader.exchange(
         &Command {

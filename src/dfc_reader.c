@@ -610,7 +610,8 @@ static DfcReaderStatus step_authenticate_iso7816(
         apdu[3] = ex->auth_reference;
         apdu[4] = (uint8_t)challenge;
         memcpy(apdu + IsoApduHeaderLength, ex->auth_random_second, challenge);
-        apdu[IsoApduHeaderLength + challenge] = 0;
+        // The exact length: an EV1 refuses Le 00 here.
+        apdu[IsoApduHeaderLength + challenge] = (uint8_t)(challenge * 2);
         ex->status = status;
         ex->phase = PhaseAuthConfirmation;
         DfcReaderStatus result = emit_iso_auth_apdu(apdu, apdu_len, out, cap, out_len);
@@ -974,6 +975,11 @@ static size_t file_header_length(uint8_t ins) {
                SIZE_MAX;
 }
 
+static size_t command_frame_limit(const DfcReaderExchange* exchange) {
+    return exchange->framing == DfcReaderFramingIso7816 ? DFC_EV1_MAX_WRAPPED_DATA :
+                                                          DFC_EV1_MAX_FRAME_PAYLOAD;
+}
+
 // Return the exact caller capacity needed to emit the first frame of the next
 // streamed write without preparing it or advancing secure-messaging state.
 static size_t next_stream_emit_capacity(const DfcReaderExchange* exchange) {
@@ -1002,9 +1008,7 @@ static size_t next_stream_emit_capacity(const DfcReaderExchange* exchange) {
     if(header_len > SIZE_MAX - wire_len) return SIZE_MAX;
     size_t frame_len = header_len + wire_len;
 
-    if(frame_len > DFC_EV1_MAX_FRAME_PAYLOAD) {
-        frame_len = DFC_EV1_MAX_FRAME_PAYLOAD;
-    }
+    if(frame_len > command_frame_limit(exchange)) frame_len = command_frame_limit(exchange);
     return emit_required_capacity(exchange, frame_len);
 }
 
@@ -1412,13 +1416,13 @@ static DfcReaderStatus reader_exchange_begin(
         exchange->phase = PhaseDone;
     }
     if(st == DfcReaderOk && uses_native_command_chaining(command->ins) &&
-       exchange->frame_len > DFC_EV1_MAX_FRAME_PAYLOAD) {
-        exchange->first_frame_len = DFC_EV1_MAX_FRAME_PAYLOAD;
-        exchange->command_frame_len = DFC_EV1_MAX_FRAME_PAYLOAD;
+       exchange->frame_len > command_frame_limit(exchange)) {
+        exchange->first_frame_len = command_frame_limit(exchange);
+        exchange->command_frame_len = command_frame_limit(exchange);
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
         if(session->auth_mode == DFC_READER_AUTH_EV2 &&
            exchange->comm_mode == DFC_COMM_ENCIPHERED && header_len != SIZE_MAX &&
-           header_len < DFC_EV1_MAX_FRAME_PAYLOAD) {
+           header_len < command_frame_limit(exchange)) {
             // Captured EV3 behavior accepts two complete AES blocks per chained
             // command frame. Larger first frames are rejected with LENGTH_ERROR.
             size_t ciphertext_chunk = 2u * DFC_AES_KEY_LENGTH;
