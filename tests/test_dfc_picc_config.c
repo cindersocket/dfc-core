@@ -20,12 +20,10 @@ static void base_credential(DfcCredential* credential) {
 
 /* Anti-collision presents a generated 4-octet identifier, not the stored UID,
  * and a different one on every activation. */
-static MunitResult test_random_id_activation(const MunitParameter params[], void* user_data) {
-    (void)params;
-    (void)user_data;
-
+static void check_random_id_activation(DfcGeneration generation, uint8_t first) {
     DfcCredential credential;
     base_credential(&credential);
+    credential.card.generation = generation;
     credential.picc_random_id = true;
     DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
 
@@ -36,8 +34,8 @@ static MunitResult test_random_id_activation(const MunitParameter params[], void
     munit_assert_int(
         dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
     munit_assert_size(activation.uid_len, ==, 4);
-    munit_assert_uint8(activation.uid[0], ==, 0x08);
-    munit_assert_memory_equal(4, activation.uid, "\x08\xAA\xBB\xCC");
+    munit_assert_uint8(activation.uid[0], ==, first);
+    munit_assert_memory_equal(3, activation.uid + 1, pinned);
     /* The stored UID is untouched, and is not what was presented. */
     munit_assert_memory_equal(7, credential.uid, "\x04\xA1\xB2\xC3\xD4\xE5\xF6");
 
@@ -47,9 +45,17 @@ static MunitResult test_random_id_activation(const MunitParameter params[], void
     dfc_host_set_random_buffer(pinned2, sizeof(pinned2));
     munit_assert_int(
         dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
-    munit_assert_memory_equal(4, activation.uid, "\x08\x11\x22\x33");
+    munit_assert_uint8(activation.uid[0], ==, first);
+    munit_assert_memory_equal(3, activation.uid + 1, pinned2);
 
     dfc_virtual_picc_session_free(session);
+}
+
+static MunitResult test_random_id_activation(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    check_random_id_activation(DfcGenerationEv1, DFC_LEGACY_RANDOM_UID_FIRST_BYTE);
+    check_random_id_activation(DfcGenerationEv3, DFC_RANDOM_UID_FIRST_BYTE);
     return MUNIT_OK;
 }
 

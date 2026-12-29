@@ -286,6 +286,9 @@ typedef struct {
     uint32_t nonvolatile_memory_high_water;
     // Captured card families differ on whether EV2 NonFirst starts at counter zero.
     bool ev2_nonfirst_resets_command_counter;
+    // Most applications the card has held while loaded. An EV1 reuses the directory
+    // slots of deleted ones, which only matters for the free memory it reports.
+    uint8_t application_slots;
     // The UID itself lives on DfcCredential; this records where it came from.
     DfcUidProvenance uid_provenance;
     // Optional seven-octet GetVersion response overrides.

@@ -196,6 +196,16 @@ Vectors: `tests/vectors/desfire/v7/hardware/hardware_genuine_ev1_2k_*.vec`, abou
   only when it may be listed.
 - **SetConfiguration:** option 0 (format and random UID), 1 (the key new
   applications start with) and 2 (the ATS, which must end in `80`).
+- **Random UID:** it starts with `80`, the octet newer cards call the legacy one. A
+  new one is drawn when the field returns or after `HLTA`, but not after DESELECT. GetVersion
+  then reports zeros in its place, in every session; GetCardUID still tells it to
+  whoever is logged in.
+- **FormatPICC, once disabled,** is `1C` for everyone, also within an application.
+  Only a length error comes first.
+- **DeleteApplication** leaves the login with the card's key as it was, in a D40, ISO
+  or AES session. From within an application it is `9D`, logged in or not, unless the
+  card lets applications delete themselves. The deleted application's place in the
+  directory is used again, its memory is not.
 - **Time extensions:** the card asks for more time after some blocks, and very
   often after failed logins. `hardware_genuine_ev1_2k_time_extensions.vec` records
   it; the emulator answers at once and never asks.

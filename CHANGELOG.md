@@ -14,7 +14,7 @@
   `parity_unknown` for those that do not report parity.
 - Follow a genuine DESFire EV1 2K in its memory accounting, the order of its
   checks, its creation, login, key and value rules, its ISO commands, its framing
-  and its ISO-DEP blocks, with about 35,000 captured exchanges replayed. An EV1 now
+  and its ISO-DEP blocks, with about 35,500 captured exchanges replayed. An EV1 now
   needs the final `Le` of a wrapped command, as EV2 and EV3 already did.
 - Take all three SetConfiguration options of an EV1. The key that new applications
   start with is saved as `PICC Default Key`, an optional field of version 8.
@@ -24,6 +24,8 @@
 - Let the reader work with a genuine EV1: it refuses wrapped commands with more than
   54 octets of data, and INTERNAL AUTHENTICATE without the exact `Le`. The reader
   sent both.
+- Give an EV1 with random UID a UID that starts with `80`, keep its login after
+  DeleteApplication, and refuse a disabled FormatPICC before anything but its length.
 - Save cards in every state they can be brought into. Refused until now were ISO
   identifiers that an EV1 accepts but newer cards reserve, a file created for SDM
   before its settings are written, the limit a debit leaves in a value file without
