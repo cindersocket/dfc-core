@@ -5,6 +5,11 @@
 - Add card emulation for MIFARE Classic 1K/4K, Mini, Ultralight, Ultralight C,
   Ultralight EV1, Ultralight AES and MIFARE Plus (levels 0, 1 and 3). Each has
   its own `DFC_ENABLE_MIFARE_*` switch and all are off by default.
+- Advance credential writers to version 8, with a card type any loader can read
+  through `dfc_file_probe` and optional extension fields that survive a save.
+  Versions 4 through 7 still load.
+- Compile `tlv.c` of tiny-crypto-c with either crypto backend. An mbedTLS build
+  now needs that source too.
 - Add `DFC_ENABLE_DESFIRE`, on by default, so a build can leave DESFire out.
 - Add `dfc_mifare.h`, one interface for every enabled MIFARE card, and a flat
   version in `dfc_ffi_mifare.h` with its own ABI number. `dfc_ffi.h` is

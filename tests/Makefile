@@ -44,7 +44,21 @@ TINY_CRYPTO_DIR ?= ../dependencies/tiny-crypto-c
 TINY_AES_SBOX_MODE ?= constant_time
 TINY_DES_SBOX_MODE ?= constant_time
 
+# The TLV reader comes from tiny-crypto-c whichever library does the crypto.
+ifeq ($(wildcard $(TINY_CRYPTO_DIR)/src/common.c),)
+$(error tiny-crypto-c not found at $(TINY_CRYPTO_DIR); set TINY_CRYPTO_DIR)
+endif
+ifeq ($(shell ../scripts/verify-tiny-crypto.sh $(TINY_CRYPTO_DIR) >/dev/null 2>&1 && echo yes),)
+$(error tiny-crypto-c must match tiny-crypto-c.rev and have clean sources)
+endif
+CFLAGS += -I$(TINY_CRYPTO_DIR)/src -DTC_ENABLE_TLV=1 \
+	-DTC_TLV_READ_PROFILES=1 -DTC_TLV_HEADER_PROFILES=1 -DTC_TLV_CURSOR_PROFILES=0 \
+	-DTC_TLV_WALK_PROFILES=0 -DTC_TLV_TREE_PROFILES=0 -DTC_TLV_STREAM_PROFILES=0 \
+	-DTC_TLV_ENCODE_PROFILES=0
+
 ifeq ($(CRYPTO_BACKEND),mbedtls)
+CRYPTO_SRC := $(TINY_CRYPTO_DIR)/src/tlv.c
+CFLAGS  += -DTC_ENABLE_AES=0 -DTC_ENABLE_DES=0 -DTC_ENABLE_AN10922=0 -DTC_ENABLE_CRC=0 -DTC_ENABLE_SHA256=0
 CFLAGS  += -DDFC_CRYPTO_BACKEND_MBEDTLS=1
 LDFLAGS += -lmbedcrypto
 MBEDTLS_PREFIX := $(firstword $(wildcard /opt/homebrew/opt/mbedtls@3 /usr/local/opt/mbedtls@3))
@@ -53,13 +67,7 @@ CFLAGS  += -I$(MBEDTLS_PREFIX)/include
 LDFLAGS += -L$(MBEDTLS_PREFIX)/lib
 endif
 else ifeq ($(CRYPTO_BACKEND),tiny)
-ifeq ($(wildcard $(TINY_CRYPTO_DIR)/src/common.c),)
-$(error tiny-crypto-c not found at $(TINY_CRYPTO_DIR); set TINY_CRYPTO_DIR)
-endif
-ifeq ($(shell ../scripts/verify-tiny-crypto.sh $(TINY_CRYPTO_DIR) >/dev/null 2>&1 && echo yes),)
-$(error tiny-crypto-c must match tiny-crypto-c.rev and have clean sources)
-endif
-CFLAGS += -DDFC_CRYPTO_BACKEND_TINY=1 -I$(TINY_CRYPTO_DIR)/src \
+CFLAGS += -DDFC_CRYPTO_BACKEND_TINY=1 \
 	-DTC_ENABLE_AES=1 -DTC_AES_ENABLE_CBC=1 -DTC_AES_ENABLE_CTR=0 \
 	-DTC_AES_ENABLE_CMAC=1 \
 	-DTC_AES_ENABLE_CMAC=1 -DTC_AES_CMAC_GENERATE_STREAM_WIDTHS=1 -DTC_AES_SBOX_MODE=TC_AES_SBOX_MODE_$(shell echo $(TINY_AES_SBOX_MODE) | tr a-z A-Z) \
@@ -68,7 +76,7 @@ CFLAGS += -DDFC_CRYPTO_BACKEND_TINY=1 -I$(TINY_CRYPTO_DIR)/src \
 	-DTC_AN10922_ENABLE_AES128=1 -DTC_AN10922_ENABLE_TDEA2=1 -DTC_AN10922_ENABLE_TDEA3=1 \
 	-DTC_DES_ENABLE_TDES=1 -DTC_ENABLE_CRC=1 -DTC_CRC_ENABLE_16=1 -DTC_CRC_ENABLE_32=1 \
 	-DTC_ENABLE_SHA256=0
-CRYPTO_SRC := $(TINY_CRYPTO_DIR)/src/common.c $(TINY_CRYPTO_DIR)/src/block_modes.c \
+CRYPTO_SRC := $(TINY_CRYPTO_DIR)/src/tlv.c $(TINY_CRYPTO_DIR)/src/common.c $(TINY_CRYPTO_DIR)/src/block_modes.c \
 	$(TINY_CRYPTO_DIR)/src/mac_core.c \
 	$(TINY_CRYPTO_DIR)/src/an10922.c \
 	$(TINY_CRYPTO_DIR)/src/crc.c \
@@ -117,7 +125,7 @@ TESTS := test_dfc_crypto test_cmac test_dfc_an10922 test_dfc_shared_session test
 	test_dfc_transaction_mac_verify \
 	test_dfc_virtual_picc_mutation_vectors test_dfc_virtual_picc_multi_app_vectors \
 	test_dfc_virtual_picc_value_vectors test_dfc_ev1_conformance \
-	test_dfc_file_pool test_dfc_key_pool test_dfc_der test_dfc_profile test_dfc_text \
+	test_dfc_file_pool test_dfc_key_pool test_dfc_der test_dfc_file test_dfc_profile test_dfc_text \
 	test_dfc_model \
 	test_dfc_teardown \
 	test_dfc_examples \

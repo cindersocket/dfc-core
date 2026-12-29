@@ -607,6 +607,9 @@ static void body_credential(DfcTlvWriter* w, const void* p) {
     dfc_tlv_put_constructed(w, CRED_CARD, body_card, x);
     dfc_tlv_put_constructed(w, CRED_PICC, body_picc, x);
     dfc_tlv_put_constructed(w, CRED_APPS, body_apps, x);
+#if DFC_EXTENSION_CAPACITY > 0
+    dfc_tlv_put_raw(w, x->c->extensions.data, x->c->extensions.length);
+#endif
 }
 
 #endif // DFC_ENABLE_DER_ENCODER
@@ -789,6 +792,7 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
         return DfcDerMalformed;
     }
     if(c->card.uid_provenance > DfcUidProvenanceUnknown) return DfcDerMalformed;
+    if(!dfc_extensions_are_valid(&c->extensions)) return DfcDerMalformed;
     if(c->picc_random_id_legacy && !c->picc_random_id) return DfcDerMalformed;
     // A key list may be empty: an absent entry is the factory default
     // and an absent key slot encodes a required but empty
@@ -1061,6 +1065,7 @@ DfcDerStatus dfc_der_encoded_size(const DfcCredential* credential, size_t* len) 
     if(!credential || !len) return DfcDerMalformed;
     DfcDerStatus st = dfc_credential_validate_model(credential);
     if(st != DfcDerOk) return st;
+    if(!dfc_extensions_can_be_written(&credential->extensions)) return DfcDerCapacity;
     Ctx ctx = {credential, NULL, NULL, 0};
     DfcTlvWriter probe = {NULL, 0, 0, false};
     DfcTlvWriter outer = {NULL, 0, 0, false};
@@ -1280,7 +1285,7 @@ static DfcDerStatus decode_key_sets(DfcCredential* c, DfcApplication* app, DfcTl
 #endif
 
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
-static DfcDerStatus decode_delegated(DfcApplication* app, DfcTlvSlice body, uint64_t version) {
+static DfcDerStatus decode_delegated(DfcApplication* app, DfcTlvSlice body, unsigned version) {
     static const uint8_t order[] = {
         DEL_SLOT, DEL_VERSION, DEL_QUOTA, DEL_FREE, DEL_FORMAT_DISABLED};
     DfcTlvFields f;
@@ -1738,17 +1743,25 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
     if(root.tag != TAG_CREDENTIAL) return DfcDerMalformed;
     if(top.len != 0) return DfcDerMalformed; // trailing octets
 
+    DfcFileInfo info;
+    DfcDerStatus probed = dfc_file_probe(in, len, &info);
+    if(probed == DfcDerUnsupported) return probed;
+    if(probed != DfcDerOk) return DfcDerMalformed;
+    if(!dfc_card_type_is_desfire(info.card_type)) return DfcDerUnsupported;
+    unsigned version = info.version;
+    DfcTlvSlice extensions = {0};
+    if(version >= 8 && !dfc_extensions_split(&root.body, &extensions)) return DfcDerMalformed;
+
     static const uint8_t corder[] = {CRED_VERSION, CRED_CARD, CRED_PICC, CRED_APPS};
     DfcTlvFields cf;
     if(!dfc_tlv_fields(root.body, corder, TAG_COUNT(corder), &cf)) return DfcDerMalformed;
 
-    uint64_t version;
-    if(!dfc_tlv_get_uint(dfc_tlv_find(&cf, CRED_VERSION), 0xFF, &version)) return DfcDerMalformed;
-    if(version < DFC_MIN_READ_FORMAT_VERSION || version > DFC_FORMAT_VERSION) {
-        return DfcDerUnsupported;
-    }
-
     dfc_credential_clear(credential);
+    credential->extensions.length = (uint16_t)extensions.len;
+#if DFC_EXTENSION_CAPACITY > 0
+    if(extensions.len && dfc_extensions_can_be_written(&credential->extensions))
+        memcpy(credential->extensions.data, extensions.p, extensions.len);
+#endif
 
     // Card
     static const uint8_t caorder_v4[] = {
@@ -2099,13 +2112,13 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
 
         const uint8_t* afiles = dfc_tlv_find(&af, APP_FILES);
         if(!afiles) return DfcDerMalformed;
-        st = decode_files(credential, owner, (unsigned)version, dfc_tlv_body(afiles));
+        st = decode_files(credential, owner, version, dfc_tlv_body(afiles));
         if(st != DfcDerOk) return st;
     }
 
     const uint8_t* pfiles = dfc_tlv_find(&pf, PICC_FILES);
     if(!pfiles) return DfcDerMalformed;
-    st = decode_files(credential, DFC_FILE_OWNER_PICC, (unsigned)version, dfc_tlv_body(pfiles));
+    st = decode_files(credential, DFC_FILE_OWNER_PICC, version, dfc_tlv_body(pfiles));
     if(st != DfcDerOk) return st;
 
     st = dfc_credential_validate_model(credential);

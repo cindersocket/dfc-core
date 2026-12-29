@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
  * Copyright (c) 2026 CinderSocket
  *
- * The DER subset the binary credential format uses: writing, and strict reading.
- * Nothing here knows about any card.
+ * The DER subset the binary credential format uses: writing, and strict reading
+ * on top of the TLV reader in tiny-crypto-c. Nothing here knows about any card.
  */
 #pragma once
 
@@ -10,8 +10,27 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <tiny_crypto/tlv.h>
+
 #include "dfc_build_config.h"
 #include "dfc_file.h"
+
+// Section 2.2.1 bounds every length to two octets. Depth and count limits are
+// for the library's tree readers, which are not used.
+#define DFC_TLV_LIMITS {DFC_DER_MAX_SIZE, DFC_DER_MAX_SIZE, 1, 1}
+
+typedef struct {
+    const uint8_t* p;
+    size_t len;
+} DfcTlvSlice;
+
+typedef struct {
+    uint8_t tag;
+    DfcTlvSlice body;
+} DfcTlv;
+
+// Takes the next component off the front of `s`.
+bool dfc_tlv_next(DfcTlvSlice* s, DfcTlv* out);
 
 #if DFC_ENABLE_DER_ENCODER
 
@@ -41,16 +60,6 @@ void dfc_tlv_put_constructed(DfcTlvWriter* w, uint8_t tag, DfcTlvBody fn, const 
 
 #if DFC_ENABLE_DER_DECODER
 
-typedef struct {
-    const uint8_t* p;
-    size_t len;
-} DfcTlvSlice;
-
-typedef struct {
-    uint8_t tag;
-    DfcTlvSlice body;
-} DfcTlv;
-
 #define DFC_TLV_FIELDS_MAX 17
 
 typedef struct {
@@ -67,7 +76,9 @@ _Static_assert(DFC_DER_MAX_SIZE <= UINT16_MAX, "DER offsets must fit uint16_t");
 _Static_assert(sizeof(DfcTlvFields) <= 48, "DER field index must remain stack-bounded");
 #endif
 
-bool dfc_tlv_next(DfcTlvSlice* s, DfcTlv* out);
+// Cuts the extensions off the end of a root component's body, and checks them.
+bool dfc_extensions_split(DfcTlvSlice* root, DfcTlvSlice* extensions);
+
 bool dfc_tlv_fields(DfcTlvSlice body, const uint8_t* order, size_t order_len, DfcTlvFields* out);
 const uint8_t* dfc_tlv_find(const DfcTlvFields* f, uint8_t tag);
 DfcTlvSlice dfc_tlv_body(const uint8_t* field);

@@ -26,8 +26,9 @@ for platform coverage and the [changelog](CHANGELOG.md) for release notes.
 ## Credentials
 
 Start with the [example credentials](examples/credentials/README.md). The
-[format guide](docs/credential-format-v7.md) covers versions 4 through 7, the
-[v7 schema](docs/credential-schema-v7.md) lists fields and binary tags, and the
+[format guide](docs/credential-format-v8.md) covers versions 4 through 8, the
+[v7 schema](docs/credential-schema-v7.md) lists the fields and binary tags of a
+DESFire credential, and the
 [migration guide](docs/credential-migration.md) explains what happens when you
 load or save an earlier credential.
 

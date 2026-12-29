@@ -123,6 +123,8 @@ bool dfc_text_req_token(
     const char* const* names,
     size_t count,
     size_t* index);
+// The optional rows of `Extension Data`, which end a file.
+bool dfc_text_opt_extensions(DfcTextReader* p, DfcExtensions* extensions);
 bool dfc_text_finish(DfcTextReader* p);
 
 // Collects text, or counts it when `buf` is NULL. Sticky overflow, so one check
@@ -146,5 +148,7 @@ void dfc_text_put_uint(DfcTextWriter* w, const char* key, uint32_t value);
 void dfc_text_put_int(DfcTextWriter* w, const char* key, int32_t value);
 void dfc_text_put_hex(DfcTextWriter* w, const char* key, const uint8_t* bytes, size_t n);
 void dfc_text_put_bool(DfcTextWriter* w, const char* key, bool value);
+// False when this build does not hold them.
+bool dfc_text_put_extensions(DfcTextWriter* w, const DfcExtensions* extensions);
 
 #endif // DFC_ENABLE_TEXT_CODEC

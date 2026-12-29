@@ -28,7 +28,7 @@ REQUIRED_FILES = (
     "bindings/java/pom.xml",
     "bindings/python/pyproject.toml",
     "bindings/rust/dfc-core/Cargo.toml",
-    "examples/credentials/v7-minimal.dfcb",
+    "examples/credentials/v8-minimal.dfcb",
     "scripts/check-release-artifacts.py",
     "scripts/check-release-inventory.py",
     "scripts/publish-crate.py",
@@ -203,7 +203,7 @@ def smoke_dotnet(root: Path, tiny: Path) -> None:
             "Release",
             f"-p:DfcNativeDirectory={native}",
             "--",
-            "examples/credentials/v7-minimal.dfcb",
+            "examples/credentials/v8-minimal.dfcb",
         ],
         root,
     )
@@ -315,8 +315,8 @@ def smoke_java(root: Path, tiny: Path) -> None:
             "-cp",
             str(classes),
             "DfcJniSmokeTest",
-            "examples/credentials/v7-minimal.dfc",
-            "examples/credentials/v7-maximal.dfc",
+            "examples/credentials/v8-minimal.dfc",
+            "examples/credentials/v8-maximal.dfc",
         ],
         root,
     )
@@ -332,7 +332,7 @@ def smoke_rust(root: Path, tiny: Path) -> None:
             "--manifest-path",
             "examples/rust-virtual-picc/Cargo.toml",
             "--",
-            "examples/credentials/v7-minimal.dfcb",
+            "examples/credentials/v8-minimal.dfcb",
         ],
         root,
     )

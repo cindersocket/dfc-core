@@ -9,4 +9,4 @@ dotnet test bindings/dotnet/tests/Dfc.Tests/Dfc.Tests.csproj -c Release --no-bui
     --filter FullyQualifiedName~ReplayPlanTests \
     --logger "console;verbosity=detailed"
 dotnet run --project examples/dotnet/Dfc.TransceiveExample.csproj -c Release -- \
-    examples/credentials/v7-minimal.dfcb
+    examples/credentials/v8-minimal.dfcb

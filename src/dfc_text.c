@@ -968,12 +968,16 @@ static DfcTextStatus parse_credential(
         if(!dfc_text_required(&p, "Version", &l)) break;
         if(l.value_len != 1 || l.value[0] < '0' + DFC_MIN_READ_FORMAT_VERSION ||
            l.value[0] > '0' + DFC_FORMAT_VERSION) {
-            dfc_text_fail_class(
-                &p, DfcTextUnsupported, l.number, "Version shall be 4, 5, 6, or 7");
+            dfc_text_fail_class(&p, DfcTextUnsupported, l.number, "Version shall be 4 to 8");
             break;
         }
         unsigned format_version = (unsigned)(l.value[0] - '0');
         p.format_version = format_version;
+        if(format_version >= 8 && dfc_text_peek_line(&p, &l) && l.key_len == 9 &&
+           memcmp(l.key, "Card Type", 9) == 0) {
+            dfc_text_fail_class(&p, DfcTextUnsupported, l.number, "not a DESFire card");
+            break;
+        }
 
         size_t index = 0;
         if(!dfc_text_req_token(&p, "Card Generation", GENERATION_NAMES, 3, &index)) break;
@@ -1043,6 +1047,7 @@ static DfcTextStatus parse_credential(
         if(!parse_picc(&p)) break;
         if(!parse_files(&p, "PICC", DFC_FILE_OWNER_PICC)) break;
         if(!parse_applications(&p)) break;
+        if(format_version >= 8 && !dfc_text_opt_extensions(&p, &credential->extensions)) break;
 
         if(!dfc_text_finish(&p)) break;
     } while(false);
@@ -1538,6 +1543,7 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
             dfc_text_put_bool(w, key, true);
         }
     }
+    if(!dfc_text_put_extensions(w, &c->extensions)) return DfcTextCapacity;
     return DfcTextOk;
 }
 

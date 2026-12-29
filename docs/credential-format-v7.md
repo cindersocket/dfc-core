@@ -1,8 +1,8 @@
 # DFC credential format, version 7
 
 DFC records a complete DESFire card image in canonical `.dfc` text or `.dfcb`
-DER. Writers emit version 7. Readers accept versions 4 through 7 and reject
-later versions as unsupported. The format version describes the credential
+DER. This describes versions 4 through 7. Writers now emit
+[version 8](credential-format-v8.md), whose DESFire fields are the same. The format version describes the credential
 fields, independently of whether the modeled card is EV1, EV2, or EV3.
 
 ## Version history

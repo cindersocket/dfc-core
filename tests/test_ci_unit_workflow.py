@@ -117,7 +117,7 @@ class UnitWorkflowTests(unittest.TestCase):
 
         self.assertIn("dotnet test bindings/dotnet/Dfc.sln -c Release", script)
         self.assertIn("FullyQualifiedName~ReplayPlanTests", script)
-        self.assertIn("examples/credentials/v7-minimal.dfcb", script)
+        self.assertIn("examples/credentials/v8-minimal.dfcb", script)
         self.assertNotIn("dotnet test bindings/dotnet/Dfc.sln", workflow)
 
     def test_layout_mismatch_jobs_fail_without_their_required_fixture(self) -> None:
@@ -209,12 +209,11 @@ class UnitWorkflowTests(unittest.TestCase):
         self.assertRegex(
             job,
             r"(?s)- name: Fetch tiny-crypto-c\n"
-            r"        if: matrix\.backend == 'tiny'\n"
             r"        uses: \./\.github/actions/setup-tiny-crypto",
         )
         workflow = workflow_text()
         release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-        self.assertEqual(workflow.count("uses: ./.github/actions/setup-tiny-crypto"), 10)
+        self.assertEqual(workflow.count("uses: ./.github/actions/setup-tiny-crypto"), 12)
         self.assertIn("  feature-gates:\n", workflow)
         self.assertIn("  tiny-sbox-modes:\n", workflow)
         self.assertEqual(release.count("uses: ./.github/actions/setup-tiny-crypto"), 1)
@@ -249,7 +248,7 @@ class UnitWorkflowTests(unittest.TestCase):
         self.assertEqual(manifest["package"].get("default-run"), manifest["package"]["name"])
         self.assertIn(
             "cargo run --manifest-path examples/rust-virtual-picc/Cargo.toml -- "
-            "examples/credentials/v7-minimal.dfcb",
+            "examples/credentials/v8-minimal.dfcb",
             workflow_text(),
         )
 

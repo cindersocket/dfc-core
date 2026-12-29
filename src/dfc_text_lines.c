@@ -180,10 +180,10 @@ bool dfc_text_required(DfcTextReader* p, const char* key, DfcTextLine* out) {
         return dfc_text_fail(
             p,
             next.number,
-            "missing dfc_text_required key %s; next key is unrecognised or out of order",
+            "missing required key %s; next key is unrecognised or out of order",
             key);
     }
-    return dfc_text_fail(p, 0, "missing dfc_text_required key %s", key);
+    return dfc_text_fail(p, 0, "missing required key %s", key);
 }
 
 // Octet count a hex value encodes, validating rule 3: uppercase pairs joined by
@@ -219,7 +219,7 @@ void dfc_text_hex_decode(const DfcTextLine* l, uint8_t* out, size_t count) {
     }
 }
 
-// A dfc_text_required byte string of exactly `want` octets.
+// A required byte string of exactly `want` octets.
 bool dfc_text_req_hex(DfcTextReader* p, const char* key, uint8_t* out, size_t want) {
     DfcTextLine l;
     if(!dfc_text_required(p, key, &l)) return false;
@@ -422,6 +422,43 @@ bool dfc_text_req_token(
     return dfc_text_fail(p, l.number, "%s: unknown token", key);
 }
 
+#define EXTENSION_ROW 32
+
+static void extension_key(char key[24], size_t row) {
+    snprintf(key, 24, "Extension Data %02u", (unsigned)row);
+}
+
+// Rows of 32 octets, only the last one shorter.
+bool dfc_text_opt_extensions(DfcTextReader* p, DfcExtensions* extensions) {
+    size_t length = 0;
+    size_t line = 0;
+    for(size_t row = 0; length % EXTENSION_ROW == 0; row++) {
+        char key[24];
+        extension_key(key, row);
+        DfcTextLine l;
+        if(!dfc_text_lookup(p, key, &l, true)) {
+            if(p->failed) return false;
+            break;
+        }
+        line = l.number;
+        size_t n = 0;
+        if(!dfc_text_hex_count(p, &l, key, &n)) return false;
+        if(n > EXTENSION_ROW || length + n > DFC_EXTENSION_MAX)
+            return dfc_text_fail(p, line, "%s: too long", key);
+        if(length + n > DFC_EXTENSION_CAPACITY)
+            return dfc_text_fail_class(
+                p, DfcTextCapacity, line, "%s: extensions exceed this build", key);
+#if DFC_EXTENSION_CAPACITY > 0
+        dfc_text_hex_decode(&l, extensions->data + length, n);
+#endif
+        length += n;
+    }
+    extensions->length = (uint16_t)length;
+    if(!dfc_extensions_are_valid(extensions))
+        return dfc_text_fail(p, line, "Extension Data: not a list of extensions");
+    return true;
+}
+
 // Every significant line shall have been claimed by the grammar (rule 4).
 bool dfc_text_finish(DfcTextReader* p) {
     if(p->failed) return false;
@@ -520,6 +557,21 @@ void dfc_text_put_hex(DfcTextWriter* w, const char* key, const uint8_t* bytes, s
 
 void dfc_text_put_bool(DfcTextWriter* w, const char* key, bool value) {
     dfc_text_put_line(w, key, value ? "1" : "0");
+}
+
+bool dfc_text_put_extensions(DfcTextWriter* w, const DfcExtensions* extensions) {
+    if(!dfc_extensions_can_be_written(extensions)) return false;
+#if DFC_EXTENSION_CAPACITY > 0
+    for(size_t offset = 0; offset < extensions->length; offset += EXTENSION_ROW) {
+        char key[24];
+        extension_key(key, offset / EXTENSION_ROW);
+        size_t left = extensions->length - offset;
+        dfc_text_put_hex(w, key, extensions->data + offset, DFC_MIN(left, (size_t)EXTENSION_ROW));
+    }
+#else
+    (void)w;
+#endif
+    return true;
 }
 
 #endif // DFC_ENABLE_TEXT_CODEC

@@ -3,6 +3,7 @@
 
 #include "dfc_credential.h"
 #include "dfc_der.h"
+#include "dfc_file.h"
 #include "dfc_text.h"
 
 #include <stdint.h>
@@ -36,6 +37,11 @@ int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
         require(memcmp(&source, &empty, sizeof(source)) == 0);
         return 0;
     }
+
+    // What loads as a DESFire credential, the probe calls one.
+    DfcFileInfo info;
+    require(dfc_file_probe(data, size, &info) == DfcModelOk);
+    require(dfc_card_type_is_desfire(info.card_type));
 
     require(dfc_credential_validate_model(&source) == DfcModelOk);
     dfc_credential_copy_model(&copy, &source);
