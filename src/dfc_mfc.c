@@ -36,7 +36,6 @@
 #define ACCESS_OFFSET 6
 #define KEY_B_OFFSET  10
 
-#define EXTRA_BLOCKS        8 // The two sectors past the end of a 1K card
 #define HIDDEN_START        0x80
 #define SMALL_SECTORS       32
 #define SMALL_SECTOR_BLOCKS 4
@@ -115,7 +114,8 @@ bool dfc_mfc_init(DfcMfc* card, const DfcMfcConfig* config) {
     memset(card, 0, sizeof(*card));
     if(!config || !config->memory || !dfc_type_a_identity_valid(&config->identity)) return false;
     size_t expected = dfc_mfc_block_count(config->type);
-    bool originality = config->type == DfcMfc1K && config->block_count == expected + EXTRA_BLOCKS;
+    bool originality = config->type == DfcMfc1K &&
+                       config->block_count == expected + DFC_MFC_EXTRA_BLOCKS;
     if(expected == 0 || (config->block_count != expected && !originality) ||
        (config->hidden_sectors && !originality))
         return false;
@@ -130,9 +130,9 @@ static uint8_t* block_data(const DfcMfc* card, uint8_t block) {
 // Where a block the reader names is kept. Past the end when there is none.
 static uint8_t locate(const DfcMfc* card, uint8_t block) {
     if(!card->config.hidden_sectors) return block;
-    uint8_t own = (uint8_t)(card->config.block_count - EXTRA_BLOCKS);
+    uint8_t own = (uint8_t)(card->config.block_count - DFC_MFC_EXTRA_BLOCKS);
     if(block < own) return block;
-    if(block < HIDDEN_START || block >= HIDDEN_START + EXTRA_BLOCKS) return UINT8_MAX;
+    if(block < HIDDEN_START || block >= HIDDEN_START + DFC_MFC_EXTRA_BLOCKS) return UINT8_MAX;
     return (uint8_t)(own + block - HIDDEN_START);
 }
 

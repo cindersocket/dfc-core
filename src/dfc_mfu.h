@@ -16,11 +16,20 @@
 #include "dfc_build_config.h"
 #include "dfc_type_a.h"
 
-#define DFC_MFU_PAGE_LENGTH 4
-#define DFC_MFU_PAGES_MAX   60
-#define DFC_MFU_KEY_LENGTH  16
-#define DFC_MFU_COUNTERS    3
-#define DFC_MFU_COUNTER_MAX 0xFFFFFFu
+#define DFC_MFU_PAGE_LENGTH     4
+#define DFC_MFU_PAGES_MAX       DFC_MFU_PAGES_AES
+#define DFC_MFU_KEY_LENGTH      16
+#define DFC_MFU_COUNTERS        3
+#define DFC_MFU_VERSION_LENGTH  8
+#define DFC_MFU_SIGNATURE_EV1   32
+#define DFC_MFU_SIGNATURE_AES   48
+// Pages of each kind. An EV1 comes in two sizes.
+#define DFC_MFU_PAGES_ORIGINAL  16
+#define DFC_MFU_PAGES_C         48
+#define DFC_MFU_PAGES_EV1_SMALL 20
+#define DFC_MFU_PAGES_EV1_LARGE 41
+#define DFC_MFU_PAGES_AES       60
+#define DFC_MFU_COUNTER_MAX     0xFFFFFFu
 
 typedef enum {
     DfcMfuOriginal, // 16 pages
@@ -51,8 +60,8 @@ typedef enum {
 
 // What an EV1 or AES card keeps outside its pages. Survives loss of field.
 typedef struct {
-    uint8_t version[8];
-    uint8_t signature[48]; // EV1 uses the first 32
+    uint8_t version[DFC_MFU_VERSION_LENGTH];
+    uint8_t signature[DFC_MFU_SIGNATURE_AES]; // An EV1 uses only the start
     uint8_t signature_lock; // DfcMfuSignatureLock, AES only
     uint32_t counters[DFC_MFU_COUNTERS];
     bool counter_torn[DFC_MFU_COUNTERS]; // EV1 only

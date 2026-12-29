@@ -90,7 +90,7 @@ static bool read_identity(DfcTextReader* p, DfcMifareFile* file) {
                                 p,
                                 "Card Static Signature",
                                 file->ultralight.signature,
-                                file->card_type == DfcCardUltralightEv1 ? 32 : 48,
+                                dfc_mifare_signature_length(file->card_type),
                                 &present))
         return false;
     return dfc_text_req_hex(p, "ATQA", identity->atqa, sizeof(identity->atqa)) &&
@@ -263,7 +263,7 @@ static bool read_memory(DfcTextReader* p, DfcMifareFile* file, Storage* storage)
             if(found != length)
                 return dfc_text_fail(p, line.number, "%s: wrong number of octets", key);
             dfc_text_hex_decode(&line, storage->next, length);
-            file->known[unit / 8] |= (uint8_t)(0x80 >> unit % 8);
+            dfc_mifare_unit_set_known(file, unit);
         }
         storage->next += length;
         storage->left -= length;
@@ -433,13 +433,13 @@ static DfcTextStatus write_file(DfcTextWriter* w, const DfcMifareFile* file) {
     dfc_text_put_line(w, "Card Type", dfc_card_type_name(file->card_type));
     dfc_text_put_hex(w, "UID", identity->uid, identity->uid_length);
     dfc_text_put_line(w, "UID Provenance", dfc_text_provenance_names[file->uid_provenance]);
-    static const uint8_t none[48];
+    static const uint8_t none[DFC_MFU_SIGNATURE_AES];
     if(memcmp(file->ultralight.signature, none, sizeof(none)) != 0)
         dfc_text_put_hex(
             w,
             "Card Static Signature",
             file->ultralight.signature,
-            file->card_type == DfcCardUltralightEv1 ? 32 : 48);
+            dfc_mifare_signature_length(file->card_type));
     dfc_text_put_hex(w, "ATQA", identity->atqa, sizeof(identity->atqa));
     if(file->card_type != DfcCardPlus) dfc_text_put_hex(w, "SAK", &identity->sak, 1);
     write_behavior(w, file);
@@ -450,7 +450,7 @@ static DfcTextStatus write_file(DfcTextWriter* w, const DfcMifareFile* file) {
     for(size_t unit = 0; unit < file->memory_length / length; unit++) {
         char key[KEY_LENGTH_MAX];
         unit_key(key, file, unit);
-        if(file->partial && !(file->known[unit / 8] & 0x80 >> unit % 8))
+        if(file->partial && !dfc_mifare_unit_is_known(file, unit))
             dfc_text_put_line(w, key, "??");
         else
             dfc_text_put_hex(w, key, file->memory + unit * length, length);
