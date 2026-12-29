@@ -1,0 +1,38 @@
+# Every key is zero.
+name: physical EV1 8K, refused, interrupted and repeated logins
+case-id: hardware-physical-ev1-8k-login-errors
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV1 8K, 2026-12-29
+requires: ev1,auth-iso,auth-aes
+uid: 044708821D6A80
+picc-generation: EV1
+picc-storage: 8192
+picc-hardware-version: 04010101001A05
+picc-software-version: 04010101041A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# An excerpt: the 3 of 164 activations of this capture that show something the
+# vectors before it do not. The octets are the card's own.
+
+scan
+inject-random 93B2C622B8879C0D
+exchange native-apdu 900A0000010000 => FDD0D82098CA4EA691AF
+exchange native-apdu 90AF0000103B967D9CCC84429310D6D52FD5432A9F00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA000005F1C0010F4200 => 9100
+exchange native-apdu 905A000003F1C00100 => 9100
+
+scan
+inject-random 1CD88BA048809430
+exchange native-apdu 900A0000010000 => 608779AE09A6930191AF
+exchange native-apdu 90AF0000103B967D9CCC844293BF9AD5B11FE9DFEB00 => 094B7AE52022CA5D9100
+exchange native-apdu 90FC000000 => 9100
+
+scan
+inject-random 24040F3A031ED388
+exchange native-apdu 900A0000010000 => C3400741E592E2F791AF
+exchange native-apdu 90AF0000103B967D9CCC84429350DBB288850BF4D400 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA000005F1C0010F8200 => 9100
+exchange native-apdu 905A000003F1C00100 => 9100

@@ -233,12 +233,39 @@ step assert activation.uid 80F7476F
 step exchange 905A00000301000100 9100
 step exchange 90DA00000301000100 919D
 step exchange 9045000000 0F029100
-step random-inject 881691
+step random-inject 954298
 step scan
 step assert activation.uid_len 4
-step assert activation.uid 80881691
+step assert activation.uid 80954298
 step exchange 905A00000301000100 9100
-step exchange 90DA00000300000000 919E
+step exchange 90DA00000301000200 919D
+step exchange 9045000000 0F029100
+step random-inject 53EF9F
+step scan
+step assert activation.uid_len 4
+step assert activation.uid 8053EF9F
+step exchange 905A00000301000100 9100
+step exchange 90DA00000301000900 919D
+step exchange 9045000000 0F029100
+step random-inject 952127
+step scan
+step assert activation.uid_len 4
+step assert activation.uid 80952127
+step exchange 905A00000301000100 9100
+step random-inject 27B2B2AEA317121F
+step exchange 900A0000010000 3BD429870F6459A591AF
+step exchange 90AF0000103B967D9CCC8442939F0ED1B60FFD33AF00 094B7AE52022CA5D9100
+step exchange 90DA00000301000200 919D
+step exchange 9045000000 0F029100
+step random-inject 60868D
+step scan
+step assert activation.uid_len 4
+step assert activation.uid 8060868D
+step exchange 905A00000301000100 9100
+step random-inject 02D6FD73B7B4F61E
+step exchange 900A0000010000 AAC9C97A757E0F4F91AF
+step exchange 90AF0000103B967D9CCC844293A125C42E4006402900 094B7AE52022CA5D9100
+step exchange 90DA00000301000900 919D
 step exchange 9045000000 0F029100
 step random-inject B9DD4C
 step scan
@@ -250,14 +277,34 @@ step exchange 900A0000010000 7DF86BEA2F24EFE191AF
 step exchange 90AF0000103B967D9CCC844293F2FF3E08AA2DA5BA00 094B7AE52022CA5D9100
 step exchange 90DA00000300000000 919E
 step exchange 9045000000 0F029100
-step random-inject D19F8D
+step random-inject 1DDEE0
 step scan
 step assert activation.uid_len 4
-step assert activation.uid 80D19F8D
+step assert activation.uid 801DDEE0
 step exchange 905A00000301000100 9100
-step random-inject 58D301342EEF0D0B
-step exchange 901A0000010100 D0597ADC206715F291AF
-step exchange 90AF000010833C730A5227A8FB5242B19603E95C7600 C92A0B9B70CE719A9100
+step random-inject C84C836777B9D9A1
+step exchange 901A0000010000 1F34A2F51A71B33191AF
+step exchange 90AF000010BF4C10A73FEA0A8A61D9849A8887279C00 2DCC49091E2D72C19100
+step exchange 90DA00000301000100 919D
+step exchange 9045000000 0F029100
+step random-inject 91D699
+step scan
+step assert activation.uid_len 4
+step assert activation.uid 8091D699
+step exchange 905A00000301000100 9100
+step random-inject D9EF6BD9601E001F
+step exchange 901A0000010000 9B82277827CD1D8491AF
+step exchange 90AF000010F598E1953CEC22F8955C103C18EC1FE400 D80678916392144B9100
+step exchange 90DA00000301000200 919D
+step exchange 9045000000 0F029100
+step random-inject 94ADE1
+step scan
+step assert activation.uid_len 4
+step assert activation.uid 8094ADE1
+step exchange 905A00000301000100 9100
+step random-inject 16AF48D1B99A0269
+step exchange 901A0000010000 6BA12E9E2E576E9D91AF
+step exchange 90AF000010D2B307F720DA86C7B4C1472BDFD0054800 0F790D50BF3E2C1F9100
 step exchange 90DA00000301000900 919D
 step exchange 9045000000 0F029100
 step random-inject B97075

@@ -1,0 +1,29 @@
+name: physical EV1 8K, wrapped commands with a wrong class, parameter, length or Le
+case-id: hardware-physical-ev1-8k-wrapped-apdu-errors
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV1 8K, 2026-12-29
+requires: ev1,backup-files,record-files
+uid: 044708821D6A80
+picc-generation: EV1
+picc-storage: 8192
+picc-hardware-version: 04010101001A05
+picc-software-version: 04010101041A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# An excerpt: the 2 of 51 activations of this capture that show something the
+# vectors before it do not. The octets are the card's own.
+
+scan
+inject-random EC50E83F67542333
+exchange native-apdu 900A0000010000 => 1A02CF474EFC6B1791AF
+exchange native-apdu 90AF0000103B967D9CCC844293A43EA224071ABF9900 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA000005F1C0010F0200 => 9100
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90CD0000070100EEEE20000000 => 9100
+
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 9060000000 => 04010101001A0591AF

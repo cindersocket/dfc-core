@@ -165,9 +165,11 @@ CreateValueFile, each with an unusual communication byte, then GetFileSettings.
 ## What an EV1 does differently
 
 Vectors: `tests/vectors/desfire/v7/hardware/hardware_genuine_ev1_2k_*.vec`, about
-35,000 exchanges with one genuine DESFire EV1 2K.
+35,000 exchanges with one genuine DESFire EV1 2K. The same 48,000 exchanges with an
+EV1 8K differed only in its size. `hardware_physical_ev1_8k_*.vec` keep the 1,000 of
+them that show something the 2K, whose card key was frozen, could not.
 
-- **Memory:** a 2K card has 2304 octets, counted in blocks of 32. FreeMem, the
+- **Memory:** a 2K card has 2304 octets and an 8K 7936, counted in blocks of 32. FreeMem, the
   size of each structure and the slots that deleted files leave behind are in
   `hardware_genuine_ev1_2k_free_memory.vec`.
 - **Order of checks:** an unknown command is `1C` whatever its length. A known one
@@ -204,7 +206,8 @@ Vectors: `tests/vectors/desfire/v7/hardware/hardware_genuine_ev1_2k_*.vec`, abou
   Only a length error comes first.
 - **DeleteApplication** leaves the login with the card's key as it was, in a D40, ISO
   or AES session. From within an application it is `9D`, logged in or not, unless the
-  card lets applications delete themselves. The deleted application's place in the
+  card lets applications delete themselves, and then still for any other one. The
+  identifier 000000 is `9E` before anything else. The deleted application's place in the
   directory is used again, its memory is not.
 - **Time extensions:** the card asks for more time after some blocks, and very
   often after failed logins. `hardware_genuine_ev1_2k_time_extensions.vec` records
