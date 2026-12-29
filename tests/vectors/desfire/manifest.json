@@ -1710,6 +1710,34 @@
       }
     },
     {
+      "path": "v4/hardware/hardware_physical_ev3_4k_048222f2cf1890_application_memory_capacity.vec",
+      "sha256": "955586c7bfc4ce54d126890ee68b6617591daf8058392a3e3114906bbbc2efe6",
+      "size": 3238,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 4K, application-memory capacity boundary",
+        "case-id": "hardware-physical-ev3-4k-048222f2cf1890-application-memory-capacity",
+        "source": "physical-card-pcsc",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 49
+      }
+    },
+    {
+      "path": "v4/hardware/hardware_physical_ev3_4k_048222f2cf1890_application_memory_reversed_capacity.vec",
+      "sha256": "fb72da5dedbebc8196f4bb35c06306dd7780a37d61d4724f335956b923fad26f",
+      "size": 3176,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 4K, application-memory-reversed capacity boundary",
+        "case-id": "hardware-physical-ev3-4k-048222f2cf1890-application-memory-reversed-capacity",
+        "source": "physical-card-pcsc",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 47
+      }
+    },
+    {
       "path": "v4/hardware/hardware_physical_ev3_4k_048222f2cf1890_authenticated_app_directory.vec",
       "sha256": "7425fffbdd35e8f59f7a1f2cff3c589cb4edd92be7577d591731a725878121dd",
       "size": 2895,

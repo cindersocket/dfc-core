@@ -212,6 +212,16 @@ Vectors: `tests/vectors/desfire/v7/hardware/hardware_genuine_ev1_2k_*.vec`, abou
 - **Debit by zero** counts as a debit: committing it clears the limited credit.
 - **No EV2 commands:** creating a Transaction MAC file is `1C`.
 
+## What an EV3 does differently
+
+- **Memory:** an empty card has 2560, 5120 or 8192 octets. It counts blocks of 32 as an
+  EV1 does, but spends one directory block on each application, and keeps four octets
+  for each key, and twenty more, in blocks beside the keys. See
+  `hardware_physical_ev3_4k_*_application_memory_capacity.vec` and the `_reversed` one.
+- **A user ATS that claims to be longer than it is:** a genuine card stores one and then
+  never gets as far as a command again. The emulator does not copy that: it keeps
+  working whatever ATS is stored. Never send one to a real card.
+
 ## Rules that are not measured
 
 These follow how DESFire access rights are meant to work, not a capture, and the

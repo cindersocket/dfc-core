@@ -615,6 +615,8 @@ static MunitResult
 #if DFC_MAX_FILE_DATA >= 4096 && DFC_FILE_POOL_SIZE >= 8192
     SnapshotFixture fixture;
     fixture_open(&fixture);
+    // The file takes twice its size, more than the fixture's 4K card has left.
+    fixture.credential.card.storage = DfcStorage16KByteCount;
     open_transaction_family(&fixture, "backup");
     const uint8_t create[] = {
         0x90, DFC_CMD_CREATE_BACKUP_DATA_FILE, 0, 0, 7, 5, 0, 0xEE, 0xEE, 0, 0x10, 0, 0};
