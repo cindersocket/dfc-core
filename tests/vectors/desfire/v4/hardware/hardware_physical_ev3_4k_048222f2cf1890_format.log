@@ -1,0 +1,7 @@
+{"atUtc": "2026-09-25T07:26:04.272618+00:00", "apdu": "905A00000300000000", "response": "9100", "source": "physical-card-pcsc"}
+{"atUtc": "2026-09-25T07:26:04.280228+00:00", "apdu": "900A0000010000", "response": "1D00B070B8183F8B91AF", "source": "physical-card-pcsc"}
+{"atUtc": "2026-09-25T07:26:04.292528+00:00", "apdu": "90AF00001005EEC31F1E6A0CC3F2F5A4DDB4230F9D00", "response": "26ACED3C771EF9A09100", "source": "physical-card-pcsc"}
+{"atUtc": "2026-09-25T07:26:04.373082+00:00", "apdu": "90FC000000", "response": "9100", "source": "physical-card-pcsc"}
+{"atUtc": "2026-09-25T07:26:04.375389+00:00", "apdu": "905A00000300000000", "response": "9100", "source": "physical-card-pcsc"}
+{"atUtc": "2026-09-25T07:26:04.377720+00:00", "apdu": "906A000000", "response": "9100", "source": "physical-card-pcsc"}
+{"atUtc": "2026-09-25T07:26:04.379905+00:00", "apdu": "906E000000", "response": "0014009100", "source": "physical-card-pcsc"}

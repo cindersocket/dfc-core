@@ -1,0 +1,477 @@
+capture-log-schema: 1
+device: genuine DESFire EV3 4K
+uid: 0483B4F2CF1890
+
+operation: inspect-card
+intent: Record immutable identity and current card state.
+command: hf mfdes info
+status: success
+observed-state: zero applications, default 2TDEA PICC key, 5120 free bytes
+
+operation: get-version
+intent: Capture the complete native-apdu version chain without changing card state.
+command: 9060000000
+response: 0401013300180591AF
+command: 90AF000000
+response: 0401010300180591AF
+command: 90AF000000
+response: 0483B4F2CF1890207431303025239100
+observed-state: unchanged
+
+operation: read-static-signature-probe
+intent: Confirm that an empty ReadSignature payload is rejected without changing card state.
+command: 903C000000
+response: 910C
+observed-state: unchanged
+
+operation: read-static-signature
+intent: Capture the copyable UID-bound static signature without changing card state.
+command: 903C0000010000
+response: 5E13370468DBEBB35B27DB832CC343DC1674C5F2FBF85ED544B9C6FBC1818E153608F1DA0E89526DDABB99BA0A428B7293CBE089962753229190
+observed-state: unchanged
+
+operation: inspect-native-command-set
+intent: Capture logical native PICC discovery commands without changing card state.
+command: 6A
+response: 00
+command: 6D
+response: 00
+command: 6E
+response: 00140000
+command: 45
+response: 000F01
+command: 6400
+response: 0000
+observed-state: unchanged
+
+operation: inspect-native-apdu-command-set
+intent: Capture ISO-wrapped native PICC discovery commands without changing card state.
+command: 906A000000
+response: 9100
+command: 906D000000
+response: 9100
+command: 906E000000
+response: 0014009100
+command: 9045000000
+response: 0F019100
+command: 90640000010000
+response: 009100
+observed-state: unchanged
+
+operation: select-picc-iso-file
+intent: Capture standard ISO selection by file identifier without changing card state.
+command: 00A4000C023F00
+response: 9000
+observed-state: PICC selected
+
+operation: select-picc-iso-name
+intent: Capture standard ISO selection by DF name without changing card state.
+command: 00A4040007D276000085010000
+response: 9000
+observed-state: PICC selected
+
+operation: create-ev2-capture-application
+intent: Create application E2E2E2 with five default AES keys for EV2 and EV3 secure-channel captures.
+planned-command: hf mfdes createapp -a --no-auth --aid E2E2E2 --dstalgo AES --numkeys 5 --ks1 0F
+pre-state: zero applications, default 2TDEA PICC key
+command: 90CA000005E2E2E20F8500
+response: 9100
+status: success
+observed-state: application E2E2E2 exists with five default AES keys
+
+operation: authenticate-ev2-first
+intent: Capture EV2 First authentication with application key 0 and a known zero AES fixture key.
+command: 905A000003E2E2E200
+response: 9100
+command: 9071000002000000
+response: 11BF855B5820E46DDF386781E8DB569C91AF
+recovered-card-random: E96B7B6DBCFF7A10511AF08DD5F8D827
+reader-random: 01020304050607080910111213141516
+command: 90AF000020FBEE76EE11DE1FBF27785C252183ED52DF7BD0A60AA7068DA19F171BAFD7516500
+response: 05EEBB6C1CCC7D60A31FB20AEC29459A41BC96AA1E4366FD89FC9B9074775D6C9100
+transaction-identifier: 09F9F6A7
+session-encryption-key: AC145D6B8EED43F09EC7D5C7F6A91AFD
+session-mac-key: 09BFD411237B324E6DE48D48B2EE096F
+status: success
+observed-state: application unchanged, EV2 session ended when the field turned off
+
+operation: create-ev2-communication-files
+intent: Create three 16-byte standard files for plain, MACed, and enciphered EV2 captures.
+planned-command: create file 01 with plain communication and key-0 access
+planned-command: create file 02 with MACed communication and key-0 access
+planned-command: create file 03 with enciphered communication and key-0 access
+pre-state: application E2E2E2 exists with no files
+command: 90CD0000070100000010000000
+response: 9100
+command: 90CD0000070201000010000000
+response: 9100
+command: 90CD0000070303000010000000
+response: 9100
+status: success
+observed-state: files 01, 02, and 03 exist with plain, MACed, and enciphered communication
+
+operation: write-ev2-plain-file
+intent: Capture an EV2-authenticated plain WriteData command to file 01.
+command: 903D0000170100000010000000112233445566778899AABBCCDDEEFF00
+response: 9100
+status: success
+observed-state: file 01 contains 00112233445566778899AABBCCDDEEFF
+
+operation: write-ev2-maced-file
+intent: Capture an EV2 MACed WriteData command and verified response MAC to file 02.
+command: 903D00001F02000000100000102132435465768798A9BACBDCEDFE0F173402D7AE03F04100
+response: 84E689358417E5BC9100
+status: success
+observed-state: file 02 contains 102132435465768798A9BACBDCEDFE0F
+
+operation: write-ev2-enciphered-file
+intent: Capture an EV2 enciphered WriteData command and verified response MAC to file 03.
+command: 903D00002F030000001000009AA5BA479B1397637BA214C3BCC2CF22DA1BE8E3C7AA74AC5E4BB94B2F271527370853C01E81790F00
+response: 9DA21661E8904F639100
+status: success
+observed-state: file 03 contains FFEEDDCCBBAA99887766554433221100
+
+2026-08-22T10:04:51-07:00 create ISO application
+  command: 90CA00000EE3E3E30FA113E1D276000085010200
+  response: 9100
+  state: AID E3E3E3, ISO FID E113, DF name D2760000850102, one AES key
+2026-08-22T10:05:05-07:00 create ISO standard data file
+  command: 905A000003E3E3E300
+  response: 9100
+  command: 90CD0000090114E100E0EE10000000
+  response: 9100
+  state: file 01, ISO FID E114, plain, rights EEE0, 16 bytes
+2026-08-22T10:05:15-07:00 native write
+  command: 5AE3E3E3
+  response: 00
+  command: 3D0100000010000000112233445566778899AABBCCDDEEFF
+  response: 00
+2026-08-22T10:05:22-07:00 standard ISO read
+  command: 00A4000002E11300
+  response: 9000
+  command: 00A4000002E11400
+  response: 9000
+  command: 00B0000000
+  response: 00112233445566778899AABBCCDDEEFF9000
+2026-08-22T10:05:34-07:00 standard ISO write
+  command: 00D6000010FFEEDDCCBBAA99887766554433221100
+  response: 9000
+2026-08-22T10:05:41-07:00 native read after ISO write
+  command: 5AE3E3E3
+  response: 00
+  command: BD01000000000000
+  response: 00FFEEDDCCBBAA99887766554433221100
+
+2026-08-22T10:27:00-07:00 create native transaction files
+  command: 905A000003E3E3E300
+  response: 9100
+  command: 90CB0000090215E100EEEE10000000
+  response: 9100
+  command: 90C100000C0316E100EEEE04000003000000
+  response: 9100
+  command: 906F000000
+  response: 0102039100
+  state: backup file 02 has ISO FID E115; linear record file 03 has ISO FID E116
+2026-08-22T10:28:00-07:00 native transaction
+  command: 903D00001702000000100000112233445566778899AABBCCDDEEFF0000
+  response: 9100
+  command: 903B00000B03000000040000A1A2A3A400
+  response: 9100
+  command: 90C7000000
+  response: 9100
+  command: 90BD0000070200000000000000
+  response: 112233445566778899AABBCCDDEEFF009100
+  command: 90BB0000070300000000000000
+  response: A1A2A3A49100
+  state: committed backup bytes and one four-byte record
+2026-08-22T10:29:00-07:00 standard ISO transaction-file reads
+  command: 00A4000002E11300
+  response: 9000
+  command: 00A4000002E11500
+  response: 9000
+  command: 00B0000000
+  response: 112233445566778899AABBCCDDEEFF009000
+  command: 00A4000002E11600
+  response: 9000
+  command: 00B2010400
+  response: A1A2A3A49000
+  state: ISO reads match the native transaction data
+
+2026-08-22T14:13:00-07:00 EV2 NonFirst and encrypted read
+  command: 905A000003E2E2E200
+  response: 9100
+  command: 9071000002000000
+  response: ADA2DFB7BDDC5B3CA0145DC6411C0CAB91AF
+  recovered-card-random: 57F0AB8284EEAF433466EB556F4A526A
+  reader-random: 01020304050607080910111213141516
+  command: 90AF000020FBEE76EE11DE1FBF27785C252183ED522621A0059D0F6F19C67D47953FD35A0C00
+  response: F000E2CD1AD8163D4A8BCEDE0620A3E84882BA74DFD8C3A2C5E0446D010BC7369100
+  transaction-identifier: 85C6B83A
+  first-session-encryption-key: 9DB590BE64C5A4106E9F172DB348CB95
+  first-session-mac-key: 84E0A8BDE1AC13EF7B578D4C49DB1A70
+  command: 90770000010000
+  response: F52BCF9C1EB946588EFA18955F5B42F091AF
+  recovered-card-random: 140C581D0C4827220A1551253213EB00
+  reader-random: 21222324252627282930313233343536
+  command: 90AF000020A91BFFBC8335291482EFEB96DCA20704DDB004905152CBF9F028B0D6DED61DA700
+  response: 015BDC286A71CDD3040A2A3CC0ECE6909100
+  non-first-session-encryption-key: B8913D39DD44862C2A01CC1F12B109EF
+  non-first-session-mac-key: 3FC80AEF9F3C39B3896379A98AB515CA
+  command: 90BD00000F03000000100000CF90C144FCF2C3CB00
+  response: 90540A9BF9ACEA19C0A011AC2A77A056DE17C6E942B77BBBC602A0324E55C92E7B991E1FBC958BF89100
+  verified-read-data: FFEEDDCCBBAA99887766554433221100
+  status: success
+  observed-state: NonFirst retained the transaction identifier, replaced the session keys, and reset the command counter
+
+2026-08-22T14:35:00-07:00 cyclic record and ISO selection modes
+  command: 90C000000C0417E100EEEE04000003000000
+  response: 9100
+  command: 903B00000B04000000040000B1B2B3B400
+  response: 9100
+  command: 90C7000000
+  response: 9100
+  command: 00A4010002E11300
+  response: 9000
+  command: 00A4020002E11700
+  response: 9000
+  command: 00B2010400
+  response: B1B2B3B49000
+  command: 00A4030000
+  response: 9000
+  command: 00A4080004E113E11700
+  response: 6A86
+  command: 00A4090002E11700
+  response: 6A86
+
+2026-08-22T16:50:51-07:00 plain value file
+  command: 90CC0000110500EEEE00000000640000000A0000000100
+  response: 9100
+  command: 906C0000010500
+  response: 0A0000009100
+  command: 900C000005050500000000
+  response: 9100
+  command: 90C7000000
+  response: 9100
+  command: 906C0000010500
+  response: 0F0000009100
+2026-08-22T16:52:04-07:00 authenticated value file setup
+  command: 90CC000011090100000000000064000000280000000100
+  response: 9100
+  command: 90CC0000110A0300000000000064000000320000000100
+  response: 9100
+2026-08-22T16:52:40-07:00 MACed and encrypted value operations
+  command: 906C00000909FC740E409C8679F300
+  response: 28000000998BA74F40686F3E9100
+  command: 900C00000D0907000000428F910B1CDC3F7300
+  response: E82473822B43B3A79100
+  command: 90C700000805F25865DB66516200
+  response: 67C98CC0D580614B9100
+  command: 906C00000909D6737EE35CAF0AB700
+  response: 2F000000A005A06CE6BEF1F49100
+  command: 906C0000090A67E6F9491356F9F700
+  response: 53BA6E87939C6D7F7D3E37E39A33CC66EC84D2F94FB905E59100
+  verified-clear-value: 32000000
+  command: 90DC0000190A2A2DD4CE19A176AF4275F4A8CC13979C135649D6A6E972D000
+  response: 4EED12C97FE32C5D9100
+  command: 90C700000893799D37BE8107D800
+  response: 6787F79B18DDC2819100
+  command: 906C0000090A2065BD3FC194137400
+  response: 88AEC2FBBF94B193BAB9BC7123D39E759A0962E58E24770F9100
+  verified-clear-value: 2F000000
+2026-08-22T16:53:00-07:00 transaction MAC file creation
+  command: 90CE00002D0B00FEFF02609FBFFD0950362427A2F6A46889E6CD5FED644621BA83648005FFA34A81332FDD7F25EBE2A2251000
+  response: E258D68711B200229100
+  observed-shape: five clear header bytes, encrypted key and version, eight-byte command MAC
+2026-08-22T16:53:13-07:00 transaction MAC commit modes
+  command: 900C000005050100000000
+  response: 9100
+  command: 90C70000010100
+  response: 01000000352E57ADDA911EDC9100
+  command: 90DC000005050100000000
+  response: 9100
+  command: 90C7000000
+  response: 9100
+  command: 90BD0000070B00000000000000
+  response: 919D
+  command: 90EE000000
+  response: 911C
+2026-08-22T21:24:00-07:00 transaction MAC reader identifier
+  command: 90CE00002D0B000EFF023A556D094E4A992C3B7F419D31D452308E6A5AAC28AC0DEF6449C0071AC411F6B846DDB996FE030900
+  response: 9724E504B1DD6E7F9100
+  command: 90C800001800112233445566778899AABBCCDDEEFF253A7E085CC4CCA400
+  response: 0F99EC2C5A623CAA57E4D56B1FE9F066F38C1A11CDB53ED69100
+  verified-previous-reader-id: 830AEE8D2B9C53A146E4392618FC0556
+2026-08-22T23:18:00-07:00 standalone transaction MAC modes setup
+  command: 90CA000005E3E3E30F8100
+  response: 9100
+  command: 90CC0000110500EEEE00000000640000000A0000000100
+  response: 9100
+  rejected-command: CreateTransactionMACFile with access rights FF FE
+  rejected-response: 919E
+  reason: The access rights bytes were reversed.
+  command: 90CE00002D0B00FEFF023EF5C1FF3F04E63F5B3D72B21E453841539184099CFCB08B15011BD0366B6A240861B47A60AD354A00
+  response: 0B9064D66391BEF39100
+  observed-state: The vector creates its application, value file, and transaction MAC file.
+2026-08-22T23:18:42-07:00 standalone reader identifier transaction MAC setup
+  command: 90CE00002D0B000EFF025D0310B4FCC2992D4871654928C1782904CFEB3C63F81D290AD129C5841FD2A19407F1E8FB9831F100
+  response: F7F54C2F3E125C7C9100
+  command: 90CD00000F0500EEEE200000B5833EAA492C2EEF00
+  response: 79B9A636F07EA1599100
+  command: 90C800001800112233445566778899AABBCCDDEEFFD33FD776691B21BA00
+  response: 0F99EC2C5A623CAA57E4D56B1FE9F066F01F1AD199FD7DCE9100
+  observed-state: The vector builds all required files from an empty card state.
+  trailing-command: 903D00001305000000040000A1A2A3A45E6F4745B290B03300
+  trailing-result: The client transport returned an error after CommitReaderID succeeded.
+  disposition: The vector excludes the unrelated trailing write.
+2026-08-22T23:25:21-07:00 proximity key enablement
+  key-slot: VC configuration key 20
+  key-value: 00000000000000000000000000000000
+  key-slot: VC proximity key 21
+  key-value: 00000000000000000000000000000000
+  observed-before-enable: PreparePC returned 910B.
+2026-08-22T23:25:31-07:00 one-round proximity check
+  command: 90F0000000
+  response: 010320009190
+  command: 90F200000908001122334455667700
+  response: B5E32EB4EB03E4D09190
+  command: 90FD000008726DA962A27DDB5200
+  response: 8284E65148B2E4A69190
+  verified-response-mac: 8284E65148B2E4A6
+2026-08-22T23:26:14-07:00 split proximity check
+  command: 90F0000000
+  response: 010320009190
+  command: 90F2000005041020304000
+  response: A10099059190
+  command: 90F2000005045060708000
+  response: E72A0C249190
+  command: 90FD0000080BC5C1DF85D3FE2B00
+  response: D46792C79505D8969190
+  verified-response-mac: D46792C79505D896
+2026-08-22T23:34:30-07:00 application transaction timer
+  command: 90CA00000FE4E4E40FB1043412D276000085010100
+  response: 9100
+  command: 905C0000190536957382CA37A16E9F19C5EC2C21A3638716B931616BC4CE00
+  response: CAE260801398DB019100
+  configured-capability-data: 00000000000100000000
+  returned-card-capabilities: 000100000000
+  timer-setting: 01
+  observed-expiry: The card stopped responding after the selected application exceeded the timer window.
+2026-08-22T23:44:23-07:00 application transaction timer replay
+  application: E6E6E6
+  command: 9071000002000000
+  response: DD78CEA760E745050BAEE578F777D4E491AF
+  command: 90AF000020FBEE76EE11DE1FBF27785C252183ED52E9B172498C1E267AFB98AFBA3ADB2F5300
+  response: BB32BBB4CDA994B0E1E088D53520395C452F1EF684D1556F5D79D4699BCD99B39100
+  command: 905C0000190544685B3D9772C1EEEB089B5E399645404B5F92AFDA5A65CE00
+  response: BA54D651483CCC899100
+  disposition: This complete session replaces the earlier response that was paired with a different authentication session.
+2026-08-22T23:51:34-07:00 secure dynamic messaging counter and MAC
+  application: E7E7E7
+  command: 90CD00000901010140EEEE80000000
+  response: 9100
+  command: 905F0000100140EEEE41FEE000000000000006000000
+  response: 9100
+  command: 90F60000010100
+  response: 00000000009100
+  command: 90BD0000070100000016000000
+  response: 303030303031303739364337384232323843323539339100
+  command: 90F60000010100
+  response: 01000000009100
+2026-08-22T18:23:30-07:00 virtual-card fixture key inspection
+  command: 90640000012100
+  response: 009100
+  command: 90640000012200
+  response: 919D
+  command: 90640000012300
+  response: 919D
+  observed-state: Proximity key 21 was enabled. Selection keys 22 and 23 were disabled.
+2026-08-22T18:23:42-07:00 virtual-card selection key enablement
+  attempted-auth-key: PICC master key 00
+  attempted-key-slot: VC selection MAC key 22
+  attempted-response: 91AE
+  disposition: The selection key requires the VC configuration key.
+  auth-key: VC configuration key 20
+  key-slot: VC selection MAC key 22
+  key-value: 00000000000000000000000000000000
+  result: 9100
+  auth-key: VC configuration key 20
+  key-slot: VC selection encryption key 23
+  key-value: 00000000000000000000000000000000
+  result: 9100
+2026-08-22T18:24:34-07:00 virtual-card installation identifier
+  auth-key: VC configuration key 20
+  command-option: 06
+  configured-identifier: EEE000
+  encoded-value: 03EEE00000000000000000000000000000
+  result: 9100
+  command: 00A4040003EEE00000
+  response: 9000
+2026-08-22T18:24:45-07:00 authenticated virtual-card policy
+  attempted-auth-key: VC configuration key 20
+  attempted-policy-value: 08
+  attempted-response: 91AE
+  auth-key: PICC master key 00
+  policy-value: 08
+  result: 9100
+2026-08-22T18:26:46-07:00 authenticated virtual-card selection
+  command: 00A4040003EEE00000
+  response: 6F228520EAE09DA19886124B01A2C40AD6F3244298E52C1F5A053E3A777B148137EE4EFD9000
+  decrypted-challenge: 51AA812994272D173FBF5041EB9DD4BB
+  decrypted-data: 04000B0483B4F2CF1890000000000000
+  derived-authenticator: 5A6EFCC73A2C4FAC
+2026-08-23T03:06:00-07:00 capture-card reset attempt
+  observed-before-reset: ISO activation succeeded, while GetVersion returned 910B after the transaction-timer capture.
+  intended-state: Empty EV3 card using the known zero-value AES PICC master key.
+  intended-command: Authenticate with PICC key 00 and format the disposable test card.
+  observed-authentication-result: AuthenticateEV2First returned 910B before a challenge.
+  recovery-attempt: Authenticated virtual-card selection succeeded with the configured test keys.
+  recovery-result: SelectApplication, GetVersion, and PICC authentication continued to return 910B.
+  disposition: The card cannot provide additional captures in its current state; retain deterministic modeled vectors for uncovered commands.
+
+operation: handshakes: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: handshakes: create-application
+intent: The two synthetic applications. KS2 selects the key type: 04 is four DES/2K3DES keys, which accepts both the D40 (0x0A) and the ISO (0x1A) handshake; 84 is four AES keys, which accepts only 0xAA. Both are created without PICC authentication, which PICC key settings 0F permit.
+command: 90CA000005A3A2A10F0400
+response: 9100
+observed-state: application A1A2A3 exists
+
+operation: handshakes: create-application
+intent: The two synthetic applications. KS2 selects the key type: 04 is four DES/2K3DES keys, which accepts both the D40 (0x0A) and the ISO (0x1A) handshake; 84 is four AES keys, which accepts only 0xAA. Both are created without PICC authentication, which PICC key settings 0F permit.
+command: 90CA000005B3B2B10F8400
+response: 9100
+observed-state: application B1B2B3 exists
+
+operation: finish: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: 3k3des-handshakes: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: 3k3des-handshakes: create-application
+intent: One application with KS2 44: four 3K3DES keys, all-zero at creation.
+command: 90CA000005C3C2C10F4400
+response: 9100
+observed-state: application C1C2C3 exists
+
+operation: 3k3des-handshakes: change-key
+intent: ChangeKey on the authenticated key, to a test pattern whose three thirds differ. The card ends the session, so the answer has no CMAC.
+command: 90C4000021003FF05DCFBDBC3E730CF88ACD144B2C6091F5F9B0AF79470811C125C09BBA061200
+response: 9100
+observed-state: key 00 of the selected application changed
+
+operation: finish: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged

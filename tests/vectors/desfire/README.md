@@ -8,6 +8,8 @@ Each vector declares its origin and source in its header.
 The vectors are organized by credential format version and by provenance:
 
 - `hardware/` contains byte-exact exchanges captured from physical cards.
+  The `.log` and `.json` files beside them are the sessions that older vectors were
+  written from. They are kept as evidence and nothing replays them.
 - `synthetic/` contains generated edge cases.
 - `emulator/` contains complete replay scenarios, including scenarios derived
   from hardware captures.

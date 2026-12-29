@@ -1,0 +1,2307 @@
+capture-log-schema: 1
+device: genuine DESFire EV1 8K
+uid: 04304622216A80
+
+operation: 3k3des-handshakes: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: 3k3des-handshakes: create-application
+intent: One application with KS2 44: four 3K3DES keys, all-zero at creation.
+command: 90CA000005C3C2C10F4400
+response: 9100
+observed-state: application C1C2C3 exists
+
+operation: 3k3des-handshakes: change-key
+intent: thirds differ. The card ends the session, so the answer has no CMAC.
+command: 90C4000021008DD891E0D44D1D1CA60E3F3B90B648737B43C726DCBC9B9DDC8C961686B09F4A00
+response: 9100
+observed-state: key 00 of the selected application changed
+
+operation: 3k3des-comm-modes: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: 3k3des-comm-modes: create-application
+intent: vector measures separately.
+command: 90CA000005C3C2C10F4400
+response: 9100
+observed-state: application C1C2C3 exists
+
+operation: 3k3des-comm-modes: create-standard-data-file
+intent: the only variable between the three is the communication mode.
+command: 90CD0000070100111120000000
+response: 9100
+observed-state: create-standard-data-file applied to 01
+
+operation: 3k3des-comm-modes: create-standard-data-file
+intent: the only variable between the three is the communication mode.
+command: 90CD0000070201111120000000
+response: 9100
+observed-state: create-standard-data-file applied to 02
+
+operation: 3k3des-comm-modes: create-standard-data-file
+intent: the only variable between the three is the communication mode.
+command: 90CD0000070303111120000000
+response: 9100
+observed-state: create-standard-data-file applied to 03
+
+operation: 3k3des-comm-modes: change-key
+intent: so the old key is XORed in and the answer carries a CMAC.
+command: 90C4000021012F534A7F4F87FD3160627A6DA3FA425440D51FFA2C1FA8BCCCBDAE99313F092900
+response: 0455C4AA250D1D099100
+observed-state: key 01 of the selected application changed
+
+operation: 3k3des-comm-modes: write-data
+intent: File 01, plain. Write 16 octets, then read them back.
+command: 903D00001701000000100000101112131415161718191A1B1C1D1E1F00
+response: 1A0AFFD845DF16929100
+observed-state: write-data applied to 01
+
+operation: 3k3des-comm-modes: write-data
+intent: File 02, MACed. Write 16 octets, then read them back.
+command: 903D00001F02000000100000202122232425262728292A2B2C2D2E2FA13800E9820F2DC200
+response: 39A68E7DFF71E0439100
+observed-state: write-data applied to 02
+
+operation: 3k3des-comm-modes: write-data
+intent: computes and verifies.
+command: 903D00001F03000000100000C59C5BF2F5A7286A953C084EAD4C233BC91CA8D601FD29C600
+response: 911E
+observed-state: unchanged; the card refused with 911E
+
+operation: 3k3des-comm-modes: write-data
+intent: the whole command as it appears on the wire.
+command: 903D00001F03000000100000CB513CD86F3747EE5C2B7C5826B32CB219A2DC2573E19E1200
+response: 4242C4296A9835959100
+observed-state: write-data applied to 03
+
+operation: identity: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: free-memory: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: free-memory: create-application
+intent: An application with two DES keys.
+command: 90CA000005A3A2A10F0200
+response: 9100
+observed-state: application A1A2A3 exists
+
+operation: free-memory: create-standard-data-file
+intent: A 32-octet Standard Data file.
+command: 90CD0000070100EEEE20000000
+response: 9100
+observed-state: create-standard-data-file applied to 01
+
+operation: free-memory: create-standard-data-file
+intent: A 1-octet Standard Data file.
+command: 90CD0000070200EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 02
+
+operation: free-memory: create-standard-data-file
+intent: A 33-octet Standard Data file.
+command: 90CD0000070300EEEE21000000
+response: 9100
+observed-state: create-standard-data-file applied to 03
+
+operation: free-memory: create-application
+intent: An application with fourteen AES keys, created from the PICC level.
+command: 90CA000005B3B2B10F8E00
+response: 9100
+observed-state: application B1B2B3 exists
+
+operation: free-memory: delete-file
+intent: DeleteFile of the 1-octet file, which KS1 0F lets anyone do.
+command: 90DF0000010200
+response: 9100
+observed-state: delete-file applied to 02
+
+operation: free-memory: delete-application
+intent: DeleteApplication of the AES application from the PICC with no session.
+command: 90DA000003B3B2B100
+response: 91AE
+observed-state: unchanged; the card refused with 91AE
+
+operation: free-memory: delete-application
+intent: The same DeleteApplication under the application's own master key.
+command: 90DA000003B3B2B100
+response: 9100
+observed-state: application B1B2B3 deleted
+
+operation: finish: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: application-memory: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: application-memory: create-application
+intent: An application with 1 DES/2K3DES key.
+command: 90CA0000051010E00F0100
+response: 9100
+observed-state: application E01010 exists
+
+operation: application-memory: create-application
+intent: An application with 2 DES/2K3DES keys.
+command: 90CA0000051110E00F0200
+response: 9100
+observed-state: application E01011 exists
+
+operation: application-memory: create-application
+intent: An application with 3 DES/2K3DES keys.
+command: 90CA0000051210E00F0300
+response: 9100
+observed-state: application E01012 exists
+
+operation: application-memory: create-application
+intent: An application with 4 DES/2K3DES keys.
+command: 90CA0000051310E00F0400
+response: 9100
+observed-state: application E01013 exists
+
+operation: application-memory: create-application
+intent: An application with 5 DES/2K3DES keys.
+command: 90CA0000051410E00F0500
+response: 9100
+observed-state: application E01014 exists
+
+operation: application-memory: create-application
+intent: An application with 8 DES/2K3DES keys.
+command: 90CA0000051510E00F0800
+response: 9100
+observed-state: application E01015 exists
+
+operation: application-memory: create-application
+intent: An application with 11 DES/2K3DES keys.
+command: 90CA0000051610E00F0B00
+response: 9100
+observed-state: application E01016 exists
+
+operation: application-memory: create-application
+intent: An application with 12 DES/2K3DES keys.
+command: 90CA0000051710E00F0C00
+response: 9100
+observed-state: application E01017 exists
+
+operation: application-memory: create-application
+intent: An application with 14 DES/2K3DES keys.
+command: 90CA0000051810E00F0E00
+response: 9100
+observed-state: application E01018 exists
+
+operation: application-memory: create-application
+intent: An application with 1 3K3DES key.
+command: 90CA0000051910E00F4100
+response: 9100
+observed-state: application E01019 exists
+
+operation: application-memory: create-application
+intent: An application with 4 3K3DES keys.
+command: 90CA0000051A10E00F4400
+response: 9100
+observed-state: application E0101A exists
+
+operation: application-memory: create-application
+intent: An application with 5 3K3DES keys.
+command: 90CA0000051B10E00F4500
+response: 9100
+observed-state: application E0101B exists
+
+operation: application-memory: create-application
+intent: An application with 12 3K3DES keys.
+command: 90CA0000051C10E00F4C00
+response: 9100
+observed-state: application E0101C exists
+
+operation: application-memory: create-application
+intent: An application with 14 3K3DES keys.
+command: 90CA0000051D10E00F4E00
+response: 9100
+observed-state: application E0101D exists
+
+operation: application-memory: create-application
+intent: An application with 1 AES key.
+command: 90CA0000051E10E00F8100
+response: 9100
+observed-state: application E0101E exists
+
+operation: application-memory: create-application
+intent: An application with 2 AES keys.
+command: 90CA0000051F10E00F8200
+response: 9100
+observed-state: application E0101F exists
+
+operation: application-memory: create-application
+intent: An application with 3 AES keys.
+command: 90CA0000052010E00F8300
+response: 9100
+observed-state: application E01020 exists
+
+operation: application-memory: create-application
+intent: An application with 4 AES keys.
+command: 90CA0000052110E00F8400
+response: 9100
+observed-state: application E01021 exists
+
+operation: application-memory: create-application
+intent: An application with 5 AES keys.
+command: 90CA0000052210E00F8500
+response: 9100
+observed-state: application E01022 exists
+
+operation: application-memory: create-application
+intent: An application with 8 AES keys.
+command: 90CA0000052310E00F8800
+response: 9100
+observed-state: application E01023 exists
+
+operation: application-memory: create-application
+intent: An application with 11 AES keys.
+command: 90CA0000052410E00F8B00
+response: 9100
+observed-state: application E01024 exists
+
+operation: application-memory: create-application
+intent: An application with 12 AES keys.
+command: 90CA0000052510E00F8C00
+response: 9100
+observed-state: application E01025 exists
+
+operation: application-memory: create-application
+intent: An application with 14 AES keys.
+command: 90CA0000052610E00F8E00
+response: 9100
+observed-state: application E01026 exists
+
+operation: application-memory: create-application
+intent: An application with 1 DES/2K3DES key, iso-fid.
+command: 90CA0000072710E00F2117E100
+response: 9100
+observed-state: application E01027 exists
+
+operation: application-memory: create-application
+intent: An application with 1 DES/2K3DES key, iso-fid+df-name.
+command: 90CA00000E2810E00F2118E1D276000085012800
+response: 9100
+observed-state: application E01028 exists
+
+operation: application-memory: create-application
+intent: An application with no keys at all.
+command: 90CA0000050F10E00F0000
+response: 919E
+observed-state: unchanged; the card refused with 919E
+
+operation: application-memory-reversed: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: application-memory-reversed: create-application
+intent: An application with 1 DES/2K3DES key, iso-fid+df-name.
+command: 90CA00000E2810E00F2118E1D276000085012800
+response: 9100
+observed-state: application E01028 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 1 DES/2K3DES key, iso-fid.
+command: 90CA0000072710E00F2117E100
+response: 9100
+observed-state: application E01027 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 14 AES keys.
+command: 90CA0000052610E00F8E00
+response: 9100
+observed-state: application E01026 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 12 AES keys.
+command: 90CA0000052510E00F8C00
+response: 9100
+observed-state: application E01025 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 11 AES keys.
+command: 90CA0000052410E00F8B00
+response: 9100
+observed-state: application E01024 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 8 AES keys.
+command: 90CA0000052310E00F8800
+response: 9100
+observed-state: application E01023 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 5 AES keys.
+command: 90CA0000052210E00F8500
+response: 9100
+observed-state: application E01022 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 4 AES keys.
+command: 90CA0000052110E00F8400
+response: 9100
+observed-state: application E01021 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 3 AES keys.
+command: 90CA0000052010E00F8300
+response: 9100
+observed-state: application E01020 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 2 AES keys.
+command: 90CA0000051F10E00F8200
+response: 9100
+observed-state: application E0101F exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 1 AES key.
+command: 90CA0000051E10E00F8100
+response: 9100
+observed-state: application E0101E exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 14 3K3DES keys.
+command: 90CA0000051D10E00F4E00
+response: 9100
+observed-state: application E0101D exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 12 3K3DES keys.
+command: 90CA0000051C10E00F4C00
+response: 9100
+observed-state: application E0101C exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 5 3K3DES keys.
+command: 90CA0000051B10E00F4500
+response: 9100
+observed-state: application E0101B exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 4 3K3DES keys.
+command: 90CA0000051A10E00F4400
+response: 9100
+observed-state: application E0101A exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 1 3K3DES key.
+command: 90CA0000051910E00F4100
+response: 9100
+observed-state: application E01019 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 14 DES/2K3DES keys.
+command: 90CA0000051810E00F0E00
+response: 9100
+observed-state: application E01018 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 12 DES/2K3DES keys.
+command: 90CA0000051710E00F0C00
+response: 9100
+observed-state: application E01017 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 11 DES/2K3DES keys.
+command: 90CA0000051610E00F0B00
+response: 9100
+observed-state: application E01016 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 8 DES/2K3DES keys.
+command: 90CA0000051510E00F0800
+response: 9100
+observed-state: application E01015 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 5 DES/2K3DES keys.
+command: 90CA0000051410E00F0500
+response: 9100
+observed-state: application E01014 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 4 DES/2K3DES keys.
+command: 90CA0000051310E00F0400
+response: 9100
+observed-state: application E01013 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 3 DES/2K3DES keys.
+command: 90CA0000051210E00F0300
+response: 9100
+observed-state: application E01012 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 2 DES/2K3DES keys.
+command: 90CA0000051110E00F0200
+response: 9100
+observed-state: application E01011 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with 1 DES/2K3DES key.
+command: 90CA0000051010E00F0100
+response: 9100
+observed-state: application E01010 exists
+
+operation: application-memory-reversed: create-application
+intent: An application with no keys at all.
+command: 90CA0000050F10E00F0000
+response: 919E
+observed-state: unchanged; the card refused with 919E
+
+operation: finish: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: long-data: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: long-data: create-application
+intent: An AES application with two keys; key 1 owns every file below.
+command: 90CA000005E3E2E10F8200
+response: 9100
+observed-state: application E1E2E3 exists
+
+operation: long-data: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD000007010011112C010000
+response: 9100
+observed-state: create-standard-data-file applied to 01
+
+operation: long-data: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD000007020111112C010000
+response: 9100
+observed-state: create-standard-data-file applied to 02
+
+operation: long-data: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD000007030311112C010000
+response: 9100
+observed-state: create-standard-data-file applied to 03
+
+operation: long-data: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD0000070400EEEEE8030000
+response: 9100
+observed-state: create-standard-data-file applied to 04
+
+operation: long-data: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD000007050311110C000000
+response: 9100
+observed-state: create-standard-data-file applied to 05
+
+operation: long-data: write-data
+intent: The free file, written in frames with no session and read whole with length 0, so the answer chains across many frames.
+command: 903D00003404000000E8030000070E151C232A31383F464D545B626970777E858C939AA1A8AFB6BDC4CBD2D9E0E7EEF5FC030A11181F262D3400
+response: 91AF
+observed-state: change pending the next frame
+
+operation: long-data: write-data
+intent: File 01, plain: 300 octets written in frames, then read whole with length 0.
+command: 903D000034010000002C0100202326292C2F3235383B3E4144474A4D505356595C5F6265686B6E7174777A7D808386898C8F9295989B9EA1A400
+response: 91AF
+observed-state: change pending the next frame
+
+operation: long-data: write-data
+intent: File 02, MACed: 300 octets written in frames, then read whole with length 0.
+command: 903D000034020000002C0100404346494C4F5255585B5E6164676A6D707376797C7F8285888B8E9194979A9DA0A3A6A9ACAFB2B5B8BBBEC1C400
+response: 91AF
+observed-state: change pending the next frame
+
+operation: long-data: write-data
+intent: File 03, enciphered: 300 octets written in frames, then read whole with length 0.
+command: 903D000034030000002C0100EF6F3C7A75D4B47D9912B256E6E0A13AED0A73C3ABA0F1A4D5B56FF8D6E7481A9A784A7037BA2AC79FD0D5CEC700
+response: 91AF
+observed-state: change pending the next frame
+
+operation: long-data: write-data
+intent: Which enciphered answers get the padding block that opens with 0x80: a 12-octet file read whole, the 300-octet file with its length given, and 299 octets read whole from offset 1.
+command: 903D000017050000000C00003E88BA555C662AF38B0B1EF65D181BBE00
+response: D1BEC62357E0C5B79100
+observed-state: write-data applied to 05
+
+operation: long-data: write-data
+intent: The same write sent as one long APDU instead of frames.
+command: 903D00006B010000006400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+response: 917E
+observed-state: unchanged; the card refused with 917E
+
+operation: finish: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: records: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: records: create-application
+intent: An AES application with two keys; key 1 owns every record file below.
+command: 90CA000005F3F2F10F8200
+response: 9100
+observed-state: application F1F2F3 exists
+
+operation: records: create-linear-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C100000A0100111110000004000000
+response: 9100
+observed-state: create-linear-record-file applied to 01
+
+operation: records: create-cyclic-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C000000A1100111110000004000000
+response: 9100
+observed-state: create-cyclic-record-file applied to 11
+
+operation: records: create-linear-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C100000A0201111110000004000000
+response: 9100
+observed-state: create-linear-record-file applied to 02
+
+operation: records: create-cyclic-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C000000A1201111110000004000000
+response: 9100
+observed-state: create-cyclic-record-file applied to 12
+
+operation: records: create-linear-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C100000A0303111110000004000000
+response: 9100
+observed-state: create-linear-record-file applied to 03
+
+operation: records: create-cyclic-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C000000A1303111110000004000000
+response: 9100
+observed-state: create-cyclic-record-file applied to 13
+
+operation: records: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001010101010101010101010101010101000
+response: DB05BF5A54F31C1B9100
+observed-state: write-record applied to 01
+
+operation: records: commit-transaction
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 14566560EFF61A1D9100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001111111111111111111111111111111100
+response: 2AF0443E006FD3B69100
+observed-state: write-record applied to 01
+
+operation: records: commit-transaction
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 5D10656ED2B2D0459100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001212121212121212121212121212121200
+response: BB9B188EAB79E3EB9100
+observed-state: write-record applied to 01
+
+operation: records: commit-transaction
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 25E6932079198E729100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001313131313131313131313131313131300
+response: CB11B290221FEEF59100
+observed-state: write-record applied to 01
+
+operation: records: commit-transaction
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: F9A48030A44082E09100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001414141414141414141414141414141400
+response: 91BE
+observed-state: unchanged; the card refused with 91BE
+
+operation: records: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001010101010101010101010101010101000
+response: 64965ABD6E4B76E19100
+observed-state: write-record applied to 11
+
+operation: records: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 852A7A905F92CD629100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001111111111111111111111111111111100
+response: 7F961E6B69230B079100
+observed-state: write-record applied to 11
+
+operation: records: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: F915246C70C940429100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001212121212121212121212121212121200
+response: 1F7A2A680E3AD0A79100
+observed-state: write-record applied to 11
+
+operation: records: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 88C2BF6350717EF89100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001313131313131313131313131313131300
+response: E7240128D26BCD849100
+observed-state: write-record applied to 11
+
+operation: records: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: A41EBE908876FFA69100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001414141414141414141414141414141400
+response: FF238EC698FD1ABB9100
+observed-state: write-record applied to 11
+
+operation: records: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: FE87F9001EDC63DD9100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F020000001000002020202020202020202020202020202042C2ADFC621DC5C800
+response: 20780078558A7D769100
+observed-state: write-record applied to 02
+
+operation: records: commit-transaction
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 7BB357F68946F5C39100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F020000001000002121212121212121212121212121212110B9C0E4A6C6425800
+response: 6F8AC7094616C8649100
+observed-state: write-record applied to 02
+
+operation: records: commit-transaction
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 2F2133C2994013CF9100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F02000000100000222222222222222222222222222222228755D5AA2A6B0CF500
+response: 300597B248DF63689100
+observed-state: write-record applied to 02
+
+operation: records: commit-transaction
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 2627F4B6618D1BAC9100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F02000000100000232323232323232323232323232323237257F78AC1BAF9F600
+response: 390E2819A756F7189100
+observed-state: write-record applied to 02
+
+operation: records: commit-transaction
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: A81FBEACAFD419AE9100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F0200000010000024242424242424242424242424242424FF9CF7F011908C9600
+response: 91BE
+observed-state: unchanged; the card refused with 91BE
+
+operation: records: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F1200000010000020202020202020202020202020202020A3FBC9959A94AFBA00
+response: A8A436BE62F7EE8A9100
+observed-state: write-record applied to 12
+
+operation: records: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 86186ADB7893C9F89100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F12000000100000212121212121212121212121212121218ABAC5C6A571244A00
+response: A2EBBE2B96E02A249100
+observed-state: write-record applied to 12
+
+operation: records: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: ADA3D8A7B72D8CA69100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F120000001000002222222222222222222222222222222270FB22F0DEF2E37F00
+response: 887AEA410F060E539100
+observed-state: write-record applied to 12
+
+operation: records: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: C63233DB8612DFBC9100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F12000000100000232323232323232323232323232323232C118E51A11845E200
+response: A2C7D8B625348C969100
+observed-state: write-record applied to 12
+
+operation: records: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: A8D54BB61A3B2CBF9100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F1200000010000024242424242424242424242424242424E20F117D2B9BFF0B00
+response: 6F98965AC933B6D69100
+observed-state: write-record applied to 12
+
+operation: records: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: D53D1BC788D06A4D9100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000027030000001000001D7FFA338E70396FC72861B655612E800D1C258E7BF1152156A9807E02F9974D00
+response: 28ED63714E9BDF5E9100
+observed-state: write-record applied to 03
+
+operation: records: commit-transaction
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 05B3F057592423F29100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000027030000001000002D3EE9AC8DAD30661E52D1EF6458E841D5EB134E5A76D0161FCD4D8ED5F70A4C00
+response: CC7812E663D742E19100
+observed-state: write-record applied to 03
+
+operation: records: commit-transaction
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: D8F218061CCC1A7E9100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00002703000000100000520177499E1B7DD48FF216DDFBE4E0BE7461B57F45B5C0038075E69D163948BF00
+response: B1F16FE21FD03AE89100
+observed-state: write-record applied to 03
+
+operation: records: commit-transaction
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 1FB4093F680ED1A69100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000027030000001000002DC8BF9996D0F2DF28C0A861BCB4241FC6A3F67057145CCA50CAC6C8B89182A400
+response: F41B3AA3DCBC11669100
+observed-state: write-record applied to 03
+
+operation: records: commit-transaction
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 571A0C52894B7FC99100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B0000270300000010000017CF8F6800BCC39AB5307A1FDE56ECED5B00D098A0A8AC0F7CE96947546E8B9900
+response: 91BE
+observed-state: unchanged; the card refused with 91BE
+
+operation: records: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B0000271300000010000068741CA383B80E710D22A362401ABF7CB2C858AFB27D024A2E47E7711B0CF72700
+response: BF0583E298167CD89100
+observed-state: write-record applied to 13
+
+operation: records: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: C687035B0B4E35859100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00002713000000100000DF7F427FFDC3335861D6A6DDC4396A1E2DD9AB5D5AF66D70BF8446416DAF3CF900
+response: 838FF23D770DF7869100
+observed-state: write-record applied to 13
+
+operation: records: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 70F950639E42A6F79100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00002713000000100000612158069005EE93156C791CA89FCA596D1D7BDD3C4300AE0E62B06F45E6547E00
+response: CC7BED0281E3911B9100
+observed-state: write-record applied to 13
+
+operation: records: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 52EC646D30A6F15B9100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00002713000000100000AF5164AB88D91F522DCB402053AA3D4D7BC7B822C43931E862BEA8AF86FCC3A500
+response: EFD8CA039F69B1BD9100
+observed-state: write-record applied to 13
+
+operation: records: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 3D0AFD9C83E8E29F9100
+observed-state: commit-transaction applied
+
+operation: records: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00002713000000100000A8C68700797DC04FFAAB907A49334F947BC3C7DEBF62485071923B2CF4E8792700
+response: B5EAE70B70E709729100
+observed-state: write-record applied to 13
+
+operation: records: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 453D1B440B506FED9100
+observed-state: commit-transaction applied
+
+operation: records: clear-record-file
+intent: ClearRecordFile on the plain linear file, committed, then read again.
+command: 90EB0000010100
+response: FB4B636CB618980E9100
+observed-state: clear-record-file applied to 01
+
+operation: records: commit-transaction
+intent: ClearRecordFile on the plain linear file, committed, then read again.
+command: 90C7000000
+response: 3557CEDBB5B63C829100
+observed-state: commit-transaction applied
+
+operation: finish: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: directory: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000101020E00F2100E2D2760000850120556600
+response: 9100
+observed-state: application E02010 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000101120E00F2101E2D2760000850121556600
+response: 9100
+observed-state: application E02011 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000101220E00F2102E2D2760000850122556600
+response: 9100
+observed-state: application E02012 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000071320E00F2103E200
+response: 9100
+observed-state: application E02013 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000051420E00F0100
+response: 9100
+observed-state: application E02014 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000051520E00F0100
+response: 9100
+observed-state: application E02015 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000051620E00F0100
+response: 9100
+observed-state: application E02016 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000051720E00F0100
+response: 9100
+observed-state: application E02017 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000051820E00F0100
+response: 9100
+observed-state: application E02018 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000051920E00F0100
+response: 9100
+observed-state: application E02019 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000051A20E00F0100
+response: 9100
+observed-state: application E0201A exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000051B20E00F0100
+response: 9100
+observed-state: application E0201B exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000051C20E00F0100
+response: 9100
+observed-state: application E0201C exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000051D20E00F0100
+response: 9100
+observed-state: application E0201D exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000051E20E00F0100
+response: 9100
+observed-state: application E0201E exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000051F20E00F0100
+response: 9100
+observed-state: application E0201F exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000052020E00F0100
+response: 9100
+observed-state: application E02020 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000052120E00F0100
+response: 9100
+observed-state: application E02021 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000052220E00F0100
+response: 9100
+observed-state: application E02022 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000052320E00F0100
+response: 9100
+observed-state: application E02023 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000052420E00F0100
+response: 9100
+observed-state: application E02024 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000052520E00F0100
+response: 9100
+observed-state: application E02025 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000052620E00F0100
+response: 9100
+observed-state: application E02026 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000052720E00F0100
+response: 9100
+observed-state: application E02027 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000052820E00F0100
+response: 9100
+observed-state: application E02028 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000052920E00F0100
+response: 9100
+observed-state: application E02029 exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000052A20E00F0100
+response: 9100
+observed-state: application E0202A exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000052B20E00F0100
+response: 9100
+observed-state: application E0202B exists
+
+operation: directory: create-application
+intent: Twenty-eight applications, the most a card holds. The first three carry an ISO file identifier and a DF name, the fourth an identifier only.
+command: 90CA0000053F20E00F0100
+response: 91CE
+observed-state: unchanged; the card refused with 91CE
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000900001000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 00
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000901011000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 01
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000902021000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 02
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000903031000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 03
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000904041000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 04
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000905051000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 05
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000906061000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 06
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000907071000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 07
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000908081000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 08
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000909091000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 09
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD0000090A0A1000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 0A
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD0000090B0B1000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 0B
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD0000090C0C1000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 0C
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD0000090D0D1000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 0D
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD0000090E0E1000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 0E
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD0000090F0F1000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 0F
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000910101000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 10
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000911111000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 11
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000912121000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 12
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000913131000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 13
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000914141000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 14
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000915151000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 15
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000916161000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 16
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000917171000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 17
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000918181000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 18
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD00000919191000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 19
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD0000091A1A1000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 1A
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD0000091B1B1000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 1B
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD0000091C1C1000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 1C
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD0000091D1D1000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 1D
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD0000091E1E1000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 1E
+
+operation: directory: create-standard-data-file
+intent: Thirty-two files with ISO identifiers in the fourth application.
+command: 90CD0000091F1F1000EEEE01000000
+response: 9100
+observed-state: create-standard-data-file applied to 1F
+
+operation: records-iso: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: records-iso: create-application
+intent: An application with two keys; key 1 owns every record file below.
+command: 90CA000005F3F2F10F0200
+response: 9100
+observed-state: application F1F2F3 exists
+
+operation: records-iso: create-linear-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C100000A0100111110000004000000
+response: 9100
+observed-state: create-linear-record-file applied to 01
+
+operation: records-iso: create-cyclic-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C000000A1100111110000004000000
+response: 9100
+observed-state: create-cyclic-record-file applied to 11
+
+operation: records-iso: create-linear-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C100000A0201111110000004000000
+response: 9100
+observed-state: create-linear-record-file applied to 02
+
+operation: records-iso: create-cyclic-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C000000A1201111110000004000000
+response: 9100
+observed-state: create-cyclic-record-file applied to 12
+
+operation: records-iso: create-linear-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C100000A0303111110000004000000
+response: 9100
+observed-state: create-linear-record-file applied to 03
+
+operation: records-iso: create-cyclic-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C000000A1303111110000004000000
+response: 9100
+observed-state: create-cyclic-record-file applied to 13
+
+operation: records-iso: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001010101010101010101010101010101000
+response: 8CCC1F04BE3953F89100
+observed-state: write-record applied to 01
+
+operation: records-iso: commit-transaction
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: B062A01B9601B6DF9100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001111111111111111111111111111111100
+response: 9F1CE98A0CC92CD09100
+observed-state: write-record applied to 01
+
+operation: records-iso: commit-transaction
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 085B7E983E8450339100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001212121212121212121212121212121200
+response: 55614C98548D21E69100
+observed-state: write-record applied to 01
+
+operation: records-iso: commit-transaction
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: A45E220C7AF98DF79100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001313131313131313131313131313131300
+response: 582D7F23AFFCE2309100
+observed-state: write-record applied to 01
+
+operation: records-iso: commit-transaction
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 7547469A4ACB862C9100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001414141414141414141414141414141400
+response: 91BE
+observed-state: unchanged; the card refused with 91BE
+
+operation: records-iso: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001010101010101010101010101010101000
+response: 7B2803D2237470069100
+observed-state: write-record applied to 11
+
+operation: records-iso: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: B0153B8A658B880E9100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001111111111111111111111111111111100
+response: C4EF9409C43899F39100
+observed-state: write-record applied to 11
+
+operation: records-iso: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 816E5D3FA5B4C4319100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001212121212121212121212121212121200
+response: 7C303B3393671A029100
+observed-state: write-record applied to 11
+
+operation: records-iso: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 99AE67832EB1F3839100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001313131313131313131313131313131300
+response: 44B0D95E55A859FE9100
+observed-state: write-record applied to 11
+
+operation: records-iso: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 443EDD5490D4DA0F9100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001414141414141414141414141414141400
+response: 59578CE008B556CE9100
+observed-state: write-record applied to 11
+
+operation: records-iso: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: F7A59F721C6BDE229100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F02000000100000202020202020202020202020202020206A543B153509C27000
+response: F887DFD43F07A3179100
+observed-state: write-record applied to 02
+
+operation: records-iso: commit-transaction
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 68D5651F8D96899B9100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F02000000100000212121212121212121212121212121212FC328EFE0D448B900
+response: CBB9C708B1148F669100
+observed-state: write-record applied to 02
+
+operation: records-iso: commit-transaction
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 077DF60FB02DF56A9100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F02000000100000222222222222222222222222222222227FD7575A91DE242800
+response: 58364B3E02B033189100
+observed-state: write-record applied to 02
+
+operation: records-iso: commit-transaction
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: C17FE69AD639A5A39100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F0200000010000023232323232323232323232323232323E23D8B7F8EB6450A00
+response: AB1FA5031FCB6C589100
+observed-state: write-record applied to 02
+
+operation: records-iso: commit-transaction
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: A1C1B7C875E69DB59100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F0200000010000024242424242424242424242424242424F7E658C658C8645200
+response: 91BE
+observed-state: unchanged; the card refused with 91BE
+
+operation: records-iso: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F120000001000002020202020202020202020202020202024DF99742171D75700
+response: 764C35F44F80B2509100
+observed-state: write-record applied to 12
+
+operation: records-iso: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 41E2608B8261FABB9100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F1200000010000021212121212121212121212121212121504BF06351A3E4FA00
+response: 582CC6414C2140B19100
+observed-state: write-record applied to 12
+
+operation: records-iso: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 95606F2194A1037A9100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F1200000010000022222222222222222222222222222222F59624630A13630400
+response: 7CE2336F55706AE89100
+observed-state: write-record applied to 12
+
+operation: records-iso: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: C3061807173204B29100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F120000001000002323232323232323232323232323232323F76A1E143EA67D00
+response: 240CBBD29FC8978D9100
+observed-state: write-record applied to 12
+
+operation: records-iso: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 130EE168D81D8AB19100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F120000001000002424242424242424242424242424242408D93740EF18501F00
+response: 92E2ADA7E54A671D9100
+observed-state: write-record applied to 12
+
+operation: records-iso: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: B045DEAC7E249A929100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F0300000010000036A8C941CEDA39A6BF6D537C716A31E6D09A76C282E3545100
+response: D5BC43C1468787399100
+observed-state: write-record applied to 03
+
+operation: records-iso: commit-transaction
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 97E916FCC80B45CA9100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F03000000100000CE89215CE02BACDE2BCAF1DBD9E9708974A2FE09CEF1A79700
+response: A1C2817A8B9072B09100
+observed-state: write-record applied to 03
+
+operation: records-iso: commit-transaction
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9AFCC584C2B683D99100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F030000001000002F5891AC7EFDE2ED0FD0A8B8CE61556F8967171EA594EE2F00
+response: EC9E5273176C1E989100
+observed-state: write-record applied to 03
+
+operation: records-iso: commit-transaction
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 0A7A594DEEE839709100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F030000001000003591DEC82CBFA56A98BBC05147039896992EDC67E1E2D21200
+response: 1DAE97545725904E9100
+observed-state: write-record applied to 03
+
+operation: records-iso: commit-transaction
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 3D2037A28BACC3859100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F0300000010000048D50D4B938F0740FA16F8F863A088D949C429D32827DA8200
+response: 91BE
+observed-state: unchanged; the card refused with 91BE
+
+operation: records-iso: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F13000000100000653E3C025504109DAD67D57F680D452BB97B9FBE7BD0B4BD00
+response: D4967A47367FBEE09100
+observed-state: write-record applied to 13
+
+operation: records-iso: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: C13282323CD0C1039100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F1300000010000051861926C4D30BF054A7AF3EF47D923E63817FD6B4A227BC00
+response: DB195522EAEF4B9D9100
+observed-state: write-record applied to 13
+
+operation: records-iso: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 3A31C08D90C245689100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F13000000100000685E62721E1A07D0D8A7488A96D2F1EA1E0981BDD1F58A9600
+response: 8853C25CEDA81CDC9100
+observed-state: write-record applied to 13
+
+operation: records-iso: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 4854308F28EE4D1A9100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F13000000100000C7438F3837D88E23BD729AA125FB5A784F50F2AE3CCF64AD00
+response: D242D595860CBE209100
+observed-state: write-record applied to 13
+
+operation: records-iso: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 21A7C2418D12E7F79100
+observed-state: commit-transaction applied
+
+operation: records-iso: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F13000000100000DC2F5883B3F183D7377ABA3145FC5AEBF45C94202CA2276400
+response: E3EF852DC68A2FDF9100
+observed-state: write-record applied to 13
+
+operation: records-iso: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 4A6960026ABFE3F69100
+observed-state: commit-transaction applied
+
+operation: records-iso: clear-record-file
+intent: ClearRecordFile on the plain linear file, committed, then read again.
+command: 90EB0000010100
+response: 3ABD208E95D9C4C89100
+observed-state: clear-record-file applied to 01
+
+operation: records-iso: commit-transaction
+intent: ClearRecordFile on the plain linear file, committed, then read again.
+command: 90C7000000
+response: 753C5762164DC9189100
+observed-state: commit-transaction applied
+
+operation: records-d40: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: records-d40: create-application
+intent: An application with two keys; key 1 owns every record file below.
+command: 90CA000005F3F2F10F0200
+response: 9100
+observed-state: application F1F2F3 exists
+
+operation: records-d40: create-linear-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C100000A0100111110000004000000
+response: 9100
+observed-state: create-linear-record-file applied to 01
+
+operation: records-d40: create-cyclic-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C000000A1100111110000004000000
+response: 9100
+observed-state: create-cyclic-record-file applied to 11
+
+operation: records-d40: create-linear-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C100000A0201111110000004000000
+response: 9100
+observed-state: create-linear-record-file applied to 02
+
+operation: records-d40: create-cyclic-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C000000A1201111110000004000000
+response: 9100
+observed-state: create-cyclic-record-file applied to 12
+
+operation: records-d40: create-linear-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C100000A0303111110000004000000
+response: 9100
+observed-state: create-linear-record-file applied to 03
+
+operation: records-d40: create-cyclic-record-file
+intent: A linear and a cyclic record file per communication mode, with 16-octet records and room for four.
+command: 90C000000A1303111110000004000000
+response: 9100
+observed-state: create-cyclic-record-file applied to 13
+
+operation: records-d40: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001010101010101010101010101010101000
+response: 9100
+observed-state: write-record applied to 01
+
+operation: records-d40: commit-transaction
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001111111111111111111111111111111100
+response: 9100
+observed-state: write-record applied to 01
+
+operation: records-d40: commit-transaction
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001212121212121212121212121212121200
+response: 9100
+observed-state: write-record applied to 01
+
+operation: records-d40: commit-transaction
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001313131313131313131313131313131300
+response: 9100
+observed-state: write-record applied to 01
+
+operation: records-d40: commit-transaction
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 01, linear, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017010000001000001414141414141414141414141414141400
+response: 91BE
+observed-state: unchanged; the card refused with 91BE
+
+operation: records-d40: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001010101010101010101010101010101000
+response: 9100
+observed-state: write-record applied to 11
+
+operation: records-d40: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001111111111111111111111111111111100
+response: 9100
+observed-state: write-record applied to 11
+
+operation: records-d40: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001212121212121212121212121212121200
+response: 9100
+observed-state: write-record applied to 11
+
+operation: records-d40: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001313131313131313131313131313131300
+response: 9100
+observed-state: write-record applied to 11
+
+operation: records-d40: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B000017110000001000001414141414141414141414141414141400
+response: 9100
+observed-state: write-record applied to 11
+
+operation: records-d40: commit-transaction
+intent: File 11, cyclic, plain: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001B020000001000002020202020202020202020202020202093CF31DD00
+response: 9100
+observed-state: write-record applied to 02
+
+operation: records-d40: commit-transaction
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001B020000001000002121212121212121212121212121212163D2E5DF00
+response: 9100
+observed-state: write-record applied to 02
+
+operation: records-d40: commit-transaction
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001B0200000010000022222222222222222222222222222222DB32CB3100
+response: 9100
+observed-state: write-record applied to 02
+
+operation: records-d40: commit-transaction
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001B0200000010000023232323232323232323232323232323CB60C73500
+response: 9100
+observed-state: write-record applied to 02
+
+operation: records-d40: commit-transaction
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 02, linear, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001B02000000100000242424242424242424242424242424247E9FD75B00
+response: 91BE
+observed-state: unchanged; the card refused with 91BE
+
+operation: records-d40: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001B12000000100000202020202020202020202020202020208B0022D000
+response: 9100
+observed-state: write-record applied to 12
+
+operation: records-d40: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001B12000000100000212121212121212121212121212121219A0DAD7900
+response: 9100
+observed-state: write-record applied to 12
+
+operation: records-d40: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001B1200000010000022222222222222222222222222222222C16AC40100
+response: 9100
+observed-state: write-record applied to 12
+
+operation: records-d40: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001B120000001000002323232323232323232323232323232375B38E6F00
+response: 9100
+observed-state: write-record applied to 12
+
+operation: records-d40: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001B12000000100000242424242424242424242424242424246EC91D4100
+response: 9100
+observed-state: write-record applied to 12
+
+operation: records-d40: commit-transaction
+intent: File 12, cyclic, MACed: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F030000001000009FC93F854C26CE8FD55CF9BC2ECC7150FB8FCF859FAC0F3A00
+response: 9100
+observed-state: write-record applied to 03
+
+operation: records-d40: commit-transaction
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F0300000010000096E899A09C65C5BC2D8C83F8E9C40C4F11BA92F42B8AD10300
+response: 9100
+observed-state: write-record applied to 03
+
+operation: records-d40: commit-transaction
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F0300000010000031DA8765F01C47119448D2B7663AAE9ABFDC3CB0BD5C4C3500
+response: 9100
+observed-state: write-record applied to 03
+
+operation: records-d40: commit-transaction
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F03000000100000F285FD5C54F28C57C5557BAADA0CCF3D6B39C0D3B4C02A6100
+response: 9100
+observed-state: write-record applied to 03
+
+operation: records-d40: commit-transaction
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 03, linear, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F03000000100000BFE272522D193A088FEAD2624812D4B693CDC8A22736B75000
+response: 91BE
+observed-state: unchanged; the card refused with 91BE
+
+operation: records-d40: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F130000001000004A55CCA76DB0189EA964FC57E9A0181D46095098784D419900
+response: 9100
+observed-state: write-record applied to 13
+
+operation: records-d40: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F1300000010000095BCBC6AE14E66F9E94F099E71A16C80E552D42A1C5CCF8B00
+response: 9100
+observed-state: write-record applied to 13
+
+operation: records-d40: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F13000000100000E3101EAC9D1F8C7B6A701B9587552965D3BC6B0546DFBF2100
+response: 9100
+observed-state: write-record applied to 13
+
+operation: records-d40: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F13000000100000A1D67450F0E14120A3E2D45FD05AB47A1397F0FB93B4DDEB00
+response: 9100
+observed-state: write-record applied to 13
+
+operation: records-d40: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: write-record
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 903B00001F13000000100000940C1AD8CDF8EBD95A2FB564AD350633A927434E69EA309600
+response: 9100
+observed-state: write-record applied to 13
+
+operation: records-d40: commit-transaction
+intent: File 13, cyclic, enciphered: five records written and committed one at a time, one more than the file holds, then every record read at once.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: records-d40: clear-record-file
+intent: ClearRecordFile on the plain linear file, committed, then read again.
+command: 90EB0000010100
+response: 9100
+observed-state: clear-record-file applied to 01
+
+operation: records-d40: commit-transaction
+intent: ClearRecordFile on the plain linear file, committed, then read again.
+command: 90C7000000
+response: 9100
+observed-state: commit-transaction applied
+
+operation: long-data-iso: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: long-data-iso: create-application
+intent: An application with two keys; key 1 owns every file below.
+command: 90CA000005E3E2E10F0200
+response: 9100
+observed-state: application E1E2E3 exists
+
+operation: long-data-iso: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD000007010011112C010000
+response: 9100
+observed-state: create-standard-data-file applied to 01
+
+operation: long-data-iso: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD000007020111112C010000
+response: 9100
+observed-state: create-standard-data-file applied to 02
+
+operation: long-data-iso: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD000007030311112C010000
+response: 9100
+observed-state: create-standard-data-file applied to 03
+
+operation: long-data-iso: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD0000070400EEEEE8030000
+response: 9100
+observed-state: create-standard-data-file applied to 04
+
+operation: long-data-iso: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD000007050311110C000000
+response: 9100
+observed-state: create-standard-data-file applied to 05
+
+operation: long-data-iso: write-data
+intent: The free file, written in frames with no session and read whole with length 0, so the answer chains across many frames.
+command: 903D00003404000000E8030000070E151C232A31383F464D545B626970777E858C939AA1A8AFB6BDC4CBD2D9E0E7EEF5FC030A11181F262D3400
+response: 91AF
+observed-state: change pending the next frame
+
+operation: long-data-iso: write-data
+intent: File 01, plain: 300 octets written in frames, then read whole with length 0.
+command: 903D000034010000002C0100202326292C2F3235383B3E4144474A4D505356595C5F6265686B6E7174777A7D808386898C8F9295989B9EA1A400
+response: 91AF
+observed-state: change pending the next frame
+
+operation: long-data-iso: write-data
+intent: File 02, MACed: 300 octets written in frames, then read whole with length 0.
+command: 903D000034020000002C0100404346494C4F5255585B5E6164676A6D707376797C7F8285888B8E9194979A9DA0A3A6A9ACAFB2B5B8BBBEC1C400
+response: 91AF
+observed-state: change pending the next frame
+
+operation: long-data-iso: write-data
+intent: File 03, enciphered: 300 octets written in frames, then read whole with length 0.
+command: 903D000034030000002C0100C972B0FA91419104D33E0862B8E39BDCFD5C943CD8720465D1D1E3D67B351BD45A670E74C5C23C8835ADB3605000
+response: 91AF
+observed-state: change pending the next frame
+
+operation: long-data-iso: write-data
+intent: Which enciphered answers get the padding block that opens with 0x80: a 12-octet file read whole, the 300-octet file with its length given, and 299 octets read whole from offset 1.
+command: 903D000017050000000C000034C67D8D92909E648B0D5C663B45B58500
+response: C1183EE61D3ECCFB9100
+observed-state: write-data applied to 05
+
+operation: long-data-iso: write-data
+intent: The same write sent as one long APDU instead of frames.
+command: 903D00006B010000006400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+response: 917E
+observed-state: unchanged; the card refused with 917E
+
+operation: long-data-d40: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
+
+operation: long-data-d40: create-application
+intent: An application with two keys; key 1 owns every file below.
+command: 90CA000005E3E2E10F0200
+response: 9100
+observed-state: application E1E2E3 exists
+
+operation: long-data-d40: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD000007010011112C010000
+response: 9100
+observed-state: create-standard-data-file applied to 01
+
+operation: long-data-d40: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD000007020111112C010000
+response: 9100
+observed-state: create-standard-data-file applied to 02
+
+operation: long-data-d40: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD000007030311112C010000
+response: 9100
+observed-state: create-standard-data-file applied to 03
+
+operation: long-data-d40: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD0000070400EEEEE8030000
+response: 9100
+observed-state: create-standard-data-file applied to 04
+
+operation: long-data-d40: create-standard-data-file
+intent: Three 300-octet Standard Data files, one per communication mode, and a free-access 1000-octet file read without a session.
+command: 90CD000007050311110C000000
+response: 9100
+observed-state: create-standard-data-file applied to 05
+
+operation: long-data-d40: write-data
+intent: The free file, written in frames with no session and read whole with length 0, so the answer chains across many frames.
+command: 903D00003404000000E8030000070E151C232A31383F464D545B626970777E858C939AA1A8AFB6BDC4CBD2D9E0E7EEF5FC030A11181F262D3400
+response: 91AF
+observed-state: change pending the next frame
+
+operation: long-data-d40: write-data
+intent: File 01, plain: 300 octets written in frames, then read whole with length 0.
+command: 903D000034010000002C0100202326292C2F3235383B3E4144474A4D505356595C5F6265686B6E7174777A7D808386898C8F9295989B9EA1A400
+response: 91AF
+observed-state: change pending the next frame
+
+operation: long-data-d40: write-data
+intent: File 02, MACed: 300 octets written in frames, then read whole with length 0.
+command: 903D000034020000002C0100404346494C4F5255585B5E6164676A6D707376797C7F8285888B8E9194979A9DA0A3A6A9ACAFB2B5B8BBBEC1C400
+response: 91AF
+observed-state: change pending the next frame
+
+operation: long-data-d40: write-data
+intent: File 03, enciphered: 300 octets written in frames, then read whole with length 0.
+command: 903D000034030000002C0100B52AC0770478DA61322D3D8E45AB2C4838F8408FCB80F7CF8808096D22DC4D26FBCDC4842C9725D26F43A0DA9400
+response: 91AF
+observed-state: change pending the next frame
+
+operation: long-data-d40: write-data
+intent: Which enciphered answers get the padding block that opens with 0x80: a 12-octet file read whole, the 300-octet file with its length given, and 299 octets read whole from offset 1.
+command: 903D000017050000000C0000EDA949610620591E3B91C25962441F2000
+response: 9100
+observed-state: write-data applied to 05
+
+operation: long-data-d40: write-data
+intent: The same write sent as one long APDU instead of frames.
+command: 903D00006B010000006400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+response: 917E
+observed-state: unchanged; the card refused with 917E
+
+operation: finish: format-picc
+intent: Return the card to empty before the scenario, with the all-zero PICC key.
+command: 90FC000000
+response: 9100
+observed-state: zero applications; PICC key and settings unchanged
