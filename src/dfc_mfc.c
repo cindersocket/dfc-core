@@ -188,6 +188,7 @@ void dfc_mfc_field_off(DfcMfc* card) {
     forget_session(card);
     card->backdoor = DfcMfcBackdoorClosed;
     dfc_type_a_reset(&card->selection);
+    card->selection.skips_split_bit = card->config.behavior.damage_ends_session;
 }
 
 static void drop_out(DfcMfc* card, DfcTypeAFrame* reply) {
@@ -341,7 +342,7 @@ static void finish_login(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFra
             request->data[i] ^
             dfc_crypto1_byte(&card->cipher, reader_nonce ? request->data[i] : 0, reader_nonce);
         if(!reader_nonce) accepted &= plain == (uint8_t)(expected >> (56 - 8 * i));
-        accepted &= request->parity_unknown ||
+        accepted &= request->parity_unknown || card->config.behavior.damage_ends_session ||
                     dfc_type_a_parity_bit(request, i) ==
                         (dfc_type_a_odd_parity(plain) ^ dfc_crypto1_peek(&card->cipher));
     }
@@ -672,6 +673,7 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
     size_t length = dfc_type_a_octets(request);
     uint8_t plain[DFC_TYPE_A_FRAME_MAX];
     bool intact = length != 0;
+    size_t sound = 0; // Octets before the first with wrong parity
     for(size_t i = 0; i < length; i++) {
         plain[i] = request->data[i];
         uint8_t parity = dfc_type_a_parity_bit(request, i);
@@ -680,6 +682,7 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
             parity ^= dfc_crypto1_peek(&card->cipher);
         }
         intact &= request->parity_unknown || parity == dfc_type_a_odd_parity(plain[i]);
+        if(intact) sound++;
     }
     size_t body = card->phase == DfcMfcPhaseWrite   ? DFC_MFC_BLOCK_LENGTH :
                   card->phase == DfcMfcPhaseOperand ? 4 :
@@ -688,8 +691,11 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
         if(card->phase == DfcMfcPhaseOperand) {
             reject_operand(card, length == body + 2, reply);
         } else if(card->config.behavior.damage_ends_session) {
-            if(intact && length == body + 2 && card->phase != DfcMfcPhaseLogin)
-                send_short(card, NAK_FRAME, reply);
+            // Wrong parity in a command itself, or any damage to a login, gets no answer.
+            bool command = card->phase == DfcMfcPhaseCommand;
+            bool login = command && (plain[0] & 0xF0) == 0x60;
+            bool answers = !login && (!command || sound >= body);
+            if(answers && length == body + 2) send_short(card, NAK_FRAME, reply);
             forget_session(card);
             dfc_type_a_release(&card->selection);
         } else {

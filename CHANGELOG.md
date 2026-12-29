@@ -36,6 +36,8 @@
 - Follow NXP's Ultralight AES in the same way. It differs in its silence, its early
   reads and its HLTA. Its originality key now gets a challenge or a lockout.
 - Answer anticollision that stops inside an octet, on every MIFARE card.
+- Follow Fudan's FM11RF08S in what it makes of wrong parity: overlooked in a login
+  answer, silence in a command, a refusal in its CRC and in the data of a write.
 - Describe a self-contained plugin for each kind of card in the Flipper package.
 - Add the three cipher sources and the command registry that the Flipper package
   left out, and drop a second declaration that its compiler flags refuse.

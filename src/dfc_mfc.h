@@ -52,8 +52,10 @@ typedef struct {
     // The Gen 1a magic card: a seven-bit 40 and then 43, sent before selection,
     // open every block to plain reads and writes. Writing block 0 changes the UID.
     bool gen1a_backdoor;
-    // A damaged frame ends the session. Only a bad CRC on a command gets an
-    // answer first. NXP cards refuse the frame and carry on.
+    // A damaged frame ends the session. Only a bad CRC on a command, or damage to
+    // written data, gets an answer first. NXP cards refuse the frame and carry on.
+    // The card also overlooks the parity of a login answer, and leaves a bit out of
+    // the parity after a split anticollision octet.
     bool damage_ends_session;
     // The first digit of an opcode selects the command, once its block is known to
     // exist. So 31 reads, 5F halts, and every F0 to FF goes unanswered.

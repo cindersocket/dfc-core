@@ -511,6 +511,44 @@ static MunitResult test_loose_opcodes(const MunitParameter params[], void* data)
     return MUNIT_OK;
 }
 
+// How a card that ends the session on damage answers each kind of it.
+static MunitResult test_damage_ends_session(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const uint8_t read[2] = {0x30, 4}, wrong_check[4] = {0x30, 4, 0, 0};
+    static const uint8_t payload[16] = {0x11};
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.damage_ends_session = true});
+
+    // Wrong parity in the command itself, then only a wrong CRC
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(exchange(&bench, read, sizeof(read), true, true), ==, NO_REPLY);
+    munit_assert_true(wake(&bench, 0x26));
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(exchange(&bench, wrong_check, sizeof(wrong_check), false, false), ==, 5);
+    munit_assert_true(wake(&bench, 0x26));
+
+    // The data of a write is refused for either
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(command(&bench, 0xA0, 4), ==, DFC_TYPE_A_ACK);
+    munit_assert_int(exchange(&bench, payload, sizeof(payload), true, true), ==, 5);
+    munit_assert_uint(block_at(&bench, 4)[0], ==, 0);
+
+    // UID octet 0 is 04. The reader sends its first three bits, a one last. The card
+    // sends five zeros, and parity as if that one had not been there.
+    for(unsigned skips = 0; skips < 2; skips++) {
+        bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.damage_ends_session = skips});
+        dfc_mfc_field_off(&bench.card);
+        munit_assert_true(wake(&bench, 0x26));
+        DfcTypeAFrame split = {.data = {0x93, 0x23, 0x04}, .bits = 19, .parity_unknown = true};
+        dfc_mfc_exchange(&bench.card, &split, &bench.reply);
+        munit_assert_uint(bench.reply.bits, ==, 37);
+        munit_assert_uint(bench.reply.data[0], ==, 0);
+        munit_assert_uint(dfc_type_a_parity_bit(&bench.reply, 0), ==, skips);
+    }
+    return MUNIT_OK;
+}
+
 // The captures cover an open backdoor. These are the ways it stays shut.
 static MunitResult test_backdoor_closed(const MunitParameter params[], void* data) {
     (void)params;
@@ -596,6 +634,7 @@ static MunitTest tests[] = {
     {"/trailer-writes", test_trailer_writes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/backdoor-key", test_backdoor_key, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/loose-opcodes", test_loose_opcodes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/damage-ends-session", test_damage_ends_session, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/backdoor-closed", test_backdoor_closed, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/arbitrary-frames", test_arbitrary_frames, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
