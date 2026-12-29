@@ -1,0 +1,48 @@
+# Full capture retained. Native replay first differs at original line 29: the reader does not accept the card's reply
+replayable: false
+name: EV3 8K Proxmark3 format enabled rid80 native proximity without virtual selection in rounds 3+5
+case-id: hardware-physical-ev3-8k-pm3-format-enabled-rid80-native-rounds-2-3
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 04BC5E32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-pc-mandatory: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 80D1C166 ATQA 0304 SAK 20 ATS 067577810280
+inject-random D1C166
+scan
+exchange native 6A => 0B
+inject-random 6B0346A358E0ABA4
+exchange native F0 => 9001032000
+exchange native F203000102 => 6B0346
+exchange native F2050304050607 => A358E0ABA4
+exchange native FD09621A61ED99548F => 903C219AFF56CD910C
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 807B46A5 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 7B46A5
+scan
+inject-random 79DC2F29803AF870
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F200000908000102030405060700 => 79DC2F29803AF8709190
+exchange native-apdu 90FD0000085BEA540E23FF890400 => E2F3DDF958F71D909190
+inject-random F829D1FFAAEC57998E2C212859AA27BD
+inject-random 17423E14
+exchange native-apdu 9071000002000000 => 51C7531CC9B38E2CFE7C6FF795C3D87391AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446E32DADE4C64595753D3AE9AAFBFF3BFD00 => CE8390C24B19E6AC307AE7B03CD872D75B00BEF048D634685DBD81BE2981E6BC9100
+exchange native-apdu 9051000008248B9937C68A549E00 => A6B281E473F64F9C2D2D639766FD2029AB757BBD3BF2F74B9100
+exchange native-apdu 906A0000086446E42A3C2608A700 => FC9FD3CD618320AE9100

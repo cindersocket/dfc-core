@@ -9970,6 +9970,818 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_final_metadata.vec",
+      "sha256": "575307996c36ddf149aae823288647484854efeceff837b6c2e01a805e1f6978",
+      "size": 2987,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled final metadata with and without proximity under Random ID",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-final-metadata",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_final_signature.vec",
+      "sha256": "84c9c2c36e6404b2ae3f24b514dadb9acab00b18a8835dff7f064c5d176b8a04",
+      "size": 3256,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled final signature with and without proximity under Random ID",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-final-signature",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_final_version.vec",
+      "sha256": "13bb8544d5561865d4095254c5abe4377bd293776fca1375989236dabbd6e5ce",
+      "size": 3227,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled final version with and without proximity under Random ID",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-final-version",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 40
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_iso_ordinary.vec",
+      "sha256": "1d7a6581e1cfefd6def05754b6cfa9702a1d1f8c670a24bc3e19c822ae00508e",
+      "size": 9762,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 Random ID and mandatory proximity ISO file access with native readback ordinary",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-iso-ordinary",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 158
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_iso_reader.vec",
+      "sha256": "3ea229c984ef967d70d454721072cda7be864c5dd738e38a4a146686da467e5c",
+      "size": 10176,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 Random ID and mandatory proximity ISO file access with native readback reader",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-iso-reader",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 164
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_iso_tmac.vec",
+      "sha256": "f1a5f3375c7247a792d99ea92dca7fbd7371e8801cd0bb8158567c0cdcd5dc58",
+      "size": 10172,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 Random ID and mandatory proximity ISO file access with native readback tmac",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-iso-tmac",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 164
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_live_local_disabled.vec",
+      "sha256": "88abf35030827cdfc596ecaeb0ffdf5fdee0d87ea24a0dd555d7edbe5048f8f7",
+      "size": 10346,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format with live delegated application local format disabled",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-live-local-disabled",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 131
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_live_local_enabled.vec",
+      "sha256": "2f0eb65dab7d22a8822a7b6cd91a4403f70d6caed4370ada61a908a2b27c6663",
+      "size": 9884,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format with live delegated application local format enabled",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-live-local-enabled",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 125
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_recover_backup.vec",
+      "sha256": "5ff9b5dbfe7c0bf9d45b03309b28b12fd883dfa4ab320454f64605c57a28028a",
+      "size": 7365,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 mandatory proximity storage exhaustion and format recovery for backup",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-recover-backup",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 96
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_recover_standard.vec",
+      "sha256": "11afe3f9eadc5db672e907b907fc619409da942bce5e6f767dc8db3919f1b5fc",
+      "size": 7356,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 mandatory proximity storage exhaustion and format recovery for standard",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-recover-standard",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 96
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_backup_enc.vec",
+      "sha256": "20e662c2fa9798ab6c8512bced73f32e1ffbc88c3866564c2422334d7c5f9d36",
+      "size": 10015,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 enc backup commit abort and pending write across reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-backup-enc",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 137
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_backup_mac.vec",
+      "sha256": "e151cac738558cb18a61f2d8a74bd8ee7ae260a7c059808d2e50d3b46b4bc32e",
+      "size": 9871,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 mac backup commit abort and pending write across reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-backup-mac",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 137
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_backup_plain.vec",
+      "sha256": "25831fbdd59dc36235132c51b227c7f2a0a0b6ab6fdc4e0fda13c0930b8e2006",
+      "size": 9683,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 plain backup commit abort and pending write across reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-backup-plain",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 137
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_dual_enc.vec",
+      "sha256": "4badc01c8443d601eb8ea8b055c8a1d60e08354fa8e98359a1996194be339a91",
+      "size": 25292,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 two application backup value and records after commit abort and field loss enc",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-dual-enc",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 320
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_dual_mac.vec",
+      "sha256": "3325ab25215c30a04cb5923c3a9d3259032308608dae1b5093bb7b652a7c0e5b",
+      "size": 24140,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 two application backup value and records after commit abort and field loss mac",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-dual-mac",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 320
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_dual_plain.vec",
+      "sha256": "5a5bfbd8e075ca5c0c62a47c0a2b29bc64f3121b9746aa45f78126ede45a47c1",
+      "size": 22608,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 two application backup value and records after commit abort and field loss plain",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-dual-plain",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 320
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_format.vec",
+      "sha256": "4cae4963969fe27cba0ce1b6e578c535fbabb9506ef3a20f39b2770f6a862979",
+      "size": 3462,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 PICC format and directory after reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-format",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 43
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_native_rounds_1_8.vec",
+      "sha256": "fdc38a23d92cdaef660d420a1b3e847d65ebdf6b69e8be2613322c3896a08c72",
+      "size": 2018,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 native proximity without virtual selection in rounds 8",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-native-rounds-1-8",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 22
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_native_rounds_2_3.vec",
+      "sha256": "8076b06bbdefa978fb02a659d971a29b258ffcb545822fc52b2068405457587b",
+      "size": 2045,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 native proximity without virtual selection in rounds 3+5",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-native-rounds-2-3",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 23
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_native_rounds_2_4.vec",
+      "sha256": "47ef8f8bf2cdb0dca36196284c75dad42774f8667413142bcba7612dfa069afb",
+      "size": 2045,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 native proximity without virtual selection in rounds 4+4",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-native-rounds-2-4",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 23
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_native_rounds_2_7.vec",
+      "sha256": "f63284e8d4a9bc047cb2ca7aa4872c9382915202c07db3f9e9661cf202874e68",
+      "size": 2045,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 native proximity without virtual selection in rounds 7+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-native-rounds-2-7",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 23
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_native_rounds_4_2.vec",
+      "sha256": "3f7171dcbf016a1c9fece2e39f315ee2ed49497953cc8fdc6fe5622eae2fa9f1",
+      "size": 2099,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 native proximity without virtual selection in rounds 2+2+2+2",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-native-rounds-4-2",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 25
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_native_rounds_8_1.vec",
+      "sha256": "f03ac03bf16fc9e8fbdae734e61e5b3a5067e7da500471f85f448c54410e1a6e",
+      "size": 2071,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 native proximity without virtual selection in rounds 1+1+1+1+1+1+1+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-native-rounds-8-1",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 29
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_rounds_1_8.vec",
+      "sha256": "b264de41d96064a70560ae844ccbe10d99bf2e911ccc9bbe2f6baa102f5cc694",
+      "size": 1599,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 mandatory proximity rounds 8",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-rounds-1-8",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 15
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_rounds_2_3.vec",
+      "sha256": "b0634842dad49e3af6716c3e96195967ddd4d7221a40546c0428aff20701718c",
+      "size": 1645,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 mandatory proximity rounds 3+5",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-rounds-2-3",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 16
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_rounds_2_4.vec",
+      "sha256": "547e5fb49d515e7060b8c269d94f09b3426eb58cf4076616fd041fa632333bfe",
+      "size": 1645,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 mandatory proximity rounds 4+4",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-rounds-2-4",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 16
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_rounds_2_7.vec",
+      "sha256": "a1629e969f0ed4e7e4efd6296fe565d62c8f630ea3733a7b2bc7050e861ccb4f",
+      "size": 1645,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 mandatory proximity rounds 7+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-rounds-2-7",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 16
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_rounds_4_2.vec",
+      "sha256": "5b1c30ed22da687a1274d40f2552ff8d46a71377d677b7ca8622da14029351be",
+      "size": 1737,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 mandatory proximity rounds 2+2+2+2",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-rounds-4-2",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 18
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_rounds_8_1.vec",
+      "sha256": "e9767836475033adb6b3eb8ba8804482affc37838d78c4608215cce8fe11d4fb",
+      "size": 1921,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid08 mandatory proximity rounds 1+1+1+1+1+1+1+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid08-rounds-8-1",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 22
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_backup_enc.vec",
+      "sha256": "9e69e58b041a0bb604f6e429bb3413585a5f973a21dcb0c8b77e7601a46ae2ea",
+      "size": 10015,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 enc backup commit abort and pending write across reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-backup-enc",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 137
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_backup_mac.vec",
+      "sha256": "3fc40e3eec45263a57b615e4dcfcf18d0f107a57c13470cb89a5432dfa307acd",
+      "size": 9871,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 mac backup commit abort and pending write across reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-backup-mac",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 137
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_backup_plain.vec",
+      "sha256": "e968ef01bd417610d2540c5a78a9b07cb41d2681d75ab54d31343bf29529edb2",
+      "size": 9683,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 plain backup commit abort and pending write across reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-backup-plain",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 137
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_dual_enc.vec",
+      "sha256": "5750ad0aac1a00417b6a9da91a3142c00e640ec376dcef6851c51810a5a2b571",
+      "size": 25292,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 two application backup value and records after commit abort and field loss enc",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-dual-enc",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 320
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_dual_mac.vec",
+      "sha256": "5e5292e8fcedc4ab9e81b09b6b78fbca8d6212f087776d61bd3412c5dbff28e3",
+      "size": 24140,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 two application backup value and records after commit abort and field loss mac",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-dual-mac",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 320
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_dual_plain.vec",
+      "sha256": "2749db809ecfe3f2a36c593e5f5ebaf98818ad4fa5d1013571cb37f08d30111d",
+      "size": 22608,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 two application backup value and records after commit abort and field loss plain",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-dual-plain",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 320
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_format.vec",
+      "sha256": "f298d1640b2fca6db14ccbbefacf31167de2b8f3cefd3021131c1d44bdba2606",
+      "size": 3462,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 PICC format and directory after reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-format",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 43
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_native_rounds_1_8.vec",
+      "sha256": "ec913bbe2b0fb06fa25e1ea967fd611893ed4a17dc70330ac9c0d3b3dbddf0fd",
+      "size": 2018,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 native proximity without virtual selection in rounds 8",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-native-rounds-1-8",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 22
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_native_rounds_2_3.vec",
+      "sha256": "569c6b315aff502bed3e451fa5b9ae869c400b2652b223cc469a4c04523c54ad",
+      "size": 2045,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 native proximity without virtual selection in rounds 3+5",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-native-rounds-2-3",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 23
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_native_rounds_2_4.vec",
+      "sha256": "b4edba24e591999ae0b8655b23efda9a791d405c9659185f37b6de2a50e844be",
+      "size": 2045,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 native proximity without virtual selection in rounds 4+4",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-native-rounds-2-4",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 23
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_native_rounds_2_7.vec",
+      "sha256": "ee8678395fca94275b0a033c4b85603eb8a2978f7d15735a2e1a1f3f92e58652",
+      "size": 2045,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 native proximity without virtual selection in rounds 7+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-native-rounds-2-7",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 23
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_native_rounds_4_2.vec",
+      "sha256": "dbd3c7dd1451755d01d41b6ac3158002ebe3ce9ae10b112641fd6fb15d83376c",
+      "size": 2099,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 native proximity without virtual selection in rounds 2+2+2+2",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-native-rounds-4-2",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 25
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_native_rounds_8_1.vec",
+      "sha256": "0b7fb053810f8247ce08f7ac187b67033a1d42f3d0c7d6e6ef94495a625d8870",
+      "size": 2071,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 native proximity without virtual selection in rounds 1+1+1+1+1+1+1+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-native-rounds-8-1",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 29
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_rounds_1_8.vec",
+      "sha256": "fe6d84067b05b2a25bb295c0b00929ff4f091dfdbb2e73cf012277aa441faf3a",
+      "size": 1599,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 mandatory proximity rounds 8",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-rounds-1-8",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 15
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_rounds_2_3.vec",
+      "sha256": "56a4ed602708af9ce638471f41b5413dfbc8cdb5b50d1d0e4ab05d63fe8b6ab2",
+      "size": 1645,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 mandatory proximity rounds 3+5",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-rounds-2-3",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 16
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_rounds_2_4.vec",
+      "sha256": "70d0beb8dde4d3436303dc9fb77dc2fffe7ff66031bf5d2356a4fd90009e21b6",
+      "size": 1645,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 mandatory proximity rounds 4+4",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-rounds-2-4",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 16
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_rounds_2_7.vec",
+      "sha256": "92cb2a2da9b9974278e182c0d986d82fecbfc8ffb2c1c8e93f1bc9eb7e1ea1e2",
+      "size": 1645,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 mandatory proximity rounds 7+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-rounds-2-7",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 16
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_rounds_4_2.vec",
+      "sha256": "4086418fad4e505c65a90a799b659e78ab9613d9f9682656288e26dfff407e87",
+      "size": 1737,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 mandatory proximity rounds 2+2+2+2",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-rounds-4-2",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 18
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_rounds_8_1.vec",
+      "sha256": "e3515b5ecd73616c46d94ced55bc4a79c15628425e7a41bceac35bcefb57873c",
+      "size": 1921,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled rid80 mandatory proximity rounds 1+1+1+1+1+1+1+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-rid80-rounds-8-1",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 22
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_signature_compare.vec",
+      "sha256": "7edaa3dcb1dcaac5a3e8e802006ae4278fe229ff455a13d1d347a6ca73345b24",
+      "size": 4794,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 protected signature comparison across proximity resets and selector refusal",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-signature-compare",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 57
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_signed_mac.vec",
+      "sha256": "70991304d78ceb69840fc66b3e46a9d0eb0485150f26afe0e09eb509608d339b",
+      "size": 2563,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 Random ID signature read after authentication mac",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-signed-mac",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 26
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_signed_plain.vec",
+      "sha256": "5e29c51427efa280c7835d8733277f9a66485f3925e7a8117019bf02c1535936",
+      "size": 2517,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 Random ID signature read after authentication plain",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-signed-plain",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 26
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_signed_uid_then_mac.vec",
+      "sha256": "3decdef31e63730d7f7536e3a0b02988159d0ff2747247546b48570714507d8f",
+      "size": 2639,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 Random ID signature read after authentication uid then mac",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-signed-uid-then-mac",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 26
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_signed_uid_then_plain.vec",
+      "sha256": "0fe09690912c6cf05e8b404204d3ecfe26a952a1aa7ce7a2dc53241258108b49",
+      "size": 2593,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 Random ID signature read after authentication uid then plain",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-signed-uid-then-plain",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 26
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_slot_32.vec",
+      "sha256": "0de2e2585d5952eceee622058038d27e23a751e22c3529660544d2f6edcfe209",
+      "size": 23650,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 delegated slot versions and local versus PICC format under mandatory proximity quota 32",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-slot-32",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 307
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_slot_8.vec",
+      "sha256": "49359a82c1e5f1c77add7b6841c0b0016189747ba15d178f7c368cf217737bee",
+      "size": 23648,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 delegated slot versions and local versus PICC format under mandatory proximity quota 8",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-slot-8",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 307
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_slot_96.vec",
+      "sha256": "02326dd04737d47f4c5d0ad48ed94a04835113450395577bfff4ec32ab4baaca",
+      "size": 23650,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 delegated slot versions and local versus PICC format under mandatory proximity quota 96",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-slot-96",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 307
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_to08.vec",
+      "sha256": "57daf5fd0d2ba67f62808dcdacb2653f156b1e9fb1afea31006643136d622c68",
+      "size": 2971,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled to08 configuration and authenticated UID after field loss",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-to08",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 36
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_to80.vec",
+      "sha256": "66f83adb47204058df80ad362b50eb8992f5bcad46dc4e10a517a2fabf1bec3b",
+      "size": 2971,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 format enabled to80 configuration and authenticated UID after field loss",
+        "case-id": "hardware-physical-ev3-8k-pm3-format-enabled-to80",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 36
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev3_8k_pm3_iso_ordinary.vec",
       "sha256": "0606899c65a32cf611d344838101e538d30a68b5f2e4ffa7bbfd07dd7adcd251",
       "size": 11114,
@@ -12417,6 +13229,468 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 183
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_app_limit_0f01.vec",
+      "sha256": "dd78ebcc963a2d68fcf09fa2e0d25ac26efc32a3e1847a314a99e934d5f6cb94",
+      "size": 6413,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 zero free bytes deleting absent and present applications then formatting",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-app-limit-0f01",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 111
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_backup_application_only.vec",
+      "sha256": "688a784656ca2e3390fa5c5bda38e9fe2a3bb69c92274f22ed60a9fd9406cae5",
+      "size": 4047,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage after backup allocation twice with application only then PICC format",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-backup-application-only",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 68
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_backup_file_first.vec",
+      "sha256": "83f1eb493e7232d5bf00de6dcd2176cdfc61d5858c9e7e3e0f9f646514bdb9e1",
+      "size": 4508,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage after backup allocation twice with file first then PICC format",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-backup-file-first",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 72
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_backup_limit_3984.vec",
+      "sha256": "190404683df6feb97b872a5dea2430869f0d50110dfe48b72a8d41f7f3470b5d",
+      "size": 4910,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage boundary backup 3984 bytes with deletion and format retry",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-backup-limit-3984",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 83
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_backup_limit_4016.vec",
+      "sha256": "412f95fe116376df8605d671b7c7d9342b9309f471f03bc22cd629dfd5da28ae",
+      "size": 4596,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage boundary backup 4016 bytes with deletion and format retry",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-backup-limit-4016",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 79
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_backup_limit_4017.vec",
+      "sha256": "823e7e33ffb0128e4ab74585a5a6b87ebc9c0672ca687dda2f8b8822e0419a49",
+      "size": 4596,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage boundary backup 4017 bytes with deletion and format retry",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-backup-limit-4017",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 79
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_before_format.vec",
+      "sha256": "4a6b3c974754f9fbecab9503e3e056fce0e3ba81fbaa0940f1e2ce920b8f522c",
+      "size": 1762,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 empty factory format unauthenticated and authenticated with free memory after RF reset",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-before-format",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 24
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_cyclic_application_only.vec",
+      "sha256": "e5774899ebfb7f606b7359208e21b52096a4e58498c28398c50822e4fe455b9e",
+      "size": 4059,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage after cyclic allocation twice with application only then PICC format",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-cyclic-application-only",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 68
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_cyclic_file_first.vec",
+      "sha256": "8bc86d18ae0b76a7a5c946ba6fb35c7d98f8a523af246a31c879402e4061775f",
+      "size": 4520,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage after cyclic allocation twice with file first then PICC format",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-cyclic-file-first",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 72
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_factory.vec",
+      "sha256": "4fb9567cb3f8be27b42b7a1016571c89f010c14e76ccb0c895fef30ccbbb88ab",
+      "size": 1484,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 factory identity manufacturing bytes and signature on the storage recovery fob",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-factory",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 15
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_limits_backup_bytes.vec",
+      "sha256": "3373422c9ffdf84aa7cde90dd800753eabbe586944dffa5ca0cbca5b265bdf76",
+      "size": 9372,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 exact backup bytes allocation boundary after independent formats",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-limits-backup-bytes",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 171
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_limits_cyclic_count.vec",
+      "sha256": "389cfe4a694024cdce53660fee7de0125b2c28beb1e9f4ada3ca445f70154ab6",
+      "size": 7884,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 exact cyclic count allocation boundary after independent formats",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-limits-cyclic-count",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 141
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_limits_cyclic_size.vec",
+      "sha256": "18cfbc27eba78d40d7bdeb62f50051f36d186cacf1a7d2474bec5db6123fa14a",
+      "size": 11737,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 exact cyclic size allocation boundary after independent formats",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-limits-cyclic-size",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 216
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_limits_linear_count.vec",
+      "sha256": "4b78c29431cac4e9e0b14b92dbd16d55f563be62c19fbd83049941d20b701d94",
+      "size": 7884,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 exact linear count allocation boundary after independent formats",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-limits-linear-count",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 141
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_limits_linear_size.vec",
+      "sha256": "069d6510cc976b210f6fb96b61c918ce32d07cb133f6bceebefd00ca16367f68",
+      "size": 11737,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 exact linear size allocation boundary after independent formats",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-limits-linear-size",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 216
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_linear_application_only.vec",
+      "sha256": "bd1ae45ccd413a57c6a9853fe9d9b822ce1edae5d10a2fd1b886564c03e7b933",
+      "size": 4059,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage after linear allocation twice with application only then PICC format",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-linear-application-only",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 68
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_linear_file_first.vec",
+      "sha256": "218c7a2d6315518df43d298aeb49c6707489b479f41b415fee3f811ef40f6010",
+      "size": 4520,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage after linear allocation twice with file first then PICC format",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-linear-file-first",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 72
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_new_app_limit_0f01.vec",
+      "sha256": "9cadcb935d11e75657ccbda16f7e4724634f40d4d335225c0f2f4f5ba59ba27e",
+      "size": 11507,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 application allocation after deletion with key settings 0F01 and 32 through 160 free bytes",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-new-app-limit-0f01",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 209
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_new_app_limit_0f41.vec",
+      "sha256": "40a15ceb65b54a2bfc82c5eec2003ddf8705a3be733f50472fda5c18437d3d3e",
+      "size": 11507,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 application allocation after deletion with key settings 0F41 and 32 through 160 free bytes",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-new-app-limit-0f41",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 209
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_new_app_limit_0f81.vec",
+      "sha256": "12f08db80acc09bc6a0485859821ab5413c6b6b59e9e22d160037ce53dab9399",
+      "size": 11507,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 application allocation after deletion with key settings 0F81 and 32 through 160 free bytes",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-new-app-limit-0f81",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 209
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_new_app_limit_0f83.vec",
+      "sha256": "d959a0079374be98e358fda87ea4d4c5132e14712d8dec51a2be144ca2540857",
+      "size": 11120,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 application allocation after deletion with key settings 0F83 and 32 through 160 free bytes",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-new-app-limit-0f83",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 202
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_random_aes.vec",
+      "sha256": "edb05091f47fef7ba55129d9fda8e6b8478dbd84f67eb540cb326d8ffe34df0e",
+      "size": 4012,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 Random ID backup commit abort and RF loss with aes application before proximity",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-random-aes",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 69
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_random_before_pc.vec",
+      "sha256": "aec5fe7458931f92cc0927166fd0d307b31a4148763b10131c9014e97d4375a3",
+      "size": 5966,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 Random ID in both prefix modes before proximity with file retention and format",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-random-before-pc",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 104
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_random_d40.vec",
+      "sha256": "c8e20c10898856b948dfb07e6683e08f2de0907666ddb2cebd4743733f0b2d2a",
+      "size": 4012,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 Random ID backup commit abort and RF loss with d40 application before proximity",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-random-d40",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 69
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_random_iso3.vec",
+      "sha256": "27a7cf0d4a659e0801cedba595f4c83efc8420b9dfcf7afc2311191e45291ff7",
+      "size": 4014,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 Random ID backup commit abort and RF loss with iso3 application before proximity",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-random-iso3",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 69
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_require_pc_random.vec",
+      "sha256": "4d792ae3a4ad9947b41f2668f0f5a2d924db68d22eebc707105d30f972e87a5b",
+      "size": 6156,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 require proximity with Random ID already active and format still enabled",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-require-pc-random",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 82
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_standard_application_only.vec",
+      "sha256": "d1ea73d56dcf7031f5d8bf414b3c4f29fdad228a926575c8852830710269be8e",
+      "size": 4038,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage after standard allocation twice with application only then PICC format",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-standard-application-only",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 68
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_standard_file_first.vec",
+      "sha256": "5f7f6559e3e6f39c472f326fea1eae387eacfd22280e11f929e17757b9f96cd4",
+      "size": 4499,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage after standard allocation twice with file first then PICC format",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-standard-file-first",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 72
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_standard_limit_8000.vec",
+      "sha256": "3858739bbc6456f7005aa7cec1a5b5fc02b45d2f5fd17efe28d41d6e55b04adc",
+      "size": 4861,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage boundary standard 8000 bytes with deletion and format retry",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-standard-limit-8000",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 82
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_standard_limit_8032.vec",
+      "sha256": "5ba3f1dc1be7d8734d598bec3fe1643056584b605e4e308cc8af7a6bd41e8e03",
+      "size": 4861,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage boundary standard 8032 bytes with deletion and format retry",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-standard-limit-8032",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 82
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_standard_limit_8033.vec",
+      "sha256": "98b3f78d93e6d1e4fb982278409a4f68d9045dc73ecff38ad6b66b93e533668d",
+      "size": 4587,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage boundary standard 8033 bytes with deletion and format retry",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-standard-limit-8033",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 79
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_value_application_only.vec",
+      "sha256": "7d24407d5cdb8899ec7e217852b4688327ab6441b0fb1a77bea21be93a85497f",
+      "size": 4076,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage after value allocation twice with application only then PICC format",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-value-application-only",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 68
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_reuse_value_file_first.vec",
+      "sha256": "db7e1b22eb13bf7e7fcf4a80884e0a32891dab93907697e66581889eda397adb",
+      "size": 4537,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 storage after value allocation twice with file first then PICC format",
+        "case-id": "hardware-physical-ev3-8k-pm3-reuse-value-file-first",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 72
       }
     },
     {

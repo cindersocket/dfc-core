@@ -2168,12 +2168,6 @@
     },
     {
       "file": "dfc_credential.c",
-      "function": "dfc_credential_forget_delegated_slot",
-      "category": "capture-derived",
-      "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."
-    },
-    {
-      "file": "dfc_credential.c",
       "function": "dfc_credential_keep_delegated_slot",
       "category": "capture-derived",
       "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."

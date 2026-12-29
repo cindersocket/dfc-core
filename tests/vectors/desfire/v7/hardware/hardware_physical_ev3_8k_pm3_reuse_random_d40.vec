@@ -1,0 +1,90 @@
+name: EV3 8K Proxmark3 Random ID backup commit abort and RF loss with d40 application before proximity
+case-id: hardware-physical-ev3-8k-pm3-reuse-random-d40
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: auth-iso,backup-files
+uid: 04BC5E32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 08E5F2CE ATQA 0304 SAK 20 ATS 067577810280
+inject-random E5F2CE
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 390B39BCAEC1CB53
+exchange native-apdu 901A0000010000 => F077C2CF236E0AE691AF
+exchange native-apdu 90AF0000104F15F095C0271EE1547C843490A7B5AC00 => E4C2903A515DE70D9100
+exchange native-apdu 9051000000 => D2D7809CF241582631A48935666BAAC89100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F0300 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CB0000070100EEEE20000000 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 903D00000B010000000400001122334400 => 9100
+exchange native-apdu 90C7000000 => 9100
+field-off
+# Proxmark3 reader UID 08C6BBED ATQA 0304 SAK 20 ATS 067577810280
+inject-random C6BBED
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 98F9B5D0B656F650
+exchange native-apdu 901A0000010000 => BCCC66D8DDD992DA91AF
+exchange native-apdu 90AF0000102AC415728773E59ECEE037BF7BBAFE3700 => 71DD374CE93194599100
+exchange native-apdu 9051000000 => AD4F7D27C17E84621ADAFECAF2E0397C9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90BD0000070100000004000000 => 112233449100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 903D00000B010000000400005566778800 => 9100
+exchange native-apdu 90A7000000 => 9100
+field-off
+# Proxmark3 reader UID 08703D32 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 703D32
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 7FAFAB17081F7E3B
+exchange native-apdu 901A0000010000 => C3DB13CE2407FFCC91AF
+exchange native-apdu 90AF00001022041F8584A1F4827C5B6426C5212BE800 => 46F540D2E2E50E3A9100
+exchange native-apdu 9051000000 => D9B76585083E08DA5FF24ECA9C77C36A9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90BD0000070100000004000000 => 112233449100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 903D00000B010000000400005566778800 => 9100
+field-off
+# Proxmark3 reader UID 08485ADC ATQA 0304 SAK 20 ATS 067577810280
+inject-random 485ADC
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 4A69EB26F7B3F41F
+exchange native-apdu 901A0000010000 => 4C7CA92174F2D48591AF
+exchange native-apdu 90AF000010233A77E349092138676BB28B18EA046700 => 57A0B6B1282B624E9100
+exchange native-apdu 9051000000 => B9E93316775EF09B241818A4205CA9879100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90BD0000070100000004000000 => 112233449100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random EFAE130CC3708793
+exchange native-apdu 901A0000010000 => C8D239A89534B42E91AF
+exchange native-apdu 90AF000010522D2AC078960219A676F1665CC7826B00 => 6B8304BE9CCA51A29100
+exchange native-apdu 90FC000000 => C5EACCDC3D2F9F6F9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+field-off
+# Proxmark3 reader UID 0808F876 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 08F876
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random A79658FE37499A3F
+exchange native-apdu 901A0000010000 => ACA7786686D8970291AF
+exchange native-apdu 90AF000010C002797BAAD5961AD8D1E04E482CC7C600 => 1EFF18AE1F4A1E539100
+exchange native-apdu 9051000000 => DF8437CEFC1BA7217F7D3805ED0A471E9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 906E000000 => 0020009100
