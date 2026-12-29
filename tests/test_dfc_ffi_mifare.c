@@ -1,8 +1,10 @@
 // The flat MIFARE interface, and through it the interface shared by the families.
 // Card behaviour has its own suites. This covers what the wrapper adds.
+#include <stdio.h>
 #include <string.h>
 
 #include "dfc_ffi_mifare.h"
+#include "dfc_file.h"
 #include "dfc_mifare.h"
 #include "munit.h"
 
@@ -369,7 +371,113 @@ static MunitResult test_interface(const MunitParameter params[], void* data) {
 
 #define TEST(path, function) {path, function, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL}
 
+static size_t read_example(const char* name, uint8_t* out, size_t capacity) {
+    char path[128];
+    snprintf(path, sizeof(path), "../examples/credentials/%s", name);
+    FILE* file = fopen(path, "rb");
+    munit_assert_not_null(file);
+    size_t length = fread(out, 1, capacity, file);
+    fclose(file);
+    munit_assert_size(length, >, 0);
+    return length;
+}
+
+// Either encoding loads the same card, which saves as the files it came from.
+static MunitResult test_files(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const struct {
+        const char* name;
+        uint32_t type;
+        uint8_t card_type;
+    } examples[] = {
+        {"v8-mini", DFC_FFI_MIFARE_MINI, 0x10},
+        {"v8-classic-1k", DFC_FFI_MIFARE_CLASSIC_1K, 0x11},
+        {"v8-classic-1k-clone", DFC_FFI_MIFARE_CLASSIC_1K, 0x11},
+        {"v8-classic-4k-partial", DFC_FFI_MIFARE_CLASSIC_4K, 0x12},
+        {"v8-ultralight", DFC_FFI_MIFARE_ULTRALIGHT, 0x20},
+        {"v8-ultralight-c", DFC_FFI_MIFARE_ULTRALIGHT_C, 0x21},
+        {"v8-ultralight-ev1", DFC_FFI_MIFARE_ULTRALIGHT_EV1, 0x22},
+        {"v8-ultralight-aes", DFC_FFI_MIFARE_ULTRALIGHT_AES, 0x23},
+        {"v8-plus", DFC_FFI_MIFARE_PLUS, 0x30},
+    };
+    static uint8_t files[2][32768], out[32768];
+    size_t lengths[2], length;
+    char name[64];
+    DfcFfiFileInfo info;
+    DfcFfiError error;
+    DfcFfiMifare* card;
+    for(size_t i = 0; i < sizeof(examples) / sizeof(examples[0]); i++) {
+        for(size_t text = 0; text < 2; text++) {
+            snprintf(name, sizeof(name), "%s.%s", examples[i].name, text ? "dfc" : "dfcb");
+            lengths[text] = read_example(name, files[text], sizeof(files[text]));
+        }
+        for(size_t text = 0; text < 2; text++) {
+            munit_assert_int32(
+                dfc_ffi_mifare_probe_file(files[text], lengths[text], &info), ==, DFC_FFI_OK);
+            munit_assert_uint8(info.is_text, ==, text);
+            munit_assert_uint8(info.version, ==, 8);
+            munit_assert_uint8(info.card_type, ==, examples[i].card_type);
+            munit_assert_int32(
+                dfc_ffi_mifare_load(files[text], lengths[text], NULL, NULL, &card, &error),
+                ==,
+                DFC_FFI_OK);
+            uint32_t type = 99;
+            munit_assert_int32(dfc_ffi_mifare_type(card, &type), ==, DFC_FFI_OK);
+            munit_assert_uint32(type, ==, examples[i].type);
+            munit_assert_int32(dfc_ffi_mifare_encode(card, NULL, 0, &length), ==, DFC_FFI_OK);
+            munit_assert_size(length, ==, lengths[0]);
+            munit_assert_int32(
+                dfc_ffi_mifare_encode(card, out, length - 1, &length),
+                ==,
+                DFC_FFI_BUFFER_TOO_SMALL);
+            munit_assert_int32(
+                dfc_ffi_mifare_encode(card, out, sizeof(out), &length), ==, DFC_FFI_OK);
+            munit_assert_memory_equal(length, out, files[0]);
+            munit_assert_int32(dfc_ffi_mifare_write_text(card, NULL, 0, &length), ==, DFC_FFI_OK);
+            munit_assert_size(length, ==, lengths[1]);
+            munit_assert_int32(
+                dfc_ffi_mifare_write_text(card, (char*)out, length - 1, &length),
+                ==,
+                DFC_FFI_BUFFER_TOO_SMALL);
+            munit_assert_int32(
+                dfc_ffi_mifare_write_text(card, (char*)out, length, &length), ==, DFC_FFI_OK);
+            munit_assert_memory_equal(length, out, files[1]);
+            dfc_ffi_mifare_free(card);
+
+            if(text) {
+                files[1][lengths[1] / 2] = '\n'; // Cuts a line in two
+                munit_assert_int32(
+                    dfc_ffi_mifare_load(files[text], lengths[text], NULL, NULL, &card, &error),
+                    ==,
+                    DfcModelMalformed);
+                munit_assert_null(card);
+                munit_assert_uint32(error.line, !=, 0);
+            }
+            munit_assert_int32(
+                dfc_ffi_mifare_load(files[text], 20, NULL, NULL, &card, &error), !=, DFC_FFI_OK);
+            munit_assert_null(card);
+            munit_assert_char(error.message[0], !=, '\0');
+        }
+    }
+    // A DESFire card is recognised, and left to its own loader.
+    lengths[0] = read_example("v8-minimal.dfcb", files[0], sizeof(files[0]));
+    munit_assert_int32(dfc_ffi_mifare_probe_file(files[0], lengths[0], &info), ==, DFC_FFI_OK);
+    munit_assert_uint8(info.card_type, ==, 3);
+    munit_assert_int32(
+        dfc_ffi_mifare_load(files[0], lengths[0], NULL, NULL, &card, NULL),
+        ==,
+        DfcModelUnsupported);
+    munit_assert_int32(
+        dfc_ffi_mifare_load(NULL, 0, NULL, NULL, &card, &error), ==, DFC_FFI_INVALID_ARGUMENT);
+    munit_assert_int32(dfc_ffi_mifare_probe_file(files[0], 3, &info), ==, DfcModelCapacity);
+    munit_assert_int32(
+        dfc_ffi_mifare_encode(NULL, NULL, 0, &length), ==, DFC_FFI_INVALID_ARGUMENT);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/files", test_files, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     TEST("/types", test_types),
     TEST("/every-shape", test_every_shape),
     TEST("/bad-options", test_bad_options),

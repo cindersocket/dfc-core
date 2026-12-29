@@ -16,7 +16,7 @@ def declared_exports() -> set[str]:
 
 
 def definition_files(name: str) -> list[Path]:
-    pattern = re.compile(rf"^[A-Za-z_][^\n]*\b{re.escape(name)}\s*\(", re.MULTILINE)
+    pattern = re.compile(rf"^[A-Za-z_][^\n]*(?:\n    )?\b{re.escape(name)}\s*\(", re.MULTILINE)
     return [
         path
         for path in sorted((ROOT / "ffi").glob("dfc_ffi*.c"))

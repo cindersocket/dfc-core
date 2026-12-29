@@ -28,8 +28,33 @@ DFC_CDEFINES, DFC_CORE_LIBRARY = dfc["dfc_core"](app_root)
 ```
 
 Use `dfc_core_text_codec(app_root)` for a text plugin and pass the same
-`DFC_CDEFINES` list to both the application and plugin. Add application
-capacity overrides to that list before creating the app. The package does not
+`DFC_CDEFINES` list to both the application and plugin.
+
+An application that loads one card at a time can build a plugin for each kind
+instead. `dfc_core_plugin(app_root, name)` returns the definitions and private
+libraries of one, tiny-crypto-c included:
+
+| Name | Cards |
+| --- | --- |
+| `desfire` | DESFire EV1 to EV3 |
+| `classic` | MIFARE Classic 1K and 4K, and Mini |
+| `ultralight` | MIFARE Ultralight and Ultralight EV1 |
+| `ultralight_c` | MIFARE Ultralight C |
+| `ultralight_aes` | MIFARE Ultralight AES |
+| `plus` | MIFARE Plus |
+| `text` | Converts `.dfc` text to and from `.dfcb` for all of them |
+
+```python
+defines, libraries = getattr(dfc, "dfc_core_plugin")(app_root, "classic")
+```
+
+Each plugin is complete on its own, so exchange `.dfcb` octets with it and never a
+model. `dfc_file_probe` tells from the first octets of a file which plugin it needs.
+A Flipper answers the wake-up and anticollision in hardware. Call
+`dfc_mifare_select` to bring a MIFARE card to the same point and to learn the UID,
+ATQA and SAK to set.
+
+Add application capacity overrides to that list before creating the app. The package does not
 provide a Flipper hardware port; the consuming app supplies the `DfcPort` and
 byte buffer implementations for its firmware and NFC callbacks.
 

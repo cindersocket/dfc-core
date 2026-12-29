@@ -118,4 +118,61 @@ void dfc_mifare_field_off(DfcMifare* card) {
     }
 }
 
+bool dfc_mifare_is_selected(const DfcMifare* card) {
+    switch(card->type) {
+#if DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI
+    case DfcMifareMini:
+    case DfcMifareClassic1K:
+    case DfcMifareClassic4K:
+        return card->card.classic.selection.state == DfcTypeASelected;
+#endif
+#if DFC_ENABLE_ULTRALIGHT_FAMILY
+    case DfcMifareUltralight:
+    case DfcMifareUltralightC:
+    case DfcMifareUltralightEv1:
+    case DfcMifareUltralightAes:
+        return card->card.ultralight.selection.state == DfcTypeASelected;
+#endif
+#if DFC_ENABLE_MIFARE_PLUS
+    case DfcMifarePlus:
+        return card->card.plus.classic.selection.state == DfcTypeASelected;
+#endif
+    default:
+        return false;
+    }
+}
+
+// Runs the frames a reader would send, so what waking does to a card happens here
+// as well.
+bool dfc_mifare_select(DfcMifare* card, DfcTypeAIdentity* identity) {
+    DfcTypeAFrame request = {.data = {DFC_TYPE_A_WUPA}, .bits = 7};
+    DfcTypeAFrame reply;
+    dfc_mifare_exchange(card, &request, &reply);
+    // A selected card drops out at the first one.
+    if(reply.bits != 16) dfc_mifare_exchange(card, &request, &reply);
+    if(reply.bits != 16) return false;
+    memset(identity, 0, sizeof(*identity));
+    memcpy(identity->atqa, reply.data, sizeof(identity->atqa));
+
+    for(uint8_t level = 0; level < 2; level++) {
+        uint8_t select[7] = {(uint8_t)(0x93 + 2 * level), 0x20};
+        dfc_type_a_reply(&request, select, 2, false);
+        dfc_mifare_exchange(card, &request, &reply);
+        if(reply.bits != 40) return false;
+        select[1] = 0x70;
+        memcpy(select + 2, reply.data, 5);
+        dfc_type_a_reply(&request, select, sizeof(select), true);
+        dfc_mifare_exchange(card, &request, &reply);
+        if(reply.bits != 24) return false;
+        bool selected = dfc_mifare_is_selected(card);
+        // Level 1 of a longer UID starts with the cascade tag.
+        size_t skip = selected ? 0 : 1;
+        memcpy(identity->uid + identity->uid_length, select + 2 + skip, 4 - skip);
+        identity->uid_length = (uint8_t)(identity->uid_length + 4 - skip);
+        identity->sak = reply.data[0];
+        if(selected) return true;
+    }
+    return false;
+}
+
 #endif // DFC_ENABLE_MIFARE

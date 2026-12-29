@@ -37,3 +37,30 @@ def dfc_core_text_codec(app_root):
         fap_include_paths=manifest["include_dirs"],
         cincludes=["lib/tiny-crypto-c/src"],
     )
+
+
+def dfc_core_plugin(app_root, name):
+    """Return the definitions and libraries of one plugin, for example "classic".
+
+    A plugin is complete on its own: load one, and unload it before the next.
+    """
+    package_root, manifest = _package(app_root)
+    plugin = manifest["plugins"][name]
+    for source in plugin["sources"]:
+        if not (package_root / source).is_file():
+            raise ValueError(f"dfc-core package is missing {source}")
+    defines = [tuple(pair) for pair in plugin["cdefines"]]
+    libraries = [
+        Lib(
+            name="dfc-core",
+            sources=plugin["sources"],
+            fap_include_paths=manifest["include_dirs"],
+            cincludes=["lib/tiny-crypto-c/src"],
+        ),
+        Lib(
+            name="tiny-crypto-c",
+            sources=plugin["tiny_crypto_sources"],
+            fap_include_paths=["src"],
+        ),
+    ]
+    return defines, libraries

@@ -21,6 +21,8 @@
 #define DFC_MIFARE_SECTORS_MAX 40
 #define DFC_MIFARE_UNITS_MAX   256 // Blocks or pages
 #define DFC_MIFARE_MEMORY_MAX  4096
+// Holds the memory, record and extensions of any card.
+#define DFC_MIFARE_STORAGE_MAX (sizeof(DfcMfpRecord) + DFC_MIFARE_MEMORY_MAX + DFC_EXTENSION_MAX)
 
 // How a specimen differs from the usual silicon. DfcMfcBehavior, DfcMfuBehavior
 // and DfcMfpConfig say what each one does. The values are those a file stores.

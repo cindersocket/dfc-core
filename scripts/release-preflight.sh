@@ -40,7 +40,6 @@ python3 tests/test_checksums.py
 python3 tests/test_release_artifacts.py
 python3 tests/test_release_process.py
 python3 tests/test_release_inventory.py
-python3 tests/test_flipper_package.py
 python3 tests/test_dependency_graph.py
 python3 tests/test_dependabot_config.py
 python3 tests/test_security_policy.py
@@ -55,6 +54,7 @@ python3 tests/test_flipper_package.py
 TINY_CRYPTO_DIR="$tiny_dir" DFC_CMAKE_PIC_BUILD_DIR="$pic_build_dir" \
     python3 scripts/check-cmake-pic.py
 TINY_CRYPTO_DIR="$tiny_dir" ./scripts/check-embedded-footprint.sh
+TINY_CRYPTO_DIR="$tiny_dir" python3 tests/test_flipper_package.py
 
 run_unit_profile() {
     make -C tests clean

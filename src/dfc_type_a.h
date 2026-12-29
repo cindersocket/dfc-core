@@ -25,7 +25,8 @@
 #else
 #define DFC_TYPE_A_FRAME_MAX 18 // Sixteen data octets
 #endif
-#define DFC_TYPE_A_ACK 0x0A
+#define DFC_TYPE_A_ACK  0x0A
+#define DFC_TYPE_A_WUPA 0x52
 
 typedef struct {
     uint8_t data[DFC_TYPE_A_FRAME_MAX];

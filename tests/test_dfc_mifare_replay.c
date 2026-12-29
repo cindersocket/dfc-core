@@ -199,7 +199,7 @@ static bool from_files;
 
 // The card, by way of the text and binary encodings.
 static void through_files(DfcMifareFile* file, DfcMifare* card) {
-    static uint8_t binary[8192], storage[DFC_MIFARE_TEXT_STORAGE_MAX];
+    static uint8_t binary[8192], storage[DFC_MIFARE_STORAGE_MAX];
     static char text[32768];
     size_t length = 0;
     file->uid_provenance = DfcUidProvenanceReal;

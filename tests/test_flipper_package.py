@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
+import re
 import shutil
 import subprocess
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -16,6 +19,37 @@ SPEC = importlib.util.spec_from_file_location("stage_flipper_package", SCRIPT)
 assert SPEC is not None and SPEC.loader is not None
 STAGER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(STAGER)
+
+TINY = Path(os.environ.get("TINY_CRYPTO_DIR", ROOT / "dependencies/tiny-crypto-c"))
+# The app supplies these for its firmware.
+PORT = re.compile(r"dfc_(random|port|platform|bytebuf|assert)_")
+
+
+def unresolved(work: Path, package: Path, plugin: dict) -> list[str]:
+    """Compile a plugin and name the functions that no source of it defines."""
+    work.mkdir()
+    compiler = os.environ.get("CC", "cc")
+    options = ["-std=c11", "-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter"]
+    options += [f"-I{package / 'src'}", f"-I{package / 'port'}", f"-I{TINY / 'src'}"]
+    options += [f"-D{name}={value}" for name, value in plugin["cdefines"]]
+    objects = []
+    for root, sources in ((package, plugin["sources"]), (TINY, plugin["tiny_crypto_sources"])):
+        for source in sources:
+            objects.append(str(work / f"{len(objects)}.o"))
+            subprocess.run(
+                [compiler, *options, "-c", str(root / source), "-o", objects[-1]], check=True
+            )
+    used, defined = set(), set()
+    for line in subprocess.run(
+        ["nm", "-g", *objects], check=True, capture_output=True, text=True
+    ).stdout.splitlines():
+        fields = line.split()
+        if len(fields) >= 2 and fields[-2] in {"U", "u"}:
+            used.add(fields[-1].lstrip("_"))
+        elif len(fields) == 3:
+            defined.add(fields[-1].lstrip("_"))
+    known = re.compile(r"(dfc|tc|aes|des|tdes|crc)_")
+    return sorted(n for n in used - defined if known.match(n) and not PORT.match(n))
 
 
 class FlipperPackageTests(unittest.TestCase):
@@ -129,6 +163,43 @@ class FlipperPackageTests(unittest.TestCase):
                 STAGER.stage(nonempty)
             with self.assertRaisesRegex(ValueError, "outside the source tree"):
                 STAGER.stage(ROOT / "build-flipper-package-test")
+
+    def test_plugins_are_described_by_the_helper(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            app_root = Path(temporary) / "app"
+            package_root = app_root / "lib/dfc-core"
+            manifest = STAGER.stage(package_root)
+            namespace = {"Lib": lambda **kwargs: kwargs}
+            helper = (package_root / "ports/flipper/dfc_core.fam").read_text(encoding="utf-8")
+            exec(compile(helper, "dfc_core.fam", "exec"), namespace)  # noqa: S102
+            self.assertEqual(
+                set(manifest["plugins"]),
+                {"desfire", "text", "classic", "ultralight", "ultralight_c", "ultralight_aes", "plus"},
+            )
+            for name, plugin in manifest["plugins"].items():
+                defines, (core, tiny) = namespace["dfc_core_plugin"](app_root, name)
+                self.assertEqual(defines, [tuple(pair) for pair in plugin["cdefines"]])
+                self.assertEqual(core["sources"], plugin["sources"])
+                self.assertEqual(tiny["sources"], plugin["tiny_crypto_sources"])
+                self.assertEqual(
+                    dict(defines).get("DFC_ENABLE_DESFIRE", "1") == "1", name in {"desfire", "text"}
+                )
+
+    @unittest.skipUnless((TINY / "src/tlv.c").is_file(), "needs tiny-crypto-c 4 or later")
+    def test_each_plugin_is_complete(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            package_root = Path(temporary) / "package"
+            plugins = STAGER.stage(package_root)["plugins"]
+            with ThreadPoolExecutor(4) as pool:
+                missing = pool.map(
+                    lambda item: unresolved(Path(temporary) / item[0], package_root, item[1]),
+                    plugins.items(),
+                )
+                expected = dict.fromkeys(plugins, [])
+                # Only helpers that the text codec never calls use these. The Flipper
+                # linker drops both.
+                expected["text"] = ["dfc_crypto_aes_cbc", "dfc_crypto_des_cbc"]
+                self.assertEqual(dict(zip(plugins, missing, strict=True)), expected)
 
 
 if __name__ == "__main__":
