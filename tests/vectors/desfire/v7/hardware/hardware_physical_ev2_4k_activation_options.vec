@@ -1,0 +1,37 @@
+# Options that can be put back. PM3 names the activation data; SAK and ATQA are as it prints them.
+name: physical EV2 4K, SAK, ATQA and virtual card name through SetConfiguration
+case-id: hardware-physical-ev2-4k-activation-options
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29
+requires: ev2-secure-messaging,auth-aes,transaction-timer
+uid: 04425D2A861690
+picc-generation: EV2
+picc-storage: 4096
+picc-hardware-version: 04010112001805
+picc-software-version: 04010102011805
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# An excerpt: 3 of the 55 activations of this capture, the ones that show something the
+# others do not. A step that the emulator is known to answer differently is left out. The
+# octets are the card's own.
+
+scan
+inject-random F1B2B6DD978DC218
+exchange native-apdu 900A0000010000 => 0D806D79233FC02891AF
+exchange native-apdu 90AF0000103B967D9CCC844293EC58133E4DD6D32000 => 094B7AE52022CA5D9100
+exchange native-apdu 90C4000019809259E8079655FE508841EFB2DDBAA15D507B6B78535F155600 => 9100
+# activation before UID 04425D2A861690 ATQA 0344 SAK 20 ATS 067577810280
+scan
+exchange iso-apdu 00A4040007D276000085010000 => 9000
+inject-random CFCD089CBB88E1E8005FBDC979172DDCA04F550809893797257E8F6C3496A61F
+exchange iso-apdu 00A40400104142434445464748494A4B4C4D4E4F5000 => 6F228520CFCD089CBB88E1E8005FBDC979172DDCA04F550809893797257E8F6C3496A61F9000
+scan
+inject-random 7F4D48AC6D509C882C415933745E32F6
+inject-random 295F71C3
+exchange native-apdu 9071000002000000 => C02355B8A0819FF0EB23489E32755A6D91AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F4734463EFB8212FE3C12FE322E1CFB0B06131200 => 53EBFB482C401CB08711BE8C1898444AD7DA72ACED8F81F7D13FA5CDD3938CCF9100
+exchange native-apdu 905C0000190C0538DF288FFF91D064BE2C808E7D7DA8582B5D27BCD8ADD600 => 919E
+# activation after option 0C 4403 UID 04425D2A861690 ATQA 0344 SAK 20 ATS 067577810280

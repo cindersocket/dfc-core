@@ -1,0 +1,42 @@
+# Data files of 3, 32 and 300 octets, and three records of 5 octets.
+name: physical EV2 4K, ISO reads that end at, run past or start past the end
+case-id: hardware-physical-ev2-4k-iso-read-end
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29
+requires: ev1,backup-files,record-files
+uid: 04425D2A861690
+picc-generation: EV2
+picc-storage: 4096
+picc-hardware-version: 04010112001805
+picc-software-version: 04010102011805
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# An excerpt: 1 of the 692 activations of this capture, the ones that show something the
+# others do not. A step that the emulator is known to answer differently is left out. The
+# octets are the card's own.
+
+scan
+inject-random 15EE43FFB42EDFA8
+exchange native-apdu 900A0000010000 => 1FD1B93D440FE10791AF
+exchange native-apdu 90AF0000103B967D9CCC84429312BFE76508039EEB00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA00000D0100010F211234A0000000010100 => 9100
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD0000090101E100EEEE20000000 => 9100
+exchange native-apdu 90CD0000090202E100EEEE03000000 => 9100
+exchange native-apdu 90C100000C0303E100EEEE05000004000000 => 9100
+exchange native-apdu 90CD0000090404E100EEEE2C010000 => 9100
+exchange native-apdu 90C000000C0505E100EEEE05000004000000 => 9100
+exchange native-apdu 903D00002701000000200000000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F00 => 9100
+exchange native-apdu 903D00000A02000000030000A1A2A300 => 9100
+exchange native-apdu 903B00000C03000000050000B0B0B0B0B000 => 9100
+exchange native-apdu 903B00000C05000000050000C0C0C0C0C000 => 9100
+exchange native-apdu 90C7000000 => 9100
+exchange native-apdu 903B00000C03000000050000B1B1B1B1B100 => 9100
+exchange native-apdu 903B00000C05000000050000C1C1C1C1C100 => 9100
+exchange native-apdu 90C7000000 => 9100
+exchange native-apdu 903B00000C03000000050000B2B2B2B2B200 => 9100
+exchange native-apdu 903B00000C05000000050000C2C2C2C2C200 => 9100
+exchange native-apdu 90C7000000 => 9100

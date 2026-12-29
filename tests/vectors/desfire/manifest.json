@@ -3209,8 +3209,8 @@
     },
     {
       "path": "v6/synthetic/ev2-full-command-error-rolls-back.vec",
-      "sha256": "473780410f8f799d9d238bad864f7d6f83758d39afdb965ab74a9f68acd6a399",
-      "size": 1901,
+      "sha256": "d10b96bec9f9d079786c2acb14940e9be87f3079e8530601db32af5bb807ca17",
+      "size": 1824,
       "role": "emulator-vector",
       "metadata": {
         "name": "EV2 full-command error retires session and rolls back transaction",
@@ -3475,7 +3475,7 @@
     },
     {
       "path": "v6/synthetic/protected-change-key-settings-ev2.vec",
-      "sha256": "6c3c5aad2c4f0ec1bbd9f38326c76aaa208a30211295d1b71fe307c68ef2bc5f",
+      "sha256": "bb24ef52f27ec60e192b5130c8bd10a6cb5bd0303649e1e7edc0c5d022463bd7",
       "size": 3048,
       "role": "emulator-vector",
       "metadata": {
@@ -4496,6 +4496,34 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev2_4k_activation_options.vec",
+      "sha256": "9a83673cd57e1ebb381df0fb0d1f987b3a83b95cc51ab8c8de3ab4ff8ac663d2",
+      "size": 1945,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, SAK, ATQA and virtual card name through SetConfiguration",
+        "case-id": "hardware-physical-ev2-4k-activation-options",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 15
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_application_configuration.vec",
+      "sha256": "e6e7e04c94df96e63f0de9b325ea58da05dfb801e6eec8ba9018cdee27256c76",
+      "size": 2858,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, SetConfiguration inside applications",
+        "case-id": "hardware-physical-ev2-4k-application-configuration",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 40
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev2_4k_application_memory_boundary.vec",
       "sha256": "802223230f5d1045bf6147f9a7eac4a948819a96bcbf29c799354253ddf81bc6",
       "size": 2714,
@@ -4538,6 +4566,76 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev2_4k_command_lengths.vec",
+      "sha256": "18abead7e8504708f2b1896c401e29b3084719876e16e5e1e7dc57c520568e6c",
+      "size": 1205,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, command data of every length up to two octets too long",
+        "case-id": "hardware-physical-ev2-4k-command-lengths",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 12
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_command_sweep_application.vec",
+      "sha256": "c2e202c4b188deb513221b79cbf4331f426e403dd850913f2f7670e98032518a",
+      "size": 1146,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, every command code in an application without data",
+        "case-id": "hardware-physical-ev2-4k-command-sweep-application",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 8
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_command_sweep_picc.vec",
+      "sha256": "027d6c180f297d8b45cf741eec0fa9c61f9cbdc2d22703e9558ad6e9b74d279d",
+      "size": 850,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, every command code at PICC level without data",
+        "case-id": "hardware-physical-ev2-4k-command-sweep-picc",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 2
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_configuration_options.vec",
+      "sha256": "91503205c56a5010b0066b8be736b7b14b69c8f531122498935b60a9ebe8a924",
+      "size": 7277,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, SetConfiguration options that can be undone",
+        "case-id": "hardware-physical-ev2-4k-configuration-options",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 127
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_configuration_padding.vec",
+      "sha256": "4583ca0e7a4da2b7926ca3deb25d35f564310921ac21a739632eecee8ead82fc",
+      "size": 9213,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, SetConfiguration padding, lengths and the default application key",
+        "case-id": "hardware-physical-ev2-4k-configuration-padding",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 149
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev2_4k_create_comm_bytes.vec",
       "sha256": "c04a9b7e3a350e502e659f0d1f110c68cd8fdef5634b49975a71f393e5ab9c2e",
       "size": 788,
@@ -4549,6 +4647,34 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 10
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_create_file_parameters.vec",
+      "sha256": "7dc6844a572dbfec1eef20b7bbfffd9209faf82acb23e191649e4d0fded7d8df",
+      "size": 15772,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, communication, number, size and limit parameters of file creation",
+        "case-id": "hardware-physical-ev2-4k-create-file-parameters",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 286
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_ev2_delegated.vec",
+      "sha256": "4e9e00850e789bc098c61c6bd35eff6c8111813923aabbd3992270463fa0c365",
+      "size": 5812,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, delegated applications: slots, versions, limits and mistakes",
+        "case-id": "hardware-physical-ev2-4k-ev2-delegated",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 67
       }
     },
     {
@@ -4580,6 +4706,132 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev2_4k_ev2_key_sets.vec",
+      "sha256": "e76fcc41db336ca23c3b03c7b557274cb3114a868b513ec151a9195a4fb1f8c4",
+      "size": 1906,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, key set parameters, filling, finalising and rolling",
+        "case-id": "hardware-physical-ev2-4k-ev2-key-sets",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 24
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_ev2_login_errors.vec",
+      "sha256": "6c6bd5ebee8e22ed98440b37ff6e944f257fd9045a103c8205b36761969fca6f",
+      "size": 1895,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, EV2 logins with wrong keys, lengths and order",
+        "case-id": "hardware-physical-ev2-4k-ev2-login-errors",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 24
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_ev2_memory.vec",
+      "sha256": "ea544a84afc81eb3bb24d27958e9c5be93fcb86ee60e6f64caee6708ce7f07f9",
+      "size": 11780,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, what key sets, transaction MAC files and large files cost",
+        "case-id": "hardware-physical-ev2-4k-ev2-memory",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 223
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_ev2_picc_level.vec",
+      "sha256": "a3b28a73ee6807e0ee663ba84a947ec26b48a6b773fe8a44ee0efce59f916657",
+      "size": 2963,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, card level commands in an EV2 session",
+        "case-id": "hardware-physical-ev2-4k-ev2-picc-level",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 31
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_ev2_proximity_keyed.vec",
+      "sha256": "5e85adae6055c68560139304dd394aabf680f495ca743b166727d46bb1eed6ed",
+      "size": 4609,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, proximity checks with the card key set",
+        "case-id": "hardware-physical-ev2-4k-ev2-proximity-keyed",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 65
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_ev2_sdm.vec",
+      "sha256": "289c8d8a6decb7e93a7bd751b581a7fc5f561d49ebc7e8bbb1df9b6e406a7579",
+      "size": 5310,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, secure dynamic messaging settings, mirrors and counters",
+        "case-id": "hardware-physical-ev2-4k-ev2-sdm",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 70
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_file_settings.vec",
+      "sha256": "60822aca6c3f3796400a2f19bf6f10cdb529bd38d2f8ae4f207ff823b9658a78",
+      "size": 7737,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, changing file settings with every right and kind of session",
+        "case-id": "hardware-physical-ev2-4k-file-settings",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 132
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_frozen.vec",
+      "sha256": "e56ca8a2188f8de3ef97240a2d857a3ef726a794e72bc0145d3b70ed306451ad",
+      "size": 7434,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, frozen settings, no formatting and no older logins",
+        "case-id": "hardware-physical-ev2-4k-frozen",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 101
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_frozen_last.vec",
+      "sha256": "591c6d1ab98ff1594bf3b137e6d7b8a6aa63fe31427af657737074b4239eda95",
+      "size": 3089,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, option bits without a name, and a card key that can no longer change",
+        "case-id": "hardware-physical-ev2-4k-frozen-last",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 26
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev2_4k_identity.vec",
       "sha256": "53f099b7520becbe11a2b343c45828f23f308e1031e3221ddb9e1cdd05ba26b3",
       "size": 485,
@@ -4608,6 +4860,48 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev2_4k_iso_commands.vec",
+      "sha256": "fe3dea784f05befa0f824898210022351dd052d4638f11a75a75050c559ba6f5",
+      "size": 3300,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, ISO selection and reads: parameters, lengths and wrong files",
+        "case-id": "hardware-physical-ev2-4k-iso-commands",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 51
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_iso_names.vec",
+      "sha256": "f962334a5eac34fc7d5df62aec47a39180b3716dc5c90c48b3ff72088b216333",
+      "size": 3507,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, applications with ISO file ids and names, and selecting them",
+        "case-id": "hardware-physical-ev2-4k-iso-names",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 45
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_iso_read_end.vec",
+      "sha256": "57937516e8de8fb69fa0f4d44ad86d7fa8f62eeb0cf518fc5e0b8a2c5973aa20",
+      "size": 2068,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, ISO reads that end at, run past or start past the end",
+        "case-id": "hardware-physical-ev2-4k-iso-read-end",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 22
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev2_4k_iso_update_binary_mode02.vec",
       "sha256": "dfd4af16755bb497ae2e9a63a350246e741ad104feb733deeded67c75985c12a",
       "size": 939,
@@ -4616,6 +4910,20 @@
         "name": "physical EV2 ISO UPDATE BINARY on file communication byte 02",
         "case-id": "hardware-physical-ev2-4k-iso-update-binary-mode02",
         "source": "physical-card-proxmark3",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 12
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_iso_writes.vec",
+      "sha256": "19b2e7f535dbf4c608021d7425fe8b4a1d2df0d67078f6e6b339b1f85cef670f",
+      "size": 1457,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, ISO writes and an open native transaction",
+        "case-id": "hardware-physical-ev2-4k-iso-writes",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
         "origin": "physical-card",
         "replayable": true,
         "steps": 12
@@ -4678,6 +4986,20 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev2_4k_native_framing.vec",
+      "sha256": "eeb95cacac968bc55bf15e5006d696080a04361b80eecf337eb467846ee5af26",
+      "size": 1539,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, unwrapped commands, chained frames and changes of dialect",
+        "case-id": "hardware-physical-ev2-4k-native-framing",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 24
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev2_4k_originality_signature.vec",
       "sha256": "63b674a0b873ff1747241adc0a9b3433c1954aa0859b205886bdd9e86742a92f",
       "size": 598,
@@ -4720,6 +5042,34 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev2_4k_proximity_mandatory.vec",
+      "sha256": "3773a6bae2dc74d8ed57f6a362e3fc0dc876c82a4d100967cabea5bb63a70445",
+      "size": 3086,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, a card that insists on a proximity check",
+        "case-id": "hardware-physical-ev2-4k-proximity-mandatory",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 45
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_proximity_mandatory_checked.vec",
+      "sha256": "d4d4c0d118e324c810616deeeaef838c4ceac1d32ecb29ad757b7938b7125e9b",
+      "size": 6512,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, a mandatory proximity check that succeeds",
+        "case-id": "hardware-physical-ev2-4k-proximity-mandatory-checked",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 92
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev2_4k_proximity_success.vec",
       "sha256": "a20ddfd53b56edf5dec45ff2d9a38e6e44f5e612b4194cc55fcf27d3e73c1c4a",
       "size": 805,
@@ -4745,6 +5095,48 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 3
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_random_uid.vec",
+      "sha256": "8cefa5a9ad57517234b7e2a6cd46107ae32ec5467df27cd813dfba801c39c8ca",
+      "size": 3670,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, both forms of the random UID",
+        "case-id": "hardware-physical-ev2-4k-random-uid",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 37
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_selection_authenticated.vec",
+      "sha256": "d0641956354a0e70cb92edddb10361ce4214ea329c0560fb309f9bbef0a5e0cb",
+      "size": 6723,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, authenticated selection that succeeds",
+        "case-id": "hardware-physical-ev2-4k-selection-authenticated",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 90
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_selection_mandatory.vec",
+      "sha256": "743964dfbb1b066fadc600780c7e96845f05a2fa84ea4c8214edc22b7b64bbfc",
+      "size": 2514,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, a card that insists on authenticated selection",
+        "case-id": "hardware-physical-ev2-4k-selection-mandatory",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 20
       }
     },
     {
@@ -4787,6 +5179,20 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 5
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_unknown_7c.vec",
+      "sha256": "c2df9cabbb1e53000ed77f6d7ca5349937622381877e08a3b060c1b5c83d0d83",
+      "size": 6104,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, opcode 7C at every length and login",
+        "case-id": "hardware-physical-ev2-4k-unknown-7c",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 87
       }
     },
     {
@@ -5266,6 +5672,104 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev3_8k_activation_options.vec",
+      "sha256": "dfed2cc8d8c9436a1cc8dfe37b1f6b29072e7ed019cfd4375cbdb1633c8bf46c",
+      "size": 8263,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, SAK, ATQA and virtual card name through SetConfiguration",
+        "case-id": "hardware-physical-ev3-8k-activation-options",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 97
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_application_configuration.vec",
+      "sha256": "55811babc33e75981fb4c914210f754929c07f4e903d9693dd57868ac7beb9fc",
+      "size": 9683,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, SetConfiguration inside applications",
+        "case-id": "hardware-physical-ev3-8k-application-configuration",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 156
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_command_lengths.vec",
+      "sha256": "1c3df6882afec000252dc6252b03db6b28b964d6a5b0bdcd6fa3990c6062f154",
+      "size": 11901,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, command data of every length up to two octets too long",
+        "case-id": "hardware-physical-ev3-8k-command-lengths",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 336
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_command_sweep_application.vec",
+      "sha256": "006df22ff95eb87fef52c00e4a2a612a8c365c49e33d0b5f8c1275619e6080a4",
+      "size": 6952,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, every command code in an application without data",
+        "case-id": "hardware-physical-ev3-8k-command-sweep-application",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 194
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_command_sweep_picc.vec",
+      "sha256": "28a7ed3d198b3347faf0ecea5422d5f587737257c2a562ebc18d315847123fd5",
+      "size": 3482,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, every command code at PICC level without data",
+        "case-id": "hardware-physical-ev3-8k-command-sweep-picc",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 118
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_create_application_parameters.vec",
+      "sha256": "13adc4fb10dfef42c09e7f6cc8f89a6bdd7ea937ebb70094c10dd23c340218cd",
+      "size": 5432,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, every value of both application key settings octets",
+        "case-id": "hardware-physical-ev3-8k-create-application-parameters",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 97
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_create_file_parameters.vec",
+      "sha256": "00a78d753bef08792a9cb68b67ad8a1d73dae7158dfc53f9a6d9c6ac527b10b6",
+      "size": 28432,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, communication, number, size and limit parameters of file creation",
+        "case-id": "hardware-physical-ev3-8k-create-file-parameters",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 539
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev3_8k_create_file_rights.vec",
       "sha256": "ad1e905dd0f5a9f93b325a589c9681b92dc5a73d1e10f80fef3210f14d3dd8ce",
       "size": 27755,
@@ -5277,6 +5781,202 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 520
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_data_ranges.vec",
+      "sha256": "107f0f1e65f7bddb9f33a0586928a517e4d61a87b2c61c2e62ef89e11e5bc732",
+      "size": 21241,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, data ranges, wrong lengths and commands for the wrong type of file",
+        "case-id": "hardware-physical-ev3-8k-data-ranges",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 311
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_delegated.vec",
+      "sha256": "bac8e4155c133eca05ff172ee41355782ab57a056d0b1396befe6899e2759727",
+      "size": 13743,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, delegated applications: slots, versions, limits and mistakes",
+        "case-id": "hardware-physical-ev3-8k-ev2-delegated",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 182
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_file_modes.vec",
+      "sha256": "d398bffcfefe4f7fa0a8c942e424b76beae59f9b56ac193ae80f89ce8b90373a",
+      "size": 32598,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, every file type and communication mode in an EV2 session",
+        "case-id": "hardware-physical-ev3-8k-ev2-file-modes",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 424
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_key_sets.vec",
+      "sha256": "033609c053291d1c1e541239bf638e157892194a0cf8654bccdd1905cd455703",
+      "size": 15712,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, key set parameters, filling, finalising and rolling",
+        "case-id": "hardware-physical-ev3-8k-ev2-key-sets",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 257
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_login_errors.vec",
+      "sha256": "139c4b87a1d33f331a05db6580203a75f62116c3f8a4df3b3ec90c99bdf41ec4",
+      "size": 8921,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, EV2 logins with wrong keys, lengths and order",
+        "case-id": "hardware-physical-ev3-8k-ev2-login-errors",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 141
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_memory.vec",
+      "sha256": "35ee8c2cbb7f25422afe83298304596142397f5acf733f5a2852c91ac1e281fc",
+      "size": 14315,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, what key sets, transaction MAC files and large files cost",
+        "case-id": "hardware-physical-ev3-8k-ev2-memory",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 272
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_metadata.vec",
+      "sha256": "ae7bff2a5e678ec90a03450d2250adb7176d4787b8091fa7ff5a091b0a2c6389",
+      "size": 9463,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, directory, settings and key commands in an EV2 session",
+        "case-id": "hardware-physical-ev3-8k-ev2-metadata",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 124
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_picc_keys.vec",
+      "sha256": "7f8db56fbcc0917dd1499842bfc863a4686cf2ee9d34beb9fff27b807a66db3a",
+      "size": 9648,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, keys for delegated applications and virtual cards",
+        "case-id": "hardware-physical-ev3-8k-ev2-picc-keys",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 126
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_picc_level.vec",
+      "sha256": "381c8116120c491fe3ae438c5bdceacc0a09adb5c4110a4764feba4f23367aaa",
+      "size": 5273,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, card level commands in an EV2 session",
+        "case-id": "hardware-physical-ev3-8k-ev2-picc-level",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 78
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_proximity.vec",
+      "sha256": "543fcdc0b63c5c64a40ad413b1d99c2a5335613e7a0ae51a24f3083d88e90c6e",
+      "size": 5781,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, proximity checks in rounds of every size, in every session",
+        "case-id": "hardware-physical-ev3-8k-ev2-proximity",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 95
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_proximity_keyed.vec",
+      "sha256": "0276157534da7192aed9fc5ad9e1c8acb2c08eb7c887bf66506e7e77c96f20f2",
+      "size": 3109,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, proximity checks with the card key set",
+        "case-id": "hardware-physical-ev3-8k-ev2-proximity-keyed",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 36
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_sdm.vec",
+      "sha256": "d140b807af1c0adaefb9e2580af9776343b2d434ecabe7692d82224e6edf2623",
+      "size": 19238,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, secure dynamic messaging settings, mirrors and counters",
+        "case-id": "hardware-physical-ev3-8k-ev2-sdm",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 273
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_session_errors.vec",
+      "sha256": "68ce9020a09d63b8649e033f445798ae2384e38c8a46a57ba6427f85cca2cb10",
+      "size": 21283,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, damaged, replayed and unprotected commands in an EV2 session",
+        "case-id": "hardware-physical-ev3-8k-ev2-session-errors",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 332
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_signature.vec",
+      "sha256": "2d35c95cb197067153990fb384620df2d716127f7adffd4e7950951eac783c53",
+      "size": 6199,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, reading the originality signature in every session",
+        "case-id": "hardware-physical-ev3-8k-ev2-signature",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 90
       }
     },
     {
@@ -5294,6 +5994,62 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_transaction_mac_more.vec",
+      "sha256": "58676d6d9eb2b440e8ef0ac0612c3efda651fe593344420a7159144bd749b231",
+      "size": 2521,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, Transaction MAC over every operation, with and without a reader id, more of it",
+        "case-id": "hardware-physical-ev3-8k-ev2-transaction-mac-more",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 28
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_ev2_two_applications.vec",
+      "sha256": "169a7ef2edf641d1ea4532c7c95140ecd1f08c335398add7c866a00ff503c982",
+      "size": 15329,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, two applications selected together",
+        "case-id": "hardware-physical-ev3-8k-ev2-two-applications",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 233
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_file_settings.vec",
+      "sha256": "d27d132c79b447fe5c5ff0f7c37571527381b12053c6bbd92d68a6d0bb950805",
+      "size": 50961,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, changing file settings with every right and kind of session",
+        "case-id": "hardware-physical-ev3-8k-file-settings",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 932
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_file_settings_by_key.vec",
+      "sha256": "69562755cf5861ba94d9c599ec3e2154ff6b2563833b0b64b8decbcd5f7c8adc",
+      "size": 45655,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, changing file settings that need a key",
+        "case-id": "hardware-physical-ev3-8k-file-settings-by-key",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 815
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev3_8k_free_memory.vec",
       "sha256": "9a00ca801ccabf7312780e8ad88defa3cddddabd8f9ecb1c26de6ba0a3e9c698",
       "size": 20295,
@@ -5308,6 +6064,62 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev3_8k_iso_authentication.vec",
+      "sha256": "53e0ba77e15faa7775dcc3a35bfa8567e6ec6ebca165456a98d71c01f9342c69",
+      "size": 17040,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, ISO 7816 login with every key type, parameter and mistake",
+        "case-id": "hardware-physical-ev3-8k-iso-authentication",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 326
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_iso_card_key_types.vec",
+      "sha256": "29ecc299a408c7d2611dd49417e9ff2e7f439185e314d1b4256ef8d3446b58a9",
+      "size": 6958,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, ISO 7816 login with a card key of every type",
+        "case-id": "hardware-physical-ev3-8k-iso-card-key-types",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 104
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_iso_commands.vec",
+      "sha256": "19982c0069ca0f2e8bcff11df9c3e18f2f21f59e987556962b35a4cd349351e4",
+      "size": 15434,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, ISO selection and reads: parameters, lengths and wrong files",
+        "case-id": "hardware-physical-ev3-8k-iso-commands",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 417
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_iso_dep_blocks.vec",
+      "sha256": "fc69e4e90b95c7f60374d17d32b384a8af1307d130912db8c0839ca842e5e1e2",
+      "size": 9167,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, activation, block types, chaining and retransmission",
+        "case-id": "hardware-physical-ev3-8k-iso-dep-blocks",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 186
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev3_8k_iso_file_ids.vec",
       "sha256": "4ac8fe9eca4e2043788ca857947cbf6c89cf75e7dc9ae9ed07423b621683ca66",
       "size": 12141,
@@ -5319,6 +6131,90 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 256
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_iso_key_numbers.vec",
+      "sha256": "f51fbd61f3582d79455fa866e27ebb17561e268074270f91ef5077fccc375c9d",
+      "size": 4396,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, ISO 7816 login with keys that do not exist",
+        "case-id": "hardware-physical-ev3-8k-iso-key-numbers",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 70
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_iso_names.vec",
+      "sha256": "2f3c990a2502aa4c4233be9cb6338759f0f60ad5a631415bcd3762f88f86d820",
+      "size": 7093,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, applications with ISO file ids and names, and selecting them",
+        "case-id": "hardware-physical-ev3-8k-iso-names",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 140
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_iso_read_end.vec",
+      "sha256": "6955585bf7ed5bd21255d8f55a4c20e96bc0164a920e340568b1c128a9e062e2",
+      "size": 9836,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, ISO reads that end at, run past or start past the end",
+        "case-id": "hardware-physical-ev3-8k-iso-read-end",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 147
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_iso_writes.vec",
+      "sha256": "61b7e9195b197b7a7f8d32127b3af8b7137c8c925c2781c3ab7ab236fea388f5",
+      "size": 32266,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, ISO writes and an open native transaction",
+        "case-id": "hardware-physical-ev3-8k-iso-writes",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 571
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_key_changes.vec",
+      "sha256": "3a3c2b301856069d155ee96b3e4d84d919484f35d91145250246b8760352079e",
+      "size": 32040,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, key changes under every rule and with damaged cryptograms",
+        "case-id": "hardware-physical-ev3-8k-key-changes",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 576
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_key_settings.vec",
+      "sha256": "23dc3f5cfbc28b437c730a6911dd1a112ec7f4aebe554e1d6c4d8551c8dded38",
+      "size": 47125,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, key settings: changing, freezing and what they allow",
+        "case-id": "hardware-physical-ev3-8k-key-settings",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 897
       }
     },
     {
@@ -5361,6 +6257,174 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 135
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_login_errors.vec",
+      "sha256": "6ff501731453734688575bd3738c9b471049c4bf554ae482b9a031b89429bb30",
+      "size": 5710,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, refused, interrupted and repeated logins",
+        "case-id": "hardware-physical-ev3-8k-login-errors",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 124
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_long_commands.vec",
+      "sha256": "49a843781ada43f7b1d5bd8f3d447a6a84bcdd226ad24dc0332b36b4a3fa98c5",
+      "size": 3873,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, the longest command it takes, whole and in chained blocks",
+        "case-id": "hardware-physical-ev3-8k-long-commands",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 59
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_native_framing.vec",
+      "sha256": "3f40fc8d21d1532e36053e6b7107afcb9ab2d674e4da638942b3e971a0269174",
+      "size": 19789,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, unwrapped commands, chained frames and changes of dialect",
+        "case-id": "hardware-physical-ev3-8k-native-framing",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 668
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_picc_master_key.vec",
+      "sha256": "798dc61b614f1d9d22a6767949e7df33a00d6787d6eaeb2e8c61cb6cac02d05b",
+      "size": 5837,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, the PICC master key as DES, 3K3DES and AES",
+        "case-id": "hardware-physical-ev3-8k-picc-master-key",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 86
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_protected_transfers.vec",
+      "sha256": "e5e87c537e607d3f19dab12d4141613ac6c21c32c42671a9e8e5471f47c3f5ee",
+      "size": 177961,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, every file type in every communication mode and kind of session",
+        "case-id": "hardware-physical-ev3-8k-protected-transfers",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 2671
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_read_record_on_data_file.vec",
+      "sha256": "480467c4f31eb600a4f6a7cc80db40dbda4815ec30083885a78d8e03e0f520bc",
+      "size": 11687,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, an ISO READ RECORD on a data file deletes the file",
+        "case-id": "hardware-physical-ev3-8k-read-record-on-data-file",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 209
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_records.vec",
+      "sha256": "507ae89157bc65b99dc7ca94be10a4a9d3f6cf60e89788e2dfad1576621b902b",
+      "size": 17173,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, record order, ranges, clearing and partial writes",
+        "case-id": "hardware-physical-ev3-8k-records",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 285
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_time_extensions.vec",
+      "sha256": "784e1a69540e77c56883cbc51b7ac4e78b63c4a0146130840eb7ffe803cb85b7",
+      "size": 2327,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, requests for more time and how they can be answered",
+        "case-id": "hardware-physical-ev3-8k-time-extensions",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 29
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_transaction_survival.vec",
+      "sha256": "0103381ee7df2be3eb8fbaac484a759fccb3c0d37cce7a50a79b05c0565e76e7",
+      "size": 37116,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, what each command does to an open transaction",
+        "case-id": "hardware-physical-ev3-8k-transaction-survival",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 680
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_unknown_7c.vec",
+      "sha256": "769cdb663695ce00263ec384445172e66ce1551dc3c67426f5566b1c7aa7e927",
+      "size": 5583,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, opcode 7C at every length and login",
+        "case-id": "hardware-physical-ev3-8k-unknown-7c",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 79
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_values.vec",
+      "sha256": "ff83536e1962750e9974779dc5ef6f607632e6f13eea040e44cae00c7e44fa27",
+      "size": 15608,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, value limits, limited credit and signed amounts",
+        "case-id": "hardware-physical-ev3-8k-values",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 275
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_wrapped_apdu_errors.vec",
+      "sha256": "52a5aca15ff52e3855e05d455bfa3a96449521f958c03b5c3320d4b9545ce54a",
+      "size": 2488,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K, wrapped commands with a wrong class, parameter, length or Le",
+        "case-id": "hardware-physical-ev3-8k-wrapped-apdu-errors",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 52
       }
     },
     {

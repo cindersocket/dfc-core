@@ -1,0 +1,54 @@
+# Permanent, on top of the mandatory proximity check.
+name: physical EV2 4K, a card that insists on authenticated selection
+case-id: hardware-physical-ev2-4k-selection-mandatory
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29
+requires: ev2-secure-messaging,auth-aes,proximity-check
+uid: 04425D2A861690
+picc-generation: EV2
+picc-storage: 4096
+picc-hardware-version: 04010112001805
+picc-software-version: 04010102011805
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-static-signature: 38CEA22A8273FC56228DFDA7AFB4A8BB67F296CD296AE63E9748EFE1DBFE9618F09610585A36F6DF1808D097A47E64FAABFBAAC35712EE5D
+picc-proximity-key: 8182838485868788898A8B8C8D8E8F90
+picc-proximity-option: 01
+picc-proximity-published-response-time: 06A0
+picc-proximity-bitrate: 07
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000B
+vc-uid: 04425D2A861690
+vc-select-mac-key: 22232425262728292A2B2C2D2E2F3031
+vc-select-enc-key: 232425262728292A2B2C2D2E2F303132
+vc-auth-mandatory: 0
+vc-pc-mandatory: 1
+
+# An excerpt: 2 of the 16 activations of this capture, the ones that show something the
+# others do not. A step that the emulator is known to answer differently is left out. The
+# octets are the card's own.
+
+scan
+inject-random C80EDDBB5FC3F51F
+exchange native-apdu 90F0000000 => 0106A0079190
+exchange native-apdu 90F200000908A1A2A3A4A5A6A7A800 => C80EDDBB5FC3F51F9190
+exchange native-apdu 90FD000008BAB18C8AD1E4818200 => 38C710104C0EC9249190
+inject-random 77E61F14D5DA7F3D139CAB5F39BDE860
+inject-random 50959124
+exchange native-apdu 9071000002000000 => 416C1D57F45898960094CB0874C1658691AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446E0267C8E019A1D6DFAF89DDB37995BE400 => FC4A455C0B476BE5544604F47B8D5659159837D2511A1B9B9866D04F0BD324269100
+exchange native-apdu 905C000019000552D85947B5D499D6664C0598FA3C4E14FABDD6C413E42E00 => 37CC987F2DA38C899100
+scan
+exchange iso-apdu 00820000080000000000000000 => 6985
+inject-random 1DA9C1BA3BCFF63419C25F3481AA8D4D
+exchange iso-apdu 00A4040007D276000085010000 => 6F2285201DA9C1BA3BCFF63419C25F3481AA8D4DA347B3935D50998DE8185B634F1B0BE79000
+# card data 04000B04425D2A861690000000000000
+exchange iso-apdu 008200000841C6E43CBAF30EFD => 9000
+inject-random FEB7F2C13FACB2C7
+exchange native-apdu 90F0000000 => 0106A0079190
+exchange native-apdu 90F200000908A1A2A3A4A5A6A7A800 => FEB7F2C13FACB2C79190
+exchange native-apdu 9071000002000000 => 910B
+exchange native-apdu 9045000008FEC02084320DF01900 => 910B

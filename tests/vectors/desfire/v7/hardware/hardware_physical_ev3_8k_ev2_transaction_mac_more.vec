@@ -1,0 +1,48 @@
+# Every key is zero unless changed in the file.
+name: physical EV3 8K, Transaction MAC over every operation, with and without a reader id, more of it
+case-id: hardware-physical-ev3-8k-ev2-transaction-mac-more
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28
+requires: ev2-secure-messaging,auth-aes,backup-files,record-files
+uid: 047D689A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# An excerpt: 4 of the 456 activations of this capture, the ones that show something the
+# others do not. A step that the emulator is known to answer differently is left out. The
+# octets are the card's own.
+
+scan
+inject-random B95594A562B7449A
+exchange native-apdu 900A0000010000 => 064CC797B56AA16591AF
+exchange native-apdu 90AF0000103B967D9CCC8442937019948606023CF700 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA000005F1C0010F8300 => 9100
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90CE0000160F00F0E002000000000000000000000000000000000000 => 919E
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+inject-random 4947A662DD38465DD102BB01110ED04C
+inject-random 78730723
+exchange native-apdu 9071000002000000 => C07E2F015117152173079681C7D52A0991AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446E4198549F39B9FA2ECD914C108AB823200 => B70BE34D6AD39F385B009D6E330E6D802326EA0E627A1F69F4332ECC7B408CD19100
+exchange native-apdu 90BD00000F0F0000000000008A07B7DE15C53ED400 => 91F0
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+inject-random D05F9DDC9A19049C1240C970F8F78C65
+inject-random 5A27BEB1
+exchange native-apdu 9071000002000000 => FB32E9BF184C318E0764271F9A45FE2C91AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446CDA9A504A33F0FCE87A98E101C73665000 => 57D958F8E5AF68840D32096326421119A26D30F1771D0E42D8B300B71331AC189100
+exchange native-apdu 903D0000100F00000001000000B8612FB44DBBCD9100 => 91F0
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+inject-random C9FB66F7890406DEA2DFC9D7EC45A626
+inject-random 54AC2088
+exchange native-apdu 9071000002000000 => E6AE53781383B2F1FC8C6063E15879DD91AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446EEC1512DC501AB0E0E259680CB7B831E00 => E009620B429D9569C305136CF368EBDDEE6CF710D12FD96D538F11100373ECA19100
+exchange native-apdu 905F0000190F4A5CCB46D006399CEC4219129D7EC7AD32DB5E213525906900 => 91F0

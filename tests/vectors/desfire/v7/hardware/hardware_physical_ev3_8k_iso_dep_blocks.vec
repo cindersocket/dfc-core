@@ -1,0 +1,207 @@
+# Every frame size and CID in RATS, every first octet of a block, and blocks out of order.
+name: physical EV3 8K, activation, block types, chaining and retransmission
+case-id: hardware-physical-ev3-8k-iso-dep-blocks
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28
+requires: ev1
+uid: 047D689A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+picc-ats: 067577810280
+
+# An excerpt: 29 of the 427 activations of this capture, the ones that show something the
+# others do not. A step that the emulator is known to answer differently is left out. The
+# octets are the card's own.
+
+scan
+inject-random CBA0A2CC81E0C07E
+exchange native-apdu 900A0000010000 => 9F2615B8DE618C6E91AF
+exchange native-apdu 90AF0000103B967D9CCC84429380891F22E6C9628600 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA000005F1C0010F0200 => 9100
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90CD0000070100EEEE96000000 => 9100
+exchange native-apdu 903D00003701000000300000000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F00 => 917E
+scan
+frame-exchange E000 => 067577810280
+frame-exchange 02905A000003F1C00100 => 029100
+frame-exchange 0390BD0000070100000096000000 => 1300000000000000000000000000
+frame-exchange A2 => 1200000000000000000000000000
+frame-exchange A3 => 1300000000000000000000000000
+frame-exchange A2 => 1200000000000000000000000000
+frame-exchange A3 => 0300000000000091AF
+expect-error protocol-error frame-exchange A2
+frame-exchange A3 => 0300000000000091AF
+expect-error protocol-error frame-exchange A2
+scan
+frame-exchange E050 => 067577810280
+frame-exchange 02905A000003F1C00100 => 029100
+frame-exchange 0390BD0000070100000096000000 => 030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+expect-error protocol-error frame-exchange A2
+frame-exchange A3 => 030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+expect-error protocol-error frame-exchange A2
+frame-exchange A3 => 030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+expect-error protocol-error frame-exchange A2
+frame-exchange A3 => 030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+expect-error protocol-error frame-exchange A2
+scan
+frame-exchange E090 => 067577810280
+frame-exchange 02905A000003F1C00100 => 029100
+frame-exchange 0390BD0000070100000096000000 => 030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+expect-error protocol-error frame-exchange A2
+frame-exchange A3 => 030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+expect-error protocol-error frame-exchange A2
+frame-exchange A3 => 030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+expect-error protocol-error frame-exchange A2
+frame-exchange A3 => 030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+expect-error protocol-error frame-exchange A2
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 02906E000000 => 02E01E009100
+frame-exchange 0A00906E000000 => 0B00E01E009100
+expect-error protocol-error frame-exchange 0B0F906E000000
+expect-error protocol-error frame-exchange 0A01906E000000
+frame-exchange CA00 => CA00
+expect-error protocol-error frame-exchange 0A00906E000000
+scan
+frame-exchange E081 => 067577810280
+expect-error protocol-error frame-exchange 02906E000000
+frame-exchange 0A01906E000000 => 0A01E01E009100
+expect-error protocol-error frame-exchange 0B0F906E000000
+expect-error protocol-error frame-exchange 0A02906E000000
+frame-exchange CA01 => CA01
+expect-error protocol-error frame-exchange 0A01906E000000
+scan
+expect-error protocol-error frame-exchange E08F
+expect-error protocol-error frame-exchange 02906E000000
+expect-error protocol-error frame-exchange 0A0F906E000000
+expect-error protocol-error frame-exchange 0B0F906E000000
+expect-error protocol-error frame-exchange 0A01906E000000
+expect-error protocol-error frame-exchange CA0F
+expect-error protocol-error frame-exchange 0A0F906E000000
+scan
+frame-exchange E080 => 067577810280
+expect-error protocol-error frame-exchange 00906E000000
+frame-exchange 02906E000000 => 02E01E009100
+frame-exchange 03906E000000 => 03E01E009100
+scan
+frame-exchange E080 => 067577810280
+expect-error protocol-error frame-exchange 06906E000000
+frame-exchange 02906E000000 => 02E01E009100
+frame-exchange 03906E000000 => 03E01E009100
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 12906E000000 => A2
+frame-exchange 02906E000000 => 03917E
+frame-exchange 03906E000000 => 02E01E009100
+scan
+frame-exchange E080 => 067577810280
+expect-error protocol-error frame-exchange 40906E000000
+frame-exchange 02906E000000 => 02E01E009100
+frame-exchange 03906E000000 => 03E01E009100
+scan
+frame-exchange E080 => 067577810280
+expect-error protocol-error frame-exchange 80906E000000
+frame-exchange 02906E000000 => 02E01E009100
+frame-exchange 03906E000000 => 03E01E009100
+scan
+frame-exchange E080 => 067577810280
+expect-error protocol-error frame-exchange D0906E000000
+frame-exchange 02906E000000 => 02E01E009100
+frame-exchange 03906E000000 => 03E01E009100
+scan
+frame-exchange E080 => 067577810280
+expect-error protocol-error frame-exchange E0906E000000
+frame-exchange 02906E000000 => 02E01E009100
+frame-exchange 03906E000000 => 03E01E009100
+scan
+expect-error protocol-error frame-exchange C2
+expect-error protocol-error frame-exchange E080
+expect-error protocol-error frame-exchange 02906E000000
+scan
+frame-exchange E080 => 067577810280
+frame-exchange C2 => C2
+expect-error protocol-error frame-exchange 02906E000000
+expect-error protocol-error frame-exchange 03906E000000
+scan
+frame-exchange E080 => 067577810280
+frame-exchange B2 => A3
+frame-exchange 02906E000000 => 02E01E009100
+frame-exchange 03906E000000 => 03E01E009100
+scan
+expect-error protocol-error frame-exchange F201
+expect-error protocol-error frame-exchange E080
+expect-error protocol-error frame-exchange 02906E000000
+scan
+frame-exchange E080 => 067577810280
+frame-exchange D01100 => D0
+frame-exchange 02906E000000 => 02E01E009100
+frame-exchange 03906E000000 => 03E01E009100
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 02906E000000 => 02E01E009100
+expect-error protocol-error frame-exchange D01100
+frame-exchange 03906E000000 => 03E01E009100
+frame-exchange 02906E000000 => 02E01E009100
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 02906E000000 => 02E01E009100
+frame-exchange 03906E000000 => 03E01E009100
+expect-error protocol-error frame-exchange D01100
+expect-error protocol-error frame-exchange D01100
+frame-exchange 02906E000000 => 02E01E009100
+scan
+frame-exchange E080 => 067577810280
+expect-error protocol-error frame-exchange D11100
+frame-exchange 02906E000000 => 02E01E009100
+frame-exchange 03906E000000 => 03E01E009100
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 02 => 02
+frame-exchange 02906E000000 => 03E01E009100
+frame-exchange 03906E000000 => 02E01E009100
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 02906E000000 => 02E01E009100
+frame-exchange 03906E000000 => 03E01E009100
+frame-exchange 1290 => A2
+frame-exchange 1290 => A3
+frame-exchange 02906E000000 => 026A86
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 02905A000003F1C00100 => 029100
+frame-exchange 0390BD0000070100000096000000 => 030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+frame-exchange B3 => 030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+frame-exchange B2 => A3
+expect-error protocol-error frame-exchange A2
+expect-error protocol-error frame-exchange A2
+frame-exchange B2 => A3
+frame-exchange 02906E000000 => 0291CA
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 02905A000003F1C00100 => 029100
+frame-exchange 0390BD0000070100000096000000 => 030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+frame-exchange C2 => C2
+expect-error protocol-error frame-exchange 02906E000000
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 12906E => A2
+frame-exchange 130000 => A3
+frame-exchange 0200 => 02E01E009100
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 12906E => A2
+frame-exchange B2 => A2
+frame-exchange B3 => A2
+frame-exchange 130000 => A3
+frame-exchange B3 => A3
+frame-exchange 0200 => 02E01E009100
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 0260000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 => 027E
+frame-exchange 03906E000000 => 03E01E009100

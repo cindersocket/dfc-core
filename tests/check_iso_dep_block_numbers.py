@@ -129,7 +129,7 @@ def check_vector(path: Path, root: Path = VECTOR_ROOT) -> list[str]:
         if not active:
             continue
         kind = block_type(request[0])
-        if ev1 and request[0] & 0xF0 == 0xD0:
+        if request[0] & 0xF0 == 0xD0:
             if response and not same(response, [request[0]]):
                 errors.append(f"{where}: PPS must be answered with its first octet")
             continue

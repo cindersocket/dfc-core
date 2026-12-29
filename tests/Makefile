@@ -337,6 +337,7 @@ $(CONFORMANCE_RUNNER)_%: test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)
 
 DFC_EXTENDED_CAPACITY_VECTORS := \
 	vectors/desfire/v7/hardware/hardware_physical_ev2_4k_application_memory_boundary.vec \
+	vectors/desfire/v7/hardware/hardware_physical_ev2_4k_ev2_memory.vec \
 	vectors/desfire/v7/hardware/hardware_physical_ev2_4k_three_apps_32_files_each.vec
 DFC_COMPILE_CAPACITY_VECTORS := vectors/desfire/v4/emulator/vecb-ev1-create-file-full-pool.vec
 DFC_FULL_CAPACITY_VECTORS := $(filter-out $(DFC_COMPILE_CAPACITY_VECTORS),$(DFC_VECTORS))
@@ -351,6 +352,7 @@ DFC_FEATURE_GATED_VECTORS := $(wildcard vectors/desfire/v*/emulator/value_*.vec)
 	vectors/desfire/v6/synthetic/get-file-settings-limited-credit-limit.vec \
 	vectors/desfire/v6/synthetic/limited-credit-transaction-semantics.vec \
 	vectors/desfire/v6/synthetic/prfy-limited-credit-debit-accumulates.vec \
+	vectors/desfire/v7/hardware/hardware_physical_ev3_8k_ev2_memory.vec \
 	vectors/desfire/v7/hardware/hardware_physical_ev3_8k_free_memory.vec
 DFC_PROFILE_VECTORS := $(filter-out $(DFC_EV2_PHYSICAL_VECTORS) $(DFC_FEATURE_GATED_VECTORS),$(DFC_VECTORS))
 
