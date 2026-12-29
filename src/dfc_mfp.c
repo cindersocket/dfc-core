@@ -10,7 +10,7 @@
  */
 #include "dfc_mfp.h"
 
-#if DFC_ENABLE_MIFARE_PLUS
+#if DFC_ENABLE_MIFARE_PLUS && DFC_ENABLE_EMULATOR
 
 #include <string.h>
 
@@ -18,18 +18,10 @@
 #include "dfc_base.h"
 #include "dfc_challenge.h"
 #include "dfc_iso_dep.h"
+#include "dfc_mfp_session.h"
 #include "dfc_port.h"
 
-#define CMD_READ_ENCRYPTED  0x31 // MAC on the command and on the reply
-#define CMD_READ_PLAIN      0x33 // The same
-#define CMD_FIRST_LOGIN     0x70
-#define CMD_LOGIN_ANSWER    0x72
-#define CMD_NEXT_LOGIN      0x76
-#define CMD_WRITE_ENCRYPTED 0xA1
-#define CMD_WRITE_PERSO     0xA8
-#define CMD_COMMIT_PERSO    0xAA
-
-#define STATUS_OK        0x90
+#define STATUS_OK        DFC_MFP_STATUS_OK
 #define STATUS_DENIED    0x06
 #define STATUS_EXHAUSTED 0x07
 #define STATUS_MAC       0x08
@@ -77,19 +69,6 @@ static size_t accept(uint8_t* message) {
     return 1;
 }
 
-static bool
-    aes(bool encrypt,
-        const uint8_t* key,
-        const uint8_t* chaining,
-        const uint8_t* input,
-        uint8_t* output,
-        size_t length) {
-    uint8_t iv[DFC_AES_KEY_LENGTH] = {0};
-    if(chaining) memcpy(iv, chaining, sizeof(iv));
-    return dfc_cipher_cbc(
-        DfcCipherAes, encrypt, key, DFC_MFP_KEY_LENGTH, iv, input, output, length);
-}
-
 // ------------------------------------------------------------------ login ---
 
 // The key a login may use here, or NULL. Level 3 lets every sector key in. Its
@@ -106,7 +85,7 @@ static const uint8_t* login_key(const DfcMfp* card, uint16_t number) {
 }
 
 static size_t begin_login(DfcMfp* card, uint8_t* message, size_t length) {
-    bool first = message[0] == CMD_FIRST_LOGIN;
+    bool first = message[0] == DFC_MFP_FIRST_LOGIN;
     forget_session(card);
     // A later login in level 3 keeps the transaction going. How it treats the
     // counters is unknown.
@@ -123,7 +102,7 @@ static size_t begin_login(DfcMfp* card, uint8_t* message, size_t length) {
     memset(card->reader_capabilities, 0, sizeof(card->reader_capabilities));
     if(first) memcpy(card->reader_capabilities, message + 4, message[3]);
     if(!dfc_random_fill(card->random_b, sizeof(card->random_b)) ||
-       !aes(true, key, NULL, card->random_b, message + 1, sizeof(card->random_b)))
+       !dfc_mfp_aes(true, key, NULL, card->random_b, message + 1, sizeof(card->random_b)))
         return NO_ANSWER;
     card->challenged = true;
     card->first_login = first;
@@ -132,30 +111,8 @@ static size_t begin_login(DfcMfp* card, uint8_t* message, size_t length) {
     return 1 + sizeof(card->random_b);
 }
 
-// One session key: five octets of each challenge, five of both mixed, and a
-// label.
-static bool derive_key(
-    const uint8_t* key,
-    const uint8_t* random_a,
-    const uint8_t* random_b,
-    size_t taken,
-    size_t mixed,
-    uint8_t label,
-    uint8_t* output) {
-    uint8_t seed[DFC_MFP_KEY_LENGTH];
-    memcpy(seed, random_a + taken, 5);
-    memcpy(seed + 5, random_b + taken, 5);
-    for(size_t i = 0; i < 5; i++)
-        seed[10 + i] = random_a[mixed + i] ^ random_b[mixed + i];
-    seed[15] = label;
-    bool success = aes(true, key, NULL, seed, output, sizeof(seed));
-    dfc_secure_wipe(seed, sizeof(seed));
-    return success;
-}
-
 static bool open_session(DfcMfp* card, const uint8_t* key, const uint8_t* random_a) {
-    if(!derive_key(key, random_a, card->random_b, 11, 4, 0x11, card->cipher_key) ||
-       !derive_key(key, random_a, card->random_b, 7, 0, 0x22, card->mac_key) ||
+    if(!dfc_mfp_session_keys(key, random_a, card->random_b, card->cipher_key, card->mac_key) ||
        !dfc_random_fill(card->transaction_id, sizeof(card->transaction_id)))
         return false;
     card->session_key = (uint8_t)(card->login_key - DFC_MFP_SECTOR_KEY_BASE);
@@ -182,7 +139,7 @@ static size_t finish_login(DfcMfp* card, uint8_t* message, size_t length) {
         answer = refuse(card, STATUS_DENIED, message);
     } else if(!card->first_login) {
         dfc_rotate_left(clear, DFC_MFP_CHALLENGE);
-        if(aes(true, key, NULL, clear, message + 1, DFC_MFP_CHALLENGE))
+        if(dfc_mfp_aes(true, key, NULL, clear, message + 1, DFC_MFP_CHALLENGE))
             answer = 1 + DFC_MFP_CHALLENGE;
     } else if(open_session(card, key, clear)) {
         // Transaction identifier, the reader's challenge, then what each side
@@ -194,7 +151,8 @@ static size_t finish_login(DfcMfp* card, uint8_t* message, size_t length) {
         memset(capabilities, 0, DFC_MFP_CAPABILITIES);
         memcpy(
             capabilities + DFC_MFP_CAPABILITIES, card->reader_capabilities, DFC_MFP_CAPABILITIES);
-        if(aes(true, key, NULL, clear, message + 1, sizeof(clear))) answer = 1 + sizeof(clear);
+        if(dfc_mfp_aes(true, key, NULL, clear, message + 1, sizeof(clear)))
+            answer = 1 + sizeof(clear);
     }
     dfc_secure_wipe(clear, sizeof(clear));
     if(answer <= 1) return answer;
@@ -235,17 +193,8 @@ static uint8_t check_blocks(const DfcMfp* card, uint16_t first, size_t count) {
                STATUS_DENIED;
 }
 
-// Both counters, three times over, with the transaction identifier after them for
-// a reply and before them for a command.
 static void chaining_value(const DfcMfp* card, bool reply, uint8_t* output) {
-    memcpy(output + (reply ? 12 : 0), card->transaction_id, DFC_MFP_TRANSACTION_ID);
-    uint8_t* counters = output + (reply ? 0 : DFC_MFP_TRANSACTION_ID);
-    for(size_t i = 0; i < 12; i += 4) {
-        counters[i] = (uint8_t)card->reads;
-        counters[i + 1] = (uint8_t)(card->reads >> 8);
-        counters[i + 2] = (uint8_t)card->writes;
-        counters[i + 3] = (uint8_t)(card->writes >> 8);
-    }
+    dfc_mfp_chaining_value(card->transaction_id, card->reads, card->writes, reply, output);
 }
 
 // Checks the MAC that ends a command, over the counter that command uses.
@@ -277,7 +226,7 @@ static size_t read_blocks(DfcMfp* card, uint8_t* message, size_t length) {
     if(card->reads == UINT16_MAX) return refuse(card, STATUS_EXHAUSTED, message);
     if(!command_mac_ok(card, card->reads, message, length))
         return refuse(card, STATUS_MAC, message);
-    bool plain = message[0] == CMD_READ_PLAIN;
+    bool plain = message[0] == DFC_MFP_READ_PLAIN;
     uint8_t header[3];
     memcpy(header, message + 1, sizeof(header));
     uint16_t first = load_le16(header);
@@ -301,7 +250,7 @@ static size_t read_blocks(DfcMfp* card, uint8_t* message, size_t length) {
     message[0] = STATUS_OK;
     uint8_t iv[DFC_AES_KEY_LENGTH];
     chaining_value(card, true, iv);
-    if((!plain && !aes(true, card->cipher_key, iv, message + 1, message + 1, size)) ||
+    if((!plain && !dfc_mfp_aes(true, card->cipher_key, iv, message + 1, message + 1, size)) ||
        !dfc_aes_session_mac(
            card->mac_key,
            STATUS_OK,
@@ -339,7 +288,7 @@ static size_t write_blocks(DfcMfp* card, uint8_t* message, size_t length) {
 
     uint8_t iv[DFC_AES_KEY_LENGTH];
     chaining_value(card, false, iv);
-    if(!aes(false, card->cipher_key, iv, message + 3, message + 3, size)) return NO_ANSWER;
+    if(!dfc_mfp_aes(false, card->cipher_key, iv, message + 3, message + 3, size)) return NO_ANSWER;
     memcpy(card->config.memory + (size_t)first * BLOCK_LENGTH, message + 3, size);
     dfc_secure_wipe(message, length);
     card->writes++;
@@ -402,21 +351,21 @@ static size_t commit(DfcMfp* card, uint8_t* message, size_t length) {
 
 static size_t run_command(DfcMfp* card, uint8_t* message, size_t length) {
     switch(message[0]) {
-    case CMD_FIRST_LOGIN:
-    case CMD_NEXT_LOGIN:
+    case DFC_MFP_FIRST_LOGIN:
+    case DFC_MFP_NEXT_LOGIN:
         return begin_login(card, message, length);
-    case CMD_LOGIN_ANSWER:
+    case DFC_MFP_LOGIN_ANSWER:
         return finish_login(card, message, length);
-    case CMD_READ_ENCRYPTED:
-    case CMD_READ_PLAIN:
+    case DFC_MFP_READ_ENCRYPTED:
+    case DFC_MFP_READ_PLAIN:
         if(!card->authenticated) break;
         return read_blocks(card, message, length);
-    case CMD_WRITE_ENCRYPTED:
+    case DFC_MFP_WRITE_ENCRYPTED:
         if(!card->authenticated) break;
         return write_blocks(card, message, length);
-    case CMD_WRITE_PERSO:
+    case DFC_MFP_WRITE_PERSO:
         return personalize(card, message, length);
-    case CMD_COMMIT_PERSO:
+    case DFC_MFP_COMMIT_PERSO:
         return commit(card, message, length);
     default:
         break;
@@ -463,9 +412,10 @@ static bool exchange_raw(DfcMfp* card, const uint8_t* body, size_t length, DfcTy
         dfc_type_a_reply(reply, card->config.ats, card->config.ats[0], true);
         return true;
     }
-    bool known = card->level == 0 ? body[0] == CMD_WRITE_PERSO || body[0] == CMD_COMMIT_PERSO :
-                 card->level == 1 ? body[0] == CMD_NEXT_LOGIN ||
-                                        (body[0] == CMD_LOGIN_ANSWER && card->challenged) :
+    bool known = card->level == 0 ?
+                     body[0] == DFC_MFP_WRITE_PERSO || body[0] == DFC_MFP_COMMIT_PERSO :
+                 card->level == 1 ? body[0] == DFC_MFP_NEXT_LOGIN ||
+                                        (body[0] == DFC_MFP_LOGIN_ANSWER && card->challenged) :
                                     false;
     // The longest is the second half of a login.
     uint8_t message[1 + 2 * DFC_MFP_CHALLENGE];

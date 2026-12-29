@@ -22,14 +22,33 @@
 #include "dfc_mifare_file.h"
 #include "dfc_mifare_text.h"
 #endif
-#if DFC_ENABLE_READER
+#if DFC_ENABLE_DESFIRE_READER
 #include "dfc_reader.h"
+#endif
+#if DFC_ENABLE_READER
+#include "dfc_iso_dep_reader.h"
+#endif
+#if DFC_ENABLE_MIFARE_READER
+#include "dfc_type_a_reader.h"
+#if DFC_ENABLE_CRYPTO1
+#include "dfc_mfc_reader.h"
+#endif
+#if DFC_ENABLE_ULTRALIGHT_FAMILY
+#include "dfc_mfu_reader.h"
+#endif
+#if DFC_ENABLE_MIFARE_GEN4
+#include "dfc_gen4_reader.h"
+#endif
+#if DFC_ENABLE_MIFARE_PLUS
+#include "dfc_mfp_reader.h"
+#endif
 #endif
 
 typedef void (*DfcRoleEntry)(void);
 
 static const DfcRoleEntry entries[] = {
     (DfcRoleEntry)dfc_secure_wipe,
+#if DFC_ENABLE_MIFARE_EMULATOR
 #if DFC_ENABLE_CRYPTO1
     (DfcRoleEntry)dfc_mfc_init,
     (DfcRoleEntry)dfc_mfc_exchange,
@@ -46,10 +65,30 @@ static const DfcRoleEntry entries[] = {
     (DfcRoleEntry)dfc_mfp_init,
     (DfcRoleEntry)dfc_mfp_exchange,
 #endif
-#if DFC_ENABLE_MIFARE
     (DfcRoleEntry)dfc_mifare_exchange,
     (DfcRoleEntry)dfc_mifare_field_off,
     (DfcRoleEntry)dfc_mifare_file_open,
+#endif
+#if DFC_ENABLE_MIFARE_READER
+    (DfcRoleEntry)dfc_type_a_reader_step,
+#if DFC_ENABLE_CRYPTO1
+    (DfcRoleEntry)dfc_mfc_reader_begin_login,
+    (DfcRoleEntry)dfc_mfc_reader_step,
+#endif
+#if DFC_ENABLE_ULTRALIGHT_FAMILY
+    (DfcRoleEntry)dfc_mfu_reader_begin_read,
+    (DfcRoleEntry)dfc_mfu_reader_step,
+#endif
+#if DFC_ENABLE_MIFARE_GEN4
+    (DfcRoleEntry)dfc_gen4_build_command,
+    (DfcRoleEntry)dfc_gen4_read_answer,
+#endif
+#if DFC_ENABLE_MIFARE_PLUS
+    (DfcRoleEntry)dfc_mfp_reader_begin_login,
+    (DfcRoleEntry)dfc_mfp_reader_step,
+#endif
+#endif
+#if DFC_ENABLE_MIFARE_FILES
 #if DFC_ENABLE_DER_ENCODER
     (DfcRoleEntry)dfc_mifare_der_encode,
 #endif
@@ -75,9 +114,12 @@ static const DfcRoleEntry entries[] = {
     (DfcRoleEntry)dfc_virtual_picc_session_alloc,
     (DfcRoleEntry)dfc_virtual_picc_iso_dep_exchange,
 #endif
-#if DFC_ENABLE_READER
+#if DFC_ENABLE_DESFIRE_READER
     (DfcRoleEntry)dfc_command_encode_raw,
     (DfcRoleEntry)dfc_reader_step,
+#endif
+#if DFC_ENABLE_READER
+    (DfcRoleEntry)dfc_iso_dep_reader_step,
 #endif
 };
 

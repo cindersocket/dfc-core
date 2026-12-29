@@ -17,6 +17,7 @@
 #include "dfc_gen4.h"
 #include "dfc_mfc.h"
 #include "dfc_mfu.h"
+#include "dfc_mifare_follower.h"
 #include "dfc_mifare_text.h"
 #include "dfc_port_host.h"
 #include "munit.h"
@@ -56,10 +57,15 @@ typedef struct {
     void (*prepare)(const TraceFrame* request, const TraceFrame* expected);
     void (*exchange)(const DfcTypeAFrame* request, DfcTypeAFrame* reply);
     void (*field_off)(void);
+    DfcFollowedCard followed;
     // What the session list comes to, so that a list cannot lose entries unnoticed.
     unsigned sessions, replies, skipped;
     // How much of that is of cards which need no clone switch.
     unsigned nxp_sessions, nxp_replies;
+    // The requests that our own reader sends just like the recorded one. The rest are
+    // damaged or made up to see what the card does.
+    unsigned requests, nxp_requests;
+    unsigned puzzling; // Answers our reader is right not to accept
 } Family;
 
 // A build has every kind of clone or none.
@@ -249,6 +255,7 @@ static void replay_session(Replay* replay, const char* name, const char* odd) {
     size_t length = read_trace(family->root, name, trace, sizeof(trace));
 
     family->field_off();
+    dfc_follower_start(family->followed);
     if(family->begin) family->begin(trace, length);
     size_t offset = 0, index = 0;
     bool powered = false; // The card has answered in this field
@@ -272,8 +279,10 @@ static void replay_session(Replay* replay, const char* name, const char* odd) {
         DfcTypeAFrame sent = request_on_air(&request), reply;
         dfc_host_clear_random_buffer();
         if(expected) family->prepare(&request, expected);
+        dfc_follower_request(&sent);
         family->exchange(&sent, &reply);
         bool matches = reply_matches(&request, &sent, &reply, expected);
+        dfc_follower_answer(&reply);
         if(odd && strtoul(odd, NULL, 10) == index) {
             if(matches) munit_errorf("%s frame %zu matches after all", name, index);
             odd = strchr(odd, ',');
@@ -589,10 +598,14 @@ static const Family classic_family = {
     .prepare = prepare_classic,
     .exchange = exchange_classic,
     .field_off = classic_field_off,
+    .followed = {.classic = &classic},
     .sessions = 5097,
     .replies = 52859,
     .nxp_sessions = 1288,
     .nxp_replies = 21477,
+    .requests = 55532,
+    .nxp_requests = 24684,
+    .puzzling = 1, // A wrong check octet after the UID
 };
 
 static DfcMfu ultralight;
@@ -761,30 +774,40 @@ static bool is_refusal(const TraceFrame* captured, const DfcTypeAFrame* reply) {
     return air_bits(captured) == 4 && reply->bits == 4 && captured->data[0] != DFC_TYPE_A_ACK;
 }
 
-#define ULTRALIGHT_FAMILY(                                                                 \
-    directory, session_count, reply_count, skip_count, nxp_session_count, nxp_reply_count) \
-    {                                                                                      \
-        .root = "vectors/" directory "/",                                                  \
-        .is_deaf_after = is_refusal,                                                       \
-        .deaf_ticks = DEAF_TICKS,                                                          \
-        .start_card = start_ultralight,                                                    \
-        .entry = ultralight_entry,                                                         \
-        .begin = begin_ultralight,                                                         \
-        .prepare = prepare_ultralight,                                                     \
-        .exchange = exchange_ultralight,                                                   \
-        .field_off = ultralight_field_off,                                                 \
-        .sessions = session_count,                                                         \
-        .replies = reply_count,                                                            \
-        .skipped = skip_count,                                                             \
-        .nxp_sessions = nxp_session_count,                                                 \
-        .nxp_replies = nxp_reply_count,                                                    \
+#define ULTRALIGHT_FAMILY(                       \
+    directory,                                   \
+    session_count,                               \
+    reply_count,                                 \
+    skip_count,                                  \
+    nxp_session_count,                           \
+    nxp_reply_count,                             \
+    request_count,                               \
+    nxp_request_count)                           \
+    {                                            \
+        .root = "vectors/" directory "/",        \
+        .is_deaf_after = is_refusal,             \
+        .deaf_ticks = DEAF_TICKS,                \
+        .start_card = start_ultralight,          \
+        .entry = ultralight_entry,               \
+        .begin = begin_ultralight,               \
+        .prepare = prepare_ultralight,           \
+        .exchange = exchange_ultralight,         \
+        .field_off = ultralight_field_off,       \
+        .followed = {.ultralight = &ultralight}, \
+        .sessions = session_count,               \
+        .replies = reply_count,                  \
+        .skipped = skip_count,                   \
+        .nxp_sessions = nxp_session_count,       \
+        .nxp_replies = nxp_reply_count,          \
+        .requests = request_count,               \
+        .nxp_requests = nxp_request_count,       \
     }
 
 static const Family ultralight_families[] = {
-    ULTRALIGHT_FAMILY("ultralight", 19, 108, 0, 19, 108),
-    ULTRALIGHT_FAMILY("ultralight-c", 1920, 34053, 1, 1513, 31385),
-    ULTRALIGHT_FAMILY("ultralight-ev1", 95, 566, 0, 63, 374),
-    ULTRALIGHT_FAMILY("ultralight-aes", 1292, 32501, 0, 1292, 32501),
+    ULTRALIGHT_FAMILY("ultralight", 19, 108, 0, 19, 108, 106, 106),
+    ULTRALIGHT_FAMILY("ultralight-c", 1920, 34053, 1, 1513, 31385, 34810, 32085),
+    ULTRALIGHT_FAMILY("ultralight-ev1", 95, 566, 0, 63, 374, 570, 378),
+    ULTRALIGHT_FAMILY("ultralight-aes", 1292, 32501, 0, 1292, 32501, 37823, 37823),
 };
 
 #if DFC_ENABLE_MIFARE_GEN4
@@ -877,8 +900,10 @@ static const Family gen4_family = {
     .prepare = prepare_gen4,
     .exchange = exchange_gen4,
     .field_off = gen4_field_off,
+    .followed = {.gen4 = &gen4},
     .sessions = 322,
     .replies = 17168,
+    .requests = 19964,
 };
 #endif
 
@@ -991,6 +1016,17 @@ static MunitResult replay_family(const Family* family) {
         replay.failed,
         replay.skipped,
         replay.left_out);
+    DfcFollowed read = dfc_follower_take_totals();
+    printf(
+        "%s our reader sent %u of the requests, finished %u operations, had %u refused "
+        "and %u answers it could not accept\n",
+        family->root,
+        read.frames,
+        read.finished,
+        read.refused,
+        read.puzzled);
+    munit_assert_uint(read.frames, ==, CLONES ? family->requests : family->nxp_requests);
+    munit_assert_uint(read.puzzled, ==, CLONES ? family->puzzling : 0);
     munit_assert_uint(replay.failed, ==, 0);
     munit_assert_uint(replay.replayed + replay.left_out, ==, family->sessions);
     munit_assert_uint(replay.replayed, ==, CLONES ? family->sessions : family->nxp_sessions);

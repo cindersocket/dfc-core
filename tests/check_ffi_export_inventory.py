@@ -41,6 +41,7 @@ def expected_owner(name: str) -> str:
         return "dfc_ffi_model.c"
     families = (
         ("dfc_ffi_an10922_", "dfc_ffi_an10922.c"),
+        ("dfc_ffi_mifare_reader_", "dfc_ffi_mifare_reader.c"),
         ("dfc_ffi_mifare_", "dfc_ffi_mifare.c"),
         ("dfc_ffi_picc_", "dfc_ffi_picc.c"),
         ("dfc_ffi_reader_", "dfc_ffi_reader.c"),

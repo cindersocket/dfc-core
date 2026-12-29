@@ -5,7 +5,7 @@
 
 #include "dfc_build_config.h"
 
-#if DFC_ENABLE_MIFARE_PLUS
+#if DFC_ENABLE_MIFARE_PLUS && DFC_ENABLE_EMULATOR
 
 #include <string.h>
 

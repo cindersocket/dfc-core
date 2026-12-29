@@ -218,7 +218,7 @@ def main() -> None:
             "uint8_t token[2 * DFC_EV2_RANDOM_LENGTH];",
             "ev2_challenge_cleanup:",
             1,
-            ("token", "encrypted", "iv"),
+            ("token", "iv"),
         ),
         "EV2 authentication confirmation": (
             "EV2",

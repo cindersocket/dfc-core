@@ -192,7 +192,7 @@ DfcModelStatus dfc_mifare_file_validate(const DfcMifareFile* file) {
 
 // ------------------------------------------------------------------- cards ---
 
-#if DFC_ENABLE_MIFARE
+#if DFC_ENABLE_MIFARE_EMULATOR
 
 static const uint8_t card_types[DfcMifareTypeCount] = {
     [DfcMifareMini] = DfcCardMini,
@@ -358,7 +358,7 @@ void dfc_mifare_file_sync(DfcMifareFile* file, const DfcMifare* card) {
     }
 }
 
-#endif // DFC_ENABLE_MIFARE
+#endif // DFC_ENABLE_MIFARE_EMULATOR
 
 bool dfc_mifare_ultralight_state_load(
     DfcMfuRecord* record,

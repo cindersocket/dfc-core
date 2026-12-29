@@ -121,8 +121,9 @@ class BuildConfigGateTests(unittest.TestCase):
             (target, classic),
             (target, classic, no_desfire),
             *(
-                (target, f"DFC_ENABLE_MIFARE_{technology}=1", no_desfire)
+                (f"DFC_BUILD_ROLE=DFC_ROLE_{role}", f"DFC_ENABLE_MIFARE_{technology}=1", no_desfire)
                 for technology in MIFARE_TECHNOLOGIES
+                for role in ("TARGET", "HOST", "SIMULATOR")
             ),
         ):
             with self.subTest(definitions=definitions):
@@ -133,10 +134,6 @@ class BuildConfigGateTests(unittest.TestCase):
             (
                 (target, classic, no_desfire, "DFC_ENABLE_AUTH_D40=1"),
                 "DESFire features require DFC_ENABLE_DESFIRE",
-            ),
-            (
-                ("DFC_BUILD_ROLE=DFC_ROLE_HOST", classic),
-                "MIFARE technologies require the emulator",
             ),
         ):
             with self.subTest(definitions=definitions):

@@ -8,7 +8,7 @@
  */
 #include "dfc_mfu.h"
 
-#if DFC_ENABLE_ULTRALIGHT_FAMILY
+#if DFC_ENABLE_ULTRALIGHT_FAMILY && DFC_ENABLE_EMULATOR
 
 #include <string.h>
 

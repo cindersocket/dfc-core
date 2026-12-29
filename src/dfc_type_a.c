@@ -13,7 +13,6 @@
 #define WUPA           DFC_TYPE_A_WUPA
 #define SELECT_LEVEL1  0x93
 #define NVB_SELECT     0x70
-#define CASCADE_TAG    0x88
 #define SAK_INCOMPLETE 0x04
 #define SELECT_LENGTH  9 // CRC included
 
@@ -86,6 +85,22 @@ void dfc_type_a_reply_short(DfcTypeAFrame* reply, uint8_t code) {
     reply->bits = 4;
 }
 
+void dfc_type_a_level_octets(const DfcTypeAIdentity* identity, size_t level, uint8_t output[5]) {
+    const uint8_t* uid = identity->uid + 3 * level;
+    if(identity->uid_length == 4 + 3 * level) {
+        memcpy(output, uid, 4);
+    } else {
+        output[0] = DFC_TYPE_A_CASCADE_TAG;
+        memcpy(output + 1, uid, 3);
+    }
+    output[4] = output[0] ^ output[1] ^ output[2] ^ output[3];
+}
+
+bool dfc_type_a_is_halt(const uint8_t* data, size_t length) {
+    return length == 4 && data[0] == 0x50 && data[1] == 0x00 && dfc_type_a_crc_ok(data, length);
+}
+
+#if DFC_ENABLE_EMULATOR
 void dfc_type_a_reset(DfcTypeASelection* selection) {
     memset(selection, 0, sizeof(*selection));
 }
@@ -99,10 +114,6 @@ void dfc_type_a_halt(DfcTypeASelection* selection) {
     selection->halted = true;
 }
 
-bool dfc_type_a_is_halt(const uint8_t* data, size_t length) {
-    return length == 4 && data[0] == 0x50 && data[1] == 0x00 && dfc_type_a_crc_ok(data, length);
-}
-
 // Every level but the last carries three octets of the UID behind a cascade tag.
 static size_t level_of(const DfcTypeASelection* selection) {
     return (size_t)(selection->state - DfcTypeALevel1);
@@ -112,19 +123,11 @@ static bool is_last_level(const DfcTypeASelection* selection, const DfcTypeAIden
     return identity->uid_length == 4 + 3 * level_of(selection);
 }
 
-// The four UID octets one cascade level carries, and their check octet.
 static void level_octets(
     const DfcTypeASelection* selection,
     const DfcTypeAIdentity* identity,
     uint8_t output[5]) {
-    const uint8_t* uid = identity->uid + 3 * level_of(selection);
-    if(is_last_level(selection, identity)) {
-        memcpy(output, uid, 4);
-    } else {
-        output[0] = CASCADE_TAG;
-        memcpy(output + 1, uid, 3);
-    }
-    output[4] = output[0] ^ output[1] ^ output[2] ^ output[3];
+    dfc_type_a_level_octets(identity, level_of(selection), output);
     if(identity->uid_length == 4) output[4] ^= selection->check_error;
 }
 
@@ -242,4 +245,5 @@ DfcTypeAOutcome dfc_type_a_receive(
     return DfcTypeAHandled;
 }
 
+#endif // DFC_ENABLE_EMULATOR
 #endif // DFC_ENABLE_MIFARE

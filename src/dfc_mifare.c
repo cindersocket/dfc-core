@@ -3,7 +3,7 @@
  */
 #include "dfc_mifare.h"
 
-#if DFC_ENABLE_MIFARE
+#if DFC_ENABLE_MIFARE && DFC_ENABLE_EMULATOR
 
 #include <string.h>
 

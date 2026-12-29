@@ -2,7 +2,7 @@
 
 #include <string.h>
 
-#if DFC_ENABLE_READER
+#if DFC_ENABLE_DESFIRE_READER
 
 #define KEY_SET_VERSION_SELECTOR 0x40
 #define KEY_SET_VERSION_OPTION   0x80
@@ -697,4 +697,4 @@ DfcCommandStatus
     return with_bytes(command, DFC_CMD_ADDITIONAL_FRAME, data, data_len);
 }
 
-#endif // DFC_ENABLE_READER
+#endif // DFC_ENABLE_DESFIRE_READER

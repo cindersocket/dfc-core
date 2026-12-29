@@ -28,7 +28,7 @@ int32_t dfc_ffi_mifare_probe_file(const uint8_t* head, size_t length, DfcFfiFile
     return status;
 }
 
-#if DFC_ENABLE_MIFARE
+#if DFC_ENABLE_MIFARE_EMULATOR
 
 _Static_assert(DFC_FFI_MIFARE_MINI == DfcMifareMini, "type values drifted");
 _Static_assert(DFC_FFI_MIFARE_CLASSIC_1K == DfcMifareClassic1K, "type values drifted");
@@ -409,7 +409,7 @@ int32_t dfc_ffi_mifare_export_record(
     return DFC_FFI_OK;
 }
 
-#else // !DFC_ENABLE_MIFARE
+#else // !DFC_ENABLE_MIFARE_EMULATOR
 
 int32_t dfc_ffi_mifare_create(const DfcFfiMifareOptions* options, DfcFfiMifare** out) {
     (void)options;
@@ -518,4 +518,4 @@ int32_t dfc_ffi_mifare_write_text(
     return nothing_to_export(length);
 }
 
-#endif // DFC_ENABLE_MIFARE
+#endif // DFC_ENABLE_MIFARE_EMULATOR

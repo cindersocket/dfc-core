@@ -1,12 +1,17 @@
-# MIFARE Classic, Plus and Ultralight emulation
+# MIFARE Classic, Plus and Ultralight
 
-Status: implemented, card side only. There is no reader for these cards, and the
-Python, Rust, .NET and Java wrappers do not expose them. MIFARE Plus EV1, Plus
+Status: implemented, both as the card and as its reader. The Python, Rust, .NET and Java
+wrappers do not expose them. MIFARE Plus EV1, Plus
 EV2 and Plus security level 2 wait for captures.
 
 Physical captures decide what is correct. Where none exists, the behavior follows
 the public datasheet and is listed under [Not measured](#not-measured). Commands
 with neither are refused.
+
+The readers in `src/dfc_*_reader.h` are checked against the same recordings.
+`tests/dfc_mifare_follower.c` asks them for what the recorded reader did, and they have to
+send its frames bit for bit, CRYPTO1 and message counters included. No MIFARE Plus was
+recorded, so its reader is held to the messages published in AN12706.
 
 ## Build switches
 

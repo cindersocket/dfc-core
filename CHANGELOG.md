@@ -5,6 +5,11 @@
 - Add card emulation for MIFARE Classic 1K/4K, Mini, Ultralight, Ultralight C,
   Ultralight EV1, Ultralight AES and MIFARE Plus (levels 0, 1 and 3). Each has
   its own `DFC_ENABLE_MIFARE_*` switch and all are off by default.
+- Add the reader's side of every one of these cards: `dfc_mfc_reader.h`,
+  `dfc_mfu_reader.h`, `dfc_mfp_reader.h` and `dfc_gen4_reader.h`, with
+  `dfc_type_a_reader.h` for selecting a card and `dfc_iso_dep_reader.h` for front ends
+  without ISO-DEP of their own. `DFC_ENABLE_READER` and `DFC_ENABLE_EMULATOR` now apply to
+  every card in the build, so each can be built for either side or both.
 - Build only what NXP's cards do unless asked for more. Clones and magic cards have
   switches of their own, also off by default: `DFC_ENABLE_MIFARE_CLASSIC_CLONES`,
   `DFC_ENABLE_MIFARE_GEN1A`, `DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES` and

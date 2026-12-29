@@ -3,7 +3,7 @@
  */
 #include "dfc_gen4.h"
 
-#if DFC_ENABLE_MIFARE_GEN4
+#if DFC_ENABLE_MIFARE_GEN4 && DFC_ENABLE_EMULATOR
 
 #include <string.h>
 
@@ -11,13 +11,12 @@
 #include "dfc_crypto.h"
 #include "dfc_port.h"
 
-#define CMD_SETTINGS 0xCF // The password and a function code follow
-#define CMD_HALT     0x50
-#define CMD_RATS     0xE0
-#define CMD_AUTH_A   0x60 // GET_VERSION when it stands alone
-#define CMD_AUTH_B   0x61
-#define CMD_READ     0x30
-#define CMD_WRITE    0xA0
+#define CMD_HALT   0x50
+#define CMD_RATS   0xE0
+#define CMD_AUTH_A 0x60 // GET_VERSION when it stands alone
+#define CMD_AUTH_B 0x61
+#define CMD_READ   0x30
+#define CMD_WRITE  0xA0
 
 #define CMD_WRITE_PAGE     0xA2
 #define CMD_FAST_READ      0x3A
@@ -28,22 +27,6 @@
 #define CMD_LOGIN          0x1A
 #define CMD_CONTINUE       0xAF
 
-enum {
-    FN_SHADOW = 0x32,
-    FN_ATS = 0x34,
-    FN_ATQA_SAK = 0x35,
-    FN_UID_LENGTH = 0x68,
-    FN_TYPE = 0x69,
-    FN_ULTRALIGHT_MODE = 0x6A,
-    FN_LAST_BLOCK = 0x6B,
-    FN_REPORT = 0xC6,
-    FN_VERSION = 0xCC,
-    FN_WRITE = 0xCD,
-    FN_READ = 0xCE,
-    FN_LOCK_BLOCK0 = 0xCF,
-    FN_SETTINGS = 0xF0,
-    FN_PASSWORD = 0xFE,
-};
 #define FN_OFFSET       5
 #define ARGUMENTS       6
 #define NAK             0x04
@@ -171,13 +154,13 @@ static bool
     const uint8_t* arguments = frame + ARGUMENTS;
     uint8_t report[DFC_GEN4_SETTINGS_LENGTH + sizeof(unknown)];
     switch(frame[FN_OFFSET]) {
-    case FN_VERSION:
+    case DfcGen4GetVersion:
         dfc_type_a_reply(reply, version, sizeof(version), true);
         return true;
-    case FN_READ:
+    case DfcGen4ReadBlock:
         dfc_type_a_reply(reply, block_at(card, arguments[0]), DFC_MFC_BLOCK_LENGTH, true);
         return true;
-    case FN_REPORT:
+    case DfcGen4GetSettings:
         memcpy(report, settings, DFC_GEN4_SETTINGS_LENGTH);
         memcpy(report + DFC_GEN4_SETTINGS_LENGTH, unknown, sizeof(unknown));
         // The report costs the card its selection and the limit of its memory.
@@ -185,42 +168,42 @@ static bool
         drop(card, reply);
         dfc_type_a_reply(reply, report, sizeof(report), true);
         return true;
-    case FN_WRITE:
+    case DfcGen4WriteBlock:
         memcpy(block_at(card, arguments[0]), card->received + ARGUMENTS + 1, DFC_MFC_BLOCK_LENGTH);
         block_written(card, arguments[0]);
         break;
-    case FN_SHADOW:
+    case DfcGen4SetShadow:
         set_shadow(card, arguments[0]);
         break;
-    case FN_ATS:
+    case DfcGen4SetAts:
         // Beyond the new ATS it keeps whatever the buffer held.
         settings[DfcGen4AtsLength] = arguments[0] <= DFC_GEN4_ATS_MAX ? arguments[0] :
                                                                         DFC_GEN4_ATS_MAX;
         memcpy(settings + DfcGen4Ats, card->received + ARGUMENTS + 1, DFC_GEN4_ATS_MAX);
         break;
-    case FN_ATQA_SAK:
+    case DfcGen4SetAtqaSak:
         memcpy(settings + DfcGen4Atqa, card->received + ARGUMENTS, 3);
         break;
-    case FN_UID_LENGTH:
+    case DfcGen4SetUidLength:
         // A length it does not know was never tried.
         if(arguments[0] <= 2) settings[DfcGen4UidLength] = arguments[0];
         break;
-    case FN_TYPE:
+    case DfcGen4SetType:
         settings[DfcGen4Ultralight] = arguments[0];
         break;
-    case FN_ULTRALIGHT_MODE:
+    case DfcGen4SetUltralightMode:
         settings[DfcGen4UltralightMode] = arguments[0];
         break;
-    case FN_LAST_BLOCK:
+    case DfcGen4SetLastBlock:
         settings[DfcGen4LastBlock] = arguments[0];
         break;
-    case FN_LOCK_BLOCK0:
+    case DfcGen4SetBlock0Lock:
         settings[DfcGen4LockBlock0] = arguments[0];
         break;
-    case FN_PASSWORD:
+    case DfcGen4SetPassword:
         memcpy(settings + DfcGen4Password, card->received + ARGUMENTS, DFC_GEN4_PASSWORD_LENGTH);
         break;
-    case FN_SETTINGS: {
+    case DfcGen4SetSettings: {
         // Settings that no card could have are not taken. None was tried.
         if(length < ARGUMENTS + DFC_GEN4_SETTINGS_LENGTH || arguments[DfcGen4UidLength] > 2 ||
            arguments[DfcGen4AtsLength] > DFC_GEN4_ATS_MAX)
@@ -644,7 +627,7 @@ void dfc_gen4_exchange(DfcGen4* card, const DfcTypeAFrame* request, DfcTypeAFram
     if(card->frozen) return;
     if(selection->state == DfcTypeAUnselected) wake(card);
     if(selection->state != DfcTypeASelected && request->bits > 8 &&
-       request->data[0] == CMD_SETTINGS)
+       request->data[0] == DFC_GEN4_COMMAND)
         card->deaf = false;
     const DfcTypeAIdentity* identity = &card->classic.config.identity;
     if(dfc_type_a_receive(selection, identity, request, reply) != DfcTypeACommand) {
@@ -663,7 +646,7 @@ void dfc_gen4_exchange(DfcGen4* card, const DfcTypeAFrame* request, DfcTypeAFram
         classic_exchange(card, request, reply);
         return;
     }
-    if(card->phase == DfcGen4PhaseCommand && length > 1 && data[0] == CMD_SETTINGS)
+    if(card->phase == DfcGen4PhaseCommand && length > 1 && data[0] == DFC_GEN4_COMMAND)
         settings_command(card, request, reply);
     else if(!intact && !(length >= 2 && data[0] == CMD_HALT))
         drop(card, reply);
