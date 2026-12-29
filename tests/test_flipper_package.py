@@ -195,6 +195,9 @@ class FlipperPackageTests(unittest.TestCase):
                 self.assertEqual(defines, [tuple(pair) for pair in plugin["cdefines"]])
                 self.assertEqual(core["sources"], plugin["sources"])
                 self.assertEqual(tiny["sources"], plugin["tiny_crypto_sources"])
+                # Long calls cost a loaded DESFire plugin about 7 KB of memory.
+                self.assertEqual(core["cflags"], ["-mno-long-calls"])
+                self.assertEqual(tiny["cflags"], ["-mno-long-calls"])
                 self.assertEqual(
                     dict(defines).get("DFC_ENABLE_DESFIRE", "1") == "1",
                     name in {"loader", "desfire", "text"},
