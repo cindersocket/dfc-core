@@ -169,5 +169,4 @@ def verify(root=ROOT):
 
 
 if __name__ == "__main__":
-    sessions, frames = verify()
-    print(f"{sessions} sessions, {frames} verified frames")
+    print("{} sessions, {} verified frames".format(*verify()))

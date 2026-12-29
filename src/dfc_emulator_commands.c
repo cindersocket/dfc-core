@@ -1666,17 +1666,16 @@ static uint8_t ev1_command_status(DfcEmulator* emulator, uint8_t command, size_t
         // only an application made for them takes. Cryptograms are whole blocks.
         if(ev1_commands[i].longest == ev1_commands[i].shortest + 2 &&
            data_len > ev1_commands[i].shortest) {
-            const DfcApplication* app =
-                emulator->selected_application == DfcEmulatorSelectedApplicationApp ?
-                    dfc_emulator_current_app(emulator) :
-                    NULL;
+            const DfcApplication* app = emulator->selected_application ==
+                                                DfcEmulatorSelectedApplicationApp ?
+                                            dfc_emulator_current_app(emulator) :
+                                            NULL;
             fits = data_len == ev1_commands[i].longest && app &&
                    (app->key_settings_2 & DFC_KS2_ISO_FILE_IDS) != 0;
         }
         if(command == DFC_CMD_CHANGE_KEY_SETTINGS)
             fits = fits && data_len % DFC_SM_LEGACY_BLOCK_SIZE == 0;
-        if(command == DFC_CMD_CHANGE_KEY)
-            fits = fits && data_len % DFC_SM_LEGACY_BLOCK_SIZE == 1;
+        if(command == DFC_CMD_CHANGE_KEY) fits = fits && data_len % DFC_SM_LEGACY_BLOCK_SIZE == 1;
         // CreateApplication takes an ISO file id of two octets or none.
         if(command == DFC_CMD_CREATE_APPLICATION) fits = fits && data_len != 6;
         return fits ? DFC_STATUS_OK : DFC_STATUS_LENGTH_ERROR;
@@ -1707,10 +1706,8 @@ static bool dispatch_native_command(
         size_t continuation_len = buffer_len - 1;
         size_t remaining = emulator->command_chain_expected - emulator->command_chain_len;
         // An EV1 answers an empty frame by asking for the next one (measured).
-        if((continuation_len == 0 &&
-            emulator->credential->card.generation != DfcGenerationEv1) ||
-           continuation_len > DFC_EV1_MAX_FRAME_PAYLOAD ||
-           continuation_len > remaining) {
+        if((continuation_len == 0 && emulator->credential->card.generation != DfcGenerationEv1) ||
+           continuation_len > DFC_EV1_MAX_FRAME_PAYLOAD || continuation_len > remaining) {
             dfc_emulator_discard_command_chain(emulator);
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
             return true;

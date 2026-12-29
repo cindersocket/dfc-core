@@ -66,7 +66,9 @@ class FlipperPackageTests(unittest.TestCase):
                 set(manifest["core_sources"] + manifest["text_codec_sources"]),
                 set(STAGER.core_sources()),
             )
-            self.assertEqual(manifest["text_codec_sources"], ["src/dfc_text.c", "src/dfc_text_lines.c"])
+            self.assertEqual(
+                manifest["text_codec_sources"], ["src/dfc_text.c", "src/dfc_text_lines.c"]
+            )
             self.assertTrue(
                 {"src/aes_cmac.c", "src/des_cmac.c", "src/dfc_crypto_des_chain.c"}
                 <= set(manifest["core_sources"])
@@ -206,7 +208,7 @@ class FlipperPackageTests(unittest.TestCase):
                     lambda item: unresolved(Path(temporary) / item[0], package_root, item[1]),
                     plugins.items(),
                 )
-                expected = dict.fromkeys(plugins, [])
+                expected = {name: [] for name in plugins}
                 # Only helpers that the text codec never calls use these. The Flipper
                 # linker drops both.
                 expected["text"] = ["dfc_crypto_aes_cbc", "dfc_crypto_des_cbc"]

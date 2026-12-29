@@ -1507,10 +1507,9 @@ static bool new_file_allocation_is_available(
     size_t allocation;
     if(credential->card.generation == DfcGenerationEv1) {
         size_t slots;
-        size_t files =
-            dfc_credential_count_files_in_app(credential, emulator->selected_app_index);
-        allocation = ev1_new_file_bytes(
-            credential, emulator->selected_app_index, candidate, files, &slots);
+        size_t files = dfc_credential_count_files_in_app(credential, emulator->selected_app_index);
+        allocation =
+            ev1_new_file_bytes(credential, emulator->selected_app_index, candidate, files, &slots);
     } else {
         allocation = file_allocation_bytes(candidate, credential->card.generation);
     }
