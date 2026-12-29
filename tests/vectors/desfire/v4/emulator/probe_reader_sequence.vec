@@ -15,6 +15,10 @@
 # byte-identical frame log, including the GetKeySettings response the original
 # builds from the live application's key settings (0F 02).
 
+# The last answer was 1C in that test. A genuine EV1 that has seen a wrapped
+# command takes every frame for an APDU, and refuses this class
+# (hardware_genuine_ev1_2k_native_framing.vec).
+
 name: reader probe sequence
 case-id: probe-reader-sequence
 origin: synthetic
@@ -38,4 +42,4 @@ frame-exchange 0A00905A000003E384F400 => 0A0091A0
 assert   emulator.selected_application = 1
 frame-exchange 0B00905A0000034F49D300 => 0B009100
 frame-exchange 0A009045000000 => 0A000F029100
-frame-exchange 0B0070004000 => 0B001C
+frame-exchange 0B0070004000 => 0B006E00

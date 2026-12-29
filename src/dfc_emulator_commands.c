@@ -1327,6 +1327,22 @@ static size_t chained_write_expected_len(
     // The command handler can reject this from the first frame without asking
     // the reader to send data for a file that does not exist.
     if(!file) return buffer_len;
+    // An EV1 also looks at the range first, so a write that is empty or runs past
+    // the end is refused at once (measured).
+    if(emulator->credential->card.generation == DfcGenerationEv1) {
+        size_t offset = read_uint24_le(buffer + 2);
+        size_t limit = dfc_file_type_is_data(file->type) ? file->data_len :
+                                                           file->state.record.size;
+        if(file->type != DFC_FILE_TYPE_VALUE && offset + clear_len > limit) return buffer_len;
+#if DFC_ENABLE_RECORD_FILES
+        // So is one for which a linear file has no room left.
+        if(file->type == DFC_FILE_TYPE_LINEAR_RECORD &&
+           file->state.record.count >= file->state.record.max_records &&
+           dfc_emulator_command_transaction_record_operation(emulator, file) ==
+               RecordTransactionNone)
+            return buffer_len;
+#endif
+    }
     DfcFileAccess access = cmd == DFC_CMD_UPDATE_RECORD ? DfcFileAccessReadWrite :
                                                           DfcFileAccessWrite;
     uint8_t comm =
@@ -1456,6 +1472,13 @@ static bool begin_or_reject_command_chain(
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     if(emulator->ev2_session_active && buffer_len < DFC_EV1_MAX_FRAME_PAYLOAD + 1) return false;
 #endif
+    // An EV1 refuses these before it looks for the file (measured).
+    if(emulator->credential->card.generation == DfcGenerationEv1 &&
+       buffer_len > chained_write_header_len(buffer[0]) &&
+       (buffer[1] > DFC_EV1_MAX_FILE_NUMBER || read_uint24_le(buffer + 5) == 0)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return true;
+    }
     size_t expected = chained_write_expected_len(emulator, buffer[0], buffer, buffer_len);
     if(expected == SIZE_MAX) return false;
     if(expected == 0 || buffer_len > DFC_EV1_MAX_FRAME_PAYLOAD + 1 || buffer_len > expected) {
@@ -1574,6 +1597,93 @@ bool dfc_emulator_reject_after_proximity_failure(
     return false;
 }
 
+// The commands of an EV1 with the shortest and longest data each takes, measured
+// on a genuine 2K card (hardware_genuine_ev1_2k_command_lengths.vec and the two
+// command sweeps). It checks the code first, then the length, then everything else.
+static const struct {
+    uint8_t command;
+    uint8_t shortest;
+    uint8_t longest;
+} ev1_commands[] = {
+    {DFC_CMD_AUTHENTICATE_LEGACY, 1, 1},
+    {DFC_CMD_CREDIT, 5, 5},
+    {DFC_CMD_AUTHENTICATE_ISO, 1, 1},
+    {DFC_CMD_LIMITED_CREDIT, 5, 5},
+    {DFC_CMD_WRITE_RECORD, 7, UINT8_MAX},
+    {DFC_CMD_WRITE_DATA, 7, UINT8_MAX},
+    {DFC_CMD_GET_KEY_SETTINGS, 0, 0},
+    {DFC_CMD_GET_CARD_UID, 0, 0},
+    {DFC_CMD_CHANGE_KEY_SETTINGS, 8, UINT8_MAX},
+    {DFC_CMD_SELECT_APPLICATION, 3, 3},
+    {DFC_CMD_SET_CONFIGURATION, 0, UINT8_MAX},
+    {DFC_CMD_CHANGE_FILE_SETTINGS, 4, 4},
+    {DFC_CMD_GET_VERSION, 0, 0},
+    {DFC_CMD_GET_ISO_FILE_IDS, 0, 0},
+    {DFC_CMD_GET_KEY_VERSION, 1, 1},
+    {DFC_CMD_GET_APPLICATION_IDS, 0, 0},
+    {DFC_CMD_GET_VALUE, 1, 1},
+    {DFC_CMD_GET_DF_NAMES, 0, 0},
+    {DFC_CMD_FREE_MEM, 0, 0},
+    {DFC_CMD_GET_FILE_IDS, 0, 0},
+    {DFC_CMD_ABORT_TRANSACTION, 0, 0},
+    {DFC_CMD_AUTHENTICATE_AES, 1, 1},
+    {DFC_CMD_ADDITIONAL_FRAME, 0, UINT8_MAX},
+    {DFC_CMD_READ_RECORDS, 7, 7},
+    {DFC_CMD_READ_DATA, 7, 7},
+    {DFC_CMD_CREATE_CYCLIC_RECORD_FILE, 10, 12},
+    {DFC_CMD_CREATE_LINEAR_RECORD_FILE, 10, 12},
+    {DFC_CMD_CHANGE_KEY, 9, UINT8_MAX},
+    {DFC_CMD_COMMIT_TRANSACTION, 0, 0},
+    {DFC_CMD_CREATE_APPLICATION, 5, UINT8_MAX},
+    {DFC_CMD_CREATE_BACKUP_DATA_FILE, 7, 9},
+    {DFC_CMD_CREATE_VALUE_FILE, 17, 17},
+    {DFC_CMD_CREATE_STD_DATA_FILE, 7, 9},
+    {DFC_CMD_DELETE_APPLICATION, 3, 3},
+    {DFC_CMD_DEBIT, 5, 5},
+    {DFC_CMD_DELETE_FILE, 1, 1},
+    {DFC_CMD_CLEAR_RECORD_FILE, 1, 1},
+    {DFC_CMD_GET_FILE_SETTINGS, 1, 1},
+    {DFC_CMD_FORMAT_PICC, 0, 0},
+};
+
+// Not a command an EV1 documents or answers, but one whose length it checks.
+#define EV1_UNKNOWN_COMMAND_WITH_LENGTH 0xB7
+
+static uint8_t ev1_command_status(DfcEmulator* emulator, uint8_t command, size_t data_len) {
+    // These two need a login before anything else about them counts.
+    if((command == DFC_CMD_SET_CONFIGURATION ||
+        (command == DFC_CMD_FORMAT_PICC && data_len == 0)) &&
+       !dfc_emulator_native_authentication_active(emulator))
+        return DFC_STATUS_AUTHENTICATION_ERR;
+    if(command == EV1_UNKNOWN_COMMAND_WITH_LENGTH && data_len > 0) return DFC_STATUS_LENGTH_ERROR;
+    for(size_t i = 0; i < sizeof(ev1_commands) / sizeof(ev1_commands[0]); i++) {
+        if(ev1_commands[i].command != command) continue;
+        // In a session the data may carry a MAC or be enciphered, and the
+        // handlers know by how much.
+        if(dfc_emulator_native_authentication_active(emulator)) return DFC_STATUS_OK;
+        bool fits = data_len >= ev1_commands[i].shortest && data_len <= ev1_commands[i].longest;
+        // The longest form of the creation commands has an ISO file id, which
+        // only an application made for them takes. Cryptograms are whole blocks.
+        if(ev1_commands[i].longest == ev1_commands[i].shortest + 2 &&
+           data_len > ev1_commands[i].shortest) {
+            const DfcApplication* app =
+                emulator->selected_application == DfcEmulatorSelectedApplicationApp ?
+                    dfc_emulator_current_app(emulator) :
+                    NULL;
+            fits = data_len == ev1_commands[i].longest && app &&
+                   (app->key_settings_2 & DFC_KS2_ISO_FILE_IDS) != 0;
+        }
+        if(command == DFC_CMD_CHANGE_KEY_SETTINGS)
+            fits = fits && data_len % DFC_SM_LEGACY_BLOCK_SIZE == 0;
+        if(command == DFC_CMD_CHANGE_KEY)
+            fits = fits && data_len % DFC_SM_LEGACY_BLOCK_SIZE == 1;
+        // CreateApplication takes an ISO file id of two octets or none.
+        if(command == DFC_CMD_CREATE_APPLICATION) fits = fits && data_len != 6;
+        return fits ? DFC_STATUS_OK : DFC_STATUS_LENGTH_ERROR;
+    }
+    return DFC_STATUS_ILLEGAL_COMMAND_CODE;
+}
+
 static bool dispatch_native_command(
     DfcEmulator* emulator,
     const uint8_t* buffer,
@@ -1596,7 +1706,10 @@ static bool dispatch_native_command(
         }
         size_t continuation_len = buffer_len - 1;
         size_t remaining = emulator->command_chain_expected - emulator->command_chain_len;
-        if(continuation_len == 0 || continuation_len > DFC_EV1_MAX_FRAME_PAYLOAD ||
+        // An EV1 answers an empty frame by asking for the next one (measured).
+        if((continuation_len == 0 &&
+            emulator->credential->card.generation != DfcGenerationEv1) ||
+           continuation_len > DFC_EV1_MAX_FRAME_PAYLOAD ||
            continuation_len > remaining) {
             dfc_emulator_discard_command_chain(emulator);
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
@@ -1632,6 +1745,14 @@ static bool dispatch_native_command(
     if(cmd != DFC_CMD_ADDITIONAL_FRAME && dfc_emulator_abort_pending_native_work(emulator)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_COMMAND_ABORTED);
         return true;
+    }
+
+    if(emulator->credential->card.generation == DfcGenerationEv1) {
+        uint8_t status = ev1_command_status(emulator, cmd, buffer_len - 1);
+        if(status != DFC_STATUS_OK) {
+            dfc_bytebuf_append_byte(tx_buffer, status);
+            return true;
+        }
     }
 
     if(emulator->command_chain_expected != SIZE_MAX && chained_write_header_len(cmd) != 0 &&
@@ -1695,7 +1816,9 @@ bool dfc_emulator_handle_command(
         authentication_exchange = command == DFC_CMD_AUTHENTICATE_LEGACY ||
                                   command == DFC_CMD_AUTHENTICATE_ISO ||
                                   command == DFC_CMD_AUTHENTICATE_AES;
-        preserve_auth_transaction = command == DFC_CMD_AUTHENTICATE_LEGACY;
+        // On an EV1 a refused login ends the open transaction whatever its kind.
+        const bool ev1 = emulator->credential->card.generation == DfcGenerationEv1;
+        preserve_auth_transaction = !ev1 && command == DFC_CMD_AUTHENTICATE_LEGACY;
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
         authentication_exchange = authentication_exchange ||
                                   command == DFC_CMD_AUTHENTICATE_EV2_FIRST ||
@@ -1715,7 +1838,7 @@ bool dfc_emulator_handle_command(
                  emulator->pending_chain_len > emulator->pending_chain_offset);
 #endif
             authentication_exchange = emulator->awaiting_step2;
-            preserve_auth_transaction = emulator->awaiting_step2 &&
+            preserve_auth_transaction = !ev1 && emulator->awaiting_step2 &&
                                         emulator->pending_auth_cipher ==
                                             DFC_CMD_AUTHENTICATE_LEGACY;
 #if DFC_ENABLE_EV2_SECURE_MESSAGING

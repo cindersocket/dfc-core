@@ -19,6 +19,8 @@ static const uint8_t get_counters[] =
 
 static void fixture_open(CounterFixture* fixture, uint8_t file_type, bool sdm_enabled) {
     load_standard_credential(&fixture->credential);
+    // File counters came with the EV3.
+    fixture->credential.card.generation = DfcGenerationEv3;
     fixture->counter_file = &fixture->credential.files[0];
     fixture->counter_file->type = file_type;
     dfc_file_sdm_flag_set(fixture->counter_file, DfcSdmFlagEnabled, sdm_enabled);

@@ -474,6 +474,9 @@ void dfc_emulator_command_value_delta(
         }
         int32_t available = file->state.value.limited_credit_pending > 0 ?
                                 file->state.value.limited_credit_pending :
+                            file->state.value.limited_credit_pending ==
+                                    DFC_LIMITED_CREDIT_TRANSACTION_ZERO ?
+                                0 :
                                 file->state.value.limited_credit_value;
         if(file->state.value.limited_credit_pending == DFC_LIMITED_CREDIT_TRANSACTION_CONSUMED ||
            amount > available) {
@@ -506,12 +509,15 @@ void dfc_emulator_command_value_delta(
                                                               (int32_t)aggregate;
     if(limited_credit) {
         file->state.value.limited_credit_pending = DFC_LIMITED_CREDIT_TRANSACTION_CONSUMED;
-    } else if(debit && file->state.value.limited_credit_pending >= 0) {
-        if(amount > INT32_MAX - file->state.value.limited_credit_pending) {
-            file->state.value.limited_credit_pending = INT32_MAX;
-        } else {
-            file->state.value.limited_credit_pending += amount;
-        }
+    } else if(
+        debit &&
+        file->state.value.limited_credit_pending != DFC_LIMITED_CREDIT_TRANSACTION_CONSUMED) {
+        int32_t debited = file->state.value.limited_credit_pending > 0 ?
+                              file->state.value.limited_credit_pending :
+                              0;
+        debited = amount > INT32_MAX - debited ? INT32_MAX : debited + amount;
+        file->state.value.limited_credit_pending =
+            debited > 0 ? debited : DFC_LIMITED_CREDIT_TRANSACTION_ZERO;
     }
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
 }

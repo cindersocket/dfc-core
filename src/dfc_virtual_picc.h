@@ -42,6 +42,8 @@ typedef struct {
     size_t pending_response_prefix_len;
     size_t last_picc_block_len;
     size_t iso_file_index;
+    // An EV1 keeps the framing of the first command until the next activation.
+    uint8_t framing;
     bool activated;
     // Random ID: the UID presented for this activation. Regenerated on every
     // activation and dropped when the field goes away, so a reader that sees the
@@ -63,6 +65,8 @@ typedef struct {
     bool pending_response_staged;
     uint8_t last_picc_block[DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE];
     bool iso_file_selected;
+    // An ISO command selected the master file: decides an EV1's file-command errors.
+    bool iso_master_file_selected;
 } DfcVirtualPiccSession;
 
 #if DFC_ENABLE_DESFIRE_EMULATOR

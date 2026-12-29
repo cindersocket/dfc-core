@@ -54,6 +54,9 @@ _Static_assert(DFC_VIRTUAL_CARD_UID_MAX_LENGTH <= UINT8_MAX, "virtual UID length
 #define DFC_FILE_OWNER_PICC UINT8_MAX
 
 #define DFC_LIMITED_CREDIT_TRANSACTION_CONSUMED (-1)
+// The open transaction debits, but by nothing. Committing it still clears the
+// credit an earlier transaction left (measured on a genuine EV1).
+#define DFC_LIMITED_CREDIT_TRANSACTION_ZERO     (-2)
 
 #if DFC_ENABLE_SDM
 typedef enum {
@@ -218,6 +221,9 @@ typedef struct {
     // inline: one octet per slot is not worth pooling.
     uint8_t num_keys;
     uint8_t key_len;
+    // Most files the application has held while loaded. An EV1 reuses the slots
+    // of deleted files, which only matters for the free memory it reports.
+    uint8_t file_slots;
 #if DFC_ENABLE_KEY_SETS
     uint8_t key_storage_len;
     uint16_t key_set_metadata_offset;

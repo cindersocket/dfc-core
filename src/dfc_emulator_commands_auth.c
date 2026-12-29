@@ -406,6 +406,12 @@ void dfc_emulator_command_authenticate_step1(
     }
 #endif
 
+    // An EV1 looks at the key type before the key number (measured).
+    if(emulator->credential->card.generation == DfcGenerationEv1 &&
+       !emulator_accepts_auth_cipher(emulator, cipher)) {
+        reject_authentication_start(emulator, tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+        return;
+    }
     if(!dfc_emulator_command_is_available_authentication_key(emulator, key_no)) {
         DFC_LOG_W(TAG, "Authenticate: key_no %u beyond the key count", key_no);
         reject_authentication_start(emulator, tx_buffer, DFC_STATUS_NO_SUCH_KEY);
@@ -506,7 +512,11 @@ void dfc_emulator_command_authenticate_step2(
 
     if(apdu_len != 1 + challenge_len * 2) {
         DFC_LOG_W(TAG, "Authenticate step 2: unexpected frame");
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+        dfc_bytebuf_append_byte(
+            tx_buffer,
+            emulator->credential->card.generation == DfcGenerationEv1 ?
+                DFC_STATUS_LENGTH_ERROR :
+                DFC_STATUS_AUTHENTICATION_ERR);
         fail_pending_authentication(emulator);
         goto auth_step2_cleanup;
     }
