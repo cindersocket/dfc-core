@@ -1,0 +1,36 @@
+name: EV3 8K Proxmark3 fixed UID with format enabled mandatory proximity rounds 4+4
+case-id: hardware-physical-ev3-8k-pm3-pc-only-fixed-rounds-2-4
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 042A1F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-pc-mandatory: 1
+
+field-off
+# Proxmark3 reader UID 042A1F32A02290 ATQA 0344 SAK 20 ATS 067577810280
+scan
+exchange native-apdu 906A000000 => 910B
+inject-random B491F2E552F5BBF7
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F2000005040001020300 => B491F2E59190
+exchange native-apdu 90F2000005040405060700 => 52F5BBF79190
+exchange native-apdu 90FD000008EF0765EA1DD877AD00 => D42D71C0AE4B395D9190
+exchange native-apdu 906A000000 => 9100
+inject-random D98A2D376E5EDDDB0AA4A94F08BC5C7A
+inject-random 3AFF6DE5
+exchange native-apdu 9071000002000000 => 967CE67C04F6263DCDE7CB598E403C0591AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446F796CB952C4D16F824790DFFBED89DE200 => 4706E6EDF45B7D1B6EC0D9120069CA8D63279E86AC55813B0CC75D4B6DEC880F9100
+exchange native-apdu 9051000008FECDAF47A4D25A7400 => 2BA275807E55BB9B0E22E8237C6D2A193B9482A18D352A779100
+exchange native-apdu 9045000008ED56DFAE0323905F00 => 0F8138164651929EEEDE9100

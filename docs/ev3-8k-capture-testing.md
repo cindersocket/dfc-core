@@ -1,12 +1,12 @@
 # Testing the EV3 8K captures
 
-Run `make -C tests vectors` for normal regression testing. This includes 267
-of the 384 additions below. A captured refusal passes when the implementation
-reproduces it. The other 117 sessions have at least one unresolved difference.
+Run `make -C tests vectors` for normal regression testing. This includes 304
+of the 439 additions below. A captured refusal passes when the implementation
+reproduces it. The other 135 sessions have at least one unresolved difference.
 They retain the measured exchange and are excluded from default replay and
 plan export.
 
-Run all 384 from the repository root without a reader or a card.
+Run all 439 from the repository root without a reader or a card.
 
 ```sh
 make -C tests test_dfc_conformance_vectors_full_capacity
@@ -16,7 +16,7 @@ tests/test_dfc_conformance_vectors_full_capacity --include-nonreplayable \
   tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_*_original_session.vec
 ```
 
-At intake this exits 1 with 267 passes, 117 failures and no skips. Each
+At intake this exits 1 with 304 passes, 135 failures and no skips. Each
 session stops on its first mismatch. For example, isolate a chained backup
 write with the following command.
 
@@ -35,9 +35,10 @@ The number of failing sessions does not count independent defects.
 | --- | ---: | ---: | ---: |
 | 04BD6F32A02290, [PC/SC](ev3-8k-pcsc-captures.md) | 123 | 101 | 22 |
 | 04668232A02290, Proxmark3 | 212 | 143 | 69 |
+| 042A1F32A02290, Proxmark3 | 55 | 37 | 18 |
 | 047D689A9A1190, earlier full sessions | 49 | 23 | 26 |
 
-All three cards are EV3. Legacy modes here document compatibility on EV3.
+All four cards are EV3. Legacy modes here document compatibility on EV3.
 The December 28 full sessions overlap previously checked-in excerpts.
 They preserve 39,807 exchanges, 1,853 frame exchanges and 626 expected
 errors. One additional archived session already had an identical transcript.
@@ -123,3 +124,34 @@ disable. The authenticated UID is 04668232A02290. Key settings are 0F81.
 The AES master, VC configuration, proximity and both selection keys use
 16 zero bytes. The installation identifier is D2760000850100.
 Repeating factory transitions in a different order requires another fob.
+
+## Mandatory proximity without virtual selection on 042A1F32A02290
+
+The 55 sessions contain 1,373 exchanges. The [timing file](ev3-proximity-delays.csv)
+adds 76 rounds from 24 native and wrapped traces. Each reader and tag frame
+was checked against its exchange and CRC. The radio log SHA-256 is
+`a4321d9fbc1d25c5cd6c038117d69c503a9de6a50af940f390d152e6febb4271`.
+
+* `alternate_preprovision` records PreparePC returning 910B before provisioning
+  and again with only the configuration key installed. Adding the proximity
+  key allowed a complete check. The check still worked after PICC format.
+* `alternate_require_pc` made proximity mandatory while the card still had a
+  fixed UID. Directory access changed from 910B to 9100 after the check.
+  No virtual selection was needed.
+* `pc_only_fixed_format` succeeded. After `pc_only_disable_format`, the
+  fixed UID and both Random ID prefixes gave 911C on format. Application
+  B1C2D3 remained listed and authenticated deletion succeeded each time.
+* The version cases compare the same fob across those settings. Under Random
+  ID, GetVersion returned seven zero UID bytes. Authenticated GetCardUID
+  still returned 042A1F32A02290.
+
+Of the 18 retained sessions, five differ on the last GetVersion response
+and three on free memory. After format disable, successive checks reported
+8,064, 7,488 and 7,392 bytes free where replay reported 8,192. The
+application history also changed between checks. The remaining ten stop at the
+replay reader's handling of native proximity replies. The physical checks
+completed for all six round patterns with both a fixed UID and prefix 80.
+
+The final application list was empty. The fob uses Random ID prefix 08,
+permanent format disable and mandatory proximity. Virtual selection remains
+optional. The AES master, configuration and proximity keys use 16 zero bytes.
