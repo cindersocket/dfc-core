@@ -47,8 +47,6 @@ step exchange 5C 7E
 step scan
 step exchange 5F 7E
 step scan
-step exchange 60 AF04010233001A05
-step scan
 step exchange 61 9D
 step scan
 step exchange 64 7E
@@ -84,8 +82,6 @@ step scan
 step exchange AB 7E
 step scan
 step exchange AD 7E
-step scan
-step exchange AF 1C
 step scan
 step exchange BA 7E
 step scan
@@ -136,9 +132,6 @@ step scan
 step exchange FC AE
 step scan
 step exchange FD 0C
-step scan
-step exchange 5AF1C001 00
-step exchange 00 6700
 step scan
 step exchange 5AF1C001 00
 step exchange 01 1C

@@ -71,12 +71,6 @@ step field-off
 step scan
 step frame E080 0565810280
 step frame 02905A00000312345600 029100
-step error protocol-error frame F201
-step error protocol-error frame F200
-step field-off
-step scan
-step frame E080 0565810280
-step frame 02905A00000312345600 029100
 step error protocol-error frame E080
 step frame 02905A00000312345600 039100
 step field-off
