@@ -188,8 +188,8 @@ assertions are checked by the C runner only.
 
 ### Cut points
 
-The C runner replays every vector whole, which takes about a second. The bindings,
-and the Android tests on a simulated phone, replay shorter plans.
+The C runner replays every vector whole, which takes about a second. The Python,
+Java, Rust and .NET bindings replay shorter plans.
 `tests/vectors/desfire/cut-points.txt` lists the lines each plan leaves out:
 
 ```text
