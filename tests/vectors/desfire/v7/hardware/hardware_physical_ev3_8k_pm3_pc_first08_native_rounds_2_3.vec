@@ -1,0 +1,61 @@
+# Full capture retained. Native replay first differs at original line 39: the reader does not accept the card's reply
+replayable: false
+name: EV3 8K Proxmark3 prefix 08 native proximity after mandatory ISO selection in rounds 3+5
+case-id: hardware-physical-ev3-8k-pm3-pc-first08-native-rounds-2-3
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 042A1F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 042A1F32A02290
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+vc-pc-mandatory: 1
+picc-format-disabled: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 08DEC15D ATQA 0304 SAK 20 ATS 067577810280
+inject-random DEC15D
+scan
+inject-random 57CB5DE8FAFCF3B4D8CAD791FC8D573A
+exchange iso-apdu 00A4040007D276000085010000 => 6F22852057CB5DE8FAFCF3B4D8CAD791FC8D573AE0E83F47BCFF54A4F0CC298C6668D6619000
+exchange iso-apdu 00820000081F646D29982C9575 => 9000
+inject-random 0EDF73DB9D300D5A
+exchange native F0 => 9001032000
+exchange native F203000102 => 0EDF73
+exchange native F2050304050607 => DB9D300D5A
+exchange native FDB97880E80CD2A7AE => 908D48F17E63C9D3CC
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 0821B5C9 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 21B5C9
+scan
+inject-random B924CC01459957F4B59849EB26A6D090
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520B924CC01459957F4B59849EB26A6D090B8C160D1BE788ADA8BE4E0ADE1A639B99000
+exchange iso-apdu 0082000008C209DC3CA037E2EA => 9000
+inject-random 77A49B9D9A19FB55
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F200000908000102030405060700 => 77A49B9D9A19FB559190
+exchange native-apdu 90FD000008A963600D2A59626300 => E91B7E9BAA9C47309190
+inject-random 340EE6C16163993D04D92E78588A9376
+inject-random D0D6C12D
+exchange native-apdu 9071000002000000 => C9930ADE00BF3F9F8D9D70BA50616CA191AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F4734469CD6892DF4CFF47C2C793D5F52571D1E00 => 23534BDA5460D6489E36FACD3D01E123D7A6BE1C5298C2AE69204824E0E5DBE19100
+exchange native-apdu 905100000805FA0528063F740B00 => E548DEE4A63DD53AE7A046AA3882FB0118E966AC1B04D4CF9100
+exchange native-apdu 906A0000087D8B25249150B8B000 => A818BC2EEE870AC69100

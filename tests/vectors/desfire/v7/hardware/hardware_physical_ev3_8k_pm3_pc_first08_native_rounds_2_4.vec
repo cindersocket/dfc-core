@@ -1,0 +1,61 @@
+# Full capture retained. Native replay first differs at original line 39: the reader does not accept the card's reply
+replayable: false
+name: EV3 8K Proxmark3 prefix 08 native proximity after mandatory ISO selection in rounds 4+4
+case-id: hardware-physical-ev3-8k-pm3-pc-first08-native-rounds-2-4
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 042A1F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 042A1F32A02290
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+vc-pc-mandatory: 1
+picc-format-disabled: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 08D7630C ATQA 0304 SAK 20 ATS 067577810280
+inject-random D7630C
+scan
+inject-random 0621863BA78102EBDC92FC3C65FBC8F6
+exchange iso-apdu 00A4040007D276000085010000 => 6F2285200621863BA78102EBDC92FC3C65FBC8F6440F7272C4FBD4D7E1F9EC9B584416D89000
+exchange iso-apdu 0082000008B966E4D7FEB277AA => 9000
+inject-random BB134ECD9AA0EDBF
+exchange native F0 => 9001032000
+exchange native F20400010203 => BB134ECD
+exchange native F20404050607 => 9AA0EDBF
+exchange native FD9FD5809A25883CB5 => 9045AEC27D4EA51571
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 086A6D59 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 6A6D59
+scan
+inject-random B7F6F1CFEF45B09427E6A4D66557B518
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520B7F6F1CFEF45B09427E6A4D66557B518C5E4622CBB260DE1F6E469C31156C5619000
+exchange iso-apdu 008200000891971EF581F8756A => 9000
+inject-random 48D0D1A6C63CBC62
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F200000908000102030405060700 => 48D0D1A6C63CBC629190
+exchange native-apdu 90FD0000080D9861C817B58B1200 => 78A7632547EB88229190
+inject-random 031BFDAB5A44F7D2F9A3DCB26B083A09
+inject-random 292DE2CA
+exchange native-apdu 9071000002000000 => 42A881708ABE1D5C2FE19DA4FF15F17191AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F4734462D47BDCE966D7305E1166226BE265BAB00 => 9388A3763BA5044E9E92E00AE63EF9896DD74B473C211E58A37EB74EED669B389100
+exchange native-apdu 9051000008CD46C5F7497E6F4200 => F1E43AD962365C5B2E00E64EFB94D1D41517D9DB8D92ED769100
+exchange native-apdu 906A000008EA78B4718E8A6DB000 => 5ADC7DB4DEE8BE049100

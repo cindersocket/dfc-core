@@ -1,12 +1,12 @@
 # Testing the EV3 8K captures
 
-Run `make -C tests vectors` for normal regression testing. This includes 304
-of the 439 additions below. A captured refusal passes when the implementation
-reproduces it. The other 135 sessions have at least one unresolved difference.
+Run `make -C tests vectors` for normal regression testing. This includes 343
+of the 506 additions below. A captured refusal passes when the implementation
+reproduces it. The other 163 sessions have at least one unresolved difference.
 They retain the measured exchange and are excluded from default replay and
 plan export.
 
-Run all 439 from the repository root without a reader or a card.
+Run all 506 from the repository root without a reader or a card.
 
 ```sh
 make -C tests test_dfc_conformance_vectors_full_capacity
@@ -16,7 +16,7 @@ tests/test_dfc_conformance_vectors_full_capacity --include-nonreplayable \
   tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_*_original_session.vec
 ```
 
-At intake this exits 1 with 304 passes, 135 failures and no skips. Each
+At intake this exits 1 with 343 passes, 163 failures and no skips. Each
 session stops on its first mismatch. For example, isolate a chained backup
 write with the following command.
 
@@ -35,7 +35,7 @@ The number of failing sessions does not count independent defects.
 | --- | ---: | ---: | ---: |
 | 04BD6F32A02290, [PC/SC](ev3-8k-pcsc-captures.md) | 123 | 101 | 22 |
 | 04668232A02290, Proxmark3 | 212 | 143 | 69 |
-| 042A1F32A02290, Proxmark3 | 55 | 37 | 18 |
+| 042A1F32A02290, Proxmark3 | 122 | 76 | 46 |
 | 047D689A9A1190, earlier full sessions | 49 | 23 | 26 |
 
 All four cards are EV3. Legacy modes here document compatibility on EV3.
@@ -127,7 +127,7 @@ Repeating factory transitions in a different order requires another fob.
 
 ## Mandatory proximity without virtual selection on 042A1F32A02290
 
-The 55 sessions contain 1,373 exchanges. The [timing file](ev3-proximity-delays.csv)
+The first 55 sessions contain 1,373 exchanges. The [timing file](ev3-proximity-delays.csv)
 adds 76 rounds from 24 native and wrapped traces. Each reader and tag frame
 was checked against its exchange and CRC. The radio log SHA-256 is
 `a4321d9fbc1d25c5cd6c038117d69c503a9de6a50af940f390d152e6febb4271`.
@@ -152,6 +152,42 @@ application history also changed between checks. The remaining ten stop at the
 replay reader's handling of native proximity replies. The physical checks
 completed for all six round patterns with both a fixed UID and prefix 80.
 
-The final application list was empty. The fob uses Random ID prefix 08,
-permanent format disable and mandatory proximity. Virtual selection remains
-optional. The AES master, configuration and proximity keys use 16 zero bytes.
+The first batch ended with an empty directory, Random ID prefix 08,
+permanent format disable and mandatory proximity. Virtual selection was
+still optional.
+
+## Adding mandatory selection to 042A1F32A02290
+
+The next 67 sessions contain 2,770 exchanges. The [timing file](ev3-proximity-delays.csv)
+adds 114 rounds from 36 traces. These cover native and wrapped exchanges
+in six round patterns with prefix 08 before mandatory selection and both
+prefixes afterward. Frame contents and CRCs were checked against the RF
+recordings. The raw log SHA-256 is
+`b2a64619d5156925afc356b6e2b605d61abf76c6d21049b254709b825e4c6796`.
+
+* With prefix 80, the backup and dual application cases cover plain, MACed
+  and encrypted transfers before and after mandatory selection. Both
+  applications retained the committed backup data, value, linear and cyclic
+  records after abort and field loss.
+* [The transition](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_pc_first_require_vc.vec)
+  retained the encrypted backup payload 12345678. Directory access returned
+  910B after either check alone and 9100 after selection followed by proximity.
+* [The failed setup](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec)
+  stopped at 910E when creating the second application's linear record file.
+  Free memory was 32 bytes before and after removing six files and both
+  applications. This session depends on prior allocation history.
+* [Final readback](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_final_directory.vec)
+  confirmed an empty directory and 32 free bytes in plain and authenticated
+  reads. Single-key applications with settings 0F01, 0F41 and 0F81 all
+  returned 910E. Authenticated PICC format continued to return 911C.
+
+Of the 67 sessions, 39 pass. The replay reader rejects 13 native replies,
+11 sessions stop at runner transport error 4 and four have response
+mismatches. The directory is empty, but this fob can no longer create
+the tested applications. Further application captures need a different
+card with space.
+
+The fob now requires virtual selection followed by proximity. Random ID
+uses prefix 08. The authenticated UID is 042A1F32A02290 and key settings
+are 0F81. The AES master, configuration, proximity and both selection keys
+use 16 zero bytes. The installation identifier is D2760000850100.
