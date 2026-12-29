@@ -158,17 +158,22 @@ REDUCED_FORMAT_TEST := test_dfc_format_picc_reduced
 REDUCED_TEARDOWN_TEST := test_dfc_teardown_no_iso
 LARGE_SNAPSHOT_TEST := test_dfc_transaction_snapshot_large
 REDUCED_TESTS := $(REDUCED_PROFILE_TEST) $(REDUCED_READER_TEST) $(REDUCED_FORMAT_TEST) \
-	$(REDUCED_TEARDOWN_TEST) $(LARGE_SNAPSHOT_TEST) test_dfc_ffi test_dfc_ffi_mifare
+	$(REDUCED_TEARDOWN_TEST) $(LARGE_SNAPSHOT_TEST) test_dfc_ffi test_dfc_ffi_mifare \
+	test_dfc_mifare_replay_nxp test_dfc_ffi_mifare_nxp
 
 TESTS += test_dfc_ev2_capabilities test_dfc_static_signature test_dfc_command_refusals
 
 # MIFARE cards are off by default, so only their own suites turn them on.
 MIFARE_TESTS := test_dfc_gen4 test_dfc_mfc test_dfc_mfp test_dfc_mfu test_dfc_mifare_file test_dfc_mifare_replay test_dfc_type_a
 TESTS += $(MIFARE_TESTS)
-MIFARE_FLAGS := -DDFC_ENABLE_MIFARE_CLASSIC=1 -DDFC_ENABLE_MIFARE_MINI=1 \
+NXP_MIFARE_FLAGS := -DDFC_ENABLE_MIFARE_CLASSIC=1 -DDFC_ENABLE_MIFARE_MINI=1 \
 	-DDFC_ENABLE_MIFARE_ULTRALIGHT=1 -DDFC_ENABLE_MIFARE_ULTRALIGHT_C=1 \
 	-DDFC_ENABLE_MIFARE_ULTRALIGHT_EV1=1 -DDFC_ENABLE_MIFARE_ULTRALIGHT_AES=1 \
-	-DDFC_ENABLE_MIFARE_PLUS=1 -DDFC_ENABLE_MIFARE_GEN4=1
+	-DDFC_ENABLE_MIFARE_PLUS=1
+# Clones and magic cards need switches of their own, and most recordings are of them.
+MIFARE_FLAGS := $(NXP_MIFARE_FLAGS) -DDFC_ENABLE_MIFARE_CLASSIC_CLONES=1 \
+	-DDFC_ENABLE_MIFARE_GEN1A=1 -DDFC_ENABLE_MIFARE_ULTRALIGHT_CLONES=1 \
+	-DDFC_ENABLE_MIFARE_GEN4=1
 $(MIFARE_TESTS): CFLAGS += $(MIFARE_FLAGS)
 
 # Keep alternate build profiles out of one merged profile. Compiling the same
@@ -297,6 +302,16 @@ test_dfc_ffi_mifare: test_dfc_ffi_mifare.c $(CORE_SRC) $(FFI_SRC) \
 		../port/ffi/dfc_port_ffi.c ../port/host/dfc_bytebuf_host.c $(CRYPTO_SRC) munit/munit.c
 	$(CC) $(CFLAGS) $(MIFARE_FLAGS) -DDFC_ENABLE_FFI=1 -I../ffi -I../port/ffi \
 		-o $@ $(filter %.c,$^) $(LDFLAGS)
+
+test_dfc_ffi_mifare_nxp: test_dfc_ffi_mifare.c $(CORE_SRC) $(FFI_SRC) \
+		../port/ffi/dfc_port_ffi.c ../port/host/dfc_bytebuf_host.c $(CRYPTO_SRC) munit/munit.c
+	$(CC) $(CFLAGS) $(NXP_MIFARE_FLAGS) -DDFC_ENABLE_FFI=1 -I../ffi -I../port/ffi \
+		-o $@ $(filter %.c,$^) $(LDFLAGS)
+
+# The same recordings for a build of NXP's cards alone. It replays those and must turn
+# every other card away.
+test_dfc_mifare_replay_nxp: test_dfc_mifare_replay.c $(COMMON)
+	$(CC) $(CFLAGS) $(NXP_MIFARE_FLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test_dfc_reader_reduced_command: test_dfc_reader_reduced_command.c $(COMMON)
 	$(CC) $(CFLAGS) -DDFC_READER_MAX_COMMAND=16 -o $@ $(filter %.c,$^) $(LDFLAGS)

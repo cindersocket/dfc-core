@@ -18,6 +18,10 @@ typedef struct {
     uint8_t uid_length;
 } Shape;
 
+// The suite also runs in a build of NXP's cards alone, which must say so when it is given
+// a clone, and not that the card is malformed.
+#define CLONES DFC_ENABLE_MIFARE_CLASSIC_CLONES
+
 static const Shape shapes[] = {
     {DFC_FFI_MIFARE_MINI, 320, 0, 4},
     {DFC_FFI_MIFARE_CLASSIC_1K, 1024, 0, 4},
@@ -30,7 +34,9 @@ static const Shape shapes[] = {
     {DFC_FFI_MIFARE_ULTRALIGHT_AES, 240, DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH, 7},
     {DFC_FFI_MIFARE_PLUS, 2048, DFC_FFI_MIFARE_PLUS_RECORD_LENGTH, 7},
     {DFC_FFI_MIFARE_PLUS, 4096, DFC_FFI_MIFARE_PLUS_RECORD_LENGTH, 4},
+#if CLONES
     {DFC_FFI_MIFARE_GEN4, 4096, DFC_FFI_MIFARE_GEN4_RECORD_LENGTH, 7},
+#endif
 };
 #define SHAPES (sizeof(shapes) / sizeof(shapes[0]))
 
@@ -88,7 +94,7 @@ static MunitResult test_types(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     munit_assert_uint32(dfc_ffi_mifare_abi_version(), ==, 1);
-    munit_assert_uint32(dfc_ffi_mifare_types(), ==, 0x1FF);
+    munit_assert_uint32(dfc_ffi_mifare_types(), ==, CLONES ? 0x1FF : 0xFF);
     munit_assert_size(dfc_ffi_mifare_frame_capacity(), ==, DFC_TYPE_A_FRAME_MAX);
     return MUNIT_OK;
 }
@@ -180,25 +186,32 @@ static MunitResult test_bad_options(const MunitParameter params[], void* data) {
         options.record = options.record ? NULL : record;
         refused(&options);
         // Each bit is good for some cards only.
-        unsigned accepted = 0;
+        unsigned accepted = 0, left_out = 0;
         for(unsigned bit = 0; bit < 32; bit++) {
             options = options_for(&shapes[i]);
             options.behavior = 1u << bit;
             DfcFfiMifare* card = NULL;
-            if(dfc_ffi_mifare_create(&options, &card) == DFC_FFI_OK) accepted |= 1u << bit;
+            const int32_t status = dfc_ffi_mifare_create(&options, &card);
+            if(status == DFC_FFI_OK) accepted |= 1u << bit;
+            if(status == DFC_FFI_UNSUPPORTED) left_out |= 1u << bit;
+            munit_assert_int(status == DFC_FFI_OK, ==, card != NULL);
             dfc_ffi_mifare_free(card);
         }
         bool ultralight = shapes[i].type >= DFC_FFI_MIFARE_ULTRALIGHT &&
                           shapes[i].type <= DFC_FFI_MIFARE_ULTRALIGHT_AES;
-        munit_assert_uint(
-            accepted,
-            ==,
-            shapes[i].type == DFC_FFI_MIFARE_ULTRALIGHT_C ? 0x360 :
-            ultralight                                    ? 0x20 :
-            shapes[i].type == DFC_FFI_MIFARE_PLUS         ? 0xBF :
-            shapes[i].type == DFC_FFI_MIFARE_GEN4         ? 0 :
-            options.image_length == 72 * 16               ? 0x1FC3F :
-                                                            0x1BC3F);
+        const unsigned known = shapes[i].type == DFC_FFI_MIFARE_ULTRALIGHT_C ? 0x360 :
+                               ultralight                                    ? 0x20 :
+                               shapes[i].type == DFC_FFI_MIFARE_PLUS         ? 0xBF :
+                               shapes[i].type == DFC_FFI_MIFARE_GEN4         ? 0 :
+                               options.image_length == 72 * 16               ? 0x1FC3F :
+                                                                               0x1BC3F;
+        const unsigned genuine = DFC_FFI_MIFARE_WEAK_NONCE | DFC_FFI_MIFARE_SET_MOD_TYPE |
+                                 DFC_FFI_MIFARE_HAS_LEVEL2;
+        munit_assert_uint(accepted, ==, CLONES ? known : known & genuine);
+        // Nobody can tell a mark that has no meaning yet from one left out.
+        const unsigned unknown = ~0x3FFFFu;
+        munit_assert_uint(left_out & 0x3FFFF, ==, CLONES ? 0 : known & ~genuine);
+        munit_assert_uint(left_out & unknown, ==, unknown);
     }
     // Hidden sectors need the two extra ones, and seeds one for each sector.
     static uint8_t extended[72 * 16];
@@ -211,7 +224,12 @@ static MunitResult test_bad_options(const MunitParameter params[], void* data) {
     options.behavior = DFC_FFI_MIFARE_HIDDEN_SECTORS | DFC_FFI_MIFARE_HAS_BACKDOOR_KEY;
     options.nested_seeds = seeds;
     options.nested_seed_count = 18;
-    munit_assert_int32(dfc_ffi_mifare_create(&options, &clone), ==, DFC_FFI_OK);
+    const int32_t status = CLONES ? DFC_FFI_OK : DFC_FFI_UNSUPPORTED;
+    munit_assert_int32(dfc_ffi_mifare_create(&options, &clone), ==, status);
+    dfc_ffi_mifare_free(clone);
+    // Seeds alone make a clone.
+    options.behavior = 0;
+    munit_assert_int32(dfc_ffi_mifare_create(&options, &clone), ==, status);
     dfc_ffi_mifare_free(clone);
     options.nested_seed_count = 16;
     refused(&options);
@@ -398,17 +416,18 @@ static MunitResult test_files(const MunitParameter params[], void* data) {
         const char* name;
         uint32_t type;
         uint8_t card_type;
+        bool clone;
     } examples[] = {
-        {"v8-mini", DFC_FFI_MIFARE_MINI, 0x10},
-        {"v8-classic-1k", DFC_FFI_MIFARE_CLASSIC_1K, 0x11},
-        {"v8-classic-1k-clone", DFC_FFI_MIFARE_CLASSIC_1K, 0x11},
-        {"v8-classic-4k-partial", DFC_FFI_MIFARE_CLASSIC_4K, 0x12},
-        {"v8-ultralight", DFC_FFI_MIFARE_ULTRALIGHT, 0x20},
-        {"v8-ultralight-c", DFC_FFI_MIFARE_ULTRALIGHT_C, 0x21},
-        {"v8-ultralight-ev1", DFC_FFI_MIFARE_ULTRALIGHT_EV1, 0x22},
-        {"v8-ultralight-aes", DFC_FFI_MIFARE_ULTRALIGHT_AES, 0x23},
-        {"v8-plus", DFC_FFI_MIFARE_PLUS, 0x30},
-        {"v8-ultimate-magic", DFC_FFI_MIFARE_GEN4, 0x40},
+        {"v8-mini", DFC_FFI_MIFARE_MINI, 0x10, false},
+        {"v8-classic-1k", DFC_FFI_MIFARE_CLASSIC_1K, 0x11, false},
+        {"v8-classic-1k-clone", DFC_FFI_MIFARE_CLASSIC_1K, 0x11, true},
+        {"v8-classic-4k-partial", DFC_FFI_MIFARE_CLASSIC_4K, 0x12, false},
+        {"v8-ultralight", DFC_FFI_MIFARE_ULTRALIGHT, 0x20, false},
+        {"v8-ultralight-c", DFC_FFI_MIFARE_ULTRALIGHT_C, 0x21, false},
+        {"v8-ultralight-ev1", DFC_FFI_MIFARE_ULTRALIGHT_EV1, 0x22, false},
+        {"v8-ultralight-aes", DFC_FFI_MIFARE_ULTRALIGHT_AES, 0x23, false},
+        {"v8-plus", DFC_FFI_MIFARE_PLUS, 0x30, false},
+        {"v8-ultimate-magic", DFC_FFI_MIFARE_GEN4, 0x40, true},
     };
     static uint8_t files[2][32768], out[32768];
     size_t lengths[2], length;
@@ -427,10 +446,15 @@ static MunitResult test_files(const MunitParameter params[], void* data) {
             munit_assert_uint8(info.is_text, ==, text);
             munit_assert_uint8(info.version, ==, 8);
             munit_assert_uint8(info.card_type, ==, examples[i].card_type);
-            munit_assert_int32(
-                dfc_ffi_mifare_load(files[text], lengths[text], NULL, NULL, &card, &error),
-                ==,
-                DFC_FFI_OK);
+            const int32_t status =
+                dfc_ffi_mifare_load(files[text], lengths[text], NULL, NULL, &card, &error);
+            if(examples[i].clone && !CLONES) {
+                munit_assert_int32(status, ==, DfcModelUnsupported);
+                munit_assert_null(card);
+                munit_assert_not_null(strstr(error.message, "this build leaves"));
+                continue;
+            }
+            munit_assert_int32(status, ==, DFC_FFI_OK);
             uint32_t type = 99;
             munit_assert_int32(dfc_ffi_mifare_type(card, &type), ==, DFC_FFI_OK);
             munit_assert_uint32(type, ==, examples[i].type);

@@ -190,9 +190,12 @@ int32_t dfc_ffi_mifare_create(const DfcFfiMifareOptions* options, DfcFfiMifare**
     memcpy(card->octets, options->image, options->image_length);
     card->random = options->random;
     card->random_context = options->random_context;
-    if(!describe(card, options) || dfc_mifare_file_open(&card->file, &card->card) != DfcModelOk) {
+    const DfcModelStatus status = describe(card, options) ?
+                                      dfc_mifare_file_open(&card->file, &card->card) :
+                                      DfcModelMalformed;
+    if(status != DfcModelOk) {
         dfc_ffi_mifare_free(card);
-        return DFC_FFI_INVALID_ARGUMENT;
+        return status == DfcModelUnsupported ? DFC_FFI_UNSUPPORTED : DFC_FFI_INVALID_ARGUMENT;
     }
     *out = card;
     return DFC_FFI_OK;
@@ -237,7 +240,10 @@ static DfcModelStatus
     }
     if(status == DfcModelOk) status = dfc_mifare_file_open(&card->file, &card->card);
     if(status == DfcModelUnsupported)
-        snprintf(detail->message, sizeof(detail->message), "this build leaves the card out");
+        snprintf(
+            detail->message,
+            sizeof(detail->message),
+            "this build leaves the card, or a behavior it has, out");
     return status;
 }
 

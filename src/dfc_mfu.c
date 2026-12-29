@@ -16,6 +16,9 @@
 #include "dfc_challenge.h"
 #include "dfc_port.h"
 
+// Every difference from NXP's cards belongs to a copy of them.
+#define COPIES(card, flag) (DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES && (card)->config.behavior.flag)
+
 #define CMD_AUTHENTICATE 0x1A
 #define CMD_CONTINUE     0xAF
 #define CMD_READ         0x30
@@ -338,7 +341,7 @@ static bool page_is_locked(const DfcMfu* card, size_t page) {
 // captured NXP card refused every write once it was full, a zero step included.
 static bool count_up(const DfcMfu* card, uint8_t* counter, const uint8_t* data) {
     uint32_t value = counter[0] | (uint32_t)counter[1] << 8;
-    if(value == 0xFFFF && !card->config.behavior.full_counter_takes_zero) return false;
+    if(value == 0xFFFF && !COPIES(card, full_counter_takes_zero)) return false;
     value = value ? value + (data[0] & 0x0F) : data[0] | (uint32_t)data[1] << 8;
     if(value > 0xFFFF) return false;
     counter[0] = (uint8_t)value;
@@ -515,7 +518,7 @@ static void check_password(DfcMfu* card, const uint8_t* command, DfcTypeAFrame* 
         return;
     }
     if(limit != 0 && !closed) count_failure(failures);
-    if(card->config.behavior.refuses_failed_login)
+    if(COPIES(card, refuses_failed_login))
         refuse(card, NAK_ARGUMENT, reply);
     else
         drop(card, reply);
@@ -750,14 +753,13 @@ static bool verify_message(DfcMfu* card, const uint8_t* command, size_t length) 
 // length, down to a bare CRC. The other types stay silent.
 static void reject_unknown(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFrame* reply) {
     size_t octets = dfc_type_a_octets(request);
-    const DfcMfuBehavior* behavior = &card->config.behavior;
     bool intact = octets >= 2 && check_frame(request, octets - 2) == FrameIntact;
     // HLTA is a command all the same, so only its right length is looked into. NXP's
     // AES card refuses it as well.
     bool halt = octets >= 2 && request->data[0] == CMD_HLTA;
     bool refused = halt ? octets == 4 && (is_c(card) || is_aes(card)) : octets >= 2 && is_c(card);
-    if((refused && !behavior->ignores_unknown_commands) ||
-       (intact && request->data[0] == CMD_READ_SIG && behavior->refuses_read_signature))
+    if((refused && !COPIES(card, ignores_unknown_commands)) ||
+       (intact && request->data[0] == CMD_READ_SIG && COPIES(card, refuses_read_signature)))
         refuse(card, intact ? NAK_ARGUMENT : NAK_DAMAGED, reply);
     else
         drop(card, reply);
@@ -920,6 +922,11 @@ bool dfc_mfu_init(DfcMfu* card, const DfcMfuConfig* config) {
        !pages_suit(config->type, config->page_count))
         return false;
     if((config->type == DfcMfuEv1 || config->type == DfcMfuAes) && !config->record) return false;
+    const DfcMfuBehavior* behavior = &config->behavior;
+    if(!DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES &&
+       (behavior->ignores_unknown_commands || behavior->refuses_failed_login ||
+        behavior->refuses_read_signature || behavior->full_counter_takes_zero))
+        return false;
     memset(card, 0, sizeof(*card));
     card->config = *config;
     power_up(card);

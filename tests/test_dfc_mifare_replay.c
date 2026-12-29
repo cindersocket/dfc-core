@@ -46,7 +46,8 @@ typedef struct {
     // The replies after which the card hears nothing for a while, and how long.
     bool (*is_deaf_after)(const TraceFrame* captured, const DfcTypeAFrame* reply);
     uint32_t deaf_ticks;
-    void (*start_card)(char* arguments);
+    // False for a card that this build leaves out.
+    bool (*start_card)(char* arguments);
     // An entry that changes the card. False when the word is not known.
     bool (*entry)(const char* word, char* arguments);
     // Looks ahead in a recording for what the card draws before it shows it.
@@ -57,12 +58,22 @@ typedef struct {
     void (*field_off)(void);
     // What the session list comes to, so that a list cannot lose entries unnoticed.
     unsigned sessions, replies, skipped;
+    // How much of that is of cards which need no clone switch.
+    unsigned nxp_sessions, nxp_replies;
 } Family;
+
+// A build has every kind of clone or none.
+#define CLONES DFC_ENABLE_MIFARE_CLASSIC_CLONES
+#if CLONES != DFC_ENABLE_MIFARE_GEN1A || CLONES != DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES || \
+    CLONES != DFC_ENABLE_MIFARE_GEN4
+#error "The totals below are for a build with all clones and one with none"
+#endif
 
 typedef struct {
     const Family* family;
     bool ready;
     unsigned replayed;
+    unsigned left_out;
     unsigned skipped;
     unsigned failed;
     unsigned replies;
@@ -357,11 +368,12 @@ static void queue_classic_nonce(
 
 static uint16_t classic_nested[18];
 
-static void start_classic(char* arguments) {
+static bool start_classic(char* arguments) {
     char type[8], uid[16], atqa[8], sak[4], nonce[32];
     int used = 0;
     munit_assert_int(
         sscanf(arguments, "%7s %15s %7s %3s %31s%n", type, uid, atqa, sak, nonce, &used), ==, 5);
+    bool clone = false; // Something no card from NXP does
     DfcMfcConfig config = {.memory = classic_memory};
     config.type = strcmp(type, "mini") == 0 ? DfcMfcMini :
                   strcmp(type, "4k") == 0   ? DfcMfc4K :
@@ -374,6 +386,7 @@ static void start_classic(char* arguments) {
     if(strcmp(nonce, "weak") == 0) {
         config.behavior.nonce = DfcMfcNonceWeak;
     } else if(strncmp(nonce, "static=", 7) == 0) {
+        clone = true;
         config.behavior.nonce = DfcMfcNonceStatic;
         // One challenge, or one for each key.
         char* end;
@@ -384,6 +397,7 @@ static void start_classic(char* arguments) {
         munit_assert_string_equal(nonce, "random");
     }
     for(char* word = strtok(arguments + used, " "); word; word = strtok(NULL, " ")) {
+        clone |= strcmp(word, "set-mod-type") != 0 && strcmp(word, "originality-sectors") != 0;
         if(strcmp(word, "key-b-reads") == 0)
             config.behavior.readable_key_b_has_access = true;
         else if(strcmp(word, "challenge-past-end") == 0)
@@ -417,7 +431,8 @@ static void start_classic(char* arguments) {
     if(config.hidden_sectors) config.block_count += 8;
     memset(classic_nested, 0, sizeof(classic_nested));
     memset(classic_memory, 0, sizeof(classic_memory));
-    munit_assert_true(dfc_mfc_init(&classic, &config));
+    munit_assert_int(dfc_mfc_init(&classic, &config), ==, CLONES || !clone);
+    return CLONES || !clone;
 }
 
 static void load_blank_blocks(uint8_t* memory, size_t block_count, const char* block0) {
@@ -576,16 +591,19 @@ static const Family classic_family = {
     .field_off = classic_field_off,
     .sessions = 5097,
     .replies = 52859,
+    .nxp_sessions = 1288,
+    .nxp_replies = 21477,
 };
 
 static DfcMfu ultralight;
 static DfcMfuRecord ultralight_record;
 static uint8_t ultralight_memory[DFC_MFU_PAGES_MAX * DFC_MFU_PAGE_LENGTH];
 
-static void start_ultralight(char* arguments) {
+static bool start_ultralight(char* arguments) {
     char type[12], uid[16], atqa[8], sak[4];
     int used = 0;
     munit_assert_int(sscanf(arguments, "%11s %15s %7s %3s%n", type, uid, atqa, sak, &used), ==, 4);
+    bool clone = false; // Every mark is of a copy
     DfcMfuConfig config = {.memory = ultralight_memory, .record = &ultralight_record};
     DfcTypeAIdentity* identity = &config.identity;
     identity->uid_length = (uint8_t)parse_hex(uid, identity->uid, sizeof(identity->uid));
@@ -606,6 +624,7 @@ static void start_ultralight(char* arguments) {
         config.page_count = 60;
     }
     for(char* word = strtok(arguments + used, " "); word; word = strtok(NULL, " ")) {
+        clone = true;
         if(strcmp(word, "ignores-unknown") == 0)
             config.behavior.ignores_unknown_commands = true;
         else if(strcmp(word, "refuses-signature") == 0)
@@ -626,7 +645,8 @@ static void start_ultralight(char* arguments) {
     memcpy(ultralight_memory + 4, id + 3, 4);
     ultralight_memory[8] = id[3] ^ id[4] ^ id[5] ^ id[6];
     ultralight_memory[9] = 0x48;
-    munit_assert_true(dfc_mfu_init(&ultralight, &config));
+    munit_assert_int(dfc_mfu_init(&ultralight, &config), ==, CLONES || !clone);
+    return CLONES || !clone;
 }
 
 static bool ultralight_entry(const char* word, char* arguments) {
@@ -741,36 +761,40 @@ static bool is_refusal(const TraceFrame* captured, const DfcTypeAFrame* reply) {
     return air_bits(captured) == 4 && reply->bits == 4 && captured->data[0] != DFC_TYPE_A_ACK;
 }
 
-#define ULTRALIGHT_FAMILY(directory, session_count, reply_count, skip_count) \
-    {                                                                        \
-        .root = "vectors/" directory "/",                                    \
-        .is_deaf_after = is_refusal,                                         \
-        .deaf_ticks = DEAF_TICKS,                                            \
-        .start_card = start_ultralight,                                      \
-        .entry = ultralight_entry,                                           \
-        .begin = begin_ultralight,                                           \
-        .prepare = prepare_ultralight,                                       \
-        .exchange = exchange_ultralight,                                     \
-        .field_off = ultralight_field_off,                                   \
-        .sessions = session_count,                                           \
-        .replies = reply_count,                                              \
-        .skipped = skip_count,                                               \
+#define ULTRALIGHT_FAMILY(                                                                 \
+    directory, session_count, reply_count, skip_count, nxp_session_count, nxp_reply_count) \
+    {                                                                                      \
+        .root = "vectors/" directory "/",                                                  \
+        .is_deaf_after = is_refusal,                                                       \
+        .deaf_ticks = DEAF_TICKS,                                                          \
+        .start_card = start_ultralight,                                                    \
+        .entry = ultralight_entry,                                                         \
+        .begin = begin_ultralight,                                                         \
+        .prepare = prepare_ultralight,                                                     \
+        .exchange = exchange_ultralight,                                                   \
+        .field_off = ultralight_field_off,                                                 \
+        .sessions = session_count,                                                         \
+        .replies = reply_count,                                                            \
+        .skipped = skip_count,                                                             \
+        .nxp_sessions = nxp_session_count,                                                 \
+        .nxp_replies = nxp_reply_count,                                                    \
     }
 
 static const Family ultralight_families[] = {
-    ULTRALIGHT_FAMILY("ultralight", 19, 108, 0),
-    ULTRALIGHT_FAMILY("ultralight-c", 1920, 34053, 1),
-    ULTRALIGHT_FAMILY("ultralight-ev1", 95, 566, 0),
-    ULTRALIGHT_FAMILY("ultralight-aes", 1292, 32501, 0),
+    ULTRALIGHT_FAMILY("ultralight", 19, 108, 0, 19, 108),
+    ULTRALIGHT_FAMILY("ultralight-c", 1920, 34053, 1, 1513, 31385),
+    ULTRALIGHT_FAMILY("ultralight-ev1", 95, 566, 0, 63, 374),
+    ULTRALIGHT_FAMILY("ultralight-aes", 1292, 32501, 0, 1292, 32501),
 };
 
+#if DFC_ENABLE_MIFARE_GEN4
 #define GEN4_ROOT "vectors/gen4/"
 
 static DfcGen4 gen4;
 static uint8_t gen4_memory[DFC_GEN4_MEMORY_LENGTH], gen4_store[DFC_GEN4_MEMORY_LENGTH];
 static uint8_t gen4_settings[DFC_GEN4_SETTINGS_LENGTH];
 
-static void start_gen4(char* arguments) {
+static bool start_gen4(char* arguments) {
     const DfcGen4Config config = {
         .memory = gen4_memory, .settings = gen4_settings, .store = gen4_store};
     munit_assert_size(
@@ -778,6 +802,7 @@ static void start_gen4(char* arguments) {
     memset(gen4_memory, 0, sizeof(gen4_memory));
     memset(gen4_store, 0, sizeof(gen4_store));
     munit_assert_true(dfc_gen4_init(&gen4, &config));
+    return true;
 }
 
 static void load_gen4_block(uint8_t* memory, const char* arguments) {
@@ -855,6 +880,7 @@ static const Family gen4_family = {
     .sessions = 322,
     .replies = 17168,
 };
+#endif
 
 static void list_session(const char* name) {
     for(size_t i = 0; i < listed_count; i++) {
@@ -902,6 +928,7 @@ static void check_prefix(const char* root, char* names) {
 static MunitResult replay_family(const Family* family) {
     Replay replay = {.family = family};
     unsigned contained = 0;
+    bool supported = false;
     char path[128], line[256];
     listed_count = 0;
     family_root = family->root;
@@ -916,15 +943,20 @@ static MunitResult replay_family(const Family* family) {
         munit_assert_not_null(arguments);
         *arguments++ = '\0';
         if(strcmp(line, "card") == 0) {
-            family->start_card(arguments);
+            supported = family->start_card(arguments);
             replay.ready = true;
             continue;
         }
         munit_assert_true(replay.ready);
-        if(strcmp(line, "run") == 0) {
+        const bool run = strcmp(line, "run") == 0, except = strcmp(line, "except") == 0;
+        if(!supported && (run || except)) {
+            arguments[strcspn(arguments, " ")] = '\0';
+            list_session(arguments);
+            replay.left_out++;
+        } else if(run) {
             list_session(arguments);
             replay_session(&replay, arguments, NULL);
-        } else if(strcmp(line, "except") == 0) {
+        } else if(except) {
             // All of the session but the frames named, and why.
             char* odd = strchr(arguments, ' ');
             munit_assert_not_null(odd);
@@ -943,7 +975,7 @@ static MunitResult replay_family(const Family* family) {
             *reason = '\0';
             list_session(arguments);
             replay.skipped++;
-        } else if(!family->entry(line, arguments)) {
+        } else if(supported && !family->entry(line, arguments)) {
             munit_errorf("unknown entry %s", line);
         }
     }
@@ -951,16 +983,18 @@ static MunitResult replay_family(const Family* family) {
     dfc_host_clear_random_buffer();
     printf(
         "%s %u sessions replayed, %u contained in them, %u card replies matched, "
-        "%u failed, %u skipped\n",
+        "%u failed, %u skipped, %u of cards left out\n",
         family->root,
         replay.replayed,
         contained,
         replay.replies,
         replay.failed,
-        replay.skipped);
+        replay.skipped,
+        replay.left_out);
     munit_assert_uint(replay.failed, ==, 0);
-    munit_assert_uint(replay.replayed, ==, family->sessions);
-    munit_assert_uint(replay.replies, ==, family->replies);
+    munit_assert_uint(replay.replayed + replay.left_out, ==, family->sessions);
+    munit_assert_uint(replay.replayed, ==, CLONES ? family->sessions : family->nxp_sessions);
+    munit_assert_uint(replay.replies, ==, CLONES ? family->replies : family->nxp_replies);
     munit_assert_uint(replay.skipped, ==, family->skipped);
     snprintf(path, sizeof(path), "%shardware", family->root);
     munit_assert_size(listed_count, >, 0);
@@ -982,11 +1016,13 @@ static MunitResult test_ultralight_sessions(const MunitParameter params[], void*
     return MUNIT_OK;
 }
 
+#if DFC_ENABLE_MIFARE_GEN4
 static MunitResult test_gen4_sessions(const MunitParameter params[], void* data) {
     (void)params;
     from_files = data != NULL;
     return replay_family(&gen4_family);
 }
+#endif
 
 static void* use_files(const MunitParameter params[], void* data) {
     (void)params;
@@ -997,7 +1033,9 @@ static void* use_files(const MunitParameter params[], void* data) {
 static MunitTest tests[] = {
     {"/classic", test_classic_sessions, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ultralight", test_ultralight_sessions, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+#if DFC_ENABLE_MIFARE_GEN4
     {"/gen4", test_gen4_sessions, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+#endif
     {"/classic-from-files", test_classic_sessions, use_files, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ultralight-from-files",
      test_ultralight_sessions,

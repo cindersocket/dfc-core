@@ -11,11 +11,11 @@
 
 // ------------------------------------------------------------------- rules ---
 
-// What genuine silicon does, at level 1 of a Plus as well.
+// What a Classic may be marked with, at level 1 of a Plus as well.
 #define CRYPTO1_BEHAVIOR                                                                      \
     (DFC_MIFARE_WEAK_NONCE | DFC_MIFARE_STATIC_NONCE | DFC_MIFARE_READABLE_KEY_B_HAS_ACCESS | \
      DFC_MIFARE_CHALLENGE_PAST_END | DFC_MIFARE_SET_MOD_TYPE | DFC_MIFARE_REFUSES_FAILED_LOGIN)
-// What clones and magic cards add. None is known to pose as a Plus.
+// What only clones and magic cards have. None is known to pose as a Plus.
 #define CLASSIC_BEHAVIOR                                                                     \
     (CRYPTO1_BEHAVIOR | DFC_MIFARE_REFUSES_WITH_5 | DFC_MIFARE_GEN1A_BACKDOOR |              \
      DFC_MIFARE_SILENT_ON_DAMAGE | DFC_MIFARE_HAS_BACKDOOR_KEY | DFC_MIFARE_HIDDEN_SECTORS | \
@@ -305,6 +305,21 @@ static bool start(DfcMifareFile* file, DfcMifare* card, DfcMifareType type) {
     }
 }
 
+uint32_t dfc_mifare_behaviors(DfcCardType type) {
+    const uint32_t genuine = DFC_MIFARE_WEAK_NONCE | DFC_MIFARE_SET_MOD_TYPE |
+                             DFC_MIFARE_HAS_LEVEL2;
+    if(!is_classic((uint8_t)type) && type != DfcCardPlus)
+        return DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES ? ULTRALIGHT_C_BEHAVIOR : 0;
+    if(DFC_ENABLE_MIFARE_CLASSIC_CLONES)
+        return genuine | (CLASSIC_BEHAVIOR &
+                          ~(DFC_ENABLE_MIFARE_GEN1A ? 0u : (uint32_t)DFC_MIFARE_GEN1A_BACKDOOR));
+    if(DFC_ENABLE_MIFARE_GEN1A || DFC_ENABLE_MIFARE_GEN4)
+        return genuine | DFC_MIFARE_STATIC_NONCE | DFC_MIFARE_READABLE_KEY_B_HAS_ACCESS |
+               DFC_MIFARE_REFUSES_WITH_5 |
+               (DFC_ENABLE_MIFARE_GEN1A ? DFC_MIFARE_GEN1A_BACKDOOR : 0u);
+    return genuine;
+}
+
 DfcModelStatus dfc_mifare_file_open(DfcMifareFile* file, DfcMifare* card) {
     if(!card) return DfcModelMalformed;
     DfcModelStatus status = dfc_mifare_file_validate(file);
@@ -312,7 +327,10 @@ DfcModelStatus dfc_mifare_file_open(DfcMifareFile* file, DfcMifare* card) {
     size_t type = 0;
     while(card_types[type] != file->card_type)
         type++;
-    if((dfc_mifare_types() >> type & 1) == 0) return DfcModelUnsupported;
+    if((dfc_mifare_types() >> type & 1) == 0 ||
+       (file->behavior & ~dfc_mifare_behaviors((DfcCardType)file->card_type)) != 0 ||
+       (file->nested_seed_count && !DFC_ENABLE_MIFARE_CLASSIC_CLONES))
+        return DfcModelUnsupported;
     return start(file, card, (DfcMifareType)type) ? DfcModelOk : DfcModelMalformed;
 }
 
