@@ -51,15 +51,32 @@ typedef struct {
     // The Gen 1a magic card: a seven-bit 40 and then 43, sent before selection,
     // open every block to plain reads and writes. Writing block 0 changes the UID.
     bool gen1a_backdoor;
+    // A damaged frame ends the session. Only a bad CRC on a command gets an
+    // answer first. NXP cards refuse the frame and carry on.
+    bool damage_ends_session;
+    // The first digit of an opcode selects the command, once its block is known to
+    // exist. So 31 reads, 5F halts, and every F0 to FF goes unanswered.
+    bool loose_opcodes;
+    // Logins 64 and 65 take `backdoor_key` for any block. That session reads the
+    // whole card, whatever the access bits say, and changes nothing.
+    bool has_backdoor_key;
+    uint8_t backdoor_key[DFC_CRYPTO1_KEY_LENGTH];
 } DfcMfcBehavior;
 
 typedef struct {
     DfcTypeAIdentity identity;
     DfcMfcType type;
     DfcMfcBehavior behavior;
-    // A 1K card may carry the two EV1 originality sectors, blocks 64 to 71.
+    // A 1K card may carry two more sectors after its own: the EV1 originality
+    // sectors, addressed 64 to 71, or with `hidden_sectors` the ones a Fudan
+    // FM11RF08S addresses as 128 to 135.
     uint8_t* memory;
     size_t block_count;
+    bool hidden_sectors;
+    // One for each sector in `memory`, for a card whose nested challenge depends
+    // only on this and the sector's key. NULL draws one like any other login. Must
+    // outlive the card.
+    const uint16_t* nested_seeds;
 } DfcMfcConfig;
 
 typedef enum {
@@ -86,6 +103,7 @@ typedef struct {
     bool encrypted; // The cipher is running, from the first challenge on
     bool authenticated;
     bool key_b;
+    bool key_backdoor; // Logged in with the backdoor key
     uint8_t sector;
     uint8_t command;
     uint8_t block;

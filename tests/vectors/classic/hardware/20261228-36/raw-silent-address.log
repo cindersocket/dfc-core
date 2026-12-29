@@ -1,0 +1,2936 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228230739.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[+] executing commands from file: raw-silent-address.commands
+
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5000
+[usb|script] pm3 --> trace save -f raw-silent-address-50-00
+[+] Saved 146 bytes to binary file `raw-silent-address-50-00.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5001
+[usb|script] pm3 --> trace save -f raw-silent-address-50-01
+[+] Saved 146 bytes to binary file `raw-silent-address-50-01.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5002
+[usb|script] pm3 --> trace save -f raw-silent-address-50-02
+[+] Saved 146 bytes to binary file `raw-silent-address-50-02.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5003
+[usb|script] pm3 --> trace save -f raw-silent-address-50-03
+[+] Saved 146 bytes to binary file `raw-silent-address-50-03.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5004
+[usb|script] pm3 --> trace save -f raw-silent-address-50-04
+[+] Saved 146 bytes to binary file `raw-silent-address-50-04.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5005
+[usb|script] pm3 --> trace save -f raw-silent-address-50-05
+[+] Saved 146 bytes to binary file `raw-silent-address-50-05.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5006
+[usb|script] pm3 --> trace save -f raw-silent-address-50-06
+[+] Saved 146 bytes to binary file `raw-silent-address-50-06.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5007
+[usb|script] pm3 --> trace save -f raw-silent-address-50-07
+[+] Saved 146 bytes to binary file `raw-silent-address-50-07.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5008
+[usb|script] pm3 --> trace save -f raw-silent-address-50-08
+[+] Saved 146 bytes to binary file `raw-silent-address-50-08.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5009
+[usb|script] pm3 --> trace save -f raw-silent-address-50-09
+[+] Saved 146 bytes to binary file `raw-silent-address-50-09.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 500A
+[usb|script] pm3 --> trace save -f raw-silent-address-50-0a
+[+] Saved 146 bytes to binary file `raw-silent-address-50-0a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 500B
+[usb|script] pm3 --> trace save -f raw-silent-address-50-0b
+[+] Saved 146 bytes to binary file `raw-silent-address-50-0b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 500C
+[usb|script] pm3 --> trace save -f raw-silent-address-50-0c
+[+] Saved 146 bytes to binary file `raw-silent-address-50-0c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 500D
+[usb|script] pm3 --> trace save -f raw-silent-address-50-0d
+[+] Saved 146 bytes to binary file `raw-silent-address-50-0d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 500E
+[usb|script] pm3 --> trace save -f raw-silent-address-50-0e
+[+] Saved 146 bytes to binary file `raw-silent-address-50-0e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 500F
+[usb|script] pm3 --> trace save -f raw-silent-address-50-0f
+[+] Saved 146 bytes to binary file `raw-silent-address-50-0f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5010
+[usb|script] pm3 --> trace save -f raw-silent-address-50-10
+[+] Saved 146 bytes to binary file `raw-silent-address-50-10.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5011
+[usb|script] pm3 --> trace save -f raw-silent-address-50-11
+[+] Saved 146 bytes to binary file `raw-silent-address-50-11.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5012
+[usb|script] pm3 --> trace save -f raw-silent-address-50-12
+[+] Saved 146 bytes to binary file `raw-silent-address-50-12.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5013
+[usb|script] pm3 --> trace save -f raw-silent-address-50-13
+[+] Saved 146 bytes to binary file `raw-silent-address-50-13.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5014
+[usb|script] pm3 --> trace save -f raw-silent-address-50-14
+[+] Saved 146 bytes to binary file `raw-silent-address-50-14.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5015
+[usb|script] pm3 --> trace save -f raw-silent-address-50-15
+[+] Saved 146 bytes to binary file `raw-silent-address-50-15.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5016
+[usb|script] pm3 --> trace save -f raw-silent-address-50-16
+[+] Saved 146 bytes to binary file `raw-silent-address-50-16.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5017
+[usb|script] pm3 --> trace save -f raw-silent-address-50-17
+[+] Saved 146 bytes to binary file `raw-silent-address-50-17.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5018
+[usb|script] pm3 --> trace save -f raw-silent-address-50-18
+[+] Saved 146 bytes to binary file `raw-silent-address-50-18.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5019
+[usb|script] pm3 --> trace save -f raw-silent-address-50-19
+[+] Saved 146 bytes to binary file `raw-silent-address-50-19.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 501A
+[usb|script] pm3 --> trace save -f raw-silent-address-50-1a
+[+] Saved 146 bytes to binary file `raw-silent-address-50-1a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 501B
+[usb|script] pm3 --> trace save -f raw-silent-address-50-1b
+[+] Saved 146 bytes to binary file `raw-silent-address-50-1b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 501C
+[usb|script] pm3 --> trace save -f raw-silent-address-50-1c
+[+] Saved 146 bytes to binary file `raw-silent-address-50-1c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 501D
+[usb|script] pm3 --> trace save -f raw-silent-address-50-1d
+[+] Saved 146 bytes to binary file `raw-silent-address-50-1d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 501E
+[usb|script] pm3 --> trace save -f raw-silent-address-50-1e
+[+] Saved 146 bytes to binary file `raw-silent-address-50-1e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 501F
+[usb|script] pm3 --> trace save -f raw-silent-address-50-1f
+[+] Saved 146 bytes to binary file `raw-silent-address-50-1f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5020
+[usb|script] pm3 --> trace save -f raw-silent-address-50-20
+[+] Saved 146 bytes to binary file `raw-silent-address-50-20.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5021
+[usb|script] pm3 --> trace save -f raw-silent-address-50-21
+[+] Saved 146 bytes to binary file `raw-silent-address-50-21.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5022
+[usb|script] pm3 --> trace save -f raw-silent-address-50-22
+[+] Saved 146 bytes to binary file `raw-silent-address-50-22.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5023
+[usb|script] pm3 --> trace save -f raw-silent-address-50-23
+[+] Saved 146 bytes to binary file `raw-silent-address-50-23.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5024
+[usb|script] pm3 --> trace save -f raw-silent-address-50-24
+[+] Saved 146 bytes to binary file `raw-silent-address-50-24.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5025
+[usb|script] pm3 --> trace save -f raw-silent-address-50-25
+[+] Saved 146 bytes to binary file `raw-silent-address-50-25.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5026
+[usb|script] pm3 --> trace save -f raw-silent-address-50-26
+[+] Saved 146 bytes to binary file `raw-silent-address-50-26.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5027
+[usb|script] pm3 --> trace save -f raw-silent-address-50-27
+[+] Saved 146 bytes to binary file `raw-silent-address-50-27.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5028
+[usb|script] pm3 --> trace save -f raw-silent-address-50-28
+[+] Saved 146 bytes to binary file `raw-silent-address-50-28.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5029
+[usb|script] pm3 --> trace save -f raw-silent-address-50-29
+[+] Saved 146 bytes to binary file `raw-silent-address-50-29.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 502A
+[usb|script] pm3 --> trace save -f raw-silent-address-50-2a
+[+] Saved 146 bytes to binary file `raw-silent-address-50-2a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 502B
+[usb|script] pm3 --> trace save -f raw-silent-address-50-2b
+[+] Saved 146 bytes to binary file `raw-silent-address-50-2b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 502C
+[usb|script] pm3 --> trace save -f raw-silent-address-50-2c
+[+] Saved 146 bytes to binary file `raw-silent-address-50-2c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 502D
+[usb|script] pm3 --> trace save -f raw-silent-address-50-2d
+[+] Saved 146 bytes to binary file `raw-silent-address-50-2d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 502E
+[usb|script] pm3 --> trace save -f raw-silent-address-50-2e
+[+] Saved 146 bytes to binary file `raw-silent-address-50-2e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 502F
+[usb|script] pm3 --> trace save -f raw-silent-address-50-2f
+[+] Saved 146 bytes to binary file `raw-silent-address-50-2f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5030
+[usb|script] pm3 --> trace save -f raw-silent-address-50-30
+[+] Saved 146 bytes to binary file `raw-silent-address-50-30.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5031
+[usb|script] pm3 --> trace save -f raw-silent-address-50-31
+[+] Saved 146 bytes to binary file `raw-silent-address-50-31.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5032
+[usb|script] pm3 --> trace save -f raw-silent-address-50-32
+[+] Saved 146 bytes to binary file `raw-silent-address-50-32.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5033
+[usb|script] pm3 --> trace save -f raw-silent-address-50-33
+[+] Saved 146 bytes to binary file `raw-silent-address-50-33.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5034
+[usb|script] pm3 --> trace save -f raw-silent-address-50-34
+[+] Saved 146 bytes to binary file `raw-silent-address-50-34.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5035
+[usb|script] pm3 --> trace save -f raw-silent-address-50-35
+[+] Saved 146 bytes to binary file `raw-silent-address-50-35.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5036
+[usb|script] pm3 --> trace save -f raw-silent-address-50-36
+[+] Saved 146 bytes to binary file `raw-silent-address-50-36.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5037
+[usb|script] pm3 --> trace save -f raw-silent-address-50-37
+[+] Saved 146 bytes to binary file `raw-silent-address-50-37.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5038
+[usb|script] pm3 --> trace save -f raw-silent-address-50-38
+[+] Saved 146 bytes to binary file `raw-silent-address-50-38.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5039
+[usb|script] pm3 --> trace save -f raw-silent-address-50-39
+[+] Saved 146 bytes to binary file `raw-silent-address-50-39.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 503A
+[usb|script] pm3 --> trace save -f raw-silent-address-50-3a
+[+] Saved 146 bytes to binary file `raw-silent-address-50-3a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 503B
+[usb|script] pm3 --> trace save -f raw-silent-address-50-3b
+[+] Saved 146 bytes to binary file `raw-silent-address-50-3b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 503C
+[usb|script] pm3 --> trace save -f raw-silent-address-50-3c
+[+] Saved 146 bytes to binary file `raw-silent-address-50-3c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 503D
+[usb|script] pm3 --> trace save -f raw-silent-address-50-3d
+[+] Saved 146 bytes to binary file `raw-silent-address-50-3d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 503E
+[usb|script] pm3 --> trace save -f raw-silent-address-50-3e
+[+] Saved 146 bytes to binary file `raw-silent-address-50-3e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 503F
+[usb|script] pm3 --> trace save -f raw-silent-address-50-3f
+[+] Saved 146 bytes to binary file `raw-silent-address-50-3f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5040
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-40
+[+] Saved 156 bytes to binary file `raw-silent-address-50-40.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5041
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-41
+[+] Saved 156 bytes to binary file `raw-silent-address-50-41.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5042
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-42
+[+] Saved 156 bytes to binary file `raw-silent-address-50-42.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5043
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-43
+[+] Saved 156 bytes to binary file `raw-silent-address-50-43.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5044
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-44
+[+] Saved 156 bytes to binary file `raw-silent-address-50-44.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5045
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-45
+[+] Saved 156 bytes to binary file `raw-silent-address-50-45.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5046
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-46
+[+] Saved 156 bytes to binary file `raw-silent-address-50-46.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5047
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-47
+[+] Saved 156 bytes to binary file `raw-silent-address-50-47.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5048
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-48
+[+] Saved 156 bytes to binary file `raw-silent-address-50-48.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5049
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-49
+[+] Saved 156 bytes to binary file `raw-silent-address-50-49.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 504A
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-4a
+[+] Saved 156 bytes to binary file `raw-silent-address-50-4a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 504B
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-4b
+[+] Saved 156 bytes to binary file `raw-silent-address-50-4b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 504C
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-4c
+[+] Saved 156 bytes to binary file `raw-silent-address-50-4c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 504D
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-4d
+[+] Saved 156 bytes to binary file `raw-silent-address-50-4d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 504E
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-4e
+[+] Saved 156 bytes to binary file `raw-silent-address-50-4e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 504F
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-4f
+[+] Saved 156 bytes to binary file `raw-silent-address-50-4f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5050
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-50
+[+] Saved 156 bytes to binary file `raw-silent-address-50-50.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5051
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-51
+[+] Saved 156 bytes to binary file `raw-silent-address-50-51.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5052
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-52
+[+] Saved 156 bytes to binary file `raw-silent-address-50-52.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5053
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-53
+[+] Saved 156 bytes to binary file `raw-silent-address-50-53.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5054
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-54
+[+] Saved 156 bytes to binary file `raw-silent-address-50-54.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5055
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-55
+[+] Saved 156 bytes to binary file `raw-silent-address-50-55.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5056
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-56
+[+] Saved 156 bytes to binary file `raw-silent-address-50-56.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5057
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-57
+[+] Saved 156 bytes to binary file `raw-silent-address-50-57.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5058
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-58
+[+] Saved 156 bytes to binary file `raw-silent-address-50-58.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5059
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-59
+[+] Saved 156 bytes to binary file `raw-silent-address-50-59.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 505A
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-5a
+[+] Saved 156 bytes to binary file `raw-silent-address-50-5a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 505B
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-5b
+[+] Saved 156 bytes to binary file `raw-silent-address-50-5b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 505C
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-5c
+[+] Saved 156 bytes to binary file `raw-silent-address-50-5c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 505D
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-5d
+[+] Saved 156 bytes to binary file `raw-silent-address-50-5d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 505E
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-5e
+[+] Saved 156 bytes to binary file `raw-silent-address-50-5e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 505F
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-5f
+[+] Saved 156 bytes to binary file `raw-silent-address-50-5f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5060
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-60
+[+] Saved 156 bytes to binary file `raw-silent-address-50-60.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5061
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-61
+[+] Saved 156 bytes to binary file `raw-silent-address-50-61.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5062
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-62
+[+] Saved 156 bytes to binary file `raw-silent-address-50-62.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5063
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-63
+[+] Saved 156 bytes to binary file `raw-silent-address-50-63.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5064
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-64
+[+] Saved 156 bytes to binary file `raw-silent-address-50-64.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5065
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-65
+[+] Saved 156 bytes to binary file `raw-silent-address-50-65.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5066
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-66
+[+] Saved 156 bytes to binary file `raw-silent-address-50-66.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5067
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-67
+[+] Saved 156 bytes to binary file `raw-silent-address-50-67.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5068
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-68
+[+] Saved 156 bytes to binary file `raw-silent-address-50-68.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5069
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-69
+[+] Saved 156 bytes to binary file `raw-silent-address-50-69.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 506A
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-6a
+[+] Saved 156 bytes to binary file `raw-silent-address-50-6a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 506B
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-6b
+[+] Saved 156 bytes to binary file `raw-silent-address-50-6b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 506C
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-6c
+[+] Saved 156 bytes to binary file `raw-silent-address-50-6c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 506D
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-6d
+[+] Saved 156 bytes to binary file `raw-silent-address-50-6d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 506E
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-6e
+[+] Saved 156 bytes to binary file `raw-silent-address-50-6e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 506F
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-6f
+[+] Saved 156 bytes to binary file `raw-silent-address-50-6f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5070
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-70
+[+] Saved 156 bytes to binary file `raw-silent-address-50-70.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5071
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-71
+[+] Saved 156 bytes to binary file `raw-silent-address-50-71.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5072
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-72
+[+] Saved 156 bytes to binary file `raw-silent-address-50-72.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5073
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-73
+[+] Saved 156 bytes to binary file `raw-silent-address-50-73.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5074
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-74
+[+] Saved 156 bytes to binary file `raw-silent-address-50-74.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5075
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-75
+[+] Saved 156 bytes to binary file `raw-silent-address-50-75.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5076
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-76
+[+] Saved 156 bytes to binary file `raw-silent-address-50-76.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5077
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-77
+[+] Saved 156 bytes to binary file `raw-silent-address-50-77.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5078
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-78
+[+] Saved 156 bytes to binary file `raw-silent-address-50-78.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5079
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-79
+[+] Saved 156 bytes to binary file `raw-silent-address-50-79.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 507A
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-7a
+[+] Saved 156 bytes to binary file `raw-silent-address-50-7a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 507B
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-7b
+[+] Saved 156 bytes to binary file `raw-silent-address-50-7b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 507C
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-7c
+[+] Saved 156 bytes to binary file `raw-silent-address-50-7c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 507D
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-7d
+[+] Saved 156 bytes to binary file `raw-silent-address-50-7d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 507E
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-7e
+[+] Saved 156 bytes to binary file `raw-silent-address-50-7e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 507F
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-7f
+[+] Saved 156 bytes to binary file `raw-silent-address-50-7f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5080
+[usb|script] pm3 --> trace save -f raw-silent-address-50-80
+[+] Saved 146 bytes to binary file `raw-silent-address-50-80.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5081
+[usb|script] pm3 --> trace save -f raw-silent-address-50-81
+[+] Saved 146 bytes to binary file `raw-silent-address-50-81.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5082
+[usb|script] pm3 --> trace save -f raw-silent-address-50-82
+[+] Saved 146 bytes to binary file `raw-silent-address-50-82.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5083
+[usb|script] pm3 --> trace save -f raw-silent-address-50-83
+[+] Saved 146 bytes to binary file `raw-silent-address-50-83.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5084
+[usb|script] pm3 --> trace save -f raw-silent-address-50-84
+[+] Saved 146 bytes to binary file `raw-silent-address-50-84.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5085
+[usb|script] pm3 --> trace save -f raw-silent-address-50-85
+[+] Saved 146 bytes to binary file `raw-silent-address-50-85.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5086
+[usb|script] pm3 --> trace save -f raw-silent-address-50-86
+[+] Saved 146 bytes to binary file `raw-silent-address-50-86.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5087
+[usb|script] pm3 --> trace save -f raw-silent-address-50-87
+[+] Saved 146 bytes to binary file `raw-silent-address-50-87.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5088
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-88
+[+] Saved 156 bytes to binary file `raw-silent-address-50-88.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5089
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-89
+[+] Saved 156 bytes to binary file `raw-silent-address-50-89.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 508A
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-8a
+[+] Saved 156 bytes to binary file `raw-silent-address-50-8a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 508B
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-8b
+[+] Saved 156 bytes to binary file `raw-silent-address-50-8b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 508C
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-8c
+[+] Saved 156 bytes to binary file `raw-silent-address-50-8c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 508D
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-8d
+[+] Saved 156 bytes to binary file `raw-silent-address-50-8d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 508E
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-8e
+[+] Saved 156 bytes to binary file `raw-silent-address-50-8e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 508F
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-8f
+[+] Saved 156 bytes to binary file `raw-silent-address-50-8f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5090
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-90
+[+] Saved 156 bytes to binary file `raw-silent-address-50-90.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5091
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-91
+[+] Saved 156 bytes to binary file `raw-silent-address-50-91.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5092
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-92
+[+] Saved 156 bytes to binary file `raw-silent-address-50-92.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5093
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-93
+[+] Saved 156 bytes to binary file `raw-silent-address-50-93.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5094
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-94
+[+] Saved 156 bytes to binary file `raw-silent-address-50-94.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5095
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-95
+[+] Saved 156 bytes to binary file `raw-silent-address-50-95.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5096
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-96
+[+] Saved 156 bytes to binary file `raw-silent-address-50-96.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5097
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-97
+[+] Saved 156 bytes to binary file `raw-silent-address-50-97.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5098
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-98
+[+] Saved 156 bytes to binary file `raw-silent-address-50-98.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 5099
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-99
+[+] Saved 156 bytes to binary file `raw-silent-address-50-99.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 509A
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-9a
+[+] Saved 156 bytes to binary file `raw-silent-address-50-9a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 509B
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-9b
+[+] Saved 156 bytes to binary file `raw-silent-address-50-9b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 509C
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-9c
+[+] Saved 156 bytes to binary file `raw-silent-address-50-9c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 509D
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-9d
+[+] Saved 156 bytes to binary file `raw-silent-address-50-9d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 509E
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-9e
+[+] Saved 156 bytes to binary file `raw-silent-address-50-9e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 509F
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-9f
+[+] Saved 156 bytes to binary file `raw-silent-address-50-9f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50A0
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-a0
+[+] Saved 156 bytes to binary file `raw-silent-address-50-a0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50A1
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-a1
+[+] Saved 156 bytes to binary file `raw-silent-address-50-a1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50A2
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-a2
+[+] Saved 156 bytes to binary file `raw-silent-address-50-a2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50A3
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-a3
+[+] Saved 156 bytes to binary file `raw-silent-address-50-a3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50A4
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-a4
+[+] Saved 156 bytes to binary file `raw-silent-address-50-a4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50A5
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-a5
+[+] Saved 156 bytes to binary file `raw-silent-address-50-a5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50A6
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-a6
+[+] Saved 156 bytes to binary file `raw-silent-address-50-a6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50A7
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-a7
+[+] Saved 156 bytes to binary file `raw-silent-address-50-a7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50A8
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-a8
+[+] Saved 156 bytes to binary file `raw-silent-address-50-a8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50A9
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-a9
+[+] Saved 156 bytes to binary file `raw-silent-address-50-a9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50AA
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-aa
+[+] Saved 156 bytes to binary file `raw-silent-address-50-aa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50AB
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ab
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ab.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50AC
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ac
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ac.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50AD
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ad
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ad.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50AE
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ae
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ae.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50AF
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-af
+[+] Saved 156 bytes to binary file `raw-silent-address-50-af.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50B0
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-b0
+[+] Saved 156 bytes to binary file `raw-silent-address-50-b0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50B1
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-b1
+[+] Saved 156 bytes to binary file `raw-silent-address-50-b1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50B2
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-b2
+[+] Saved 156 bytes to binary file `raw-silent-address-50-b2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50B3
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-b3
+[+] Saved 156 bytes to binary file `raw-silent-address-50-b3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50B4
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-b4
+[+] Saved 156 bytes to binary file `raw-silent-address-50-b4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50B5
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-b5
+[+] Saved 156 bytes to binary file `raw-silent-address-50-b5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50B6
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-b6
+[+] Saved 156 bytes to binary file `raw-silent-address-50-b6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50B7
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-b7
+[+] Saved 156 bytes to binary file `raw-silent-address-50-b7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50B8
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-b8
+[+] Saved 156 bytes to binary file `raw-silent-address-50-b8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50B9
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-b9
+[+] Saved 156 bytes to binary file `raw-silent-address-50-b9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50BA
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ba
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ba.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50BB
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-bb
+[+] Saved 156 bytes to binary file `raw-silent-address-50-bb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50BC
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-bc
+[+] Saved 156 bytes to binary file `raw-silent-address-50-bc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50BD
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-bd
+[+] Saved 156 bytes to binary file `raw-silent-address-50-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50BE
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-be
+[+] Saved 156 bytes to binary file `raw-silent-address-50-be.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50BF
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-bf
+[+] Saved 156 bytes to binary file `raw-silent-address-50-bf.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50C0
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-c0
+[+] Saved 156 bytes to binary file `raw-silent-address-50-c0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50C1
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-c1
+[+] Saved 156 bytes to binary file `raw-silent-address-50-c1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50C2
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-c2
+[+] Saved 156 bytes to binary file `raw-silent-address-50-c2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50C3
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-c3
+[+] Saved 156 bytes to binary file `raw-silent-address-50-c3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50C4
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-c4
+[+] Saved 156 bytes to binary file `raw-silent-address-50-c4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50C5
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-c5
+[+] Saved 156 bytes to binary file `raw-silent-address-50-c5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50C6
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-c6
+[+] Saved 156 bytes to binary file `raw-silent-address-50-c6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50C7
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-c7
+[+] Saved 156 bytes to binary file `raw-silent-address-50-c7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50C8
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-c8
+[+] Saved 156 bytes to binary file `raw-silent-address-50-c8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50C9
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-c9
+[+] Saved 156 bytes to binary file `raw-silent-address-50-c9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50CA
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ca
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ca.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50CB
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-cb
+[+] Saved 156 bytes to binary file `raw-silent-address-50-cb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50CC
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-cc
+[+] Saved 156 bytes to binary file `raw-silent-address-50-cc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50CD
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-cd
+[+] Saved 156 bytes to binary file `raw-silent-address-50-cd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50CE
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ce
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ce.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50CF
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-cf
+[+] Saved 156 bytes to binary file `raw-silent-address-50-cf.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50D0
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-d0
+[+] Saved 156 bytes to binary file `raw-silent-address-50-d0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50D1
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-d1
+[+] Saved 156 bytes to binary file `raw-silent-address-50-d1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50D2
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-d2
+[+] Saved 156 bytes to binary file `raw-silent-address-50-d2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50D3
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-d3
+[+] Saved 156 bytes to binary file `raw-silent-address-50-d3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50D4
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-d4
+[+] Saved 156 bytes to binary file `raw-silent-address-50-d4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50D5
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-d5
+[+] Saved 156 bytes to binary file `raw-silent-address-50-d5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50D6
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-d6
+[+] Saved 156 bytes to binary file `raw-silent-address-50-d6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50D7
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-d7
+[+] Saved 156 bytes to binary file `raw-silent-address-50-d7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50D8
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-d8
+[+] Saved 156 bytes to binary file `raw-silent-address-50-d8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50D9
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-d9
+[+] Saved 156 bytes to binary file `raw-silent-address-50-d9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50DA
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-da
+[+] Saved 156 bytes to binary file `raw-silent-address-50-da.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50DB
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-db
+[+] Saved 156 bytes to binary file `raw-silent-address-50-db.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50DC
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-dc
+[+] Saved 156 bytes to binary file `raw-silent-address-50-dc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50DD
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-dd
+[+] Saved 156 bytes to binary file `raw-silent-address-50-dd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50DE
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-de
+[+] Saved 156 bytes to binary file `raw-silent-address-50-de.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50DF
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-df
+[+] Saved 156 bytes to binary file `raw-silent-address-50-df.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50E0
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-e0
+[+] Saved 156 bytes to binary file `raw-silent-address-50-e0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50E1
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-e1
+[+] Saved 156 bytes to binary file `raw-silent-address-50-e1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50E2
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-e2
+[+] Saved 156 bytes to binary file `raw-silent-address-50-e2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50E3
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-e3
+[+] Saved 156 bytes to binary file `raw-silent-address-50-e3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50E4
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-e4
+[+] Saved 156 bytes to binary file `raw-silent-address-50-e4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50E5
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-e5
+[+] Saved 156 bytes to binary file `raw-silent-address-50-e5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50E6
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-e6
+[+] Saved 156 bytes to binary file `raw-silent-address-50-e6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50E7
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-e7
+[+] Saved 156 bytes to binary file `raw-silent-address-50-e7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50E8
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-e8
+[+] Saved 156 bytes to binary file `raw-silent-address-50-e8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50E9
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-e9
+[+] Saved 156 bytes to binary file `raw-silent-address-50-e9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50EA
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ea
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ea.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50EB
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-eb
+[+] Saved 156 bytes to binary file `raw-silent-address-50-eb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50EC
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ec
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ec.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50ED
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ed
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ed.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50EE
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ee
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ee.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50EF
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ef
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ef.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50F0
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-f0
+[+] Saved 156 bytes to binary file `raw-silent-address-50-f0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50F1
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-f1
+[+] Saved 156 bytes to binary file `raw-silent-address-50-f1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50F2
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-f2
+[+] Saved 156 bytes to binary file `raw-silent-address-50-f2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50F3
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-f3
+[+] Saved 156 bytes to binary file `raw-silent-address-50-f3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50F4
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-f4
+[+] Saved 156 bytes to binary file `raw-silent-address-50-f4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50F5
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-f5
+[+] Saved 156 bytes to binary file `raw-silent-address-50-f5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50F6
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-f6
+[+] Saved 156 bytes to binary file `raw-silent-address-50-f6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50F7
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-f7
+[+] Saved 156 bytes to binary file `raw-silent-address-50-f7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50F8
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-f8
+[+] Saved 156 bytes to binary file `raw-silent-address-50-f8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50F9
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-f9
+[+] Saved 156 bytes to binary file `raw-silent-address-50-f9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50FA
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-fa
+[+] Saved 156 bytes to binary file `raw-silent-address-50-fa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50FB
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-fb
+[+] Saved 156 bytes to binary file `raw-silent-address-50-fb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50FC
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-fc
+[+] Saved 156 bytes to binary file `raw-silent-address-50-fc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50FD
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-fd
+[+] Saved 156 bytes to binary file `raw-silent-address-50-fd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50FE
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-fe
+[+] Saved 156 bytes to binary file `raw-silent-address-50-fe.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 50FF
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-50-ff
+[+] Saved 156 bytes to binary file `raw-silent-address-50-ff.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF00
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-00
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-00.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF01
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-01
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-01.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF02
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-02
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-02.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF03
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-03
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-03.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF04
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-04
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-04.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF05
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-05
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-05.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF06
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-06
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-06.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF07
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-07
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-07.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF08
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-08
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-08.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF09
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-09
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-09.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF0A
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-0a
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-0a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF0B
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-0b
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-0b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF0C
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-0c
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-0c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF0D
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-0d
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-0d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF0E
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-0e
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-0e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF0F
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-0f
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-0f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF10
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-10
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-10.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF11
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-11
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-11.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF12
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-12
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-12.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF13
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-13
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-13.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF14
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-14
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-14.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF15
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-15
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-15.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF16
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-16
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-16.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF17
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-17
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-17.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF18
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-18
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-18.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF19
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-19
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-19.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF1A
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-1a
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-1a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF1B
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-1b
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-1b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF1C
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-1c
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-1c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF1D
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-1d
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-1d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF1E
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-1e
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-1e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF1F
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-1f
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-1f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF20
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-20
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-20.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF21
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-21
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-21.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF22
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-22
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-22.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF23
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-23
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-23.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF24
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-24
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-24.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF25
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-25
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-25.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF26
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-26
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-26.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF27
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-27
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-27.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF28
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-28
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-28.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF29
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-29
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-29.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF2A
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-2a
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-2a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF2B
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-2b
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-2b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF2C
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-2c
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-2c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF2D
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-2d
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-2d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF2E
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-2e
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-2e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF2F
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-2f
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-2f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF30
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-30
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-30.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF31
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-31
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-31.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF32
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-32
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-32.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF33
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-33
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-33.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF34
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-34
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-34.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF35
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-35
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-35.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF36
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-36
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-36.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF37
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-37
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-37.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF38
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-38
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-38.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF39
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-39
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-39.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF3A
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-3a
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-3a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF3B
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-3b
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-3b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF3C
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-3c
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-3c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF3D
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-3d
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-3d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF3E
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-3e
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-3e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF3F
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-3f
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-3f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF40
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-40
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-40.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF41
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-41
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-41.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF42
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-42
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-42.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF43
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-43
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-43.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF44
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-44
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-44.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF45
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-45
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-45.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF46
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-46
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-46.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF47
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-47
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-47.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF48
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-48
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-48.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF49
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-49
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-49.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF4A
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-4a
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-4a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF4B
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-4b
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-4b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF4C
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-4c
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-4c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF4D
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-4d
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-4d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF4E
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-4e
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-4e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF4F
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-4f
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-4f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF50
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-50
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-50.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF51
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-51
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-51.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF52
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-52
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-52.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF53
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-53
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-53.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF54
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-54
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-54.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF55
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-55
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-55.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF56
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-56
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-56.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF57
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-57
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-57.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF58
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-58
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-58.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF59
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-59
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-59.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF5A
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-5a
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-5a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF5B
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-5b
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-5b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF5C
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-5c
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-5c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF5D
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-5d
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-5d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF5E
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-5e
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-5e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF5F
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-5f
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-5f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF60
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-60
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-60.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF61
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-61
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-61.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF62
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-62
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-62.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF63
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-63
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-63.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF64
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-64
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-64.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF65
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-65
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-65.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF66
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-66
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-66.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF67
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-67
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-67.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF68
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-68
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-68.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF69
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-69
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-69.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF6A
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-6a
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-6a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF6B
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-6b
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-6b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF6C
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-6c
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-6c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF6D
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-6d
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-6d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF6E
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-6e
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-6e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF6F
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-6f
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-6f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF70
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-70
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-70.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF71
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-71
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-71.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF72
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-72
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-72.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF73
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-73
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-73.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF74
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-74
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-74.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF75
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-75
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-75.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF76
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-76
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-76.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF77
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-77
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-77.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF78
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-78
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-78.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF79
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-79
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-79.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF7A
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-7a
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-7a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF7B
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-7b
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-7b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF7C
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-7c
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-7c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF7D
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-7d
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-7d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF7E
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-7e
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-7e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF7F
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-7f
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-7f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF80
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-80
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-80.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF81
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-81
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-81.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF82
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-82
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-82.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF83
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-83
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-83.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF84
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-84
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-84.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF85
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-85
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-85.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF86
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-86
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-86.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF87
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-87
+[+] Saved 146 bytes to binary file `raw-silent-address-ff-87.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF88
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-88
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-88.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF89
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-89
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-89.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF8A
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-8a
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-8a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF8B
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-8b
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-8b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF8C
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-8c
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-8c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF8D
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-8d
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-8d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF8E
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-8e
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-8e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF8F
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-8f
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-8f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF90
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-90
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-90.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF91
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-91
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-91.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF92
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-92
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-92.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF93
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-93
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-93.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF94
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-94
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-94.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF95
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-95
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-95.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF96
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-96
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-96.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF97
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-97
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-97.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF98
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-98
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-98.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF99
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-99
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-99.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF9A
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-9a
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-9a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF9B
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-9b
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-9b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF9C
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-9c
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-9c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF9D
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-9d
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-9d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF9E
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-9e
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-9e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FF9F
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-9f
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-9f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFA0
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-a0
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-a0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFA1
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-a1
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-a1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFA2
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-a2
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-a2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFA3
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-a3
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-a3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFA4
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-a4
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-a4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFA5
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-a5
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-a5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFA6
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-a6
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-a6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFA7
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-a7
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-a7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFA8
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-a8
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-a8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFA9
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-a9
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-a9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFAA
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-aa
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-aa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFAB
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ab
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ab.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFAC
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ac
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ac.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFAD
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ad
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ad.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFAE
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ae
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ae.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFAF
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-af
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-af.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFB0
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-b0
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-b0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFB1
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-b1
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-b1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFB2
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-b2
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-b2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFB3
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-b3
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-b3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFB4
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-b4
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-b4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFB5
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-b5
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-b5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFB6
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-b6
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-b6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFB7
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-b7
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-b7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFB8
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-b8
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-b8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFB9
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-b9
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-b9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFBA
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ba
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ba.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFBB
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-bb
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-bb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFBC
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-bc
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-bc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFBD
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-bd
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFBE
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-be
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-be.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFBF
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-bf
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-bf.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFC0
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-c0
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-c0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFC1
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-c1
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-c1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFC2
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-c2
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-c2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFC3
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-c3
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-c3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFC4
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-c4
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-c4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFC5
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-c5
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-c5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFC6
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-c6
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-c6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFC7
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-c7
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-c7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFC8
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-c8
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-c8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFC9
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-c9
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-c9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFCA
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ca
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ca.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFCB
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-cb
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-cb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFCC
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-cc
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-cc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFCD
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-cd
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-cd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFCE
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ce
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ce.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFCF
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-cf
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-cf.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFD0
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-d0
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-d0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFD1
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-d1
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-d1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFD2
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-d2
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-d2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFD3
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-d3
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-d3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFD4
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-d4
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-d4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFD5
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-d5
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-d5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFD6
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-d6
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-d6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFD7
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-d7
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-d7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFD8
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-d8
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-d8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFD9
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-d9
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-d9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFDA
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-da
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-da.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFDB
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-db
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-db.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFDC
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-dc
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-dc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFDD
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-dd
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-dd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFDE
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-de
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-de.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFDF
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-df
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-df.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFE0
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-e0
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-e0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFE1
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-e1
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-e1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFE2
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-e2
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-e2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFE3
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-e3
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-e3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFE4
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-e4
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-e4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFE5
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-e5
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-e5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFE6
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-e6
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-e6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFE7
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-e7
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-e7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFE8
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-e8
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-e8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFE9
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-e9
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-e9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFEA
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ea
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ea.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFEB
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-eb
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-eb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFEC
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ec
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ec.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFED
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ed
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ed.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFEE
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ee
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ee.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFEF
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ef
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ef.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFF0
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-f0
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-f0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFF1
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-f1
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-f1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFF2
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-f2
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-f2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFF3
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-f3
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-f3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFF4
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-f4
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-f4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFF5
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-f5
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-f5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFF6
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-f6
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-f6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFF7
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-f7
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-f7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFF8
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-f8
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-f8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFF9
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-f9
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-f9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFA
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-fa
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-fa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFB
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-fb
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-fb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFC
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-fc
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-fc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFD
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-fd
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-fd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFE
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-fe
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-fe.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFF
+[+] 04 
+[usb|script] pm3 --> trace save -f raw-silent-address-ff-ff
+[+] Saved 156 bytes to binary file `raw-silent-address-ff-ff.trace`

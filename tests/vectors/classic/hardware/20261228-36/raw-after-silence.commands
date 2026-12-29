@@ -1,0 +1,160 @@
+hf 14a raw -skc 5000
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-5000-plain-reqa-wupa
+hf 14a raw -skc 5000
+hf 14a raw -b 7 52
+trace save -f raw-after-5000-plain-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 5000
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-5000-key-a-reqa-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 5000
+hf 14a raw -b 7 52
+trace save -f raw-after-5000-key-a-wupa
+hf 14a raw -skc 5004
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-5004-plain-reqa-wupa
+hf 14a raw -skc 5004
+hf 14a raw -b 7 52
+trace save -f raw-after-5004-plain-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 5004
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-5004-key-a-reqa-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 5004
+hf 14a raw -b 7 52
+trace save -f raw-after-5004-key-a-wupa
+hf 14a raw -skc 5057
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-5057-plain-reqa-wupa
+hf 14a raw -skc 5057
+hf 14a raw -b 7 52
+trace save -f raw-after-5057-plain-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 5057
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-5057-key-a-reqa-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 5057
+hf 14a raw -b 7 52
+trace save -f raw-after-5057-key-a-wupa
+hf 14a raw -skc 5100
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-5100-plain-reqa-wupa
+hf 14a raw -skc 5100
+hf 14a raw -b 7 52
+trace save -f raw-after-5100-plain-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 5100
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-5100-key-a-reqa-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 5100
+hf 14a raw -b 7 52
+trace save -f raw-after-5100-key-a-wupa
+hf 14a raw -skc 5F04
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-5f04-plain-reqa-wupa
+hf 14a raw -skc 5F04
+hf 14a raw -b 7 52
+trace save -f raw-after-5f04-plain-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 5F04
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-5f04-key-a-reqa-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 5F04
+hf 14a raw -b 7 52
+trace save -f raw-after-5f04-key-a-wupa
+hf 14a raw -skc F000
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-f000-plain-reqa-wupa
+hf 14a raw -skc F000
+hf 14a raw -b 7 52
+trace save -f raw-after-f000-plain-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc F000
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-f000-key-a-reqa-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc F000
+hf 14a raw -b 7 52
+trace save -f raw-after-f000-key-a-wupa
+hf 14a raw -skc FF04
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-ff04-plain-reqa-wupa
+hf 14a raw -skc FF04
+hf 14a raw -b 7 52
+trace save -f raw-after-ff04-plain-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc FF04
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-ff04-key-a-reqa-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc FF04
+hf 14a raw -b 7 52
+trace save -f raw-after-ff04-key-a-wupa
+hf 14a raw -skc FF57
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-ff57-plain-reqa-wupa
+hf 14a raw -skc FF57
+hf 14a raw -b 7 52
+trace save -f raw-after-ff57-plain-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc FF57
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-ff57-key-a-reqa-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc FF57
+hf 14a raw -b 7 52
+trace save -f raw-after-ff57-key-a-wupa
+hf 14a raw -skc 0004
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-0004-plain-reqa-wupa
+hf 14a raw -skc 0004
+hf 14a raw -b 7 52
+trace save -f raw-after-0004-plain-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 0004
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-0004-key-a-reqa-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 0004
+hf 14a raw -b 7 52
+trace save -f raw-after-0004-key-a-wupa
+hf 14a raw -skc 3104
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-3104-plain-reqa-wupa
+hf 14a raw -skc 3104
+hf 14a raw -b 7 52
+trace save -f raw-after-3104-plain-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 3104
+hf 14a raw -k -b 7 26
+hf 14a raw -b 7 52
+trace save -f raw-after-3104-key-a-reqa-wupa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 3104
+hf 14a raw -b 7 52
+trace save -f raw-after-3104-key-a-wupa

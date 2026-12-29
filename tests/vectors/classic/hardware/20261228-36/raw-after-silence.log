@@ -1,0 +1,283 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228230736.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[+] executing commands from file: raw-after-silence.commands
+
+[usb|script] pm3 --> hf 14a raw -skc 5000
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5000-plain-reqa-wupa
+[+] Saved 121 bytes to binary file `raw-after-5000-plain-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5000
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5000-plain-wupa
+[+] Saved 111 bytes to binary file `raw-after-5000-plain-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5000
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5000-key-a-reqa-wupa
+[+] Saved 177 bytes to binary file `raw-after-5000-key-a-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5000
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5000-key-a-wupa
+[+] Saved 167 bytes to binary file `raw-after-5000-key-a-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5004
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5004-plain-reqa-wupa
+[+] Saved 121 bytes to binary file `raw-after-5004-plain-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5004
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5004-plain-wupa
+[+] Saved 111 bytes to binary file `raw-after-5004-plain-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5004
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5004-key-a-reqa-wupa
+[+] Saved 177 bytes to binary file `raw-after-5004-key-a-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5004
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5004-key-a-wupa
+[+] Saved 167 bytes to binary file `raw-after-5004-key-a-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5057
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[usb|script] pm3 --> trace save -f raw-after-5057-plain-reqa-wupa
+[+] Saved 131 bytes to binary file `raw-after-5057-plain-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5057
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5057-plain-wupa
+[+] Saved 121 bytes to binary file `raw-after-5057-plain-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5057
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[usb|script] pm3 --> trace save -f raw-after-5057-key-a-reqa-wupa
+[+] Saved 187 bytes to binary file `raw-after-5057-key-a-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5057
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5057-key-a-wupa
+[+] Saved 177 bytes to binary file `raw-after-5057-key-a-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5100
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5100-plain-reqa-wupa
+[+] Saved 121 bytes to binary file `raw-after-5100-plain-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5100
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5100-plain-wupa
+[+] Saved 111 bytes to binary file `raw-after-5100-plain-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5100
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5100-key-a-reqa-wupa
+[+] Saved 177 bytes to binary file `raw-after-5100-key-a-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5100
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5100-key-a-wupa
+[+] Saved 167 bytes to binary file `raw-after-5100-key-a-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5F04
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5f04-plain-reqa-wupa
+[+] Saved 121 bytes to binary file `raw-after-5f04-plain-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5F04
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5f04-plain-wupa
+[+] Saved 111 bytes to binary file `raw-after-5f04-plain-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5F04
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5f04-key-a-reqa-wupa
+[+] Saved 177 bytes to binary file `raw-after-5f04-key-a-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5F04
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-5f04-key-a-wupa
+[+] Saved 167 bytes to binary file `raw-after-5f04-key-a-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc F000
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[usb|script] pm3 --> trace save -f raw-after-f000-plain-reqa-wupa
+[+] Saved 121 bytes to binary file `raw-after-f000-plain-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc F000
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-f000-plain-wupa
+[+] Saved 111 bytes to binary file `raw-after-f000-plain-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F000
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[usb|script] pm3 --> trace save -f raw-after-f000-key-a-reqa-wupa
+[+] Saved 177 bytes to binary file `raw-after-f000-key-a-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F000
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-f000-key-a-wupa
+[+] Saved 167 bytes to binary file `raw-after-f000-key-a-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc FF04
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[usb|script] pm3 --> trace save -f raw-after-ff04-plain-reqa-wupa
+[+] Saved 121 bytes to binary file `raw-after-ff04-plain-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc FF04
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-ff04-plain-wupa
+[+] Saved 111 bytes to binary file `raw-after-ff04-plain-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FF04
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[usb|script] pm3 --> trace save -f raw-after-ff04-key-a-reqa-wupa
+[+] Saved 177 bytes to binary file `raw-after-ff04-key-a-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FF04
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-ff04-key-a-wupa
+[+] Saved 167 bytes to binary file `raw-after-ff04-key-a-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc FF57
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[usb|script] pm3 --> trace save -f raw-after-ff57-plain-reqa-wupa
+[+] Saved 131 bytes to binary file `raw-after-ff57-plain-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc FF57
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-ff57-plain-wupa
+[+] Saved 121 bytes to binary file `raw-after-ff57-plain-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FF57
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[usb|script] pm3 --> trace save -f raw-after-ff57-key-a-reqa-wupa
+[+] Saved 187 bytes to binary file `raw-after-ff57-key-a-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FF57
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-ff57-key-a-wupa
+[+] Saved 177 bytes to binary file `raw-after-ff57-key-a-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[usb|script] pm3 --> trace save -f raw-after-0004-plain-reqa-wupa
+[+] Saved 131 bytes to binary file `raw-after-0004-plain-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-0004-plain-wupa
+[+] Saved 121 bytes to binary file `raw-after-0004-plain-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[usb|script] pm3 --> trace save -f raw-after-0004-key-a-reqa-wupa
+[+] Saved 187 bytes to binary file `raw-after-0004-key-a-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-0004-key-a-wupa
+[+] Saved 177 bytes to binary file `raw-after-0004-key-a-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[usb|script] pm3 --> trace save -f raw-after-3104-plain-reqa-wupa
+[+] Saved 131 bytes to binary file `raw-after-3104-plain-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-3104-plain-wupa
+[+] Saved 121 bytes to binary file `raw-after-3104-plain-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3104
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> trace save -f raw-after-3104-key-a-reqa-wupa
+[+] Saved 206 bytes to binary file `raw-after-3104-key-a-reqa-wupa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3104
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw -b 7 52
+[usb|script] pm3 --> trace save -f raw-after-3104-key-a-wupa
+[+] Saved 185 bytes to binary file `raw-after-3104-key-a-wupa.trace`

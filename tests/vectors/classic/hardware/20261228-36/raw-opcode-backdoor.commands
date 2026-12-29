@@ -1,0 +1,1024 @@
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-00
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-01
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-02
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-03
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-04
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-05
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-06
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-07
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-08
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-09
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0A04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-0a
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0B04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-0b
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0C04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-0c
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0D04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-0d
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0E04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-0e
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 0F04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-0f
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-10
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-11
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-12
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-13
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-14
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-15
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-16
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-17
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-18
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-19
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1A04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-1a
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1B04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-1b
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1C04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-1c
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1D04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-1d
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1E04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-1e
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 1F04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-1f
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-20
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-21
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-22
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-23
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-24
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-25
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-26
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-27
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-28
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-29
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2A04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-2a
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2B04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-2b
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2C04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-2c
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2D04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-2d
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2E04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-2e
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 2F04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-2f
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-30
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-31
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-32
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-33
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-34
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-35
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-36
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-37
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-38
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-39
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3A04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-3a
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3B04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-3b
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3C04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-3c
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3D04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-3d
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3E04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-3e
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 3F04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-3f
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-40
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-41
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-42
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-43
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-44
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-45
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-46
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-47
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-48
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-49
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4A04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-4a
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4B04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-4b
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4C04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-4c
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4D04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-4d
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4E04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-4e
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 4F04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-4f
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-50
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-51
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-52
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-53
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-54
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-55
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-56
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-57
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-58
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-59
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5A04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-5a
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5B04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-5b
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5C04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-5c
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5D04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-5d
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5E04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-5e
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 5F04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-5f
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-60
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-61
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-62
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-63
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-64
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-65
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-66
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-67
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-68
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-69
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6A04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-6a
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6B04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-6b
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6C04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-6c
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6D04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-6d
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6E04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-6e
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 6F04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-6f
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-70
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-71
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-72
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-73
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-74
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-75
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-76
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-77
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-78
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-79
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7A04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-7a
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7B04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-7b
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7C04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-7c
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7D04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-7d
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7E04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-7e
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 7F04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-7f
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-80
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-81
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-82
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-83
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-84
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-85
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-86
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-87
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-88
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-89
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8A04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-8a
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8B04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-8b
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8C04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-8c
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8D04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-8d
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8E04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-8e
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 8F04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-8f
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-90
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-91
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-92
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-93
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-94
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-95
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-96
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-97
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-98
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-99
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9A04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-9a
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9B04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-9b
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9C04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-9c
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9D04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-9d
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9E04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-9e
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc 9F04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-9f
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc A004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-a0
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc A104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-a1
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc A204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-a2
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc A304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-a3
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc A404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-a4
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc A504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-a5
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc A604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-a6
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc A704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-a7
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc A804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-a8
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc A904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-a9
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc AA04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-aa
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc AB04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ab
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc AC04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ac
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc AD04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ad
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc AE04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ae
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc AF04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-af
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc B004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-b0
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc B104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-b1
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc B204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-b2
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc B304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-b3
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc B404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-b4
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc B504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-b5
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc B604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-b6
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc B704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-b7
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc B804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-b8
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc B904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-b9
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc BA04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ba
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc BB04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-bb
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc BC04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-bc
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc BD04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-bd
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc BE04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-be
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc BF04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-bf
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc C004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-c0
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc C104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-c1
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc C204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-c2
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc C304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-c3
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc C404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-c4
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc C504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-c5
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc C604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-c6
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc C704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-c7
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc C804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-c8
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc C904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-c9
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc CA04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ca
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc CB04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-cb
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc CC04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-cc
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc CD04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-cd
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc CE04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ce
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc CF04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-cf
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc D004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-d0
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc D104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-d1
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc D204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-d2
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc D304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-d3
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc D404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-d4
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc D504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-d5
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc D604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-d6
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc D704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-d7
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc D804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-d8
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc D904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-d9
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc DA04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-da
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc DB04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-db
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc DC04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-dc
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc DD04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-dd
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc DE04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-de
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc DF04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-df
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc E004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-e0
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc E104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-e1
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc E204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-e2
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc E304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-e3
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc E404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-e4
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc E504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-e5
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc E604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-e6
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc E704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-e7
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc E804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-e8
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc E904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-e9
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc EA04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ea
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc EB04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-eb
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc EC04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ec
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc ED04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ed
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc EE04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ee
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc EF04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ef
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc F004
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-f0
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc F104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-f1
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc F204
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-f2
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc F304
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-f3
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc F404
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-f4
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc F504
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-f5
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc F604
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-f6
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc F704
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-f7
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc F804
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-f8
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc F904
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-f9
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc FA04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-fa
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc FB04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-fb
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc FC04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-fc
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc FD04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-fd
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc FE04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-fe
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -kc FF04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-opcode-backdoor-ff

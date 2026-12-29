@@ -29,7 +29,7 @@ extern "C" {
 
 // How a specimen differs from the usual silicon. An unknown bit is an error, and
 // so is one that does not belong to the card.
-// Classic family, and all but the last two for level 1 of a Plus:
+// Classic family. Those up to SET_MOD_TYPE also apply to level 1 of a Plus:
 #define DFC_FFI_MIFARE_WEAK_NONCE                0x0001
 #define DFC_FFI_MIFARE_STATIC_NONCE              0x0002 // See `static_nonce`
 #define DFC_FFI_MIFARE_READABLE_KEY_B_HAS_ACCESS 0x0004
@@ -37,6 +37,10 @@ extern "C" {
 #define DFC_FFI_MIFARE_SET_MOD_TYPE              0x0010
 #define DFC_FFI_MIFARE_REFUSES_WITH_5            0x0400 // Where NXP cards send 4
 #define DFC_FFI_MIFARE_GEN1A_BACKDOOR            0x0800 // A magic card
+#define DFC_FFI_MIFARE_DAMAGE_ENDS_SESSION       0x1000 // The four Fudan FM11RF08S marks
+#define DFC_FFI_MIFARE_HAS_BACKDOOR_KEY          0x2000 // See `backdoor_key`
+#define DFC_FFI_MIFARE_HIDDEN_SECTORS            0x4000 // Blocks 64 to 71 are addressed 128 to 135
+#define DFC_FFI_MIFARE_LOOSE_OPCODES             0x8000
 // Classic family and Ultralight family:
 #define DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN      0x0020
 // Ultralight family:
@@ -76,6 +80,11 @@ typedef struct {
     size_t image_length;
     const uint8_t* record; // NULL for the cards that keep none
     size_t record_length;
+    uint8_t backdoor_key[6];
+    // One for each sector of a Classic card whose nested challenge depends only on
+    // this and the sector's key. NULL draws one like any other login.
+    const uint16_t* nested_seeds;
+    size_t nested_seed_count;
     // Draws the card's random octets. NULL uses the operating system.
     DfcFfiRandomCallback random;
     void* random_context;

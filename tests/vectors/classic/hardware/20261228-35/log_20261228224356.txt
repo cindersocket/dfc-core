@@ -1,0 +1,110 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf sen --keep-nonces --suffix capture35
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf mf sen --keep-nonces --suffix capture35
+[=] Static Encrypted Nonce Key Recovery
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to verify        | Estimated     
+[=]  Time    | #nonces | Activity                                                | #keys/candidates          | time for task 
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start FM11RF08S static encrypted nonce recovery         |                           |               
+[=]        0 |       0 | Collect nonce/data evidence with key A396EFA4E24F       |                           |               
+[=]        1 |      34 | Loaded card UID 5477CD08 using backdoor key A396EFA4E24 |                           |               
+[+] Saved to json file /Users/OPERATOR/hf-mf-5477CD08-nonces_with_data-capture35.json
+[=]        1 |      34 | Saved nonce/data evidence JSON                          |                           |               
+[=]        1 |      34 | Check default-key dictionary against nonce evidence     |                      2513 |               
+[=]        1 |      34 | Nonce evidence matched 1 default/dictionary keys        |                         1 |               
+[+]        1 |      34 | Key sec 000 key A = FFFFFFFFFFFF                        |                 1/34 keys |               
+[+]        1 |      34 | Key sec 000 key B = FFFFFFFFFFFF                        |                 2/34 keys |               
+[+]        1 |      34 | Key sec 001 key A = FFFFFFFFFFFF                        |                 3/34 keys |               
+[+]        1 |      34 | Key sec 001 key B = FFFFFFFFFFFF                        |                 4/34 keys |               
+[+]        1 |      34 | Key sec 002 key A = FFFFFFFFFFFF                        |                 5/34 keys |               
+[+]        1 |      34 | Key sec 002 key B = FFFFFFFFFFFF                        |                 6/34 keys |               
+[+]        1 |      34 | Key sec 003 key A = FFFFFFFFFFFF                        |                 7/34 keys |               
+[+]        1 |      34 | Key sec 003 key B = FFFFFFFFFFFF                        |                 8/34 keys |               
+[+]        1 |      34 | Key sec 004 key A = FFFFFFFFFFFF                        |                 9/34 keys |               
+[+]        1 |      34 | Key sec 004 key B = FFFFFFFFFFFF                        |                10/34 keys |               
+[+]        1 |      34 | Key sec 005 key A = FFFFFFFFFFFF                        |                11/34 keys |               
+[+]        1 |      34 | Key sec 005 key B = FFFFFFFFFFFF                        |                12/34 keys |               
+[+]        1 |      34 | Key sec 006 key A = FFFFFFFFFFFF                        |                13/34 keys |               
+[+]        1 |      34 | Key sec 006 key B = FFFFFFFFFFFF                        |                14/34 keys |               
+[+]        1 |      34 | Key sec 007 key A = FFFFFFFFFFFF                        |                15/34 keys |               
+[+]        1 |      34 | Key sec 007 key B = FFFFFFFFFFFF                        |                16/34 keys |               
+[+]        1 |      34 | Key sec 008 key A = FFFFFFFFFFFF                        |                17/34 keys |               
+[+]        1 |      34 | Key sec 008 key B = FFFFFFFFFFFF                        |                18/34 keys |               
+[+]        1 |      34 | Key sec 009 key A = FFFFFFFFFFFF                        |                19/34 keys |               
+[+]        1 |      34 | Key sec 009 key B = FFFFFFFFFFFF                        |                20/34 keys |               
+[+]        1 |      34 | Key sec 010 key A = FFFFFFFFFFFF                        |                21/34 keys |               
+[+]        1 |      34 | Key sec 010 key B = FFFFFFFFFFFF                        |                22/34 keys |               
+[+]        1 |      34 | Key sec 011 key A = FFFFFFFFFFFF                        |                23/34 keys |               
+[+]        1 |      34 | Key sec 011 key B = FFFFFFFFFFFF                        |                24/34 keys |               
+[+]        1 |      34 | Key sec 012 key A = FFFFFFFFFFFF                        |                25/34 keys |               
+[+]        1 |      34 | Key sec 012 key B = FFFFFFFFFFFF                        |                26/34 keys |               
+[+]        1 |      34 | Key sec 013 key A = FFFFFFFFFFFF                        |                27/34 keys |               
+[+]        1 |      34 | Key sec 013 key B = FFFFFFFFFFFF                        |                28/34 keys |               
+[+]        1 |      34 | Key sec 014 key A = FFFFFFFFFFFF                        |                29/34 keys |               
+[+]        1 |      34 | Key sec 014 key B = FFFFFFFFFFFF                        |                30/34 keys |               
+[+]        1 |      34 | Key sec 015 key A = FFFFFFFFFFFF                        |                31/34 keys |               
+[+]        1 |      34 | Key sec 015 key B = FFFFFFFFFFFF                        |                32/34 keys |               
+[=]        2 |      34 | Default key check recovered 32 keys                     |                        32 |               
+[=]        2 |      34 | Generate first-pass candidates from nT/{nT}/parity      |                           |               
+[=]        2 |      34 | Prepared sec 000 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 001 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 002 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 003 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 004 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 005 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 006 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 007 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 008 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 009 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 010 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 011 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 012 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 013 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 014 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 015 candidates (A 0 / B 0)                 |                           |               
+[=]        2 |      34 | Prepared sec 032 candidates (A 18927 / B 20672)         |                     39599 |               
+[=]        2 |      34 | Prioritized candidates (0 duplicate-priority)           |                     39599 |          2min 
+[=]        2 |      34 | Indexed 39599 candidate refs for key-reuse cascades     |                     39599 |               
+[=]        2 |      34 | Refreshed 39599 candidate refs for key-reuse cascades   |                     39599 |               
+[=]        2 |      34 | Measurement: score unresolved candidate paths           |                     39599 |               
+[=]        2 |      34 | Measurement: best sec 032 B cost 1 list 20672           |                     20672 |               
+[=]        2 |      34 | Verify remaining sector-specific candidates             |                     39599 |          2min 
+[=]        2 |      34 | sec 032 key B - checking 20672 candidates               |                     20672 |           71s 
+[+]        2 |      34 | Key sec 032 key B = 0000F0459AEF                        |                33/34 keys |               
+[=]        3 |      34 | Reduced paired candidate sets by 18926 keys             |                     18926 |               
+[=]        3 |      34 | sec 032 key A - checking 1 candidates                   |                         1 |            1s 
+[+]        3 |      34 | Key sec 032 key A = C78DAE0AF950                        |                34/34 keys |               
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+
+[+] -----+-----+--------------+---+--------------+----
+[+]  Sec | Blk | key A        |res| key B        |res
+[+] -----+-----+--------------+---+--------------+----
+[+]  000 | 003 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  001 | 007 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  002 | 011 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  003 | 015 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  004 | 019 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  005 | 023 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  006 | 027 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  007 | 031 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  008 | 035 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  009 | 039 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  010 | 043 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  011 | 047 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  012 | 051 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  013 | 055 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  014 | 059 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  015 | 063 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  032 | 131 | C78DAE0AF950 | 1 | 0000F0459AEF | 1 ( * )
+[+] -----+-----+--------------+---+--------------+----
+
+[+] Saved 204 bytes to binary file `/Users/OPERATOR/hf-mf-5477CD08-key-capture35.bin`
+[+] Saved 1024 bytes to binary file `/Users/OPERATOR/hf-mf-5477CD08-dump-capture35.bin`
+[+] Saved to json file /Users/OPERATOR/hf-mf-5477CD08-dump-capture35.json
+[+] time in sen 3.1s

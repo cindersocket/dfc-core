@@ -1,0 +1,103 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228225022.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A0A0; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a0; hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A0A1; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a1; hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A0A2; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a2; hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A0A3; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a3; hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A0A4; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a4; hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A0A5; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a5; hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A0A6; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a6; hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A0A7; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a7; hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A0A8; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a8; hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A0A9; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0A0
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a0
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0A1
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a1
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0A2
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a2
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0A3
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a3
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0A4
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a4
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0A5
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a5
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0A6
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a6
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0A7
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a7
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0A8
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a8
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0A9
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a9
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-a9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0AA
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-aa
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-aa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0AB
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-ab
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-ab.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0AC
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-ac
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-ac.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0AD
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-ad
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-ad.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0AE
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-ae
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-ae.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0AF
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-af
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-af.trace`

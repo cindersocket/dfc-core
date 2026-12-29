@@ -45,6 +45,8 @@ The [hardware evidence summary](../../../docs/mifare-family-hardware-evidence.md
 
 Batch [20261228-34](hardware/20261228-34/README.md) is a Gen 1a magic card. It keeps one fixed challenge for Key A, `009080A2`, and another for Key B, `01200145`; the batch notes name only the first. It answers every refusal with 5. Its backdoor pads short writes, repeats the 64 blocks across the address range, sends whatever UID check octet block 0 holds, and acknowledges a new SAK and ATQA without keeping them. The emulated card does the same.
 
+Batches [20261228-35](hardware/20261228-35/README.md) and [20261228-36](hardware/20261228-36/README.md) are one Fudan FM11RF08S. Logins `64` and `65` take the key `A396EFA4E24F` and then read the whole card, with keys blanked, including two hidden sectors addressed `80` to `87`. The nested challenge depends only on the sector and its key. The first digit of an opcode selects the command, so `31` reads and `A1` is acknowledged as a write and dropped.
+
 ## Replay against the emulator
 
 `tests/test_dfc_mifare_replay.c` sends every recorded reader frame to the emulated card and requires the recorded reply, parity included. `replay/sessions.txt` lists the starting memory, the card's behavior and the session order. It is assembled from the batch notes, session lists and dumps, and is not a capture.

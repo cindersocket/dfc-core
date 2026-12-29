@@ -183,6 +183,12 @@ static MunitResult test_configuration(const MunitParameter params[], void* data)
     munit_assert_true(dfc_mfc_init(&card, &config));
     config.block_count = 72;
     munit_assert_true(dfc_mfc_init(&card, &config));
+    // Hidden sectors are the two extra ones, so they need the room.
+    config.hidden_sectors = true;
+    munit_assert_true(dfc_mfc_init(&card, &config));
+    config.block_count = 64;
+    munit_assert_false(dfc_mfc_init(&card, &config));
+    config.hidden_sectors = false;
     config.block_count = 63;
     munit_assert_false(dfc_mfc_init(&card, &config));
     config.block_count = 64;
@@ -425,6 +431,65 @@ static int knock(Bench* bench, uint8_t code, uint16_t bits) {
     return bench->reply.bits == 4 ? bench->reply.data[0] : NO_REPLY;
 }
 
+static MunitResult test_backdoor_key(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const uint8_t backdoor[6] = {0xA3, 0x96, 0xEF, 0xA4, 0xE2, 0x4F};
+    // An ordinary card refuses the login even with a key that opens the sector.
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){0});
+    new_field(&bench);
+    munit_assert_int(login(&bench, 0x64, 4, factory_key), ==, NO_REPLY);
+
+    DfcMfcBehavior behavior = {.has_backdoor_key = true};
+    memcpy(behavior.backdoor_key, backdoor, sizeof(backdoor));
+    bench_init(&bench, DfcMfc1K, behavior);
+    block_at(&bench, 9)[0] = 0x55;
+    new_field(&bench);
+    munit_assert_int(login(&bench, 0x64, 4, factory_key), ==, NO_REPLY);
+    new_field(&bench);
+    munit_assert_int(login(&bench, 0x60, 4, backdoor), ==, NO_REPLY);
+    // It reads every sector from one login, with the keys blanked.
+    new_field(&bench);
+    munit_assert_int(login(&bench, 0x65, 4, backdoor), ==, NOT_SHORT);
+    munit_assert_int(command(&bench, 0x30, 9), ==, NOT_SHORT);
+    munit_assert_uint(bench.reply.data[0], ==, 0x55);
+    munit_assert_int(command(&bench, 0x30, 7), ==, NOT_SHORT);
+    static const uint8_t blank[6] = {0};
+    munit_assert_memory_equal(6, bench.reply.data, blank);
+    munit_assert_memory_equal(4, bench.reply.data + 6, factory_access);
+    munit_assert_memory_equal(6, bench.reply.data + 10, blank);
+    // It changes nothing.
+    munit_assert_int(command(&bench, 0xA0, 9), !=, DFC_TYPE_A_ACK);
+    munit_assert_uint(block_at(&bench, 9)[0], ==, 0x55);
+    return MUNIT_OK;
+}
+
+static MunitResult test_loose_opcodes(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){0});
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(command(&bench, 0x31, 4), !=, NOT_SHORT);
+
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.loose_opcodes = true});
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(command(&bench, 0x31, 4), ==, NOT_SHORT);
+    // Acknowledged as a write, and never stored.
+    static const uint8_t payload[16] = {0x11};
+    munit_assert_int(command(&bench, 0xA1, 4), ==, DFC_TYPE_A_ACK);
+    munit_assert_int(exchange(&bench, payload, sizeof(payload), true, false), ==, NO_REPLY);
+    munit_assert_uint(block_at(&bench, 4)[0], ==, 0);
+    // A block that does not exist is refused, HALT's included.
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(command(&bench, 0x50, 0x40), ==, 4);
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(command(&bench, 0xFF, 4), ==, NO_REPLY);
+    munit_assert_true(wake(&bench, 0x26));
+    return MUNIT_OK;
+}
+
 // The captures cover an open backdoor. These are the ways it stays shut.
 static MunitResult test_backdoor_closed(const MunitParameter params[], void* data) {
     (void)params;
@@ -507,6 +572,8 @@ static MunitTest tests[] = {
     {"/mini", test_mini, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/readable-key-b", test_readable_key_b, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/trailer-writes", test_trailer_writes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/backdoor-key", test_backdoor_key, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/loose-opcodes", test_loose_opcodes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/backdoor-closed", test_backdoor_closed, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/arbitrary-frames", test_arbitrary_frames, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

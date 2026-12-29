@@ -1,0 +1,32 @@
+hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 300F
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-factory-trailer-read-a
+hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -kc A00F; hf 14a raw --crypto1 -c FFFFFFFFFFFF33CD2C69FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-set-locked-acl
+hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 300C
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block12-a
+hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 300C
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block12-b
+hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c A00D
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block13-a-denied
+hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF; hf 14a raw --crypto1 -c A00D
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block13-b-denied
+hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c C10D
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-increment-block13-a-denied
+hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c A00E
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block14-a-denied
+hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF; hf 14a raw --crypto1 -kc A00E; hf 14a raw --crypto1 -c 00112233445566778899AABBCCDDEEFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block14-b-pattern
+hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 300E
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block14-a-pattern
+hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF; hf 14a raw --crypto1 -kc A00E; hf 14a raw --crypto1 -c 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block14-b-zero
+hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c A00F
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-trailer-rewrite-a-denied
+hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF; hf 14a raw --crypto1 -c A00F
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-trailer-rewrite-b-denied
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c 300F
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-backdoor-read-trailer
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A00F
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-backdoor-write-trailer-denied
+hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 300E
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block14-final

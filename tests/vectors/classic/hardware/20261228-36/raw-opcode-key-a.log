@@ -1,0 +1,1784 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228230425.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[+] executing commands from file: raw-opcode-key-a.commands
+
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-00
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-00.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-01
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-01.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-02
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-02.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-03
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-03.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-04
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-04.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-05
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-05.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-06
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-06.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-07
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-07.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-08
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-08.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-09
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-09.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-0a
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-0a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-0b
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-0b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-0c
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-0c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-0d
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-0d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-0e
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-0e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-0f
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-0f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-10
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-10.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-11
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-11.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-12
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-12.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-13
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-13.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-14
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-14.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-15
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-15.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-16
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-16.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-17
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-17.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-18
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-18.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-19
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-19.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-1a
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-1a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-1b
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-1b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-1c
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-1c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-1d
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-1d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-1e
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-1e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-1f
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-1f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-20
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-20.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-21
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-21.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-22
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-22.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-23
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-23.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-24
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-24.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-25
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-25.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-26
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-26.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-27
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-27.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-28
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-28.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-29
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-29.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-2a
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-2a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-2b
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-2b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-2c
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-2c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-2d
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-2d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-2e
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-2e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-2f
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-2f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-30
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-30.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3104
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-31
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-31.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3204
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-32
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-32.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3304
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-33
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-33.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3404
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-34
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-34.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3504
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-35
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-35.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3604
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-36
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-36.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3704
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-37
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-37.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3804
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-38
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-38.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3904
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-39
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-39.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3A04
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-3a
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-3a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3B04
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-3b
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-3b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3C04
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-3c
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-3c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3D04
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-3d
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-3d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3E04
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-3e
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-3e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3F04
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-3f
+[+] Saved 217 bytes to binary file `raw-opcode-key-a-3f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-40
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-40.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-41
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-41.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-42
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-42.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-43
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-43.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-44
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-44.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-45
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-45.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-46
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-46.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-47
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-47.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-48
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-48.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-49
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-49.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-4a
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-4a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-4b
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-4b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-4c
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-4c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-4d
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-4d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-4e
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-4e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-4f
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-4f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5004
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-50
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-50.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5104
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-51
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-51.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5204
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-52
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-52.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5304
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-53
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-53.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5404
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-54
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-54.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5504
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-55
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-55.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5604
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-56
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-56.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5704
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-57
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-57.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5804
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-58
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-58.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5904
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-59
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-59.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-5a
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-5a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5B04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-5b
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-5b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5C04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-5c
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-5c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5D04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-5d
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-5d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5E04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-5e
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-5e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5F04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-5f
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-5f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6004
+[+] 96 F8 [ CA EB ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-60
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-60.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6104
+[+] 71 0D [ F4 92 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-61
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-61.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6204
+[+] FF 0F [ DA BF ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-62
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-62.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6304
+[+] 60 8F [ F8 14 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-63
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-63.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6404
+[+] 86 D8 [ 05 4B ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-64
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-64.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6504
+[+] 16 B4 [ BE 88 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-65
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-65.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6604
+[+] FD 53 [ 92 C8 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-66
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-66.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6704
+[+] CD D3 [ 2E EC ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-67
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-67.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6804
+[+] 01 2E [ 72 E3 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-68
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-68.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6904
+[+] 13 DD [ 7E FB ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-69
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-69.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6A04
+[+] A4 0B [ 9A 32 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-6a
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-6a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6B04
+[+] 8D FD [ 30 B8 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-6b
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-6b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6C04
+[+] D1 D9 [ F6 40 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-6c
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-6c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6D04
+[+] DC CB [ FE F9 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-6d
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-6d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6E04
+[+] A6 31 [ 0E 54 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-6e
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-6e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6F04
+[+] 3F 26 [ AA 4F ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-6f
+[+] Saved 172 bytes to binary file `raw-opcode-key-a-6f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-70
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-70.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-71
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-71.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-72
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-72.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-73
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-73.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-74
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-74.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-75
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-75.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-76
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-76.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-77
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-77.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-78
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-78.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-79
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-79.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-7a
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-7a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-7b
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-7b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-7c
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-7c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-7d
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-7d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-7e
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-7e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-7f
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-7f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-80
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-80.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-81
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-81.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-82
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-82.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-83
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-83.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-84
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-84.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-85
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-85.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-86
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-86.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-87
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-87.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-88
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-88.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-89
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-89.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-8a
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-8a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-8b
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-8b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-8c
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-8c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-8d
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-8d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-8e
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-8e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-8f
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-8f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-90
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-90.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-91
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-91.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-92
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-92.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-93
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-93.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-94
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-94.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-95
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-95.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-96
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-96.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-97
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-97.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-98
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-98.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-99
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-99.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-9a
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-9a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-9b
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-9b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-9c
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-9c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-9d
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-9d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-9e
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-9e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-9f
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-9f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-a0
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-a0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-a1
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-a1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-a2
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-a2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A304
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-a3
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-a3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A404
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-a4
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-a4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A504
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-a5
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-a5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A604
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-a6
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-a6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A704
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-a7
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-a7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A804
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-a8
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-a8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A904
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-a9
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-a9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AA04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-aa
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-aa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AB04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ab
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-ab.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AC04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ac
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-ac.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AD04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ad
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-ad.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AE04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ae
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-ae.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-af
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-af.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-b0
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-b0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-b1
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-b1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-b2
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-b2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-b3
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-b3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-b4
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-b4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-b5
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-b5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-b6
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-b6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-b7
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-b7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-b8
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-b8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-b9
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-b9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ba
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-ba.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-bb
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-bb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-bc
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-bc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BD04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-bd
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-be
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-be.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-bf
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-bf.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-c0
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-c0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-c1
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-c1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-c2
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-c2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-c3
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-c3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-c4
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-c4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-c5
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-c5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-c6
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-c6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-c7
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-c7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-c8
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-c8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-c9
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-c9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc CA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ca
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-ca.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc CB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-cb
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-cb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc CC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-cc
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-cc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc CD04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-cd
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-cd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc CE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ce
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-ce.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc CF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-cf
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-cf.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-d0
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-d0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-d1
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-d1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-d2
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-d2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-d3
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-d3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-d4
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-d4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-d5
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-d5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-d6
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-d6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-d7
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-d7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-d8
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-d8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-d9
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-d9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc DA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-da
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-da.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc DB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-db
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-db.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc DC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-dc
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-dc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc DD04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-dd
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-dd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc DE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-de
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-de.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc DF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-df
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-df.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-e0
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-e0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-e1
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-e1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-e2
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-e2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-e3
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-e3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-e4
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-e4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-e5
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-e5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-e6
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-e6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-e7
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-e7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-e8
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-e8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-e9
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-e9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc EA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ea
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-ea.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc EB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-eb
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-eb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc EC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ec
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-ec.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc ED04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ed
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-ed.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc EE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ee
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-ee.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc EF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ef
+[+] Saved 169 bytes to binary file `raw-opcode-key-a-ef.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F004
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-f0
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-f0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F104
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-f1
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-f1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F204
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-f2
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-f2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F304
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-f3
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-f3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F404
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-f4
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-f4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F504
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-f5
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-f5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F604
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-f6
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-f6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F704
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-f7
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-f7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F804
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-f8
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-f8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F904
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-f9
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-f9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FA04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-fa
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-fa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FB04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-fb
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-fb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FC04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-fc
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-fc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FD04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-fd
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-fd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FE04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-fe
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-fe.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FF04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-key-a-ff
+[+] Saved 159 bytes to binary file `raw-opcode-key-a-ff.trace`

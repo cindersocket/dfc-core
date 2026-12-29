@@ -1,0 +1,1688 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228230624.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[+] executing commands from file: raw-login-block.commands
+
+[usb|script] pm3 --> hf 14a raw -sc 6000
+[+] 84 3C [ D1 DD ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-00
+[+] Saved 103 bytes to binary file `raw-login-block-60-00.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6001
+[+] 36 F8 [ FC BE ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-01
+[+] Saved 103 bytes to binary file `raw-login-block-60-01.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6002
+[+] B5 BD [ 83 38 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-02
+[+] Saved 103 bytes to binary file `raw-login-block-60-02.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6003
+[+] 3E BF [ EF DA ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-03
+[+] Saved 103 bytes to binary file `raw-login-block-60-03.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6004
+[+] 6C F0 [ F9 7D ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-04
+[+] Saved 103 bytes to binary file `raw-login-block-60-04.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6005
+[+] 1B 7C [ 7E DF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-05
+[+] Saved 103 bytes to binary file `raw-login-block-60-05.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6006
+[+] 7A 5F [ B0 C1 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-06
+[+] Saved 103 bytes to binary file `raw-login-block-60-06.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6007
+[+] BE 60 [ 83 CF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-07
+[+] Saved 103 bytes to binary file `raw-login-block-60-07.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6008
+[+] 6B 7B [ 07 71 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-08
+[+] Saved 103 bytes to binary file `raw-login-block-60-08.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6009
+[+] FB AE [ ED 1D ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-09
+[+] Saved 103 bytes to binary file `raw-login-block-60-09.trace`
+[usb|script] pm3 --> hf 14a raw -sc 600A
+[+] 17 6C [ F0 F9 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-0a
+[+] Saved 103 bytes to binary file `raw-login-block-60-0a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 600B
+[+] AE ED [ 1D C4 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-0b
+[+] Saved 103 bytes to binary file `raw-login-block-60-0b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 600C
+[+] 17 6C [ F0 F9 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-0c
+[+] Saved 103 bytes to binary file `raw-login-block-60-0c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 600D
+[+] B6 77 [ 10 E7 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-0d
+[+] Saved 103 bytes to binary file `raw-login-block-60-0d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 600E
+[+] DE 17 [ 6C F0 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-0e
+[+] Saved 103 bytes to binary file `raw-login-block-60-0e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 600F
+[+] EF 0B [ 36 F8 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-0f
+[+] Saved 103 bytes to binary file `raw-login-block-60-0f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6010
+[+] 36 F8 [ FC BE ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-10
+[+] Saved 103 bytes to binary file `raw-login-block-60-10.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6011
+[+] 3E BF [ EF DA ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-11
+[+] Saved 103 bytes to binary file `raw-login-block-60-11.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6012
+[+] BD 2F [ D8 E0 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-12
+[+] Saved 103 bytes to binary file `raw-login-block-60-12.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6013
+[+] 6C F0 [ F9 7D ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-13
+[+] Saved 103 bytes to binary file `raw-login-block-60-13.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6014
+[+] F9 7D [ D7 F6 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-14
+[+] Saved 103 bytes to binary file `raw-login-block-60-14.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6015
+[+] D8 E0 [ F3 FB ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-15
+[+] Saved 103 bytes to binary file `raw-login-block-60-15.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6016
+[+] B0 C1 [ E7 F7 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-16
+[+] Saved 103 bytes to binary file `raw-login-block-60-16.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6017
+[+] C1 06 [ 9F DF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-17
+[+] Saved 103 bytes to binary file `raw-login-block-60-17.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6018
+[+] 82 0D [ 3E BF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-18
+[+] Saved 103 bytes to binary file `raw-login-block-60-18.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6019
+[+] B0 C1 [ E7 F7 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-19
+[+] Saved 103 bytes to binary file `raw-login-block-60-19.trace`
+[usb|script] pm3 --> hf 14a raw -sc 601A
+[+] D8 E0 [ F3 FB ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-1a
+[+] Saved 103 bytes to binary file `raw-login-block-60-1a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 601B
+[+] 05 1B [ 7C 7E ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-1b
+[+] Saved 103 bytes to binary file `raw-login-block-60-1b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 601C
+[+] 82 0D [ 3E BF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-1c
+[+] Saved 103 bytes to binary file `raw-login-block-60-1c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 601D
+[+] 2F D8 [ E0 F3 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-1d
+[+] Saved 103 bytes to binary file `raw-login-block-60-1d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 601E
+[+] F8 FC [ BE 6B ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-1e
+[+] Saved 103 bytes to binary file `raw-login-block-60-1e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 601F
+[+] D8 E0 [ F3 FB ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-1f
+[+] Saved 103 bytes to binary file `raw-login-block-60-1f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6020
+[+] BE 60 [ 83 CF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-20
+[+] Saved 103 bytes to binary file `raw-login-block-60-20.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6021
+[+] DE 17 [ 6C F0 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-21
+[+] Saved 103 bytes to binary file `raw-login-block-60-21.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6022
+[+] BB B6 [ 77 10 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-22
+[+] Saved 103 bytes to binary file `raw-login-block-60-22.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6023
+[+] CF EF [ BB B6 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-23
+[+] Saved 103 bytes to binary file `raw-login-block-60-23.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6024
+[+] ED 1D [ C4 B9 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-24
+[+] Saved 103 bytes to binary file `raw-login-block-60-24.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6025
+[+] 07 71 [ EE 50 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-25
+[+] Saved 103 bytes to binary file `raw-login-block-60-25.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6026
+[+] 20 CE [ 1D EA ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-26
+[+] Saved 103 bytes to binary file `raw-login-block-60-26.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6027
+[+] 7C 7E [ DF B5 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-27
+[+] Saved 103 bytes to binary file `raw-login-block-60-27.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6028
+[+] 5F B0 [ C1 E7 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-28
+[+] Saved 103 bytes to binary file `raw-login-block-60-28.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6029
+[+] 36 F8 [ FC BE ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-29
+[+] Saved 103 bytes to binary file `raw-login-block-60-29.trace`
+[usb|script] pm3 --> hf 14a raw -sc 602A
+[+] 9F DF [ 77 6D ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-2a
+[+] Saved 103 bytes to binary file `raw-login-block-60-2a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 602B
+[+] 0B 36 [ F8 FC ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-2b
+[+] Saved 103 bytes to binary file `raw-login-block-60-2b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 602C
+[+] 0D 3E [ BF EF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-2c
+[+] Saved 103 bytes to binary file `raw-login-block-60-2c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 602D
+[+] 60 83 [ CF EF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-2d
+[+] Saved 103 bytes to binary file `raw-login-block-60-2d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 602E
+[+] BE 60 [ 83 CF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-2e
+[+] Saved 103 bytes to binary file `raw-login-block-60-2e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 602F
+[+] C1 06 [ 9F DF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-2f
+[+] Saved 103 bytes to binary file `raw-login-block-60-2f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6030
+[+] BE 6B [ 7B 07 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-30
+[+] Saved 103 bytes to binary file `raw-login-block-60-30.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6031
+[+] 36 F8 [ FC BE ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-31
+[+] Saved 103 bytes to binary file `raw-login-block-60-31.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6032
+[+] 06 9F [ DF 77 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-32
+[+] Saved 103 bytes to binary file `raw-login-block-60-32.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6033
+[+] 0D 3E [ BF EF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-33
+[+] Saved 103 bytes to binary file `raw-login-block-60-33.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6034
+[+] 20 CE [ 1D EA ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-34
+[+] Saved 103 bytes to binary file `raw-login-block-60-34.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6035
+[+] 36 F8 [ FC BE ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-35
+[+] Saved 103 bytes to binary file `raw-login-block-60-35.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6036
+[+] 2F D8 [ E0 F3 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-36
+[+] Saved 103 bytes to binary file `raw-login-block-60-36.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6037
+[+] C1 E7 [ F7 5D ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-37
+[+] Saved 103 bytes to binary file `raw-login-block-60-37.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6038
+[+] AE ED [ 1D C4 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-38
+[+] Saved 103 bytes to binary file `raw-login-block-60-38.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6039
+[+] 05 1B [ 7C 7E ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-39
+[+] Saved 103 bytes to binary file `raw-login-block-60-39.trace`
+[usb|script] pm3 --> hf 14a raw -sc 603A
+[+] F7 05 [ 1B 7C ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-3a
+[+] Saved 103 bytes to binary file `raw-login-block-60-3a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 603B
+[+] EF 0B [ 36 F8 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-3b
+[+] Saved 103 bytes to binary file `raw-login-block-60-3b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 603C
+[+] 60 83 [ CF EF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-3c
+[+] Saved 103 bytes to binary file `raw-login-block-60-3c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 603D
+[+] B0 C1 [ E7 F7 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-3d
+[+] Saved 103 bytes to binary file `raw-login-block-60-3d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 603E
+[+] 0E E2 [ DC A1 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-3e
+[+] Saved 103 bytes to binary file `raw-login-block-60-3e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 603F
+[+] 0D 3E [ BF EF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-3f
+[+] Saved 103 bytes to binary file `raw-login-block-60-3f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6040
+[usb|script] pm3 --> trace save -f raw-login-block-60-40
+[+] Saved 90 bytes to binary file `raw-login-block-60-40.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6041
+[usb|script] pm3 --> trace save -f raw-login-block-60-41
+[+] Saved 90 bytes to binary file `raw-login-block-60-41.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6042
+[usb|script] pm3 --> trace save -f raw-login-block-60-42
+[+] Saved 90 bytes to binary file `raw-login-block-60-42.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6043
+[usb|script] pm3 --> trace save -f raw-login-block-60-43
+[+] Saved 90 bytes to binary file `raw-login-block-60-43.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6044
+[usb|script] pm3 --> trace save -f raw-login-block-60-44
+[+] Saved 90 bytes to binary file `raw-login-block-60-44.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6045
+[usb|script] pm3 --> trace save -f raw-login-block-60-45
+[+] Saved 90 bytes to binary file `raw-login-block-60-45.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6046
+[usb|script] pm3 --> trace save -f raw-login-block-60-46
+[+] Saved 90 bytes to binary file `raw-login-block-60-46.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6047
+[usb|script] pm3 --> trace save -f raw-login-block-60-47
+[+] Saved 90 bytes to binary file `raw-login-block-60-47.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6048
+[usb|script] pm3 --> trace save -f raw-login-block-60-48
+[+] Saved 90 bytes to binary file `raw-login-block-60-48.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6049
+[usb|script] pm3 --> trace save -f raw-login-block-60-49
+[+] Saved 90 bytes to binary file `raw-login-block-60-49.trace`
+[usb|script] pm3 --> hf 14a raw -sc 604A
+[usb|script] pm3 --> trace save -f raw-login-block-60-4a
+[+] Saved 90 bytes to binary file `raw-login-block-60-4a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 604B
+[usb|script] pm3 --> trace save -f raw-login-block-60-4b
+[+] Saved 90 bytes to binary file `raw-login-block-60-4b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 604C
+[usb|script] pm3 --> trace save -f raw-login-block-60-4c
+[+] Saved 90 bytes to binary file `raw-login-block-60-4c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 604D
+[usb|script] pm3 --> trace save -f raw-login-block-60-4d
+[+] Saved 90 bytes to binary file `raw-login-block-60-4d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 604E
+[usb|script] pm3 --> trace save -f raw-login-block-60-4e
+[+] Saved 90 bytes to binary file `raw-login-block-60-4e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 604F
+[usb|script] pm3 --> trace save -f raw-login-block-60-4f
+[+] Saved 90 bytes to binary file `raw-login-block-60-4f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6050
+[usb|script] pm3 --> trace save -f raw-login-block-60-50
+[+] Saved 90 bytes to binary file `raw-login-block-60-50.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6051
+[usb|script] pm3 --> trace save -f raw-login-block-60-51
+[+] Saved 90 bytes to binary file `raw-login-block-60-51.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6052
+[usb|script] pm3 --> trace save -f raw-login-block-60-52
+[+] Saved 90 bytes to binary file `raw-login-block-60-52.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6053
+[usb|script] pm3 --> trace save -f raw-login-block-60-53
+[+] Saved 90 bytes to binary file `raw-login-block-60-53.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6054
+[usb|script] pm3 --> trace save -f raw-login-block-60-54
+[+] Saved 90 bytes to binary file `raw-login-block-60-54.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6055
+[usb|script] pm3 --> trace save -f raw-login-block-60-55
+[+] Saved 90 bytes to binary file `raw-login-block-60-55.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6056
+[usb|script] pm3 --> trace save -f raw-login-block-60-56
+[+] Saved 90 bytes to binary file `raw-login-block-60-56.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6057
+[usb|script] pm3 --> trace save -f raw-login-block-60-57
+[+] Saved 90 bytes to binary file `raw-login-block-60-57.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6058
+[usb|script] pm3 --> trace save -f raw-login-block-60-58
+[+] Saved 90 bytes to binary file `raw-login-block-60-58.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6059
+[usb|script] pm3 --> trace save -f raw-login-block-60-59
+[+] Saved 90 bytes to binary file `raw-login-block-60-59.trace`
+[usb|script] pm3 --> hf 14a raw -sc 605A
+[usb|script] pm3 --> trace save -f raw-login-block-60-5a
+[+] Saved 90 bytes to binary file `raw-login-block-60-5a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 605B
+[usb|script] pm3 --> trace save -f raw-login-block-60-5b
+[+] Saved 90 bytes to binary file `raw-login-block-60-5b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 605C
+[usb|script] pm3 --> trace save -f raw-login-block-60-5c
+[+] Saved 90 bytes to binary file `raw-login-block-60-5c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 605D
+[usb|script] pm3 --> trace save -f raw-login-block-60-5d
+[+] Saved 90 bytes to binary file `raw-login-block-60-5d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 605E
+[usb|script] pm3 --> trace save -f raw-login-block-60-5e
+[+] Saved 90 bytes to binary file `raw-login-block-60-5e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 605F
+[usb|script] pm3 --> trace save -f raw-login-block-60-5f
+[+] Saved 90 bytes to binary file `raw-login-block-60-5f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6060
+[usb|script] pm3 --> trace save -f raw-login-block-60-60
+[+] Saved 90 bytes to binary file `raw-login-block-60-60.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6061
+[usb|script] pm3 --> trace save -f raw-login-block-60-61
+[+] Saved 90 bytes to binary file `raw-login-block-60-61.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6062
+[usb|script] pm3 --> trace save -f raw-login-block-60-62
+[+] Saved 90 bytes to binary file `raw-login-block-60-62.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6063
+[usb|script] pm3 --> trace save -f raw-login-block-60-63
+[+] Saved 90 bytes to binary file `raw-login-block-60-63.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6064
+[usb|script] pm3 --> trace save -f raw-login-block-60-64
+[+] Saved 90 bytes to binary file `raw-login-block-60-64.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6065
+[usb|script] pm3 --> trace save -f raw-login-block-60-65
+[+] Saved 90 bytes to binary file `raw-login-block-60-65.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6066
+[usb|script] pm3 --> trace save -f raw-login-block-60-66
+[+] Saved 90 bytes to binary file `raw-login-block-60-66.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6067
+[usb|script] pm3 --> trace save -f raw-login-block-60-67
+[+] Saved 90 bytes to binary file `raw-login-block-60-67.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6068
+[usb|script] pm3 --> trace save -f raw-login-block-60-68
+[+] Saved 90 bytes to binary file `raw-login-block-60-68.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6069
+[usb|script] pm3 --> trace save -f raw-login-block-60-69
+[+] Saved 90 bytes to binary file `raw-login-block-60-69.trace`
+[usb|script] pm3 --> hf 14a raw -sc 606A
+[usb|script] pm3 --> trace save -f raw-login-block-60-6a
+[+] Saved 90 bytes to binary file `raw-login-block-60-6a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 606B
+[usb|script] pm3 --> trace save -f raw-login-block-60-6b
+[+] Saved 90 bytes to binary file `raw-login-block-60-6b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 606C
+[usb|script] pm3 --> trace save -f raw-login-block-60-6c
+[+] Saved 90 bytes to binary file `raw-login-block-60-6c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 606D
+[usb|script] pm3 --> trace save -f raw-login-block-60-6d
+[+] Saved 90 bytes to binary file `raw-login-block-60-6d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 606E
+[usb|script] pm3 --> trace save -f raw-login-block-60-6e
+[+] Saved 90 bytes to binary file `raw-login-block-60-6e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 606F
+[usb|script] pm3 --> trace save -f raw-login-block-60-6f
+[+] Saved 90 bytes to binary file `raw-login-block-60-6f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6070
+[usb|script] pm3 --> trace save -f raw-login-block-60-70
+[+] Saved 90 bytes to binary file `raw-login-block-60-70.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6071
+[usb|script] pm3 --> trace save -f raw-login-block-60-71
+[+] Saved 90 bytes to binary file `raw-login-block-60-71.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6072
+[usb|script] pm3 --> trace save -f raw-login-block-60-72
+[+] Saved 90 bytes to binary file `raw-login-block-60-72.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6073
+[usb|script] pm3 --> trace save -f raw-login-block-60-73
+[+] Saved 90 bytes to binary file `raw-login-block-60-73.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6074
+[usb|script] pm3 --> trace save -f raw-login-block-60-74
+[+] Saved 90 bytes to binary file `raw-login-block-60-74.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6075
+[usb|script] pm3 --> trace save -f raw-login-block-60-75
+[+] Saved 90 bytes to binary file `raw-login-block-60-75.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6076
+[usb|script] pm3 --> trace save -f raw-login-block-60-76
+[+] Saved 90 bytes to binary file `raw-login-block-60-76.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6077
+[usb|script] pm3 --> trace save -f raw-login-block-60-77
+[+] Saved 90 bytes to binary file `raw-login-block-60-77.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6078
+[usb|script] pm3 --> trace save -f raw-login-block-60-78
+[+] Saved 90 bytes to binary file `raw-login-block-60-78.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6079
+[usb|script] pm3 --> trace save -f raw-login-block-60-79
+[+] Saved 90 bytes to binary file `raw-login-block-60-79.trace`
+[usb|script] pm3 --> hf 14a raw -sc 607A
+[usb|script] pm3 --> trace save -f raw-login-block-60-7a
+[+] Saved 90 bytes to binary file `raw-login-block-60-7a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 607B
+[usb|script] pm3 --> trace save -f raw-login-block-60-7b
+[+] Saved 90 bytes to binary file `raw-login-block-60-7b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 607C
+[usb|script] pm3 --> trace save -f raw-login-block-60-7c
+[+] Saved 90 bytes to binary file `raw-login-block-60-7c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 607D
+[usb|script] pm3 --> trace save -f raw-login-block-60-7d
+[+] Saved 90 bytes to binary file `raw-login-block-60-7d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 607E
+[usb|script] pm3 --> trace save -f raw-login-block-60-7e
+[+] Saved 90 bytes to binary file `raw-login-block-60-7e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 607F
+[usb|script] pm3 --> trace save -f raw-login-block-60-7f
+[+] Saved 90 bytes to binary file `raw-login-block-60-7f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6080
+[+] D7 F6 [ 0E E2 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-80
+[+] Saved 103 bytes to binary file `raw-login-block-60-80.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6081
+[+] 7A 5F [ B0 C1 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-81
+[+] Saved 103 bytes to binary file `raw-login-block-60-81.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6082
+[+] C1 06 [ 9F DF ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-82
+[+] Saved 103 bytes to binary file `raw-login-block-60-82.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6083
+[+] DC A1 [ 9E 28 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-83
+[+] Saved 103 bytes to binary file `raw-login-block-60-83.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6084
+[+] 0E E2 [ DC A1 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-84
+[+] Saved 103 bytes to binary file `raw-login-block-60-84.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6085
+[+] 6C F0 [ F9 7D ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-85
+[+] Saved 103 bytes to binary file `raw-login-block-60-85.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6086
+[+] 36 F8 [ FC BE ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-86
+[+] Saved 103 bytes to binary file `raw-login-block-60-86.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6087
+[+] 77 6D [ EF 20 ]
+[usb|script] pm3 --> trace save -f raw-login-block-60-87
+[+] Saved 103 bytes to binary file `raw-login-block-60-87.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6088
+[usb|script] pm3 --> trace save -f raw-login-block-60-88
+[+] Saved 90 bytes to binary file `raw-login-block-60-88.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6089
+[usb|script] pm3 --> trace save -f raw-login-block-60-89
+[+] Saved 90 bytes to binary file `raw-login-block-60-89.trace`
+[usb|script] pm3 --> hf 14a raw -sc 608A
+[usb|script] pm3 --> trace save -f raw-login-block-60-8a
+[+] Saved 90 bytes to binary file `raw-login-block-60-8a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 608B
+[usb|script] pm3 --> trace save -f raw-login-block-60-8b
+[+] Saved 90 bytes to binary file `raw-login-block-60-8b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 608C
+[usb|script] pm3 --> trace save -f raw-login-block-60-8c
+[+] Saved 90 bytes to binary file `raw-login-block-60-8c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 608D
+[usb|script] pm3 --> trace save -f raw-login-block-60-8d
+[+] Saved 90 bytes to binary file `raw-login-block-60-8d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 608E
+[usb|script] pm3 --> trace save -f raw-login-block-60-8e
+[+] Saved 90 bytes to binary file `raw-login-block-60-8e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 608F
+[usb|script] pm3 --> trace save -f raw-login-block-60-8f
+[+] Saved 90 bytes to binary file `raw-login-block-60-8f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6090
+[usb|script] pm3 --> trace save -f raw-login-block-60-90
+[+] Saved 90 bytes to binary file `raw-login-block-60-90.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6091
+[usb|script] pm3 --> trace save -f raw-login-block-60-91
+[+] Saved 90 bytes to binary file `raw-login-block-60-91.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6092
+[usb|script] pm3 --> trace save -f raw-login-block-60-92
+[+] Saved 90 bytes to binary file `raw-login-block-60-92.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6093
+[usb|script] pm3 --> trace save -f raw-login-block-60-93
+[+] Saved 90 bytes to binary file `raw-login-block-60-93.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6094
+[usb|script] pm3 --> trace save -f raw-login-block-60-94
+[+] Saved 90 bytes to binary file `raw-login-block-60-94.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6095
+[usb|script] pm3 --> trace save -f raw-login-block-60-95
+[+] Saved 90 bytes to binary file `raw-login-block-60-95.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6096
+[usb|script] pm3 --> trace save -f raw-login-block-60-96
+[+] Saved 90 bytes to binary file `raw-login-block-60-96.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6097
+[usb|script] pm3 --> trace save -f raw-login-block-60-97
+[+] Saved 90 bytes to binary file `raw-login-block-60-97.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6098
+[usb|script] pm3 --> trace save -f raw-login-block-60-98
+[+] Saved 90 bytes to binary file `raw-login-block-60-98.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6099
+[usb|script] pm3 --> trace save -f raw-login-block-60-99
+[+] Saved 90 bytes to binary file `raw-login-block-60-99.trace`
+[usb|script] pm3 --> hf 14a raw -sc 609A
+[usb|script] pm3 --> trace save -f raw-login-block-60-9a
+[+] Saved 90 bytes to binary file `raw-login-block-60-9a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 609B
+[usb|script] pm3 --> trace save -f raw-login-block-60-9b
+[+] Saved 90 bytes to binary file `raw-login-block-60-9b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 609C
+[usb|script] pm3 --> trace save -f raw-login-block-60-9c
+[+] Saved 90 bytes to binary file `raw-login-block-60-9c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 609D
+[usb|script] pm3 --> trace save -f raw-login-block-60-9d
+[+] Saved 90 bytes to binary file `raw-login-block-60-9d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 609E
+[usb|script] pm3 --> trace save -f raw-login-block-60-9e
+[+] Saved 90 bytes to binary file `raw-login-block-60-9e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 609F
+[usb|script] pm3 --> trace save -f raw-login-block-60-9f
+[+] Saved 90 bytes to binary file `raw-login-block-60-9f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60A0
+[usb|script] pm3 --> trace save -f raw-login-block-60-a0
+[+] Saved 90 bytes to binary file `raw-login-block-60-a0.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60A1
+[usb|script] pm3 --> trace save -f raw-login-block-60-a1
+[+] Saved 90 bytes to binary file `raw-login-block-60-a1.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60A2
+[usb|script] pm3 --> trace save -f raw-login-block-60-a2
+[+] Saved 90 bytes to binary file `raw-login-block-60-a2.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60A3
+[usb|script] pm3 --> trace save -f raw-login-block-60-a3
+[+] Saved 90 bytes to binary file `raw-login-block-60-a3.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60A4
+[usb|script] pm3 --> trace save -f raw-login-block-60-a4
+[+] Saved 90 bytes to binary file `raw-login-block-60-a4.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60A5
+[usb|script] pm3 --> trace save -f raw-login-block-60-a5
+[+] Saved 90 bytes to binary file `raw-login-block-60-a5.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60A6
+[usb|script] pm3 --> trace save -f raw-login-block-60-a6
+[+] Saved 90 bytes to binary file `raw-login-block-60-a6.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60A7
+[usb|script] pm3 --> trace save -f raw-login-block-60-a7
+[+] Saved 90 bytes to binary file `raw-login-block-60-a7.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60A8
+[usb|script] pm3 --> trace save -f raw-login-block-60-a8
+[+] Saved 90 bytes to binary file `raw-login-block-60-a8.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60A9
+[usb|script] pm3 --> trace save -f raw-login-block-60-a9
+[+] Saved 90 bytes to binary file `raw-login-block-60-a9.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60AA
+[usb|script] pm3 --> trace save -f raw-login-block-60-aa
+[+] Saved 90 bytes to binary file `raw-login-block-60-aa.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60AB
+[usb|script] pm3 --> trace save -f raw-login-block-60-ab
+[+] Saved 90 bytes to binary file `raw-login-block-60-ab.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60AC
+[usb|script] pm3 --> trace save -f raw-login-block-60-ac
+[+] Saved 90 bytes to binary file `raw-login-block-60-ac.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60AD
+[usb|script] pm3 --> trace save -f raw-login-block-60-ad
+[+] Saved 90 bytes to binary file `raw-login-block-60-ad.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60AE
+[usb|script] pm3 --> trace save -f raw-login-block-60-ae
+[+] Saved 90 bytes to binary file `raw-login-block-60-ae.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60AF
+[usb|script] pm3 --> trace save -f raw-login-block-60-af
+[+] Saved 90 bytes to binary file `raw-login-block-60-af.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60B0
+[usb|script] pm3 --> trace save -f raw-login-block-60-b0
+[+] Saved 90 bytes to binary file `raw-login-block-60-b0.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60B1
+[usb|script] pm3 --> trace save -f raw-login-block-60-b1
+[+] Saved 90 bytes to binary file `raw-login-block-60-b1.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60B2
+[usb|script] pm3 --> trace save -f raw-login-block-60-b2
+[+] Saved 90 bytes to binary file `raw-login-block-60-b2.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60B3
+[usb|script] pm3 --> trace save -f raw-login-block-60-b3
+[+] Saved 90 bytes to binary file `raw-login-block-60-b3.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60B4
+[usb|script] pm3 --> trace save -f raw-login-block-60-b4
+[+] Saved 90 bytes to binary file `raw-login-block-60-b4.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60B5
+[usb|script] pm3 --> trace save -f raw-login-block-60-b5
+[+] Saved 90 bytes to binary file `raw-login-block-60-b5.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60B6
+[usb|script] pm3 --> trace save -f raw-login-block-60-b6
+[+] Saved 90 bytes to binary file `raw-login-block-60-b6.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60B7
+[usb|script] pm3 --> trace save -f raw-login-block-60-b7
+[+] Saved 90 bytes to binary file `raw-login-block-60-b7.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60B8
+[usb|script] pm3 --> trace save -f raw-login-block-60-b8
+[+] Saved 90 bytes to binary file `raw-login-block-60-b8.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60B9
+[usb|script] pm3 --> trace save -f raw-login-block-60-b9
+[+] Saved 90 bytes to binary file `raw-login-block-60-b9.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60BA
+[usb|script] pm3 --> trace save -f raw-login-block-60-ba
+[+] Saved 90 bytes to binary file `raw-login-block-60-ba.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60BB
+[usb|script] pm3 --> trace save -f raw-login-block-60-bb
+[+] Saved 90 bytes to binary file `raw-login-block-60-bb.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60BC
+[usb|script] pm3 --> trace save -f raw-login-block-60-bc
+[+] Saved 90 bytes to binary file `raw-login-block-60-bc.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60BD
+[usb|script] pm3 --> trace save -f raw-login-block-60-bd
+[+] Saved 90 bytes to binary file `raw-login-block-60-bd.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60BE
+[usb|script] pm3 --> trace save -f raw-login-block-60-be
+[+] Saved 90 bytes to binary file `raw-login-block-60-be.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60BF
+[usb|script] pm3 --> trace save -f raw-login-block-60-bf
+[+] Saved 90 bytes to binary file `raw-login-block-60-bf.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60C0
+[usb|script] pm3 --> trace save -f raw-login-block-60-c0
+[+] Saved 90 bytes to binary file `raw-login-block-60-c0.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60C1
+[usb|script] pm3 --> trace save -f raw-login-block-60-c1
+[+] Saved 90 bytes to binary file `raw-login-block-60-c1.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60C2
+[usb|script] pm3 --> trace save -f raw-login-block-60-c2
+[+] Saved 90 bytes to binary file `raw-login-block-60-c2.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60C3
+[usb|script] pm3 --> trace save -f raw-login-block-60-c3
+[+] Saved 90 bytes to binary file `raw-login-block-60-c3.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60C4
+[usb|script] pm3 --> trace save -f raw-login-block-60-c4
+[+] Saved 90 bytes to binary file `raw-login-block-60-c4.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60C5
+[usb|script] pm3 --> trace save -f raw-login-block-60-c5
+[+] Saved 90 bytes to binary file `raw-login-block-60-c5.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60C6
+[usb|script] pm3 --> trace save -f raw-login-block-60-c6
+[+] Saved 90 bytes to binary file `raw-login-block-60-c6.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60C7
+[usb|script] pm3 --> trace save -f raw-login-block-60-c7
+[+] Saved 90 bytes to binary file `raw-login-block-60-c7.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60C8
+[usb|script] pm3 --> trace save -f raw-login-block-60-c8
+[+] Saved 90 bytes to binary file `raw-login-block-60-c8.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60C9
+[usb|script] pm3 --> trace save -f raw-login-block-60-c9
+[+] Saved 90 bytes to binary file `raw-login-block-60-c9.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60CA
+[usb|script] pm3 --> trace save -f raw-login-block-60-ca
+[+] Saved 90 bytes to binary file `raw-login-block-60-ca.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60CB
+[usb|script] pm3 --> trace save -f raw-login-block-60-cb
+[+] Saved 90 bytes to binary file `raw-login-block-60-cb.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60CC
+[usb|script] pm3 --> trace save -f raw-login-block-60-cc
+[+] Saved 90 bytes to binary file `raw-login-block-60-cc.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60CD
+[usb|script] pm3 --> trace save -f raw-login-block-60-cd
+[+] Saved 90 bytes to binary file `raw-login-block-60-cd.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60CE
+[usb|script] pm3 --> trace save -f raw-login-block-60-ce
+[+] Saved 90 bytes to binary file `raw-login-block-60-ce.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60CF
+[usb|script] pm3 --> trace save -f raw-login-block-60-cf
+[+] Saved 90 bytes to binary file `raw-login-block-60-cf.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60D0
+[usb|script] pm3 --> trace save -f raw-login-block-60-d0
+[+] Saved 90 bytes to binary file `raw-login-block-60-d0.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60D1
+[usb|script] pm3 --> trace save -f raw-login-block-60-d1
+[+] Saved 90 bytes to binary file `raw-login-block-60-d1.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60D2
+[usb|script] pm3 --> trace save -f raw-login-block-60-d2
+[+] Saved 90 bytes to binary file `raw-login-block-60-d2.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60D3
+[usb|script] pm3 --> trace save -f raw-login-block-60-d3
+[+] Saved 90 bytes to binary file `raw-login-block-60-d3.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60D4
+[usb|script] pm3 --> trace save -f raw-login-block-60-d4
+[+] Saved 90 bytes to binary file `raw-login-block-60-d4.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60D5
+[usb|script] pm3 --> trace save -f raw-login-block-60-d5
+[+] Saved 90 bytes to binary file `raw-login-block-60-d5.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60D6
+[usb|script] pm3 --> trace save -f raw-login-block-60-d6
+[+] Saved 90 bytes to binary file `raw-login-block-60-d6.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60D7
+[usb|script] pm3 --> trace save -f raw-login-block-60-d7
+[+] Saved 90 bytes to binary file `raw-login-block-60-d7.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60D8
+[usb|script] pm3 --> trace save -f raw-login-block-60-d8
+[+] Saved 90 bytes to binary file `raw-login-block-60-d8.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60D9
+[usb|script] pm3 --> trace save -f raw-login-block-60-d9
+[+] Saved 90 bytes to binary file `raw-login-block-60-d9.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60DA
+[usb|script] pm3 --> trace save -f raw-login-block-60-da
+[+] Saved 90 bytes to binary file `raw-login-block-60-da.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60DB
+[usb|script] pm3 --> trace save -f raw-login-block-60-db
+[+] Saved 90 bytes to binary file `raw-login-block-60-db.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60DC
+[usb|script] pm3 --> trace save -f raw-login-block-60-dc
+[+] Saved 90 bytes to binary file `raw-login-block-60-dc.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60DD
+[usb|script] pm3 --> trace save -f raw-login-block-60-dd
+[+] Saved 90 bytes to binary file `raw-login-block-60-dd.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60DE
+[usb|script] pm3 --> trace save -f raw-login-block-60-de
+[+] Saved 90 bytes to binary file `raw-login-block-60-de.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60DF
+[usb|script] pm3 --> trace save -f raw-login-block-60-df
+[+] Saved 90 bytes to binary file `raw-login-block-60-df.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60E0
+[usb|script] pm3 --> trace save -f raw-login-block-60-e0
+[+] Saved 90 bytes to binary file `raw-login-block-60-e0.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60E1
+[usb|script] pm3 --> trace save -f raw-login-block-60-e1
+[+] Saved 90 bytes to binary file `raw-login-block-60-e1.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60E2
+[usb|script] pm3 --> trace save -f raw-login-block-60-e2
+[+] Saved 90 bytes to binary file `raw-login-block-60-e2.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60E3
+[usb|script] pm3 --> trace save -f raw-login-block-60-e3
+[+] Saved 90 bytes to binary file `raw-login-block-60-e3.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60E4
+[usb|script] pm3 --> trace save -f raw-login-block-60-e4
+[+] Saved 90 bytes to binary file `raw-login-block-60-e4.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60E5
+[usb|script] pm3 --> trace save -f raw-login-block-60-e5
+[+] Saved 90 bytes to binary file `raw-login-block-60-e5.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60E6
+[usb|script] pm3 --> trace save -f raw-login-block-60-e6
+[+] Saved 90 bytes to binary file `raw-login-block-60-e6.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60E7
+[usb|script] pm3 --> trace save -f raw-login-block-60-e7
+[+] Saved 90 bytes to binary file `raw-login-block-60-e7.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60E8
+[usb|script] pm3 --> trace save -f raw-login-block-60-e8
+[+] Saved 90 bytes to binary file `raw-login-block-60-e8.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60E9
+[usb|script] pm3 --> trace save -f raw-login-block-60-e9
+[+] Saved 90 bytes to binary file `raw-login-block-60-e9.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60EA
+[usb|script] pm3 --> trace save -f raw-login-block-60-ea
+[+] Saved 90 bytes to binary file `raw-login-block-60-ea.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60EB
+[usb|script] pm3 --> trace save -f raw-login-block-60-eb
+[+] Saved 90 bytes to binary file `raw-login-block-60-eb.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60EC
+[usb|script] pm3 --> trace save -f raw-login-block-60-ec
+[+] Saved 90 bytes to binary file `raw-login-block-60-ec.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60ED
+[usb|script] pm3 --> trace save -f raw-login-block-60-ed
+[+] Saved 90 bytes to binary file `raw-login-block-60-ed.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60EE
+[usb|script] pm3 --> trace save -f raw-login-block-60-ee
+[+] Saved 90 bytes to binary file `raw-login-block-60-ee.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60EF
+[usb|script] pm3 --> trace save -f raw-login-block-60-ef
+[+] Saved 90 bytes to binary file `raw-login-block-60-ef.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60F0
+[usb|script] pm3 --> trace save -f raw-login-block-60-f0
+[+] Saved 90 bytes to binary file `raw-login-block-60-f0.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60F1
+[usb|script] pm3 --> trace save -f raw-login-block-60-f1
+[+] Saved 90 bytes to binary file `raw-login-block-60-f1.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60F2
+[usb|script] pm3 --> trace save -f raw-login-block-60-f2
+[+] Saved 90 bytes to binary file `raw-login-block-60-f2.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60F3
+[usb|script] pm3 --> trace save -f raw-login-block-60-f3
+[+] Saved 90 bytes to binary file `raw-login-block-60-f3.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60F4
+[usb|script] pm3 --> trace save -f raw-login-block-60-f4
+[+] Saved 90 bytes to binary file `raw-login-block-60-f4.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60F5
+[usb|script] pm3 --> trace save -f raw-login-block-60-f5
+[+] Saved 90 bytes to binary file `raw-login-block-60-f5.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60F6
+[usb|script] pm3 --> trace save -f raw-login-block-60-f6
+[+] Saved 90 bytes to binary file `raw-login-block-60-f6.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60F7
+[usb|script] pm3 --> trace save -f raw-login-block-60-f7
+[+] Saved 90 bytes to binary file `raw-login-block-60-f7.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60F8
+[usb|script] pm3 --> trace save -f raw-login-block-60-f8
+[+] Saved 90 bytes to binary file `raw-login-block-60-f8.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60F9
+[usb|script] pm3 --> trace save -f raw-login-block-60-f9
+[+] Saved 90 bytes to binary file `raw-login-block-60-f9.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60FA
+[usb|script] pm3 --> trace save -f raw-login-block-60-fa
+[+] Saved 90 bytes to binary file `raw-login-block-60-fa.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60FB
+[usb|script] pm3 --> trace save -f raw-login-block-60-fb
+[+] Saved 90 bytes to binary file `raw-login-block-60-fb.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60FC
+[usb|script] pm3 --> trace save -f raw-login-block-60-fc
+[+] Saved 90 bytes to binary file `raw-login-block-60-fc.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60FD
+[usb|script] pm3 --> trace save -f raw-login-block-60-fd
+[+] Saved 90 bytes to binary file `raw-login-block-60-fd.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60FE
+[usb|script] pm3 --> trace save -f raw-login-block-60-fe
+[+] Saved 90 bytes to binary file `raw-login-block-60-fe.trace`
+[usb|script] pm3 --> hf 14a raw -sc 60FF
+[usb|script] pm3 --> trace save -f raw-login-block-60-ff
+[+] Saved 90 bytes to binary file `raw-login-block-60-ff.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6400
+[+] EF DA [ DE 41 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-00
+[+] Saved 103 bytes to binary file `raw-login-block-64-00.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6401
+[+] B5 BD [ 83 38 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-01
+[+] Saved 103 bytes to binary file `raw-login-block-64-01.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6402
+[+] 17 6C [ F0 F9 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-02
+[+] Saved 103 bytes to binary file `raw-login-block-64-02.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6403
+[+] B0 C1 [ E7 F7 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-03
+[+] Saved 103 bytes to binary file `raw-login-block-64-03.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6404
+[+] 9F DF [ 77 6D ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-04
+[+] Saved 103 bytes to binary file `raw-login-block-64-04.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6405
+[+] B0 C1 [ E7 F7 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-05
+[+] Saved 103 bytes to binary file `raw-login-block-64-05.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6406
+[+] FB AE [ ED 1D ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-06
+[+] Saved 103 bytes to binary file `raw-login-block-64-06.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6407
+[+] B0 C1 [ E7 F7 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-07
+[+] Saved 103 bytes to binary file `raw-login-block-64-07.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6408
+[+] D8 E0 [ F3 FB ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-08
+[+] Saved 103 bytes to binary file `raw-login-block-64-08.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6409
+[+] B9 43 [ 3D 51 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-09
+[+] Saved 103 bytes to binary file `raw-login-block-64-09.trace`
+[usb|script] pm3 --> hf 14a raw -sc 640A
+[+] 82 0D [ 3E BF ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-0a
+[+] Saved 103 bytes to binary file `raw-login-block-64-0a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 640B
+[+] ED 1D [ C4 B9 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-0b
+[+] Saved 103 bytes to binary file `raw-login-block-64-0b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 640C
+[+] 05 1B [ 7C 7E ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-0c
+[+] Saved 103 bytes to binary file `raw-login-block-64-0c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 640D
+[+] 0B 36 [ F8 FC ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-0d
+[+] Saved 103 bytes to binary file `raw-login-block-64-0d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 640E
+[+] 0B 36 [ F8 FC ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-0e
+[+] Saved 103 bytes to binary file `raw-login-block-64-0e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 640F
+[+] D7 F6 [ 0E E2 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-0f
+[+] Saved 103 bytes to binary file `raw-login-block-64-0f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6410
+[+] 82 0D [ 3E BF ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-10
+[+] Saved 103 bytes to binary file `raw-login-block-64-10.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6411
+[+] FB 82 [ 0D 3E ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-11
+[+] Saved 103 bytes to binary file `raw-login-block-64-11.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6412
+[+] EF BB [ B6 77 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-12
+[+] Saved 103 bytes to binary file `raw-login-block-64-12.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6413
+[+] 7D C1 [ 06 9F ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-13
+[+] Saved 103 bytes to binary file `raw-login-block-64-13.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6414
+[+] 1B 7C [ 7E DF ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-14
+[+] Saved 103 bytes to binary file `raw-login-block-64-14.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6415
+[+] 7D D7 [ F6 0E ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-15
+[+] Saved 103 bytes to binary file `raw-login-block-64-15.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6416
+[+] 82 0D [ 3E BF ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-16
+[+] Saved 103 bytes to binary file `raw-login-block-64-16.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6417
+[+] 7E DF [ B5 BD ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-17
+[+] Saved 103 bytes to binary file `raw-login-block-64-17.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6418
+[+] 0D 3E [ BF EF ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-18
+[+] Saved 103 bytes to binary file `raw-login-block-64-18.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6419
+[+] F8 FC [ BE 6B ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-19
+[+] Saved 103 bytes to binary file `raw-login-block-64-19.trace`
+[usb|script] pm3 --> hf 14a raw -sc 641A
+[+] 05 1B [ 7C 7E ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-1a
+[+] Saved 103 bytes to binary file `raw-login-block-64-1a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 641B
+[+] 6D EF [ 20 CE ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-1b
+[+] Saved 103 bytes to binary file `raw-login-block-64-1b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 641C
+[+] B6 77 [ 10 E7 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-1c
+[+] Saved 103 bytes to binary file `raw-login-block-64-1c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 641D
+[+] 83 CF [ EF BB ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-1d
+[+] Saved 103 bytes to binary file `raw-login-block-64-1d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 641E
+[+] 1B 7C [ 7E DF ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-1e
+[+] Saved 103 bytes to binary file `raw-login-block-64-1e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 641F
+[+] D8 E0 [ F3 FB ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-1f
+[+] Saved 103 bytes to binary file `raw-login-block-64-1f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6420
+[+] 06 9F [ DF 77 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-20
+[+] Saved 103 bytes to binary file `raw-login-block-64-20.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6421
+[+] F8 FC [ BE 6B ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-21
+[+] Saved 103 bytes to binary file `raw-login-block-64-21.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6422
+[+] 6B 7B [ 07 71 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-22
+[+] Saved 103 bytes to binary file `raw-login-block-64-22.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6423
+[+] C1 06 [ 9F DF ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-23
+[+] Saved 103 bytes to binary file `raw-login-block-64-23.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6424
+[+] E0 F3 [ FB AE ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-24
+[+] Saved 103 bytes to binary file `raw-login-block-64-24.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6425
+[+] 17 6C [ F0 F9 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-25
+[+] Saved 103 bytes to binary file `raw-login-block-64-25.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6426
+[+] D8 E0 [ F3 FB ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-26
+[+] Saved 103 bytes to binary file `raw-login-block-64-26.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6427
+[+] C1 E7 [ F7 5D ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-27
+[+] Saved 103 bytes to binary file `raw-login-block-64-27.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6428
+[+] C1 06 [ 9F DF ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-28
+[+] Saved 103 bytes to binary file `raw-login-block-64-28.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6429
+[+] F9 7D [ D7 F6 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-29
+[+] Saved 103 bytes to binary file `raw-login-block-64-29.trace`
+[usb|script] pm3 --> hf 14a raw -sc 642A
+[+] 3E BF [ EF DA ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-2a
+[+] Saved 103 bytes to binary file `raw-login-block-64-2a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 642B
+[+] 17 6C [ F0 F9 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-2b
+[+] Saved 103 bytes to binary file `raw-login-block-64-2b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 642C
+[+] DC A1 [ 9E 28 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-2c
+[+] Saved 103 bytes to binary file `raw-login-block-64-2c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 642D
+[+] B0 C1 [ E7 F7 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-2d
+[+] Saved 103 bytes to binary file `raw-login-block-64-2d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 642E
+[+] 94 DE [ 17 6C ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-2e
+[+] Saved 103 bytes to binary file `raw-login-block-64-2e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 642F
+[+] 83 CF [ EF BB ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-2f
+[+] Saved 103 bytes to binary file `raw-login-block-64-2f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6430
+[+] 83 CF [ EF BB ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-30
+[+] Saved 103 bytes to binary file `raw-login-block-64-30.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6431
+[+] FB 82 [ 0D 3E ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-31
+[+] Saved 103 bytes to binary file `raw-login-block-64-31.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6432
+[+] C1 06 [ 9F DF ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-32
+[+] Saved 103 bytes to binary file `raw-login-block-64-32.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6433
+[+] 83 CF [ EF BB ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-33
+[+] Saved 103 bytes to binary file `raw-login-block-64-33.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6434
+[+] 77 6D [ EF 20 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-34
+[+] Saved 103 bytes to binary file `raw-login-block-64-34.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6435
+[+] 0E E2 [ DC A1 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-35
+[+] Saved 103 bytes to binary file `raw-login-block-64-35.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6436
+[+] 83 38 [ 77 A8 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-36
+[+] Saved 103 bytes to binary file `raw-login-block-64-36.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6437
+[+] ED 1D [ C4 B9 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-37
+[+] Saved 103 bytes to binary file `raw-login-block-64-37.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6438
+[+] 7B 07 [ 71 EE ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-38
+[+] Saved 103 bytes to binary file `raw-login-block-64-38.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6439
+[+] 7B 07 [ 71 EE ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-39
+[+] Saved 103 bytes to binary file `raw-login-block-64-39.trace`
+[usb|script] pm3 --> hf 14a raw -sc 643A
+[+] 6C F0 [ F9 7D ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-3a
+[+] Saved 103 bytes to binary file `raw-login-block-64-3a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 643B
+[+] EF 0B [ 36 F8 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-3b
+[+] Saved 103 bytes to binary file `raw-login-block-64-3b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 643C
+[+] D8 E0 [ F3 FB ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-3c
+[+] Saved 103 bytes to binary file `raw-login-block-64-3c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 643D
+[+] 83 CF [ EF BB ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-3d
+[+] Saved 103 bytes to binary file `raw-login-block-64-3d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 643E
+[+] F4 BE [ 60 83 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-3e
+[+] Saved 103 bytes to binary file `raw-login-block-64-3e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 643F
+[+] B0 C1 [ E7 F7 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-3f
+[+] Saved 103 bytes to binary file `raw-login-block-64-3f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6440
+[usb|script] pm3 --> trace save -f raw-login-block-64-40
+[+] Saved 90 bytes to binary file `raw-login-block-64-40.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6441
+[usb|script] pm3 --> trace save -f raw-login-block-64-41
+[+] Saved 90 bytes to binary file `raw-login-block-64-41.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6442
+[usb|script] pm3 --> trace save -f raw-login-block-64-42
+[+] Saved 90 bytes to binary file `raw-login-block-64-42.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6443
+[usb|script] pm3 --> trace save -f raw-login-block-64-43
+[+] Saved 90 bytes to binary file `raw-login-block-64-43.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6444
+[usb|script] pm3 --> trace save -f raw-login-block-64-44
+[+] Saved 90 bytes to binary file `raw-login-block-64-44.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6445
+[usb|script] pm3 --> trace save -f raw-login-block-64-45
+[+] Saved 90 bytes to binary file `raw-login-block-64-45.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6446
+[usb|script] pm3 --> trace save -f raw-login-block-64-46
+[+] Saved 90 bytes to binary file `raw-login-block-64-46.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6447
+[usb|script] pm3 --> trace save -f raw-login-block-64-47
+[+] Saved 90 bytes to binary file `raw-login-block-64-47.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6448
+[usb|script] pm3 --> trace save -f raw-login-block-64-48
+[+] Saved 90 bytes to binary file `raw-login-block-64-48.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6449
+[usb|script] pm3 --> trace save -f raw-login-block-64-49
+[+] Saved 90 bytes to binary file `raw-login-block-64-49.trace`
+[usb|script] pm3 --> hf 14a raw -sc 644A
+[usb|script] pm3 --> trace save -f raw-login-block-64-4a
+[+] Saved 90 bytes to binary file `raw-login-block-64-4a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 644B
+[usb|script] pm3 --> trace save -f raw-login-block-64-4b
+[+] Saved 90 bytes to binary file `raw-login-block-64-4b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 644C
+[usb|script] pm3 --> trace save -f raw-login-block-64-4c
+[+] Saved 90 bytes to binary file `raw-login-block-64-4c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 644D
+[usb|script] pm3 --> trace save -f raw-login-block-64-4d
+[+] Saved 90 bytes to binary file `raw-login-block-64-4d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 644E
+[usb|script] pm3 --> trace save -f raw-login-block-64-4e
+[+] Saved 90 bytes to binary file `raw-login-block-64-4e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 644F
+[usb|script] pm3 --> trace save -f raw-login-block-64-4f
+[+] Saved 90 bytes to binary file `raw-login-block-64-4f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6450
+[usb|script] pm3 --> trace save -f raw-login-block-64-50
+[+] Saved 90 bytes to binary file `raw-login-block-64-50.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6451
+[usb|script] pm3 --> trace save -f raw-login-block-64-51
+[+] Saved 90 bytes to binary file `raw-login-block-64-51.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6452
+[usb|script] pm3 --> trace save -f raw-login-block-64-52
+[+] Saved 90 bytes to binary file `raw-login-block-64-52.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6453
+[usb|script] pm3 --> trace save -f raw-login-block-64-53
+[+] Saved 90 bytes to binary file `raw-login-block-64-53.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6454
+[usb|script] pm3 --> trace save -f raw-login-block-64-54
+[+] Saved 90 bytes to binary file `raw-login-block-64-54.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6455
+[usb|script] pm3 --> trace save -f raw-login-block-64-55
+[+] Saved 90 bytes to binary file `raw-login-block-64-55.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6456
+[usb|script] pm3 --> trace save -f raw-login-block-64-56
+[+] Saved 90 bytes to binary file `raw-login-block-64-56.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6457
+[usb|script] pm3 --> trace save -f raw-login-block-64-57
+[+] Saved 90 bytes to binary file `raw-login-block-64-57.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6458
+[usb|script] pm3 --> trace save -f raw-login-block-64-58
+[+] Saved 90 bytes to binary file `raw-login-block-64-58.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6459
+[usb|script] pm3 --> trace save -f raw-login-block-64-59
+[+] Saved 90 bytes to binary file `raw-login-block-64-59.trace`
+[usb|script] pm3 --> hf 14a raw -sc 645A
+[usb|script] pm3 --> trace save -f raw-login-block-64-5a
+[+] Saved 90 bytes to binary file `raw-login-block-64-5a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 645B
+[usb|script] pm3 --> trace save -f raw-login-block-64-5b
+[+] Saved 90 bytes to binary file `raw-login-block-64-5b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 645C
+[usb|script] pm3 --> trace save -f raw-login-block-64-5c
+[+] Saved 90 bytes to binary file `raw-login-block-64-5c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 645D
+[usb|script] pm3 --> trace save -f raw-login-block-64-5d
+[+] Saved 90 bytes to binary file `raw-login-block-64-5d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 645E
+[usb|script] pm3 --> trace save -f raw-login-block-64-5e
+[+] Saved 90 bytes to binary file `raw-login-block-64-5e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 645F
+[usb|script] pm3 --> trace save -f raw-login-block-64-5f
+[+] Saved 90 bytes to binary file `raw-login-block-64-5f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6460
+[usb|script] pm3 --> trace save -f raw-login-block-64-60
+[+] Saved 90 bytes to binary file `raw-login-block-64-60.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6461
+[usb|script] pm3 --> trace save -f raw-login-block-64-61
+[+] Saved 90 bytes to binary file `raw-login-block-64-61.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6462
+[usb|script] pm3 --> trace save -f raw-login-block-64-62
+[+] Saved 90 bytes to binary file `raw-login-block-64-62.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6463
+[usb|script] pm3 --> trace save -f raw-login-block-64-63
+[+] Saved 90 bytes to binary file `raw-login-block-64-63.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6464
+[usb|script] pm3 --> trace save -f raw-login-block-64-64
+[+] Saved 90 bytes to binary file `raw-login-block-64-64.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6465
+[usb|script] pm3 --> trace save -f raw-login-block-64-65
+[+] Saved 90 bytes to binary file `raw-login-block-64-65.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6466
+[usb|script] pm3 --> trace save -f raw-login-block-64-66
+[+] Saved 90 bytes to binary file `raw-login-block-64-66.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6467
+[usb|script] pm3 --> trace save -f raw-login-block-64-67
+[+] Saved 90 bytes to binary file `raw-login-block-64-67.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6468
+[usb|script] pm3 --> trace save -f raw-login-block-64-68
+[+] Saved 90 bytes to binary file `raw-login-block-64-68.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6469
+[usb|script] pm3 --> trace save -f raw-login-block-64-69
+[+] Saved 90 bytes to binary file `raw-login-block-64-69.trace`
+[usb|script] pm3 --> hf 14a raw -sc 646A
+[usb|script] pm3 --> trace save -f raw-login-block-64-6a
+[+] Saved 90 bytes to binary file `raw-login-block-64-6a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 646B
+[usb|script] pm3 --> trace save -f raw-login-block-64-6b
+[+] Saved 90 bytes to binary file `raw-login-block-64-6b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 646C
+[usb|script] pm3 --> trace save -f raw-login-block-64-6c
+[+] Saved 90 bytes to binary file `raw-login-block-64-6c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 646D
+[usb|script] pm3 --> trace save -f raw-login-block-64-6d
+[+] Saved 90 bytes to binary file `raw-login-block-64-6d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 646E
+[usb|script] pm3 --> trace save -f raw-login-block-64-6e
+[+] Saved 90 bytes to binary file `raw-login-block-64-6e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 646F
+[usb|script] pm3 --> trace save -f raw-login-block-64-6f
+[+] Saved 90 bytes to binary file `raw-login-block-64-6f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6470
+[usb|script] pm3 --> trace save -f raw-login-block-64-70
+[+] Saved 90 bytes to binary file `raw-login-block-64-70.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6471
+[usb|script] pm3 --> trace save -f raw-login-block-64-71
+[+] Saved 90 bytes to binary file `raw-login-block-64-71.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6472
+[usb|script] pm3 --> trace save -f raw-login-block-64-72
+[+] Saved 90 bytes to binary file `raw-login-block-64-72.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6473
+[usb|script] pm3 --> trace save -f raw-login-block-64-73
+[+] Saved 90 bytes to binary file `raw-login-block-64-73.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6474
+[usb|script] pm3 --> trace save -f raw-login-block-64-74
+[+] Saved 90 bytes to binary file `raw-login-block-64-74.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6475
+[usb|script] pm3 --> trace save -f raw-login-block-64-75
+[+] Saved 90 bytes to binary file `raw-login-block-64-75.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6476
+[usb|script] pm3 --> trace save -f raw-login-block-64-76
+[+] Saved 90 bytes to binary file `raw-login-block-64-76.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6477
+[usb|script] pm3 --> trace save -f raw-login-block-64-77
+[+] Saved 90 bytes to binary file `raw-login-block-64-77.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6478
+[usb|script] pm3 --> trace save -f raw-login-block-64-78
+[+] Saved 90 bytes to binary file `raw-login-block-64-78.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6479
+[usb|script] pm3 --> trace save -f raw-login-block-64-79
+[+] Saved 90 bytes to binary file `raw-login-block-64-79.trace`
+[usb|script] pm3 --> hf 14a raw -sc 647A
+[usb|script] pm3 --> trace save -f raw-login-block-64-7a
+[+] Saved 90 bytes to binary file `raw-login-block-64-7a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 647B
+[usb|script] pm3 --> trace save -f raw-login-block-64-7b
+[+] Saved 90 bytes to binary file `raw-login-block-64-7b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 647C
+[usb|script] pm3 --> trace save -f raw-login-block-64-7c
+[+] Saved 90 bytes to binary file `raw-login-block-64-7c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 647D
+[usb|script] pm3 --> trace save -f raw-login-block-64-7d
+[+] Saved 90 bytes to binary file `raw-login-block-64-7d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 647E
+[usb|script] pm3 --> trace save -f raw-login-block-64-7e
+[+] Saved 90 bytes to binary file `raw-login-block-64-7e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 647F
+[usb|script] pm3 --> trace save -f raw-login-block-64-7f
+[+] Saved 90 bytes to binary file `raw-login-block-64-7f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6480
+[+] F4 BE [ 60 83 ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-80
+[+] Saved 103 bytes to binary file `raw-login-block-64-80.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6481
+[+] 36 F8 [ FC BE ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-81
+[+] Saved 103 bytes to binary file `raw-login-block-64-81.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6482
+[+] 0B 36 [ F8 FC ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-82
+[+] Saved 103 bytes to binary file `raw-login-block-64-82.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6483
+[+] 3E BF [ EF DA ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-83
+[+] Saved 103 bytes to binary file `raw-login-block-64-83.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6484
+[+] B8 A6 [ F4 BE ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-84
+[+] Saved 103 bytes to binary file `raw-login-block-64-84.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6485
+[+] E2 DC [ A1 9E ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-85
+[+] Saved 103 bytes to binary file `raw-login-block-64-85.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6486
+[+] 83 CF [ EF BB ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-86
+[+] Saved 103 bytes to binary file `raw-login-block-64-86.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6487
+[+] 6C F0 [ F9 7D ]
+[usb|script] pm3 --> trace save -f raw-login-block-64-87
+[+] Saved 103 bytes to binary file `raw-login-block-64-87.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6488
+[usb|script] pm3 --> trace save -f raw-login-block-64-88
+[+] Saved 90 bytes to binary file `raw-login-block-64-88.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6489
+[usb|script] pm3 --> trace save -f raw-login-block-64-89
+[+] Saved 90 bytes to binary file `raw-login-block-64-89.trace`
+[usb|script] pm3 --> hf 14a raw -sc 648A
+[usb|script] pm3 --> trace save -f raw-login-block-64-8a
+[+] Saved 90 bytes to binary file `raw-login-block-64-8a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 648B
+[usb|script] pm3 --> trace save -f raw-login-block-64-8b
+[+] Saved 90 bytes to binary file `raw-login-block-64-8b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 648C
+[usb|script] pm3 --> trace save -f raw-login-block-64-8c
+[+] Saved 90 bytes to binary file `raw-login-block-64-8c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 648D
+[usb|script] pm3 --> trace save -f raw-login-block-64-8d
+[+] Saved 90 bytes to binary file `raw-login-block-64-8d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 648E
+[usb|script] pm3 --> trace save -f raw-login-block-64-8e
+[+] Saved 90 bytes to binary file `raw-login-block-64-8e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 648F
+[usb|script] pm3 --> trace save -f raw-login-block-64-8f
+[+] Saved 90 bytes to binary file `raw-login-block-64-8f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6490
+[usb|script] pm3 --> trace save -f raw-login-block-64-90
+[+] Saved 90 bytes to binary file `raw-login-block-64-90.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6491
+[usb|script] pm3 --> trace save -f raw-login-block-64-91
+[+] Saved 90 bytes to binary file `raw-login-block-64-91.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6492
+[usb|script] pm3 --> trace save -f raw-login-block-64-92
+[+] Saved 90 bytes to binary file `raw-login-block-64-92.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6493
+[usb|script] pm3 --> trace save -f raw-login-block-64-93
+[+] Saved 90 bytes to binary file `raw-login-block-64-93.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6494
+[usb|script] pm3 --> trace save -f raw-login-block-64-94
+[+] Saved 90 bytes to binary file `raw-login-block-64-94.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6495
+[usb|script] pm3 --> trace save -f raw-login-block-64-95
+[+] Saved 90 bytes to binary file `raw-login-block-64-95.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6496
+[usb|script] pm3 --> trace save -f raw-login-block-64-96
+[+] Saved 90 bytes to binary file `raw-login-block-64-96.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6497
+[usb|script] pm3 --> trace save -f raw-login-block-64-97
+[+] Saved 90 bytes to binary file `raw-login-block-64-97.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6498
+[usb|script] pm3 --> trace save -f raw-login-block-64-98
+[+] Saved 90 bytes to binary file `raw-login-block-64-98.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6499
+[usb|script] pm3 --> trace save -f raw-login-block-64-99
+[+] Saved 90 bytes to binary file `raw-login-block-64-99.trace`
+[usb|script] pm3 --> hf 14a raw -sc 649A
+[usb|script] pm3 --> trace save -f raw-login-block-64-9a
+[+] Saved 90 bytes to binary file `raw-login-block-64-9a.trace`
+[usb|script] pm3 --> hf 14a raw -sc 649B
+[usb|script] pm3 --> trace save -f raw-login-block-64-9b
+[+] Saved 90 bytes to binary file `raw-login-block-64-9b.trace`
+[usb|script] pm3 --> hf 14a raw -sc 649C
+[usb|script] pm3 --> trace save -f raw-login-block-64-9c
+[+] Saved 90 bytes to binary file `raw-login-block-64-9c.trace`
+[usb|script] pm3 --> hf 14a raw -sc 649D
+[usb|script] pm3 --> trace save -f raw-login-block-64-9d
+[+] Saved 90 bytes to binary file `raw-login-block-64-9d.trace`
+[usb|script] pm3 --> hf 14a raw -sc 649E
+[usb|script] pm3 --> trace save -f raw-login-block-64-9e
+[+] Saved 90 bytes to binary file `raw-login-block-64-9e.trace`
+[usb|script] pm3 --> hf 14a raw -sc 649F
+[usb|script] pm3 --> trace save -f raw-login-block-64-9f
+[+] Saved 90 bytes to binary file `raw-login-block-64-9f.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64A0
+[usb|script] pm3 --> trace save -f raw-login-block-64-a0
+[+] Saved 90 bytes to binary file `raw-login-block-64-a0.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64A1
+[usb|script] pm3 --> trace save -f raw-login-block-64-a1
+[+] Saved 90 bytes to binary file `raw-login-block-64-a1.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64A2
+[usb|script] pm3 --> trace save -f raw-login-block-64-a2
+[+] Saved 90 bytes to binary file `raw-login-block-64-a2.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64A3
+[usb|script] pm3 --> trace save -f raw-login-block-64-a3
+[+] Saved 90 bytes to binary file `raw-login-block-64-a3.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64A4
+[usb|script] pm3 --> trace save -f raw-login-block-64-a4
+[+] Saved 90 bytes to binary file `raw-login-block-64-a4.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64A5
+[usb|script] pm3 --> trace save -f raw-login-block-64-a5
+[+] Saved 90 bytes to binary file `raw-login-block-64-a5.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64A6
+[usb|script] pm3 --> trace save -f raw-login-block-64-a6
+[+] Saved 90 bytes to binary file `raw-login-block-64-a6.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64A7
+[usb|script] pm3 --> trace save -f raw-login-block-64-a7
+[+] Saved 90 bytes to binary file `raw-login-block-64-a7.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64A8
+[usb|script] pm3 --> trace save -f raw-login-block-64-a8
+[+] Saved 90 bytes to binary file `raw-login-block-64-a8.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64A9
+[usb|script] pm3 --> trace save -f raw-login-block-64-a9
+[+] Saved 90 bytes to binary file `raw-login-block-64-a9.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64AA
+[usb|script] pm3 --> trace save -f raw-login-block-64-aa
+[+] Saved 90 bytes to binary file `raw-login-block-64-aa.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64AB
+[usb|script] pm3 --> trace save -f raw-login-block-64-ab
+[+] Saved 90 bytes to binary file `raw-login-block-64-ab.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64AC
+[usb|script] pm3 --> trace save -f raw-login-block-64-ac
+[+] Saved 90 bytes to binary file `raw-login-block-64-ac.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64AD
+[usb|script] pm3 --> trace save -f raw-login-block-64-ad
+[+] Saved 90 bytes to binary file `raw-login-block-64-ad.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64AE
+[usb|script] pm3 --> trace save -f raw-login-block-64-ae
+[+] Saved 90 bytes to binary file `raw-login-block-64-ae.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64AF
+[usb|script] pm3 --> trace save -f raw-login-block-64-af
+[+] Saved 90 bytes to binary file `raw-login-block-64-af.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64B0
+[usb|script] pm3 --> trace save -f raw-login-block-64-b0
+[+] Saved 90 bytes to binary file `raw-login-block-64-b0.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64B1
+[usb|script] pm3 --> trace save -f raw-login-block-64-b1
+[+] Saved 90 bytes to binary file `raw-login-block-64-b1.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64B2
+[usb|script] pm3 --> trace save -f raw-login-block-64-b2
+[+] Saved 90 bytes to binary file `raw-login-block-64-b2.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64B3
+[usb|script] pm3 --> trace save -f raw-login-block-64-b3
+[+] Saved 90 bytes to binary file `raw-login-block-64-b3.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64B4
+[usb|script] pm3 --> trace save -f raw-login-block-64-b4
+[+] Saved 90 bytes to binary file `raw-login-block-64-b4.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64B5
+[usb|script] pm3 --> trace save -f raw-login-block-64-b5
+[+] Saved 90 bytes to binary file `raw-login-block-64-b5.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64B6
+[usb|script] pm3 --> trace save -f raw-login-block-64-b6
+[+] Saved 90 bytes to binary file `raw-login-block-64-b6.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64B7
+[usb|script] pm3 --> trace save -f raw-login-block-64-b7
+[+] Saved 90 bytes to binary file `raw-login-block-64-b7.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64B8
+[usb|script] pm3 --> trace save -f raw-login-block-64-b8
+[+] Saved 90 bytes to binary file `raw-login-block-64-b8.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64B9
+[usb|script] pm3 --> trace save -f raw-login-block-64-b9
+[+] Saved 90 bytes to binary file `raw-login-block-64-b9.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64BA
+[usb|script] pm3 --> trace save -f raw-login-block-64-ba
+[+] Saved 90 bytes to binary file `raw-login-block-64-ba.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64BB
+[usb|script] pm3 --> trace save -f raw-login-block-64-bb
+[+] Saved 90 bytes to binary file `raw-login-block-64-bb.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64BC
+[usb|script] pm3 --> trace save -f raw-login-block-64-bc
+[+] Saved 90 bytes to binary file `raw-login-block-64-bc.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64BD
+[usb|script] pm3 --> trace save -f raw-login-block-64-bd
+[+] Saved 90 bytes to binary file `raw-login-block-64-bd.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64BE
+[usb|script] pm3 --> trace save -f raw-login-block-64-be
+[+] Saved 90 bytes to binary file `raw-login-block-64-be.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64BF
+[usb|script] pm3 --> trace save -f raw-login-block-64-bf
+[+] Saved 90 bytes to binary file `raw-login-block-64-bf.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64C0
+[usb|script] pm3 --> trace save -f raw-login-block-64-c0
+[+] Saved 90 bytes to binary file `raw-login-block-64-c0.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64C1
+[usb|script] pm3 --> trace save -f raw-login-block-64-c1
+[+] Saved 90 bytes to binary file `raw-login-block-64-c1.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64C2
+[usb|script] pm3 --> trace save -f raw-login-block-64-c2
+[+] Saved 90 bytes to binary file `raw-login-block-64-c2.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64C3
+[usb|script] pm3 --> trace save -f raw-login-block-64-c3
+[+] Saved 90 bytes to binary file `raw-login-block-64-c3.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64C4
+[usb|script] pm3 --> trace save -f raw-login-block-64-c4
+[+] Saved 90 bytes to binary file `raw-login-block-64-c4.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64C5
+[usb|script] pm3 --> trace save -f raw-login-block-64-c5
+[+] Saved 90 bytes to binary file `raw-login-block-64-c5.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64C6
+[usb|script] pm3 --> trace save -f raw-login-block-64-c6
+[+] Saved 90 bytes to binary file `raw-login-block-64-c6.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64C7
+[usb|script] pm3 --> trace save -f raw-login-block-64-c7
+[+] Saved 90 bytes to binary file `raw-login-block-64-c7.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64C8
+[usb|script] pm3 --> trace save -f raw-login-block-64-c8
+[+] Saved 90 bytes to binary file `raw-login-block-64-c8.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64C9
+[usb|script] pm3 --> trace save -f raw-login-block-64-c9
+[+] Saved 90 bytes to binary file `raw-login-block-64-c9.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64CA
+[usb|script] pm3 --> trace save -f raw-login-block-64-ca
+[+] Saved 90 bytes to binary file `raw-login-block-64-ca.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64CB
+[usb|script] pm3 --> trace save -f raw-login-block-64-cb
+[+] Saved 90 bytes to binary file `raw-login-block-64-cb.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64CC
+[usb|script] pm3 --> trace save -f raw-login-block-64-cc
+[+] Saved 90 bytes to binary file `raw-login-block-64-cc.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64CD
+[usb|script] pm3 --> trace save -f raw-login-block-64-cd
+[+] Saved 90 bytes to binary file `raw-login-block-64-cd.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64CE
+[usb|script] pm3 --> trace save -f raw-login-block-64-ce
+[+] Saved 90 bytes to binary file `raw-login-block-64-ce.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64CF
+[usb|script] pm3 --> trace save -f raw-login-block-64-cf
+[+] Saved 90 bytes to binary file `raw-login-block-64-cf.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64D0
+[usb|script] pm3 --> trace save -f raw-login-block-64-d0
+[+] Saved 90 bytes to binary file `raw-login-block-64-d0.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64D1
+[usb|script] pm3 --> trace save -f raw-login-block-64-d1
+[+] Saved 90 bytes to binary file `raw-login-block-64-d1.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64D2
+[usb|script] pm3 --> trace save -f raw-login-block-64-d2
+[+] Saved 90 bytes to binary file `raw-login-block-64-d2.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64D3
+[usb|script] pm3 --> trace save -f raw-login-block-64-d3
+[+] Saved 90 bytes to binary file `raw-login-block-64-d3.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64D4
+[usb|script] pm3 --> trace save -f raw-login-block-64-d4
+[+] Saved 90 bytes to binary file `raw-login-block-64-d4.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64D5
+[usb|script] pm3 --> trace save -f raw-login-block-64-d5
+[+] Saved 90 bytes to binary file `raw-login-block-64-d5.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64D6
+[usb|script] pm3 --> trace save -f raw-login-block-64-d6
+[+] Saved 90 bytes to binary file `raw-login-block-64-d6.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64D7
+[usb|script] pm3 --> trace save -f raw-login-block-64-d7
+[+] Saved 90 bytes to binary file `raw-login-block-64-d7.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64D8
+[usb|script] pm3 --> trace save -f raw-login-block-64-d8
+[+] Saved 90 bytes to binary file `raw-login-block-64-d8.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64D9
+[usb|script] pm3 --> trace save -f raw-login-block-64-d9
+[+] Saved 90 bytes to binary file `raw-login-block-64-d9.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64DA
+[usb|script] pm3 --> trace save -f raw-login-block-64-da
+[+] Saved 90 bytes to binary file `raw-login-block-64-da.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64DB
+[usb|script] pm3 --> trace save -f raw-login-block-64-db
+[+] Saved 90 bytes to binary file `raw-login-block-64-db.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64DC
+[usb|script] pm3 --> trace save -f raw-login-block-64-dc
+[+] Saved 90 bytes to binary file `raw-login-block-64-dc.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64DD
+[usb|script] pm3 --> trace save -f raw-login-block-64-dd
+[+] Saved 90 bytes to binary file `raw-login-block-64-dd.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64DE
+[usb|script] pm3 --> trace save -f raw-login-block-64-de
+[+] Saved 90 bytes to binary file `raw-login-block-64-de.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64DF
+[usb|script] pm3 --> trace save -f raw-login-block-64-df
+[+] Saved 90 bytes to binary file `raw-login-block-64-df.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64E0
+[usb|script] pm3 --> trace save -f raw-login-block-64-e0
+[+] Saved 90 bytes to binary file `raw-login-block-64-e0.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64E1
+[usb|script] pm3 --> trace save -f raw-login-block-64-e1
+[+] Saved 90 bytes to binary file `raw-login-block-64-e1.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64E2
+[usb|script] pm3 --> trace save -f raw-login-block-64-e2
+[+] Saved 90 bytes to binary file `raw-login-block-64-e2.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64E3
+[usb|script] pm3 --> trace save -f raw-login-block-64-e3
+[+] Saved 90 bytes to binary file `raw-login-block-64-e3.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64E4
+[usb|script] pm3 --> trace save -f raw-login-block-64-e4
+[+] Saved 90 bytes to binary file `raw-login-block-64-e4.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64E5
+[usb|script] pm3 --> trace save -f raw-login-block-64-e5
+[+] Saved 90 bytes to binary file `raw-login-block-64-e5.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64E6
+[usb|script] pm3 --> trace save -f raw-login-block-64-e6
+[+] Saved 90 bytes to binary file `raw-login-block-64-e6.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64E7
+[usb|script] pm3 --> trace save -f raw-login-block-64-e7
+[+] Saved 90 bytes to binary file `raw-login-block-64-e7.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64E8
+[usb|script] pm3 --> trace save -f raw-login-block-64-e8
+[+] Saved 90 bytes to binary file `raw-login-block-64-e8.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64E9
+[usb|script] pm3 --> trace save -f raw-login-block-64-e9
+[+] Saved 90 bytes to binary file `raw-login-block-64-e9.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64EA
+[usb|script] pm3 --> trace save -f raw-login-block-64-ea
+[+] Saved 90 bytes to binary file `raw-login-block-64-ea.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64EB
+[usb|script] pm3 --> trace save -f raw-login-block-64-eb
+[+] Saved 90 bytes to binary file `raw-login-block-64-eb.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64EC
+[usb|script] pm3 --> trace save -f raw-login-block-64-ec
+[+] Saved 90 bytes to binary file `raw-login-block-64-ec.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64ED
+[usb|script] pm3 --> trace save -f raw-login-block-64-ed
+[+] Saved 90 bytes to binary file `raw-login-block-64-ed.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64EE
+[usb|script] pm3 --> trace save -f raw-login-block-64-ee
+[+] Saved 90 bytes to binary file `raw-login-block-64-ee.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64EF
+[usb|script] pm3 --> trace save -f raw-login-block-64-ef
+[+] Saved 90 bytes to binary file `raw-login-block-64-ef.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64F0
+[usb|script] pm3 --> trace save -f raw-login-block-64-f0
+[+] Saved 90 bytes to binary file `raw-login-block-64-f0.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64F1
+[usb|script] pm3 --> trace save -f raw-login-block-64-f1
+[+] Saved 90 bytes to binary file `raw-login-block-64-f1.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64F2
+[usb|script] pm3 --> trace save -f raw-login-block-64-f2
+[+] Saved 90 bytes to binary file `raw-login-block-64-f2.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64F3
+[usb|script] pm3 --> trace save -f raw-login-block-64-f3
+[+] Saved 90 bytes to binary file `raw-login-block-64-f3.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64F4
+[usb|script] pm3 --> trace save -f raw-login-block-64-f4
+[+] Saved 90 bytes to binary file `raw-login-block-64-f4.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64F5
+[usb|script] pm3 --> trace save -f raw-login-block-64-f5
+[+] Saved 90 bytes to binary file `raw-login-block-64-f5.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64F6
+[usb|script] pm3 --> trace save -f raw-login-block-64-f6
+[+] Saved 90 bytes to binary file `raw-login-block-64-f6.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64F7
+[usb|script] pm3 --> trace save -f raw-login-block-64-f7
+[+] Saved 90 bytes to binary file `raw-login-block-64-f7.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64F8
+[usb|script] pm3 --> trace save -f raw-login-block-64-f8
+[+] Saved 90 bytes to binary file `raw-login-block-64-f8.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64F9
+[usb|script] pm3 --> trace save -f raw-login-block-64-f9
+[+] Saved 90 bytes to binary file `raw-login-block-64-f9.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64FA
+[usb|script] pm3 --> trace save -f raw-login-block-64-fa
+[+] Saved 90 bytes to binary file `raw-login-block-64-fa.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64FB
+[usb|script] pm3 --> trace save -f raw-login-block-64-fb
+[+] Saved 90 bytes to binary file `raw-login-block-64-fb.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64FC
+[usb|script] pm3 --> trace save -f raw-login-block-64-fc
+[+] Saved 90 bytes to binary file `raw-login-block-64-fc.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64FD
+[usb|script] pm3 --> trace save -f raw-login-block-64-fd
+[+] Saved 90 bytes to binary file `raw-login-block-64-fd.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64FE
+[usb|script] pm3 --> trace save -f raw-login-block-64-fe
+[+] Saved 90 bytes to binary file `raw-login-block-64-fe.trace`
+[usb|script] pm3 --> hf 14a raw -sc 64FF
+[usb|script] pm3 --> trace save -f raw-login-block-64-ff
+[+] Saved 90 bytes to binary file `raw-login-block-64-ff.trace`

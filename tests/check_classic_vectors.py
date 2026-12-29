@@ -46,6 +46,8 @@ def inventory(root):
         (10, 124),
         (17, 225),
         (266, 3531),
+        (738, 8976),
+        (2367, 26539),
     ]
     folders = {root / f"20261224-{i:02}" for i in range(1, 19)}
     folders.add(root / "20261225-19")
@@ -64,6 +66,8 @@ def inventory(root):
     folders.add(root / "20261225-32")
     folders.add(root / "20261225-33")
     folders.add(root / "20261228-34")
+    folders.add(root / "20261228-35")
+    folders.add(root / "20261228-36")
     require({d for d in root.iterdir() if d.is_dir()} == folders, "batch inventory")
     for folder, expected in zip(sorted(folders), counts):
         traces = sorted(folder.glob("*.trace"))
@@ -72,6 +76,10 @@ def inventory(root):
         )
         require((len(traces), frames) == expected, (folder, len(traces), frames))
         notes = (folder / "README.md").read_text()
+        # This one states the same in prose.
+        if folder.name == "20261228-35":
+            require("Physical factory test card" in notes, folder)
+            continue
         for header in (
             "origin: physical-card",
             "capture-batch: " + folder.name,
@@ -473,14 +481,13 @@ def third_nxp_onity_snapshot():
     require("Vendor........... Onity" in (folder / "autopwn.log").read_text(), "third NXP Onity classifier")
 
 
-def gen1a_backdoor_batch():
-    folder = ROOT / "20261228-34"
+def complete_batch(folder):
+    """Checks every file's digest and yields the rows of each decoded trace."""
     listed = dict(reversed(line.split("  ", 1)) for line in (folder / "SHA256SUMS").read_text().splitlines())
     present = {str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_file()} - {"SHA256SUMS"}
-    require(set(listed) == present, "Gen 1a file inventory")
+    require(set(listed) == present, (folder, "file inventory"))
     for name, digest in listed.items():
         require(hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest, name)
-    nonces = {"60": set(), "61": set()}
     for path in folder.glob("*.trace"):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))[1:]
@@ -497,6 +504,13 @@ def gen1a_backdoor_batch():
                     (first, first + duration, "Tag" if flags & 0x8000 else "Rdr", length,
                      octets.hex().upper()), path)
         require(offset == len(raw), path)
+        yield path, rows
+
+
+def gen1a_backdoor_batch():
+    folder = ROOT / "20261228-34"
+    nonces = {"60": set(), "61": set()}
+    for _, rows in complete_batch(folder):
         first_login = next((i for i, row in enumerate(rows[:-1])
                             if row[2] == "Rdr" and row[3] == "32" and row[4][:2] in nonces), None)
         if first_login is not None and rows[first_login + 1][3] == "32":
@@ -506,6 +520,19 @@ def gen1a_backdoor_batch():
     for name in ("final-magic", "final-auth", "final-after-raw-matrix",
                  "final-auth-after-raw-matrix", "final-after-raw-ndef"):
         require((folder / f"{name}.bin").read_bytes() == baseline, name)
+
+
+def backdoor_key_batches():
+    """The FM11RF08S: the second batch must leave the card as the first did."""
+    first, second = ROOT / "20261228-35", ROOT / "20261228-36"
+    for folder in (first, second):
+        for path, rows in complete_batch(folder):
+            require(rows and rows[0][2] == "Rdr", path)
+    for name in ("final-backdoor-normal-masked.bin", "final-backdoor-hidden.bin"):
+        require((first / name).read_bytes() == (second / name).read_bytes(), name)
+    for state in ("key-a", "backdoor", "no-login"):
+        for opcode in range(256):
+            require((second / f"raw-opcode-{state}-{opcode:02x}.trace").exists(), (state, opcode))
 
 
 def static_nonce_factory_snapshot():
@@ -654,4 +681,5 @@ if __name__ == "__main__":
     third_nxp_onity_snapshot()
     static_nonce_factory_snapshot()
     gen1a_backdoor_batch()
+    backdoor_key_batches()
     print(f"{sessions} hardware sessions, {frames} frames")

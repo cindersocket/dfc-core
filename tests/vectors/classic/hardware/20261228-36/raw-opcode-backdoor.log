@@ -1,0 +1,1784 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228230445.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[+] executing commands from file: raw-opcode-backdoor.commands
+
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-00
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-00.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-01
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-01.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-02
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-02.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-03
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-03.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-04
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-04.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-05
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-05.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-06
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-06.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-07
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-07.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-08
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-08.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-09
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-09.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-0a
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-0a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-0b
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-0b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-0c
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-0c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-0d
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-0d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-0e
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-0e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-0f
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-0f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-10
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-10.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-11
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-11.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-12
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-12.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-13
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-13.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-14
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-14.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-15
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-15.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-16
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-16.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-17
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-17.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-18
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-18.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-19
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-19.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-1a
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-1a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-1b
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-1b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-1c
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-1c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-1d
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-1d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-1e
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-1e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 1F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-1f
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-1f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-20
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-20.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-21
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-21.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-22
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-22.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-23
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-23.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-24
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-24.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-25
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-25.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-26
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-26.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-27
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-27.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-28
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-28.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-29
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-29.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-2a
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-2a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-2b
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-2b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-2c
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-2c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-2d
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-2d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-2e
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-2e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 2F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-2f
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-2f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-30
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-30.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3104
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-31
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-31.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3204
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-32
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-32.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3304
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-33
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-33.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3404
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-34
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-34.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3504
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-35
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-35.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3604
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-36
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-36.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3704
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-37
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-37.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3804
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-38
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-38.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3904
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-39
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-39.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3A04
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-3a
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-3a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3B04
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-3b
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-3b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3C04
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-3c
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-3c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3D04
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-3d
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-3d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3E04
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-3e
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-3e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3F04
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-3f
+[+] Saved 217 bytes to binary file `raw-opcode-backdoor-3f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-40
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-40.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-41
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-41.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-42
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-42.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-43
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-43.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-44
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-44.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-45
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-45.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-46
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-46.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-47
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-47.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-48
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-48.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-49
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-49.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-4a
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-4a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-4b
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-4b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-4c
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-4c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-4d
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-4d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-4e
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-4e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 4F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-4f
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-4f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5004
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-50
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-50.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5104
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-51
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-51.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5204
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-52
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-52.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5304
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-53
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-53.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5404
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-54
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-54.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5504
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-55
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-55.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5604
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-56
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-56.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5704
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-57
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-57.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5804
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-58
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-58.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5904
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-59
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-59.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-5a
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-5a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5B04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-5b
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-5b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5C04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-5c
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-5c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5D04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-5d
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-5d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5E04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-5e
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-5e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5F04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-5f
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-5f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6004
+[+] 5B 9B [ 26 AB ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-60
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-60.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6104
+[+] 70 A5 [ F1 14 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-61
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-61.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6204
+[+] 05 78 [ 1E B0 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-62
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-62.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6304
+[+] 80 2E [ D1 DF ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-63
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-63.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6404
+[+] 36 E5 [ 6E 62 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-64
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-64.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6504
+[+] CC 17 [ 1D 7D ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-65
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-65.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6604
+[+] F6 0E [ E3 A0 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-66
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-66.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6704
+[+] D0 37 [ B6 1C ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-67
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-67.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6804
+[+] 72 BE [ 35 06 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-68
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-68.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6904
+[+] 79 74 [ CF 73 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-69
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-69.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6A04
+[+] 34 F9 [ F6 E7 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-6a
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-6a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6B04
+[+] D7 0E [ 9D 8B ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-6b
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-6b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6C04
+[+] D7 12 [ BC 5D ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-6c
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-6c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6D04
+[+] B7 BE [ 2C A2 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-6d
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-6d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6E04
+[+] 8E 15 [ DB 39 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-6e
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-6e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 6F04
+[+] C3 FB [ D5 3F ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-6f
+[+] Saved 172 bytes to binary file `raw-opcode-backdoor-6f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-70
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-70.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-71
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-71.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-72
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-72.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-73
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-73.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-74
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-74.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-75
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-75.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-76
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-76.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-77
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-77.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-78
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-78.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-79
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-79.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-7a
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-7a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-7b
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-7b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-7c
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-7c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-7d
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-7d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-7e
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-7e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 7F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-7f
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-7f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-80
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-80.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-81
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-81.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-82
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-82.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-83
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-83.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-84
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-84.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-85
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-85.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-86
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-86.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-87
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-87.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-88
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-88.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-89
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-89.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-8a
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-8a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-8b
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-8b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-8c
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-8c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-8d
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-8d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-8e
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-8e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 8F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-8f
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-8f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-90
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-90.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-91
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-91.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-92
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-92.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-93
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-93.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-94
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-94.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-95
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-95.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-96
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-96.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-97
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-97.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-98
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-98.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-99
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-99.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-9a
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-9a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-9b
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-9b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-9c
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-9c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-9d
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-9d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-9e
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-9e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 9F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-9f
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-9f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-a0
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-a0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-a1
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-a1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-a2
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-a2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-a3
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-a3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-a4
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-a4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-a5
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-a5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-a6
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-a6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-a7
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-a7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-a8
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-a8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-a9
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-a9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-aa
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-aa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ab
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-ab.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ac
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-ac.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AD04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ad
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-ad.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ae
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-ae.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-af
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-af.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-b0
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-b0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-b1
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-b1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-b2
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-b2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-b3
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-b3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-b4
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-b4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-b5
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-b5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-b6
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-b6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-b7
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-b7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-b8
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-b8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-b9
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-b9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ba
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-ba.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-bb
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-bb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-bc
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-bc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BD04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-bd
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-be
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-be.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-bf
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-bf.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-c0
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-c0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-c1
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-c1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-c2
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-c2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-c3
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-c3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-c4
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-c4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-c5
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-c5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-c6
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-c6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-c7
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-c7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-c8
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-c8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-c9
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-c9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc CA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ca
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-ca.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc CB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-cb
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-cb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc CC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-cc
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-cc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc CD04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-cd
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-cd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc CE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ce
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-ce.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc CF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-cf
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-cf.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-d0
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-d0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-d1
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-d1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-d2
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-d2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-d3
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-d3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-d4
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-d4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-d5
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-d5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-d6
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-d6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-d7
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-d7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-d8
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-d8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc D904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-d9
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-d9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc DA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-da
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-da.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc DB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-db
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-db.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc DC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-dc
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-dc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc DD04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-dd
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-dd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc DE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-de
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-de.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc DF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-df
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-df.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-e0
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-e0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-e1
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-e1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-e2
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-e2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-e3
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-e3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-e4
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-e4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-e5
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-e5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-e6
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-e6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-e7
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-e7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-e8
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-e8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc E904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-e9
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-e9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc EA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ea
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-ea.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc EB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-eb
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-eb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc EC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ec
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-ec.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc ED04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ed
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-ed.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc EE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ee
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-ee.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc EF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ef
+[+] Saved 169 bytes to binary file `raw-opcode-backdoor-ef.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F004
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-f0
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-f0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F104
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-f1
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-f1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F204
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-f2
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-f2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F304
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-f3
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-f3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F404
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-f4
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-f4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F504
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-f5
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-f5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F604
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-f6
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-f6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F704
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-f7
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-f7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F804
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-f8
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-f8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc F904
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-f9
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-f9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FA04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-fa
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-fa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FB04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-fb
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-fb.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FC04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-fc
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-fc.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FD04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-fd
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-fd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FE04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-fe
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-fe.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc FF04
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-backdoor-ff
+[+] Saved 159 bytes to binary file `raw-opcode-backdoor-ff.trace`

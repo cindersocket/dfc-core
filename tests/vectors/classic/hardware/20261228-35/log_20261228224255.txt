@@ -1,0 +1,78 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf isen -h; hf mf sen -h; hf mf dump -h; hf mf autopwn -h
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mf isen -h
+
+Information about Static Encrypted Nonce properties in a MIFARE Classic card
+
+usage:
+    hf mf isenoptions:
+
+examples/notes:
+    hf mf isen                    
+    Default behavior:             
+    auth(blk)-auth(blk2)-auth(blk2)-...
+    Default behavior when wrong key2:
+    auth(blk)-auth(blk2) auth(blk)-auth(blk2) ...
+                                  
+
+[usb|script] pm3 --> hf mf sen -h
+
+Recover FM11RF08S keys using static encrypted nonce evidence in native client code
+
+usage:
+    hf mf senoptions:
+
+examples/notes:
+    hf mf sen                     
+    hf mf sen --keep-nonces       
+    hf mf sen --no-oob            
+    hf mf sen --reader            
+    hf mf sen --suffix mycard     
+    hf mf sen --ns                
+                                  
+
+[usb|script] pm3 --> hf mf dump -h
+
+Dump MIFARE Classic tag to file (bin/json)
+If no <name> given, UID will be used as filename
+
+usage:
+    hf mf dumpoptions:
+
+examples/notes:
+    hf mf dump --mini                              -> MIFARE Mini
+    hf mf dump --1k                                -> MIFARE Classic 1k
+    hf mf dump --2k                                -> MIFARE 2k
+    hf mf dump --4k                                -> MIFARE 4k
+    hf mf dump --keys hf-mf-066C8B78-key.bin       -> MIFARE 1k with keys from specified file
+    hf mf dump --legacy                            -> MIFARE 1k, read block by block from the client
+                                                  
+
+[usb|script] pm3 --> hf mf autopwn -h
+
+This command automates the key recovery process on MIFARE Classic cards.
+It uses the fchk, chk, darkside, nested, hardnested and staticnested to recover keys.
+If all keys are found, it try dumping card content both to file and emulator memory.
+Without a card size option, the size is taken from the card's SAK.
+On a MIFARE Plus in SL1, AES only sectors get an AES key check and AES read instead.
+
+default file name template is `hf-mf-<uid>-<dump|key>.`
+using suffix the template becomes `hf-mf-<uid>-<dump|key>-<suffix>.` 
+
+
+usage:
+    hf mf autopwnoptions:
+
+examples/notes:
+    hf mf autopwn                 
+    hf mf autopwn -s 0 -a -k FFFFFFFFFFFF           -> target MFC 1K card, Sector 0 with known key A 'FFFFFFFFFFFF'
+    hf mf autopwn --1k -f mfc_default_keys          -> target MFC 1K card, default dictionary
+    hf mf autopwn --1k -s 0 -a -k FFFFFFFFFFFF -f mfc_default_keys        -> combo of the two above samples
+    hf mf autopwn --1k -s 0 -a -k FFFFFFFFFFFF -k a0a1a2a3a4a5            -> multiple user supplied keys
+    hf mf autopwn -k 000102030405060708090A0B0C0D0E0F                      -> MIFARE Plus, AES key for the AES only sectors
+

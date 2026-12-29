@@ -1,0 +1,39 @@
+hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+hf 14a raw --crypto1 -k 3000
+hf 14a raw --crypto1 -kc 3000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-recovery-read-no-crc
+hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+hf 14a raw --crypto1 -k 30000000
+hf 14a raw --crypto1 -kc 3000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-recovery-read-bad-crc
+hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 30
+hf 14a raw --crypto1 -kc 3000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-recovery-read-short-crc
+hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 300000
+hf 14a raw --crypto1 -kc 3000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-recovery-read-long-crc
+hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+hf 14a raw --crypto1 -k A000
+hf 14a raw --crypto1 -kc 3000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-recovery-write-no-crc
+hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+hf 14a raw --crypto1 -k A0000000
+hf 14a raw --crypto1 -kc 3000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-recovery-write-bad-crc
+hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc FF00
+hf 14a raw --crypto1 -kc 3000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-recovery-unknown-opcode
+hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc 0000
+hf 14a raw --crypto1 -kc 3000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-recovery-reserved-opcode
+hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A000
+hf 14a raw --crypto1 -kc 3000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-recovery-valid-write-denied
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 3004
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-recovery-fresh-sector1-block4
