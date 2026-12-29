@@ -144,7 +144,46 @@ static MunitResult test_without_store(const MunitParameter params[], void* data)
         SEND(0x30, 6);
         munit_assert_memory_equal(4, reply.data, memory + 6 * 16);
         munit_assert_uint8(memory[6 * 16], ==, 0x60);
+
+        // The one look at what was written does not outlast the field.
+        SEND(0xA2, 8, 1, 2, 3, 4);
+        munit_assert_true(card.read_once);
+        munit_assert_true(select_card());
+        SEND(0x30, 8);
+        munit_assert_memory_equal(4, reply.data, memory + 8 * 16);
+        munit_assert_uint8(reply.data[0], ==, 0x80);
     }
+    return MUNIT_OK;
+}
+
+// Lengths that would reach past the UID or the ATS are not stored.
+static MunitResult test_lengths_out_of_range(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    start(store);
+    munit_assert_true(select_card());
+    SEND(0xCF, 0, 0, 0, 0, 0x68, 3);
+    munit_assert_uint8(settings[DfcGen4UidLength], ==, 0);
+
+    uint8_t before[DFC_GEN4_SETTINGS_LENGTH], command[6 + DFC_GEN4_SETTINGS_LENGTH] = {0xCF};
+    memcpy(before, settings, sizeof(before));
+    static const struct {
+        uint8_t at, value;
+    } bad[] = {{DfcGen4AtsLength, DFC_GEN4_ATS_MAX + 1}, {DfcGen4UidLength, 3}};
+    for(size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); i++) {
+        munit_assert_true(select_card());
+        command[5] = 0xF0;
+        memcpy(command + 6, before, sizeof(before));
+        command[6 + bad[i].at] = bad[i].value;
+        send(command, sizeof(command), true);
+        munit_assert_uint16(reply.bits, ==, 0);
+        munit_assert_memory_equal(sizeof(before), settings, before);
+    }
+    munit_assert_true(select_card());
+    command[6 + DfcGen4UidLength] = 1;
+    send(command, sizeof(command), true);
+    munit_assert_uint16(reply.bits, >, 0);
+    munit_assert_uint8(settings[DfcGen4UidLength], ==, 1);
     return MUNIT_OK;
 }
 
@@ -213,6 +252,7 @@ static MunitTest tests[] = {
     TEST("/configuration", test_configuration),
     TEST("/wrong-password", test_wrong_password_freezes),
     TEST("/without-store", test_without_store),
+    TEST("/lengths-out-of-range", test_lengths_out_of_range),
     TEST("/random-failure", test_random_failure_is_silent),
     TEST("/arbitrary-frames", test_arbitrary_frames),
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
