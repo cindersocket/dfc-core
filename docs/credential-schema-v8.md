@@ -77,6 +77,7 @@ Text joins the names with `, ` in the order of their bits.
 | `2000` | `HasBackdoorKey` | Classic |
 | `4000` | `HiddenSectors` | Classic 1K with 72 blocks |
 | `8000` | `LooseOpcodes` | Classic |
+| `10000` | `RefusesDamage` | Classic, not with `DamageEndsSession` |
 
 "Classic" includes Mini. `src/dfc_mfc.h`, `src/dfc_mfu.h` and `src/dfc_mfp.h` say
 what each one does. A flag or name that a reader does not know is unsupported.

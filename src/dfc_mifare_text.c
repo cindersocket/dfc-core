@@ -26,6 +26,7 @@ static const char* const behavior_names[DFC_MIFARE_BEHAVIOR_COUNT] = {
     "HasBackdoorKey",
     "HiddenSectors",
     "LooseOpcodes",
+    "RefusesDamage",
 };
 static const char* const lock_names[] = {"Unlocked", "Locked", "Frozen"};
 

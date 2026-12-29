@@ -51,6 +51,7 @@ def inventory(root):
         (738, 8976),
         (2367, 26539),
         (76, 8117),
+        (56, 6444),
     ]
     folders = {root / f"20261224-{i:02}" for i in range(1, 19)}
     folders.add(root / "20261225-19")
@@ -72,6 +73,7 @@ def inventory(root):
     folders.add(root / "20261228-35")
     folders.add(root / "20261228-36")
     folders.add(root / "20261228-39")
+    folders.add(root / "20261229-41")
     require({d for d in root.iterdir() if d.is_dir()} == folders, "batch inventory")
     for folder, expected in zip(sorted(folders), counts):
         traces = sorted(folder.glob("*.trace"))
@@ -86,7 +88,7 @@ def inventory(root):
             "origin: physical-card",
             "capture-batch: " + folder.name,
             "capture-status: "
-            + ("verified" if folder.name.startswith(("20261225-", "20261228-")) else "provisional"),
+            + ("provisional" if folder.name.startswith("20261224-") else "verified"),
         ):
             require(header in notes, (folder, header))
     return sum(n for n, _ in counts), sum(n for _, n in counts)

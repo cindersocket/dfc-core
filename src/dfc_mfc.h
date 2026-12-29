@@ -35,11 +35,13 @@ typedef enum {
 // Where silicon differs. Zero is the behaviour of NXP Classic EV1.
 typedef struct {
     DfcMfcNonce nonce;
-    uint32_t static_nonce; // For a login with Key A
+    // For a login with Key A. The first login inside a session gets a challenge 160 steps
+    // later in the generator. Those after it get one that cannot be foreseen.
+    uint32_t static_nonce;
     uint32_t static_nonce_b; // With Key B. One specimen keeps a second value
     // Key B stays usable when the access bits make it readable. NXP cards
-    // accept that login and then refuse every command. Here it reads the trailer
-    // as Key A does. Writing the trailer with it is unmeasured and refused.
+    // accept that login and then refuse every command. Here it reads and writes the
+    // trailer as Key A does.
     bool readable_key_b_has_access;
     // Answer a failed login with an encrypted refusal. Other cards stay silent.
     bool refuses_failed_login;
@@ -57,6 +59,11 @@ typedef struct {
     // The card also overlooks the parity of a login answer, and leaves a bit out of
     // the parity after a split anticollision octet.
     bool damage_ends_session;
+    // A damaged frame of the right length is refused and ends the session. One of any
+    // other length does so in silence. A login that is damaged, or for a block that does
+    // not exist, is refused in the clear. HALT takes any second octet, and the parity
+    // after a split anticollision octet covers only the bits the card sends.
+    bool refuses_damage;
     // The first digit of an opcode selects the command, once its block is known to
     // exist. So 31 reads, 5F halts, and every F0 to FF goes unanswered.
     bool loose_opcodes;
@@ -113,6 +120,7 @@ typedef struct {
     DfcMfcPhase phase;
     DfcMfcBackdoor backdoor;
     bool encrypted; // The cipher is running, from the first challenge on
+    bool nested; // The latest login came inside a session
     bool authenticated;
     bool key_b;
     bool key_backdoor; // Logged in with the backdoor key
