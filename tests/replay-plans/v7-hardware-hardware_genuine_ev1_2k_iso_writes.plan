@@ -201,7 +201,7 @@ step exchange 00E2000009222222222222222222 6985
 step exchange 90C7000000 910C
 step scan
 step exchange 905A00000301000100 9100
-step exchange 00A4000002E10400 9000
+step exchange 00A4000002E10200 9000
 step exchange 00E2000000 6700
 step exchange 90C7000000 910C
 step scan

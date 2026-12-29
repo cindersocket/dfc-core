@@ -1,55 +1,55 @@
 # Parts of the vectors that the replay plans leave out, because other parts or other
 # vectors show the same. Written by scripts/find-cut-points.py, do not edit. The numbers
-# are lines, and the one after a vector's name is its length when the cuts were found.
+# are lines, and a vector's name is followed by the CRC-32 of the file they belong to.
 # The C runner ignores this file and replays everything.
 
-vector v6/hardware/hardware_physical_ev3_2k_iso_dep_block_numbering.vec 254
+vector v6/hardware/hardware_physical_ev3_2k_iso_dep_block_numbering.vec D53D024A
 cut 38-44 56-59 78-84 98-104 152-157 177-183
 
-vector v6/hardware/hardware_physical_ev3_2k_iso_update_binary_transaction.vec 125
+vector v6/hardware/hardware_physical_ev3_2k_iso_update_binary_transaction.vec DFB942C9
 cut 61-70 84-91
 
-vector v6/hardware/hardware_physical_ev3_2k_iso_write_transaction.vec 165
+vector v6/hardware/hardware_physical_ev3_2k_iso_write_transaction.vec 3E966E2C
 cut 75-86
 
-vector v6/hardware/hardware_physical_ev3_4k_lifecycle_success.vec 87
+vector v6/hardware/hardware_physical_ev3_4k_lifecycle_success.vec 8F18B21A
 cut 22-22 29-31 70-72
 
-vector v7/hardware/hardware_genuine_ev1_2k_command_lengths.vec 745
+vector v7/hardware/hardware_genuine_ev1_2k_command_lengths.vec 82EF5972
 cut 29-31 35-40 47-58 62-64 68-70 74-76 80-82 92-97 101-106 110-112 119-124 128-133 137-142
 cut 146-148 155-160 164-166 176-178 188-190 197-199 206-208 215-220 224-232 239-253 257-274
 cut 281-283 290-304 308-313 320-328 332-337 344-352 356-361 365-373 380-385 392-397 401-406
-cut 413-427 443-457 473-517 524-526 533-556 572-595 611-625 635-661 671-685 689-700 707-709
-cut 716-721 728-733 740-745
+cut 413-427 443-457 473-517 524-526 533-556 572-595 608-619 626-628 635-661 671-685 689-700
+cut 707-709 716-721 728-733 740-745
 
-vector v7/hardware/hardware_genuine_ev1_2k_command_sweep_application.vec 787
+vector v7/hardware/hardware_genuine_ev1_2k_command_sweep_application.vec 8F83424D
 cut 227-229 308-313 521-523 617-619
 
-vector v7/hardware/hardware_genuine_ev1_2k_command_sweep_picc.vec 526
+vector v7/hardware/hardware_genuine_ev1_2k_command_sweep_picc.vec 6DE53DF0
 cut 153-154 177-178 207-208 235-236 365-366
 
-vector v7/hardware/hardware_genuine_ev1_2k_configuration_options.vec 456
+vector v7/hardware/hardware_genuine_ev1_2k_configuration_options.vec 860AC493
 cut 15-85 103-105 113-145 153-185 193-195 203-205 223-232 236-346 354-366 374-406 414-416
 cut 424-426 439-456
 
-vector v7/hardware/hardware_genuine_ev1_2k_configuration_padding.vec 588
+vector v7/hardware/hardware_genuine_ev1_2k_configuration_padding.vec 4AE38905
 cut 15-54 61-64 71-74 81-84 91-94 101-104 111-124 131-144 151-174 181-194 201-204 211-229
 cut 277-281 302-321 328-411 418-431 438-461 468-481 488-491 498-516 536-568 584-588
 
-vector v7/hardware/hardware_genuine_ev1_2k_create_application_parameters.vec 1000
+vector v7/hardware/hardware_genuine_ev1_2k_create_application_parameters.vec 4E76E37C
 cut 15-146 166-198 213-283 298-522 542-565 575-1000
 
-vector v7/hardware/hardware_genuine_ev1_2k_create_file_parameters.vec 1317
+vector v7/hardware/hardware_genuine_ev1_2k_create_file_parameters.vec 53E7C4F4
 cut 375-440 474-484 496-550 578-610 622-632 644-764 776-830 837-847 859-1001 1046-1122
 cut 1165-1317
 
-vector v7/hardware/hardware_genuine_ev1_2k_file_settings.vec 3134
+vector v7/hardware/hardware_genuine_ev1_2k_file_settings.vec 3FA7935B
 cut 15-19 32-170 183-306 344-462 495-618 651-774 807-888 896-950 963-1044 1052-1106 1119-1242
 cut 1275-1356 1364-1418 1431-1512 1520-1574 1587-1710 1743-1866 1899-1980 1988-2042 2055-2136
 cut 2144-2198 2211-2292 2300-2354 2367-2448 2456-2510 2523-2604 2612-2666 2679-2760 2768-2822
 cut 2835-2916 2924-2978 2991-3072 3080-3134
 
-vector v7/hardware/hardware_genuine_ev1_2k_file_settings_by_key.vec 2958
+vector v7/hardware/hardware_genuine_ev1_2k_file_settings_by_key.vec F4AF1332
 cut 15-19 36-63 85-119 127-156 181-208 230-236 251-264 272-301 319-353 375-381 396-409 417-437
 cut 441-446 471-605 616-750 765-799 821-827 842-855 863-906 917-944 966-972 987-1000 1008-1028
 cut 1032-1037 1062-1089 1111-1117 1125-1145 1153-1182 1200-1327 1335-1341 1345-1365 1373-1486
@@ -58,21 +58,21 @@ cut 1791-1825 1847-1853 1868-1881 1889-1932 1936-1942 1950-2077 2081-2087 2095-2
 cut 2293-2299 2307-2327 2335-2378 2382-2416 2438-2444 2452-2472 2480-2523 2527-2561 2583-2589
 cut 2597-2617 2625-2668 2672-2799 2807-2813 2817-2823 2831-2958
 
-vector v7/hardware/hardware_genuine_ev1_2k_format_disabled.vec 653
+vector v7/hardware/hardware_genuine_ev1_2k_format_disabled.vec 24F8F1D2
 cut 17-34 58-128 138-165 185-194 204-213 223-242 259-266 348-356 407-415 449-465 496-535
 cut 566-605
 
-vector v7/hardware/hardware_genuine_ev1_2k_free_memory.vec 1761
+vector v7/hardware/hardware_genuine_ev1_2k_free_memory.vec ECA5DD0E
 cut 16-225 241-615 631-645 662-709 742-1461 1553-1569 1587-1620
 
-vector v7/hardware/hardware_genuine_ev1_2k_iso_authentication.vec 1134
+vector v7/hardware/hardware_genuine_ev1_2k_iso_authentication.vec 34463E98
 cut 16-20 28-48 142-219 250-266 295-301 309-316 324-350 368-374 380-384 397-435 553-638
 cut 647-753 766-876 916-921 958-1007 1016-1122 1133-1134
 
-vector v7/hardware/hardware_genuine_ev1_2k_iso_card_key_types.vec 184
+vector v7/hardware/hardware_genuine_ev1_2k_iso_card_key_types.vec 30284BB7
 cut 21-36 92-96 131-141 153-172 181-184
 
-vector v7/hardware/hardware_genuine_ev1_2k_iso_commands.vec 4468
+vector v7/hardware/hardware_genuine_ev1_2k_iso_commands.vec 25BFA449
 cut 15-19 44-51 68-71 84-115 124-155 164-175 188-195 204-235 244-275 284-291 308-315 324-355
 cut 364-395 408-419 428-455 464-495 504-539 548-559 564-595 604-635 648-659 668-679 684-715
 cut 724-755 768-779 788-799 804-835 844-875 888-899 904-911 916-935 944-975 984-1015 1024-1055
@@ -81,22 +81,22 @@ cut 1813-1820 1829-1836 1901-1908 1949-1964 1973-2132 2145-2148 2157-2184 2193-2
 cut 2265-2284 2293-2313 2320-2343 2347-2355 2380-2394 2401-2418 2686-2687 2774-2775 2990-2993
 cut 3462-3465 3638-3641 3766-3769 3774-3777 3954-3957 4246-4246
 
-vector v7/hardware/hardware_genuine_ev1_2k_iso_dep_blocks.vec 2355
+vector v7/hardware/hardware_genuine_ev1_2k_iso_dep_blocks.vec 2FE8E3EF
 cut 17-21 118-128 140-205 326-418 429-1223 1229-1688 1695-1716 1733-1793 1799-1899 1907-1910
 cut 1922-1928 1933-1987 1999-2003 2010-2064 2070-2097 2105-2108 2114-2119 2127-2218 2224-2236
 cut 2248-2257 2270-2276 2283-2292 2301-2305 2328-2335 2344-2355
 
-vector v7/hardware/hardware_genuine_ev1_2k_iso_file_ids.vec 1173
+vector v7/hardware/hardware_genuine_ev1_2k_iso_file_ids.vec 09E4AA54
 cut 16-20 51-55 71-156 198-237 243-434 475-499 535-762 803-807 813-827 867-1055 1061-1070
 cut 1076-1090 1125-1173
 
-vector v7/hardware/hardware_genuine_ev1_2k_iso_key_numbers.vec 875
+vector v7/hardware/hardware_genuine_ev1_2k_iso_key_numbers.vec 19C02574
 cut 16-20 33-60 117-178 220-230 256-331 346-445 471-602 621-660 692-781 818-823 831-875
 
-vector v7/hardware/hardware_genuine_ev1_2k_iso_names.vec 485
+vector v7/hardware/hardware_genuine_ev1_2k_iso_names.vec C7C9C992
 cut 16-20 65-78 86-92 100-113 135-141 172-181 252-447 456-463 472-479 484-485
 
-vector v7/hardware/hardware_genuine_ev1_2k_iso_read_end.vec 3158
+vector v7/hardware/hardware_genuine_ev1_2k_iso_read_end.vec 62F7DBDE
 cut 16-20 49-72 79-99 112-144 148-162 166-204 208-222 229-252 259-264 268-282 286-324 328-342
 cut 349-369 379-399 409-429 436-453 460-470 485-502 506-508 515-535 545-562 566-568 575-598
 cut 605-652 656-658 665-685 695-712 716-718 725-739 743-772 785-805 815-832 836-838 845-865
@@ -108,12 +108,13 @@ cut 2463-2474 2487-2516 2523-2540 2553-2558 2565-2600 2613-2618 2625-2660 2673-2
 cut 2733-2738 2745-2792 2805-2876 2883-2900 2913-2918 2925-2960 2973-2996 3003-3020 3027-3056
 cut 3063-3074 3087-3110 3117-3143 3147-3152
 
-vector v7/hardware/hardware_genuine_ev1_2k_iso_writes.vec 1577
+vector v7/hardware/hardware_genuine_ev1_2k_iso_writes.vec F248875C
 cut 16-20 48-52 68-92 108-112 128-137 158-162 168-172 188-212 218-247 253-272 278-307 313-332
-cut 338-367 373-382 398-462 483-492 498-522 533-552 558-587 623-632 648-662 668-682 698-712
-cut 728-757 763-782 788-817 823-842 848-877 883-902 1010-1043 1146-1179 1350-1451 1575-1577
+cut 338-367 373-382 398-462 483-492 498-522 533-552 558-577 583-592 623-632 648-662 668-682
+cut 698-712 728-757 763-782 788-817 823-842 848-877 883-902 1010-1043 1146-1179 1350-1451
+cut 1575-1577
 
-vector v7/hardware/hardware_genuine_ev1_2k_key_changes.vec 2691
+vector v7/hardware/hardware_genuine_ev1_2k_key_changes.vec 624C11BA
 cut 16-20 34-44 52-56 65-70 83-87 100-121 128-133 149-229 241-246 277-359 371-394 407-554
 cut 566-571 578-684 703-713 721-725 752-811 818-827 839-968 975-980 999-1004 1011-1016
 cut 1023-1028 1040-1087 1105-1110 1117-1353 1365-1394 1403-1408 1421-1425 1438-1442 1455-1459
@@ -121,24 +122,24 @@ cut 1466-1471 1478-1480 1487-1632 1644-1655 1662-1685 1692-1697 1709-1714 1721-1
 cut 2034-2063 2072-2077 2084-2094 2107-2149 2156-2236 2248-2253 2260-2277 2284-2366 2378-2401
 cut 2408-2691
 
-vector v7/hardware/hardware_genuine_ev1_2k_key_settings.vec 2136
+vector v7/hardware/hardware_genuine_ev1_2k_key_settings.vec 46E52ED4
 cut 15-19 47-142 162-166 245-345 353-369 429-548 556-572 591-628 632-638 644-751 759-763
 cut 771-990 1039-1046 1095-1123 1177-1184 1262-1322 1371-1378 1400-1404 1410-1728 1855-1861
 cut 1872-1884 1924-1935 1941-1997 2003-2136
 
-vector v7/hardware/hardware_genuine_ev1_2k_login_errors.vec 771
+vector v7/hardware/hardware_genuine_ev1_2k_login_errors.vec 912C0D3D
 cut 16-20 29-48 52-64 68-79 83-160 196-379 406-573 593-668 675-677 694-753 761-771
 
-vector v7/hardware/hardware_genuine_ev1_2k_long_commands.vec 693
+vector v7/hardware/hardware_genuine_ev1_2k_long_commands.vec 551DD22B
 cut 17-21 33-172 219-230 237-291 319-329 342-445 478-526 545-630 645-649 672-676 683-693
 
-vector v7/hardware/hardware_genuine_ev1_2k_native_framing.vec 2391
+vector v7/hardware/hardware_genuine_ev1_2k_native_framing.vec A6EB1BA5
 cut 217-218 825-827 2108-2113 2126-2131 2219-2234 2243-2250 2264-2269 2349-2356
 
-vector v7/hardware/hardware_genuine_ev1_2k_picc_master_key.vec 248
+vector v7/hardware/hardware_genuine_ev1_2k_picc_master_key.vec FC3B01BB
 cut 27-35 52-67 84-94 118-144 150-176 182-199 216-248
 
-vector v7/hardware/hardware_genuine_ev1_2k_protected_transfers.vec 4923
+vector v7/hardware/hardware_genuine_ev1_2k_protected_transfers.vec E5BB72DA
 cut 16-20 42-101 185-191 206-226 234-240 262-268 290-296 332-341 362-402 486-506 514-548
 cut 570-576 612-651 662-671 766-786 794-828 850-881 919-943 955-961 980-997 1009-1019
 cut 1027-1037 1052-1055 1063-1073 1081-1177 1228-1234 1315-1353 1416-1422 1437-1457 1465-1471
@@ -147,38 +148,38 @@ cut 2075-2106 2144-2150 2162-2204 2234-2244 2252-2280 2306-2359 2367-2424 2540-2
 cut 2662-2682 2690-2763 2818-2855 2939-3054 3065-3132 3216-3278 3286-3317 3369-3375 3387-3411
 cut 3416-3422 3430-3447 3459-3469 3484-3505 3513-3523 3531-3642 3735-3744 3755-3784 3795-3803
 cut 3866-3872 3887-3907 3915-3988 4013-4022 4033-4052 4063-4080 4164-4265 4300-4357 4441-4454
-cut 4469-4556 4594-4600 4612-4636 4655-4672 4684-4694 4709-4730 4738-4748 4756-4874
+cut 4469-4556 4594-4600 4612-4636 4648-4672 4691-4694 4702-4730 4745-4748 4756-4874
 
-vector v7/hardware/hardware_genuine_ev1_2k_random_uid.vec 331
+vector v7/hardware/hardware_genuine_ev1_2k_random_uid.vec CF415944
 cut 57-82 91-98 109-134 147-292 302-331
 
-vector v7/hardware/hardware_genuine_ev1_2k_read_record_on_data_file.vec 755
+vector v7/hardware/hardware_genuine_ev1_2k_read_record_on_data_file.vec 00FDBA5F
 cut 16-20 75-89 112-163 186-200 223-237 260-274 297-307 312-347 369-383 406-420 442-456
 cut 479-493 515-529 552-603 626-640 677-687 711-721 745-755
 
-vector v7/hardware/hardware_genuine_ev1_2k_records.vec 1057
+vector v7/hardware/hardware_genuine_ev1_2k_records.vec 13D0A3A9
 cut 16-256 600-981
 
-vector v7/hardware/hardware_genuine_ev1_2k_transaction_survival.vec 846
+vector v7/hardware/hardware_genuine_ev1_2k_transaction_survival.vec 91FD99AC
 cut 170-199 270-294 341-409 433-455 525-547 571-593
 
-vector v7/hardware/hardware_genuine_ev1_2k_values.vec 1110
-cut 289-1110
+vector v7/hardware/hardware_genuine_ev1_2k_values.vec 57B02F65
+cut 15-562 700-836
 
-vector v7/hardware/hardware_genuine_ev1_2k_wrapped_apdu_errors.vec 170
+vector v7/hardware/hardware_genuine_ev1_2k_wrapped_apdu_errors.vec 4915EE4B
 cut 30-32 42-53 63-65 69-71 75-77 81-86 93-101 117-128 135-140 162-164
 
-vector v7/hardware/hardware_physical_ev1_8k_protected_transfers.vec 186
+vector v7/hardware/hardware_physical_ev1_8k_protected_transfers.vec 8E808292
 cut 20-24
 
-vector v7/hardware/hardware_physical_ev3_8k_create_file_rights.vec 578
+vector v7/hardware/hardware_physical_ev3_8k_create_file_rights.vec 14C60F7B
 cut 20-24
 
-vector v7/hardware/hardware_physical_ev3_8k_lifecycle_run1.vec 164
+vector v7/hardware/hardware_physical_ev3_8k_lifecycle_run1.vec EE94FF7C
 cut 17-34 49-58 101-114 122-131 144-149
 
-vector v7/hardware/hardware_physical_ev3_8k_lifecycle_run2.vec 164
+vector v7/hardware/hardware_physical_ev3_8k_lifecycle_run2.vec A57D854D
 cut all
 
-vector v7/hardware/hardware_physical_ev3_8k_lifecycle_run3.vec 164
+vector v7/hardware/hardware_physical_ev3_8k_lifecycle_run3.vec CD52F8D7
 cut all

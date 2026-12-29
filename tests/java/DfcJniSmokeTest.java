@@ -27,8 +27,7 @@ public final class DfcJniSmokeTest {
     DfcCredential reparsed = DfcCredentialCodec.parse(credential.writeText());
     check(credential.equals(reparsed), "credential text round-trip");
     check(DfcLibrary.abiVersion() == DfcLibrary.requiredAbiVersion(), "ABI version");
-    check(DfcLibrary.requiredAbiVersion() == OPTIONAL_FIELDS_ABI,
-        "optional fields ABI version");
+    check(DfcLibrary.requiredAbiVersion() == OPTIONAL_FIELDS_ABI, "optional fields ABI version");
     check(DfcLibrary.capabilities() != 0, "capabilities");
     DfcCapabilities capabilities = DfcLibrary.capabilityReport();
     check(capabilities.buildRole() == DfcCapabilities.BuildRole.SIMULATOR, "typed build role");

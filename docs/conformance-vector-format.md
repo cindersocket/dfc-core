@@ -193,9 +193,9 @@ and the Android tests on a simulated phone, replay shorter plans.
 `tests/vectors/desfire/cut-points.txt` lists the lines each plan leaves out:
 
 ```text
-vector v7/hardware/hardware_genuine_ev1_2k_values.vec 1200   # the vector and its length
-cut 40-310 402-466                                           # lines to leave out
-cut all                                                      # or no plan at all
+vector v7/hardware/hardware_genuine_ev1_2k_values.vec 7A20C1F4   # the vector and its CRC-32
+cut 40-310 402-466                                               # lines to leave out
+cut all                                                          # or no plan at all
 ```
 
 It is an index beside the vectors, so no capture is changed. A cut always removes whole
@@ -205,6 +205,10 @@ the command, its status and the branches of the core that the step went through.
 
 After adding a long vector, run `scripts/find-cut-points.py`, which finds the cuts and
 regenerates the plans. A vector that changed since then fails the export until it has run.
+With `--check` it only confirms that every behavior is still in a plan, which CI does.
+
+Branches do not tell values apart. `PINNED` in that script lists activations that are kept
+because only their values show a bug that a mutation test of the core planted.
 
 Two vectors are skipped by every binding, with the reason in the plan:
 `set-model` and `roll-model-key-set` edit the model in place, which no binding
