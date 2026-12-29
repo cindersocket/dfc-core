@@ -1,0 +1,53 @@
+name: EV3 8K Proxmark3 hardware 040102 hw02 ridvc locked08 proximity rounds 7+1
+case-id: hardware-physical-ev3-8k-pm3-hw02-ridvc-locked08-rounds-2-7
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 047F4C9A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 047F4C9A9A1190
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+picc-format-disabled: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 08AE0B0E ATQA 0304 SAK 20 ATS 067577810280
+inject-random AE0B0E
+scan
+exchange native-apdu 906A000000 => 910B
+field-off
+# Proxmark3 reader UID 08B99464 ATQA 0304 SAK 20 ATS 067577810280
+inject-random B99464
+scan
+inject-random 661F5B350B1045D5B3B871EC5175CD45
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520661F5B350B1045D5B3B871EC5175CD45DB5FBFC91EC64E77468A5694119915A49000
+exchange iso-apdu 0082000008C288CCFA95D3F16A => 9000
+exchange native-apdu 906A000000 => 9100
+inject-random 02E468BA810DD883
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F2000008070001020304050600 => 02E468BA810DD89190
+exchange native-apdu 90F2000002010700 => 839190
+exchange native-apdu 90FD00000824211EA57C1B3B9900 => A0F9EF42A1074C989190
+exchange native-apdu 906A000000 => 9100
+inject-random 0BE2A4E4605186BFAB1BA0508EE6B84A
+inject-random 327A89D8
+exchange native-apdu 9071000002000000 => 4C59D9140FC335853867884BA6E058A791AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F47344614AA22D9A227DCA4EC100B335BFE0B6000 => D47A3D3AD31970B38C45368CF16C06419406E589838282AA173928C79984F36A9100
+exchange native-apdu 90510000083614B90870F5FE8100 => 01C803A3871CF9521099152351355D77B77088E33C417F429100
+exchange native-apdu 90450000089F4652A71D7CA3F400 => 0F812F4F4688ED1B2C439100

@@ -1,0 +1,45 @@
+name: EV3 8K Proxmark3 hardware 040102 dual application backup writes, reselect and independent readback
+case-id: hardware-physical-ev3-8k-pm3-hw02-pcsc-dual-reselect
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: auth-iso,ev2-secure-messaging,auth-aes,backup-files
+uid: 047F4C9A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F8300 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CB0000070000EEEE10000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B4C5D60F8300 => 9100
+exchange native-apdu 905A000003B4C5D600 => 9100
+exchange native-apdu 90CB0000070000EEEE10000000 => 9100
+exchange native-apdu 905A000006B1C2D3B4C5D600 => 9100
+inject-random 319010845A37C10452C02569FE120093
+inject-random 377172DF
+exchange native-apdu 9071000002000000 => D422BE5F06222DBFC4AAFB62C8CB889991AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446CF39240337E178005DBF747538CA016F00 => 4685F0005FD53B65BE84CDE256A2E9888F31264BFDF6946C68D8D9F0DAEF86ED9100
+inject-random 5BC02F9DD0FFEA11F1F0D6E795AE4944
+exchange native-apdu 90770000018000 => 9AC26D77FF27A8535D1C69883E84A48391AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446BB3AE86434813BDD25B6A282B9EEE17600 => B38F83A35E53B02FC115362DF212F1199100
+exchange native-apdu 903D00000800000000010000A100 => 9100
+exchange native-apdu 903D00000880000000010000B200 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90BD0000070000000001000000 => 009100
+exchange native-apdu 905A000003B4C5D600 => 9100
+exchange native-apdu 90BD0000070000000001000000 => 009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random C2BB024424632BB6
+exchange native-apdu 901A0000010000 => 041456751464CBA791AF
+exchange native-apdu 90AF000010119BAB0771E8A8D8483E34B50C708CF000 => 0AE1CF9F63602B7D9100
+exchange native-apdu 90FC000000 => 109A0545C9D99C889100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100

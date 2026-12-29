@@ -1,0 +1,86 @@
+name: EV3 8K Proxmark3 hardware 040102 storage after backup allocation twice with application only then PICC format
+case-id: hardware-physical-ev3-8k-pm3-hw02-reuse-backup-application-only
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: auth-iso,backup-files
+uid: 047F4C9A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+field-off
+# Proxmark3 reader UID 047F4C9A9A1190 ATQA 0344 SAK 20 ATS 067577810280
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random D6EA80973C549409
+exchange native-apdu 901A0000010000 => B272A3774110E33591AF
+exchange native-apdu 90AF0000109E3B06778C3B87BBA84A6A96C2B8D6A700 => A964850EB04D6AC79100
+exchange native-apdu 9051000000 => FE0537A152D3243686507B52E2729E5C9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 0020009100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F8300 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 801F009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CB0000070100EEEE00040000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 6017009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random F1739CD77F6B919F
+exchange native-apdu 901A0000010000 => 7D56184E926316C891AF
+exchange native-apdu 90AF000010927EDB67E39F7E1192BF5B1F77F0590600 => 0D4067BDC1842C329100
+exchange native-apdu 90DA000003B1C2D300 => 1229A13343965DB79100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 6017009100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F8300 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 0017009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CB0000070100EEEE00040000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => E00E009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 2C2FA148035B3207
+exchange native-apdu 901A0000010000 => 75F549520BAAF88391AF
+exchange native-apdu 90AF0000108DC248A2EFD8857348D2F8CDD6BE55CB00 => DCAB2953AC1DEA0D9100
+exchange native-apdu 90DA000003B1C2D300 => 9A9956436EB338A09100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => E00E009100
+field-off
+# Proxmark3 reader UID 047F4C9A9A1190 ATQA 0344 SAK 20 ATS 067577810280
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random FC8945EEE19B4EE8
+exchange native-apdu 901A0000010000 => 8D918439D3F40E1591AF
+exchange native-apdu 90AF0000100BA43093475C3B551CB13D487F2541A900 => 26FC8A09DD127F449100
+exchange native-apdu 9051000000 => 0E627E8A63508ABCAE9CD9A55AD20F059100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => E00E009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 104EAEEAFD2B517C
+exchange native-apdu 901A0000010000 => CF5AC5D69052A9E491AF
+exchange native-apdu 90AF000010636229BF69A9DC0057C4DBBC2AB390EC00 => 450399AD360199649100
+exchange native-apdu 90FC000000 => 6F0A77CB5044D2FA9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+field-off
+# Proxmark3 reader UID 047F4C9A9A1190 ATQA 0344 SAK 20 ATS 067577810280
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 6A6C89BBB408556E
+exchange native-apdu 901A0000010000 => DDF1EA5F980BF81A91AF
+exchange native-apdu 90AF00001098EC6F7E1C5D699F1235198146D3EE1300 => D9FDD0202719C6739100
+exchange native-apdu 9051000000 => 2CB3AEA27D4C79AD78795EE01D6285B19100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 0020009100

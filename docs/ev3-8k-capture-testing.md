@@ -1,12 +1,12 @@
 # Testing the EV3 8K captures
 
-Run `make -C tests vectors` for normal regression testing. This includes 501
-of the 785 additions below. A captured refusal passes when the implementation
-reproduces it. The other 284 sessions have at least one unresolved difference.
+Run `make -C tests vectors` for normal regression testing. This includes 612
+of the 980 additions below. A captured refusal passes when the implementation
+reproduces it. The other 368 sessions have at least one unresolved difference.
 They retain the measured exchange and are excluded from default replay and
 plan export.
 
-Run all 785 from the repository root without a reader or a card.
+Run all 980 from the repository root without a reader or a card.
 
 ```sh
 make -C tests test_dfc_conformance_vectors_full_capacity
@@ -16,7 +16,7 @@ tests/test_dfc_conformance_vectors_full_capacity --include-nonreplayable \
   tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_*_original_session.vec
 ```
 
-At intake this exits 1 with 501 passes, 284 failures and no skips. Each
+At intake this exits 1 with 612 passes, 368 failures and no skips. Each
 session stops on its first mismatch. For example, isolate a chained backup
 write with the following command.
 
@@ -39,9 +39,10 @@ The number of failing sessions does not count independent defects.
 | 04BC5E32A02290, Proxmark3 | 91 | 58 | 33 |
 | 040D8832A02290, Proxmark3 | 60 | 30 | 30 |
 | 040C6F32A02290, Proxmark3 | 128 | 70 | 58 |
+| 047F4C9A9A1190, Proxmark3 | 195 | 111 | 84 |
 | 047D689A9A1190, earlier full sessions | 49 | 23 | 26 |
 
-All seven cards are EV3. Legacy modes here document compatibility on EV3.
+All eight cards are EV3. Legacy modes here document compatibility on EV3.
 The December 28 full sessions overlap previously checked-in excerpts.
 They preserve 39,807 exchanges, 1,853 frame exchanges and 626 expected
 errors. One additional archived session already had an identical transcript.
@@ -349,6 +350,54 @@ PICC format is permanently disabled. Virtual selection with installation
 identifier D2760000850100 is mandatory and proximity remains optional.
 Key settings are 0F81. The AES master, configuration, selection and
 proximity test keys use 16 zero bytes.
+
+## Comparing EV3 8K hardware identifiers
+
+Fob 047F4C9A9A1190 reported hardware `04010233001A05`. Its matched
+predecessors reported `04010133001A05`. Both reported software
+`04010103001A05`. These identifiers alone do not establish silicon revisions.
+
+The [comparison CSV](ev3-hardware-comparison.csv) pairs 195 new sessions
+with their earlier fixtures in `tests/vectors/desfire/v7/hardware/`.
+All new captures used Proxmark3. The `hw02_pcsc_` suffix identifies cases
+originally recorded over PC/SC. The new log contains 10,095 exchanges and
+76 frame exchanges. Its SHA-256 is
+`5c06ad55b3f67d66618c9e245294bde228c98efb888c01d89f4ce5ed651c781b`.
+
+* Compare each pair from the first exchange through the end of the older
+  capture. The new sessions include 216 additional steps for cleanup.
+  All 9,955 aligned steps matched on transport type, opcode, request and
+  reply lengths and status where present. Native proximity round data
+  has no status byte. Raw frame pairs matched byte for byte.
+* 4,292 aligned requests and replies matched byte for byte, including
+  394 plain free-memory reads. Identity, random challenges and protected
+  traffic can differ. The CSV counts exchanges only, excluding time
+  directives and silence. Of 195 pairs, 194 had the same replay
+  result. The 84 retained sessions stop at 43 response mismatches,
+  21 transport errors (code 4) and 20 reader rejections.
+* Standard files fit 8,032 bytes and backup files fit 4,000. Linear and
+  cyclic files fit 125 records of 64 bytes. Each next increment failed.
+  The interrupted-write cases cover both file types at four RF cut points.
+* All nine 50 ms commits succeeded. After 3,200 ms the reader saw no
+  reply in all nine cases. The captures mark silence in comments and
+  preserve the subsequent readbacks.
+* The [delay measurements](ev3-proximity-delays.csv) add 152 rounds
+  across 48 traces with verified CRCs. Median native and wrapped delays
+  were 710.6 and 713.0 µs respectively, compared with 710.6 and 714.2 µs on
+  040C6F32A02290. These are observations from the reader setup.
+
+The one replay difference occurred in the native 7+1 proximity check
+with prefix 80 and format disabled. The [earlier reply](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked80_native_rounds_2_7.vec)
+started with 90 and passed replay. The [new reply](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked80_native_rounds_2_7.vec)
+started with E9 and the replay reader rejected it. Both physical checks
+completed with status 90. The first byte of the round is random data.
+This pair alone cannot establish a hardware difference.
+
+After permanent format disable, format returned 911C and the encrypted
+backup still read 12345678. The final directory was empty with 1,984
+bytes free. Random ID uses prefix 08. Mandatory virtual selection,
+optional proximity, installation identifier and test keys match the
+preceding fob.
 
 ### Replay examples for all 16 starting configurations
 
