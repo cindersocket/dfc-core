@@ -587,11 +587,9 @@ void dfc_emulator_command_get_file_ids(DfcEmulator* emulator, DfcByteBuf* tx_buf
 
     DfcCredential* credential = emulator->credential;
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
-    for(size_t i = 0; i < credential->num_files; i++) {
-        if(credential->files[i].app_index == emulator->selected_app_index) {
-            dfc_bytebuf_append_byte(tx_buffer, credential->files[i].number);
-        }
-    }
+    for(DfcFile* file = NULL;
+        (file = dfc_credential_next_file_in_app(credential, emulator->selected_app_index, file));)
+        dfc_bytebuf_append_byte(tx_buffer, file->number);
 }
 
 void dfc_emulator_command_get_iso_file_ids(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
@@ -606,9 +604,10 @@ void dfc_emulator_command_get_iso_file_ids(DfcEmulator* emulator, DfcByteBuf* tx
     DfcCredential* credential = emulator->credential;
     uint8_t fids[DFC_MAX_FILES * 2];
     size_t fids_len = 0;
-    for(size_t i = 0; i < credential->num_files; i++) {
-        DfcFile* file = &credential->files[i];
-        if(file->app_index == emulator->selected_app_index && file->has_iso_file_id) {
+    for(DfcFile* file = NULL;
+        (file =
+             dfc_credential_next_file_in_app(credential, emulator->selected_app_index, file));) {
+        if(file->has_iso_file_id) {
             if(fids_len + 2 > sizeof(fids)) break;
             // LE 16-bit ISO file IDs (matches CreateStdDataFile optional FID).
             fids[fids_len++] = (uint8_t)(file->iso_file_id & 0xFF);
@@ -975,6 +974,19 @@ void dfc_emulator_command_change_file_settings(
         return;
     }
 
+    // Measured on a genuine EV1 (hardware_genuine_ev1_2k_file_settings.vec and
+    // _file_settings_by_key.vec): settings anyone may change are taken in plain only,
+    // logged in or not, and the others as exactly one enciphered block.
+    if(emulator->credential->card.generation == DfcGenerationEv1) {
+        size_t settings_len = 3;
+        if(!dfc_emulator_file_access_is_free(file, DfcFileAccessChange))
+            settings_len = dfc_block_size_for_cipher(emulator->secure_messaging->cipher);
+        if(apdu_len != 2 + settings_len) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
+            return;
+        }
+    }
+
     const uint8_t* body = apdu + 2;
     size_t body_len = apdu_len - 2;
     size_t clear_len = 0;
@@ -1181,8 +1193,7 @@ static void create_application(
         iso_file_id =
             (uint16_t)(apdu[optional_offset] | ((uint16_t)apdu[optional_offset + 1] << 8));
         // Reserved ISO file IDs must not name an application.
-        if(iso_file_id == 0x0000 || iso_file_id == 0x3F00 || iso_file_id == 0x3FFF ||
-           iso_file_id == 0xFFFF) {
+        if(!dfc_credential_can_hold_iso_file_id(credential, iso_file_id)) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
         }
@@ -1194,7 +1205,10 @@ static void create_application(
             df_name = apdu + optional_offset + 2;
             df_name_len = apdu_len - (optional_offset + 2);
             if(df_name_len > sizeof(((DfcApplication*)0)->iso_aid)) {
-                dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+                dfc_bytebuf_append_byte(
+                    tx_buffer,
+                    credential->card.generation == DfcGenerationEv1 ? DFC_STATUS_LENGTH_ERROR :
+                                                                      DFC_STATUS_PARAMETER_ERROR);
                 return;
             }
             if(iso_df_name_in_use(credential, df_name, df_name_len, replacement_index)) {
@@ -1264,6 +1278,8 @@ static void create_application(
     app->auth_commands =
         dfc_credential_default_auth_commands(key_settings_2, credential->card.generation) |
         (DFC_ENABLE_ISO7816_AUTH ? DFC_AUTH_COMMAND_ISO7816 : 0);
+    if(dfc_credential_has_default_key(credential))
+        dfc_credential_apply_default_key(credential, app);
     app->delete_with_app_master = delete_with_app_master;
 #if DFC_ENABLE_APPLICATION_CAPABILITY_DATA
     app->has_capability_data = has_application_capabilities;
@@ -1455,11 +1471,6 @@ void dfc_emulator_command_delete_application(
         dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationPicc, 0);
 }
 
-static bool file_iso_id_is_reserved(uint16_t iso_file_id) {
-    return iso_file_id == 0x0000 || iso_file_id == 0x3F00 || iso_file_id == 0x3FFF ||
-           iso_file_id == 0xFFFF;
-}
-
 static bool
     file_iso_id_in_use(const DfcCredential* credential, size_t app_index, uint16_t iso_file_id) {
     for(size_t i = 0; i < credential->num_files; i++) {
@@ -1597,7 +1608,7 @@ void dfc_emulator_command_create_std_data_file(
             return;
         }
         iso_file_id = (uint16_t)(apdu[2] | ((uint16_t)apdu[3] << 8));
-        if(file_iso_id_is_reserved(iso_file_id)) {
+        if(!dfc_credential_can_hold_iso_file_id(credential, iso_file_id)) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
         }
@@ -1668,7 +1679,8 @@ void dfc_emulator_command_create_std_data_file(
     file->comm_settings = comm_settings;
     file->access_rights = access_rights;
     if(has_iso_file_id) {
-        file->has_iso_file_id = true;
+        // An EV1 takes 0000 and then treats the file as one without an identifier.
+        file->has_iso_file_id = iso_file_id != 0;
         file->iso_file_id = iso_file_id;
     }
     if(!dfc_file_set_data_size(credential, file, file_size)) {
@@ -1719,7 +1731,7 @@ void dfc_emulator_command_create_record_file(
             return;
         }
         iso_file_id = (uint16_t)(apdu[2] | ((uint16_t)apdu[3] << 8));
-        if(file_iso_id_is_reserved(iso_file_id)) {
+        if(!dfc_credential_can_hold_iso_file_id(credential, iso_file_id)) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
         }
@@ -1771,7 +1783,8 @@ void dfc_emulator_command_create_record_file(
     file->state.record.max_records = max_records;
     file->state.record.count = 0;
     if(has_iso_file_id) {
-        file->has_iso_file_id = true;
+        // An EV1 takes 0000 and then treats the file as one without an identifier.
+        file->has_iso_file_id = iso_file_id != 0;
         file->iso_file_id = iso_file_id;
     }
     if(!dfc_file_resize(credential, file, (size_t)allocation)) {
@@ -1851,6 +1864,14 @@ void dfc_emulator_command_delete_file(
     if(!require_create_delete_access(emulator, tx_buffer)) return;
 
     uint8_t file_no = apdu[1];
+    dfc_bytebuf_append_byte(
+        tx_buffer,
+        dfc_emulator_delete_file(emulator, file_no) ?
+            DFC_STATUS_OK :
+            dfc_emulator_file_lookup_failure_status(file_no, false));
+}
+
+bool dfc_emulator_delete_file(DfcEmulator* emulator, uint8_t file_no) {
     DfcFile* file = dfc_credential_find_file_in_app(
         emulator->credential, emulator->selected_app_index, file_no);
     bool deletes_transaction_mac = file && file->type == DFC_FILE_TYPE_TRANSACTION_MAC;
@@ -1864,11 +1885,9 @@ void dfc_emulator_command_delete_file(
     if(dfc_credential_delete_file(emulator->credential, emulator->selected_app_index, file_no)) {
         dfc_emulator_transaction_snapshot_note_persistent_change(emulator);
         dfc_credential_mark_dirty(emulator->credential);
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
-        return;
+        return true;
     }
-
-    dfc_bytebuf_append_byte(tx_buffer, dfc_emulator_file_lookup_failure_status(file_no, false));
+    return false;
 }
 
 #if DFC_ENABLE_TRANSACTION_MAC

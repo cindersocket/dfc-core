@@ -36,6 +36,17 @@ version, and the third the card. In binary, the type is field `80` of component
 Files of versions 4 through 7 always hold a DESFire card. A type that a reader does
 not know is reported as unsupported, together with its value.
 
+## DESFire cards
+
+Two things differ from version 7:
+
+- `PICC Default Key` is the key that new applications start with: 24 octets of key
+  and one of key version. In text it follows `PICC Format Disabled`. In binary it is
+  field `91` of component `A2`, the last one. The factory default, all zero, is
+  never written, and a file that spells it out is malformed.
+- The ISO identifiers `0000`, `3F00`, `3FFF` and `FFFF` are valid on an EV1, which
+  takes any identifier. Other cards still refuse them.
+
 ## MIFARE cards
 
 `dfc_mifare_file.h` and `dfc_mifare_text.h` read and write them. A decoded

@@ -141,6 +141,9 @@ typedef union {
 
 typedef struct {
     uint8_t app_index;
+    // EV1 only: place in the application, counted from 1. 0 until a file is
+    // created or deleted there; the array order counts until then. Not saved.
+    uint8_t slot;
     // Slice into DfcCredential.file_pool holding the known contents.
     DfcFilePoolSize data_offset;
     DfcFilePoolSize data_len;
@@ -339,6 +342,9 @@ typedef struct {
     // Selects the legacy 0x80 prefix instead of the ISO-compatible 0x08 prefix.
     bool picc_random_id_legacy;
     bool picc_format_disabled;
+    // What every key of a new application starts with, key first and then its
+    // version. All zero unless SetConfiguration changed it.
+    uint8_t picc_default_key[DFC_DEFAULT_KEY_LENGTH];
     uint8_t picc_ats[DFC_PICC_ATS_MAX];
     bool picc_has_sak;
     uint8_t picc_sak;
@@ -422,6 +428,9 @@ bool dfc_credential_init_blank(DfcCredential* dfc_credential);
 uint8_t dfc_credential_default_auth_commands(uint8_t key_settings_2, DfcGeneration generation);
 uint8_t dfc_credential_possible_auth_commands(uint8_t key_settings_2, DfcGeneration generation);
 uint8_t dfc_credential_compiled_auth_commands(void);
+// The logins a card takes for its own key when it says nothing else.
+uint8_t
+    dfc_credential_default_picc_auth_commands(uint8_t key_settings_2, DfcGeneration generation);
 uint8_t dfc_credential_picc_auth_commands(const DfcCredential* credential);
 uint8_t
     dfc_credential_app_auth_commands(const DfcCredential* credential, const DfcApplication* app);
@@ -473,12 +482,21 @@ DfcFile*
     dfc_credential_find_file_in_app(DfcCredential* credential, size_t app_index, uint8_t number);
 DfcFile* dfc_credential_create_file(DfcCredential* credential, size_t app_index, uint8_t number);
 bool dfc_credential_delete_file(DfcCredential* credential, size_t app_index, uint8_t number);
+// The file listed after `after` in an application, or the first one for NULL.
+DfcFile*
+    dfc_credential_next_file_in_app(DfcCredential* credential, size_t app_index, DfcFile* after);
 size_t dfc_credential_count_files_in_app(const DfcCredential* credential, size_t app_index);
 
 // Shared-pool helpers for key material. `application` selects an application;
 // NULL selects the PICC record. Reset clears an application to a blank state
 // with no pool slice, and is what callers use in place of a bare memset.
 void dfc_credential_reset_application(DfcApplication* application);
+bool dfc_credential_has_default_key(const DfcCredential* credential);
+// Gives every key of an application the default key and its version.
+void dfc_credential_apply_default_key(DfcCredential* credential, DfcApplication* application);
+// Whether a card of this generation can hold the ISO identifier. An EV1 takes the ones
+// that newer cards reserve (measured).
+bool dfc_credential_can_hold_iso_file_id(const DfcCredential* credential, uint16_t value);
 uint8_t* dfc_credential_key(DfcCredential* credential, DfcApplication* application, size_t slot);
 const uint8_t* dfc_credential_key_const(
     const DfcCredential* credential,

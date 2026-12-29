@@ -23,6 +23,10 @@ from the same bug. The rule, as measured on genuine EV3 silicon:
   response chain, or is ignored if none is pending. An R(NAK) with the other
   number is answered by an R(ACK) with the card's last number.
 
+A genuine EV1 differs. It ignores an I-block that does not carry its own next
+number, its last block right after RATS is an R(ACK) numbered 1, and an R(ACK)
+it sends in answer to an R(NAK) becomes its last block. It answers PPS.
+
 Every frame-exchange step in every vector, physical or synthetic, must follow
 the model. A synthetic vector that contradicts it is wrong, because the
 physical traces are what pin the rule.
@@ -79,9 +83,15 @@ def check_vector(path: Path, root: Path = VECTOR_ROOT) -> list[str]:
     card_bn = 0
     last_sent: list[int | None] = []
     chain_pending = False
+    ev1 = False
+    replayable = True
     for number, raw in enumerate(path.read_text().splitlines(), start=1):
         line = raw.strip()
         where = f"{path.relative_to(root)}:{number}"
+        if line.replace(" ", "") == "picc-generation:EV1":
+            ev1 = True
+        if line.replace(" ", "") == "replayable:false":
+            replayable = False
         if line.startswith(("scan", "field-off")):
             active = False
             continue
@@ -111,11 +121,18 @@ def check_vector(path: Path, root: Path = VECTOR_ROOT) -> list[str]:
                     errors.append(f"{where}: a repeated RATS in an active session is ignored")
                 continue
             active, card_bn, chain_pending = True, 0, False
-            last_sent = [0x02 | 1]  # empty I-block, number 1
+            # An empty I-block numbered 1, or an R(ACK) on an EV1
+            last_sent = [(0xA2 if ev1 else 0x02) | 1]
+            # Only an EV1 refuses a RATS, and then hears nothing else.
+            active = not (ev1 and silent)
             continue
         if not active:
             continue
         kind = block_type(request[0])
+        if ev1 and request[0] & 0xF0 == 0xD0:
+            if response and not same(response, [request[0]]):
+                errors.append(f"{where}: PPS must be answered with its first octet")
+            continue
         if kind == S_BLOCK:
             if request[0] & 0xF7 == 0xC2:
                 # DESELECT ends the activation only if the card answered it. A
@@ -126,6 +143,10 @@ def check_vector(path: Path, root: Path = VECTOR_ROOT) -> list[str]:
                     active = False
             elif response:
                 errors.append(f"{where}: only DESELECT is answered among S-blocks")
+            continue
+        if response and response[0] == 0xF2 and not replayable:
+            # The card asks for more time. Nothing here follows such an exchange.
+            active = False
             continue
         if response and response[0] is None:
             errors.append(f"{where}: the first response octet may not be a wildcard")
@@ -159,6 +180,8 @@ def check_vector(path: Path, root: Path = VECTOR_ROOT) -> list[str]:
                 errors.append(f"{where}: a chained request fragment must be answered by R(ACK)")
             if not reader_chains and block_type(first) != I_BLOCK:
                 errors.append(f"{where}: a complete request must be answered by an I-block")
+            if ev1 and (request[0] & 1) != card_bn:
+                errors.append(f"{where}: an EV1 ignores a block that is not numbered {card_bn}")
             if (first & 1) != card_bn:
                 errors.append(
                     f"{where}: request {request[:2].hex()} -> {first:02x}, "
@@ -181,6 +204,8 @@ def check_vector(path: Path, root: Path = VECTOR_ROOT) -> list[str]:
                     errors.append(
                         f"{where}: R(NAK) must be answered by R(ACK) with number {last_bn}"
                     )
+                if ev1 and response:
+                    last_sent = response
             elif chain_pending:
                 if response:
                     if block_type(response[0]) != I_BLOCK or (response[0] & 1) != card_bn:

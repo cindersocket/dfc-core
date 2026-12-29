@@ -139,6 +139,8 @@ bool dfc_tlv_fields(DfcTlvSlice body, const uint8_t* order, size_t order_len, Df
     out->base = body.p;
     out->order = order;
     out->count = (uint8_t)order_len;
+    for(size_t i = 0; i < order_len; i++)
+        out->encoded_offset[i] = DFC_TLV_FIELD_ABSENT;
 
     size_t cursor = 0;
     DfcTlv tlv = {0};
@@ -153,13 +155,10 @@ bool dfc_tlv_fields(DfcTlvSlice body, const uint8_t* order, size_t order_len, Df
             }
         }
         if(idx == order_len) return false; // unknown tag: no extensions in v3
-        uint32_t bit = UINT32_C(1) << idx;
-        if(out->present & bit) return false; // duplicate
-        if(idx < cursor) return false; // out of declaration order
+        if(idx < cursor) return false; // duplicate or out of declaration order
         size_t offset = (size_t)(encoded - out->base);
-        if(offset > UINT16_MAX) return false;
+        if(offset >= DFC_TLV_FIELD_ABSENT) return false;
         cursor = idx + 1;
-        out->present |= bit;
         out->encoded_offset[idx] = (uint16_t)offset;
     }
     return true;
@@ -167,7 +166,7 @@ bool dfc_tlv_fields(DfcTlvSlice body, const uint8_t* order, size_t order_len, Df
 
 const uint8_t* dfc_tlv_find(const DfcTlvFields* f, uint8_t tag) {
     for(size_t i = 0; i < f->count; i++) {
-        if(f->order[i] == tag && (f->present & (UINT32_C(1) << i)))
+        if(f->order[i] == tag && f->encoded_offset[i] != DFC_TLV_FIELD_ABSENT)
             return f->base + f->encoded_offset[i];
     }
     return NULL;

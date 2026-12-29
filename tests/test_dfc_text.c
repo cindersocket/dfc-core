@@ -16,7 +16,11 @@ static void log_detail(const DfcTextError* detail) {
 
 static void assert_written_current(const char* output) {
     munit_assert_not_null(strstr(output, "Version: 8\n"));
-    munit_assert_not_null(strstr(output, "PICC Authentication Commands: D40, ISO\n"));
+    const bool ev1 = strstr(output, "Card Generation: EV1\n") != NULL;
+    munit_assert_not_null(strstr(
+        output,
+        ev1 ? "PICC Authentication Commands: D40, ISO, ISO7816\n" :
+              "PICC Authentication Commands: D40, ISO\n"));
     munit_assert_not_null(strstr(output, "Application 00 Authentication Commands: AES"));
     static DfcCredential decoded;
     static char again[DFC_TEXT_MAX_SIZE];
@@ -358,7 +362,7 @@ static MunitResult test_rejections(const MunitParameter params[], void* data) {
         mutate("PICC Key Count: 1", "PICC Key Count: 15", &detail), ==, DfcTextMalformed);
     munit_logf(MUNIT_LOG_INFO, "key count: line %u: %s", (unsigned)detail.line, detail.message);
 
-    // A reserved ISO file ID.
+    // An ISO file ID that newer cards reserve. This card is an EV1, which can hold it.
     munit_assert_int(
         mutate(
             "Application 00 File 00 Access Rights: EE EE\n",
@@ -366,8 +370,7 @@ static MunitResult test_rejections(const MunitParameter params[], void* data) {
             "Application 00 File 00 ISO File ID: 3F 00\n",
             &detail),
         ==,
-        DfcTextMalformed);
-    munit_logf(MUNIT_LOG_INFO, "reserved fid: line %u: %s", (unsigned)detail.line, detail.message);
+        DfcTextOk);
 
     munit_assert_int(
         mutate(

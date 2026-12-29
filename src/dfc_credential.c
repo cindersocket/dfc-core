@@ -64,9 +64,18 @@ uint8_t dfc_credential_default_auth_commands(uint8_t key_settings_2, DfcGenerati
            dfc_credential_compiled_auth_commands();
 }
 
+uint8_t
+    dfc_credential_default_picc_auth_commands(uint8_t key_settings_2, DfcGeneration generation) {
+    uint8_t commands = dfc_credential_default_auth_commands(key_settings_2, generation);
+    // A genuine EV1 always takes the ISO login for the card's own key.
+    if(generation == DfcGenerationEv1)
+        commands |= DFC_AUTH_COMMAND_ISO7816 & dfc_credential_compiled_auth_commands();
+    return commands;
+}
+
 uint8_t dfc_credential_picc_auth_commands(const DfcCredential* credential) {
     if(credential->picc_has_auth_commands) return credential->picc_auth_commands;
-    return dfc_credential_default_auth_commands(
+    return dfc_credential_default_picc_auth_commands(
         credential->picc_key_settings_2, credential->card.generation);
 }
 
@@ -367,13 +376,53 @@ DfcFile*
     return NULL;
 }
 
+// Measured on a genuine EV1 (hardware_genuine_ev1_2k_iso_file_ids.vec): a new
+// file takes the first place a deleted one left, and lists follow the places.
+static void number_file_slots(DfcCredential* credential, size_t app_index) {
+    if(credential->card.generation != DfcGenerationEv1) return;
+    uint8_t slot = 0;
+    for(size_t i = 0; i < credential->num_files; i++) {
+        DfcFile* file = &credential->files[i];
+        if(file->app_index != app_index) continue;
+        if(file->slot != 0) return;
+        file->slot = ++slot;
+    }
+}
+
+static uint8_t first_free_file_slot(const DfcCredential* credential, size_t app_index) {
+    if(credential->card.generation != DfcGenerationEv1) return 0;
+    for(uint8_t slot = 1;; slot++) {
+        bool used = false;
+        for(size_t i = 0; i < credential->num_files && !used; i++)
+            used = credential->files[i].app_index == app_index &&
+                   credential->files[i].slot == slot;
+        if(!used) return slot;
+    }
+}
+
+DfcFile*
+    dfc_credential_next_file_in_app(DfcCredential* credential, size_t app_index, DfcFile* after) {
+    DfcFile* next = NULL;
+    for(size_t i = 0; i < credential->num_files; i++) {
+        DfcFile* file = &credential->files[i];
+        if(file->app_index != app_index) continue;
+        if(after && (file->slot < after->slot || (file->slot == after->slot && file <= after)))
+            continue;
+        if(!next || file->slot < next->slot) next = file;
+    }
+    return next;
+}
+
 DfcFile* dfc_credential_create_file(DfcCredential* credential, size_t app_index, uint8_t number) {
     if(app_index >= credential->num_apps) return NULL;
     if(credential->num_files >= DFC_MAX_FILES) return NULL;
     if(dfc_credential_find_file_in_app(credential, app_index, number)) return NULL;
 
+    number_file_slots(credential, app_index);
+    uint8_t slot = first_free_file_slot(credential, app_index);
     DfcFile* file = &credential->files[credential->num_files++];
     memset(file, 0, sizeof(DfcFile));
+    file->slot = slot;
     file->app_index = (uint8_t)app_index;
     file->number = number;
     file->data_offset = DFC_FILE_POOL_NONE;
@@ -1066,8 +1115,19 @@ bool dfc_credential_roll_key_set(
     const uint8_t* active_type = dfc_credential_key_set_type_const(credential, app, 0);
     if(!active_type) return false;
     app->key_len = (uint8_t)dfc_key_set_type_length(*active_type);
+    const uint8_t old_key_settings_2 = app->key_settings_2;
     app->key_settings_2 = (uint8_t)((app->key_settings_2 & ~DFC_KEY_TYPE_MASK) |
                                     dfc_key_type_for_set_type(*active_type));
+    if(app->key_settings_2 != old_key_settings_2) {
+        // Keys of another type are used with other login commands.
+        app->auth_commands =
+            (app->auth_commands & DFC_AUTH_COMMAND_ISO7816) |
+            dfc_credential_default_auth_commands(app->key_settings_2, credential->card.generation);
+        if((app->preferred_auth_command & app->auth_commands) == 0) {
+            app->has_preferred_auth_command = false;
+            app->preferred_auth_command = 0;
+        }
+    }
     return true;
 }
 #endif
@@ -1097,7 +1157,29 @@ size_t dfc_credential_key_pool_free(const DfcCredential* credential) {
     return DFC_KEY_POOL_SIZE - credential->key_pool_used;
 }
 
+bool dfc_credential_has_default_key(const DfcCredential* credential) {
+    uint8_t any = 0;
+    for(size_t i = 0; i < sizeof(credential->picc_default_key); i++)
+        any |= credential->picc_default_key[i];
+    return any != 0;
+}
+
+// A genuine EV1 creates files and applications with any identifier
+// (hardware_genuine_ev1_2k_iso_file_ids.vec, _iso_names.vec).
+bool dfc_credential_can_hold_iso_file_id(const DfcCredential* credential, uint16_t value) {
+    return credential->card.generation == DfcGenerationEv1 || !dfc_iso_file_id_is_reserved(value);
+}
+
+void dfc_credential_apply_default_key(DfcCredential* credential, DfcApplication* application) {
+    for(size_t slot = 0; slot < application->num_keys; slot++) {
+        uint8_t* key = dfc_credential_key(credential, application, slot);
+        if(key) memcpy(key, credential->picc_default_key, application->key_len);
+        application->key_versions[slot] = credential->picc_default_key[DFC_MAX_KEY_LEN];
+    }
+}
+
 bool dfc_credential_delete_file(DfcCredential* credential, size_t app_index, uint8_t number) {
+    number_file_slots(credential, app_index);
     for(size_t i = 0; i < credential->num_files; i++) {
         if(credential->files[i].app_index == app_index && credential->files[i].number == number) {
             dfc_file_release(credential, &credential->files[i]);

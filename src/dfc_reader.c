@@ -178,10 +178,6 @@ size_t dfc_reader_challenge_length(uint8_t cipher, size_t key_len) {
 
 // ------------------------------------------------------------ crypto ---
 
-static size_t block_size(uint8_t cipher) {
-    return cipher == DFC_CMD_AUTHENTICATE_AES ? 16 : 8;
-}
-
 static bool cbc_encrypt(
     uint8_t cipher,
     const uint8_t* key,
@@ -539,7 +535,7 @@ static DfcReaderStatus step_authenticate_iso7816(
     size_t cap,
     size_t* out_len) {
     size_t challenge = ex->auth_challenge_len;
-    size_t block = block_size(ex->auth_cipher);
+    size_t block = dfc_block_size_for_cipher(ex->auth_cipher);
     if(ex->phase == PhaseStart) {
         const uint8_t apdu[IsoApduHeaderLength] = {
             DFC_ISO7816_CLA_STANDARD, DFC_ISO7816_INS_GET_CHALLENGE, 0, 0, (uint8_t)challenge};
@@ -663,7 +659,7 @@ static DfcReaderStatus step_authenticate(
     size_t cap,
     size_t* out_len) {
     uint8_t cipher = ex->auth_cipher;
-    size_t block = block_size(cipher);
+    size_t block = dfc_block_size_for_cipher(cipher);
     size_t challenge = ex->auth_challenge_len;
 
     if(ex->phase == PhaseStart) {
@@ -1008,7 +1004,7 @@ static size_t next_stream_emit_capacity(const DfcReaderExchange* exchange) {
     if(header_len > SIZE_MAX - wire_len) return SIZE_MAX;
     size_t frame_len = header_len + wire_len;
 
-    if(frame_len > command_frame_limit(exchange)) frame_len = command_frame_limit(exchange);
+    frame_len = DFC_MIN(frame_len, command_frame_limit(exchange));
     return emit_required_capacity(exchange, frame_len);
 }
 
@@ -1203,7 +1199,7 @@ static DfcReaderStatus
     if(ins == DFC_CMD_CHANGE_KEY) {
         // Clear key number, then a cryptogram already chained from the session
         // IV. Its last block is the IV the card continues from.
-        size_t block = block_size(session->sm.cipher);
+        size_t block = dfc_block_size_for_cipher(session->sm.cipher);
         if(command->data_len <= CHANGE_KEY_HEADER ||
            (command->data_len - CHANGE_KEY_HEADER) % block != 0) {
             return DfcReaderInvalid;
@@ -1981,7 +1977,7 @@ DfcReaderStatus dfc_reader_change_key_cryptogram(
     if(!session_is_ev1(session)) goto cleanup;
     if(aes_key) clear[cursor++] = new_version;
     uint8_t crc_head[2] = {DFC_CMD_CHANGE_KEY, key_no};
-    uint32_t crc = dfc_crc32_extend(0xFFFFFFFFu, crc_head, sizeof(crc_head));
+    uint32_t crc = dfc_crc32_extend(DFC_CRC32_INITIAL, crc_head, sizeof(crc_head));
     crc = dfc_crc32_extend(crc, clear, cursor);
     dfc_write_uint32_le(clear + cursor, crc);
     cursor += 4;
@@ -1989,7 +1985,7 @@ DfcReaderStatus dfc_reader_change_key_cryptogram(
         dfc_write_uint32_le(clear + cursor, dfc_crc32(stored, key_len));
         cursor += 4;
     }
-    size_t block = block_size(session->sm.cipher);
+    size_t block = dfc_block_size_for_cipher(session->sm.cipher);
     size_t padded = ((cursor + block - 1) / block) * block;
     *out_len = padded;
     if(!out) {

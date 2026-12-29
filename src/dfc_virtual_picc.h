@@ -51,6 +51,8 @@ typedef struct {
     uint8_t random_uid[DFC_RANDOM_UID_LEN];
     bool random_uid_valid;
     bool iso_dep_selected;
+    // An EV1 that heard anything but RATS waits for the next selection.
+    bool iso_dep_halted;
     uint8_t iso_dep_cid;
     // Reader frame budget after PCB and CRC, before CID and the card's INF cap.
     // Set by RATS; zero means the default (DFC_ISO_DEP_MAX_INF).
@@ -64,9 +66,10 @@ typedef struct {
     // its ordinary transmit buffer.
     bool pending_response_staged;
     uint8_t last_picc_block[DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE];
-    bool iso_file_selected;
+    bool iso_file_selected        : 1;
     // An ISO command selected the master file: decides an EV1's file-command errors.
-    bool iso_master_file_selected;
+    bool iso_master_file_selected : 1;
+    bool iso_challenge_given      : 1; // A GET CHALLENGE was answered since the activation.
 } DfcVirtualPiccSession;
 
 #if DFC_ENABLE_DESFIRE_EMULATOR

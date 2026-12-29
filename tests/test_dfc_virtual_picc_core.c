@@ -555,6 +555,7 @@ static MunitResult test_iso_command_aborts_incoming_native_write_chain(
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3;
     DfcFile* file = &credential.files[0];
     file->comm_settings = DFC_COMM_PLAIN;
     file->access_rights = 0xEEEE;
@@ -1049,6 +1050,7 @@ static MunitResult
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3; // whose block rules these are
     DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
     DfcVirtualPiccActivation activation;
     munit_assert_int(
@@ -1333,6 +1335,7 @@ static MunitResult test_empty_i_block_with_cid_uses_the_cards_own_number_and_ech
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3; // whose block rules these are
     DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
     DfcVirtualPiccActivation activation;
     munit_assert_int(
@@ -1435,6 +1438,7 @@ static MunitResult test_iso_dep_reader_chaining(const MunitParameter params[], v
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3; // whose block rules these are
     DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
     DfcVirtualPiccActivation activation;
     munit_assert_int(
@@ -2046,6 +2050,7 @@ static MunitResult
         munit_logf(MUNIT_LOG_INFO, "retry command boundary: %zu bytes", frame_len);
         DfcCredential credential;
         load_standard_credential(&credential);
+        credential.card.generation = DfcGenerationEv3; // whose block rules these are
         DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
         munit_assert_not_null(session);
         uint8_t response[8];
@@ -2247,6 +2252,7 @@ static MunitResult
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3; // whose block rules these are
     DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
     DfcVirtualPiccActivation activation;
     munit_assert_int(

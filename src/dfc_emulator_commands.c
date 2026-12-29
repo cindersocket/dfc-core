@@ -302,7 +302,7 @@ static size_t ev1_frame_payload(const DfcEmulator* emulator, size_t entry, bool 
                        DFC_EV3_MAX_RESPONSE_PAYLOAD :
                        DFC_EV1_MAX_FRAME_PAYLOAD;
     if(block_aligned) {
-        size_t block = emulator->secure_messaging->cipher == DFC_CMD_AUTHENTICATE_AES ? 16 : 8;
+        size_t block = dfc_block_size_for_cipher(emulator->secure_messaging->cipher);
         return (limit / block) * block;
     }
     if(entry == 0) entry = 1;
@@ -1478,6 +1478,11 @@ static bool begin_or_reject_command_chain(
        (buffer[1] > DFC_EV1_MAX_FILE_NUMBER || read_uint24_le(buffer + 5) == 0)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return true;
+    }
+    if(emulator->credential->card.generation == DfcGenerationEv1 && buffer_len > 1) {
+        // Nor does it ask for more of a write it will refuse.
+        const DfcFile* file = dfc_emulator_find_selected_file(emulator, buffer[1], NULL);
+        if(file && !dfc_emulator_command_file_allows_write(file, emulator)) return false;
     }
     size_t expected = chained_write_expected_len(emulator, buffer[0], buffer, buffer_len);
     if(expected == SIZE_MAX) return false;

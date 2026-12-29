@@ -276,7 +276,7 @@ def main() -> None:
     ev2_change_key = emulator_commands[
         emulator_commands.index(
             "void dfc_emulator_command_change_key_ev2("
-        ) : emulator_commands.index("#endif\n\nvoid dfc_emulator_command_set_configuration(")
+        ) : emulator_commands.index("static void ev1_set_configuration(")
     ]
     if ev2_change_key.count("dfc_secure_wipe(new_key, sizeof(new_key))") < 2:
         raise SystemExit("EV2 ChangeKey must wipe its candidate key on CRC failure and success")

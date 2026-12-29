@@ -12,8 +12,6 @@
 #include "dfc_base.h"
 #include "dfc_iso_dep.h"
 
-#define PPS       0xD0
-#define PPS_MASK  0xF0
 #define CODE_MASK 0x0F
 
 void dfc_iso_dep_card_reset(DfcIsoDepCard* link) {
@@ -114,7 +112,7 @@ DfcIsoDepOutcome dfc_iso_dep_card_receive(
     size_t* output_length) {
     *output_length = 0;
     if(!link->active || length == 0) return DfcIsoDepSilent;
-    if((frame[0] & PPS_MASK) == PPS) {
+    if(dfc_iso_dep_is_pps(frame[0])) {
         if(link->started || length < 2 || (frame[0] & CODE_MASK) != link->cid)
             return DfcIsoDepSilent;
         link->started = true;

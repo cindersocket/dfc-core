@@ -5,17 +5,20 @@
 #include <stdint.h>
 
 // PCB encodings shared by the transport and its wire-level tests.
-#define DFC_ISO_DEP_RATS         0xE0
-#define DFC_ISO_DEP_I_BLOCK      0x02
-#define DFC_ISO_DEP_R_BLOCK      0xA2
-#define DFC_ISO_DEP_S_BLOCK      0xC2
-#define DFC_ISO_DEP_R_NAK        0x10
-#define DFC_ISO_DEP_BLOCK_MASK   0xC0
-#define DFC_ISO_DEP_CID          0x08
-#define DFC_ISO_DEP_NAD          0x04
-#define DFC_ISO_DEP_MORE         0x10
-#define DFC_ISO_DEP_SEQUENCE_BIT 0x01
-#define DFC_ISO_DEP_MAX_INF      48
+#define DFC_ISO_DEP_RATS               0xE0
+#define DFC_ISO_DEP_I_BLOCK            0x02
+#define DFC_ISO_DEP_I_BLOCK_FIXED_MASK 0xE2
+#define DFC_ISO_DEP_R_BLOCK            0xA2
+#define DFC_ISO_DEP_S_BLOCK            0xC2
+#define DFC_ISO_DEP_PPS                0xD0
+#define DFC_ISO_DEP_PPS0               0x11
+#define DFC_ISO_DEP_R_NAK              0x10
+#define DFC_ISO_DEP_BLOCK_MASK         0xC0
+#define DFC_ISO_DEP_CID                0x08
+#define DFC_ISO_DEP_NAD                0x04
+#define DFC_ISO_DEP_MORE               0x10
+#define DFC_ISO_DEP_SEQUENCE_BIT       0x01
+#define DFC_ISO_DEP_MAX_INF            48
 
 // The parts of the block format that depend on nothing but the block. Each card
 // family keeps its own block numbering and buffers.
@@ -34,6 +37,10 @@ static inline bool dfc_iso_dep_is_r_block(uint8_t pcb) {
 
 static inline bool dfc_iso_dep_is_s_block(uint8_t pcb) {
     return (pcb & DFC_ISO_DEP_BLOCK_MASK) == 0xC0;
+}
+
+static inline bool dfc_iso_dep_is_pps(uint8_t pcb) {
+    return (pcb & 0xF0) == DFC_ISO_DEP_PPS;
 }
 
 static inline bool dfc_iso_dep_is_deselect(uint8_t pcb) {

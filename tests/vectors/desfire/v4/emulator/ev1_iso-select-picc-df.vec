@@ -1,9 +1,13 @@
-# ISO SELECT of the PICC DF name returns to PICC level.
+# ISO SELECT of the PICC DF name from inside an application.
 #
 # Generated from tests/test_dfc_ev1_conformance.c test /iso-select-picc-df by recording
 # every ISO-DEP exchange the reference engine performed, then cross-checked:
 # all 11 literal byte expectations asserted by that test matched the
 # recording exactly, 0 mismatches.
+#
+# Corrected: this vector used to expect 9000 and the application list. A genuine EV1
+# does not find that name from inside an application, and stays there
+# (v7/hardware/hardware_genuine_ev1_2k_iso_names.vec).
 
 name: ev1 conformance: iso-select-picc-df
 case-id: ev1-iso-select-picc-df
@@ -18,5 +22,5 @@ picc-key-len: 16
 scan
 status   90CA0000050102030F0100 => 00
 status   905A00000301020300 => 00
-exchange iso-apdu 00A4040007D276000085010000 => 9000
-exchange native-apdu 906A000000 => 0102039100
+exchange iso-apdu 00A4040007D276000085010000 => 6A82
+exchange native-apdu 906A000000 => 919D

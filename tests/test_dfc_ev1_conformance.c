@@ -1170,9 +1170,20 @@ static MunitResult
                 }
             }
 
-            assert_status(session, command, command_len, DFC_STATUS_INTEGRITY_ERROR);
+            // An EV1 looks at the length first.
+            const bool wrong_length = failures[failure_index] == ProtectedFailurePlaintext ||
+                                      failures[failure_index] == ProtectedFailureTruncated;
+            assert_status(
+                session,
+                command,
+                command_len,
+                wrong_length ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_INTEGRITY_ERROR);
             munit_assert_memory_equal(sizeof(before), &before, &credential.files[0]);
-            munit_assert_false(dfc_emulator_native_authentication_active(session->emulator));
+            // A D40 login outlives a wrong length, the others do not.
+            const bool survives = wrong_length &&
+                                  ciphers[cipher_index] == DFC_CMD_AUTHENTICATE_LEGACY;
+            munit_assert_int(
+                dfc_emulator_native_authentication_active(session->emulator), ==, survives);
             dfc_virtual_picc_session_free(session);
         }
     }

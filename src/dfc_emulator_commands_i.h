@@ -209,6 +209,8 @@ void dfc_emulator_command_delete_file(
     DfcEmulator* emulator,
     const uint8_t* apdu,
     DfcByteBuf* tx_buffer);
+// Deletes a file of the selected application without asking for any right.
+bool dfc_emulator_delete_file(DfcEmulator* emulator, uint8_t file_no);
 #if DFC_ENABLE_TRANSACTION_MAC
 void dfc_emulator_command_create_transaction_mac_file(
     DfcEmulator* emulator,

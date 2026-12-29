@@ -1347,12 +1347,8 @@ static MunitResult test_iso_mac_le_boundaries(const MunitParameter params[], voi
     assert_iso_mac_response(response, response_len, iv);
     read[4] = 0xFF;
     exchange(session, read, sizeof(read), response, sizeof(response), &response_len);
-    assert_iso_mac_response_status(
-        response,
-        response_len,
-        iv,
-        DFC_ISO7816_SW_EOF_BEFORE_LE_HI,
-        DFC_ISO7816_SW_EOF_BEFORE_LE_LO);
+    // A read past the end is no warning on an EV1 either.
+    assert_iso_mac_response(response, response_len, iv);
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
