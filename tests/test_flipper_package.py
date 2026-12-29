@@ -30,6 +30,7 @@ def unresolved(work: Path, package: Path, plugin: dict) -> list[str]:
     work.mkdir()
     compiler = os.environ.get("CC", "cc")
     options = ["-std=c11", "-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter"]
+    options += ["-Wredundant-decls"]  # Flipper applications are compiled with it
     options += [f"-I{package / 'src'}", f"-I{package / 'port'}", f"-I{TINY / 'src'}"]
     options += [f"-D{name}={value}" for name, value in plugin["cdefines"]]
     objects = []

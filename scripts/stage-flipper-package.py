@@ -93,6 +93,7 @@ TEXT_PLUGIN_SOURCES = (
     "src/dfc_text_lines.c",
     "src/dfc_tlv.c",
 )
+LOADER_SOURCES = ("src/dfc_file.c", "src/dfc_tlv.c")
 TINY_SOURCES = ("src/common.c", "src/crc.c", "src/tlv.c")
 TINY_CIPHER_SOURCES = {
     "AES": ("src/aes.c", "src/aes_cmac.c", "src/aes_mac.c", "src/aes_modes.c"),
@@ -126,6 +127,8 @@ def plugins(core: list[str]) -> dict[str, dict[str, object]]:
     result = {
         "desfire": _plugin(core, ("AES", "DES"), {"DFC_ENABLE_TEXT_CODEC": "0"}),
         "text": _plugin(TEXT_PLUGIN_SOURCES, (), {"DFC_ENABLE_MIFARE_FILES": "1"}),
+        # What an app needs to choose a plugin. It decodes no card.
+        "loader": _plugin(LOADER_SOURCES, (), {"DFC_ENABLE_TEXT_CODEC": "0"}),
     }
     for name, (cards, ciphers, extra) in MIFARE_PLUGINS.items():
         sources = {*MIFARE_SOURCES, *extra}

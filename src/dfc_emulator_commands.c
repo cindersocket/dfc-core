@@ -21,11 +21,6 @@
 #define d40_receive_plain            dfc_emulator_d40_receive_plain
 #define des_key_version              dfc_emulator_des_key_version
 
-void dfc_emulator_command_apply_ev1_response_secure_messaging(
-    DfcEmulator* emulator,
-    uint8_t cmd,
-    DfcByteBuf* tx_buffer);
-
 int32_t dfc_emulator_command_read_int32_le(const uint8_t* data) {
     return (int32_t)((uint32_t)data[0] | ((uint32_t)data[1] << 8) | ((uint32_t)data[2] << 16) |
                      ((uint32_t)data[3] << 24));

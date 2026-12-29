@@ -46,7 +46,7 @@ size_t dfc_type_a_octets(const DfcTypeAFrame* frame) {
 
 bool dfc_type_a_parity_ok(const DfcTypeAFrame* frame) {
     size_t length = dfc_type_a_octets(frame);
-    for(size_t i = 0; i < length; i++) {
+    for(size_t i = 0; i < length && !frame->parity_unknown; i++) {
         if(dfc_type_a_parity_bit(frame, i) != dfc_type_a_odd_parity(frame->data[i])) return false;
     }
     return length != 0;

@@ -1294,7 +1294,7 @@ size_t dfc_credential_key_length(uint8_t key_settings_2) {
     }
 }
 
-bool dfc_credential_uid_is_detectable(DfcCredential* credential) {
+bool dfc_credential_uid_is_detectable(const DfcCredential* credential) {
     return dfc_desfire_uid_is_detectable(credential->uid, credential->uid_len);
 }
 

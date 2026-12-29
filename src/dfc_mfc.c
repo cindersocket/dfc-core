@@ -341,8 +341,9 @@ static void finish_login(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFra
             request->data[i] ^
             dfc_crypto1_byte(&card->cipher, reader_nonce ? request->data[i] : 0, reader_nonce);
         if(!reader_nonce) accepted &= plain == (uint8_t)(expected >> (56 - 8 * i));
-        accepted &= dfc_type_a_parity_bit(request, i) ==
-                    (dfc_type_a_odd_parity(plain) ^ dfc_crypto1_peek(&card->cipher));
+        accepted &= request->parity_unknown ||
+                    dfc_type_a_parity_bit(request, i) ==
+                        (dfc_type_a_odd_parity(plain) ^ dfc_crypto1_peek(&card->cipher));
     }
     if(!accepted) {
         if(card->config.behavior.refuses_failed_login) {
@@ -678,7 +679,7 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
             plain[i] ^= dfc_crypto1_byte(&card->cipher, 0, false);
             parity ^= dfc_crypto1_peek(&card->cipher);
         }
-        intact &= parity == dfc_type_a_odd_parity(plain[i]);
+        intact &= request->parity_unknown || parity == dfc_type_a_odd_parity(plain[i]);
     }
     size_t body = card->phase == DfcMfcPhaseWrite   ? DFC_MFC_BLOCK_LENGTH :
                   card->phase == DfcMfcPhaseOperand ? 4 :

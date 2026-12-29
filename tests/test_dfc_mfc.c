@@ -22,6 +22,8 @@ typedef struct {
     bool encrypted;
     // One more than the login octet whose parity bit is sent wrong, or zero.
     unsigned wrong_parity;
+    // The card's radio reports no parity.
+    bool parity_unknown;
     DfcTypeAFrame reply;
 } Bench;
 
@@ -65,6 +67,7 @@ static void transmit(Bench* bench, const uint8_t* data, size_t length, bool crc,
         dfc_type_a_set_parity_bit(&frame, i, parity ^ dfc_crypto1_peek(&bench->cipher));
     }
     if(damaged) dfc_type_a_set_parity_bit(&frame, 0, !dfc_type_a_parity_bit(&frame, 0));
+    frame.parity_unknown = bench->parity_unknown;
     dfc_mfc_exchange(&bench->card, &frame, &bench->reply);
 }
 
@@ -138,7 +141,7 @@ static int login(Bench* bench, uint8_t code, uint8_t block, const uint8_t key[6]
         &bench->cipher, nonce ^ load_be32(identity->uid + identity->uid_length - 4), false);
     static const uint8_t reader_nonce[4] = {0x12, 0x34, 0x56, 0x78};
     uint32_t answer = dfc_crypto1_successor(nonce, 64);
-    DfcTypeAFrame frame = {.bits = 64};
+    DfcTypeAFrame frame = {.bits = 64, .parity_unknown = bench->parity_unknown};
     for(unsigned i = 0; i < 8; i++) {
         uint8_t plain = i < 4 ? reader_nonce[i] : (uint8_t)(answer >> (56 - 8 * i));
         frame.data[i] = plain ^ dfc_crypto1_byte(&bench->cipher, i < 4 ? plain : 0, false);
@@ -245,6 +248,24 @@ static MunitResult test_damaged_frame(const MunitParameter params[], void* data)
     munit_assert_int(exchange(&bench, pattern, 16, true, true), ==, 0x01);
     munit_assert_memory_equal(16, block_at(&bench, 5), before);
     munit_assert_int(command(&bench, 0x30, 5), ==, NOT_SHORT);
+    return MUNIT_OK;
+}
+
+// A radio that drops the parity bits costs the card that check and no other.
+static MunitResult test_unknown_parity(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const uint8_t read4[2] = {0x30, 4};
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){0});
+    bench.parity_unknown = true;
+    bench.wrong_parity = 3;
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(exchange(&bench, read4, 2, true, true), ==, NOT_SHORT);
+    munit_assert_int(
+        exchange(&bench, (const uint8_t[4]){0x30, 4, 0, 0}, 4, false, false), ==, 0x05);
+    new_field(&bench);
+    munit_assert_int(login(&bench, 0x60, 4, other_key), ==, NO_REPLY);
     return MUNIT_OK;
 }
 
@@ -560,6 +581,7 @@ static MunitTest tests[] = {
     {"/configuration", test_configuration, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/seven-byte-uid", test_seven_byte_uid, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/damaged-frame", test_damaged_frame, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/unknown-parity", test_unknown_parity, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/failed-login", test_failed_login, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/random-failure",
      test_random_failure_sends_no_challenge,
