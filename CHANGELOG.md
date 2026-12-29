@@ -83,6 +83,8 @@
 - Follow the EV3 8K in who may change key sets and how those commands are checked in each kind
   of login, in the length check of CommitReaderID, and in ISO file commands inside a login. A
   transaction MAC file now reads as its last counter and MAC; the MAC was never stored.
+- Copy each octet of a chained write once instead of with every frame, derive the CMAC keys of
+  AES once per message, and spend less time on short ISO 14443-3 answers and on Crypto1.
 - Repeat an R(ACK) that answered an R(NAK) when the reader asks again, on every generation.
 - Reuse the place of a deleted file on an EV3, refuse transaction timers above 3, and do not
   let an application on an EV3 select itself by its ISO file id.
