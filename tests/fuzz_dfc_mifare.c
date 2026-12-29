@@ -58,7 +58,7 @@ int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
         DfcMfuConfig config = {
             .identity = identity,
             .type = (DfcMfuType)(choice % 10 - 3),
-            .behavior.refuses_unknown_commands = seed & 2,
+            .behavior.ignores_unknown_commands = seed & 2,
             .memory = memory,
             .page_count = pages[choice % 10 - 3],
             .record = &ultralight,

@@ -4,8 +4,8 @@
 // frame must come back bit for bit, parity included. Two things are taken from
 // the recording: the card's random challenge, and nothing else about replies.
 //
-// The recorder stores a short reply in a whole octet without its bit count, but
-// the reply's duration gives it away. See SHORT_REPLY_TICKS.
+// The recorder stores octets without a bit count. The frame's duration gives it
+// away. See air_bits.
 #define _POSIX_C_SOURCE 200809L
 
 #include <dirent.h>
@@ -20,25 +20,24 @@
 #include "dfc_port_host.h"
 #include "munit.h"
 
-#define TRACE_MAX           65536
-#define SESSION_MAX         8192
-#define SESSION_NAME        96
-#define REPORTED_MAX        25
-#define DUMP_BLOCKS_MAX     256
-// A bit lasts 128 carrier ticks, and a frame opens with one more. The recorder
-// stops the clock 64 ticks early when the last bit is a one. Four bits therefore
-// take 576 or 640 ticks, and an octet with its parity bit 1216 or 1152.
-#define SHORT_REPLY_TICKS   640
-// The reader's bits last as long, and its frames of seven bits take 992 or 1056.
-#define SHORT_REQUEST_TICKS 1056
+#define TRACE_MAX       65536
+#define SESSION_MAX     8192
+#define SESSION_NAME    96
+#define REPORTED_MAX    25
+#define DUMP_BLOCKS_MAX 256
 
 typedef struct {
     bool from_card;
     const uint8_t* data;
     const uint8_t* parity;
     size_t length;
+    uint32_t start;
     unsigned duration;
 } TraceFrame;
+
+// A genuine Ultralight C hears nothing for 1.37 ms after it has refused a frame. In
+// batch 20261228-37 no wake-up sent sooner is answered, and all later ones are.
+#define DEAF_TICKS 18800
 
 // What a card family brings to the shared replay.
 typedef struct {
@@ -101,6 +100,8 @@ static bool next_frame(const uint8_t* trace, size_t length, size_t* offset, Trac
     munit_assert_size(length - *offset, >=, 8);
     const uint8_t* header = trace + *offset;
     unsigned flags = header[6] | (unsigned)header[7] << 8;
+    frame->start = header[0] | (uint32_t)header[1] << 8 | (uint32_t)header[2] << 16 |
+                   (uint32_t)header[3] << 24;
     frame->from_card = (flags & 0x8000) != 0;
     frame->length = flags & 0x7FFF;
     frame->duration = header[4] | (unsigned)header[5] << 8;
@@ -112,10 +113,89 @@ static bool next_frame(const uint8_t* trace, size_t length, size_t* offset, Trac
     return true;
 }
 
-static bool reply_matches(const DfcTypeAFrame* actual, const TraceFrame* expected) {
+// The bits on air, parity included. Each lasts 128 carrier ticks, and one more
+// opens the frame. The recorder stops the clock 64 ticks early when a card's last
+// bit is a one, and 32 early or late for a reader's. It stops for
+// good at 65,535, which only whole octets have reached.
+static size_t air_bits(const TraceFrame* frame) {
+    if(frame->duration == UINT16_MAX) return 9 * frame->length;
+    return (frame->duration + 64) / 128 - 1;
+}
+
+static bool stored_bit(const uint8_t* data, size_t index) {
+    return (data[index / 8] >> (index % 8)) & 1;
+}
+
+// Sent with parity of the reader's choosing. The recorder then stores octets and
+// parity as they went: a run of nine-bit groups. The same goes for the reply.
+static bool is_packed(const TraceFrame* request) {
+    size_t bits = air_bits(request);
+    return bits % 9 == 0 && bits != 9 * request->length;
+}
+
+// The request as the card received it.
+static DfcTypeAFrame request_on_air(const TraceFrame* frame) {
+    DfcTypeAFrame sent = {0};
+    size_t bits = air_bits(frame);
+    if(is_packed(frame)) {
+        munit_assert_size(frame->length, ==, (bits + 7) / 8);
+        for(size_t i = 0; i < bits / 9; i++) {
+            for(size_t j = 0; j < 8; j++)
+                sent.data[i] |= (uint8_t)(stored_bit(frame->data, 9 * i + j) << j);
+            dfc_type_a_set_parity_bit(&sent, i, stored_bit(frame->data, 9 * i + 8));
+        }
+        sent.bits = (uint16_t)(bits / 9 * 8);
+        return sent;
+    }
+    memcpy(sent.data, frame->data, frame->length);
+    memcpy(sent.parity, frame->parity, (frame->length + 7) / 8);
+    sent.bits = (uint16_t)(bits - bits / 9);
+    munit_assert_size(frame->length, ==, (sent.bits + 7u) / 8);
+    return sent;
+}
+
+// The rest of an octet that anticollision stopped in, its parity bit, and the
+// whole octets after it. The recorder stores that run from its first bit on.
+static bool split_reply_matches(const DfcTypeAFrame* actual, const TraceFrame* expected) {
+    size_t index = 0, count = (actual->bits + 7u) / 8;
+    for(size_t i = 0; i < count; i++) {
+        size_t bits = i == 0 ? actual->bits % 8 : 8;
+        for(size_t j = 0; j <= bits; j++, index++) {
+            bool bit = j < bits ? (actual->data[i] >> j) & 1 : dfc_type_a_parity_bit(actual, i);
+            size_t octet = index / 9;
+            if(octet >= expected->length) return false;
+            bool stored = index % 9 < 8 ? (expected->data[octet] >> (index % 9)) & 1 :
+                                          (expected->parity[octet / 8] >> (7 - octet % 8)) & 1;
+            if(bit != stored) return false;
+        }
+    }
+    return index == air_bits(expected);
+}
+
+static bool packed_reply_matches(const DfcTypeAFrame* actual, const TraceFrame* expected) {
+    size_t bits = air_bits(expected);
+    if(actual->bits % 8 != 0 || bits != actual->bits / 8u * 9 ||
+       expected->length != (bits + 7) / 8)
+        return false;
+    for(size_t i = 0; i < bits; i++) {
+        bool bit = i % 9 < 8 ? (actual->data[i / 9] >> (i % 9)) & 1 :
+                               dfc_type_a_parity_bit(actual, i / 9);
+        if(bit != stored_bit(expected->data, i)) return false;
+    }
+    return true;
+}
+
+static bool reply_matches(
+    const TraceFrame* recorded,
+    const DfcTypeAFrame* request,
+    const DfcTypeAFrame* actual,
+    const TraceFrame* expected) {
     if(!expected) return actual->bits == 0;
-    if(expected->length == 1 && expected->duration <= SHORT_REPLY_TICKS)
+    if((request->data[0] == 0x93 || request->data[0] == 0x95) && request->bits % 8 != 0)
+        return actual->bits % 8 != 0 && split_reply_matches(actual, expected);
+    if(air_bits(expected) == 4)
         return actual->bits == 4 && actual->data[0] == (expected->data[0] & 0x0F);
+    if(is_packed(recorded)) return packed_reply_matches(actual, expected);
     if(actual->bits != expected->length * 8 ||
        memcmp(actual->data, expected->data, expected->length) != 0)
         return false;
@@ -134,7 +214,7 @@ static void print_octets(const char* label, const uint8_t* data, size_t length) 
 }
 
 static bool is_wake_up(const TraceFrame* frame) {
-    return frame->length == 1 && (frame->data[0] == 0x26 || frame->data[0] == 0x52);
+    return air_bits(frame) == 7 && (frame->data[0] == 0x26 || frame->data[0] == 0x52);
 }
 
 static void replay_session(Replay* replay, const char* name) {
@@ -146,6 +226,7 @@ static void replay_session(Replay* replay, const char* name) {
     if(family->begin) family->begin(trace, length);
     size_t offset = 0, index = 0;
     bool powered = false; // The card has answered in this field
+    uint32_t hears_from = 0; // After a refusal
     TraceFrame request, next;
     bool more = next_frame(trace, length, &offset, &request);
     munit_assert_true(more);
@@ -155,23 +236,18 @@ static void replay_session(Replay* replay, const char* name) {
         more = next_frame(trace, length, &offset, &next);
         const TraceFrame* expected = more && next.from_card ? &next : NULL;
         // The reader calls until the field has brought the card up.
-        if(!expected && !powered && is_wake_up(&request)) {
+        if(!expected && is_wake_up(&request) && (!powered || request.start < hears_from)) {
             index++;
             request = next;
             continue;
         }
         powered |= expected != NULL;
 
-        DfcTypeAFrame sent = {0}, reply;
-        memcpy(sent.data, request.data, request.length);
-        memcpy(sent.parity, request.parity, (request.length + 7) / 8);
-        bool seven_bits = is_wake_up(&request) ||
-                          (request.length == 1 && request.duration <= SHORT_REQUEST_TICKS);
-        sent.bits = seven_bits ? 7 : (uint16_t)(request.length * 8);
+        DfcTypeAFrame sent = request_on_air(&request), reply;
         dfc_host_clear_random_buffer();
         if(expected) family->prepare(&request, expected);
         family->exchange(&sent, &reply);
-        if(!reply_matches(&reply, expected)) {
+        if(!reply_matches(&request, &sent, &reply, expected)) {
             if(replay->failed++ < REPORTED_MAX) {
                 printf("%s frame %zu:", name, index);
                 print_octets("sent", request.data, request.length);
@@ -184,6 +260,9 @@ static void replay_session(Replay* replay, const char* name) {
         }
         if(expected) {
             replay->replies++;
+            bool refused = air_bits(expected) == 4 && reply.bits == 4 &&
+                           expected->data[0] != DFC_TYPE_A_ACK;
+            hears_from = refused ? expected->start + expected->duration + DEAF_TICKS : 0;
             index++;
             more = next_frame(trace, length, &offset, &next);
         }
@@ -476,8 +555,8 @@ static void start_ultralight(char* arguments) {
         config.page_count = 60;
     }
     for(char* word = strtok(arguments + used, " "); word; word = strtok(NULL, " ")) {
-        if(strcmp(word, "refuses-unknown") == 0)
-            config.behavior.refuses_unknown_commands = true;
+        if(strcmp(word, "ignores-unknown") == 0)
+            config.behavior.ignores_unknown_commands = true;
         else if(strcmp(word, "refuses-signature") == 0)
             config.behavior.refuses_read_signature = true;
         else if(strcmp(word, "full-counter-takes-zero") == 0)
@@ -575,7 +654,7 @@ static void ultralight_through_files(void) {
         .card_type = (uint8_t)(DfcCardUltralight + (config->type - DfcMfuOriginal)),
         .identity = config->identity,
         .behavior =
-            (behavior->refuses_unknown_commands ? DFC_MIFARE_REFUSES_UNKNOWN_COMMANDS : 0) |
+            (behavior->ignores_unknown_commands ? DFC_MIFARE_IGNORES_UNKNOWN_COMMANDS : 0) |
             (behavior->refuses_failed_login ? DFC_MIFARE_REFUSES_FAILED_LOGIN : 0) |
             (behavior->refuses_read_signature ? DFC_MIFARE_REFUSES_READ_SIGNATURE : 0) |
             (behavior->full_counter_takes_zero ? DFC_MIFARE_FULL_COUNTER_TAKES_ZERO : 0),

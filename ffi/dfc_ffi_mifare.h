@@ -43,11 +43,10 @@ extern "C" {
 #define DFC_FFI_MIFARE_LOOSE_OPCODES             0x8000
 // Classic family and Ultralight family:
 #define DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN      0x0020
-// Ultralight family:
-#define DFC_FFI_MIFARE_REFUSES_UNKNOWN_COMMANDS  0x0040
 // Plus:
 #define DFC_FFI_MIFARE_HAS_LEVEL2                0x0080
-// Ultralight C. Both are marks of the USCUID-UL clone:
+// Ultralight C, marks of clones. The last two belong to the USCUID-UL:
+#define DFC_FFI_MIFARE_IGNORES_UNKNOWN_COMMANDS  0x0040 // Where NXP's refuses them
 #define DFC_FFI_MIFARE_REFUSES_READ_SIGNATURE    0x0100
 #define DFC_FFI_MIFARE_FULL_COUNTER_TAKES_ZERO   0x0200
 

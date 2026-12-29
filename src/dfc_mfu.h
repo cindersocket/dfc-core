@@ -40,14 +40,14 @@ typedef enum {
 
 // Where silicon differs. Each has been captured both ways.
 typedef struct {
-    // Refuse a command the card does not have, where others stay silent. Such an
-    // Ultralight C also refuses a login started over before it is finished.
-    bool refuses_unknown_commands;
+    // Stay silent for a command an Ultralight C does not have, where NXP's refuses
+    // it. The mark of clones: Giantec GT23SC4489, Feiju FJ8010 and USCUID-UL. The
+    // other types from NXP all stay silent, and do not need this.
+    bool ignores_unknown_commands;
     // Refuse a wrong EV1 password, where NXP cards stay silent.
     bool refuses_failed_login;
-    // Two marks of the USCUID-UL, a clone, when it is set up as an Ultralight C.
-    // It refuses READ_SIG while staying silent for other unknown commands, and
-    // it accepts a zero step on a full counter.
+    // Two more marks of the USCUID-UL when it is set up as an Ultralight C. It
+    // refuses READ_SIG all the same, and accepts a zero step on a full counter.
     bool refuses_read_signature;
     bool full_counter_takes_zero;
 } DfcMfuBehavior;

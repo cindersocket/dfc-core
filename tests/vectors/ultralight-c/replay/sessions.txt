@@ -4,7 +4,7 @@
 # recordings under ../hardware are never changed. ../../ultralight/README.md
 # explains the entries.
 
-card c 048FDCB6021589 4400 00
+card c 048FDCB6021589 4400 00 ignores-unknown
 page 00 048FDCDFB602158928480000000000000BD061680619E36640D836FF00000000
 # Protection starts somewhere between pages 08 and 27.
 page 2A 0800000000000000
@@ -22,7 +22,7 @@ run 20261224-01/readback-page4
 run 20261224-01/restore-page4
 run 20261224-01/final-page4
 
-card c 049D5042067280 4400 00 refuses-unknown
+card c 049D5042067280 4400 00
 page 00 049D504142067280B6480F00534C544F
 page 2A 0400000000000000
 # The key is unknown. This one only has to differ from those tried.
@@ -37,7 +37,7 @@ run 20261224-02/read-later
 run 20261224-02/read-user
 run 20261224-02/version-unsupported
 
-card c 044A4662291589 4400 00
+card c 044A4662291589 4400 00 ignores-unknown
 page 00 044A468062291589D748000000000000020000100006011011FF000000000000
 # Protection starts somewhere between pages 08 and 10.
 page 2A 0800000000000000
@@ -53,7 +53,7 @@ run 20261224-03/read-later
 run 20261224-03/read-user
 run 20261224-03/version-unsupported
 
-card c 04DACF58291589 4400 00
+card c 04DACF58291589 4400 00 ignores-unknown
 page 00 04DACF9958291589ED48000000000000020000100006011011FF000000000000
 page 2A 0A00000000000000
 # The key is unknown. This one only has to differ from those tried.
@@ -124,7 +124,7 @@ run 20261224-04/write-locked-otp
 run 20261224-04/read-locked-otp
 run 20261224-04/final-read-pages4-7
 
-card c 049A7D64291589 4400 00
+card c 049A7D64291589 4400 00 ignores-unknown
 page 00 049A7D6B64291589D148000000000000020000100006011011FF000000000000
 page 2A 0A00000000000000
 # The key is unknown. This one only has to differ from those tried.
@@ -156,7 +156,7 @@ run 20261224-05/read-after-corrected-compat-write
 run 20261224-05/restore-after-corrected-compat-write
 run 20261224-05/final-read-pages4-7
 
-card c 041E5F1A0C7B80 4400 00 refuses-unknown
+card c 041E5F1A0C7B80 4400 00
 page 00 041E5FCD1A0C7B80ED480000000000000AD591CC8481E7204113E80000000000
 page 2A 0A00000000000000
 # The key is unknown. This one only has to differ from those tried.
@@ -381,7 +381,7 @@ run 20261224-12/read-page28
 run 20261224-12/read-page2b
 run 20261224-12/read-without-reselect-after-failure
 
-card c 045A2C08B92A81 4400 00
+card c 045A2C08B92A81 4400 00 ignores-unknown
 page 00 045A2CFA08B92A811A480F00534C544F
 page 2A 0400000000000000
 # The key is unknown. This one only has to differ from those tried.
@@ -402,7 +402,7 @@ run 20261224-13/unauth-write-page04
 run 20261224-13/verify-otp-and-lock
 run 20261224-13/write-locked-otp
 
-card c 045ADFEA027C80 4400 00 refuses-unknown
+card c 045ADFEA027C80 4400 00
 page 00 045ADF09EA027C8014480F00534C544F
 page 2A 0400000000000000
 # The key is unknown. This one only has to differ from those tried.
@@ -420,7 +420,7 @@ run 20261224-14/unauth-write-page04
 run 20261224-14/verify-otp-and-lock
 run 20261224-14/write-locked-otp
 
-card c 04DA2C08B92A81 4400 00
+card c 04DA2C08B92A81 4400 00 ignores-unknown
 page 00 04DA2C7A08B92A811A480F00534C544F
 page 2A 0400000000000000
 # The key is unknown. This one only has to differ from those tried.
@@ -496,7 +496,7 @@ run 20261224-15/read-page00
 run 20261224-15/read-page04
 run 20261224-15/read-page28
 
-card c 041C83CAB67680 4400 00 refuses-unknown
+card c 041C83CAB67680 4400 00
 page 00 041C8313CAB676808A480000000000000AD5B9C8085080735813FA0000000000
 page 2A 0A00000000000000
 # The key is unknown. This one only has to differ from those tried.
@@ -597,7 +597,7 @@ run 20261224-17/verify-page0c-restored
 run 20261224-17/write-page0c
 run 20261224-17/write-page0d-unauth
 
-card c 040EB26ACF7C80 4400 00 refuses-unknown
+card c 040EB26ACF7C80 4400 00
 page 00 040EB2306ACF7C805948000000000000020000100006011011FF000000000000
 page 20 0000000000000000E7C0636943ADAE83D4456D912B8AEB995200000001000000
 page 2A 0A00000000000000
@@ -731,7 +731,7 @@ run 20261225-24/read-page0a
 run 20261225-24/read-page0c
 run 20261225-24/read-page28
 
-card c 04FA90CA287A80 4400 00 refuses-unknown
+card c 04FA90CA287A80 4400 00
 page 00 04FA90E6CA287A8018480000
 page 2A 0300000000000000
 # The key is unknown. This one only has to differ from those tried.
@@ -755,7 +755,7 @@ run 20261225-25/read-page09
 run 20261225-25/read-page0a
 run 20261225-25/read-page28
 
-card c 04C414DA287A80 4400 00 refuses-unknown
+card c 04C414DA287A80 4400 00
 page 00 04C4145CDA287A8008480000
 page 2A 0300000000000000
 # The key is unknown. This one only has to differ from those tried.
@@ -779,7 +779,7 @@ run 20261225-26/read-page09
 run 20261225-26/read-page0a
 run 20261225-26/read-page28
 
-card c 048F4382217A80 4400 00 refuses-unknown
+card c 048F4382217A80 4400 00
 page 00 048F434082217A80594800000000000000000000000000000000000000000000
 page 20 0000000000000000B1C08556B5CA440B9159877FFEADFC625200000001000000
 page 2A 0A00000000000000
@@ -809,7 +809,7 @@ run 20261225-27/read-page28
 # A USCUID-UL set up as an Ultralight C, a clone and not an NXP card. Its changes
 # carry forward, so the order is that of the batch's inventory. The key is the
 # one these cards are delivered with.
-card c 048A2A6AE3C480 4400 00 refuses-signature full-counter-takes-zero
+card c 048A2A6AE3C480 4400 00 ignores-unknown refuses-signature full-counter-takes-zero
 page 00 048A2A2C6AE3C480CD48000000000000020000100006011011FF000000000000
 page 2A 3000000000000000
 key 49454D4B41455242214E4143554F5946
@@ -1032,7 +1032,7 @@ run 20261228-28/rf-short-ack
 run 20261228-28/rf-full-control
 
 # A genuine NXP card, from its delivered state to every lock being set.
-card c 04456732C27B80 4400 00 refuses-unknown
+card c 04456732C27B80 4400 00
 page 04 020000100006011011FF000000000000
 page 28 00000000000000003000000000000000
 key 49454D4B41455242214E4143554F5946
@@ -1889,3 +1889,239 @@ run 20261228-29/rf-short-nak
 run 20261228-29/rf-short-ack
 run 20261228-29/rf-full-control
 run 20261228-29/final-verified
+
+# The same card, as the last batch left it.
+run 20261228-37/malformed-active-0
+run 20261228-37/malformed-active-1
+run 20261228-37/malformed-active-2
+run 20261228-37/malformed-active-3
+run 20261228-37/malformed-active-4
+run 20261228-37/malformed-active-5
+run 20261228-37/malformed-active-6
+run 20261228-37/malformed-authenticated-0
+run 20261228-37/malformed-authenticated-1
+run 20261228-37/malformed-authenticated-2
+run 20261228-37/malformed-authenticated-3
+run 20261228-37/malformed-authenticated-4
+run 20261228-37/malformed-authenticated-5
+run 20261228-37/malformed-authenticated-6
+run 20261228-37/malformed-active-from-halt
+run 20261228-37/ready1-read
+run 20261228-37/ready1-commands
+run 20261228-37/ready1-from-halt
+run 20261228-37/ready1-shortcut-uses
+run 20261228-37/ready1-after-uid-read
+run 20261228-37/ready1-after-uid-commands
+run 20261228-37/ready1-after-uid-from-halt
+run 20261228-37/ready1-after-uid-shortcut-uses
+run 20261228-37/ready2-read
+run 20261228-37/ready2-commands
+run 20261228-37/ready2-from-halt
+run 20261228-37/ready2-shortcut-uses
+run 20261228-37/ready1-shortcut-login
+run 20261228-37/ready2-shortcut-login
+run 20261228-37/selection-errors-1
+run 20261228-37/selection-errors-2
+run 20261228-37/anticollision-1-bits-0
+run 20261228-37/anticollision-1-bits-1
+run 20261228-37/anticollision-1-bits-2
+run 20261228-37/anticollision-1-bits-3
+run 20261228-37/anticollision-1-other-bits
+run 20261228-37/anticollision-1-odd-lengths
+run 20261228-37/anticollision-2-bits-0
+run 20261228-37/anticollision-2-bits-1
+run 20261228-37/anticollision-2-bits-2
+run 20261228-37/anticollision-2-bits-3
+run 20261228-37/anticollision-2-other-bits
+run 20261228-37/anticollision-2-odd-lengths
+run 20261228-37/wake-idle
+run 20261228-37/wake-halted
+run 20261228-37/halt-forms
+run 20261228-37/halt-forms-authenticated
+run 20261228-37/codes-1-00
+run 20261228-37/codes-2-00
+run 20261228-37/codes-6-00
+run 20261228-37/codes-2-00-authenticated
+run 20261228-37/codes-1-20
+run 20261228-37/codes-2-20
+run 20261228-37/codes-6-20
+run 20261228-37/codes-2-20-authenticated
+run 20261228-37/codes-1-40
+run 20261228-37/codes-2-40
+run 20261228-37/codes-6-40
+run 20261228-37/codes-2-40-authenticated
+run 20261228-37/codes-1-60
+run 20261228-37/codes-2-60
+run 20261228-37/codes-6-60
+run 20261228-37/codes-2-60-authenticated
+run 20261228-37/codes-1-80
+run 20261228-37/codes-2-80
+run 20261228-37/codes-6-80
+run 20261228-37/codes-2-80-authenticated
+run 20261228-37/codes-1-a0
+run 20261228-37/codes-2-a0
+run 20261228-37/codes-6-a0
+run 20261228-37/codes-2-a0-authenticated
+run 20261228-37/codes-1-c0
+run 20261228-37/codes-2-c0
+run 20261228-37/codes-6-c0
+run 20261228-37/codes-2-c0-authenticated
+run 20261228-37/codes-1-e0
+run 20261228-37/codes-2-e0
+run 20261228-37/codes-6-e0
+run 20261228-37/codes-2-e0-authenticated
+run 20261228-37/codes-17-active
+run 20261228-37/read-pages-00
+run 20261228-37/read-pages-00-authenticated
+run 20261228-37/write-pages-00
+run 20261228-37/compatible-write-pages-00
+run 20261228-37/read-pages-20
+run 20261228-37/read-pages-20-authenticated
+run 20261228-37/write-pages-20
+run 20261228-37/compatible-write-pages-20
+run 20261228-37/read-pages-40
+run 20261228-37/read-pages-40-authenticated
+run 20261228-37/write-pages-40
+run 20261228-37/compatible-write-pages-40
+run 20261228-37/read-pages-60
+run 20261228-37/read-pages-60-authenticated
+run 20261228-37/write-pages-60
+run 20261228-37/compatible-write-pages-60
+run 20261228-37/read-pages-80
+run 20261228-37/read-pages-80-authenticated
+run 20261228-37/write-pages-80
+run 20261228-37/compatible-write-pages-80
+run 20261228-37/read-pages-a0
+run 20261228-37/read-pages-a0-authenticated
+run 20261228-37/write-pages-a0
+run 20261228-37/compatible-write-pages-a0
+run 20261228-37/read-pages-c0
+run 20261228-37/read-pages-c0-authenticated
+run 20261228-37/write-pages-c0
+run 20261228-37/compatible-write-pages-c0
+run 20261228-37/read-pages-e0
+run 20261228-37/read-pages-e0-authenticated
+run 20261228-37/write-pages-e0
+run 20261228-37/compatible-write-pages-e0
+run 20261228-37/write-page-02-authenticated
+run 20261228-37/write-page-03-authenticated
+run 20261228-37/write-page-10-authenticated
+run 20261228-37/write-page-28-authenticated
+run 20261228-37/write-page-29-authenticated
+run 20261228-37/write-page-2A-authenticated
+run 20261228-37/write-page-2B-authenticated
+run 20261228-37/write-page-2C-authenticated
+run 20261228-37/write-page-2F-authenticated
+run 20261228-37/compatible-write-second-active-0
+run 20261228-37/compatible-write-second-active-1
+run 20261228-37/compatible-write-second-authenticated-0
+run 20261228-37/compatible-write-second-authenticated-1
+run 20261228-37/login-numbers-00
+run 20261228-37/login-numbers-40
+run 20261228-37/login-numbers-80
+run 20261228-37/login-numbers-c0
+run 20261228-37/login-answers-active-0
+run 20261228-37/login-answers-active-1
+run 20261228-37/login-answers-active-2
+run 20261228-37/login-answers-active-3
+run 20261228-37/login-answers-authenticated-0
+run 20261228-37/login-answers-authenticated-1
+run 20261228-37/login-answers-authenticated-2
+run 20261228-37/login-answers-authenticated-3
+run 20261228-37/login-answer-alone
+run 20261228-37/login-answer-alone-authenticated
+run 20261228-37/login-repeated
+run 20261228-37/login-wrong-then-right
+run 20261228-37/login-token-replayed
+run 20261228-37/login-challenge-reflected
+run 20261228-37/login-zero-rnda
+run 20261228-37/login-same-rnda
+run 20261228-37/long-frames
+run 20261228-37/other-protocols
+run 20261228-37/compatible-write-page-02-active-0
+run 20261228-37/compatible-write-page-02-active-1
+run 20261228-37/compatible-write-page-02-active-2
+run 20261228-37/compatible-write-page-02-authenticated-0
+run 20261228-37/compatible-write-page-02-authenticated-1
+run 20261228-37/compatible-write-page-02-authenticated-2
+run 20261228-37/compatible-write-page-02-from-halt
+run 20261228-37/compatible-write-page-28
+run 20261228-37/halt-parity
+run 20261228-37/halt-parity-authenticated
+run 20261228-37/ready1-read-damaged
+run 20261228-37/ready1-after-uid-read-damaged
+run 20261228-37/ready2-read-damaged
+run 20261228-37/select-1-damaged-0
+run 20261228-37/select-1-damaged-1
+run 20261228-37/select-1-damaged-2
+run 20261228-37/select-1-damaged-3
+run 20261228-37/select-2-damaged-0
+run 20261228-37/select-2-damaged-1
+run 20261228-37/select-2-damaged-2
+run 20261228-37/select-2-damaged-3
+run 20261228-37/anticollision-damaged
+run 20261228-37/login-start-damaged
+run 20261228-37/write-damaged
+run 20261228-37/write-damaged-authenticated
+run 20261228-37/login-then-many-reads
+run 20261228-37/lengths-30-active-0
+run 20261228-37/lengths-30-active-1
+run 20261228-37/lengths-30-active-no-crc
+run 20261228-37/lengths-30-authenticated-0
+run 20261228-37/lengths-30-authenticated-1
+run 20261228-37/lengths-30-authenticated-no-crc
+run 20261228-37/lengths-1A-active-0
+run 20261228-37/lengths-1A-active-1
+run 20261228-37/lengths-1A-active-no-crc
+run 20261228-37/lengths-1A-authenticated-0
+run 20261228-37/lengths-1A-authenticated-1
+run 20261228-37/lengths-1A-authenticated-no-crc
+run 20261228-37/lengths-50-active-0
+run 20261228-37/lengths-50-active-1
+run 20261228-37/lengths-50-active-no-crc
+run 20261228-37/lengths-50-authenticated-0
+run 20261228-37/lengths-50-authenticated-1
+run 20261228-37/lengths-50-authenticated-no-crc
+run 20261228-37/lengths-A0-active-0
+run 20261228-37/lengths-A0-active-1
+run 20261228-37/lengths-A0-active-no-crc
+run 20261228-37/lengths-A0-authenticated-0
+run 20261228-37/lengths-A0-authenticated-1
+run 20261228-37/lengths-A0-authenticated-no-crc
+run 20261228-37/lengths-A2-active-0
+run 20261228-37/lengths-A2-active-1
+run 20261228-37/lengths-A2-active-no-crc
+run 20261228-37/lengths-A2-authenticated-0
+run 20261228-37/lengths-A2-authenticated-1
+run 20261228-37/lengths-A2-authenticated-no-crc
+run 20261228-37/lengths-AF-active-0
+run 20261228-37/lengths-AF-active-1
+run 20261228-37/lengths-AF-active-no-crc
+run 20261228-37/lengths-AF-authenticated-0
+run 20261228-37/lengths-AF-authenticated-1
+run 20261228-37/lengths-AF-authenticated-no-crc
+run 20261228-37/lengths-60-active-0
+run 20261228-37/lengths-60-active-1
+run 20261228-37/lengths-60-active-no-crc
+run 20261228-37/lengths-60-authenticated-0
+run 20261228-37/lengths-60-authenticated-1
+run 20261228-37/lengths-60-authenticated-no-crc
+run 20261228-37/lengths-1A-ones
+run 20261228-37/halt-alone-00
+run 20261228-37/halt-alone-01
+run 20261228-37/halt-alone-02
+run 20261228-37/halt-alone-03
+run 20261228-37/halt-alone-04
+run 20261228-37/halt-alone-05
+run 20261228-37/halt-alone-06
+run 20261228-37/halt-alone-07
+run 20261228-37/halt-alone-08
+run 20261228-37/halt-alone-09
+run 20261228-37/halt-alone-10
+run 20261228-37/halt-alone-11
+run 20261228-37/halt-alone-12
+run 20261228-37/halt-alone-authenticated-00
+run 20261228-37/halt-alone-authenticated-01
+run 20261228-37/halt-alone-authenticated-02
+run 20261228-37/halt-alone-authenticated-03
+run 20261228-37/final-state

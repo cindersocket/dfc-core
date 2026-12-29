@@ -19,6 +19,7 @@
 #define CMD_AUTHENTICATE 0x1A
 #define CMD_CONTINUE     0xAF
 #define CMD_READ         0x30
+#define CMD_HLTA         0x50
 #define CMD_READ_SIG     0x3C
 
 #define NAK_ARGUMENT 0x00 // Also every other refusal
@@ -202,6 +203,7 @@ static void load_keys(DfcMfu* card) {
 }
 
 static void power_up(DfcMfu* card) {
+    card->selection.overlooks_crc = is_c(card);
     load_locks(card);
     load_protection(card);
     load_keys(card);
@@ -340,10 +342,13 @@ static bool count_up(const DfcMfu* card, uint8_t* counter, const uint8_t* data) 
     return true;
 }
 
+static bool page_is_writable(const DfcMfu* card, size_t page) {
+    return page >= PAGE_STATIC_LOCKS && page < card->config.page_count &&
+           (page < card->auth0 || card->access == DfcMfuAccessFull) && !page_is_locked(card, page);
+}
+
 static bool store_page(DfcMfu* card, size_t page, const uint8_t* data) {
-    if(page < PAGE_STATIC_LOCKS || page >= card->config.page_count) return false;
-    if(page >= card->auth0 && card->access != DfcMfuAccessFull) return false;
-    if(page_is_locked(card, page)) return false;
+    if(!page_is_writable(card, page)) return false;
     uint8_t* stored = page_at(card, page);
     if(page == PAGE_STATIC_LOCKS) {
         add_locks(card, stored + 2, data + 2, 0);
@@ -384,8 +389,11 @@ static void write_page(DfcMfu* card, const uint8_t* command, DfcTypeAFrame* repl
         refuse(card, NAK_ARGUMENT, reply);
 }
 
-// The page is judged once its data has arrived.
 static void begin_compatible_write(DfcMfu* card, const uint8_t* command, DfcTypeAFrame* reply) {
+    if(!page_is_writable(card, command[1])) {
+        refuse(card, NAK_ARGUMENT, reply);
+        return;
+    }
     card->phase = DfcMfuPhaseWrite;
     card->page = command[1];
     acknowledge(card, reply);
@@ -667,7 +675,15 @@ static const Command commands[] = {
 #endif
 };
 
-static const Command* find_command(const DfcMfu* card, uint8_t opcode) {
+static const Command* find_command(const DfcMfu* card, const uint8_t* data, size_t octets) {
+    if(octets == 0) return NULL;
+    uint8_t opcode = data[0];
+    // Ultralight C knows AUTHENTICATE by both its octets, and only until a login
+    // has begun.
+    if(is_c(card) && opcode == CMD_AUTHENTICATE &&
+       (card->phase == DfcMfuPhaseLogin || card->access != DfcMfuAccessNone ||
+        (octets > 1 && data[1] != 0)))
+        return NULL;
     for(size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); i++) {
         if(commands[i].opcode == opcode && (commands[i].cards & (1 << card->config.type)))
             return &commands[i];
@@ -713,17 +729,26 @@ static bool verify_message(DfcMfu* card, const uint8_t* command, size_t length) 
 }
 #endif
 
+// A command the card does not have. NXP's Ultralight C refuses it whatever its
+// length, down to a bare CRC. The other types stay silent.
+static void reject_unknown(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFrame* reply) {
+    size_t octets = dfc_type_a_octets(request);
+    const DfcMfuBehavior* behavior = &card->config.behavior;
+    bool intact = octets >= 2 && check_frame(request, octets - 2) == FrameIntact;
+    // HLTA is a command all the same, so only its right length is looked into.
+    bool misshapen = octets < 2 || (request->data[0] == CMD_HLTA && octets != 4);
+    if((is_c(card) && !misshapen && !behavior->ignores_unknown_commands) ||
+       (intact && request->data[0] == CMD_READ_SIG && behavior->refuses_read_signature))
+        refuse(card, intact ? NAK_ARGUMENT : NAK_DAMAGED, reply);
+    else
+        drop(card, reply);
+}
+
 static void run_command(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFrame* reply) {
     size_t octets = dfc_type_a_octets(request);
-    const Command* command = octets ? find_command(card, request->data[0]) : NULL;
+    const Command* command = find_command(card, request->data, octets);
     if(!command) {
-        bool readable = octets > 2 && check_frame(request, octets - 2) == FrameIntact;
-        const DfcMfuBehavior* behavior = &card->config.behavior;
-        if(readable && (behavior->refuses_unknown_commands ||
-                        (behavior->refuses_read_signature && request->data[0] == CMD_READ_SIG)))
-            refuse(card, NAK_ARGUMENT, reply);
-        else
-            drop(card, reply);
+        reject_unknown(card, request, reply);
         return;
     }
     size_t length = command->length;
@@ -742,6 +767,40 @@ static void run_command(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFram
     if(!admit(card, check_frame(request, length), reply)) return;
 #endif
     command->run(card, request->data, reply);
+}
+
+#if HAS_LOGIN
+// The frame after a login has begun.
+static void continue_login(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFrame* reply) {
+    size_t octets = dfc_type_a_octets(request);
+    if(!is_c(card) || (octets && request->data[0] == CMD_CONTINUE)) {
+        if(!admit(card, check_frame(request, 1 + 2 * challenge_length(card)), reply)) return;
+        if(request->data[0] == CMD_CONTINUE)
+            finish_login(card, request->data + 1, reply);
+        else
+            drop(card, reply);
+        return;
+    }
+    // Ultralight C tells its other commands apart here, HLTA included, but does
+    // not run them.
+    const Command* command = find_command(card, request->data, octets);
+    if(command) {
+        if(admit(card, check_frame(request, command->length), reply)) drop(card, reply);
+    } else if(dfc_type_a_is_halt(request->data, octets)) {
+        drop(card, reply);
+    } else {
+        reject_unknown(card, request, reply);
+    }
+}
+#endif
+
+// READ of page 0, which selects a card part-way through anticollision. An
+// Ultralight C does not look at the CRC then.
+static bool is_early_read(const DfcMfu* card, const DfcTypeAFrame* request) {
+    return dfc_type_a_octets(request) == 4 && request->data[0] == CMD_READ &&
+           request->data[1] == 0 &&
+           (is_c(card) ? dfc_type_a_parity_ok_up_to(request, 2) :
+                         check_frame(request, 2) == FrameIntact);
 }
 
 // The identity in use, or NULL when a random one could not be drawn.
@@ -768,12 +827,12 @@ void dfc_mfu_exchange(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFrame*
         return;
     }
     DfcTypeASelection* selection = &card->selection;
-    // Reading page 0 selects a card part-way through anticollision.
     if((selection->state == DfcTypeALevel1 || selection->state == DfcTypeALevel2) &&
-       check_frame(request, 2) == FrameIntact && request->data[0] == CMD_READ &&
-       request->data[1] == 0)
+       is_early_read(card, request)) {
         selection->state = DfcTypeASelected;
-
+        read_pages(card, request->data, reply);
+        return;
+    }
     bool waiting = selection->state == DfcTypeAUnselected;
     if(dfc_type_a_receive(selection, identity, request, reply) != DfcTypeACommand) {
         if(selection->state != DfcTypeASelected) forget_session(card);
@@ -788,18 +847,7 @@ void dfc_mfu_exchange(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFrame*
     }
 #if HAS_LOGIN
     if(card->phase == DfcMfuPhaseLogin) {
-        // Captured on an Ultralight C that refuses unknown commands: it refuses a
-        // login started over as well, while any other command meets silence.
-        if(is_c(card) && card->config.behavior.refuses_unknown_commands &&
-           request->data[0] == CMD_AUTHENTICATE && check_frame(request, 2) == FrameIntact) {
-            refuse(card, NAK_ARGUMENT, reply);
-            return;
-        }
-        if(!admit(card, check_frame(request, 1 + 2 * challenge_length(card)), reply)) return;
-        if(request->data[0] == CMD_CONTINUE)
-            finish_login(card, request->data + 1, reply);
-        else
-            drop(card, reply);
+        continue_login(card, request, reply);
         return;
     }
 #endif

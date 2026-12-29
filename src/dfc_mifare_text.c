@@ -16,7 +16,7 @@ static const char* const behavior_names[DFC_MIFARE_BEHAVIOR_COUNT] = {
     "ChallengePastEnd",
     "SetModType",
     "RefusesFailedLogin",
-    "RefusesUnknownCommands",
+    "IgnoresUnknownCommands",
     "HasLevel2",
     "RefusesReadSignature",
     "FullCounterTakesZero",

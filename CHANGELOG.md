@@ -30,6 +30,10 @@
   identifiers that an EV1 accepts but newer cards reserve, a file created for SDM
   before its settings are written, the limit a debit leaves in a value file without
   LimitedCredit, and an application whose key type changed with its key set.
+- Follow NXP's Ultralight C with frames it cannot use: unknown commands, damaged and
+  misshapen frames, second logins, wrong CRCs before it is selected, and refused
+  compatibility writes. `IgnoresUnknownCommands` marks the clones that stay silent.
+- Answer anticollision that stops inside an octet, on every MIFARE card.
 - Describe a self-contained plugin for each kind of card in the Flipper package.
 - Add the three cipher sources and the command registry that the Flipper package
   left out, and drop a second declaration that its compiler flags refuse.

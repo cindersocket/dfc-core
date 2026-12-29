@@ -16,6 +16,7 @@
 #define NVB_SELECT     0x70
 #define CASCADE_TAG    0x88
 #define SAK_INCOMPLETE 0x04
+#define SELECT_LENGTH  9 // CRC included
 
 bool dfc_type_a_identity_valid(const DfcTypeAIdentity* identity) {
     return identity && (identity->uid_length == 4 || identity->uid_length == 7);
@@ -44,16 +45,19 @@ size_t dfc_type_a_octets(const DfcTypeAFrame* frame) {
     return frame->bits % 8 == 0 && frame->bits / 8 <= DFC_TYPE_A_FRAME_MAX ? frame->bits / 8 : 0;
 }
 
-bool dfc_type_a_parity_ok(const DfcTypeAFrame* frame) {
-    size_t length = dfc_type_a_octets(frame);
+bool dfc_type_a_parity_ok_up_to(const DfcTypeAFrame* frame, size_t length) {
     for(size_t i = 0; i < length && !frame->parity_unknown; i++) {
         if(dfc_type_a_parity_bit(frame, i) != dfc_type_a_odd_parity(frame->data[i])) return false;
     }
     return length != 0;
 }
 
+bool dfc_type_a_parity_ok(const DfcTypeAFrame* frame) {
+    return dfc_type_a_parity_ok_up_to(frame, dfc_type_a_octets(frame));
+}
+
 bool dfc_type_a_crc_ok(const uint8_t* data, size_t length) {
-    if(length < 3) return false;
+    if(length < 2) return false;
     uint16_t crc = dfc_crc16_iso14443(data, length - 2);
     return data[length - 2] == (uint8_t)crc && data[length - 1] == (uint8_t)(crc >> 8);
 }
@@ -122,16 +126,19 @@ static bool answer_level(
     const DfcTypeAIdentity* identity,
     const DfcTypeAFrame* request,
     DfcTypeAFrame* reply) {
-    size_t length = dfc_type_a_octets(request);
+    size_t length = request->bits / 8, split = request->bits % 8;
     const uint8_t* data = request->data;
     uint8_t command = selection->state == DfcTypeALevel1 ? SELECT_LEVEL1 : SELECT_LEVEL2;
-    if(length < 2 || data[0] != command || !dfc_type_a_parity_ok(request)) return false;
+    if(length < 2 || data[0] != command) return false;
 
     uint8_t uid[5];
     level_octets(selection, identity, uid);
     if(data[1] == NVB_SELECT) {
-        if(length != 9 || !dfc_type_a_crc_ok(data, length) ||
-           memcmp(data + 2, uid, sizeof(uid)) != 0)
+        if(length != SELECT_LENGTH || split != 0 || memcmp(data + 2, uid, sizeof(uid)) != 0)
+            return false;
+        if(selection->overlooks_crc ?
+               !dfc_type_a_parity_ok_up_to(request, SELECT_LENGTH - 2) :
+               !dfc_type_a_parity_ok(request) || !dfc_type_a_crc_ok(data, length))
             return false;
         bool complete = identity->uid_length == 4 || selection->state == DfcTypeALevel2;
         uint8_t sak = complete ? identity->sak : SAK_INCOMPLETE;
@@ -139,13 +146,16 @@ static bool answer_level(
         dfc_type_a_reply(reply, &sak, 1, true);
         return true;
     }
-    // Anticollision. The count covers the two command octets. A prefix ending
-    // inside an octet has not been captured, and is refused.
+    // Anticollision. The count of octets and further bits covers the two command
+    // octets. The card sends the rest of its own from the very bit on.
     size_t known = length - 2;
-    if(data[1] != (uint8_t)(length << 4) || known >= sizeof(uid) ||
-       memcmp(data + 2, uid, known) != 0)
+    if(data[1] != (uint8_t)(length << 4 | split) || known >= sizeof(uid) ||
+       !dfc_type_a_parity_ok_up_to(request, length) || memcmp(data + 2, uid, known) != 0)
         return false;
+    if(((data[length] ^ uid[known]) & ((1u << split) - 1)) != 0) return false;
     dfc_type_a_reply(reply, uid + known, sizeof(uid) - known, false);
+    reply->data[0] >>= split;
+    reply->bits -= (uint16_t)split;
     return true;
 }
 
