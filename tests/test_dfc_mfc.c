@@ -285,6 +285,40 @@ static MunitResult test_damaged_frame(const MunitParameter params[], void* data)
     return MUNIT_OK;
 }
 
+// A frame too short to hold an octet ends the session in silence, whatever the card waits for.
+static MunitResult test_frames_without_an_octet(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const DfcMfcBehavior behaviors[] = {
+        {0},
+#if DFC_ENABLE_MIFARE_CLASSIC_CLONES
+        {.silent_on_damage = true},
+        {.refuses_in_clear = true},
+#endif
+    };
+    for(size_t kind = 0; kind < sizeof(behaviors) / sizeof(behaviors[0]); kind++) {
+        bench_init(&bench, DfcMfc1K, behaviors[kind]);
+        for(uint16_t bits = 1; bits < 7; bits++) {
+            for(unsigned state = 0; state < 4; state++) {
+                put_value(block_at(&bench, 5), 7);
+                if(state == 0)
+                    new_field(&bench);
+                else
+                    open_sector(&bench, 0x60, 4);
+                if(state == 2) munit_assert_int(command(&bench, 0xA0, 5), ==, DFC_TYPE_A_ACK);
+                if(state == 3) munit_assert_int(command(&bench, 0xC1, 5), ==, DFC_TYPE_A_ACK);
+                DfcTypeAFrame frame = {.data = {0x05}, .bits = bits};
+                dfc_mfc_exchange(&bench.card, &frame, &bench.reply);
+                munit_assert_uint(bench.reply.bits, ==, 0);
+                munit_assert_int(command(&bench, 0x30, 4), ==, NO_REPLY);
+                munit_assert_true(wake(&bench, 0x26));
+            }
+        }
+    }
+    return MUNIT_OK;
+}
+
 static MunitResult test_halt_lengths(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -885,7 +919,7 @@ static void check_answer(const char* where, Bench* bench, int result, const char
     } else if(strcmp(want, "ack") == 0) {
         if(result != DFC_TYPE_A_ACK) munit_errorf("%s: %d", where, result);
     } else if(strcmp(want, "nak") == 0) {
-        if(result < 0 || result == DFC_TYPE_A_ACK) munit_errorf("%s: %d", where, result);
+        if(result != 4) munit_errorf("%s: %d", where, result); // What the log has throughout
     } else {
         uint8_t octets[32];
         size_t length = parse_octets(want, octets, sizeof(octets));
@@ -911,9 +945,10 @@ static void replay_commands(const char* name) {
         unsigned bits, block;
         snprintf(where, sizeof(where), "%s:%u", name, number);
         line[strcspn(line, "\n")] = '\0';
-        if(sscanf(line, "block0: %79s", a) == 1) {
-            munit_assert_size(parse_octets(a, bench.memory, 16), ==, 16);
-            memcpy(config.identity.uid, bench.memory, 4);
+        if(sscanf(line, "block%u: %79s", &block, a) == 2) {
+            munit_assert_uint(block, <, 64);
+            munit_assert_size(parse_octets(a, block_at(&bench, block), 16), ==, 16);
+            if(block == 0) memcpy(config.identity.uid, bench.memory, 4);
             continue;
         }
         if(line[0] == '\0' || line[0] == '#' || strstr(line, ": ")) continue;
@@ -934,10 +969,9 @@ static void replay_commands(const char* name) {
             if(open && strcmp(want, "refused") == 0)
                 open = command(&bench, 0x30, data[0]) == NOT_SHORT;
             if(open != (strcmp(want, "open") == 0)) munit_errorf("%s: login", where);
-        } else if(sscanf(line, "send %79s => %79s", a, want) == 2) {
-            size_t length = parse_octets(a, data, sizeof(data));
-            check_answer(where, &bench, exchange(&bench, data, length, true, false), want, true);
-        } else if(sscanf(line, "raw crc %79s => %79s", a, want) == 2) {
+        } else if(
+            sscanf(line, "send %79s => %79s", a, want) == 2 ||
+            sscanf(line, "raw crc %79s => %79s", a, want) == 2) {
             size_t length = parse_octets(a, data, sizeof(data));
             check_answer(where, &bench, exchange(&bench, data, length, true, false), want, true);
         } else if(sscanf(line, "raw %2s/%u => %79s", a, &bits, want) == 3) {
@@ -1013,6 +1047,12 @@ static MunitTest tests[] = {
     {"/silent-on-damage", test_silent_on_damage, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/refuses-in-clear", test_refuses_in_clear, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/sak-in-cascade", test_sak_in_cascade, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/frames-without-an-octet",
+     test_frames_without_an_octet,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/halt-lengths", test_halt_lengths, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/originality-sectors", test_originality_sectors, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/login-past-the-end", test_login_past_the_end, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

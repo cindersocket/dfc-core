@@ -6,16 +6,18 @@ uid: 40CA4FC9
 atqa: 0004
 sak: 08
 block0: 40CA4FC90C880400C828002000000023
-auth A 3F FFFFFFFFFFFF => open
-send A03E => ack
-send AABBCCDDEEFF00112233445566778899 => ack
+# The sector as the log has it by then. The write to block 63 is in the log. The one to
+# block 62 is not, only the data that was read from it.
+block62: AABBCCDDEEFF00112233445566778899
+block63: A0A1A2A3A4A5FF078069B0B1B2B3B4B5
+auth A 3F A0A1A2A3A4A5 => open
 send A03F => ack
 # BF0784 keeps the trailer writable with key A and makes the third data block of
 # the sector read only.
-send FFFFFFFFFFFFBF078469FFFFFFFFFFFF => ack
+send A0A1A2A3A4A5BF078469B0B1B2B3B4B5 => ack
 field-off
-auth A 3F FFFFFFFFFFFF => open
-send 303F => 000000000000BF078469FFFFFFFFFFFF
+auth A 3F A0A1A2A3A4A5 => open
+send 303F => 000000000000BF078469B0B1B2B3B4B5
 send 303E => AABBCCDDEEFF00112233445566778899
 send A03E => nak
 assert image.block[62] = AABBCCDDEEFF00112233445566778899
