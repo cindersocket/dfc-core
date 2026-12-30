@@ -93,6 +93,18 @@ void dfc_credential_reset_application(DfcApplication* app) {
 #endif
 }
 
+static void remove_file_at(DfcCredential* credential, size_t i) {
+    dfc_file_release(credential, &credential->files[i]);
+    if(i + 1 < credential->num_files) {
+        memmove(
+            &credential->files[i],
+            &credential->files[i + 1],
+            (credential->num_files - i - 1) * sizeof(DfcFile));
+    }
+    credential->num_files--;
+    memset(&credential->files[credential->num_files], 0, sizeof(DfcFile));
+}
+
 static void dfc_application_clear(DfcApplication* app) {
     dfc_credential_reset_application(app);
 }
@@ -238,15 +250,7 @@ DfcApplication* dfc_credential_replace_application_desfire_order(
             i++;
             continue;
         }
-        dfc_file_release(credential, &credential->files[i]);
-        if(i + 1 < credential->num_files) {
-            memmove(
-                &credential->files[i],
-                &credential->files[i + 1],
-                (credential->num_files - i - 1) * sizeof(DfcFile));
-        }
-        credential->num_files--;
-        memset(&credential->files[credential->num_files], 0, sizeof(DfcFile));
+        remove_file_at(credential, i);
     }
 
     dfc_application_clear(app);
@@ -283,15 +287,7 @@ bool dfc_credential_delete_application_at(DfcCredential* credential, size_t app_
 
     for(size_t i = 0; i < credential->num_files;) {
         if(credential->files[i].app_index == app_index) {
-            dfc_file_release(credential, &credential->files[i]);
-            if(i + 1 < credential->num_files) {
-                memmove(
-                    &credential->files[i],
-                    &credential->files[i + 1],
-                    (credential->num_files - i - 1) * sizeof(DfcFile));
-            }
-            credential->num_files--;
-            memset(&credential->files[credential->num_files], 0, sizeof(DfcFile));
+            remove_file_at(credential, i);
             continue;
         }
         // Only real application indices shift. DFC_FILE_OWNER_PICC is larger
@@ -1283,15 +1279,7 @@ bool dfc_credential_delete_file(DfcCredential* credential, size_t app_index, uin
     number_file_slots(credential, app_index);
     for(size_t i = 0; i < credential->num_files; i++) {
         if(credential->files[i].app_index == app_index && credential->files[i].number == number) {
-            dfc_file_release(credential, &credential->files[i]);
-            if(i + 1 < credential->num_files) {
-                memmove(
-                    &credential->files[i],
-                    &credential->files[i + 1],
-                    (credential->num_files - i - 1) * sizeof(DfcFile));
-            }
-            credential->num_files--;
-            memset(&credential->files[credential->num_files], 0, sizeof(DfcFile));
+            remove_file_at(credential, i);
             return true;
         }
     }
