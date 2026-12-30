@@ -106,6 +106,7 @@ TEXT_PLUGIN_SOURCES = (
     "src/dfc_file.c",
     "src/dfc_mifare_file.c",
     "src/dfc_mifare_text.c",
+    "src/dfc_model.c",
     "src/dfc_text.c",
     "src/dfc_text_lines.c",
     "src/dfc_tlv.c",

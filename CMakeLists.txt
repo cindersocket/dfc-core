@@ -125,6 +125,7 @@ set(DFC_CORE_SOURCES
     src/dfc_ev2_crypto.c
     src/dfc_file.c
     src/dfc_iso_dep_reader.c
+    src/dfc_model.c
     src/dfc_profile.c
     src/dfc_reader.c
     src/dfc_response.c
