@@ -1268,6 +1268,98 @@ static DfcVirtualPiccStatus
     return dfc_virtual_picc_scan_iso14443a(session, activation);
 }
 
+// ------------------------------------------------------------ dirty flag ---
+
+// An app that holds only the engine asks `dirty` whether the card needs saving, so the
+// saved card must never change without it.
+typedef struct {
+    uint8_t* bytes;
+    size_t length;
+    DfcDerStatus status;
+} Saved;
+
+typedef struct {
+    Saved opened; // As loaded, or as at the last clear-dirty
+    Saved before; // As before this step
+    bool was_dirty;
+    bool in_transaction;
+} DirtyWatch;
+
+static void saved_take(Saved* saved, const DfcCredential* credential) {
+    free(saved->bytes);
+    saved->bytes = NULL;
+    saved->length = 0;
+    saved->status = dfc_der_encoded_size(credential, &saved->length);
+    if(saved->status != DfcDerOk) return;
+    saved->bytes = malloc(saved->length);
+    saved->status = saved->bytes ?
+                        dfc_der_encode(credential, saved->bytes, saved->length, &saved->length) :
+                        DfcDerCapacity;
+}
+
+static bool saved_differs(const Saved* left, const Saved* right) {
+    if(left->status != right->status) return true;
+    if(left->status != DfcDerOk) return false;
+    return left->length != right->length || memcmp(left->bytes, right->bytes, left->length) != 0;
+}
+
+static bool in_transaction(const DfcVirtualPiccSession* session) {
+#if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
+    return session && session->emulator->transaction_snapshot_active;
+#else
+    (void)session;
+    return false;
+#endif
+}
+
+// Outside a transaction each step starts clean, so a command that forgets the flag cannot
+// hide behind an earlier one.
+static void dirty_watch_begin(
+    DirtyWatch* watch,
+    DfcCredential* credential,
+    const DfcVirtualPiccSession* session) {
+    saved_take(&watch->before, credential);
+    if(!watch->opened.bytes) saved_take(&watch->opened, credential);
+    watch->was_dirty = credential->dirty;
+    watch->in_transaction = in_transaction(session);
+    if(!watch->in_transaction) credential->dirty = false;
+}
+
+static bool dirty_watch_end(
+    DirtyWatch* watch,
+    VectorState* st,
+    DfcCredential* credential,
+    DfcVirtualPiccSession* session) {
+    Saved after = {0};
+    saved_take(&after, credential);
+    const bool step_marked = credential->dirty;
+    // A step outside a transaction began with the flag cleared.
+    if(!watch->in_transaction) credential->dirty = credential->dirty || watch->was_dirty;
+    bool ok = true;
+    // What an open transaction has written is not on the card until it closes.
+    if(!in_transaction(session)) {
+        if(!watch->in_transaction && !step_marked && saved_differs(&watch->before, &after)) {
+            fail(st, "this step changed the saved card without setting dirty");
+            ok = false;
+        } else if(!credential->dirty && saved_differs(&watch->opened, &after)) {
+            fail(st, "the saved card differs from the opened one and dirty is not set");
+            ok = false;
+        }
+    }
+    free(after.bytes);
+    // A transaction this step opened must roll back to the true flag.
+#if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
+    if(!watch->in_transaction && watch->was_dirty && in_transaction(session))
+        session->emulator->transaction_snapshot_dirty = true;
+#endif
+    return ok;
+}
+
+static void dirty_watch_free(DirtyWatch* watch) {
+    free(watch->opened.bytes);
+    free(watch->before.bytes);
+}
+
 static bool run_vector(const char* path) {
     plan_reset();
     vector_reader_begin();
@@ -1288,6 +1380,7 @@ static bool run_vector(const char* path) {
     if(finite_random_source) use_empty_random_script();
 
     VectorState st = {.path = path, .line_no = 0, .steps_run = 0, .failed = false};
+    DirtyWatch watch = {0};
     DfcCredential credential;
     dfc_credential_clear(&credential);
     DfcVirtualPiccSession* session = NULL;
@@ -1340,10 +1433,12 @@ static bool run_vector(const char* path) {
                 break;
             }
             if(!session) session = dfc_virtual_picc_session_alloc(&credential);
+            dirty_watch_begin(&watch, &credential, session);
             if(scan(&st, session, &activation) != DfcVirtualPiccStatusOk) {
                 fail(&st, "scan refused: credential not detectable");
                 break;
             }
+            if(!dirty_watch_end(&watch, &st, &credential, session)) break;
             have_activation = true;
             plan_printf("step scan\n");
             continue;
@@ -1354,7 +1449,9 @@ static bool run_vector(const char* path) {
                 fail(&st, "field-off takes no arguments");
                 break;
             }
+            dirty_watch_begin(&watch, &credential, session);
             if(session) dfc_virtual_picc_field_off(session);
+            if(!dirty_watch_end(&watch, &st, &credential, session)) break;
             have_activation = false;
             plan_printf("step field-off\n");
             continue;
@@ -1365,6 +1462,7 @@ static bool run_vector(const char* path) {
                 break;
             }
             dfc_credential_clear_dirty(&credential);
+            saved_take(&watch.opened, &credential);
             plan_printf("step clear-dirty\n");
             continue;
         }
@@ -1391,6 +1489,7 @@ static bool run_vector(const char* path) {
                 break;
             }
             if(!set_model_path(&st, &credential, model_path, value)) break;
+            saved_take(&watch.opened, &credential);
             g_plan_skip = "set-model edits the credential model in place and no binding can";
             continue;
         }
@@ -1410,6 +1509,7 @@ static bool run_vector(const char* path) {
                 fail(&st, "roll-model-key-set needs valid application and key-set indexes");
                 break;
             }
+            saved_take(&watch.opened, &credential);
             g_plan_skip =
                 "roll-model-key-set edits the credential model in place and no binding can";
 #else
@@ -1448,11 +1548,13 @@ static bool run_vector(const char* path) {
                 break;
             }
             if(!session) session = dfc_virtual_picc_session_alloc(&credential);
+            dirty_watch_begin(&watch, &credential, session);
             if(dfc_virtual_picc_advance_time(session, (uint32_t)milliseconds) !=
                DfcVirtualPiccStatusOk) {
                 fail(&st, "advance-time failed");
                 break;
             }
+            if(!dirty_watch_end(&watch, &st, &credential, session)) break;
             plan_printf("step advance-time %llu\n", (unsigned long long)milliseconds);
             continue;
         }
@@ -1485,6 +1587,7 @@ static bool run_vector(const char* path) {
             size_t remaining_before = dfc_host_random_remaining();
             DfcVirtualPiccStatus rc = DfcVirtualPiccStatusOk;
             replay_random_clear_failure();
+            dirty_watch_begin(&watch, &credential, session);
             size_t got_len = 0;
             uint8_t got[VectorMaximumByteCount];
 
@@ -1544,6 +1647,7 @@ static bool run_vector(const char* path) {
                          dfc_virtual_picc_iso_dep_exchange(
                              session, command, (size_t)command_len, got, sizeof(got), &got_len);
             }
+            if(!dirty_watch_end(&watch, &st, &credential, session)) break;
             size_t remaining_after = dfc_host_random_remaining();
             if(protocol_error) {
                 if(rc != DfcVirtualPiccStatusProtocolError || got_len != 0) {
@@ -1708,12 +1812,14 @@ static bool run_vector(const char* path) {
             vector_reader_interrupt();
         uint8_t got[VectorMaximumByteCount];
         size_t got_len = 0;
+        dirty_watch_begin(&watch, &credential, session);
         DfcVirtualPiccStatus rc =
             is_frame ? dfc_virtual_picc_iso_dep_frame_exchange(
                            session, cmd, (size_t)cmd_len, got, sizeof(got), &got_len) :
                        dfc_virtual_picc_iso_dep_exchange(
                            session, cmd, (size_t)cmd_len, got, sizeof(got), &got_len);
         (void)dialect;
+        if(!dirty_watch_end(&watch, &st, &credential, session)) break;
         if(rc != DfcVirtualPiccStatusOk) {
             fail(&st, "transport error %d", (int)rc);
             break;
@@ -1735,7 +1841,13 @@ static bool run_vector(const char* path) {
         fail(&st, "cut points past the end of the vector");
     if(!plan_finish(path, plan_started, st.failed, &credential)) st.failed = true;
     plan_reset();
-    if(session) dfc_virtual_picc_session_free(session);
+    if(session) {
+        // Freeing drops an open transaction.
+        dirty_watch_begin(&watch, &credential, session);
+        dfc_virtual_picc_session_free(session);
+        if(!dirty_watch_end(&watch, &st, &credential, NULL)) st.failed = true;
+    }
+    dirty_watch_free(&watch);
     dfc_host_clear_random_buffer();
     fclose(f);
 

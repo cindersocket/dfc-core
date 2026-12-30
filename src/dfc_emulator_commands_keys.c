@@ -1856,6 +1856,7 @@ void dfc_emulator_command_set_configuration(
         buffer + DFC_SET_CONFIGURATION_DATA_OFFSET,
         DFC_APPLICATION_CAPABILITY_DATA_LENGTH);
     app->has_capability_data = true;
+    dfc_credential_mark_dirty(emulator->credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
 #else
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);

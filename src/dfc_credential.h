@@ -409,6 +409,12 @@ typedef struct {
     // From a newer writer. Saved again as they came.
     DfcExtensions extensions;
 
+    // Set by every change a reader makes that is saved with the card. Cleared by
+    // dfc_credential_clear_dirty and by decoding. A transaction holds writes back without
+    // setting it, so read it once the transaction is over: committed or aborted by the
+    // reader, or rolled back by a field loss or by freeing the session. A card whose dirty
+    // is clear then saves as it did before. Whoever edits the fields calls
+    // dfc_credential_mark_dirty.
     bool dirty;
 } DfcCredential;
 
