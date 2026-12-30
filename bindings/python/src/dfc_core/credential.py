@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import ctypes as C
+import dataclasses
 import threading
 import weakref
 from typing import Self
 
 from . import _native as N
-from .errors import CredentialError
+from .errors import CredentialError, InvalidArgumentError
 from .models import (
     Application,
     Card,
@@ -22,32 +23,117 @@ def _take(a: object, length: int) -> bytes:
     return bytes(a[:length])  # type: ignore[index]
 
 
-def _copy(dst: object, data: bytes, limit: int) -> None:
-    if len(data) > limit:
-        raise ValueError(f"field is limited to {limit} bytes")
-    for i, value in enumerate(data):
-        dst[i] = value  # type: ignore[index]
-
-
 def _wipe_native(value: C.Structure) -> None:
     N.library().dfc_ffi_secure_zero(C.byref(value), C.sizeof(value))
 
 
+# The SDM settings of a file in the order of ``File.sdm``. An offset or limit that may be
+# absent has a flag of its own.
+_SDM_FIELDS = (
+    ("sdm_enabled", None),
+    ("sdm_options", None),
+    ("sdm_access_rights", None),
+    ("sdm_uid_offset", "sdm_has_uid_offset"),
+    ("sdm_counter_offset", "sdm_has_counter_offset"),
+    ("sdm_picc_data_offset", "sdm_has_picc_data_offset"),
+    ("sdm_mac_input_offset", "sdm_has_mac_input_offset"),
+    ("sdm_mac_offset", "sdm_has_mac_offset"),
+    ("sdm_encrypted_file_offset", "sdm_has_encrypted_file_offset"),
+    ("sdm_encrypted_file_length", None),
+    ("sdm_counter_limit", "sdm_has_counter_limit"),
+    ("sdm_read_counter", None),
+    ("transaction_counter", None),
+)
+_VALUE_FIELDS = ("value_lower_limit", "value_upper_limit", "value", "value_pending_delta")
+_DAM_KEYS = ("dam_auth_key", "dam_mac_key", "dam_encryption_key")
+# One octet for each key set; a model may list only the sets that there are.
+_PER_KEY_SET = frozenset({"key_set_versions", "key_set_types", "key_set_initialized"})
+_SIGNED = (C.c_int32,)
+
+
+def _invalid(message: str) -> InvalidArgumentError:
+    return InvalidArgumentError(-1, message)
+
+
+def _put(native: C.Structure, name: str, value: object) -> None:
+    """Write one value into a native field, and refuse one that does not fit it."""
+    target = getattr(native, name)
+    if isinstance(target, C.Array):
+        if not isinstance(value, (bytes, bytearray)):
+            raise _invalid(f"{name} must be bytes")
+        length = len(target)
+        counted = hasattr(native, f"{name}_len")
+        if len(value) > length or (
+            0 < len(value) < length and not counted and name not in _PER_KEY_SET
+        ):
+            limit = "at most " if counted or name in _PER_KEY_SET else ""
+            raise _invalid(f"{name} must be {limit}{length} bytes")
+        C.memmove(target, bytes(value), len(value))
+        if counted:
+            setattr(native, f"{name}_len", len(value))
+        return
+    kind = dict(type(native)._fields_)[name]  # type: ignore[arg-type]
+    check = N.signed if kind in _SIGNED else N.unsigned
+    setattr(native, name, check(value, C.sizeof(kind) * 8, name))  # type: ignore[arg-type]
+
+
+def _fill(native: C.Structure, model: object, skip: tuple[str, ...] = ()) -> None:
+    """Copy the fields that a model and its native structure name alike."""
+    for item in dataclasses.fields(model):  # type: ignore[arg-type]
+        name = item.name
+        if name in skip:
+            continue
+        value = getattr(model, name)
+        if value is None and hasattr(native, f"has_{name}"):
+            continue
+        _put(native, name, value)
+        if hasattr(native, f"has_{name}"):
+            setattr(native, f"has_{name}", 1)
+
+
+def _fill_picc(native: N.PiccSettings, picc: PiccSettings) -> None:
+    _fill(native, picc, ("virtual_card_installation_id", *_DAM_KEYS))
+    if picc.virtual_card_installation_id is not None:
+        native.virtual_card_configured = 1
+        _put(native, "virtual_card_installation_id", picc.virtual_card_installation_id)
+    dam_keys = [getattr(picc, name) for name in _DAM_KEYS]
+    if any(key is not None for key in dam_keys):
+        if any(key is None for key in dam_keys):
+            raise _invalid("the three DAM keys must be given together")
+        native.has_dam_keys = 1
+        for name, key in zip(_DAM_KEYS, dam_keys, strict=True):
+            _put(native, name, key)
+
+
+def _fill_file(native: N.File, file: File) -> None:
+    _fill(native, file, ("additional_access_rights", "data", "values", "sdm"))
+    rights = file.additional_access_rights
+    if len(rights) > len(native.additional_access_rights):
+        raise _invalid(
+            f"at most {len(native.additional_access_rights)} additional access-right sets fit"
+        )
+    for index, value in enumerate(rights):
+        native.additional_access_rights[index] = N.unsigned(value, 16, "additional_access_rights")
+    native.additional_access_rights_count = len(rights)
+    if len(file.values) != len(_VALUE_FIELDS):
+        raise _invalid(f"values must have {len(_VALUE_FIELDS)} entries")
+    for name, value in zip(_VALUE_FIELDS, file.values, strict=True):
+        _put(native, name, value)
+    if not file.sdm:
+        return
+    if len(file.sdm) != len(_SDM_FIELDS):
+        raise _invalid(f"sdm must be empty or have {len(_SDM_FIELDS)} entries")
+    for (name, flag), entry in zip(_SDM_FIELDS, file.sdm, strict=True):
+        if flag is not None:
+            if entry is None:
+                continue
+            setattr(native, flag, 1)
+        _put(native, name, entry)
+
+
 def _file_model(f: N.File, data: bytes) -> File:
-    sdm = (
-        f.sdm_enabled,
-        f.sdm_options,
-        f.sdm_access_rights,
-        f.sdm_uid_offset if f.sdm_has_uid_offset else None,
-        f.sdm_counter_offset if f.sdm_has_counter_offset else None,
-        f.sdm_picc_data_offset if f.sdm_has_picc_data_offset else None,
-        f.sdm_mac_input_offset if f.sdm_has_mac_input_offset else None,
-        f.sdm_mac_offset if f.sdm_has_mac_offset else None,
-        f.sdm_encrypted_file_offset if f.sdm_has_encrypted_file_offset else None,
-        f.sdm_encrypted_file_length,
-        f.sdm_counter_limit if f.sdm_has_counter_limit else None,
-        f.sdm_read_counter,
-        f.transaction_counter,
+    sdm = tuple(
+        getattr(f, name) if flag is None or getattr(f, flag) else None for name, flag in _SDM_FIELDS
     )
     return File(
         owner=f.owner,
@@ -206,6 +292,101 @@ class Credential:
         """
 
         return cls._read("load", content.encode() if isinstance(content, str) else content)
+
+    @classmethod
+    def from_model(cls, model: CredentialModel) -> Credential:
+        """Build a credential from Python values, and validate it as a whole.
+
+        ``model()`` and this method are inverses: a loaded credential that goes through both
+        encodes to the same bytes. To change a credential, build from a changed copy of its
+        model with ``dataclasses.replace``.
+
+        Every key slot that an owner declares and that ``keys`` leaves out is zero. Settings
+        that belong to a feature the model does not turn on, such as the UID of a virtual card
+        without an installation identifier or the limits of a file that holds no value, have
+        no effect.
+
+        Args:
+            model: Complete description of the card.
+
+        Returns:
+            A newly owned credential that must be closed.
+
+        Raises:
+            InvalidArgumentError: If a value does not fit its field or is not allowed there.
+            CredentialError: If the parts are valid but do not make a valid credential.
+            DfcError: If the loaded library cannot hold or does not support the model.
+        """
+
+        lib = N.library()
+        handle = N.Handle()
+        N.raise_status(lib.dfc_ffi_credential_new(C.byref(handle)))
+        credential = cls(handle)
+        try:
+            credential._build(lib, model)
+        except BaseException:
+            credential.close()
+            raise
+        return credential
+
+    def _build(self, lib: C.CDLL, model: CredentialModel) -> None:
+        handle = self._open()
+        card = N.Card()
+        _fill(card, model.card)
+        N.raise_status(lib.dfc_ffi_credential_set_card(handle, C.byref(card)))
+        picc = N.PiccSettings()
+        try:
+            _fill_picc(picc, model.picc)
+            N.raise_status(lib.dfc_ffi_credential_set_picc(handle, C.byref(picc)))
+        finally:
+            _wipe_native(picc)
+        for application in model.applications:
+            a = N.Application()
+            _fill(a, application)
+            N.raise_status(lib.dfc_ffi_credential_add_application(handle, C.byref(a), None))
+        for index, file in enumerate(model.files):
+            f = N.File()
+            data = (C.c_uint8 * max(1, len(file.data))).from_buffer_copy(file.data or b"\0")
+            try:
+                _fill_file(f, file)
+                N.raise_status(lib.dfc_ffi_credential_add_file(handle, C.byref(f), None))
+                N.raise_status(
+                    lib.dfc_ffi_credential_set_file_data(handle, index, data, len(file.data))
+                )
+            finally:
+                _wipe_native(f)
+                lib.dfc_ffi_secure_zero(data, C.sizeof(data))
+        for key in model.keys:
+            k = N.Key()
+            try:
+                if len(key.value) > len(k.value):
+                    raise _invalid(f"a key must be at most {len(k.value)} bytes")
+                k.len = len(key.value)
+                C.memmove(k.value, key.value, len(key.value))
+                k.version = N.unsigned(key.version, 8, "version")
+                N.raise_status(
+                    lib.dfc_ffi_credential_set_key(
+                        handle,
+                        N.signed(key.owner, 32, "owner"),
+                        N.unsigned(key.key_set, 32, "key_set"),
+                        N.unsigned(key.slot, 32, "slot"),
+                        C.byref(k),
+                    )
+                )
+            finally:
+                _wipe_native(k)
+        if model.optional_fields:
+            _raw, pointer = N.byte_pointer(model.optional_fields)
+            N.raise_status(
+                lib.dfc_ffi_credential_set_optional_fields(
+                    handle, pointer, len(model.optional_fields)
+                )
+            )
+        error = N.Error()
+        status = lib.dfc_ffi_credential_finish(handle, C.byref(error))
+        if status:
+            message = bytes(error.message).split(b"\0", 1)[0].decode("utf-8", "replace")
+            raise CredentialError(status, message or "the model is not a valid credential")
 
     @property
     def closed(self) -> bool:
@@ -380,5 +561,6 @@ class Credential:
                 tuple(applications),
                 tuple(files),
                 tuple(keys),
+                N.variable_output(lib.dfc_ffi_credential_get_optional_fields, handle),
             )
             return result

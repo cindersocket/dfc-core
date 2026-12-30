@@ -3,7 +3,7 @@ package com.cindersocket.dfc;
 
 final class DfcJniLayout {
   private DfcJniLayout() {}
-  static final int DFC_JNI_ACTIVATION_MAX_SIZE = 36;
+  static final int DFC_JNI_ACTIVATION_MAX_SIZE = 43;
   static final int DFC_JNI_SNAPSHOT_SELECTED_OFFSET = 0;
   static final int DFC_JNI_SNAPSHOT_APPLICATION_INDEX_OFFSET = 1;
   static final int DFC_JNI_SNAPSHOT_AID_OFFSET = 5;
@@ -14,7 +14,8 @@ final class DfcJniLayout {
   static final int DFC_JNI_SNAPSHOT_EV2_ACTIVE_OFFSET = 15;
   static final int DFC_JNI_SNAPSHOT_VIRTUAL_CARD_OFFSET = 16;
   static final int DFC_JNI_SNAPSHOT_PROXIMITY_OFFSET = 17;
-  static final int DFC_JNI_SNAPSHOT_SIZE = 18;
+  static final int DFC_JNI_SNAPSHOT_EV2_KEY_OFFSET = 18;
+  static final int DFC_JNI_SNAPSHOT_SIZE = 19;
   static final int DFC_JNI_DIAGNOSTIC_TRANSACTION_ID_OFFSET = 0;
   static final int DFC_JNI_DIAGNOSTIC_ENCRYPTION_KEY_OFFSET = 4;
   static final int DFC_JNI_DIAGNOSTIC_MAC_KEY_OFFSET = 20;

@@ -277,7 +277,7 @@ class Application:
         auth_command: Preferred native authentication instruction.
         key_set_max_size: Maximum keys per key set.
         key_set_settings: Raw key-set policy byte.
-        key_set_versions: Version byte for each possible key set.
+        key_set_versions: Version byte for each possible key set, or only for those there are.
         key_set_types: Key-type byte for each possible key set.
         key_set_initialized: Nonzero byte for each initialized key set.
         capability_data: Optional application capability bytes.
@@ -417,6 +417,8 @@ class CredentialModel:
         applications: Applications in model index order.
         files: Files across the PICC and applications.
         keys: Secret key copies. Immutable copies cannot be securely recalled.
+        optional_fields: Fields of the file that no attribute here has, as the library keeps
+            them. ``Credential.from_model`` puts them back.
     """
 
     card: Card
@@ -424,6 +426,7 @@ class CredentialModel:
     applications: tuple[Application, ...] = ()
     files: tuple[File, ...] = ()
     keys: tuple[Key, ...] = field(default=(), repr=False)
+    optional_fields: bytes = field(default=b"", repr=False)
 
 
 @dataclass(frozen=True, slots=True)

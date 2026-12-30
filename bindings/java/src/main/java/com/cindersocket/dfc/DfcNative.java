@@ -92,6 +92,8 @@ final class DfcNative {
   static native int readerStatus(long handle);
   static native byte[] readerState(long handle) throws DfcException;
   static native byte[] credentialProductionData(byte[] content) throws DfcException;
+  static native byte[] credentialModel(byte[] content) throws DfcException;
+  static native byte[] credentialBuild(byte[] packed) throws DfcException;
   static native int mifareAbiVersion();
   static native int mifareTypes();
   static native int mifareReaderTypes();

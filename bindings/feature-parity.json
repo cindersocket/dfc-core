@@ -161,56 +161,6 @@
     },
     {
       "bindings": [
-        "python"
-      ],
-      "reason": "Gap: Python reads the credential model but cannot build or change one.",
-      "names": [
-        "dfc_ffi_credential_new",
-        "dfc_ffi_credential_set_card",
-        "dfc_ffi_credential_set_picc",
-        "dfc_ffi_credential_add_application",
-        "dfc_ffi_credential_add_file",
-        "dfc_ffi_credential_set_file_data",
-        "dfc_ffi_credential_set_key",
-        "dfc_ffi_credential_finish",
-        "dfc_ffi_credential_get_optional_fields",
-        "dfc_ffi_credential_set_optional_fields"
-      ]
-    },
-    {
-      "bindings": [
-        "java_android"
-      ],
-      "reason": "Gap: Java keeps the credential as its binary form and has no model to read or build.",
-      "names": [
-        "dfc_ffi_credential_new",
-        "dfc_ffi_credential_set_card",
-        "dfc_ffi_credential_set_picc",
-        "dfc_ffi_credential_add_application",
-        "dfc_ffi_credential_add_file",
-        "dfc_ffi_credential_set_file_data",
-        "dfc_ffi_credential_set_key",
-        "dfc_ffi_credential_finish",
-        "dfc_ffi_credential_get_optional_fields",
-        "dfc_ffi_credential_set_optional_fields",
-        "dfc_ffi_credential_get_picc",
-        "dfc_ffi_credential_get_key",
-        "dfc_ffi_credential_get_file_data",
-        "dfc_ffi_credential_application_count",
-        "DfcFfiApplication.*",
-        "DfcFfiFile.*",
-        "DfcFfiPiccSettings.*",
-        "DfcFfiKey.len",
-        "DfcFfiCard.hardware_version",
-        "DfcFfiCard.has_hardware_version",
-        "DfcFfiCard.software_version",
-        "DfcFfiCard.has_software_version",
-        "DfcFfiCard.has_static_signature",
-        "DfcFfiCard.uid_provenance"
-      ]
-    },
-    {
-      "bindings": [
         "java_android"
       ],
       "reason": "Loading either encoding covers decoding.",
@@ -248,36 +198,6 @@
     },
     {
       "bindings": [
-        "java_android",
-        "dotnet"
-      ],
-      "reason": "Gap: the activation's protocol and RF detail octets are not exposed.",
-      "names": [
-        "DfcFfiActivation.protocol_len",
-        "DfcFfiActivation.rf_detail",
-        "DfcFfiActivation.rf_detail_len"
-      ]
-    },
-    {
-      "bindings": [
-        "java_android"
-      ],
-      "reason": "Gap: the diagnostic snapshot leaves out the EV2 key number.",
-      "names": [
-        "DfcFfiSnapshot.ev2_key_no"
-      ]
-    },
-    {
-      "bindings": [
-        "dotnet"
-      ],
-      "reason": "Gap: the snapshot leaves out the selected application's index.",
-      "names": [
-        "DfcFfiSnapshot.selected_application_index"
-      ]
-    },
-    {
-      "bindings": [
         "python"
       ],
       "reason": "Every field of the mirrored capability structure is read generically.",
@@ -311,6 +231,16 @@
       "reason": "The random callback needs no context.",
       "names": [
         "DfcFfiMifareOptions.random_context"
+      ]
+    },
+    {
+      "bindings": [
+        "java_android"
+      ],
+      "reason": "Only format versions 4 and 5 store it. A Java credential has the accepted and preferred commands of version 8 instead.",
+      "names": [
+        "DfcFfiApplication.auth_command",
+        "DfcFfiPiccSettings.auth_command"
       ]
     }
   ]

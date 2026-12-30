@@ -170,6 +170,12 @@ JNIEXPORT jbyteArray JNICALL
     packed[offset++] = (uint8_t)activation.ats_len;
     memcpy(packed + offset, activation.ats, activation.ats_len);
     offset += activation.ats_len;
+    packed[offset++] = (uint8_t)activation.protocol_len;
+    memcpy(packed + offset, activation.protocol, activation.protocol_len);
+    offset += activation.protocol_len;
+    packed[offset++] = (uint8_t)activation.rf_detail_len;
+    memcpy(packed + offset, activation.rf_detail, activation.rf_detail_len);
+    offset += activation.rf_detail_len;
     jbyteArray result = make_array_and_wipe(env, packed, offset, sizeof(packed));
     dfc_ffi_secure_zero(&activation, sizeof(activation));
     jni_handle_release(handle, JniHandlePicc);
@@ -199,6 +205,7 @@ JNIEXPORT jbyteArray JNICALL
     packed[DFC_JNI_SNAPSHOT_AUTH_KEY_OFFSET] = snapshot.auth_key_no;
     put_u32_be(packed + DFC_JNI_SNAPSHOT_COMMAND_COUNTER_OFFSET, snapshot.ev2_command_counter);
     packed[DFC_JNI_SNAPSHOT_EV2_ACTIVE_OFFSET] = snapshot.ev2_active;
+    packed[DFC_JNI_SNAPSHOT_EV2_KEY_OFFSET] = snapshot.ev2_key_no;
     packed[DFC_JNI_SNAPSHOT_VIRTUAL_CARD_OFFSET] = snapshot.virtual_card_selected;
     packed[DFC_JNI_SNAPSHOT_PROXIMITY_OFFSET] = snapshot.proximity_verified;
     jbyteArray result = make_array_and_wipe(env, packed, sizeof(packed), sizeof(packed));

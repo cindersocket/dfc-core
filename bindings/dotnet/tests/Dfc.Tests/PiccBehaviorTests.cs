@@ -274,6 +274,23 @@ public sealed class PiccBehaviorTests
     }
 
     [Test]
+    public void ActivationAndSnapshot_ReportEveryNativeValue()
+    {
+        using var picc = Fixtures.Picc(Fixtures.Credential());
+        var activation = Fixtures.Ok(picc.Activate());
+        var before = picc.Snapshot();
+        Fixtures.Ok(picc.Exchange([0x5A, .. Fixtures.IsoAid.Reverse()]));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(activation.Protocol, Is.EqualTo(new byte[] { 0x02, 0x02 }));
+            Assert.That(activation.RfDetail, Is.EqualTo(new byte[] { 0x01, 0x51, 0x57 }));
+            Assert.That(before.SelectedApplicationIndex, Is.Null);
+            Assert.That(picc.Snapshot().SelectedApplicationIndex, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
     public void AdvanceTime_RefusesValuesThatDoNotFitTheNativeDelta()
     {
         using var picc = Fixtures.Picc(Fixtures.Credential());

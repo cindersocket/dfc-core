@@ -57,7 +57,7 @@ def sources(binding: str, fields: bool = False) -> list[str]:
                 continue
             if fields and MIRRORS.search(relative.as_posix()):
                 continue
-            texts.append(path.read_text(encoding="utf-8"))
+            texts.append(strip_comments(path.read_text(encoding="utf-8")))
     return texts
 
 

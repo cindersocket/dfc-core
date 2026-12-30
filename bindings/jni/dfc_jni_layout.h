@@ -2,7 +2,7 @@
 #ifndef DFC_JNI_LAYOUT_H
 #define DFC_JNI_LAYOUT_H
 
-#define DFC_JNI_ACTIVATION_MAX_SIZE                     36u
+#define DFC_JNI_ACTIVATION_MAX_SIZE                     43u
 #define DFC_JNI_SNAPSHOT_SELECTED_OFFSET                0u
 #define DFC_JNI_SNAPSHOT_APPLICATION_INDEX_OFFSET       1u
 #define DFC_JNI_SNAPSHOT_AID_OFFSET                     5u
@@ -13,7 +13,8 @@
 #define DFC_JNI_SNAPSHOT_EV2_ACTIVE_OFFSET              15u
 #define DFC_JNI_SNAPSHOT_VIRTUAL_CARD_OFFSET            16u
 #define DFC_JNI_SNAPSHOT_PROXIMITY_OFFSET               17u
-#define DFC_JNI_SNAPSHOT_SIZE                           18u
+#define DFC_JNI_SNAPSHOT_EV2_KEY_OFFSET                 18u
+#define DFC_JNI_SNAPSHOT_SIZE                           19u
 #define DFC_JNI_DIAGNOSTIC_TRANSACTION_ID_OFFSET        0u
 #define DFC_JNI_DIAGNOSTIC_ENCRYPTION_KEY_OFFSET        4u
 #define DFC_JNI_DIAGNOSTIC_MAC_KEY_OFFSET               20u

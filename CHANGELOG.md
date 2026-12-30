@@ -4,6 +4,9 @@
 
 - Wrap the MIFARE card and reader in Python, Rust (feature `mifare`), .NET and Java. The
   published packages still carry no MIFARE cards.
+- Build a DESFire credential from values in Python (`Credential.from_model`) and read and
+  build one in Java (`DfcCredential.model` and `fromModel`), as Rust and .NET could. A
+  card's activation and snapshot now have the same values in every binding.
 - Correct about a hundred answers of the emulated DESFire card, most of them refusals of an
   EV3 and the order of its checks, from recordings that were not replayed before. Among
   them are logins with card-level keys, two selected applications, delegated applications,

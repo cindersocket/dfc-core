@@ -29,6 +29,7 @@ library from that classifier jar when it is not installed system-wide.
 | Type | Purpose |
 |---|---|
 | `DfcCredentialCodec`, `DfcCredential` | Read, validate, and write credential files |
+| `DfcCredentialModel` and the types it holds | Read, change, or build what a credential describes |
 | `DfcCapabilities`, `DfcCardRuntimePolicy` | Inspect native features and persistent card behavior |
 | `DfcVirtualPicc`, `DfcReader`, `DfcCommand` | Emulate or drive a card while retaining raw responses |
 | `DfcResponses` | Decode version, directory, file-settings, and key responses into typed records |
@@ -49,6 +50,26 @@ history and duplicate detection remain application policy.
 `DfcCredential` exposes v7 application-delete policy, additional file access
 rights, and persistent card-runtime policy as typed values. These values survive
 text and binary credential round trips.
+
+## Read, change, and build
+
+`DfcCredential.model()` copies everything that a credential describes into immutable
+values, and `DfcCredential.fromModel` makes a credential of such a model:
+
+```java
+DfcCredentialModel model = credential.model();
+DfcCard card = model.card().toBuilder().uid(newUid).build();
+try (DfcCredential changed = DfcCredential.fromModel(model.withCard(card))) {
+  Files.write(path, changed.encode());
+}
+```
+
+A value that does not fit its field raises `IllegalArgumentException`; a model that breaks
+a rule of the format raises `DfcException`. Nothing is shortened. Optional fields that have
+no property stay with a model that was read. A model holds key material that Java cannot
+clear, unlike `DfcCredential`, so keep it only as long as needed. A credential always names
+its accepted authentication commands, so a model that leaves them out reads back with the
+usual ones for its key type and generation.
 
 ## Load and transceive
 
