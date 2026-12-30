@@ -755,6 +755,15 @@ DFC_FFI_EXPORT int32_t dfc_ffi_reader_exchange_begin(
     size_t data_len,
     uint8_t comm_mode,
     int32_t header_len);
+// One ISO 7816 SELECT, READ BINARY, UPDATE BINARY, READ RECORD or APPEND RECORD
+// APDU under the session, sent as given. `comm_mode` says whether a file read
+// under a legacy login is MACed.
+DFC_FFI_EXPORT int32_t dfc_ffi_reader_iso_exchange_begin(
+    DfcFfiReaderExchange* exchange,
+    DfcFfiReaderSession* session,
+    const uint8_t* apdu,
+    size_t apdu_len,
+    uint8_t comm_mode);
 // The caller owns `data` until dfc_ffi_reader_step completes the exchange.
 DFC_FFI_EXPORT int32_t dfc_ffi_reader_write_data_begin(
     DfcFfiReaderExchange* exchange,
@@ -806,6 +815,8 @@ DFC_FFI_EXPORT int32_t dfc_ffi_reader_step(
     size_t out_cap,
     size_t* out_len);
 DFC_FFI_EXPORT uint8_t dfc_ffi_reader_result_status(const DfcFfiReaderExchange* exchange);
+// SW1 SW2 after an ISO 7816 exchange or login; zero for a native command.
+DFC_FFI_EXPORT uint32_t dfc_ffi_reader_result_status_word(const DfcFfiReaderExchange* exchange);
 // Querying with `out == NULL` preserves the result. A successful copy transfers
 // the bytes to caller-owned storage and clears the exchange's result buffer.
 DFC_FFI_EXPORT int32_t dfc_ffi_reader_result_data(
@@ -833,6 +844,15 @@ DFC_FFI_EXPORT int32_t dfc_ffi_reader_change_key_ev2_data(
     const uint8_t* new_key,
     const uint8_t* current_key,
     uint8_t new_version,
+    uint8_t* out,
+    size_t out_cap,
+    size_t* out_len);
+// The DeleteApplication data for a delegated application under the DAM
+// authentication login: the AID and its MAC.
+DFC_FFI_EXPORT int32_t dfc_ffi_reader_delete_delegated_application_data(
+    const DfcFfiReaderSession* session,
+    const uint8_t* aid,
+    const uint8_t* dam_mac_key,
     uint8_t* out,
     size_t out_cap,
     size_t* out_len);

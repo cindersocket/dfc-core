@@ -271,6 +271,42 @@ fn delegated_application_is_created_on_the_card() {
     let created = card.application(applications()).expect("application");
     assert_eq!(created.delegated_slot_number, 1);
     assert_eq!(created.delegated_quota_limit, 64);
+
+    reader
+        .authenticate_ev2(true, 0x10, &key(0x40), &RANDOM, &[])
+        .expect("DAM authentication");
+    let data = reader
+        .delete_delegated_application_data(&[0x0a, 0x0b, 0x0c], &key(0x50))
+        .expect("data");
+    let delete = Command {
+        instruction: 0xda,
+        data,
+    };
+    send(&mut reader, &delete, CommunicationMode::Plain).expect("DeleteApplication");
+    let card = reader.transport_mut().0.export().expect("export");
+    assert_eq!(card.application_count(), applications());
+}
+
+#[test]
+fn iso_commands_run_under_the_session() {
+    let mut reader = application_reader(&unrestricted());
+    let select = |name: &[u8]| {
+        let mut apdu = vec![0x00, 0xa4, 0x04, 0x0c, name.len() as u8];
+        apdu.extend_from_slice(name);
+        apdu
+    };
+    reader
+        .iso_exchange(
+            &select(&[0xd2, 0x76, 0x00, 0x00, 0x85, 0x01, 0x00]),
+            CommunicationMode::Plain,
+        )
+        .expect("select the card");
+    assert_eq!(reader.status_word(), 0x9000);
+    assert!(matches!(
+        reader.iso_exchange(&select(&[0x12, 0x34]), CommunicationMode::Plain),
+        Err(ReaderError::Card(0x82))
+    ));
+    assert_eq!(reader.status_word(), 0x6a82);
 }
 
 #[test]

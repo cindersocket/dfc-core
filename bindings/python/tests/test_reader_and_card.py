@@ -9,6 +9,7 @@ from dfc_core import (
     Command,
     CommunicationMode,
     Credential,
+    DfcError,
     Reader,
     VirtualPicc,
 )
@@ -89,3 +90,18 @@ def test_reader_logs_in_writes_and_reads_its_card(generation: str) -> None:
             assert caught.value.card_status == 0xAE
             login(KEY)
             assert reader.exchange(Command.read_data(0, 0, SIZE), full).data == payload
+
+
+def test_reader_runs_iso_commands_and_reports_the_status_word() -> None:
+    card = bytes.fromhex("D2760000850100")
+    select = bytes([0x00, 0xA4, 0x04, 0x0C, len(card)]) + card
+    with Credential.parse(card_text("EV3")) as credential, VirtualPicc(credential) as picc:
+        picc.activate()
+        with Reader(picc) as reader:
+            reader.iso_exchange(select)
+            assert reader.status_word == 0x9000
+            with pytest.raises(CardError):
+                reader.iso_exchange(bytes([0x00, 0xA4, 0x04, 0x0C, 2, 0x12, 0x34]))
+            assert reader.status_word == 0x6A82
+            with pytest.raises(DfcError):
+                reader.delete_delegated_application_data(bytes(3), bytes(16))

@@ -91,6 +91,24 @@ static Attempt attempts[AttemptCount];
 static Login login;
 static Transaction open_transaction, committed;
 static bool in_flight, was_secured;
+// Whether the attempts in flight are ISO 7816 file commands.
+static bool iso_command;
+// An ISO login as far as it has come.
+typedef enum {
+    IsoLoginNone,
+    IsoLoginChallenge,
+    IsoLoginExternal,
+    IsoLoginInternal,
+} IsoLoginStage;
+static struct {
+    IsoLoginStage stage;
+    uint8_t wire[FrameMaximum];
+    size_t wire_length;
+    uint8_t challenge[DFC_ISO7816_AUTH_CHALLENGE_LONG];
+    size_t challenge_length;
+} iso_login;
+// The file an ISO SELECT named last, for the message an SDM file mirrors.
+static int iso_file;
 
 VectorReaderTotals vector_reader_totals(void) {
     return totals;
@@ -101,6 +119,7 @@ void vector_reader_interrupt(void) {
         attempts[i].live = false;
     in_flight = false;
     login.active = false;
+    iso_login.stage = IsoLoginNone;
     open_transaction.incomplete = true;
 }
 
@@ -112,6 +131,7 @@ static void transaction_reset(Transaction* transaction) {
 
 void vector_reader_activate(void) {
     vector_reader_interrupt();
+    iso_file = -1;
     transaction_reset(&open_transaction);
 }
 
@@ -211,9 +231,11 @@ static bool open_command(const DfcReaderSession* session, uint8_t mode, DfcComma
     if(session->auth_mode == DFC_READER_AUTH_NONE) return false;
     const DfcEv2CommandMetadata metadata = dfc_ev2_command_metadata(command->ins);
     const bool read = dfc_ev2_command_has(&metadata, DfcEv2CommandFileRead);
-    const size_t header = metadata.encrypted_header_length;
-    const bool encrypts = !read && header != DfcEv2NoEncryptedHeader;
     const bool ev2 = session->auth_mode == DFC_READER_AUTH_EV2;
+    // ChangeKey is enciphered after its key number under EV2.
+    const size_t header =
+        ev2 && command->ins == DFC_CMD_CHANGE_KEY ? 1 : metadata.encrypted_header_length;
+    const bool encrypts = !read && header != DfcEv2NoEncryptedHeader;
 
     if(ev2) {
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
@@ -573,9 +595,221 @@ size_t vector_reader_implied_random(
 #endif
 }
 
+// Builds a recorded ISO 7816 file command again from what it asks for.
+static bool rebuild_iso(const uint8_t* wire, size_t length, uint8_t* apdu, size_t* built) {
+    if(length < 4) return false;
+    const uint8_t ins = wire[1], p1 = wire[2], p2 = wire[3];
+    const size_t lc = length > 5 ? wire[4] : 0;
+    const uint8_t* data = wire + 5;
+    const uint8_t le = length == 5 ? wire[4] : 0;
+    const uint8_t short_id = (p1 & 0x80) ? p1 & 0x1F : 0;
+    const uint16_t offset = (uint16_t)(short_id ? p2 : p1 << 8 | p2);
+    switch(ins) {
+    case DFC_ISO7816_INS_SELECT: {
+        if(!lc || (length != 5 + lc && length != 6 + lc)) return false;
+        const bool fci = length == 6 + lc;
+        if(p1 == DFC_ISO7816_SELECT_BY_DF_NAME)
+            return dfc_command_iso_select_name(data, lc, fci, apdu, FrameMaximum, built) ==
+                   DfcCommandOk;
+        return lc == 2 &&
+               dfc_command_iso_select_file(
+                   p1, (uint16_t)(data[0] << 8 | data[1]), fci, apdu, FrameMaximum, built) ==
+                   DfcCommandOk;
+    }
+    case DFC_ISO7816_INS_READ_BINARY:
+        return length == 5 &&
+               dfc_command_iso_read_binary(short_id, offset, le, apdu, FrameMaximum, built) ==
+                   DfcCommandOk;
+    case DFC_ISO7816_INS_UPDATE_BINARY:
+        return length == 5 + lc &&
+               dfc_command_iso_update_binary(
+                   short_id, offset, data, lc, apdu, FrameMaximum, built) == DfcCommandOk;
+    case DFC_ISO7816_INS_READ_RECORD:
+        return length == 5 && ((p2 & 7) == 4 || (p2 & 7) == 5) &&
+               dfc_command_iso_read_records(
+                   p1, p2 >> 3, (p2 & 7) == 5, le, apdu, FrameMaximum, built) == DfcCommandOk;
+    case DFC_ISO7816_INS_APPEND_RECORD:
+        return length == 5 + lc && p1 == 0 && (p2 & 7) == 0 &&
+               dfc_reader_iso_append_record_apdu(p2 >> 3, data, lc, apdu, FrameMaximum, built) ==
+                   DfcReaderOk;
+    default:
+        return false;
+    }
+}
+
+#if DFC_ENABLE_ISO7816_AUTH
+// One frame of an ISO login, held against the recorded one. False if this is not one.
+static bool follow_iso_login(DfcEmulator* emulator, const uint8_t* wire, size_t length) {
+    Attempt* attempt = &attempts[0];
+    const uint8_t ins = wire[1];
+    if(ins == DFC_ISO7816_INS_GET_CHALLENGE) {
+        if(length != 5 || wire[4] > sizeof(iso_login.challenge)) return false;
+        memcpy(iso_login.wire, wire, length);
+        iso_login.wire_length = length;
+        iso_login.stage = IsoLoginChallenge;
+        return true;
+    }
+    if(ins == DFC_ISO7816_INS_INTERNAL_AUTHENTICATE) {
+        const size_t half = iso_login.challenge_length;
+        if(iso_login.stage != IsoLoginInternal || length != 6 + half || wire[4] != half ||
+           attempt->next_length != length || memcmp(attempt->next, wire, 5) != 0 ||
+           wire[length - 1] != attempt->next[length - 1])
+            return false;
+        // The recorded reader's second challenge only shows here.
+        memcpy(attempt->exchange.auth_random_second, wire + 5, half);
+        in_flight = attempt->live = true;
+        return true;
+    }
+    if(ins != DFC_ISO7816_INS_EXTERNAL_AUTHENTICATE || iso_login.stage != IsoLoginChallenge ||
+       length < 5 || wire[4] != 2 * iso_login.challenge_length || length != 5 + (size_t)wire[4])
+        return false;
+    const uint8_t algorithm = wire[2], reference = wire[3];
+    DfcApplication* application = dfc_emulator_current_app(emulator);
+    const uint8_t* key = dfc_credential_key(
+        emulator->credential, application, reference & DFC_ISO7816_AUTH_KEY_NUMBER_MASK);
+    // With algorithm 00 the card goes by the application's kind of key.
+    const bool context = algorithm == DFC_ISO7816_AUTH_ALGORITHM_CONTEXT && application;
+    const bool aes = algorithm == DFC_ISO7816_AUTH_ALGORITHM_AES ||
+                     (context && application->auth_command == DFC_CMD_AUTHENTICATE_AES);
+    const size_t key_length = algorithm == DFC_ISO7816_AUTH_ALGORITHM_3TDEA ||
+                                      (context && application->key_len == DFC_MAX_KEY_LEN) ?
+                                  DFC_MAX_KEY_LEN :
+                                  DFC_AES_KEY_LENGTH;
+    uint8_t iv[DFC_AES_KEY_LENGTH] = {0};
+    uint8_t clear[2 * DFC_ISO7816_AUTH_CHALLENGE_LONG];
+    if(!key ||
+       !(aes ? dfc_crypto_aes_cbc(false, key, DFC_AES_KEY_LENGTH, iv, wire + 5, clear, wire[4]) :
+               dfc_crypto_des_cbc(false, key, key_length, iv, wire + 5, clear, wire[4])))
+        return false;
+    take_session(&attempt->session, emulator);
+    uint8_t second[DFC_ISO7816_AUTH_CHALLENGE_LONG] = {0};
+    if(dfc_reader_authenticate_iso7816_begin(
+           &attempt->exchange,
+           &attempt->session,
+           reference,
+           key,
+           key_length,
+           algorithm,
+           clear,
+           second,
+           iso_login.challenge_length) != DfcReaderOk ||
+       dfc_reader_step(
+           &attempt->exchange,
+           NULL,
+           0,
+           attempt->next,
+           sizeof(attempt->next),
+           &attempt->next_length) != DfcReaderPending ||
+       attempt->next_length != iso_login.wire_length ||
+       memcmp(attempt->next, iso_login.wire, iso_login.wire_length) != 0)
+        return false;
+    uint8_t reply[DFC_ISO7816_AUTH_CHALLENGE_LONG + 2];
+    memcpy(reply, iso_login.challenge, iso_login.challenge_length);
+    reply[iso_login.challenge_length] = DFC_ISO7816_SW_OK_HI;
+    reply[iso_login.challenge_length + 1] = DFC_ISO7816_SW_OK_LO;
+    if(dfc_reader_step(
+           &attempt->exchange,
+           reply,
+           iso_login.challenge_length + 2,
+           attempt->next,
+           sizeof(attempt->next),
+           &attempt->next_length) != DfcReaderPending ||
+       attempt->next_length != length || memcmp(attempt->next, wire, length) != 0)
+        return false;
+    iso_login.stage = IsoLoginExternal;
+    return true;
+}
+
+static void follow_iso_login_reply(const uint8_t* reply, size_t length, const char** reason) {
+    Attempt* attempt = &attempts[0];
+    const bool ok = length >= 2 && reply[length - 2] == DFC_ISO7816_SW_OK_HI &&
+                    reply[length - 1] == DFC_ISO7816_SW_OK_LO;
+    if(iso_login.stage == IsoLoginChallenge) {
+        iso_login.challenge_length = iso_login.wire[4];
+        if(!ok || length != iso_login.challenge_length + 2)
+            iso_login.stage = IsoLoginNone;
+        else
+            memcpy(iso_login.challenge, reply, iso_login.challenge_length);
+        return;
+    }
+    const DfcReaderStatus status = dfc_reader_step(
+        &attempt->exchange,
+        reply,
+        length,
+        attempt->next,
+        sizeof(attempt->next),
+        &attempt->next_length);
+    if(iso_login.stage == IsoLoginExternal && status == DfcReaderPending) {
+        iso_login.stage = IsoLoginInternal;
+        return;
+    }
+    if(status == DfcReaderOk)
+        totals.logins++;
+    else if(ok)
+        *reason = "the reader does not accept the card's ISO login";
+    iso_login.stage = IsoLoginNone;
+}
+#endif
+
+static void follow_iso(DfcEmulator* emulator, const uint8_t* wire, size_t length) {
+    in_flight = false;
+    login.active = false;
+    iso_command = false;
+#if DFC_ENABLE_ISO7816_AUTH
+    if(length >= 4 && (wire[1] == DFC_ISO7816_INS_GET_CHALLENGE ||
+                       wire[1] == DFC_ISO7816_INS_EXTERNAL_AUTHENTICATE ||
+                       wire[1] == DFC_ISO7816_INS_INTERNAL_AUTHENTICATE)) {
+        if(!follow_iso_login(emulator, wire, length)) {
+            iso_login.stage = IsoLoginNone;
+            totals.not_followed++;
+        }
+        transaction_reset(&open_transaction);
+        return;
+    }
+#endif
+    iso_login.stage = IsoLoginNone;
+    uint8_t apdu[FrameMaximum];
+    size_t built = 0;
+    if(rebuild_iso(wire, length, apdu, &built) && built == length &&
+       memcmp(apdu, wire, length) == 0) {
+        static const uint8_t modes[] = {DFC_COMM_MAC, DFC_COMM_PLAIN};
+        for(size_t i = 0; i < AttemptCount; i++) {
+            Attempt* attempt = &attempts[i];
+            attempt->live = false;
+            if(i >= sizeof(modes)) continue;
+            attempt->command = (DfcCommand){0};
+            take_session(&attempt->session, emulator);
+            was_secured = attempt->session.auth_mode != DFC_READER_AUTH_NONE;
+            const DfcReaderOptions options = {.comm_mode = modes[i]};
+            attempt->live = dfc_reader_iso_exchange_begin(
+                                &attempt->exchange, &attempt->session, apdu, built, &options) ==
+                                DfcReaderOk &&
+                            dfc_reader_step(
+                                &attempt->exchange,
+                                NULL,
+                                0,
+                                attempt->next,
+                                sizeof(attempt->next),
+                                &attempt->next_length) == DfcReaderPending;
+            in_flight = in_flight || attempt->live;
+        }
+        iso_command = in_flight;
+    }
+    if(!in_flight) {
+        totals.not_followed++;
+        open_transaction.incomplete = true;
+    }
+}
+
 void vector_reader_command(DfcEmulator* emulator, const uint8_t* wire, size_t length) {
     DfcReaderFraming framing;
     DfcCommand command;
+    if(length >= 4 && wire[0] == DFC_ISO7816_CLA_STANDARD) {
+        follow_iso(emulator, wire, length);
+        return;
+    }
+    iso_login.stage = IsoLoginNone;
+    iso_command = false;
     if(!split_command(wire, length, &framing, &command)) {
         totals.not_followed++;
         vector_reader_interrupt();
@@ -942,6 +1176,97 @@ static bool refuses_altered(const Attempt* attempt, const uint8_t* reply, size_t
            DfcReaderOk;
 }
 
+// The message of an SDM file read with ISO 7816 commands.
+static void check_iso_contents(
+    const DfcEmulator* emulator,
+    const Attempt* attempt,
+    const uint8_t* data,
+    size_t length,
+    const char** reason) {
+#if DFC_ENABLE_SDM
+    const uint8_t* apdu = attempt->exchange.frame;
+    const DfcApplication* application = dfc_emulator_current_app((DfcEmulator*)emulator);
+    if(attempt->exchange.ins == DFC_ISO7816_INS_SELECT) {
+        iso_file = apdu[2] != DFC_ISO7816_SELECT_BY_DF_NAME && attempt->exchange.frame_len >= 7 ?
+                       apdu[5] << 8 | apdu[6] :
+                       -1;
+        return;
+    }
+    if(attempt->exchange.ins != DFC_ISO7816_INS_READ_BINARY || apdu[3] != 0 || !application ||
+       attempt->session.auth_mode != DFC_READER_AUTH_NONE)
+        return;
+    for(size_t i = 0; i < emulator->credential->num_files; i++) {
+        const DfcFile* file = &emulator->credential->files[i];
+        if(&emulator->credential->apps[file->app_index] != application || !file->has_iso_file_id ||
+           !dfc_file_type_is_data(file->type))
+            continue;
+        const bool named = (apdu[2] & 0x80) ? (file->iso_file_id & 0x1F) == (apdu[2] & 0x1F) :
+                                              apdu[2] == 0 && file->iso_file_id == iso_file;
+        if(named && !check_sdm_message(emulator, application, file, data, length))
+            *reason = "the reader does not accept the card's SDM message";
+    }
+#else
+    (void)emulator;
+    (void)attempt;
+    (void)data;
+    (void)length;
+    (void)reason;
+#endif
+}
+
+// The reader's half of the answer to an ISO file command. It has to know what the
+// command did to the login, whether or not the card carried it out.
+static bool follow_iso_reply(
+    DfcEmulator* emulator,
+    const uint8_t* reply,
+    size_t length,
+    const char** reason) {
+    in_flight = false;
+    iso_command = false;
+    for(size_t i = 0; i < AttemptCount; i++) {
+        Attempt* attempt = &attempts[i];
+        if(!attempt->live) continue;
+        static Attempt before;
+        before = *attempt;
+        const DfcReaderStatus status = dfc_reader_step(
+            &attempt->exchange,
+            reply,
+            length,
+            attempt->next,
+            sizeof(attempt->next),
+            &attempt->next_length);
+        attempt->live = false;
+        if((status != DfcReaderOk && status != DfcReaderCardError) ||
+           !sessions_agree(&attempt->session, emulator))
+            continue;
+        totals.followed++;
+        if(was_secured) totals.secured++;
+        for(size_t other = 0; other < AttemptCount; other++)
+            attempts[other].live = false;
+        if(status != DfcReaderOk) return true;
+        const uint8_t ins = before.exchange.ins;
+        size_t data_length = 0;
+        const uint8_t* data = dfc_reader_result_data(&attempt->exchange, &data_length);
+        const bool macked =
+            attempt->session.auth_mode != DFC_READER_AUTH_NONE && data_length &&
+            (ins == DFC_ISO7816_INS_READ_BINARY || ins == DFC_ISO7816_INS_READ_RECORD) &&
+            (attempt->session.auth_mode != DFC_CMD_AUTHENTICATE_LEGACY ||
+             before.exchange.comm_mode == DFC_COMM_MAC);
+        if(macked) {
+            if(!refuses_altered(&before, reply, length)) {
+                *reason = "the reader accepts the card's ISO reply with a bit changed";
+                return false;
+            }
+            totals.refused++;
+        }
+        check_iso_contents(emulator, &before, data, data_length, reason);
+        return *reason == NULL;
+    }
+    totals.not_followed++;
+    *reason = "the reader does not follow the card through an ISO command";
+    return false;
+}
+
 // Two random octets of a native proximity round can look like a status.
 static bool awaits_proximity_round(void) {
     for(size_t i = 0; i < AttemptCount; i++)
@@ -960,6 +1285,17 @@ bool vector_reader_reply(
     const uint8_t* reply,
     size_t length,
     const char** reason) {
+#if DFC_ENABLE_ISO7816_AUTH
+    if(iso_login.stage == IsoLoginChallenge || iso_login.stage == IsoLoginExternal ||
+       (iso_login.stage == IsoLoginInternal && in_flight)) {
+        const char* why = NULL;
+        in_flight = false;
+        follow_iso_login_reply(reply, length, &why);
+        if(why) *reason = why;
+        return why == NULL;
+    }
+#endif
+    if(iso_command) return follow_iso_reply(emulator, reply, length, reason);
     if(login.active && !login.answered) {
         const bool native = login.framing == DfcReaderFramingNative;
         const size_t overhead = native ? 1 : 2;

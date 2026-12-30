@@ -947,6 +947,15 @@ unsafe extern "C" {
     ) -> i32;
 }
 unsafe extern "C" {
+    pub fn dfc_ffi_reader_iso_exchange_begin(
+        exchange: *mut DfcFfiReaderExchange,
+        session: *mut DfcFfiReaderSession,
+        apdu: *const u8,
+        apdu_len: usize,
+        comm_mode: u8,
+    ) -> i32;
+}
+unsafe extern "C" {
     pub fn dfc_ffi_reader_write_data_begin(
         exchange: *mut DfcFfiReaderExchange,
         session: *mut DfcFfiReaderSession,
@@ -1012,6 +1021,11 @@ unsafe extern "C" {
     pub fn dfc_ffi_reader_result_status(exchange: *const DfcFfiReaderExchange) -> u8;
 }
 unsafe extern "C" {
+    pub fn dfc_ffi_reader_result_status_word(
+        exchange: *const DfcFfiReaderExchange,
+    ) -> u32;
+}
+unsafe extern "C" {
     pub fn dfc_ffi_reader_result_data(
         exchange: *mut DfcFfiReaderExchange,
         out: *mut u8,
@@ -1041,6 +1055,16 @@ unsafe extern "C" {
         new_key: *const u8,
         current_key: *const u8,
         new_version: u8,
+        out: *mut u8,
+        out_cap: usize,
+        out_len: *mut usize,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_reader_delete_delegated_application_data(
+        session: *const DfcFfiReaderSession,
+        aid: *const u8,
+        dam_mac_key: *const u8,
         out: *mut u8,
         out_cap: usize,
         out_len: *mut usize,

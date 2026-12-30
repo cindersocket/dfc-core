@@ -354,6 +354,22 @@ uint8_t dfc_ffi_reader_result_status(const DfcFfiReaderExchange* exchange) {
     return exchange ? dfc_reader_result_status(&exchange->exchange) : 0;
 }
 
+uint32_t dfc_ffi_reader_result_status_word(const DfcFfiReaderExchange* exchange) {
+    return exchange ? dfc_reader_result_status_word(&exchange->exchange) : 0;
+}
+
+int32_t dfc_ffi_reader_iso_exchange_begin(
+    DfcFfiReaderExchange* exchange,
+    DfcFfiReaderSession* session,
+    const uint8_t* apdu,
+    size_t apdu_len,
+    uint8_t comm_mode) {
+    if(!exchange || !session) return DFC_FFI_INVALID_ARGUMENT;
+    const DfcReaderOptions options = {.comm_mode = comm_mode};
+    return dfc_reader_iso_exchange_begin(
+        &exchange->exchange, &session->session, apdu, apdu_len, &options);
+}
+
 int32_t dfc_ffi_reader_result_data(
     DfcFfiReaderExchange* exchange,
     uint8_t* out,
@@ -427,6 +443,37 @@ int32_t dfc_ffi_reader_change_key_ev2_data(
     DFC_UNUSED(new_key);
     DFC_UNUSED(current_key);
     DFC_UNUSED(new_version);
+    DFC_UNUSED(out);
+    DFC_UNUSED(out_cap);
+    DFC_UNUSED(out_len);
+    return DFC_FFI_UNSUPPORTED;
+#endif
+}
+
+int32_t dfc_ffi_reader_delete_delegated_application_data(
+    const DfcFfiReaderSession* session,
+    const uint8_t* aid,
+    const uint8_t* dam_mac_key,
+    uint8_t* out,
+    size_t out_cap,
+    size_t* out_len) {
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(!session || !out_len || (!out && out_cap)) return DFC_FFI_INVALID_ARGUMENT;
+    DfcCommand command = {0};
+    DfcReaderStatus st = dfc_reader_delete_delegated_application_command(
+        &session->session, aid, dam_mac_key, &command);
+    if(st == DfcReaderOk) *out_len = command.data_len;
+    if(st == DfcReaderOk && out && command.data_len > out_cap) {
+        st = DFC_FFI_BUFFER_TOO_SMALL;
+    } else if(st == DfcReaderOk && out) {
+        memcpy(out, command.data, command.data_len);
+    }
+    dfc_secure_wipe(&command, sizeof(command));
+    return st;
+#else
+    DFC_UNUSED(session);
+    DFC_UNUSED(aid);
+    DFC_UNUSED(dam_mac_key);
     DFC_UNUSED(out);
     DFC_UNUSED(out_cap);
     DFC_UNUSED(out_len);
@@ -551,6 +598,41 @@ int32_t dfc_ffi_reader_exchange_begin(
     DFC_UNUSED(data_len);
     DFC_UNUSED(comm_mode);
     DFC_UNUSED(header_len);
+    return DFC_FFI_UNSUPPORTED;
+}
+
+int32_t dfc_ffi_reader_iso_exchange_begin(
+    DfcFfiReaderExchange* exchange,
+    DfcFfiReaderSession* session,
+    const uint8_t* apdu,
+    size_t apdu_len,
+    uint8_t comm_mode) {
+    DFC_UNUSED(exchange);
+    DFC_UNUSED(session);
+    DFC_UNUSED(apdu);
+    DFC_UNUSED(apdu_len);
+    DFC_UNUSED(comm_mode);
+    return DFC_FFI_UNSUPPORTED;
+}
+
+uint32_t dfc_ffi_reader_result_status_word(const DfcFfiReaderExchange* exchange) {
+    DFC_UNUSED(exchange);
+    return 0;
+}
+
+int32_t dfc_ffi_reader_delete_delegated_application_data(
+    const DfcFfiReaderSession* session,
+    const uint8_t* aid,
+    const uint8_t* dam_mac_key,
+    uint8_t* out,
+    size_t out_cap,
+    size_t* out_len) {
+    DFC_UNUSED(session);
+    DFC_UNUSED(aid);
+    DFC_UNUSED(dam_mac_key);
+    DFC_UNUSED(out);
+    DFC_UNUSED(out_cap);
+    DFC_UNUSED(out_len);
     return DFC_FFI_UNSUPPORTED;
 }
 

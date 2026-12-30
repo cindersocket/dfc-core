@@ -234,6 +234,79 @@ public sealed class DfcReader : IDisposable
             : Failure<DfcResponse>(handles, st);
     }
 
+    /// <summary>
+    /// Exchanges one ISO 7816 SELECT, READ BINARY, UPDATE BINARY, READ RECORD or APPEND
+    /// RECORD APDU, sent as given. Use MAC when a legacy login reads a MACed file.
+    /// </summary>
+    public async Task<Result<DfcResponse, DfcProtocolError>> IsoExchangeAsync(
+        ReadOnlyMemory<byte> apdu,
+        DfcCommunicationMode mode = DfcCommunicationMode.Plain,
+        CancellationToken cancellationToken = default)
+    {
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
+        int status;
+        unsafe
+        {
+            fixed (byte* a = apdu.Span)
+            {
+                status = Native.dfc_ffi_reader_iso_exchange_begin(
+                    handles.Exchange, handles.Session, a, (nuint)apdu.Length, (byte)mode);
+            }
+        }
+        return status == 0
+            ? await this.RunAsync(handles, cancellationToken).ConfigureAwait(false)
+            : Failure<DfcResponse>(handles, status);
+    }
+
+    /// <summary>SW1 SW2 of the last ISO 7816 exchange or login, or zero.</summary>
+    public async Task<int> GetStatusWordAsync(CancellationToken cancellationToken = default)
+    {
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
+        unsafe
+        {
+            return (int)Native.dfc_ffi_reader_result_status_word(handles.Exchange);
+        }
+    }
+
+    /// <summary>
+    /// The DeleteApplication data for a delegated application under the DAM authentication
+    /// login: the AID followed by its MAC.
+    /// </summary>
+    public async Task<Result<byte[], DfcProtocolError>> DeleteDelegatedApplicationDataAsync(
+        ReadOnlyMemory<byte> aid,
+        ReadOnlyMemory<byte> damMacKey,
+        CancellationToken cancellationToken = default)
+    {
+        if (aid.Length != 3 || damMacKey.Length != 16)
+        {
+            return new DfcProtocolError(DfcProtocolErrorKind.Invalid, "The AID or the DAM key has the wrong length.");
+        }
+
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
+        var (status, data) = BuildDeleteDelegated(handles, aid, damMacKey);
+        return status == 0 ? data : Failure<byte[]>(handles, status).Error;
+    }
+
+    private static unsafe (int Status, byte[] Data) BuildDeleteDelegated(
+        ReaderHandles handles,
+        ReadOnlyMemory<byte> aid,
+        ReadOnlyMemory<byte> damMacKey)
+    {
+        var data = new byte[DfcCommand.MaximumData];
+        nuint length = 0;
+        fixed (byte* a = aid.Span)
+        fixed (byte* k = damMacKey.Span)
+        fixed (byte* o = data)
+        {
+            var st = Native.dfc_ffi_reader_delete_delegated_application_data(
+                handles.Session, a, k, o, (nuint)data.Length, &length);
+            return (st, st == 0 ? data[..(int)length] : []);
+        }
+    }
+
     /// <summary>Writes a caller-owned payload in bounded commands.</summary>
     public async Task<Result<DfcResponse, DfcProtocolError>> WriteDataAsync(
         byte fileNumber,

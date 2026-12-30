@@ -941,6 +941,51 @@ impl<T: Transport> Reader<T> {
         })
     }
 
+    /// Exchanges one ISO 7816 SELECT, READ BINARY, UPDATE BINARY, READ RECORD or
+    /// APPEND RECORD APDU, sent as given. `mode` is `Mac` when a legacy login
+    /// reads a MACed file. See [`Self::status_word`].
+    pub fn iso_exchange(
+        &mut self,
+        apdu: &[u8],
+        mode: CommunicationMode,
+    ) -> Result<Response, ReaderError<T::Error>> {
+        status(unsafe {
+            sys::dfc_ffi_reader_iso_exchange_begin(
+                self.exchange.as_ptr(),
+                self.session.as_ptr(),
+                apdu.as_ptr(),
+                apdu.len(),
+                mode as u8,
+            )
+        })
+        .map_err(ReaderError::Dfc)?;
+        self.run()
+    }
+
+    /// SW1 SW2 of the last ISO 7816 exchange or login, or zero.
+    pub fn status_word(&self) -> u16 {
+        unsafe { sys::dfc_ffi_reader_result_status_word(self.exchange.as_ptr()) as u16 }
+    }
+
+    /// Builds the DeleteApplication data for a delegated application under the
+    /// DAM authentication login: the AID followed by its MAC.
+    pub fn delete_delegated_application_data(
+        &self,
+        aid: &[u8; 3],
+        dam_mac_key: &[u8; 16],
+    ) -> Result<Vec<u8>, Error> {
+        output(|out, cap, len| unsafe {
+            sys::dfc_ffi_reader_delete_delegated_application_data(
+                self.session.as_ptr(),
+                aid.as_ptr(),
+                dam_mac_key.as_ptr(),
+                out,
+                cap,
+                len,
+            )
+        })
+    }
+
     /// Builds the protected ChangeKey payload for the active EV2 session.
     ///
     /// `current_key` is required when the changed key differs from the

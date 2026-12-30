@@ -141,9 +141,11 @@ TESTS := test_dfc_crypto test_cmac test_dfc_an10922 test_dfc_shared_session test
 	test_dfc_iso_dep_frame_properties \
 	test_dfc_effective_comm test_dfc_get_file_counters \
 	test_dfc_directory_access_gate test_dfc_set_configuration_options \
-	test_dfc_reader_header_bounds test_dfc_decode_failure_atomicity
+	test_dfc_reader_header_bounds test_dfc_decode_failure_atomicity test_dfc_reader_features \
+	test_dfc_reader_end_to_end
 
-READER_LINK_TESTS := test_dfc_reader test_dfc_reader_header_bounds test_dfc_format_configuration
+READER_LINK_TESTS := test_dfc_reader test_dfc_reader_header_bounds test_dfc_format_configuration \
+	test_dfc_reader_features test_dfc_reader_end_to_end
 
 FAULT_TEST := test_cmac_failures
 DES_CHAIN_FAULT_TEST := test_des_chain_failures
