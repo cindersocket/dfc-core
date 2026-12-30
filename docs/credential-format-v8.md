@@ -56,7 +56,12 @@ Four things differ from version 7:
   five octets for each: number, version and quota, high octet first. The card keeps the
   version and the quota, and takes a new application only with that quota and a higher
   version. In text it follows the card key state. In binary it is field `93` of
-  component `A2`, the last one. Up to eight slots are kept, each once.
+  component `A2`. Up to eight slots are kept, each once.
+- `PICC Proximity Mandatory: 1` marks a card that answers nothing else until a
+  proximity check succeeds, although it has no virtual card. SetConfiguration can leave a
+  card like that. In text it follows the empty slots. In binary it is field `94` of
+  component `A2`, the last one, with the value true. Beside a virtual card, which has the
+  same setting in component `AD`, it is malformed, and so is the value false in binary.
 - The ISO identifiers `0000`, `3F00`, `3FFF` and `FFFF` are valid on an EV1, which
   takes any identifier. Other cards still refuse them.
 

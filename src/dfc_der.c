@@ -66,6 +66,7 @@
 #define PICC_DEFAULT_KEY      P(17)
 #define PICC_CARD_KEYS        P(18)
 #define PICC_DELEGATED_SLOTS  P(19)
+#define PICC_PROXIMITY_REQ    P(20)
 
 // ProximityContents
 #define PROX_KEY       P(0)
@@ -484,6 +485,11 @@ static void body_picc(DfcTlvWriter* w, const void* p) {
             PICC_DELEGATED_SLOTS,
             c->picc_delegated_slots[0],
             (size_t)c->picc_delegated_slot_count * DFC_DELEGATED_SLOT_LENGTH);
+#endif
+#if DFC_ENABLE_VIRTUAL_CARD
+    // An installed virtual card has the flag in its own body.
+    if(c->virtual_card_proximity_mandatory && !c->virtual_card_configured)
+        dfc_tlv_put_bool(w, PICC_PROXIMITY_REQ, true);
 #endif
 }
 
@@ -1469,7 +1475,8 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         PICC_RANDOM_ID_LEGACY,
         PICC_DEFAULT_KEY,
         PICC_CARD_KEYS,
-        PICC_DELEGATED_SLOTS};
+        PICC_DELEGATED_SLOTS,
+        PICC_PROXIMITY_REQ};
     const uint8_t* picc = dfc_tlv_find(&cf, CRED_PICC);
     DfcTlvFields pf;
     if(!picc || !dfc_tlv_fields(dfc_tlv_body(picc), porder, DFC_TLV_ORDER_LENGTH(porder), &pf)) {
@@ -1597,6 +1604,19 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
         const DfcTlvSlice rows = dfc_tlv_body(slots);
         if(version < 8 || !dfc_credential_restore_delegated_slots(credential, rows.p, rows.len))
+            return DfcDerMalformed;
+#else
+        return DfcDerUnsupported;
+#endif
+    }
+
+    const uint8_t* proximity_required = dfc_tlv_find(&pf, PICC_PROXIMITY_REQ);
+    if(proximity_required) {
+#if DFC_ENABLE_VIRTUAL_CARD
+        // One spelling only: never false, and never beside a virtual card.
+        if(version < 8 || virtual_card ||
+           !dfc_tlv_get_bool(proximity_required, &credential->virtual_card_proximity_mandatory) ||
+           !credential->virtual_card_proximity_mandatory)
             return DfcDerMalformed;
 #else
         return DfcDerUnsupported;

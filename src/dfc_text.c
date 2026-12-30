@@ -872,6 +872,21 @@ static bool parse_dam_keys(DfcTextReader* p) {
 #endif
 }
 
+static bool parse_proximity_mandatory(DfcTextReader* p) {
+    DfcTextLine probe;
+    if(!dfc_text_lookup(p, "PICC Proximity Mandatory", &probe, false)) return !p->failed;
+#if DFC_ENABLE_VIRTUAL_CARD
+    DfcCredential* c = credential_of(p);
+    if(c->virtual_card_configured)
+        return dfc_text_fail(
+            p, 0, "PICC Proximity Mandatory: the virtual card has its own field for this");
+    return dfc_text_opt_bool(p, "PICC Proximity Mandatory", &c->virtual_card_proximity_mandatory);
+#else
+    return dfc_text_fail_class(
+        p, DfcTextUnsupported, 0, "PICC Proximity Mandatory: not in this build");
+#endif
+}
+
 static bool parse_delegated_slots(DfcTextReader* p) {
     DfcTextLine probe;
     if(!dfc_text_lookup(p, "PICC Delegated Empty Slots", &probe, false)) return !p->failed;
@@ -976,6 +991,7 @@ static bool parse_picc(DfcTextReader* p) {
     if(!parse_dam_keys(p)) return false;
     if(!parse_card_keys(p)) return false;
     if(!parse_delegated_slots(p)) return false;
+    if(!parse_proximity_mandatory(p)) return false;
     return true;
 }
 
@@ -1534,6 +1550,10 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
             "PICC Delegated Empty Slots",
             c->picc_delegated_slots[0],
             (size_t)c->picc_delegated_slot_count * DFC_DELEGATED_SLOT_LENGTH);
+#endif
+#if DFC_ENABLE_VIRTUAL_CARD
+    if(c->virtual_card_proximity_mandatory && !c->virtual_card_configured)
+        dfc_text_put_bool(w, "PICC Proximity Mandatory", true);
 #endif
 
     DfcTextStatus st = write_files(w, c, "PICC", DFC_FILE_OWNER_PICC);

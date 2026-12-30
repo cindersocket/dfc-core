@@ -272,6 +272,65 @@ static MunitResult
 }
 #endif
 
+#if DFC_ENABLE_VIRTUAL_CARD
+// A card can require proximity without a virtual card, and a saved one still does.
+static MunitResult
+    test_proximity_mandatory_round_trip(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static DfcCredential credential, decoded;
+    static uint8_t der[DFC_DER_MAX_SIZE];
+    static char text[DFC_TEXT_MAX_SIZE];
+    size_t der_len = 0, text_len = 0;
+    DfcTextError detail = {0};
+    dfc_credential_clear(&credential);
+    credential.uid_len = DFC_DESFIRE_UID_LEN;
+    memcpy(credential.uid, "\x04\x22\x33\x44\x55\x66\x77", credential.uid_len);
+    credential.card.generation = DfcGenerationEv3;
+    credential.card.storage = 8192;
+    credential.virtual_card_proximity_mandatory = true;
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+    munit_assert_true(decoded.virtual_card_proximity_mandatory);
+    munit_assert_false(decoded.virtual_card_configured);
+    munit_assert_int(dfc_text_parse(&decoded, text, text_len, &detail), ==, DfcTextOk);
+    munit_assert_true(decoded.virtual_card_proximity_mandatory);
+    munit_assert_false(decoded.virtual_card_configured);
+
+    // Never written as false, and new in version 8.
+    static const uint8_t field[] = {0x94, 0x01, 0xFF};
+    const size_t at = find_bytes(der, der_len, field, sizeof(field));
+    munit_assert_size(at, <, der_len);
+    der[at + 2] = 0;
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+    der[at + 2] = 0xFF;
+    static const uint8_t version[] = {0x80, 0x01, DFC_FORMAT_VERSION};
+    const size_t version_at = find_bytes(der, der_len, version, sizeof(version));
+    der[version_at + 2] = 7;
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+
+    // An installed virtual card keeps the setting in its own body.
+    credential.virtual_card_configured = true;
+    credential.virtual_card_installation_id_len = 1;
+    credential.virtual_card_uid_len = DFC_DESFIRE_UID_LEN;
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    munit_assert_size(find_bytes(der, der_len, field, sizeof(field)), >=, der_len);
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+    munit_assert_true(decoded.virtual_card_proximity_mandatory);
+
+    // Authentication can be required of a virtual card only, and an EV1 has neither.
+    credential.virtual_card_configured = false;
+    credential.virtual_card_authentication_mandatory = true;
+    munit_assert_int(dfc_credential_validate_model(&credential), ==, DfcModelMalformed);
+    credential.virtual_card_authentication_mandatory = false;
+    munit_assert_int(dfc_credential_validate_model(&credential), ==, DfcModelOk);
+    credential.card.generation = DfcGenerationEv1;
+    munit_assert_int(dfc_credential_validate_model(&credential), ==, DfcModelMalformed);
+    return MUNIT_OK;
+}
+#endif
+
 static uint8_t send_configuration(Link* link, uint8_t value, uint8_t comm_mode) {
     DfcCommand command;
     DfcReaderExchange exchange;
@@ -991,6 +1050,9 @@ static MunitTest tests[] = {
     {"/card-keys-round-trip", test_card_keys_round_trip, NULL, NULL, 0, NULL},
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     {"/delegated-slots-round-trip", test_delegated_slots_round_trip, NULL, NULL, 0, NULL},
+#endif
+#if DFC_ENABLE_VIRTUAL_CARD
+    {"/proximity-mandatory-round-trip", test_proximity_mandatory_round_trip, NULL, NULL, 0, NULL},
 #endif
     {"/ev1-options", test_ev1_options, NULL, NULL, 0, NULL},
     {"/corrupt-full-command-is-atomic", test_corrupt_full_command_is_atomic, NULL, NULL, 0, NULL},

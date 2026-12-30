@@ -53,7 +53,8 @@ defines, libraries = getattr(dfc, "dfc_core_plugin")(app_root, "classic")
 ```
 
 Each plugin is complete on its own. Exchange `.dfcb` octets with it and never a model,
-except between `desfire_codec` and `desfire_engine` as below. `dfc_file_probe` tells from the first octets of a file which plugin it needs.
+except between `desfire_codec` and `desfire_engine` as below. `dfc_file_probe` tells
+from the first octets of a file which plugin it needs.
 A Flipper answers the wake-up and anticollision in hardware. Call
 `dfc_mifare_select` to bring a MIFARE card to the same point and to learn the UID,
 ATQA and SAK to set. Its radio does not report the parity of received frames, so set
@@ -88,9 +89,6 @@ The engine plugin can be built with `DFC_ENABLE_LOOPBACK`. It then drives an att
 card, `dfc_loopback_card_attach_desfire`; it cannot open a card from `.dfcb` octets, and
 `encode` answers `DfcLoopbackUnsupported`. Use the `desfire` plugin for a loopback card
 that loads and saves by itself.
-
-A `.dfcb` file records the two Virtual Card mandates only beside an installed Virtual
-Card. A card that has a mandate and no installation loses it when saved.
 
 Add application capacity overrides to that list before creating the app. The package does not
 provide a Flipper hardware port; the consuming app supplies the `DfcPort` and

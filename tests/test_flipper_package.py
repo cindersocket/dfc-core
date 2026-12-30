@@ -55,12 +55,6 @@ def unresolved(work: Path, package: Path, plugin: dict) -> list[str]:
     return sorted(n for n in used - defined if known.match(n) and not PORT.match(n))
 
 
-def unstorable_plans() -> set[str]:
-    """Plans that a card loaded from its .dfcb file cannot replay. The list says why."""
-    lines = (ROOT / "tests/handover/unstorable-plans.txt").read_text().splitlines()
-    return {line for line in lines if not line.startswith("#")}
-
-
 def library(
     work: Path, package: Path, plugin: dict, glue: str, defines: dict[str, str]
 ) -> Path:
@@ -327,27 +321,17 @@ class FlipperPackageTests(unittest.TestCase):
             command += shlex.split(os.environ.get("HANDOVER_CFLAGS", ""))
             subprocess.run([*command, "-ldl"], check=True)
 
-            def attempt(*arguments: str | Path) -> subprocess.CompletedProcess[str]:
-                return subprocess.run(
+            def run(*arguments: str | Path) -> int:
+                result = subprocess.run(
                     [str(host), *map(str, arguments)], capture_output=True, text=True, check=False
                 )
-
-            def run(*arguments: str | Path) -> int:
-                result = attempt(*arguments)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 return int(result.stdout)
 
-            unstorable = unstorable_plans()
-            stored = [plan for plan in plans if Path(plan).stem not in unstorable]
-            replayed = run(codec, engines["engine"], *stored)
-            skipped = sum("\nskip " in Path(plan).read_text() for plan in stored)
-            self.assertEqual(replayed, len(stored) - skipped)
+            replayed = run(codec, engines["engine"], *plans)
+            skipped = sum("\nskip " in Path(plan).read_text() for plan in plans)
+            self.assertEqual(replayed, len(plans) - skipped)
             self.assertGreater(replayed, 900)
-            self.assertEqual(len(plans) - len(stored), len(unstorable))
-            for plan in plans:
-                if Path(plan).stem in unstorable:
-                    failed = attempt(codec, engines["engine"], plan)
-                    self.assertEqual(failed.returncode, 1, plan)
             run(codec, engines["loopback"], plans[0])
             run("--refused", codec, engines["smaller"], plans[0])
 
