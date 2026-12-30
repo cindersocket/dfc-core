@@ -18,6 +18,8 @@ frames.
 
 [Batch 20261229-02](hardware/20261229-02/README.md) adds 1,949 sessions from 04AAD4F2F02190 with marked page boundaries, staged updates, a public NDEF area and mixed page locks.
 
+[Batch 20261229-03](hardware/20261229-03/README.md) continues on the same specimen through measured idle gaps, full-range reads, counter saturation and permanent signature, key and configuration locks.
+
 [Replay order](replay/sessions.txt) drives the emulated card through these recordings. The [Ultralight README](../ultralight/README.md#replay) explains the entries.
 
 The [capture plan](../../../docs/ultralight-aes-capture-plan.md) tracks client
