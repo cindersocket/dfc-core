@@ -84,6 +84,9 @@ typedef struct {
     bool skips_split_bit;
     // That parity covers only the bits the card sends, not the whole octet.
     bool counts_sent_bits;
+    // The SAK of an incomplete level is the card's own with the cascade bit set, where NXP
+    // cards send that bit alone.
+    bool sak_in_cascade;
     // The magic card of dfc_gen4.h. The count octet alone tells it how much of the UID
     // the reader knows, so a select without a UID will do. It never looks at the CRC,
     // counts only the bits it sends in the parity after a split octet, and also wakes

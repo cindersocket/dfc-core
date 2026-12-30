@@ -19,7 +19,8 @@
 #define CLASSIC_BEHAVIOR                                                                     \
     (CRYPTO1_BEHAVIOR | DFC_MIFARE_REFUSES_WITH_5 | DFC_MIFARE_GEN1A_BACKDOOR |              \
      DFC_MIFARE_SILENT_ON_DAMAGE | DFC_MIFARE_HAS_BACKDOOR_KEY | DFC_MIFARE_HIDDEN_SECTORS | \
-     DFC_MIFARE_LOOSE_OPCODES | DFC_MIFARE_REFUSES_IN_CLEAR | DFC_MIFARE_FM11RF32N)
+     DFC_MIFARE_LOOSE_OPCODES | DFC_MIFARE_REFUSES_IN_CLEAR | DFC_MIFARE_FM11RF32N |         \
+     DFC_MIFARE_SAK_IN_CASCADE)
 #define ULTRALIGHT_BEHAVIOR DFC_MIFARE_REFUSES_FAILED_LOGIN
 #define ULTRALIGHT_C_BEHAVIOR                                    \
     (ULTRALIGHT_BEHAVIOR | DFC_MIFARE_IGNORES_UNKNOWN_COMMANDS | \
@@ -229,6 +230,7 @@ static DfcMfcBehavior classic_behavior(const DfcMifareFile* file) {
         .loose_opcodes = flags & DFC_MIFARE_LOOSE_OPCODES,
         .refuses_in_clear = flags & DFC_MIFARE_REFUSES_IN_CLEAR,
         .fm11rf32n = flags & DFC_MIFARE_FM11RF32N,
+        .sak_in_cascade = flags & DFC_MIFARE_SAK_IN_CASCADE,
         .has_backdoor_key = flags & DFC_MIFARE_HAS_BACKDOOR_KEY,
     };
     memcpy(behavior.backdoor_key, file->backdoor_key, sizeof(behavior.backdoor_key));

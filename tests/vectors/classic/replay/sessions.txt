@@ -5285,7 +5285,7 @@ run 20261229-43/nested-wrong
 run 20261229-43/sectors-crossed
 
 # User-identified Magic Gen3. Selection only, no nonce or memory observed.
-card 1k 041219C3CC9802 4400 08 random
+card 1k 041219C3CC9802 4400 08 random sak-in-cascade
 run 20261229-44/request
 run 20261229-44/wake
 run 20261229-44/halt-wake

@@ -35,6 +35,7 @@ The later hotel-card batches add distinct applications and silicon controls:
 | [41](../tests/vectors/classic/hardware/20261229-41/README.md) | Another Fudan 1K, with fixed challenges for plain and first nested logins. It refuses damaged frames, and a readable Key B may write its trailer |
 | [42](../tests/vectors/classic/hardware/20261229-42/README.md) | Fudan FM11RF32N 4K. The backdoor of the FM11RF08S under another key, login codes that can open a sector to nothing, and access conditions of the large sectors. All 116 recordings replay. |
 | [43](../tests/vectors/classic/hardware/20261229-43/README.md) | Genuine NXP Classic EV1, and the reference for a card without behavior flags. Damaged and odd frames in every state, all opcodes and block numbers, value limits, and both originality sectors. All 192 recordings replay. |
+| [44](../tests/vectors/classic/hardware/20261229-44/README.md) | A seven-byte UID tag the operator identified as Magic Gen3. Its first cascade level answers SAK 0C, not 04 (`SakInCascade`). Selection only. All 33 recordings replay. |
 
 A prior [Fudan Saflok Classic batch](../tests/vectors/classic/hardware/20261224-18/README.md) includes complete prewipe and postwipe dumps and recovered key files. Its verifier checks factory restoration while preserving manufacturer block 0. Only HID credentials are candidates for future wipe work; the hotel cards above remain intact.
 

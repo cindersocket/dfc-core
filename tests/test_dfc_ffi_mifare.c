@@ -203,14 +203,14 @@ static MunitResult test_bad_options(const MunitParameter params[], void* data) {
                                ultralight                                    ? 0x20 :
                                shapes[i].type == DFC_FFI_MIFARE_PLUS         ? 0xBF :
                                shapes[i].type == DFC_FFI_MIFARE_GEN4         ? 0 :
-                               options.image_length == 72 * 16               ? 0x1FC3F :
-                                                                               0x1BC3F;
+                               options.image_length == 72 * 16               ? 0x5FC3F :
+                                                                               0x5BC3F;
         const unsigned genuine = DFC_FFI_MIFARE_WEAK_NONCE | DFC_FFI_MIFARE_SET_MOD_TYPE |
                                  DFC_FFI_MIFARE_HAS_LEVEL2;
         munit_assert_uint(accepted, ==, CLONES ? known : known & genuine);
         // Nobody can tell a mark that has no meaning yet from one left out.
-        const unsigned unknown = ~0x3FFFFu;
-        munit_assert_uint(left_out & 0x3FFFF, ==, CLONES ? 0 : known & ~genuine);
+        const unsigned unknown = ~0x7FFFFu;
+        munit_assert_uint(left_out & 0x7FFFF, ==, CLONES ? 0 : known & ~genuine);
         munit_assert_uint(left_out & unknown, ==, unknown);
     }
     // Hidden sectors need the two extra ones, and seeds one for each sector.

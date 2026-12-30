@@ -642,6 +642,24 @@ static MunitResult test_silent_on_damage(const MunitParameter params[], void* da
     return MUNIT_OK;
 }
 
+// The SAK of the first cascade level, also before the field has ever been lost.
+static MunitResult test_sak_in_cascade(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    for(unsigned marked = 0; marked < 2; marked++) {
+        DfcMfcConfig config =
+            bench_config(&bench, DfcMfc1K, 7, (DfcMfcBehavior){.sak_in_cascade = marked});
+        munit_assert_true(dfc_mfc_init(&bench.card, &config));
+        munit_assert_true(wake(&bench, 0x26));
+        select_level(&bench, 0x93);
+        munit_assert_uint(bench.reply.data[0], ==, marked ? 0x0C : 0x04);
+        select_level(&bench, 0x95);
+        munit_assert_uint(bench.reply.data[0], ==, 0x08);
+    }
+    return MUNIT_OK;
+}
+
 // How a card that refuses damage answers each kind of it. The captures cover the rest.
 static MunitResult test_refuses_in_clear(const MunitParameter params[], void* data) {
     (void)params;
@@ -994,6 +1012,7 @@ static MunitTest tests[] = {
     {"/loose-opcodes", test_loose_opcodes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/silent-on-damage", test_silent_on_damage, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/refuses-in-clear", test_refuses_in_clear, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/sak-in-cascade", test_sak_in_cascade, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/halt-lengths", test_halt_lengths, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/originality-sectors", test_originality_sectors, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/login-past-the-end", test_login_past_the_end, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

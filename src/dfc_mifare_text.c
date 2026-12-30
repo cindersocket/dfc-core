@@ -28,6 +28,7 @@ static const char* const behavior_names[DFC_MIFARE_BEHAVIOR_COUNT] = {
     "LooseOpcodes",
     "RefusesInClear",
     "Fm11rf32n",
+    "SakInCascade",
 };
 static const char* const lock_names[] = {"Unlocked", "Locked", "Frozen"};
 

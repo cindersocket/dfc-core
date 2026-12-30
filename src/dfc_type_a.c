@@ -140,7 +140,11 @@ static void answer_select(
     const DfcTypeAIdentity* identity,
     DfcTypeAFrame* reply) {
     bool complete = is_last_level(selection, identity);
-    uint8_t sak = complete ? identity->sak : SAK_INCOMPLETE;
+    uint8_t sak = identity->sak;
+    if(!complete) {
+        sak = SAK_INCOMPLETE;
+        if(DFC_ENABLE_MIFARE_CLASSIC_CLONES && selection->sak_in_cascade) sak |= identity->sak;
+    }
     selection->state = complete ? DfcTypeASelected : (DfcTypeAState)(selection->state + 1);
     dfc_type_a_reply(reply, &sak, 1, true);
 }

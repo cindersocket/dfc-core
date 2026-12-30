@@ -20,10 +20,10 @@ typedef struct {
 } Shape;
 
 static const Shape shapes[] = {
-    {DfcCardMini, 320, 4, 0xBC3E},
-    {DfcCardClassic1K, 1024, 7, 0xBC3D},
-    {DfcCardClassic1K, 1152, 4, 0xFC3E},
-    {DfcCardClassic4K, 4096, 7, 0x1AC3E},
+    {DfcCardMini, 320, 4, 0x4BC3E},
+    {DfcCardClassic1K, 1024, 7, 0x4BC3D},
+    {DfcCardClassic1K, 1152, 4, 0x4FC3E},
+    {DfcCardClassic4K, 4096, 7, 0x5AC3E},
     {DfcCardUltralight, 64, 7, 0x20},
     {DfcCardUltralightC, 192, 7, 0x360},
     {DfcCardUltralightEv1, 80, 7, 0x20},
