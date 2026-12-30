@@ -1030,6 +1030,24 @@ static void handle_create_delegated_application(
     dfc_bytebuf_append_byte(tx_buffer, DFC_CMD_ADDITIONAL_FRAME);
 }
 
+static bool protect_delegated_ok(
+    DfcEmulator* emulator,
+    uint8_t* response,
+    size_t response_size,
+    size_t* response_len) {
+    const uint8_t clear_command[] = {DFC_CMD_CREATE_DELEGATED_APPLICATION};
+    const uint8_t clear_response[] = {DFC_STATUS_OK};
+    return dfc_ev2_protect_response(
+        emulator,
+        clear_command,
+        sizeof(clear_command),
+        clear_response,
+        sizeof(clear_response),
+        response,
+        response_size,
+        response_len);
+}
+
 static void handle_create_delegated_application_continuation(
     DfcEmulator* emulator,
     const uint8_t* buffer,
@@ -1165,17 +1183,8 @@ static void handle_create_delegated_application_continuation(
         key_settings_2,
     };
     if(replaced_app_index != SIZE_MAX) {
-        const uint8_t clear_command[] = {DFC_CMD_CREATE_DELEGATED_APPLICATION};
-        const uint8_t clear_response[] = {DFC_STATUS_OK};
-        if(!dfc_ev2_protect_response(
-               emulator,
-               clear_command,
-               sizeof(clear_command),
-               clear_response,
-               sizeof(clear_response),
-               secured_response,
-               sizeof(secured_response),
-               &secured_response_len)) {
+        if(!protect_delegated_ok(
+               emulator, secured_response, sizeof(secured_response), &secured_response_len)) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
             goto cleanup;
         }
@@ -1230,17 +1239,8 @@ static void handle_create_delegated_application_continuation(
     app->delegated_free_blocks = quota_limit - overhead_blocks;
     dfc_credential_forget_delegated_slot(emulator->credential, app->delegated_slot_number);
     if(!response_secured) {
-        const uint8_t clear_command[] = {DFC_CMD_CREATE_DELEGATED_APPLICATION};
-        const uint8_t clear_response[] = {DFC_STATUS_OK};
-        if(!dfc_ev2_protect_response(
-               emulator,
-               clear_command,
-               sizeof(clear_command),
-               clear_response,
-               sizeof(clear_response),
-               secured_response,
-               sizeof(secured_response),
-               &secured_response_len)) {
+        if(!protect_delegated_ok(
+               emulator, secured_response, sizeof(secured_response), &secured_response_len)) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
             goto cleanup;
         }

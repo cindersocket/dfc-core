@@ -763,8 +763,6 @@ static size_t wrap_command(
         return plain_len;
     }
 
-    if(comm_mode == DFC_COMM_MAC) return 0;
-
     if(comm_mode != DFC_COMM_ENCIPHERED) return 0;
     return enciphered_encode(
         sm, header, header_len, plain, plain_len, NULL, 0, length_marker, out, out_capacity);
@@ -816,8 +814,6 @@ bool dfc_secure_messaging_unwrap_expecting(
         return true;
     }
 
-    if(comm_mode == DFC_COMM_MAC) return false;
-
     if(comm_mode != DFC_COMM_ENCIPHERED) return false;
     size_t clear_len = enciphered_decode(
         sm, NULL, 0, &status, 1, wrapped, wrapped_len, expected_len, out, out_capacity);
@@ -855,8 +851,6 @@ size_t dfc_secure_messaging_generate_response_with_length_marker(
         if(plain_len) memmove(out, plain, plain_len);
         return plain_len;
     }
-
-    if(comm_mode == DFC_COMM_MAC) return 0;
 
     if(comm_mode != DFC_COMM_ENCIPHERED) return 0;
     return enciphered_encode(
@@ -897,8 +891,6 @@ bool dfc_secure_messaging_verify_command_expecting(
         *out_len = wrapped_len;
         return true;
     }
-
-    if(comm_mode == DFC_COMM_MAC) return false;
 
     if(comm_mode != DFC_COMM_ENCIPHERED) return false;
     size_t clear_len = enciphered_decode(
