@@ -185,11 +185,7 @@ bool dfc_emulator_command_require_directory_access(DfcEmulator* emulator, DfcByt
 // boundary swaps the two octets on the way in (dfc_emulator_command_access_rights_from_wire) and back
 // out (dfc_emulator_command_access_rights_to_wire); nothing between those two points sees wire order.
 // AIDs use the same boundary conversion. Every access-rights decision below
-// goes through these four accessors; never a bare shift.
-uint8_t dfc_emulator_command_access_change_nibble(uint16_t access_rights) {
-    return dfc_access_nibble(access_rights, 0);
-}
-
+// goes through dfc_access_nibble; never a bare shift.
 bool dfc_emulator_command_key_references_exist(
     uint32_t references,
     size_t reference_count,

@@ -610,16 +610,6 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* credential);
 // Sets a file's allocation to `size` and records it as complete.
 bool dfc_file_set_data_size(DfcCredential* credential, DfcFile* file, uint32_t size);
 
-// Grows every file's slice to its full allocation, so an emulated card answers
-// a read past the part that was recorded. A card holds the whole allocation.
-// Returns false when the shared pool cannot hold it, leaving the credential
-// usable but short. `scratch` parks a file's known prefix while its slice is
-// reallocated, so it must be at least as long as the longest known prefix.
-bool dfc_credential_materialize_contents(
-    DfcCredential* credential,
-    uint8_t* scratch,
-    size_t scratch_len);
-
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
 // The slot in DFC_DELEGATED_SLOT_LENGTH octets, or NULL when it is not an empty one.
 const uint8_t* dfc_credential_empty_delegated_slot(const DfcCredential* credential, uint16_t slot);

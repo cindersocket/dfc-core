@@ -1310,62 +1310,6 @@ bool dfc_file_set_data_size(DfcCredential* credential, DfcFile* file, uint32_t s
     return true;
 }
 
-bool dfc_credential_materialize_contents(
-    DfcCredential* credential,
-    uint8_t* scratch,
-    size_t scratch_len) {
-    if(!credential || !scratch) return false;
-    bool complete = true;
-    for(size_t i = 0; i < credential->num_files; i++) {
-        DfcFile* file = &credential->files[i];
-        size_t want;
-        if(file->type == 0x00 || file->type == 0x01) {
-            uint32_t declared_size;
-            if(!dfc_file_get_declared_size(file, &declared_size)) return false;
-            want = declared_size;
-        } else if(file->type == 0x03 || file->type == 0x04) {
-            want = (size_t)file->state.record.count * (size_t)file->state.record.size;
-        } else {
-            continue; // value files hold no pool slice
-        }
-        if(file->data_len >= want) {
-            file->contents_complete = true;
-            continue;
-        }
-        // The known prefix has to survive the grow: dfc_file_resize releases the
-        // old slice first, and the compaction that follows moves the pool tail
-        // down over it. Park the bytes in the caller's scratch, which is the
-        // transfer buffer the encoding arrived in and is free by now.
-        size_t known_len = file->data_len;
-        if(known_len > scratch_len) {
-            complete = false;
-            continue;
-        }
-        if(known_len > 0 && file->data_offset != DFC_FILE_POOL_NONE &&
-           file->data_offset + known_len == credential->file_pool_used &&
-           want <= DFC_MAX_FILE_DATA &&
-           want - known_len <= dfc_credential_file_pool_free(credential)) {
-            size_t grow = want - known_len;
-            memset(credential->file_pool + credential->file_pool_used, 0, grow);
-            credential->file_pool_used = (DfcFilePoolSize)(credential->file_pool_used + grow);
-            file->data_len = (DfcFilePoolSize)want;
-            file->contents_complete = true;
-            continue;
-        }
-        const uint8_t* src = dfc_file_data_const(credential, file);
-        if(src && known_len) memcpy(scratch, src, known_len);
-
-        if(!dfc_file_resize(credential, file, want)) {
-            complete = false;
-            continue;
-        }
-        uint8_t* dst = dfc_file_data(credential, file);
-        if(dst && known_len) memcpy(dst, scratch, known_len);
-        file->contents_complete = true;
-    }
-    return complete;
-}
-
 #if DFC_ENABLE_PROXIMITY_CHECK
 void dfc_credential_default_proximity(DfcCredential* credential) {
     const bool ev2 = credential->card.generation == DfcGenerationEv2;
