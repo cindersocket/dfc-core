@@ -48,10 +48,11 @@ the card. [sessions.txt](../../replay/sessions.txt) states what they had changed
 
 ## Not reproduced
 
-Eight sessions are replayed up to the frame where one of these comes first. The list gives
-the reason for each.
+Eight sessions are replayed whole, but for the frames where one of these shows. There the
+emulated card must answer differently. The `except` lines of the list name the frames and
+the reason.
 
-- After a report the card is deaf for up to 15 ms. Now and then it sends a stray `9000`,
+- After a report the card is deaf for up to 14 ms. Now and then it sends a stray `9000`,
   or is still selected.
 - In four sessions the recorder merged a command with the wake-up after it.
 - A login answer with extra bits, and a second command to the ISO layer, drew replies that

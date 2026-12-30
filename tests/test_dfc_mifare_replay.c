@@ -37,8 +37,10 @@ typedef struct {
     unsigned duration;
 } TraceFrame;
 
-// A genuine Ultralight C hears nothing for 1.37 ms after it has refused a frame. In
-// batch 20261228-37 no wake-up sent sooner is answered, and all later ones are.
+// A genuine Ultralight C hears nothing for about 1.37 ms after it has refused a frame. In
+// batch 20261228-37 the latest wake-up it missed came 1.383 ms after the refusal, and the
+// earliest it answered came after 1.364 ms. This is the time, in ticks of 1/13.56 us, within
+// which a wake-up may go unanswered. One that was answered is replayed however early it came.
 #define DEAF_TICKS 18800
 
 // What a card family brings to the shared replay.

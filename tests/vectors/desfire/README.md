@@ -19,7 +19,8 @@ The vectors are organized by credential format version and by provenance:
 
 - `format/` contains credential files from an independent implementation: valid ones in
   both encodings, and under `reject/` broken ones, each with an `.expect` file that gives
-  the rule it breaks. `tests/test_dfc_format_fixtures.c` loads them all.
+  the rule it breaks. `tests/test_dfc_format_fixtures.c` loads them all. It also mends the
+  one fault of each broken file and loads it again, which shows that nothing else was wrong.
 
 Run every replayable vector with:
 
@@ -57,8 +58,8 @@ Validate vector structure and the SHA-256 manifest with:
 python3 tests/check_desfire_vectors.py
 ```
 
-Every language binding replays these vectors from generated plans, shortened by
-`cut-points.txt`; see "Replay plans" in the format document below. After changing a vector, run
+The Python, Java, Rust and .NET bindings replay these vectors from generated plans,
+shortened by `cut-points.txt`; the C runner replays them whole; see "Replay plans" in the format document below. After changing a vector, run
 `make -C tests replay-plans` and commit the result.
 
 The format is documented in
