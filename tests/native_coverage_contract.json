@@ -125,6 +125,26 @@
           "functions": 99.4
         }
       }
+    },
+    {
+      "label": "recordings-of-used-cards",
+      "minimum_percent": {
+        "all": {
+          "lines": 93.4,
+          "branches": 84.2,
+          "functions": 99.6
+        },
+        "physical": {
+          "lines": 85.4,
+          "branches": 74.7,
+          "functions": 93.0
+        },
+        "mifare": {
+          "lines": 96.7,
+          "branches": 89.2,
+          "functions": 99.4
+        }
+      }
     }
   ],
   "behaviors": [
@@ -1147,12 +1167,6 @@
       "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
     },
     {
-      "file": "dfc_emulator_commands_data.c",
-      "function": "dfc_emulator_command_read_data",
-      "category": "capture-required",
-      "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
-    },
-    {
       "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:handle_iso_append_record",
       "category": "capture-required",
@@ -1441,12 +1455,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential_delete_file",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator_commands_transactions.c",
       "function": "dfc_emulator_command_transaction_mac_add_clear_record",
       "category": "capture-derived",
@@ -1475,12 +1483,6 @@
       "function": "dfc_secure_messaging_wrap_d40_command_mac",
       "category": "library-only",
       "rationale": "Host-side builder or verifier is covered deterministically and is not entered by the emulated card front door."
-    },
-    {
-      "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:handle_iso_select",
-      "category": "capture-required",
-      "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
     },
     {
       "file": "dfc_common.c",
@@ -1789,12 +1791,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_ev2_execute_prepared_command",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_secure_messaging.c",
       "function": "dfc_secure_messaging.c:session_is_valid",
       "category": "capture-derived",
@@ -1851,12 +1847,6 @@
     {
       "file": "dfc_crypto.c",
       "function": "dfc_crypto_des_block_init",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_commands.c:ev2_chained_standard_write_is_disabled",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -1931,12 +1921,6 @@
       "function": "dfc_credential_file_pool_free",
       "category": "fault-only",
       "rationale": "Deterministic capacity or memory-failure tests cover a condition that a card transcript cannot control reliably."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_ev2_reseal_native_chain",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
       "file": "dfc_emulator_commands.c",
@@ -2138,12 +2122,6 @@
     },
     {
       "file": "dfc_credential.c",
-      "function": "dfc_credential_card_key_state",
-      "category": "library-only",
-      "rationale": "Host-side file codec state is covered deterministically and is not entered by a card exchange."
-    },
-    {
-      "file": "dfc_credential.c",
       "function": "dfc_credential_possible_card_keys",
       "category": "library-only",
       "rationale": "Host-side file codec state is covered deterministically and is not entered by a card exchange."
@@ -2215,12 +2193,6 @@
       "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."
     },
     {
-      "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_commands_lifecycle.c:update_nonvolatile_memory_high_water",
-      "category": "capture-derived",
-      "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."
-    },
-    {
       "file": "dfc_secure_messaging.c",
       "function": "dfc_secure_messaging_unwrap_expecting",
       "category": "capture-derived",
@@ -2237,6 +2209,30 @@
       "function": "dfc_virtual_picc.c:end_login_after_failed_iso_file_command",
       "category": "capture-derived",
       "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."
+    },
+    {
+      "file": "dfc_emulator_commands_auth.c",
+      "function": "dfc_emulator_commands_auth.c:start_originality_login",
+      "category": "fault-only",
+      "rationale": "Real cards show the login; only the failure of our random source is left to the unit tests."
+    },
+    {
+      "file": "dfc_emulator_commands_keys.c",
+      "function": "dfc_emulator_commands_keys.c:set_default_key",
+      "category": "capture-derived",
+      "rationale": "Recordings set default keys under native logins; the same setting under another login differs only in how it was protected."
+    },
+    {
+      "file": "dfc_emulator_commands_lifecycle.c",
+      "function": "dfc_emulator_command_delete_application",
+      "category": "capture-derived",
+      "rationale": "Recordings delete delegated and other applications under each kind of login; one combination of card keys and login is left."
+    },
+    {
+      "file": "dfc_sdm.c",
+      "function": "dfc_sdm_layout_fields",
+      "category": "library-only",
+      "rationale": "Orders the offsets for the client that decodes GetFileSettings; the emulated card does not call it."
     }
   ]
 }

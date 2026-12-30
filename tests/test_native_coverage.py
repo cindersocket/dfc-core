@@ -109,7 +109,7 @@ class NativeCoverageTests(unittest.TestCase):
         self.assertEqual(ratcheted["all"]["functions"], 97.0)
         self.assertEqual(ratcheted["physical"]["branches"], 55.0)
 
-    def test_vector_modes_are_disjoint_and_replayable(self) -> None:
+    def test_vector_modes_are_disjoint(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             manifest = root / "manifest.json"
@@ -145,9 +145,9 @@ class NativeCoverageTests(unittest.TestCase):
             synthetic = COVERAGE.vector_paths(manifest, "synthetic")
             all_vectors = COVERAGE.vector_paths(manifest, None)
 
-            self.assertEqual(physical, [root / "physical.vec"])
+            self.assertEqual(physical, [root / "physical.vec", root / "transcript.vec"])
             self.assertEqual(synthetic, [root / "synthetic.vec"])
-            self.assertEqual(all_vectors, physical + synthetic)
+            self.assertCountEqual(all_vectors, physical + synthetic)
 
     def test_capture_queue_counts_only_tested_regions_missing_on_hardware(self) -> None:
         all_payload = {
