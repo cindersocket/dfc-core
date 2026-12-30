@@ -1636,9 +1636,9 @@ static DfcReaderStatus finish_command(DfcReaderExchange* ex, DfcReaderStatus sta
 
 // ------------------------------------------------------------ ISO 7816 ---
 
-#if DFC_ENABLE_ISO7816
 static DfcReaderStatus verify_ev1_frame(DfcReaderExchange* ex, size_t frame_start, uint8_t status);
 
+#if DFC_ENABLE_ISO7816
 enum {
     IsoHeaderLength = 4,
     IsoStatusLength = 2,
@@ -1777,8 +1777,6 @@ static DfcReaderStatus card_error(DfcReaderExchange* ex) {
         dfc_reader_session_clear(session);
     return finish_command(ex, malformed ? DfcReaderProtocolError : DfcReaderCardError);
 }
-
-static DfcReaderStatus verify_ev1_frame(DfcReaderExchange* ex, size_t frame_start, uint8_t status);
 
 // The command succeeded and took the login with it.
 static DfcReaderStatus end_session(DfcReaderExchange* ex) {
