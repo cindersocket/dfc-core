@@ -91,8 +91,8 @@ Java_com_cindersocket_dfc_DfcNative_mifareProbe(JNIEnv* env, jclass type, jbyteA
         throw_dfc(env, status, 0, 0, "not a recognised credential file");
         return NULL;
     }
-    const uint8_t packed[] = {info.is_text, info.version, info.card_type};
-    return make_array(env, packed, sizeof(packed));
+    uint8_t packed[] = {info.is_text, info.version, info.card_type};
+    return make_array_and_wipe(env, packed, sizeof(packed), sizeof(packed));
 }
 
 JNI_MIFARE(jlong)
@@ -533,7 +533,7 @@ Java_com_cindersocket_dfc_DfcNative_mifareReaderIdentity(JNIEnv* env, jclass typ
     // SAK, ATQA, then the UID.
     uint8_t packed[3 + sizeof(identity.uid)] = {identity.sak, identity.atqa[0], identity.atqa[1]};
     memcpy(packed + 3, identity.uid, identity.uid_length);
-    return make_array(env, packed, 3u + identity.uid_length);
+    return make_array_and_wipe(env, packed, 3u + identity.uid_length, sizeof(packed));
 }
 
 JNI_MIFARE(jint)

@@ -18,9 +18,6 @@ step exchange 905A000003F1C00100 9100
 step exchange 905A0000010000 917E
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 905A00000300000000 9100
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 905A0000040000000000 917E
 step scan
 step exchange 905A000003F1C00100 9100

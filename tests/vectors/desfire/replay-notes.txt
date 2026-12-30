@@ -175,9 +175,36 @@ answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 20
 answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 2168 D0FEB748F172E8495E3D5D771BE2A78391AF Application key 1 had a value that the recording does not tell.
 
 # Recordings that cannot be followed beyond this line, and why.
-stops v7/hardware/hardware_genuine_ev1_2k_iso_dep_speed_change.vec 22 Our card stays at 106 kbit/s.
-stops v7/hardware/hardware_physical_ev3_8k_iso_dep_blocks_original_session.vec 1822 Our card stays at 106 kbit/s.
-stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 109 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 109 resume 113 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 116 resume 120 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 123 resume 126 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 129 resume 133 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 136 resume 140 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 143 resume 147 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 150 resume 154 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 157 resume 160 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 163 resume 167 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 170 resume 174 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 177 resume 181 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 259 resume 263 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 266 resume 270 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 273 resume 276 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 279 resume 283 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 286 resume 290 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 293 resume 297 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 300 resume 304 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 307 resume 310 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 313 resume 317 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 320 resume 324 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 327 resume 331 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 348 resume 353 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 370 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_iso_dep_speed_change.vec 22 resume 25 Our card stays at 106 kbit/s.
+stops v7/hardware/hardware_genuine_ev1_2k_iso_dep_speed_change.vec 27 resume 30 Our card stays at 106 kbit/s.
+stops v7/hardware/hardware_genuine_ev1_2k_iso_dep_speed_change.vec 32 Our card stays at 106 kbit/s.
+stops v7/hardware/hardware_physical_ev3_8k_iso_dep_blocks_original_session.vec 1822 resume 1825 Our card stays at 106 kbit/s.
+stops v7/hardware/hardware_physical_ev3_8k_iso_dep_blocks_original_session.vec 1888 resume 1891 Our card stays at 106 kbit/s.
+stops v7/hardware/hardware_physical_ev3_8k_iso_dep_blocks_original_session.vec 1910 resume 1913 Our card stays at 106 kbit/s.
 stops v7/hardware/hardware_physical_ev3_8k_pcsc_rid_optional.vec 64 The reader had changed the speed, which PrepareProximityCheck reports and MACs.
 stops v7/hardware/hardware_physical_ev3_8k_pcsc_rid_required_pc.vec 65 The reader had changed the speed, which PrepareProximityCheck reports and MACs.
 stops v7/hardware/hardware_physical_ev3_8k_pcsc_sdm_picc.vec 36 Only a part of the enciphered PICC data was read, so its random is unknown.

@@ -2118,6 +2118,29 @@ static uint8_t command_status(DfcEmulator* emulator, uint8_t command, size_t dat
                DFC_STATUS_OK;
 }
 
+// Whether a command creates or deletes a file whose number names the second of two selected
+// applications (hardware_physical_ev3_8k_ev2_two_applications_original_session.vec).
+static bool manages_second_application(
+    const DfcEmulator* emulator,
+    const uint8_t* buffer,
+    size_t buffer_len) {
+    if(buffer_len < 2 || (buffer[1] & DFC_FILE_SECOND_APPLICATION_MASK) == 0 ||
+       !emulator->selected_secondary_application ||
+       dfc_emulator_native_authentication_active(emulator))
+        return false;
+    switch(buffer[0]) {
+    case DFC_CMD_CREATE_STD_DATA_FILE:
+    case DFC_CMD_CREATE_BACKUP_DATA_FILE:
+    case DFC_CMD_CREATE_VALUE_FILE:
+    case DFC_CMD_CREATE_LINEAR_RECORD_FILE:
+    case DFC_CMD_CREATE_CYCLIC_RECORD_FILE:
+    case DFC_CMD_DELETE_FILE:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static bool dispatch_native_command(
     DfcEmulator* emulator,
     const uint8_t* buffer,
@@ -2227,29 +2250,6 @@ static bool dispatch_native_command(
         DFC_LOG_I(TAG, "Unhandled command 0x%02x", cmd);
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_ILLEGAL_COMMAND_CODE);
         return true;
-    }
-}
-
-// Whether a command creates or deletes a file whose number names the second of two selected
-// applications (hardware_physical_ev3_8k_ev2_two_applications_original_session.vec).
-static bool manages_second_application(
-    const DfcEmulator* emulator,
-    const uint8_t* buffer,
-    size_t buffer_len) {
-    if(buffer_len < 2 || (buffer[1] & DFC_FILE_SECOND_APPLICATION_MASK) == 0 ||
-       !emulator->selected_secondary_application ||
-       dfc_emulator_native_authentication_active(emulator))
-        return false;
-    switch(buffer[0]) {
-    case DFC_CMD_CREATE_STD_DATA_FILE:
-    case DFC_CMD_CREATE_BACKUP_DATA_FILE:
-    case DFC_CMD_CREATE_VALUE_FILE:
-    case DFC_CMD_CREATE_LINEAR_RECORD_FILE:
-    case DFC_CMD_CREATE_CYCLIC_RECORD_FILE:
-    case DFC_CMD_DELETE_FILE:
-        return true;
-    default:
-        return false;
     }
 }
 

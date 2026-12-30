@@ -5,6 +5,7 @@
 
 #include "dfc_reader_test_link.h"
 
+#include "dfc_emulator_commands_i.h"
 #include "dfc_iso_dep_reader.h"
 #include "dfc_response.h"
 
@@ -768,7 +769,106 @@ static MunitResult test_iso_arguments(const MunitParameter params[], void* data)
     return MUNIT_OK;
 }
 
+static size_t send_frame(Link* link, const uint8_t* frame, size_t length, uint8_t* answer) {
+    size_t answer_length = 0;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_frame_exchange(
+            link->picc, frame, length, answer, 64, &answer_length),
+        ==,
+        DfcVirtualPiccStatusOk);
+    return answer_length;
+}
+#define FRAME(...) \
+    send_frame(    \
+        &link, (const uint8_t[]){__VA_ARGS__}, sizeof((const uint8_t[]){__VA_ARGS__}), answer)
+
+// A reader that missed the card's latest block asks with R(NAK) under its own number. The
+// card only confirms where it is, and the chain goes on without a gap.
+static MunitResult test_nak_inside_a_chain(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    Link link;
+    iso_open(&link, DfcGenerationEv3);
+    uint8_t answer[64], read[34];
+    FRAME(0xE0, 0x00);
+    munit_assert_size(
+        FRAME(0x02, 0x00, 0xA4, 0x04, 0x0C, 0x07, 0xD2, 0x76, 0x00, 0x00, 0x85, 0x01, 0x01),
+        ==,
+        3);
+    munit_assert_size(FRAME(0x03, 0x00, 0xA4, 0x00, 0x0C, 0x02, 0x00, IsoPlain), ==, 3);
+    size_t length = FRAME(0x02, 0x00, 0xB0, 0x00, 0x00, 0x20), total = 0;
+    munit_assert_uint8(answer[0], ==, 0x12);
+    for(uint8_t number = 1; answer[0] & 0x10; number ^= 1) {
+        munit_assert_size(total + length - 1, <=, sizeof(read));
+        memcpy(read + total, answer + 1, length - 1);
+        total += length - 1;
+        const size_t left = link.picc->pending_response_len;
+        munit_assert_size(FRAME((uint8_t)(0xB2 | number)), ==, 1);
+        munit_assert_uint8(answer[0], ==, 0xA2 | (number ^ 1));
+        munit_assert_size(link.picc->pending_response_len, ==, left);
+        length = FRAME((uint8_t)(0xA2 | number));
+    }
+    munit_assert_size(total + length - 1, ==, sizeof(read));
+    memcpy(read + total, answer + 1, length - 1);
+    for(size_t i = 0; i < 32; i++)
+        munit_assert_uint8(read[i], ==, FilePlain * 0x10 + i);
+    munit_assert_memory_equal(2, read + 32, ((const uint8_t[]){0x90, 0x00}));
+    link_close(&link);
+    return MUNIT_OK;
+}
+
+// The MAC that a write carries under an ISO or AES login covers all of it. Every octet of
+// the MAC counts, and a wrong one ends the session and changes nothing.
+static MunitResult test_wrong_command_mac(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    for(size_t wrong = 0; wrong <= DFC_WIRE_MAC_LENGTH; wrong++) {
+        Link link;
+        link_open(&link, DfcGenerationEv3, DfcReaderFramingNative);
+        select_app(&link, AID_AES);
+        munit_assert_int(
+            authenticate(&link, DFC_CMD_AUTHENTICATE_AES, 0, AES_KEY_0, 16), ==, DfcReaderOk);
+        static const uint8_t data[] = {0xDE, 0xAD, 0xBE, 0xEF};
+        DfcCommand command;
+        munit_assert_int(
+            dfc_command_write_data(&command, FileMac, 0, data, sizeof(data)), ==, DfcCommandOk);
+        const DfcReaderOptions options = {.comm_mode = DFC_COMM_MAC};
+        DfcReaderExchange ex;
+        munit_assert_int(
+            dfc_reader_exchange_begin(&ex, &link.session, link.framing, &command, &options),
+            ==,
+            DfcReaderOk);
+        uint8_t frame[64], answer[64];
+        size_t length = 0, answer_length = 0;
+        munit_assert_int(
+            dfc_reader_step(&ex, NULL, 0, frame, sizeof(frame), &length), ==, DfcReaderPending);
+        // The last round changes nothing, to show that the rest is right.
+        if(wrong < DFC_WIRE_MAC_LENGTH) frame[length - 1 - wrong] ^= 0x01;
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_exchange(
+                link.picc, frame, length, answer, sizeof(answer), &answer_length),
+            ==,
+            DfcVirtualPiccStatusOk);
+        const bool accepted = wrong == DFC_WIRE_MAC_LENGTH;
+        munit_assert_uint8(answer[0], ==, accepted ? DFC_STATUS_OK : DFC_STATUS_INTEGRITY_ERROR);
+        munit_assert_int(
+            dfc_emulator_native_authentication_active(link.picc->emulator), ==, accepted);
+        DfcFile* file = NULL;
+        for(size_t i = 0; i < link.credential.num_files && !file; i++)
+            if(link.credential.files[i].app_index == 0 &&
+               link.credential.files[i].number == FileMac)
+                file = &link.credential.files[i];
+        munit_assert_not_null(file);
+        munit_assert_int(
+            memcmp(dfc_file_data(&link.credential, file), data, sizeof(data)) == 0, ==, accepted);
+        link_close(&link);
+    }
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/nak-inside-a-chain", test_nak_inside_a_chain, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/wrong-command-mac", test_wrong_command_mac, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/iso-files", test_iso_files, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/iso-under-login", test_iso_under_login, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 #if DFC_ENABLE_ISO7816_AUTH

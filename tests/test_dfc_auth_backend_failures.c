@@ -204,6 +204,39 @@ static MunitResult test_random_generation_failures_report_memory_error(
     return MUNIT_OK;
 }
 
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+// The maker's keys of an EV3 only ever draw a challenge.
+static MunitResult
+    test_originality_login_random_failure(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    auth_faults_clear();
+    AuthFixture fixture;
+    auth_fixture_open(&fixture, &auth_cases[0]);
+    DfcEmulator* emulator = fixture.session->emulator;
+    emulator->selected_application = DfcEmulatorSelectedApplicationPicc;
+    const uint8_t login[] = {DFC_CMD_AUTHENTICATE_EV2_FIRST, 1, 0};
+    uint8_t response[64];
+    size_t response_len = 0;
+
+    fail_random = true;
+    exchange_native(&fixture, login, sizeof(login), response, &response_len);
+    munit_assert_size(response_len, ==, 1);
+    munit_assert_uint8(response[0], ==, DFC_STATUS_MEMORY_ERROR);
+    munit_assert_false(emulator->ev2_originality_login);
+    assert_authentication_retired(emulator);
+    assert_pending_cleared(emulator);
+
+    auth_faults_clear();
+    exchange_native(&fixture, login, sizeof(login), response, &response_len);
+    munit_assert_size(response_len, ==, 1 + DFC_EV2_RANDOM_LENGTH);
+    munit_assert_uint8(response[0], ==, DFC_CMD_ADDITIONAL_FRAME);
+    munit_assert_true(emulator->ev2_originality_login);
+    auth_fixture_close(&fixture);
+    return MUNIT_OK;
+}
+#endif
+
 static size_t challenge_length(const AuthCase* auth_case) {
     return auth_case->command == DFC_CMD_AUTHENTICATE_AES ||
                    auth_case->command == DFC_CMD_AUTHENTICATE_ISO || auth_case->ev2 ?
@@ -522,6 +555,14 @@ static MunitTest tests[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    {"/originality-login-random-failure",
+     test_originality_login_random_failure,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+#endif
     {"/continuation-failures-report-memory-error",
      test_continuation_failures_report_memory_error,
      NULL,

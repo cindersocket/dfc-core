@@ -81,7 +81,8 @@ typedef struct {
 typedef struct {
     uint8_t published[1 + DFC_PROXIMITY_PUBLISHED_TIME_LENGTH + 1];
     uint8_t transcript[DFC_PROXIMITY_TRANSCRIPT_MAX];
-    size_t published_length, transcript_length;
+    uint8_t rounds[DFC_PROXIMITY_RANDOM_LENGTH - 1];
+    size_t published_length, transcript_length, rounds_length;
 } Proximity;
 
 static Proximity proximity;
@@ -494,6 +495,16 @@ static size_t login_random(
     return length + DFC_EV2_TRANSACTION_IDENTIFIER_LENGTH;
 }
 
+void vector_reader_expect_rounds(const uint8_t* octets, size_t length) {
+#if DFC_ENABLE_PROXIMITY_CHECK
+    proximity.rounds_length = length <= sizeof(proximity.rounds) ? length : 0;
+    memcpy(proximity.rounds, octets, proximity.rounds_length);
+#else
+    (void)octets;
+    (void)length;
+#endif
+}
+
 size_t vector_reader_implied_random(
     DfcEmulator* emulator,
     const uint8_t* wire,
@@ -551,13 +562,6 @@ size_t vector_reader_implied_random(
            reply_length != round + (wrapped ? 2u : 0u) ||
            2 * round > sizeof(proximity.transcript) - proximity.transcript_length)
             return 0;
-        // A check that stops after a short round leaves the rest of the random unseen, so the
-        // recording could not give it before the check.
-        uint8_t* own = emulator->proximity_random + emulator->proximity_offset;
-        bool unknown = round <= sizeof(emulator->proximity_random) - emulator->proximity_offset;
-        for(size_t i = 0; unknown && i < round; i++)
-            unknown = own[i] == 0xA5;
-        if(unknown) memcpy(own, reply, round);
         uint8_t* end = proximity.transcript + proximity.transcript_length;
         memcpy(end, reply, round);
         memcpy(end + round, command.data + 1, round);
@@ -577,9 +581,11 @@ size_t vector_reader_implied_random(
         memcpy(proximity.published, data, data_length);
         proximity.published_length = data_length;
         proximity.transcript_length = 0;
-        // Only the rounds show this random, and they are compared. Without a round any
-        // octets do.
+        // Only the rounds show this random, and they are compared. A recording that shows
+        // less than all of it could not give it, so what there is comes from the rounds. The
+        // rest can be anything.
         memset(random, 0xA5, DFC_PROXIMITY_RANDOM_LENGTH);
+        memcpy(random, proximity.rounds, proximity.rounds_length);
         return DFC_PROXIMITY_RANDOM_LENGTH;
     }
     // A card that refuses the check without saying so answers with random octets. A MAC
@@ -1398,6 +1404,11 @@ void vector_reader_activate(void) {
 }
 
 void vector_reader_interrupt(void) {
+}
+
+void vector_reader_expect_rounds(const uint8_t* octets, size_t length) {
+    (void)octets;
+    (void)length;
 }
 
 size_t vector_reader_implied_random(

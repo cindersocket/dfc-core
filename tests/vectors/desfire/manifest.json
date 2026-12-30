@@ -6442,6 +6442,20 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev2_4k_proximity_rounds.vec",
+      "sha256": "f904c28eb449204347e38e117bfeda5f603a44f16da25a50d87a51d44d70382f",
+      "size": 34011,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV2 4K, proximity checks in rounds of every size, in every session",
+        "case-id": "hardware-physical-ev2-4k-ev2-proximity",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 675
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev2_4k_proximity_success.vec",
       "sha256": "a20ddfd53b56edf5dec45ff2d9a38e6e44f5e612b4194cc55fcf27d3e73c1c4a",
       "size": 805,

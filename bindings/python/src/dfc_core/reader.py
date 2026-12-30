@@ -1146,7 +1146,14 @@ class Reader:
 
     @property
     def status_word(self) -> int:
-        """SW1 SW2 of the last ISO 7816 exchange or login, or zero."""
+        """SW1 SW2 of the last ISO 7816 exchange or login.
+
+        Returns:
+            The status word, or zero when no such exchange has ended.
+
+        Raises:
+            DfcError: If the session is closed.
+        """
         with self._lock:
             self._open()
             return int(N.library().dfc_ffi_reader_result_status_word(self._exchange))

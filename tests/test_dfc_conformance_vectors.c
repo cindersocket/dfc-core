@@ -320,6 +320,23 @@ static bool tolerated(const VectorTolerance* tolerances, int count, size_t index
 // followed any further. Commands that were sent before a recording began can be given too.
 static const char* g_notes_path;
 static int g_known_stop;
+// The scan from which the replay goes on after stops, up to the next one.
+static struct {
+    int line;
+    int resume;
+} g_noted_stops[24];
+static size_t g_noted_stop_count;
+static size_t g_noted_stops_met;
+
+// The next stop, 0 if there is none. All of them before the last have a line to resume.
+static void next_known_stop(void) {
+    g_known_stop = g_noted_stops_met < g_noted_stop_count ? g_noted_stops[g_noted_stops_met].line :
+                                                            0;
+}
+
+static int resume_line(void) {
+    return g_noted_stops_met < g_noted_stop_count ? g_noted_stops[g_noted_stops_met].resume : 0;
+}
 static struct {
     int line;
     size_t length;
@@ -372,6 +389,16 @@ static bool noted_answer(int line, const uint8_t* got, size_t got_len) {
         return true;
     }
     return false;
+}
+
+// The octets that a replay plan expects at the line: ours where the notes name them.
+static void plan_answer(int line, const uint8_t* want, const bool* mask, size_t length) {
+    for(size_t i = 0; i < g_noted_answer_count; i++) {
+        if(g_noted_answers[i].line != line) continue;
+        plan_hex(g_noted_answers[i].octets, NULL, g_noted_answers[i].length);
+        return;
+    }
+    plan_hex(want, mask, length);
 }
 
 static bool noted_answers_all_met(const char* path) {
@@ -558,9 +585,11 @@ static void apply_header(DfcCredential* c, const char* key, const char* value) {
             memcpy(c->card.production_data, buf, sizeof(c->card.production_data));
             c->card.has_production_data = true;
         }
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
     } else if(strcmp(key, "picc-card-key-state") == 0) {
         n = parse_hex(value, buf, NULL, sizeof(buf));
         if(n == DFC_CARD_KEY_STATE_LENGTH) (void)dfc_credential_restore_card_key_state(c, buf);
+#endif
     } else if(strcmp(key, "picc-memory-used") == 0) {
         c->card.nonvolatile_memory_high_water = (uint32_t)strtoul(value, NULL, 10);
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
@@ -1493,6 +1522,8 @@ static void dirty_watch_free(DirtyWatch* watch) {
 
 static bool apply_notes(const char* vector_path, DfcCredential* credential) {
     g_known_stop = 0;
+    g_noted_stop_count = 0;
+    g_noted_stops_met = 0;
     g_noted_random_count = 0;
     g_noted_answer_count = 0;
     g_noted_command_count = 0;
@@ -1554,13 +1585,76 @@ static bool apply_notes(const char* vector_path, DfcCredential* credential) {
             g_noted_answers[g_noted_answer_count].met = false;
             g_noted_answers[g_noted_answer_count++].length = (size_t)length;
         } else if(sscanf(line, "stops %255s %63[0-9] %n", name, key, &used) == 2 && line[used]) {
-            if(same_vector(vector_path, name)) g_known_stop = atoi(key);
+            if(!same_vector(vector_path, name)) continue;
+            const size_t last = g_noted_stop_count;
+            ok = last < sizeof(g_noted_stops) / sizeof(g_noted_stops[0]) &&
+                 (last == 0 || atoi(key) > g_noted_stops[last - 1].resume) &&
+                 (last == 0 || g_noted_stops[last - 1].resume > 0);
+            if(!ok) continue;
+            g_noted_stops[last].line = atoi(key);
+            g_noted_stops[last].resume = 0;
+            sscanf(line + used, "resume %d", &g_noted_stops[last].resume);
+            g_noted_stop_count++;
+            next_known_stop();
         } else {
             ok = false;
         }
     }
     fclose(file);
     return ok && result == VectorLineEof && send_noted_commands(credential);
+}
+
+// The Proxmark3 names the UID it saw before each scan. NULL for any other line.
+static const char* recorded_uid(const char* line) {
+    static const char start[] = "# Proxmark3 reader UID ";
+    return strncmp(line, start, sizeof(start) - 1) == 0 ? line + sizeof(start) - 1 : NULL;
+}
+
+// Which of its two kinds of random UID the card used from the start shows only on air.
+static void take_random_uid_kind(FILE* f, DfcCredential* credential) {
+    char line[VectorMaximumLineLength];
+    const long position = ftell(f);
+    while(credential->picc_random_id && fgets(line, sizeof(line), f)) {
+        const char* uid = recorded_uid(line);
+        if(!uid) continue;
+        credential->picc_random_id_legacy = strtoul((char[]){uid[0], uid[1], 0}, NULL, 16) ==
+                                            DFC_LEGACY_RANDOM_UID_FIRST_BYTE;
+        break;
+    }
+    fseek(f, position, SEEK_SET);
+}
+
+static bool uid_as_recorded(const char* recorded, const DfcVirtualPiccActivation* activation) {
+    uint8_t uid[DFC_DESFIRE_UID_MAX_LENGTH];
+    const int length = parse_hex(recorded, uid, NULL, sizeof(uid));
+    // Of a random one only the first octet says anything.
+    return length > 0 && (size_t)length == activation->uid_len &&
+           memcmp(uid, activation->uid, length == DFC_RANDOM_UID_LEN ? 1 : (size_t)length) == 0;
+}
+
+// Reads on to the rounds of the proximity check that begins here.
+static void expect_recorded_rounds(FILE* f) {
+    uint8_t shown[DFC_PROXIMITY_RANDOM_LENGTH] = {0};
+    size_t length = 0;
+    char line[VectorMaximumLineLength];
+    const long position = ftell(f);
+    while(length < sizeof(shown) && fgets(line, sizeof(line), f)) {
+        char command[128], reply[128];
+        if(line[0] == '#' || strspn(line, " \t\r\n") == strlen(line)) continue;
+        if(sscanf(line, "exchange native-apdu %127s => %127s", command, reply) != 2) break;
+        uint8_t sent[64], answer[64];
+        const int sent_length = parse_hex(command, sent, NULL, sizeof(sent));
+        const int answer_length = parse_hex(reply, answer, NULL, sizeof(answer));
+        const bool wrapped = sent_length > 5 && sent[0] == 0x90;
+        const uint8_t* body = sent + (wrapped ? 5 : 1);
+        if(sent_length < 3 || sent[wrapped] != DFC_CMD_PROXIMITY_CHECK ||
+           answer_length != body[0] + (wrapped ? 2 : 0) || body[0] > sizeof(shown) - length)
+            break;
+        memcpy(shown + length, answer, body[0]);
+        length += body[0];
+    }
+    fseek(f, position, SEEK_SET);
+    vector_reader_expect_rounds(shown, length);
 }
 
 static bool run_vector(const char* path) {
@@ -1594,8 +1688,11 @@ static bool run_vector(const char* path) {
     memset(&activation, 0, sizeof(activation));
     bool in_header = true;
     char line[VectorMaximumLineLength];
+    char uid_seen[2 * DFC_DESFIRE_UID_MAX_LENGTH + 1] = ""; // For the scan that follows
 
+    int skipped_until = 0;
     VectorLineResult line_result;
+replay:
     while((line_result = read_vector_line(f, line, sizeof(line))) == VectorLineOk) {
         st.line_no++;
         char* p = line;
@@ -1603,6 +1700,7 @@ static bool run_vector(const char* path) {
             p++;
         char* nl = strpbrk(p, "\r\n");
         if(nl) *nl = 0;
+        if(recorded_uid(p)) snprintf(uid_seen, sizeof(uid_seen), "%.*s", 14, recorded_uid(p));
         if(*p == 0 || *p == '#') continue;
 
         // Header lines are "key: value" and must precede the first step.
@@ -1631,12 +1729,24 @@ static bool run_vector(const char* path) {
                 finite_random_source = true;
                 use_empty_random_script();
             }
+            take_random_uid_kind(f, &credential);
             plan_begin(path, finite_random_source, &credential);
         }
+        // A plan ends where our card is known to go another way.
+        if(g_plan_directory && g_known_stop != 0 && st.line_no >= g_known_stop) {
+            if(resume_line() == 0) break;
+            if(st.line_no < resume_line()) continue;
+            g_noted_stops_met++;
+            next_known_stop();
+        }
+        if(st.line_no < skipped_until) continue;
         if(line_is_cut(st.line_no)) continue;
         for(size_t i = 0; i < g_noted_random_count; i++) {
-            if(g_noted_randoms[i].line == st.line_no)
-                dfc_host_set_random_buffer(g_noted_randoms[i].octets, g_noted_randoms[i].length);
+            if(g_noted_randoms[i].line != st.line_no) continue;
+            dfc_host_set_random_buffer(g_noted_randoms[i].octets, g_noted_randoms[i].length);
+            plan_printf("step random-inject ");
+            plan_hex(g_noted_randoms[i].octets, NULL, g_noted_randoms[i].length);
+            plan_printf("\n");
         }
 
         char* verb = strtok(p, " \t");
@@ -1656,6 +1766,13 @@ static bool run_vector(const char* path) {
                 break;
             }
             if(!dirty_watch_end(&watch, &st, &credential, session)) break;
+            uid_seen[strspn(uid_seen, "0123456789ABCDEF")] = 0;
+            // What set the kind of UID may be among the lines that a plan leaves out.
+            if(uid_seen[0] && g_cut_count == 0 && !uid_as_recorded(uid_seen, &activation)) {
+                fail(&st, "the card shows another UID than the recorded %s", uid_seen);
+                break;
+            }
+            uid_seen[0] = 0;
             have_activation = true;
             framing = (Framing){0};
             plan_printf("step scan\n");
@@ -2019,6 +2136,8 @@ static bool run_vector(const char* path) {
             framing.commands++;
         }
         if(finite_random_source && !is_frame && !is_status) {
+            if(cmd[cmd[0] == 0x90 && cmd_len > 1] == DFC_CMD_PREPARE_PROXIMITY_CHECK)
+                expect_recorded_rounds(f);
             uint8_t implied[VectorMaximumInjectedRandomByteCount];
             const size_t n = vector_reader_implied_random(
                 session->emulator, cmd, (size_t)cmd_len, want, (size_t)want_len, implied);
@@ -2029,6 +2148,7 @@ static bool run_vector(const char* path) {
             const bool login_only = n > 16 && n < 32 && given == 16;
             if(login_only) {
                 use_empty_random_script();
+                plan_printf("step random-clear\n");
                 given = 0;
             }
             if(n > 0 && (given == 0 || (n > 16 && given == 16))) {
@@ -2041,7 +2161,7 @@ static bool run_vector(const char* path) {
         plan_printf("step %s ", is_frame ? "frame" : "exchange");
         plan_hex(cmd, NULL, (size_t)cmd_len);
         plan_printf(" ");
-        plan_hex(want, mask, (size_t)want_len);
+        plan_answer(st.line_no, want, mask, (size_t)want_len);
         for(int t = 0; t < tolerance_count; t++) {
             plan_printf(
                 " tol=%zu+%zu:%llu",
@@ -2082,6 +2202,15 @@ static bool run_vector(const char* path) {
         }
     }
 
+    if(st.failed && g_first_failure == g_known_stop && resume_line() > 0) {
+        skipped_until = resume_line();
+        g_noted_stops_met++;
+        next_known_stop();
+        st.failed = false;
+        g_first_failure = 0;
+        goto replay;
+    }
+
     if(line_result == VectorLineTooLong)
         fail(&st, "line exceeds %d bytes", VectorMaximumLineLength - 1);
 
@@ -2099,7 +2228,15 @@ static bool run_vector(const char* path) {
     dfc_host_clear_random_buffer();
     fclose(f);
 
-    printf("  %-52s %s (%d steps)\n", path, st.failed ? "FAIL" : "ok", st.steps_run);
+    // A noted difference may be where the recording is known to end for our card.
+    const bool noted = st.failed && g_known_stop != 0 && g_first_failure == g_known_stop;
+    printf(
+        "  %-52s %s (%d steps)\n",
+        path,
+        noted     ? "stops where noted" :
+        st.failed ? "FAIL" :
+                    "ok",
+        st.steps_run);
     return !st.failed;
 }
 
@@ -2172,6 +2309,12 @@ int main(int argc, char** argv) {
             g_cuts_path = argv[4];
             first_vector = 5;
         }
+        // With the notes, recordings from used cards replay as well.
+        if(argc >= first_vector + 2 && strcmp(argv[first_vector], "--notes") == 0) {
+            g_notes_path = argv[first_vector + 1];
+            include_nonreplayable = true;
+            first_vector += 2;
+        }
     }
     // The least that the reader's side must have checked, in the order of its report.
     enum {
@@ -2224,10 +2367,15 @@ int main(int argc, char** argv) {
             continue;
         }
         const bool passed = run_vector(argv[i]);
+        if(g_plan_directory) {
+            // Cut points may leave out what the notes are about.
+            if(!passed) failed++;
+            continue;
+        }
         if(g_known_stop == 0) {
             if(!passed || !noted_answers_all_met(argv[i]))
                 failed++;
-            else if(g_noted_answer_count > 0)
+            else if(g_noted_answer_count + g_noted_stop_count > 0)
                 known++;
         } else if(!passed && g_first_failure == g_known_stop && noted_answers_all_met(argv[i])) {
             known++;
@@ -2271,7 +2419,8 @@ int main(int argc, char** argv) {
     }
     if(g_plan_directory)
         printf("%d replay plans written (%d are skip-only)\n", g_plan_written, g_plan_skipped);
-    if(g_notes_path) printf("%d recordings differ where the replay notes say so\n", known);
+    if(g_notes_path && !g_plan_directory)
+        printf("%d recordings differ where the replay notes say so\n", known);
     int total = argc - first_vector;
     int ran = total - skipped;
     if(skipped > 0) {
