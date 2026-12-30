@@ -482,8 +482,8 @@ static void check_rejected_file_creation_is_atomic(void) {
     invalid.value_lower_limit = 0;
     invalid.value_upper_limit = 100;
     invalid.value = 50;
-    invalid.limited_credit = 0;
-    invalid.limited_credit_value = 1;
+    invalid.limited_credit = 1;
+    invalid.limited_credit_value = -1;
     index = UINT32_C(0xA5A5A5A5);
     before = capture_credential_state(credential);
     CHECK(dfc_ffi_credential_add_file(credential, &invalid, &index) == DfcDerMalformed);
@@ -741,11 +741,13 @@ static void check_delegated_format_ffi_round_trip(void) {
     dfc_ffi_credential_free(source);
 }
 
-static void check_limited_credit_value_ffi_round_trip(void) {
+// A debit records the amount a LimitedCredit could return, whether or not the file allows
+// one (hardware_physical_ev3_8k_pcsc_limits_enc_0.vec).
+static void check_limited_credit_value_ffi_round_trip(uint8_t limited_credit) {
     DfcFfiCredential* source = parse_test_credential();
     if(!source) return;
     DfcFile* native = &source->model.files[1];
-    native->state.value.limited_credit = 1;
+    native->state.value.limited_credit = limited_credit;
     native->state.value.limited_credit_value = 37;
 
     DfcFfiFile exported;
@@ -1312,7 +1314,8 @@ int main(void) {
     check_non_data_declared_size_is_canonical();
     check_pool_resize_boundaries();
     check_delegated_format_ffi_round_trip();
-    check_limited_credit_value_ffi_round_trip();
+    check_limited_credit_value_ffi_round_trip(0);
+    check_limited_credit_value_ffi_round_trip(1);
     check_optional_fields();
 
     CHECK(dfc_ffi_abi_version() == DFC_FFI_ABI_VERSION);
