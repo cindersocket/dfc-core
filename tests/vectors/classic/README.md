@@ -53,6 +53,8 @@ Batch [20261229-42](hardware/20261229-42/README.md) is Fudan's 4K chip, the FM11
 
 Batch [20261229-43](hardware/20261229-43/README.md) is a genuine NXP EV1 given every frame that the Fudan chips got. Until then, what the emulator did with damaged frames, value overflow and blocks past the end was an assumption, and most of it was wrong.
 
+[Batch 20261229-44](hardware/20261229-44/README.md) records two-level selection, prefix matching and wake-up on a seven-byte UID tag identified by the operator as Magic Gen3. The genuine EV1 4K gap remains open.
+
 ## Replay against the emulator
 
 `tests/test_dfc_mifare_replay.c` sends every recorded reader frame to the emulated card and requires the recorded reply, parity included. `replay/sessions.txt` lists the starting memory, the card's behavior and the session order. It is assembled from the batch notes, session lists and dumps, and is not a capture.

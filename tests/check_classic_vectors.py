@@ -54,6 +54,7 @@ def inventory(root):
         (56, 6444),
         (116, 13210),
         (192, 35176),
+        (33, 433),
     ]
     folders = {root / f"20261224-{i:02}" for i in range(1, 19)}
     folders.add(root / "20261225-19")
@@ -78,6 +79,7 @@ def inventory(root):
     folders.add(root / "20261229-41")
     folders.add(root / "20261229-42")
     folders.add(root / "20261229-43")
+    folders.add(root / "20261229-44")
     require({d for d in root.iterdir() if d.is_dir()} == folders, "batch inventory")
     for folder, expected in zip(sorted(folders), counts):
         traces = sorted(folder.glob("*.trace"))
