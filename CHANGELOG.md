@@ -2,6 +2,15 @@
 
 ## 2.3.0 (Unreleased)
 
+- Let an application load the DESFire `.dfcb` codec and the engine one at a time. The
+  Flipper package has a `desfire_codec` and a `desfire_engine` plugin beside `desfire`,
+  and `dfc_model_accept` refuses a model from a build with another layout.
+- The model rules moved to `src/dfc_model.c`; add it to a build that lists sources by
+  name. They now also refuse a delegated slot count beyond the slot array.
+- Set `dirty` for the SDM read counter, for application capability data set by
+  SetConfiguration, and for an immediate change that an aborted transaction would have
+  unmarked. `dirty` now tells whether the saved card can have changed.
+
 - Add a development interface, off by default (`DFC_ENABLE_LOOPBACK`), that drives an
   emulated card with text lines without a radio, and `scripts/dfc-loopback.py` to use it
   and to replay recordings over it. See [docs/loopback.md](docs/loopback.md).

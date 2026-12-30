@@ -6,8 +6,10 @@ import importlib.util
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -51,6 +53,40 @@ def unresolved(work: Path, package: Path, plugin: dict) -> list[str]:
             defined.add(fields[-1].lstrip("_"))
     known = re.compile(r"(dfc|tc|aes|des|tdes|crc)_")
     return sorted(n for n in used - defined if known.match(n) and not PORT.match(n))
+
+
+def unstorable_plans() -> set[str]:
+    """Plans that a card loaded from its .dfcb file cannot replay. The list says why."""
+    lines = (ROOT / "tests/handover/unstorable-plans.txt").read_text().splitlines()
+    return {line for line in lines if not line.startswith("#")}
+
+
+def library(
+    work: Path, package: Path, plugin: dict, glue: str, defines: dict[str, str]
+) -> Path:
+    """Build a plugin as a shared library that exports only its entry point."""
+    work.mkdir()
+    output = work / "plugin.so"
+    options = ["-std=c11", "-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter"]
+    options += ["-fPIC", "-fvisibility=hidden", "-ffunction-sections", "-shared"]
+    # Like the Flipper linker, drop what nothing calls and refuse what nothing defines.
+    options += ["-Wl,-dead_strip"] if sys.platform == "darwin" else ["-Wl,--gc-sections,-z,defs"]
+    options += [f"-I{package / 'src'}", f"-I{package / 'port'}", f"-I{TINY / 'src'}"]
+    options += [f"-I{ROOT / 'port/host'}"]
+    options += shlex.split(os.environ.get("HANDOVER_CFLAGS", ""))
+    # The port here is the host's, not the firmware's.
+    merged = {**dict(plugin["cdefines"]), **defines}
+    merged.pop("DFC_FIRMWARE_BUILD")
+    options += [f"-D{name}={value}" for name, value in merged.items()]
+    sources = [ROOT / "tests/handover" / glue]
+    sources += [package / source for source in plugin["sources"]]
+    sources += [TINY / source for source in plugin["tiny_crypto_sources"]]
+    sources += [ROOT / "port/host/dfc_port_host.c", ROOT / "port/host/dfc_bytebuf_host.c"]
+    subprocess.run(
+        [os.environ.get("CC", "cc"), *options, *map(str, sources), "-o", str(output)],
+        check=True,
+    )
+    return output
 
 
 class FlipperPackageTests(unittest.TestCase):
@@ -181,6 +217,8 @@ class FlipperPackageTests(unittest.TestCase):
                 {
                     "loader",
                     "desfire",
+                    "desfire_engine",
+                    "desfire_codec",
                     "text",
                     "classic",
                     "gen4",
@@ -200,7 +238,7 @@ class FlipperPackageTests(unittest.TestCase):
                 self.assertEqual(tiny["cflags"], ["-mno-long-calls"])
                 self.assertEqual(
                     dict(defines).get("DFC_ENABLE_DESFIRE", "1") == "1",
-                    name in {"loader", "desfire", "text"},
+                    name in {"loader", "desfire", "desfire_engine", "desfire_codec", "text"},
                 )
                 clones = {key for key in dict(defines) if key.endswith(("_CLONES", "_GEN1A"))}
                 self.assertEqual(
@@ -224,7 +262,8 @@ class FlipperPackageTests(unittest.TestCase):
                     sources = set(plugin["sources"])
                     self.assertEqual("src/dfc_loopback_line.c" in sources, name == "loader")
                     self.assertEqual(
-                        "src/dfc_loopback_card.c" in sources, name not in {"loader", "text"}
+                        "src/dfc_loopback_card.c" in sources,
+                        name not in {"loader", "text", "desfire_codec"},
                     )
             for header in ("dfc_loopback_line.h", "dfc_loopback_card.h"):
                 self.assertTrue((package_root / "src" / header).is_file(), header)
@@ -254,10 +293,63 @@ class FlipperPackageTests(unittest.TestCase):
                     plugins.items(),
                 )
                 expected = {name: [] for name in plugins}
-                # Only helpers that the text codec never calls use these. The Flipper
+                # Only helpers that neither codec ever calls use these. The Flipper
                 # linker drops both.
-                expected["text"] = ["dfc_crypto_aes_cbc", "dfc_crypto_des_cbc"]
+                for name in ("text", "desfire_codec"):
+                    expected[name] = ["dfc_crypto_aes_cbc", "dfc_crypto_des_cbc"]
                 self.assertEqual(dict(zip(plugins, missing, strict=True)), expected)
+
+    @unittest.skipUnless((TINY / "src/tlv.c").is_file(), "needs tiny-crypto-c 4 or later")
+    def test_codec_and_engine_libraries_exchange_a_card(self) -> None:
+        plans = sorted(str(path) for path in (ROOT / "tests/replay-plans").glob("*.plan"))
+        # Room for every recording, the largest cards included.
+        capacities = {"DFC_MAX_APPS": "254", "DFC_MAX_FILES": "512"}
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary)
+            package = work / "package"
+            plugins = STAGER.stage(package)["plugins"]
+            codec = library(
+                work / "codec", package, plugins["desfire_codec"], "codec_library.c", capacities
+            )
+            engines = {
+                name: library(
+                    work / name, package, plugins["desfire_engine"], "engine_library.c", defines
+                )
+                for name, defines in {
+                    "engine": capacities,
+                    "loopback": {**capacities, "DFC_ENABLE_LOOPBACK": "1"},
+                    "smaller": {},
+                }.items()
+            }
+            host = work / "host"
+            command = [os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror"]
+            command += ["-D_DEFAULT_SOURCE", str(ROOT / "tests/handover/host.c"), "-o", str(host)]
+            command += shlex.split(os.environ.get("HANDOVER_CFLAGS", ""))
+            subprocess.run([*command, "-ldl"], check=True)
+
+            def attempt(*arguments: str | Path) -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    [str(host), *map(str, arguments)], capture_output=True, text=True, check=False
+                )
+
+            def run(*arguments: str | Path) -> int:
+                result = attempt(*arguments)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return int(result.stdout)
+
+            unstorable = unstorable_plans()
+            stored = [plan for plan in plans if Path(plan).stem not in unstorable]
+            replayed = run(codec, engines["engine"], *stored)
+            skipped = sum("\nskip " in Path(plan).read_text() for plan in stored)
+            self.assertEqual(replayed, len(stored) - skipped)
+            self.assertGreater(replayed, 900)
+            self.assertEqual(len(plans) - len(stored), len(unstorable))
+            for plan in plans:
+                if Path(plan).stem in unstorable:
+                    failed = attempt(codec, engines["engine"], plan)
+                    self.assertEqual(failed.returncode, 1, plan)
+            run(codec, engines["loopback"], plans[0])
+            run("--refused", codec, engines["smaller"], plans[0])
 
 
 if __name__ == "__main__":

@@ -320,6 +320,16 @@ On the target, verify these items:
 - AES, DES, 2-key 3DES, and 3-key 3DES authentication pass known vectors.
 - Sensitive log output is disabled in production.
 
+## Load the codec apart from the engine
+
+The sources that read and write DESFire `.dfcb` files and those that emulate the card
+share only the model, `DfcCredential`, which holds no pointers. A target short of RAM can
+load them one at a time: decode into memory it owns, unload the decoder, and hand the
+memory to the emulator. The receiving side calls `dfc_model_accept` with the sender's
+`DFC_MODEL_LAYOUT` before it uses the model, and reads `dirty` to learn whether there is
+anything to save. The [Flipper package](../ports/flipper/README.md) has both as plugins
+and lists the steps.
+
 ## Decode and verify reader responses
 
 Successful reader responses remain available as raw bytes. To read named
