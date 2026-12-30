@@ -265,4 +265,19 @@ public sealed class CredentialCodecTests
         Assert.That(DfcCredentialCodec.Validate(duplicated).IsFailure, Is.True);
         Assert.That(DfcCredentialCodec.Validate(credential).IsSuccess, Is.True);
     }
+
+    [Test]
+    public void ProductionDataRoundTrips()
+    {
+        var text = System.IO.File.ReadAllText(MifareTests.Example("v8-minimal.dfc"));
+        Assert.That(Fixtures.Ok(DfcCredentialCodec.Parse(text)).Card.ProductionData, Is.Null);
+        const string line = "Card Production Data: A1 B2 C3 D4 E5 32 26\n";
+        var credential = Fixtures.Ok(DfcCredentialCodec.Parse(
+            text.Insert(text.IndexOf("\nPICC ", System.StringComparison.Ordinal) + 1, line)));
+        byte[] expected = [0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0x32, 0x26];
+        Assert.That(credential.Card.ProductionData, Is.EqualTo(expected));
+        var decoded = Fixtures.Ok(DfcCredentialCodec.Decode(Fixtures.Ok(DfcCredentialCodec.Encode(credential))));
+        Assert.That(decoded.Card.ProductionData, Is.EqualTo(expected));
+        Assert.That(Fixtures.Ok(DfcCredentialCodec.WriteText(decoded)), Does.Contain(line));
+    }
 }

@@ -76,6 +76,8 @@ run_unit_profile CRYPTO_BACKEND=tiny TINY_CRYPTO_DIR=../dependencies/tiny-crypto
 
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
+cargo test -p dfc-core --features mifare --test mifare
+cargo clippy -p dfc-core --features mifare --all-targets -- -D warnings
 ./scripts/check-binding-examples.sh
 DfcNativeDirectory="$pic_build_dir/shared" bash scripts/test-dotnet.sh
 (cd bindings/python && uv run --frozen --extra test pytest)

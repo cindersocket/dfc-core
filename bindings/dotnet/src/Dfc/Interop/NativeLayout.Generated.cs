@@ -192,6 +192,8 @@ internal static unsafe partial class Native
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCard>(nameof(NativeCard.StaticSignature)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCard>(nameof(NativeCard.NonvolatileMemoryHighWater)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCard>(nameof(NativeCard.Ev2NonfirstResetsCommandCounter)));
+        hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCard>(nameof(NativeCard.HasProductionData)));
+        hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativeCard>(nameof(NativeCard.ProductionData)));
         hash = LayoutWord(hash, (ulong)sizeof(NativePicc));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativePicc>(nameof(NativePicc.NumKeys)));
         hash = LayoutWord(hash, (ulong)Marshal.OffsetOf<NativePicc>(nameof(NativePicc.KeyLen)));

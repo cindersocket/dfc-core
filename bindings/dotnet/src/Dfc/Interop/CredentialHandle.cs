@@ -179,6 +179,7 @@ internal static unsafe class CredentialMarshaller
             StaticSignature = c.HasStaticSignature != 0 ? Copy(c.StaticSignature, 56) : null,
             NonvolatileMemoryHighWater = c.NonvolatileMemoryHighWater,
             Ev2NonFirstResetsCommandCounter = c.Ev2NonfirstResetsCommandCounter != 0,
+            ProductionData = c.HasProductionData != 0 ? Copy(c.ProductionData, 7) : null,
         };
 
     private static DfcPicc ToPicc(NativePicc* source, List<DfcKey> keys, List<DfcFile> files) =>
@@ -550,6 +551,7 @@ internal static unsafe class CredentialMarshaller
         Fill(c.Uid, card.Uid);
         if (!Optional(card.HardwareVersion, 7, c.HardwareVersion, ref c.HasHardwareVersion)
             || !Optional(card.SoftwareVersion, 7, c.SoftwareVersion, ref c.HasSoftwareVersion)
+            || !Optional(card.ProductionData, 7, c.ProductionData, ref c.HasProductionData)
             || !Optional(card.StaticSignature, 56, c.StaticSignature, ref c.HasStaticSignature))
         {
             return new DfcError(DfcErrorClass.Malformed, "a card field has the wrong length");

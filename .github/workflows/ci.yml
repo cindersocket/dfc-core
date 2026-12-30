@@ -547,6 +547,20 @@ jobs:
             -p:DfcNativeDirectory="$PWD/mismatch" \
             -p:BaseOutputPath="$PWD/build-dotnet-mismatch/" \
             -- RunConfiguration.TreatNoTestsAsError=true
+      - name: Fetch tiny-crypto-c for the MIFARE library
+        if: matrix.rid == 'linux-x64'
+        uses: ./.github/actions/setup-tiny-crypto
+      - name: Test the MIFARE cards, which the packaged library leaves out
+        if: matrix.rid == 'linux-x64'
+        shell: bash
+        run: |
+          bash scripts/build-mifare-library.sh
+          DFC_EXPECT_MIFARE=1 dotnet test \
+            bindings/dotnet/tests/Dfc.Tests/Dfc.Tests.csproj -c Release \
+            --filter FullyQualifiedName~MifareTests \
+            -p:DfcNativeDirectory="$PWD/build-mifare" \
+            -p:BaseOutputPath="$PWD/build-dotnet-mifare/" \
+            -- RunConfiguration.TreatNoTestsAsError=true
   java:
     name: Java JNI
     runs-on: ubuntu-24.04
@@ -645,6 +659,13 @@ jobs:
             python examples/python/virtual_card.py
           DFC_LIBRARY_PATH= uv run --python 3.12 --isolated --with "$wheel" \
             python examples/python/verify_backend.py
+      - name: Test the MIFARE cards, which the wheel leaves out
+        run: |
+          bash scripts/build-mifare-library.sh
+          DFC_EXPECT_MIFARE=1 DFC_LIBRARY_PATH="$PWD/build-mifare/libdfc.so" \
+            PYTHONPATH=bindings/python/src \
+            uv run --no-project --python 3.12 --with pytest \
+            pytest bindings/python/tests/test_mifare.py
       - name: Check Python public documentation
         run: python3 scripts/check-docs.py
       - name: Check Python types and formatting
@@ -685,6 +706,9 @@ jobs:
           # The workspace run covers it; this repeat prints the replayed/skipped counts.
           cargo test -p dfc-core --test replay_plans -- --nocapture
           cargo clippy --workspace --all-targets -- -D warnings
+          cargo test -p dfc-core --features mifare --test mifare
+          cargo clippy -p dfc-core --features mifare --all-targets -- -D warnings
+          cargo rustdoc -p dfc-core --lib --features mifare -- -D warnings
           cargo rustdoc -p dfc-core --lib -- -D warnings
           cargo rustdoc -p dfc-core --lib --no-default-features \
             --features system,role-target,profile-full-ev3 -- -D warnings

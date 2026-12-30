@@ -34,6 +34,70 @@ pub const DFC_FFI_MESSAGE_MAX: u32 = 96;
 pub const DFC_FFI_OWNER_PICC: i32 = -1;
 pub const DFC_FFI_READER_CARD_KEEPS_SESSION_AFTER_DELETE: u32 = 1;
 pub const DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER: u32 = 2;
+pub const DFC_FFI_MIFARE_ABI_VERSION: u32 = 1;
+pub const DFC_FFI_MIFARE_MINI: u32 = 0;
+pub const DFC_FFI_MIFARE_CLASSIC_1K: u32 = 1;
+pub const DFC_FFI_MIFARE_CLASSIC_4K: u32 = 2;
+pub const DFC_FFI_MIFARE_ULTRALIGHT: u32 = 3;
+pub const DFC_FFI_MIFARE_ULTRALIGHT_C: u32 = 4;
+pub const DFC_FFI_MIFARE_ULTRALIGHT_EV1: u32 = 5;
+pub const DFC_FFI_MIFARE_ULTRALIGHT_AES: u32 = 6;
+pub const DFC_FFI_MIFARE_PLUS: u32 = 7;
+pub const DFC_FFI_MIFARE_GEN4: u32 = 8;
+pub const DFC_FFI_MODEL_OK: u32 = 0;
+pub const DFC_FFI_MODEL_MALFORMED: u32 = 1;
+pub const DFC_FFI_MODEL_UNSUPPORTED: u32 = 2;
+pub const DFC_FFI_MODEL_CAPACITY: u32 = 3;
+pub const DFC_FFI_MIFARE_WEAK_NONCE: u32 = 1;
+pub const DFC_FFI_MIFARE_STATIC_NONCE: u32 = 2;
+pub const DFC_FFI_MIFARE_READABLE_KEY_B_HAS_ACCESS: u32 = 4;
+pub const DFC_FFI_MIFARE_CHALLENGE_PAST_END: u32 = 8;
+pub const DFC_FFI_MIFARE_SET_MOD_TYPE: u32 = 16;
+pub const DFC_FFI_MIFARE_REFUSES_WITH_5: u32 = 1024;
+pub const DFC_FFI_MIFARE_GEN1A_BACKDOOR: u32 = 2048;
+pub const DFC_FFI_MIFARE_SILENT_ON_DAMAGE: u32 = 4096;
+pub const DFC_FFI_MIFARE_HAS_BACKDOOR_KEY: u32 = 8192;
+pub const DFC_FFI_MIFARE_HIDDEN_SECTORS: u32 = 16384;
+pub const DFC_FFI_MIFARE_LOOSE_OPCODES: u32 = 32768;
+pub const DFC_FFI_MIFARE_REFUSES_IN_CLEAR: u32 = 65536;
+pub const DFC_FFI_MIFARE_FM11RF32N: u32 = 131072;
+pub const DFC_FFI_MIFARE_SAK_IN_CASCADE: u32 = 262144;
+pub const DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN: u32 = 32;
+pub const DFC_FFI_MIFARE_HAS_LEVEL2: u32 = 128;
+pub const DFC_FFI_MIFARE_IGNORES_UNKNOWN_COMMANDS: u32 = 64;
+pub const DFC_FFI_MIFARE_REFUSES_READ_SIGNATURE: u32 = 256;
+pub const DFC_FFI_MIFARE_FULL_COUNTER_TAKES_ZERO: u32 = 512;
+pub const DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH: u32 = 73;
+pub const DFC_FFI_MIFARE_PLUS_RECORD_LENGTH: u32 = 1426;
+pub const DFC_FFI_MIFARE_GEN4_RECORD_LENGTH: u32 = 30;
+pub const DFC_FFI_MIFARE_ATS_MAX: u32 = 20;
+pub const DFC_FFI_MIFARE_READER_DATA_MAX: u32 = 258;
+pub const DFC_FFI_MIFARE_OP_SELECT: u32 = 0;
+pub const DFC_FFI_MIFARE_OP_HALT: u32 = 1;
+pub const DFC_FFI_MIFARE_OP_READ: u32 = 2;
+pub const DFC_FFI_MIFARE_OP_WRITE: u32 = 3;
+pub const DFC_FFI_MIFARE_OP_LOGIN: u32 = 4;
+pub const DFC_FFI_MIFARE_OP_INCREMENT: u32 = 5;
+pub const DFC_FFI_MIFARE_OP_DECREMENT: u32 = 6;
+pub const DFC_FFI_MIFARE_OP_RESTORE: u32 = 7;
+pub const DFC_FFI_MIFARE_OP_TRANSFER: u32 = 8;
+pub const DFC_FFI_MIFARE_OP_MODULATION: u32 = 9;
+pub const DFC_FFI_MIFARE_OP_UNLOCK: u32 = 10;
+pub const DFC_FFI_MIFARE_OP_FAST_READ: u32 = 11;
+pub const DFC_FFI_MIFARE_OP_PASSWORD: u32 = 12;
+pub const DFC_FFI_MIFARE_OP_VERSION: u32 = 13;
+pub const DFC_FFI_MIFARE_OP_READ_SIGNATURE: u32 = 14;
+pub const DFC_FFI_MIFARE_OP_READ_COUNTER: u32 = 15;
+pub const DFC_FFI_MIFARE_OP_CHECK_TEARING: u32 = 16;
+pub const DFC_FFI_MIFARE_OP_SELECT_VIRTUAL_CARD: u32 = 17;
+pub const DFC_FFI_MIFARE_OP_WRITE_SIGNATURE: u32 = 18;
+pub const DFC_FFI_MIFARE_OP_LOCK_SIGNATURE: u32 = 19;
+pub const DFC_FFI_MIFARE_OP_ACTIVATE: u32 = 20;
+pub const DFC_FFI_MIFARE_OP_DESELECT: u32 = 21;
+pub const DFC_FFI_MIFARE_OP_MESSAGE: u32 = 22;
+pub const DFC_FFI_MIFARE_OP_PERSONALIZE: u32 = 23;
+pub const DFC_FFI_MIFARE_OP_COMMIT: u32 = 24;
+pub const DFC_FFI_MIFARE_OP_SETTINGS: u32 = 25;
 pub const DFC_FFI_RESPONSE_VERSION_SIZE: _bindgen_ty_1 = 28;
 pub const DFC_FFI_RESPONSE_KEY_SETTINGS_SIZE: _bindgen_ty_1 = 9;
 pub const DFC_FFI_RESPONSE_FILE_SETTINGS_SIZE: _bindgen_ty_1 = 32;
@@ -353,6 +417,8 @@ pub struct DfcFfiCard {
     pub static_signature: [u8; 56usize],
     pub nonvolatile_memory_high_water: u32,
     pub ev2_nonfirst_resets_command_counter: u8,
+    pub has_production_data: u8,
+    pub production_data: [u8; 7usize],
 }
 impl Default for DfcFfiCard {
     fn default() -> Self {
@@ -979,4 +1045,228 @@ unsafe extern "C" {
         out_cap: usize,
         out_len: *mut usize,
     ) -> i32;
+}
+#[repr(C)]
+#[derive(Debug)]
+pub struct DfcFfiMifare {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DfcFfiMifareOptions {
+    pub type_: u32,
+    pub behavior: u32,
+    pub static_nonce: u32,
+    pub static_nonce_b: u32,
+    pub uid: [u8; 7usize],
+    pub uid_length: u8,
+    pub atqa: [u8; 2usize],
+    pub sak: u8,
+    pub ats: [u8; 20usize],
+    pub image: *const u8,
+    pub image_length: usize,
+    pub record: *const u8,
+    pub record_length: usize,
+    pub backdoor_key: [u8; 6usize],
+    pub nested_seeds: *const u16,
+    pub nested_seed_count: usize,
+    pub random: DfcFfiRandomCallback,
+    pub random_context: *mut ::core::ffi::c_void,
+}
+impl Default for DfcFfiMifareOptions {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_abi_version() -> u32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_types() -> u32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_create(
+        options: *const DfcFfiMifareOptions,
+        out: *mut *mut DfcFfiMifare,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_free(card: *mut DfcFfiMifare);
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_type(card: *const DfcFfiMifare, type_: *mut u32) -> i32;
+}
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct DfcFfiFileInfo {
+    pub is_text: u8,
+    pub version: u8,
+    pub card_type: u8,
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_probe_file(
+        head: *const u8,
+        length: usize,
+        info: *mut DfcFfiFileInfo,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_load(
+        content: *const u8,
+        length: usize,
+        random: DfcFfiRandomCallback,
+        random_context: *mut ::core::ffi::c_void,
+        out: *mut *mut DfcFfiMifare,
+        error: *mut DfcFfiError,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_encode(
+        card: *const DfcFfiMifare,
+        out: *mut u8,
+        capacity: usize,
+        length: *mut usize,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_write_text(
+        card: *const DfcFfiMifare,
+        out: *mut ::core::ffi::c_char,
+        capacity: usize,
+        length: *mut usize,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_frame_capacity() -> usize;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_exchange(
+        card: *mut DfcFfiMifare,
+        request: *const u8,
+        request_parity: *const u8,
+        request_bits: usize,
+        reply: *mut u8,
+        reply_parity: *mut u8,
+        reply_capacity: usize,
+        reply_bits: *mut usize,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_field_off(card: *mut DfcFfiMifare) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_export_image(
+        card: *const DfcFfiMifare,
+        out: *mut u8,
+        capacity: usize,
+        length: *mut usize,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_export_record(
+        card: *const DfcFfiMifare,
+        out: *mut u8,
+        capacity: usize,
+        length: *mut usize,
+    ) -> i32;
+}
+#[repr(C)]
+#[derive(Debug)]
+pub struct DfcFfiMifareReader {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Default, Copy, Clone)]
+pub struct DfcFfiMifareIdentity {
+    pub uid: [u8; 10usize],
+    pub uid_length: u8,
+    pub atqa: [u8; 2usize],
+    pub sak: u8,
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DfcFfiMifareOperation {
+    pub operation: u32,
+    pub address: u32,
+    pub count: u32,
+    pub amount: u32,
+    pub option: u32,
+    pub key: *const u8,
+    pub key_length: usize,
+    pub random: *const u8,
+    pub random_length: usize,
+    pub data: *const u8,
+    pub data_length: usize,
+}
+impl Default for DfcFfiMifareOperation {
+    fn default() -> Self {
+        let mut s = ::core::mem::MaybeUninit::<Self>::uninit();
+        unsafe {
+            ::core::ptr::write_bytes(s.as_mut_ptr(), 0, 1);
+            s.assume_init()
+        }
+    }
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_reader_types() -> u32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_reader_new(
+        type_: u32,
+        out: *mut *mut DfcFfiMifareReader,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_reader_free(reader: *mut DfcFfiMifareReader);
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_reader_assume_selected(
+        reader: *mut DfcFfiMifareReader,
+        identity: *const DfcFfiMifareIdentity,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_reader_begin(
+        reader: *mut DfcFfiMifareReader,
+        operation: *const DfcFfiMifareOperation,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_reader_step(
+        reader: *mut DfcFfiMifareReader,
+        answer: *const u8,
+        answer_parity: *const u8,
+        answer_bits: usize,
+        request: *mut u8,
+        request_parity: *mut u8,
+        request_capacity: usize,
+        request_bits: *mut usize,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_reader_abort(reader: *mut DfcFfiMifareReader);
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_reader_identity(
+        reader: *const DfcFfiMifareReader,
+        out: *mut DfcFfiMifareIdentity,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_reader_result(
+        reader: *const DfcFfiMifareReader,
+        out: *mut u8,
+        capacity: usize,
+        length: *mut usize,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_reader_refusal(reader: *const DfcFfiMifareReader) -> u8;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_mifare_reader_extra_time(reader: *const DfcFfiMifareReader) -> u32;
 }

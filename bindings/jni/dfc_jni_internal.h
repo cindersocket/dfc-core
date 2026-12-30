@@ -34,6 +34,8 @@ typedef enum {
     JniHandlePicc,
     JniHandleReader,
     JniHandleTransactionMac,
+    JniHandleMifare,
+    JniHandleMifareReader,
 } JniHandleKind;
 
 typedef void (*JniHandleDestroy)(void* pointer);

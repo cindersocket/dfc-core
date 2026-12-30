@@ -107,6 +107,14 @@ test or example assembly. The assembly verifies the complete generated native
 layout fingerprint before constructing a handle.
 
 
+## MIFARE cards
+
+`Dfc.Mifare` has `DfcMifareReader`, which talks to a card through a transport of
+yours, and `DfcMifareCard`, which is one in process. The MIFARE cards are off by
+default, so the published package carries none. Build a library that has them with
+`bash scripts/build-mifare-library.sh` and set `DfcNativeDirectory` to it;
+`DfcMifare.CardTypes` says what a library carries.
+
 ## Conformance vectors
 
 The DESFire conformance vectors replay through this binding's virtual card: `dotnet test bindings/dotnet/tests/Dfc.Tests/Dfc.Tests.csproj --filter FullyQualifiedName~ReplayPlanTests`. It reports how many vectors it replayed and skipped. See [Replay plans](../../docs/conformance-vector-format.md#replay-plans).

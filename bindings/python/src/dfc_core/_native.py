@@ -110,6 +110,8 @@ class Card(C.Structure):
         ("static_signature", C.c_uint8 * 56),
         ("nonvolatile_memory_high_water", C.c_uint32),
         ("ev2_nonfirst_resets_command_counter", C.c_uint8),
+        ("has_production_data", C.c_uint8),
+        ("production_data", C.c_uint8 * 7),
     ]
 
 
@@ -405,10 +407,15 @@ def _library_candidates() -> list[Path | str]:
 
 
 def _declare(lib: C.CDLL) -> None:
+    from ._mifare_generated import CONSTANTS as MIFARE
+    from ._mifare_generated import declare as declare_mifare
     from ._native_signatures import declare
 
     try:
         declare(lib, globals())
+        declare_mifare(lib, Error)
+        if lib.dfc_ffi_mifare_abi_version() != MIFARE["DFC_FFI_MIFARE_ABI_VERSION"]:
+            raise ImportError("dfc MIFARE ABI differs")
     except AttributeError as error:
         raise ImportError(f"dfc native library is missing {error.name}") from error
 

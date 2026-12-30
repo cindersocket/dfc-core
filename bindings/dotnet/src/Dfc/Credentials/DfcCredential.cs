@@ -102,6 +102,9 @@ public sealed record DfcCard(DfcGeneration Generation, uint Storage, byte[] Uid,
 
     /// <summary>Whether successful EV2 NonFirst resets the command counter.</summary>
     public bool Ev2NonFirstResetsCommandCounter { get; init; }
+
+    /// <summary>The seven octets that end GetVersion: batch, week and year of production.</summary>
+    public byte[]? ProductionData { get; init; }
 }
 
 /// <summary>Proximity-check parameters.</summary>

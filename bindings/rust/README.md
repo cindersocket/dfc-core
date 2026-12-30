@@ -164,3 +164,10 @@ that copies one of its slices owns and must clear that copy. `CredentialKey`
 similarly wipes key material returned from a credential when it is dropped, as
 do the PICC-settings and file wrappers. Encoded `Vec<u8>` values belong to the
 caller and must be cleared after use.
+
+## MIFARE cards
+
+The `mifare` feature of `dfc-core` adds `MifareReader`, which talks to a Classic,
+Mini, Ultralight, Plus or Ultimate Magic Card through a transport of yours, and
+`MifareCard`, which is one in process. It builds the C library with those cards,
+which are off by default.

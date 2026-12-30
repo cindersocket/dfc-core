@@ -611,6 +611,7 @@ if(DFC_BUILD_JNI)
         port/host/dfc_bytebuf_host.c
         bindings/jni/dfc_jni.c
         bindings/jni/dfc_jni_credential.c
+        bindings/jni/dfc_jni_mifare.c
         bindings/jni/dfc_jni_picc.c
         bindings/jni/dfc_jni_reader.c)
     target_include_directories(dfc_jni PRIVATE

@@ -49,3 +49,16 @@ pub fn diversify_key(
     output.truncate(produced);
     Ok(output)
 }
+
+/// Fills `output` from the platform's cryptographic generator.
+pub fn random_fill(output: &mut [u8]) -> Result<(), Error> {
+    ensure_abi()?;
+    status(unsafe { sys::dfc_ffi_random_fill(output.as_mut_ptr(), output.len()) })
+}
+
+/// Compares two secrets in a time that depends on their length only. Slices of different
+/// lengths are unequal.
+pub fn fixed_time_equal(left: &[u8], right: &[u8]) -> bool {
+    left.len() == right.len()
+        && unsafe { sys::dfc_ffi_fixed_time_equal(left.as_ptr(), right.as_ptr(), left.len()) }
+}

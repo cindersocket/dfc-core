@@ -172,6 +172,7 @@ class Card:
         static_signature: Optional 56-byte originality signature.
         nonvolatile_memory_high_water: Greatest modeled nonvolatile allocation in bytes.
         ev2_nonfirst_resets_command_counter: Whether successful EV2 NonFirst resets CmdCtr.
+        production_data: Optional seven bytes that end GetVersion: batch, week and year.
     """
 
     generation: int
@@ -183,6 +184,7 @@ class Card:
     static_signature: bytes | None = None
     nonvolatile_memory_high_water: int = 0
     ev2_nonfirst_resets_command_counter: bool = False
+    production_data: bytes | None = None
 
 
 @dataclass(frozen=True, slots=True)

@@ -98,6 +98,23 @@ fn main() {
                     if role == "target" { "ON" } else { "OFF" },
                 )
                 .define("DFC_BUILD_TESTS", "OFF");
+            if cfg!(feature = "mifare") {
+                let cards = [
+                    "CLASSIC",
+                    "CLASSIC_CLONES",
+                    "GEN1A",
+                    "GEN4",
+                    "MINI",
+                    "PLUS",
+                    "ULTRALIGHT",
+                    "ULTRALIGHT_AES",
+                    "ULTRALIGHT_C",
+                    "ULTRALIGHT_CLONES",
+                    "ULTRALIGHT_EV1",
+                ]
+                .map(|card| format!("DFC_ENABLE_MIFARE_{card}=1"));
+                config.define("DFC_FEATURE_DEFINITIONS", cards.join(";"));
+            }
             if role == "target" {
                 config.define("CMAKE_TRY_COMPILE_TARGET_TYPE", "STATIC_LIBRARY");
             }
