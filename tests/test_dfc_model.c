@@ -4,6 +4,7 @@
 
 #include "dfc_credential.h"
 #include "dfc_der.h"
+#include "dfc_model.h"
 #include "dfc_port_host.h"
 #include "dfc_secure_messaging.h"
 #include "dfc_text.h"
@@ -731,7 +732,33 @@ static MunitResult test_sdm_flags_are_independent(const MunitParameter params[],
 }
 #endif
 
+// A binary that is handed a model checks the layout before it looks at the model.
+static MunitResult test_accepting_a_handed_model(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcCredential model;
+    build_model(&model, DFC_DESFIRE_UID_LEN, DFC_KEY_TYPE_3K3DES, DFC_KEY_TYPE_AES);
+    munit_assert_int(dfc_model_accept(&model, DFC_MODEL_LAYOUT), ==, DfcModelOk);
+    munit_assert_int(dfc_model_accept(&model, DFC_MODEL_LAYOUT + 1u), ==, DfcModelUnsupported);
+    munit_assert_int(dfc_model_accept(NULL, DFC_MODEL_LAYOUT + 1u), ==, DfcModelUnsupported);
+    munit_assert_int(dfc_model_accept(NULL, DFC_MODEL_LAYOUT), ==, DfcModelMalformed);
+    model.num_apps = DFC_MAX_APPS + 1u;
+    munit_assert_int(dfc_model_accept(&model, DFC_MODEL_LAYOUT), ==, DfcModelMalformed);
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    build_model(&model, DFC_DESFIRE_UID_LEN, DFC_KEY_TYPE_3K3DES, DFC_KEY_TYPE_AES);
+    model.picc_delegated_slot_count = DFC_DELEGATED_EMPTY_SLOTS + 1;
+    munit_assert_int(dfc_model_accept(&model, DFC_MODEL_LAYOUT), ==, DfcModelMalformed);
+#endif
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/accepting-a-handed-model",
+     test_accepting_a_handed_model,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/secure-messaging-wiped-before-free",
      test_secure_messaging_wiped_before_free,
      NULL,

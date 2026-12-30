@@ -3,7 +3,7 @@
  *
  * The rules a DfcCredential obeys, whoever filled it. No codec is needed here.
  */
-#include "dfc_credential.h"
+#include "dfc_model.h"
 
 #include <string.h>
 
@@ -258,6 +258,7 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
 #endif
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     has_ev2 = has_ev2 || c->picc_has_dam_keys;
+    if(c->picc_delegated_slot_count > DFC_DELEGATED_EMPTY_SLOTS) return DfcDerMalformed;
 #endif
 #if DFC_ENABLE_STATIC_SIGNATURE
     has_ev2 = has_ev2 || c->picc_has_static_signature;
@@ -434,6 +435,11 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
 #endif
     }
     return DfcDerOk;
+}
+
+DfcModelStatus dfc_model_accept(const DfcCredential* credential, uint32_t layout) {
+    if(layout != DFC_MODEL_LAYOUT) return DfcModelUnsupported;
+    return dfc_credential_validate_model(credential);
 }
 
 #endif // DFC_ENABLE_DESFIRE
