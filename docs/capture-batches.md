@@ -94,3 +94,10 @@ from 04456E02861690 cover allocation, transaction readbacks, chained
 writes and NFC file publication. The batch comprises the evidence
 directory and eight sibling hardware_physical_ev2_4k_04456e_*.vec files.
 Only vectors, evidence, documentation and manifest entries changed.
+
+## ev2-4k-20261229-09
+
+[EV2 4K value, record and exhausted-storage captures](../tests/vectors/desfire/v7/hardware/ev2-4k-20261229-09/README.md)
+continue 04456E02861690 after batch 08. The batch contains the evidence
+directory and 20 sibling hardware_physical_ev2_4k_04456e_more_*.vec files.
+Only vectors, evidence, documentation and manifest entries changed.
