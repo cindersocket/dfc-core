@@ -602,12 +602,12 @@ static const Family classic_family = {
     .exchange = exchange_classic,
     .field_off = classic_field_off,
     .followed = {.classic = &classic},
-    .sessions = 5130,
-    .replies = 53062,
-    .nxp_sessions = 1288,
-    .nxp_replies = 21477,
-    .requests = 55698,
-    .nxp_requests = 24684,
+    .sessions = 6297,
+    .replies = 60667,
+    .nxp_sessions = 2455,
+    .nxp_replies = 29082,
+    .requests = 64528,
+    .nxp_requests = 33514,
     .puzzling = 1, // A wrong check octet after the UID
 };
 
@@ -808,9 +808,9 @@ static bool is_refusal(const TraceFrame* captured, const DfcTypeAFrame* reply) {
 
 static const Family ultralight_families[] = {
     ULTRALIGHT_FAMILY("ultralight", 19, 108, 0, 19, 108, 106, 106),
-    ULTRALIGHT_FAMILY("ultralight-c", 2397, 37024, 1, 1990, 34356, 37735, 35010),
+    ULTRALIGHT_FAMILY("ultralight-c", 2924, 40667, 1, 1990, 34356, 41326, 35010),
     ULTRALIGHT_FAMILY("ultralight-ev1", 95, 566, 0, 63, 374, 570, 378),
-    ULTRALIGHT_FAMILY("ultralight-aes", 1292, 32501, 0, 1292, 32501, 37823, 37823),
+    ULTRALIGHT_FAMILY("ultralight-aes", 7462, 80308, 0, 7462, 80308, 85819, 85819),
 };
 
 #if DFC_ENABLE_MIFARE_GEN4
@@ -904,9 +904,9 @@ static const Family gen4_family = {
     .exchange = exchange_gen4,
     .field_off = gen4_field_off,
     .followed = {.gen4 = &gen4},
-    .sessions = 322,
-    .replies = 17168,
-    .requests = 19964,
+    .sessions = 323,
+    .replies = 17189,
+    .requests = 19989,
 };
 #endif
 
@@ -1022,12 +1022,17 @@ static MunitResult replay_family(const Family* family) {
     DfcFollowed read = dfc_follower_take_totals();
     printf(
         "%s our reader sent %u of the requests, finished %u operations, had %u refused "
-        "and %u answers it could not accept\n",
+        "and %u answers it could not accept. It gave its caller the right data %u times and "
+        "refused %u altered answers\n",
         family->root,
         read.frames,
         read.finished,
         read.refused,
-        read.puzzled);
+        read.puzzled,
+        read.compared,
+        read.altered);
+    if(!family->followed.gen4) munit_assert_uint(read.compared, >, 0);
+    munit_assert_uint(read.altered, >=, read.finished / 2);
     munit_assert_uint(read.frames, ==, CLONES ? family->requests : family->nxp_requests);
     munit_assert_uint(read.puzzled, ==, CLONES ? family->puzzling : 0);
     munit_assert_uint(replay.failed, ==, 0);

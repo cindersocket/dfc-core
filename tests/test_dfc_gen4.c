@@ -205,6 +205,23 @@ static MunitResult test_random_failure_is_silent(const MunitParameter params[], 
     return MUNIT_OK;
 }
 
+// The last page the settings allow, and the one that the card gives out beyond it.
+static MunitResult test_fast_read_limit(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    start(NULL);
+    settings[DfcGen4LastBlock] = 0x20;
+    become_ultralight(1);
+    SEND(0x3A, 0x1F, 0x21);
+    munit_assert_uint(reply.bits, ==, (3 * 4 + 2) * 8);
+    SEND(0x3A, 0x1F, 0x22);
+    munit_assert_uint(reply.bits, ==, 4);
+    munit_assert_true(select_card());
+    SEND(0x3A, 0x20, 0x1F);
+    munit_assert_uint(reply.bits, ==, 4);
+    return MUNIT_OK;
+}
+
 // Whatever arrives, in either shape, with or without a login.
 static MunitResult test_arbitrary_frames(const MunitParameter params[], void* data) {
     (void)params;
@@ -254,6 +271,7 @@ static MunitTest tests[] = {
     TEST("/without-store", test_without_store),
     TEST("/lengths-out-of-range", test_lengths_out_of_range),
     TEST("/random-failure", test_random_failure_is_silent),
+    TEST("/fast-read-limit", test_fast_read_limit),
     TEST("/arbitrary-frames", test_arbitrary_frames),
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 };

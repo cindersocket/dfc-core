@@ -167,7 +167,8 @@ def verify_order(batch):
     assert sum(int(row["frames"]) for row in rows) == EXPECTED[batch][1]
     listed = (ROOT.parent / "replay" / "sessions.txt").read_text().splitlines()
     entries = [line.split() for line in listed if line.startswith(("run ", "except "))]
-    replayed = [name for _, path, *_ in entries for b, name in [path.split("/")] if b == batch]
+    paths = [path.split("/") for _, path, *_ in entries]
+    replayed = [path[1] for path in paths if path[0] == batch and len(path) == 2]
     assert replayed == [row["session"] for row in rows]
 
 

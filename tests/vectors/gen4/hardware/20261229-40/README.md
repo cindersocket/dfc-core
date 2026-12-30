@@ -13,11 +13,11 @@ in the blocks and factory keys. Captured with a Proxmark3 RDV4, client and firmw
 password was changed and set back to `00000000`. Function `F1`, which fixes the settings
 for good, was never sent.
 
-The [ordered inventory](inventory.csv) lists 322 sessions and 41,074 frames, each with an
+The [ordered inventory](inventory.csv) lists 323 sessions and 41,124 frames, each with an
 original PM3 `.trace` and a `.tsv` of it. [SHA256SUMS](SHA256SUMS) covers both. The `bits`
 column is as in the [FM11RF08S batch](../../../classic/hardware/20261228-39/README.md).
 
-These are 322 of 604 recorded sessions. The others repeated one of these or only prepared
+These are 323 of 604 recorded sessions. The others repeated one of these or only prepared
 the card. [sessions.txt](../../replay/sessions.txt) states what they had changed.
 
 ## What was sent

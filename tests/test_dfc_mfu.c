@@ -485,6 +485,14 @@ static MunitResult test_ev1_failure_limit(const MunitParameter params[], void* d
         munit_assert_int(fresh(&bench, "1B00000000"), ==, NO_REPLY);
     munit_assert_int(fresh(&bench, "1B01020304"), ==, NO_REPLY);
     munit_assert_int(fresh(&bench, "A20400000000"), ==, 0);
+
+    // Without a limit nothing is counted, and the password goes on to work.
+    bench_init(&bench, DfcMfuEv1, 20);
+    set_page(&bench, 0x10, "00000004000500000102030455660000");
+    for(unsigned attempt = 0; attempt < 9; attempt++)
+        munit_assert_int(fresh(&bench, "1B00000000"), ==, NO_REPLY);
+    munit_assert_uint(bench.record.failed_logins[0], ==, 0);
+    munit_assert_int(fresh(&bench, "1B01020304"), ==, DATA);
     return MUNIT_OK;
 }
 
