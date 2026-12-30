@@ -2,8 +2,27 @@
 
 ## 2.3.0 (Unreleased)
 
+- Wrap the MIFARE card and reader in Python, Rust (feature `mifare`), .NET and Java. The
+  published packages still carry no MIFARE cards.
+- Correct about a hundred answers of the emulated DESFire card, most of them refusals of an
+  EV3 and the order of its checks, from recordings that were not replayed before. Among
+  them are logins with card-level keys, two selected applications, delegated applications,
+  proximity checks, SDM settings and ISO commands beside a Transaction MAC file.
+- Replay every DESFire recording in `make -C tests vectors`, also those of used cards. What
+  a recording leaves out, and where the emulated card is known to differ, is in
+  `tests/vectors/desfire/replay-notes.txt`.
+- Check what the MIFARE readers accept: they have to return the data the card holds and
+  refuse every recorded answer once a bit of it was changed.
+- Keep the last seven octets of GetVersion (batch and date) with a card, as
+  `Card Production Data` in text and field `89` in binary, and in every binding.
+- Keep an EV2 session in the client after deleting an application at card level, as the
+  card does.
+- Expose a card's production data in Java and as a Rust accessor, and add `random_fill`
+  and `fixed_time_equal` to Rust.
 - Save that a card requires a proximity check when it has no virtual card. The setting was
   lost, so a saved card answered readers it should have refused.
+- Accept a file created for Secure Dynamic Messaging that has no settings for it yet in
+  `dfc_ffi_credential_add_file`. .NET could not save a card with one.
 - Accept a value file with an unused limited credit amount in `dfc_ffi_credential_add_file`.
   Every debit leaves one, and such a card could not be built again.
 - Let an application load the DESFire `.dfcb` codec and the engine one at a time. The
@@ -35,7 +54,7 @@
   unsupported, and `dfc_mifare_behaviors` tells what it can follow.
 - Emulate the Ultimate Magic Card (Gen 4 GTU) with `DFC_ENABLE_MIFARE_GEN4`: its
   settings commands, shadow modes, UIDs of 4, 7 and 10 octets, and Classic and
-  Ultralight modes, as 322 recordings of version 03A0 show them. Credential files hold
+  Ultralight modes, as 323 recordings of version 03A0 show them. Credential files hold
   one as card type `40`.
 - Treat damaged frames, frame lengths, value operands and blocks past the end as a genuine
   Classic EV1 does, from 192 recordings of one. Clones that differ have flags:

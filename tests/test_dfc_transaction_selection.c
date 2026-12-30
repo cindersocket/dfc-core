@@ -1140,8 +1140,9 @@ static MunitResult test_two_app_selection_resolves_transaction_mac_ownership(
     munit_assert_true(dfc_emulator_native_authentication_active(fixture.session->emulator));
     add_transaction_mac_file(&fixture.credential, 0, 0x0E, 0);
     add_transaction_mac_file(&fixture.credential, 1, 0x0F, 0);
+    // hardware_physical_ev3_8k_ev2_two_applications_original_session.vec
     expect_native_status(
-        fixture.session, select_both, sizeof(select_both), DFC_STATUS_PARAMETER_ERROR);
+        fixture.session, select_both, sizeof(select_both), DFC_STATUS_PERMISSION_DENIED);
     munit_assert_int(
         fixture.session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationPicc);
     munit_assert_false(fixture.session->emulator->selected_secondary_application);
@@ -1548,7 +1549,7 @@ static MunitResult test_timer_capability_values_and_secondary_selection(
     first->has_capability_data = true;
     second->has_capability_data = true;
     const uint8_t values[] = {0, 1, 2, 3, 4, 0xFF};
-    const uint32_t limits[] = {0, 1000, 10000, 100000, 0, 0};
+    const uint32_t limits[] = {0, 1000, 10500, 105000, 0, 0};
     for(size_t i = 0; i < sizeof(values); i++) {
         first->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] = values[i];
         dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationApp, 0);
@@ -1583,7 +1584,7 @@ static MunitResult test_timer_capability_values_and_secondary_selection(
             &response_len),
         ==,
         DfcVirtualPiccStatusOk);
-    munit_assert_uint32(emulator->transaction_timer_limit_milliseconds, ==, 10000);
+    munit_assert_uint32(emulator->transaction_timer_limit_milliseconds, ==, 10500);
     first->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] = DFC_TRANSACTION_TIMER_LONG;
     second->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] = 0;
     munit_assert_int(
@@ -1596,7 +1597,7 @@ static MunitResult test_timer_capability_values_and_secondary_selection(
             &response_len),
         ==,
         DfcVirtualPiccStatusOk);
-    munit_assert_uint32(emulator->transaction_timer_limit_milliseconds, ==, 100000);
+    munit_assert_uint32(emulator->transaction_timer_limit_milliseconds, ==, 105000);
     fixture_close(&fixture);
     return MUNIT_OK;
 }

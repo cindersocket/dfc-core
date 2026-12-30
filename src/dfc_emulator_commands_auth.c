@@ -36,6 +36,7 @@ static void clear_pending_authentication_state(DfcEmulator* emulator) {
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     emulator->ev2_authentication_pending = false;
     emulator->ev2_authentication_non_first = false;
+    emulator->ev2_originality_login = false;
     emulator->ev2_pending_authenticated_key_no = 0;
 #endif
     dfc_emulator_clear_pending_authentication_storage(emulator);
@@ -83,6 +84,28 @@ static void fail_pending_ev2_authentication(DfcEmulator* emulator) {
     dfc_emulator_clear_active_authentication(emulator);
 }
 
+// An EV3 has the maker's AES keys 1 to 4 beside its master key. Nobody else knows them, so the
+// challenge is random and no answer to it is right
+// (hardware_physical_ev3_8k_ev2_picc_level_original_session.vec).
+static bool start_originality_login(DfcEmulator* emulator, uint8_t key_no, DfcByteBuf* tx_buffer) {
+    if(emulator->credential->card.generation != DfcGenerationEv3 ||
+       emulator->selected_application == DfcEmulatorSelectedApplicationApp || key_no < 1 ||
+       key_no > 4 || dfc_emulator_command_is_available_authentication_key(emulator, key_no))
+        return false;
+    uint8_t challenge[DFC_EV2_RANDOM_LENGTH];
+    if(!dfc_random_fill(challenge, sizeof(challenge))) {
+        if(!dfc_random_failure_is_retryable()) dfc_emulator_clear_active_authentication(emulator);
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_MEMORY_ERROR);
+        return true;
+    }
+    dfc_emulator_clear_active_authentication(emulator);
+    emulator->ev2_authentication_pending = true;
+    emulator->ev2_originality_login = true;
+    dfc_bytebuf_append_byte(tx_buffer, DFC_CMD_ADDITIONAL_FRAME);
+    dfc_bytebuf_append_bytes(tx_buffer, challenge, sizeof(challenge));
+    return true;
+}
+
 bool dfc_emulator_command_authenticate_ev2_start(
     DfcEmulator* emulator,
     const uint8_t* apdu,
@@ -94,14 +117,14 @@ bool dfc_emulator_command_authenticate_ev2_start(
         reject_authentication_start(emulator, tx_buffer, DFC_STATUS_ILLEGAL_COMMAND_CODE);
         return true;
     }
-    // Accept a longer PCDcap2 when LenCap is consistent. Only LenCap bytes are
-    // interpreted, so reject a message that is too short, not one that is longer.
+    // LenCap counts all that follows (hardware_physical_ev3_8k_iso_commands_original_session.vec).
     if((non_first && apdu_len != 2) || (!non_first && apdu_len < 3) ||
-       (!non_first && apdu_len < (size_t)3 + apdu[2])) {
+       (!non_first && apdu_len != (size_t)3 + apdu[2])) {
         reject_authentication_start(emulator, tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return true;
     }
-    if(non_first && !emulator->ev2_session_active) {
+    if(start_originality_login(emulator, apdu[1], tx_buffer)) return true;
+    if(non_first && !emulator->ev2_session_active && !emulator->ev2_non_first_failed) {
         reject_authentication_start(emulator, tx_buffer, DFC_STATUS_PERMISSION_DENIED);
         return true;
     }
@@ -119,7 +142,11 @@ bool dfc_emulator_command_authenticate_ev2_start(
     }
     bool accepts_cipher = emulator_accepts_auth_cipher(
         emulator, non_first ? DFC_CMD_AUTHENTICATE_EV2_NON_FIRST : DFC_CMD_AUTHENTICATE_EV2_FIRST);
-    if((key_no & 0x80u) != 0) {
+    // The card's own AES keys take these logins whatever the type of its master key
+    // (hardware_physical_ev3_8k_ev2_login_errors_original_session.vec).
+    if(dfc_emulator_command_opens_card_key_session(emulator, key_no)) {
+        accepts_cipher = true;
+    } else if((key_no & 0x80u) != 0) {
         DfcApplication* auth_app = dfc_emulator_authentication_app(emulator, key_no);
         uint8_t required = non_first ? DFC_AUTH_COMMAND_EV2_NON_FIRST : DFC_AUTH_COMMAND_EV2_FIRST;
         accepts_cipher =
@@ -237,6 +264,11 @@ void dfc_emulator_command_authenticate_ev2_continuation(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
+    if(emulator->ev2_originality_login) {
+        fail_pending_ev2_authentication(emulator);
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+        return;
+    }
     Ev2ContinuationSecrets secrets;
     memset(secrets.iv, 0, sizeof(secrets.iv));
     memset(secrets.response, 0, sizeof(secrets.response));
@@ -251,7 +283,15 @@ void dfc_emulator_command_authenticate_ev2_continuation(
         apdu + 1,
         secrets.clear);
     if(token != DfcChallengeAccepted) {
-        fail_pending_ev2_authentication(emulator);
+        // The First login before it still counts for another NonFirst
+        // (hardware_physical_ev3_8k_ev2_login_errors_original_session.vec).
+        if(emulator->ev2_authentication_non_first && token == DfcChallengeRejected) {
+            clear_pending_ev2_authentication(emulator);
+            dfc_emulator_retire_ev2_non_first_authentication(emulator);
+            emulator->ev2_non_first_failed = true;
+        } else {
+            fail_pending_ev2_authentication(emulator);
+        }
         dfc_bytebuf_append_byte(tx_buffer, token_failure_status(token));
         goto ev2_continuation_cleanup;
     }
@@ -430,6 +470,10 @@ void dfc_emulator_command_authenticate_step1(
         reject_authentication_start(emulator, tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
         return;
     }
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(cipher == DFC_CMD_AUTHENTICATE_AES && start_originality_login(emulator, key_no, tx_buffer))
+        return;
+#endif
     if(!dfc_emulator_command_is_available_authentication_key(emulator, key_no)) {
         DFC_LOG_W(TAG, "Authenticate: key_no %u beyond the key count", key_no);
         reject_authentication_start(

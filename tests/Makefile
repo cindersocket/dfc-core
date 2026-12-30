@@ -392,9 +392,12 @@ $(CONFORMANCE_COVERAGE_RUNNER): test_dfc_conformance_vectors.c $(CONFORMANCE_COM
 	$(CC) $(CFLAGS) -DDFC_BUILD_PROFILE=DFC_PROFILE_FULL_EV3 \
 		-DDFC_MAX_APPS=254 -DDFC_MAX_FILES=512 -o $@ $(filter %.c,$^) $(LDFLAGS)
 
+# The limits of the host library (DFC_HOST_* in CMakeLists.txt): recordings fill an 8K card.
 $(CONFORMANCE_FULL_CAPACITY_RUNNER): test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)
 	$(CC) $(CFLAGS) -DDFC_BUILD_PROFILE=DFC_PROFILE_FULL_EV3 \
 		-DDFC_MAX_APPS=254 -DDFC_MAX_FILES=512 \
+		-DDFC_FILE_POOL_SIZE=65536 -DDFC_MAX_FILE_DATA=8192 \
+		-DDFC_KEY_POOL_SIZE=16384 \
 		-o $@ $(filter %.c,$^) $(LDFLAGS)
 
 $(CONFORMANCE_RUNNER)_%: test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)
@@ -426,10 +429,13 @@ DFC_PROFILE_VECTORS := $(filter-out $(DFC_EV2_PHYSICAL_VECTORS) $(DFC_FEATURE_GA
 
 # What the client side (dfc_vector_reader.c) must at least have followed in the vectors:
 # commands, those in a session, logins, SDM messages, transaction MACs, altered replies refused.
-READER_MINIMUM := 36500,7500,6400,60,75,1900
+READER_MINIMUM := 94000,29000,19500,75,100,7200
+# The state of used cards, and the lines where our card is known to answer otherwise.
+REPLAY_NOTES := vectors/desfire/replay-notes.txt
 vectors: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
 	@test -n "$(DFC_VECTORS)" || (echo "no DESFire conformance vectors found"; exit 1)
-	./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --reader-minimum $(READER_MINIMUM) $(DFC_FULL_CAPACITY_VECTORS)
+	./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --include-nonreplayable --notes $(REPLAY_NOTES) \
+		--reader-minimum $(READER_MINIMUM) $(DFC_FULL_CAPACITY_VECTORS)
 	./$(CONFORMANCE_RUNNER) $(DFC_COMPILE_CAPACITY_VECTORS)
 
 # Replay plans are what the language bindings run (see docs/conformance-vector-format.md).

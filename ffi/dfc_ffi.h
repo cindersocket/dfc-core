@@ -337,6 +337,9 @@ typedef struct {
     uint8_t static_signature[56];
     uint32_t nonvolatile_memory_high_water;
     uint8_t ev2_nonfirst_resets_command_counter;
+    // Batch, week and year of production, as GetVersion ends with them.
+    uint8_t has_production_data;
+    uint8_t production_data[7];
 } DfcFfiCard;
 
 typedef struct {
@@ -700,7 +703,7 @@ DFC_FFI_EXPORT int32_t
 // A NonFirst login starts the command counter again.
 #define DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER 0x02
 DFC_FFI_EXPORT
-    int32_t dfc_ffi_reader_session_set_card(DfcFfiReaderSession* session, uint32_t card);
+int32_t dfc_ffi_reader_session_set_card(DfcFfiReaderSession* session, uint32_t card);
 
 // An exchange runs against the session it was begun with. `framing` is a
 // DfcReaderFraming value.

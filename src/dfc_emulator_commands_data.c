@@ -435,9 +435,9 @@ bool dfc_emulator_command_read_data(
         transaction_mac_added =
             committed_data_is_zero ?
                 dfc_emulator_command_transaction_mac_add_zero_data(
-                    emulator, apdu[0], file_no, offset, (uint32_t)read_len, read_len) :
+                    emulator, apdu[0], apdu[1], offset, (uint32_t)read_len, read_len) :
                 dfc_emulator_command_transaction_mac_add_data(
-                    emulator, apdu[0], file_no, offset, (uint32_t)read_len, read_data, read_len);
+                    emulator, apdu[0], apdu[1], offset, (uint32_t)read_len, read_data, read_len);
     }
     if(!transaction_mac_added) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
@@ -535,6 +535,11 @@ void dfc_emulator_command_write_data(
     size_t apdu_len,
     DfcByteBuf* tx_buffer) {
     uint8_t file_no = 0;
+    if(read_uint24_le(apdu + 5) == 0) {
+        // Measured: refused before the file, its access rights and its size are looked at.
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return;
+    }
     DfcFile* file = dfc_emulator_find_selected_file(emulator, apdu[1], &file_no);
     if(!file) {
         dfc_bytebuf_append_byte(
@@ -566,14 +571,14 @@ void dfc_emulator_command_write_data(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
         return;
     }
-    if(declared_len == 0) {
-        // Measured: a WriteData of zero bytes is a parameter error.
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-        return;
-    }
 
     bool ev1_sm = dfc_emulator_native_authentication_active(emulator) &&
                   dfc_secure_messaging_applies_ev1(emulator->secure_messaging, apdu[0]);
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    const bool ev2 = emulator->ev2_session_active;
+#else
+    const bool ev2 = false;
+#endif
     const uint8_t* clear = NULL;
     size_t scratch_len = 0;
     size_t out_len = dfc_emulator_command_unwrap_write_payload(
@@ -596,7 +601,9 @@ void dfc_emulator_command_write_data(
 
     if(out_len != declared_len) {
         dfc_secure_wipe(emulator->pending_chain, scratch_len);
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
+        // hardware_physical_ev3_8k_ev2_session_errors.vec
+        dfc_bytebuf_append_byte(
+            tx_buffer, ev2 ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_BOUNDARY_ERROR);
         return;
     }
     uint8_t* file_bytes = dfc_file_data(emulator->credential, file);
@@ -636,7 +643,7 @@ void dfc_emulator_command_write_data(
     // Publish after allocation succeeds. A cipher failure discards a snapshot
     // opened by this command so the same write can be retried unchanged.
     if(!dfc_emulator_command_transaction_mac_add_data(
-           emulator, apdu[0], file_no, offset, declared_len, clear, out_len)) {
+           emulator, apdu[0], apdu[1], offset, declared_len, clear, out_len)) {
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
         if(!transaction_snapshot_was_active) dfc_emulator_abort_transaction_snapshot(emulator);
 #endif

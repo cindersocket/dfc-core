@@ -28,6 +28,8 @@ int32_t dfc_ffi_credential_get_card(const DfcFfiCredential* credential, DfcFfiCa
     memcpy(out->hardware_version, c->card.hardware_version, sizeof(out->hardware_version));
     out->has_software_version = c->card.has_software_version;
     memcpy(out->software_version, c->card.software_version, sizeof(out->software_version));
+    out->has_production_data = c->card.has_production_data;
+    memcpy(out->production_data, c->card.production_data, sizeof(out->production_data));
 #if DFC_ENABLE_STATIC_SIGNATURE
     out->has_static_signature = c->picc_has_static_signature;
     memcpy(out->static_signature, c->picc_static_signature, sizeof(out->static_signature));
@@ -450,6 +452,8 @@ int32_t dfc_ffi_credential_set_card(DfcFfiCredential* credential, const DfcFfiCa
     memcpy(c->card.hardware_version, card->hardware_version, sizeof(c->card.hardware_version));
     c->card.has_software_version = card->has_software_version != 0;
     memcpy(c->card.software_version, card->software_version, sizeof(c->card.software_version));
+    c->card.has_production_data = card->has_production_data != 0;
+    memcpy(c->card.production_data, card->production_data, sizeof(c->card.production_data));
 #if DFC_ENABLE_STATIC_SIGNATURE
     c->picc_has_static_signature = card->has_static_signature != 0;
     if(card->has_static_signature) {
@@ -733,9 +737,6 @@ int32_t dfc_ffi_credential_add_file(
        f->additional_access_rights_count > DFC_MAX_ADDITIONAL_ACCESS_RIGHTS ||
        (f->additional_access_rights_count > 0 &&
         (f->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) == 0) ||
-#if DFC_ENABLE_SDM
-       ((f->comm_settings & DFC_SDM_ENABLED_MASK) != 0 && !f->sdm_enabled) ||
-#endif
        (f->type == DFC_FILE_TYPE_TRANSACTION_MAC ?
             !dfc_transaction_mac_access_rights_are_valid(f->access_rights, key_count) :
             !dfc_access_rights_are_valid(f->access_rights, key_count)) ||

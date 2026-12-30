@@ -99,21 +99,20 @@ void dfc_emulator_command_proximity_check(
         return;
     }
 
-    // Captured cards distinguish a zero-length round, an oversized round, and
-    // a frame whose payload does not match its declared length.
+    // Captured cards distinguish a length no round has from a frame whose payload does
+    // not match its declared length.
     size_t round_len = buffer[1];
-    if(round_len == 0) {
+    if(round_len == 0 || round_len > DFC_PROXIMITY_RANDOM_LENGTH) {
         proximity_abort(emulator, tx_buffer, DFC_STATUS_NO_CHANGES);
         return;
     }
-    if(round_len > DFC_PROXIMITY_RANDOM_LENGTH) {
-        proximity_abort(emulator, tx_buffer, DFC_STATUS_LENGTH_ERROR);
+    if(buffer_len == round_len + 2 &&
+       emulator->proximity_offset + round_len > DFC_PROXIMITY_RANDOM_LENGTH) {
+        proximity_abort(emulator, tx_buffer, DFC_PC_STATUS_ERR_OVERFLOW);
         return;
     }
-    if(buffer_len != round_len + 2 ||
-       emulator->proximity_offset + round_len > DFC_PROXIMITY_RANDOM_LENGTH ||
-       emulator->proximity_transcript_len + round_len * 2 >
-           sizeof(emulator->proximity_transcript)) {
+    if(buffer_len != round_len + 2 || emulator->proximity_transcript_len + round_len * 2 >
+                                          sizeof(emulator->proximity_transcript)) {
         proximity_abort(emulator, tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
@@ -188,7 +187,13 @@ void dfc_emulator_command_verify_proximity_check(
             proximity_abort(emulator, tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
         goto cleanup_response;
     }
+#if DFC_ENABLE_VIRTUAL_CARD
+    // Before its selection the card has not judged the reader
+    // (hardware_physical_ev3_8k_pm3_fixed_lock_vc_reverse_1.vec).
+    if(!verified && !dfc_emulator_waits_for_selection(emulator)) emulator->proximity_failed = true;
+#else
     if(!verified) emulator->proximity_failed = true;
+#endif
     emulator->proximity_active = false;
     emulator->proximity_verified = verified;
     emulator->proximity_offset = 0;

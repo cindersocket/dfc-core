@@ -35,6 +35,7 @@ static inline bool dfc_emulator_command_secure_session_open(const DfcEmulator* e
 /* Whether the reader has to select this virtual card first. */
 bool dfc_emulator_waits_for_selection(const DfcEmulator* emulator);
 #endif
+bool dfc_emulator_waits_for_reader(const DfcEmulator* emulator);
 
 /* Private seams shared by the native command-family translation units. */
 int32_t dfc_emulator_command_read_int32_le(const uint8_t* data);
@@ -106,8 +107,7 @@ static inline bool dfc_emulator_record_storage_is_consistent(const DfcFile* file
 uint8_t dfc_emulator_command_file_access_refusal_status(const DfcFile* file, bool write);
 uint8_t dfc_emulator_command_file_read_write_refusal_status(const DfcFile* file);
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
-uint16_t
-    dfc_emulator_command_delegated_application_overhead_blocks(uint8_t num_keys, size_t key_length);
+uint16_t dfc_emulator_command_delegated_application_overhead_blocks(const DfcApplication* app);
 // Whether the card has this many blocks of memory left. Also brings the stored count of used
 // memory up to date.
 bool dfc_emulator_command_has_free_blocks(DfcEmulator* emulator, uint16_t blocks);
@@ -133,6 +133,7 @@ size_t dfc_emulator_command_unwrap_write_payload(
     const uint8_t** clear,
     size_t* scratch_len);
 void dfc_emulator_command_clear_pending_chain(DfcEmulator* emulator);
+bool dfc_emulator_command_opens_card_key_session(const DfcEmulator* emulator, uint8_t key_no);
 const uint8_t* dfc_emulator_command_auth_key(
     DfcEmulator* emulator,
     uint8_t key_no,

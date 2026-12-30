@@ -70,7 +70,7 @@ uint8_t dfc_emulator_command_current_key_settings_2(DfcEmulator* emulator) {
 // the credential holds no material for this slot.
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
 // Of the card-level keys besides the master key, only these two can log in.
-static bool opens_card_key_session(const DfcEmulator* emulator, uint8_t key_no) {
+bool dfc_emulator_command_opens_card_key_session(const DfcEmulator* emulator, uint8_t key_no) {
     return emulator->selected_application == DfcEmulatorSelectedApplicationPicc &&
            (key_no == DFC_DAM_AUTH_KEY_NUMBER || key_no == DFC_VC_CONFIGURATION_KEY_NUMBER) &&
            dfc_credential_card_key_is_set(emulator->credential, key_no);
@@ -84,7 +84,7 @@ const uint8_t* dfc_emulator_command_auth_key(
     size_t factory_cap,
     size_t* out_key_len) {
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
-    if(opens_card_key_session(emulator, key_no)) {
+    if(dfc_emulator_command_opens_card_key_session(emulator, key_no)) {
         *out_key_len = DFC_AES_KEY_LENGTH;
         return dfc_credential_card_key(emulator->credential, key_no);
     }
@@ -154,7 +154,7 @@ static bool allows_free_directory_access(uint8_t key_settings_1) {
 
 bool dfc_emulator_command_is_available_authentication_key(DfcEmulator* emulator, uint8_t key_no) {
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
-    if(opens_card_key_session(emulator, key_no)) return true;
+    if(dfc_emulator_command_opens_card_key_session(emulator, key_no)) return true;
 #endif
     if((key_no & 0x80u) != 0) {
         DfcApplication* app = dfc_emulator_authentication_app(emulator, key_no);
@@ -659,7 +659,7 @@ static void handle_pending_chain_continuation(DfcEmulator* emulator, DfcByteBuf*
 }
 
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
-static bool ev2_native_response_is_full(
+static bool ev2_native_response_ends_on_blocks(
     DfcEmulator* emulator,
     const uint8_t* clear_command,
     size_t clear_command_len) {
@@ -672,7 +672,7 @@ static bool ev2_native_response_is_full(
     if(!file) return false;
     uint8_t comm = dfc_emulator_file_effective_comm_settings(
         emulator, file, DfcFileAccessRead, file->comm_settings);
-    return comm == DFC_COMM_ENCIPHERED;
+    return comm != DFC_COMM_PLAIN;
 }
 
 // GetVersion and GetDFNames make each of their frames as it is asked for. In an EV2 session
@@ -765,11 +765,21 @@ bool dfc_emulator_ev2_reseal_native_chain(
     if(emulator->pending_chain_frame == DFC_ISO_DEP_RESPONSE_PENDING) return false;
     if(seal_listing_frames(emulator, clear_command, clear_command_len, native)) return true;
     if(emulator->pending_chain_zero) return false;
-    if(emulator->pending_chain_offset >= emulator->pending_chain_len) return false;
 
     const uint8_t* first = dfc_bytebuf_get_data(native);
     size_t first_len = dfc_bytebuf_get_size_bytes(native);
     if(first_len == 0) return false;
+    const size_t last = max_response_payload(emulator);
+    const bool blocks =
+        ev2_native_response_ends_on_blocks(emulator, clear_command, clear_command_len);
+    if(emulator->pending_chain_offset >= emulator->pending_chain_len) {
+        // Data that fits a frame may no longer do so with its padding and MAC
+        // (hardware_physical_ev3_8k_ev2_file_modes.vec).
+        if(!blocks || first_len - 1 + DFC_AES_KEY_LENGTH + DFC_WIRE_MAC_LENGTH <= last)
+            return false;
+        emulator->pending_chain_offset = 0;
+        emulator->pending_chain_len = 0;
+    }
     uint8_t status = first[0];
     if(status != DFC_CMD_ADDITIONAL_FRAME && status != DFC_STATUS_OK) return false;
     size_t first_data = first_len - 1;
@@ -811,10 +821,7 @@ bool dfc_emulator_ev2_reseal_native_chain(
     // pending_chain now holds [status][ciphertext || MAC]. Native-AF-chain the
     // secured octets after the status byte: the first frame carries the whole-
     // answer status plus the first frame-worth, the continuations serve the rest.
-    size_t last = max_response_payload(emulator);
-    size_t frame = ev2_native_response_is_full(emulator, clear_command, clear_command_len) ?
-                       (last / DFC_AES_KEY_LENGTH) * DFC_AES_KEY_LENGTH :
-                       last;
+    const size_t frame = blocks ? last / DFC_AES_KEY_LENGTH * DFC_AES_KEY_LENGTH : last;
     size_t payload_len = secured_len - 1;
     dfc_bytebuf_reset(native);
     if(payload_len <= last) {
@@ -994,24 +1001,38 @@ size_t dfc_emulator_command_unwrap_write_payload(
 #endif
 
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
-uint16_t dfc_emulator_command_delegated_application_overhead_blocks(
-    uint8_t num_keys,
-    size_t key_length) {
-    if(num_keys == 0)
-        return DFC_APPLICATION_GENERAL_OVERHEAD_BLOCKS + DFC_DELEGATED_APPLICATION_OVERHEAD_BLOCKS;
+// The header of a delegated application may go on after its key settings with KeySettings3,
+// then the version, the count and the longest key of its key sets. Null without them.
+static const uint8_t* delegated_key_sets(const uint8_t* header, size_t header_len) {
+#if DFC_ENABLE_KEY_SETS
+    const uint8_t* extended = header + DFC_DELEGATED_KEY_SETTINGS_2_OFFSET + 1;
+    if((header[DFC_DELEGATED_KEY_SETTINGS_2_OFFSET] & DFC_KS2_EXTENDED_SETTINGS) != 0 &&
+       header_len > DFC_DELEGATED_KEY_SETTINGS_2_OFFSET + 4 &&
+       (extended[0] & DFC_EXTENDED_SETTINGS_KEY_SETS) != 0)
+        return extended + 1;
+#else
+    (void)header;
+    (void)header_len;
+#endif
+    return NULL;
+}
 
-    uint16_t key_storage_units = (uint16_t)num_keys * (key_length > DFC_AES_KEY_LENGTH ?
-                                                           DFC_KEY_STORAGE_UNITS_PER_24_BYTE_KEY :
-                                                           DFC_KEY_STORAGE_UNITS_PER_16_BYTE_KEY);
-    uint16_t key_data_blocks =
-        (uint16_t)((key_storage_units + DFC_KEY_STORAGE_KEYS_PER_DATA_BLOCK - 1) /
-                   DFC_KEY_STORAGE_KEYS_PER_DATA_BLOCK);
-    uint16_t key_index_blocks = DFC_KEY_STORAGE_INDEX_BLOCKS;
-    if(num_keys > DFC_KEY_STORAGE_SECOND_INDEX_THRESHOLD) key_index_blocks++;
-    if(num_keys > DFC_KEY_STORAGE_THIRD_INDEX_THRESHOLD) key_index_blocks++;
-
-    return DFC_APPLICATION_GENERAL_OVERHEAD_BLOCKS + DFC_DELEGATED_APPLICATION_OVERHEAD_BLOCKS +
-           key_index_blocks + key_data_blocks;
+// What the application takes from its quota before it holds a file.
+static uint16_t delegated_creation_overhead(const uint8_t* header, size_t header_len) {
+    DfcApplication candidate = {0};
+    candidate.key_settings_2 = header[DFC_DELEGATED_KEY_SETTINGS_2_OFFSET];
+    candidate.num_keys = candidate.key_settings_2 & DFC_NUM_KEYS_MASK;
+    candidate.key_len = (uint8_t)dfc_credential_key_length(candidate.key_settings_2);
+    const uint8_t* key_sets = delegated_key_sets(header, header_len);
+#if DFC_ENABLE_KEY_SETS
+    if(key_sets) {
+        candidate.num_key_sets = key_sets[1];
+        candidate.key_storage_len = key_sets[2];
+    }
+#else
+    (void)key_sets;
+#endif
+    return dfc_emulator_command_delegated_application_overhead_blocks(&candidate);
 }
 
 static void handle_create_delegated_application(
@@ -1071,7 +1092,9 @@ static void handle_create_delegated_application_continuation(
     bool credential_was_dirty = emulator->credential->dirty;
     bool success = false;
     emulator->delegated_creation_pending = false;
-    if(buffer_len != DFC_DELEGATED_SECOND_FRAME_LENGTH + DFC_WIRE_MAC_LENGTH) {
+    // Only an EV2 session has a MAC to end it (hardware_physical_ev3_8k_ev2_delegated.vec).
+    if(buffer_len != DFC_DELEGATED_SECOND_FRAME_LENGTH +
+                         (emulator->ev2_session_active ? DFC_WIRE_MAC_LENGTH : 0)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         goto cleanup;
     }
@@ -1124,18 +1147,15 @@ static void handle_create_delegated_application_continuation(
     }
 
     const uint8_t* header = emulator->delegated_creation_header;
-    uint8_t key_settings_2 = header[DFC_DELEGATED_KEY_SETTINGS_2_OFFSET];
-    uint8_t num_keys = key_settings_2 & DFC_NUM_KEYS_MASK;
-    size_t key_length = (key_settings_2 & DFC_KEY_TYPE_MASK) == DFC_KEY_TYPE_3K3DES ?
-                            DFC_MAX_KEY_LEN :
-                            DFC_AES_KEY_LENGTH;
     uint16_t quota_limit = (uint16_t)(header[DFC_DELEGATED_QUOTA_OFFSET] |
                                       ((uint16_t)header[DFC_DELEGATED_QUOTA_OFFSET + 1] << 8));
     uint16_t overhead_blocks =
-        dfc_emulator_command_delegated_application_overhead_blocks(num_keys, key_length);
-    if(quota_limit < overhead_blocks) {
-        // hardware_physical_ev3_8k_delegated_quota.vec
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
+        delegated_creation_overhead(header, emulator->delegated_creation_header_length);
+    // hardware_physical_ev3_8k_ev2_delegated.vec
+    const uint8_t* key_sets =
+        delegated_key_sets(header, emulator->delegated_creation_header_length);
+    if(key_sets && key_sets[1] > DFC_MAX_KEY_SETS) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         goto cleanup;
     }
     // Using a slot again requires the same quota and either version 0xFF or a version
@@ -1169,19 +1189,22 @@ static void handle_create_delegated_application_continuation(
         // A slot keeps its memory when its application is deleted.
         if(taken_quota != 0) new_blocks = 0;
     }
-    if(!dfc_emulator_command_has_free_blocks(emulator, new_blocks)) {
+    // hardware_physical_ev3_8k_delegated_quota.vec
+    if(quota_limit < overhead_blocks ||
+       !dfc_emulator_command_has_free_blocks(emulator, new_blocks)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
         goto cleanup;
     }
     const uint32_t used_before = emulator->credential->card.nonvolatile_memory_high_water;
-    uint8_t create_command[] = {
-        DFC_CMD_CREATE_APPLICATION,
-        header[DFC_DELEGATED_AID_OFFSET],
-        header[DFC_DELEGATED_AID_OFFSET + 1],
-        header[DFC_DELEGATED_AID_OFFSET + 2],
-        header[DFC_DELEGATED_KEY_SETTINGS_1_OFFSET],
-        key_settings_2,
-    };
+    // From the key settings on, the rest is that of an ordinary application
+    // (hardware_physical_ev3_8k_pm3_delegated_sdm.vec and _keysets.vec).
+    uint8_t create_command[1 + 3 + DFC_DELEGATED_CREATE_MAX_HEADER_LENGTH];
+    create_command[0] = DFC_CMD_CREATE_APPLICATION;
+    memcpy(create_command + 1, header + DFC_DELEGATED_AID_OFFSET, 3);
+    const size_t settings_length =
+        emulator->delegated_creation_header_length - DFC_DELEGATED_KEY_SETTINGS_1_OFFSET;
+    memcpy(create_command + 4, header + DFC_DELEGATED_KEY_SETTINGS_1_OFFSET, settings_length);
+    const size_t create_length = 4 + settings_length;
     if(replaced_app_index != SIZE_MAX) {
         if(!protect_delegated_ok(
                emulator, secured_response, sizeof(secured_response), &secured_response_len)) {
@@ -1198,10 +1221,10 @@ static void handle_create_delegated_application_continuation(
     // delegated response. This command starts with an empty response buffer.
     if(replaced_app_index == SIZE_MAX)
         dfc_emulator_command_create_application(
-            emulator, create_command, sizeof(create_command), tx_buffer);
+            emulator, create_command, create_length, tx_buffer);
     else
         dfc_emulator_command_replace_application(
-            emulator, create_command, sizeof(create_command), replaced_app_index, tx_buffer);
+            emulator, create_command, create_length, replaced_app_index, tx_buffer);
     const size_t create_response_length = dfc_bytebuf_get_size_bytes(tx_buffer);
     const uint8_t create_status = create_response_length == 1 ?
                                       dfc_bytebuf_get_byte(tx_buffer, 0) :
@@ -1538,6 +1561,100 @@ static size_t chained_write_expected_len(
     return 1 + header_len + wire_len;
 }
 
+// An EV2 or EV3 writes a standard file that is not enciphered as the frames arrive, so what
+// it was sent before the reader broke off or left stays
+// (hardware_physical_ev3_8k_data_ranges.vec, hardware_physical_ev3_8k_protected_transfers.vec).
+// An EV1 stores whole pages, which end 32, 96, 160 and so on octets into the file
+// (hardware_physical_ev1_2k_pm3_loss_standard_cut_*.vec, hardware_genuine_ev1_2k_data_ranges.vec).
+// `already` octets of the chain were stored by earlier frames. Copying only what is
+// new keeps the cost of a frame independent of how much came before it.
+static size_t ev1_stored_length(size_t offset, size_t received) {
+    const size_t end = offset + received;
+    const size_t page_end = end < 32 ? 0 : end - (end - 32) % 64;
+    return page_end > offset ? page_end - offset : 0;
+}
+
+// Deciphers what arrived of an enciphered write from block `first` on, given in octets. The
+// last block may be padded, so only `length` octets are stored.
+static void write_received_blocks(
+    DfcEmulator* emulator,
+    const uint8_t* enciphered,
+    size_t first,
+    uint8_t* data,
+    size_t length) {
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(!emulator->ev2_session_active) return;
+    uint8_t iv[DFC_AES_KEY_LENGTH];
+    uint8_t clear[DFC_AES_KEY_LENGTH];
+    bool ok = dfc_ev2_derive_iv(
+        emulator->ev2_session_encryption_key,
+        DfcEv2DirectionCommand,
+        emulator->ev2_command_counter,
+        emulator->ev2_transaction_identifier,
+        iv);
+    if(first > 0) memcpy(iv, enciphered + first - sizeof(iv), sizeof(iv));
+    for(size_t at = first; ok && at < first + length; at += sizeof(clear)) {
+        const size_t left = first + length - at;
+        ok = dfc_worker_aes_cbc_decrypt(
+            emulator->ev2_session_encryption_key,
+            DFC_AES_KEY_LENGTH,
+            iv,
+            sizeof(clear),
+            enciphered + at,
+            clear);
+        if(!ok) break;
+        memcpy(data + at, clear, left < sizeof(clear) ? left : sizeof(clear));
+        memcpy(iv, enciphered + at, sizeof(iv));
+        dfc_credential_mark_dirty(emulator->credential);
+    }
+    dfc_secure_wipe(iv, sizeof(iv));
+    dfc_secure_wipe(clear, sizeof(clear));
+#else
+    (void)emulator;
+    (void)enciphered;
+    (void)first;
+    (void)data;
+    (void)length;
+#endif
+}
+
+static void write_received_data(DfcEmulator* emulator, size_t already) {
+    const uint8_t* chain = emulator->command_chain;
+    const size_t header_len = 1 + chained_write_header_len(DFC_CMD_WRITE_DATA);
+    if(!chain || chain[0] != DFC_CMD_WRITE_DATA || emulator->command_chain_len <= header_len)
+        return;
+    DfcFile* file = dfc_emulator_find_selected_file(emulator, chain[1], NULL);
+    if(!file || file->type != DFC_FILE_TYPE_STANDARD_DATA ||
+       !dfc_emulator_command_file_allows_write(file, emulator))
+        return;
+    const bool enciphered = dfc_emulator_file_effective_comm_settings(
+                                emulator, file, DfcFileAccessWrite, file->comm_settings) ==
+                            DFC_COMM_ENCIPHERED;
+    uint8_t* data = dfc_file_data(emulator->credential, file);
+    const size_t offset = read_uint24_le(chain + 2);
+    // What follows the announced data is its MAC.
+    const size_t announced = read_uint24_le(chain + 5);
+    size_t received = emulator->command_chain_len - header_len;
+    if(enciphered) received -= received % DFC_AES_KEY_LENGTH;
+    if(received > announced) received = announced;
+    if(!data || offset > file->data_len || received > file->data_len - offset) return;
+    size_t stored = already > header_len ? already - header_len : 0;
+    if(enciphered) {
+        stored -= stored % DFC_AES_KEY_LENGTH;
+        if(received > stored)
+            write_received_blocks(
+                emulator, chain + header_len, stored, data + offset, received - stored);
+        return;
+    }
+    if(emulator->credential->card.generation == DfcGenerationEv1) {
+        received = ev1_stored_length(offset, received);
+        stored = ev1_stored_length(offset, stored);
+    }
+    if(received <= stored) return;
+    memcpy(data + offset + stored, chain + header_len + stored, received - stored);
+    dfc_credential_mark_dirty(emulator->credential);
+}
+
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
 static bool ev2_chained_standard_write_is_disabled(
     DfcEmulator* emulator,
@@ -1592,6 +1709,7 @@ DfcEv2RxChainResult dfc_emulator_ev2_reassemble_command_chain(
             emulator->command_chain + emulator->command_chain_len, buffer + 1, continuation_len);
         emulator->command_chain_len += continuation_len;
         if(emulator->command_chain_len < emulator->command_chain_expected) {
+            write_received_data(emulator, emulator->command_chain_len - continuation_len);
             dfc_bytebuf_append_byte(tx_buffer, DFC_CMD_ADDITIONAL_FRAME);
             return DfcEv2RxChainPending;
         }
@@ -1639,39 +1757,64 @@ DfcEv2RxChainResult dfc_emulator_ev2_reassemble_command_chain(
     emulator->command_chain_len = buffer_len;
     emulator->command_chain_expected = expected;
     emulator->command_chain_active = true;
+    write_received_data(emulator, 0);
     dfc_bytebuf_append_byte(tx_buffer, DFC_CMD_ADDITIONAL_FRAME);
     return DfcEv2RxChainPending;
 }
 #endif
 
-// An EV2 or EV3 writes a standard file that is not enciphered as the frames arrive, so what
-// it was sent before the reader broke off or left stays
-// (hardware_physical_ev3_8k_data_ranges.vec, hardware_physical_ev3_8k_protected_transfers.vec).
-// An EV1 waits for all of it (hardware_genuine_ev1_2k_data_ranges.vec).
-// `already` octets of the chain were stored by earlier frames. Copying only what is
-// new keeps the cost of a frame independent of how much came before it.
-static void write_received_data(DfcEmulator* emulator, size_t already) {
-    const uint8_t* chain = emulator->command_chain;
-    const size_t header_len = 1 + chained_write_header_len(DFC_CMD_WRITE_DATA);
-    if(emulator->credential->card.generation == DfcGenerationEv1 || !chain ||
-       chain[0] != DFC_CMD_WRITE_DATA || emulator->command_chain_len <= header_len)
-        return;
-    DfcFile* file = dfc_emulator_find_selected_file(emulator, chain[1], NULL);
-    if(!file || file->type != DFC_FILE_TYPE_STANDARD_DATA ||
-       dfc_emulator_file_effective_comm_settings(
-           emulator, file, DfcFileAccessWrite, file->comm_settings) == DFC_COMM_ENCIPHERED)
-        return;
-    uint8_t* data = dfc_file_data(emulator->credential, file);
-    const size_t offset = read_uint24_le(chain + 2);
-    // What follows the announced data is its MAC.
-    const size_t announced = read_uint24_le(chain + 5);
-    size_t received = emulator->command_chain_len - header_len;
-    if(received > announced) received = announced;
-    if(!data || offset > file->data_len || received > file->data_len - offset) return;
-    const size_t stored = already > header_len ? already - header_len : 0;
-    if(received <= stored) return;
-    memcpy(data + offset + stored, chain + header_len + stored, received - stored);
-    dfc_credential_mark_dirty(emulator->credential);
+// Whether an EV3 write, whose offset and length these six octets hold, reaches beyond all the
+// card has.
+static bool write_exceeds_card(const DfcEmulator* emulator, const uint8_t* range) {
+    return emulator->credential->card.generation == DfcGenerationEv3 &&
+           (uint64_t)read_uint24_le(range) + read_uint24_le(range + 3) >
+               emulator->credential->card.storage;
+}
+
+// The same question at card level comes before that for an application
+// (hardware_physical_ev3_8k_iso_commands_original_session.vec).
+static bool require_application_for_write(
+    DfcEmulator* emulator,
+    const uint8_t* range,
+    DfcByteBuf* tx_buffer) {
+    if(emulator->selected_application != DfcEmulatorSelectedApplicationApp &&
+       write_exceeds_card(emulator, range)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
+        return false;
+    }
+    return require_selected_application(emulator, tx_buffer);
+}
+
+#if DFC_ENABLE_TRANSACTION_MAC || DFC_ENABLE_SDM
+// Without an application an EV3 counts the octets of its newer file commands first
+// (hardware_physical_ev3_8k_iso_commands_original_session.vec).
+static bool allows_length_without_application(
+    DfcEmulator* emulator,
+    size_t length,
+    size_t expected,
+    DfcByteBuf* tx_buffer) {
+    if(length == expected || emulator->credential->card.generation != DfcGenerationEv3 ||
+       emulator->selected_application == DfcEmulatorSelectedApplicationApp ||
+       dfc_emulator_command_secure_session_open(emulator))
+        return true;
+    dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
+    return false;
+}
+#endif
+
+// An EV3 looks at a bad file number before it misses the application
+// (hardware_physical_ev3_8k_iso_commands_original_session.vec).
+static bool require_application_for_file(
+    DfcEmulator* emulator,
+    uint8_t file_number,
+    DfcByteBuf* tx_buffer) {
+    if(file_number > DFC_EV1_MAX_FILE_NUMBER &&
+       emulator->credential->card.generation == DfcGenerationEv3 &&
+       emulator->selected_application != DfcEmulatorSelectedApplicationApp) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return false;
+    }
+    return require_selected_application(emulator, tx_buffer);
 }
 
 static bool begin_or_reject_command_chain(
@@ -1683,7 +1826,12 @@ static bool begin_or_reject_command_chain(
     if(emulator->ev2_session_active && buffer_len < DFC_EV1_MAX_FRAME_PAYLOAD + 1) return false;
 #endif
     if(buffer[0] != DFC_CMD_UPDATE_RECORD && buffer_len > chained_write_header_len(buffer[0])) {
-        // These are refused before the card looks for the file (measured).
+        // These are refused before the card looks for the file (measured). More data than the
+        // whole card holds counts first (hardware_physical_ev3_8k_iso_commands.vec).
+        if(write_exceeds_card(emulator, buffer + 2)) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
+            return true;
+        }
         const uint8_t number = emulator->selected_secondary_application ? buffer[1] & 0x7Fu :
                                                                           buffer[1];
         if(number > DFC_EV1_MAX_FILE_NUMBER || read_uint24_le(buffer + 5) == 0) {
@@ -1693,6 +1841,12 @@ static bool begin_or_reject_command_chain(
         // Nor does it ask for more of a write it will refuse.
         const DfcFile* file = dfc_emulator_find_selected_file(emulator, buffer[1], NULL);
         if(file && !dfc_emulator_command_file_allows_write(file, emulator)) return false;
+    }
+    if(buffer[0] == DFC_CMD_UPDATE_RECORD && buffer_len >= DFC_UPDATE_RECORD_HEADER_SIZE &&
+       emulator->selected_application != DfcEmulatorSelectedApplicationApp &&
+       write_exceeds_card(emulator, buffer + 5)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
+        return true;
     }
     size_t expected = chained_write_expected_len(emulator, buffer[0], buffer, buffer_len);
     if(expected == SIZE_MAX) return false;
@@ -1803,7 +1957,7 @@ bool dfc_emulator_waits_for_selection(const DfcEmulator* emulator) {
 #endif
 
 // Whether the card still waits for the reader to select it or to prove that it is near.
-static bool waits_for_reader(const DfcEmulator* emulator) {
+bool dfc_emulator_waits_for_reader(const DfcEmulator* emulator) {
     bool waits = false;
 #if DFC_ENABLE_VIRTUAL_CARD
     waits = dfc_emulator_waits_for_selection(emulator);
@@ -1823,7 +1977,7 @@ bool dfc_emulator_reject_while_locked(
     DfcEmulator* emulator,
     uint8_t command,
     DfcByteBuf* tx_buffer) {
-    bool waits = waits_for_reader(emulator);
+    bool waits = dfc_emulator_waits_for_reader(emulator);
 #if DFC_ENABLE_PROXIMITY_CHECK && DFC_ENABLE_EV2_SECURE_MESSAGING
     // A proximity check once begun in an EV2 session is finished before anything else.
     if(emulator->proximity_active && emulator->ev2_session_active) waits = true;
@@ -1893,12 +2047,24 @@ static const DfcCommandLength ev1_commands[] = {
 #define EV3_UNKNOWN_COMMAND             0x7C
 #define EV3_UNKNOWN_COMMAND_LONGEST     48u
 
+// A delegated application can be emptied whatever the card says about its own format
+// (hardware_physical_ev3_8k_pcsc_rid_delegated.vec).
+static bool delegated_application_selected(const DfcEmulator* emulator) {
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    return emulator->selected_application == DfcEmulatorSelectedApplicationApp &&
+           emulator->credential->apps[emulator->selected_app_index].delegated;
+#else
+    (void)emulator;
+    return false;
+#endif
+}
+
 static uint8_t command_status(DfcEmulator* emulator, uint8_t command, size_t data_len) {
     const uint8_t generation = emulator->credential->card.generation;
     // Once disabled, formatting is gone for everyone, in an application too
     // (hardware_genuine_ev1_2k_format_disabled.vec).
     if(command == DFC_CMD_FORMAT_PICC && data_len == 0 &&
-       emulator->credential->picc_format_disabled)
+       emulator->credential->picc_format_disabled && !delegated_application_selected(emulator))
         return DFC_STATUS_ILLEGAL_COMMAND_CODE;
     if(generation == DfcGenerationEv1 && command == EV1_UNKNOWN_COMMAND_WITH_LENGTH &&
        data_len > 0)
@@ -1926,19 +2092,21 @@ static uint8_t command_status(DfcEmulator* emulator, uint8_t command, size_t dat
     bool fits = data_len >= found->shortest &&
                 (data_len <= found->longest || found->longest == DFC_COMMAND_ANY_LENGTH);
     // The longest form of the creation commands has an ISO file id, which only an
-    // application made for them takes.
+    // application made for them takes. Without one an EV3 goes on to the file number
+    // (hardware_physical_ev3_8k_iso_commands_original_session.vec).
     if(found->longest == found->shortest + 2 && data_len > found->shortest) {
         const DfcApplication* app = emulator->selected_application ==
                                             DfcEmulatorSelectedApplicationApp ?
                                         dfc_emulator_current_app(emulator) :
                                         NULL;
-        fits = data_len == found->longest && app &&
-               (app->key_settings_2 & DFC_KS2_ISO_FILE_IDS) != 0;
+        fits = data_len == found->longest &&
+               (app ? (app->key_settings_2 & DFC_KS2_ISO_FILE_IDS) != 0 :
+                      generation == DfcGenerationEv3);
     }
+    // Cryptograms are whole blocks.
+    if(command == DFC_CMD_CHANGE_KEY_SETTINGS)
+        fits = fits && data_len % DFC_SM_LEGACY_BLOCK_SIZE == 0;
     if(generation == DfcGenerationEv1) {
-        // Cryptograms are whole blocks.
-        if(command == DFC_CMD_CHANGE_KEY_SETTINGS)
-            fits = fits && data_len % DFC_SM_LEGACY_BLOCK_SIZE == 0;
         if(command == DFC_CMD_CHANGE_KEY) fits = fits && data_len % DFC_SM_LEGACY_BLOCK_SIZE == 1;
         // CreateApplication takes an ISO file id of two octets or none.
         if(command == DFC_CMD_CREATE_APPLICATION) fits = fits && data_len != 6;
@@ -2062,6 +2230,52 @@ static bool dispatch_native_command(
     }
 }
 
+// Whether a command creates or deletes a file whose number names the second of two selected
+// applications (hardware_physical_ev3_8k_ev2_two_applications_original_session.vec).
+static bool manages_second_application(
+    const DfcEmulator* emulator,
+    const uint8_t* buffer,
+    size_t buffer_len) {
+    if(buffer_len < 2 || (buffer[1] & DFC_FILE_SECOND_APPLICATION_MASK) == 0 ||
+       !emulator->selected_secondary_application ||
+       dfc_emulator_native_authentication_active(emulator))
+        return false;
+    switch(buffer[0]) {
+    case DFC_CMD_CREATE_STD_DATA_FILE:
+    case DFC_CMD_CREATE_BACKUP_DATA_FILE:
+    case DFC_CMD_CREATE_VALUE_FILE:
+    case DFC_CMD_CREATE_LINEAR_RECORD_FILE:
+    case DFC_CMD_CREATE_CYCLIC_RECORD_FILE:
+    case DFC_CMD_DELETE_FILE:
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool dispatch_in_second_application(
+    DfcEmulator* emulator,
+    const uint8_t* buffer,
+    size_t buffer_len,
+    DfcByteBuf* tx_buffer,
+    void* context) {
+    uint8_t command[DFC_LONGEST_FILE_CREATION];
+    if(buffer_len > sizeof(command)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
+        return true;
+    }
+    memcpy(command, buffer, buffer_len);
+    command[1] &= (uint8_t)~DFC_FILE_SECOND_APPLICATION_MASK;
+    const size_t first = emulator->selected_app_index;
+    emulator->selected_app_index = emulator->selected_secondary_app_index;
+    emulator->in_second_application = true;
+    const bool handled =
+        dispatch_native_command(emulator, command, buffer_len, tx_buffer, context);
+    emulator->in_second_application = false;
+    emulator->selected_app_index = first;
+    return handled;
+}
+
 bool dfc_emulator_handle_command(
     DfcEmulator* emulator,
     const uint8_t* buffer,
@@ -2139,7 +2353,11 @@ bool dfc_emulator_handle_command(
     // alternate opcode is handed over in it). Take the command code first and
     // never read `buffer` again after the dispatch.
     const uint8_t command_byte = buffer_len > 0 ? buffer[0] : 0;
-    if(!dispatch_native_command(emulator, buffer, buffer_len, tx_buffer, context)) {
+    const bool handled =
+        manages_second_application(emulator, buffer, buffer_len) ?
+            dispatch_in_second_application(emulator, buffer, buffer_len, tx_buffer, context) :
+            dispatch_native_command(emulator, buffer, buffer_len, tx_buffer, context);
+    if(!handled) {
 #if DFC_ENABLE_TRANSACTION_MAC
         dfc_secure_wipe(transaction_mac_prior_iv, sizeof(transaction_mac_prior_iv));
 #endif
@@ -2263,6 +2481,11 @@ DfcEv2CommandSecurity dfc_emulator_ev2_prepare_secured_command(
     return security;
 }
 
+static bool ev2_command_is_refused(DfcEv2CommandSecurity security) {
+    return security == DfcEv2CommandInvalid || security == DfcEv2CommandWrongLength ||
+           security == DfcEv2CommandUnexpected;
+}
+
 bool dfc_emulator_ev2_execute_prepared_command(
     DfcEmulator* emulator,
     DfcEv2CommandSecurity security,
@@ -2272,12 +2495,13 @@ bool dfc_emulator_ev2_execute_prepared_command(
     DfcByteBuf* native_response,
     bool* handled) {
     if(handled) *handled = true;
-    if(security == DfcEv2CommandInvalid || security == DfcEv2CommandWrongLength) {
+    if(ev2_command_is_refused(security)) {
         dfc_emulator_reset_session(emulator);
         dfc_bytebuf_append_byte(
             native_response,
-            security == DfcEv2CommandInvalid ? DFC_STATUS_INTEGRITY_ERROR :
-                                               DFC_STATUS_LENGTH_ERROR);
+            security == DfcEv2CommandInvalid     ? DFC_STATUS_INTEGRITY_ERROR :
+            security == DfcEv2CommandWrongLength ? DFC_STATUS_LENGTH_ERROR :
+                                                   DFC_STATUS_UNEXPECTED_COMMAND);
         return true;
     }
 
@@ -2368,7 +2592,7 @@ bool dfc_emulator_handle_command_secured(
         clear_capacity,
         &clear_command_len,
         reassembled);
-    if(security == DfcEv2CommandInvalid || security == DfcEv2CommandWrongLength) {
+    if(ev2_command_is_refused(security)) {
         handled = dfc_emulator_ev2_execute_prepared_command(
             emulator, security, clear_command, clear_command_len, reassembled, tx_buffer, &handled);
         goto cleanup;

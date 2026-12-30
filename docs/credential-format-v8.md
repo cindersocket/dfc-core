@@ -39,8 +39,11 @@ not know is reported as unsupported, together with its value.
 
 ## DESFire cards
 
-Four things differ from version 7:
+Five things differ from version 7:
 
+- `Card Production Data` holds the seven octets that end the answer to GetVersion: the
+  batch, and the week and year of production. In text it is the last of the `Card` lines.
+  In binary it is field `89` of component `A1`. Without it the card reports a fixed value.
 - `PICC Default Key` is the key that new applications start with: 24 octets of key
   and one of key version. In text it follows `PICC Format Disabled`. In binary it is
   field `91` of component `A2`. The factory default, all zero, is

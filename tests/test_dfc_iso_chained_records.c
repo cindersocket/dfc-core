@@ -536,7 +536,8 @@ static MunitResult test_reader_round_trip_variants(const MunitParameter params[]
 }
 
 static void activate_iso_dep(Fixture* fixture) {
-    const uint8_t rats[] = {0xE0, 0x80};
+    // These reads fill the reader's frame, so a small one is needed to see a chain.
+    const uint8_t rats[] = {0xE0, 0x50};
     uint8_t response[DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE];
     size_t response_len = 0;
     munit_assert_int(

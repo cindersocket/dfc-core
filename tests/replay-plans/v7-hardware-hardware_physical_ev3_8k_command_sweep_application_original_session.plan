@@ -9,9 +9,6 @@ step exchange 90CD0000070100E0EE20000000 9100
 step exchange 90CC0000110300E0EE00000000E8030000640000000100 9100
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 9000000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 9001000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
@@ -39,13 +36,7 @@ step exchange 905A000003F1C00100 9100
 step exchange 9009000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 900A000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 900B000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 900C000000 917E
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 900D000000 911C
@@ -87,13 +78,7 @@ step exchange 905A000003F1C00100 9100
 step exchange 9019000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 901A000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 901B000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 901C000000 917E
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 901D000000 911C
@@ -186,15 +171,6 @@ step exchange 905A000003F1C00100 9100
 step exchange 903A000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 903B000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 903C000000 910C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 903D000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 903E000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
@@ -214,9 +190,6 @@ step exchange 9043000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 9044000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 9045000000 0F029100
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 9046000000 911C
@@ -252,25 +225,10 @@ step exchange 905A000003F1C00100 9100
 step exchange 9050000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 9051000000 91AE
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 9052000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 9053000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 9054000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 9055000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 9056000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 9057000000 917E
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 9058000000 911C
@@ -279,13 +237,7 @@ step exchange 905A000003F1C00100 9100
 step exchange 9059000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 905A000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 905B000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 905C000000 917E
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 905D000000 911C
@@ -294,22 +246,10 @@ step exchange 905A000003F1C00100 9100
 step exchange 905E000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 905F000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 9060000000 04010233001A0591AF
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 9061000000 91F0
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 9062000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 9063000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 9064000000 917E
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 9065000000 911C
@@ -324,31 +264,10 @@ step exchange 905A000003F1C00100 9100
 step exchange 9068000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 9069000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 906A000000 919D
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 906B000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 906C000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 906D000000 919D
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 906E000000 401F009100
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 906F000000 01039100
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 9070000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 9071000000 917E
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 9072000000 911C
@@ -366,9 +285,6 @@ step exchange 905A000003F1C00100 9100
 step exchange 9076000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 9077000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 9078000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
@@ -379,9 +295,6 @@ step exchange 907A000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 907B000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 907C000000 910C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 907D000000 911C
@@ -426,13 +339,7 @@ step exchange 905A000003F1C00100 9100
 step exchange 908A000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 908B000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 908C000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 908D000000 917E
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 908E000000 911C
@@ -510,31 +417,16 @@ step exchange 905A000003F1C00100 9100
 step exchange 90A6000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 90A7000000 910C
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 90A8000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90A9000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 90AA000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90AB000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 90AC000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 90AD000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 90AE000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90AF000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90B0000000 911C
@@ -567,16 +459,7 @@ step exchange 905A000003F1C00100 9100
 step exchange 90B9000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 90BA000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90BB000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 90BC000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90BD000000 917E
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90BE000000 911C
@@ -585,49 +468,13 @@ step exchange 905A000003F1C00100 9100
 step exchange 90BF000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 90C0000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90C1000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 90C2000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90C3000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 90C4000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 90C5000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90C6000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90C7000000 910C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90C8000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90C9000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90CA000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90CB000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90CC000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90CD000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90CE000000 917E
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90CF000000 911C
@@ -663,22 +510,10 @@ step exchange 905A000003F1C00100 9100
 step exchange 90D9000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 90DA000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90DB000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90DC000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 90DD000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90DE000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90DF000000 917E
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90E0000000 911C
@@ -714,40 +549,22 @@ step exchange 905A000003F1C00100 9100
 step exchange 90EA000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 90EB000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 90EC000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90ED000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 90EE000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 90EF000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
-step exchange 90F0000000 910B
-step scan
-step exchange 905A000003F1C00100 9100
 step exchange 90F1000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90F2000000 910C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90F3000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90F4000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90F5000000 917E
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90F6000000 917E
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90F7000000 911C
@@ -763,12 +580,6 @@ step exchange 90FA000000 911C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90FB000000 911C
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90FC000000 91AE
-step scan
-step exchange 905A000003F1C00100 9100
-step exchange 90FD000000 910C
 step scan
 step exchange 905A000003F1C00100 9100
 step exchange 90FE000000 911C

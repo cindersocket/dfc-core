@@ -128,6 +128,8 @@ typedef struct {
 
     DfcEmulatorSelectedApplication selected_application;
     bool selected_secondary_application;
+    // The command at hand creates or deletes a file of the second one.
+    bool in_second_application;
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
     bool transaction_snapshot_has_secondary;
 #endif
@@ -154,9 +156,11 @@ typedef struct {
     bool ev2_plain_answer_pending;
     bool ev2_authentication_pending;
     bool ev2_authentication_non_first;
+    bool ev2_originality_login;
     bool ev2_session_active;
     bool ev2_retire_after_response;
-    bool ev2_select_picc_after_response;
+    // A NonFirst login that failed may be tried again.
+    bool ev2_non_first_failed;
     uint8_t ev2_authenticated_key_no;
     uint8_t ev2_pending_authenticated_key_no;
     uint8_t ev2_transaction_identifier[DFC_EV2_TRANSACTION_IDENTIFIER_LENGTH];

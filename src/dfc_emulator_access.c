@@ -16,7 +16,10 @@ bool dfc_emulator_access_nibble_allows(const DfcEmulator* emulator, uint8_t nibb
     return dfc_emulator_is_authenticated_with_key(emulator, nibble);
 }
 
+// The second right of a transaction MAC file belongs to CommitReaderID and does not open it for
+// reading (hardware_physical_ev3_8k_pm3_recovery_reader_plain.vec).
 static bool file_access_nibbles(
+    const DfcFile* file,
     uint16_t access_rights,
     DfcFileAccess access,
     uint8_t* primary,
@@ -25,7 +28,8 @@ static bool file_access_nibbles(
     switch(access) {
     case DfcFileAccessRead:
         *primary = dfc_access_nibble(access_rights, 12);
-        *alternate = dfc_access_nibble(access_rights, 4);
+        if(file->type != DFC_FILE_TYPE_TRANSACTION_MAC)
+            *alternate = dfc_access_nibble(access_rights, 4);
         break;
     case DfcFileAccessWrite:
         *primary = dfc_access_nibble(access_rights, 8);
@@ -53,14 +57,15 @@ bool dfc_emulator_file_access_allowed(
                                  file->app_index == emulator->selected_secondary_app_index ?
                              0x80u :
                              0;
-    if(!file_access_nibbles(file->access_rights, access, &primary, &alternate)) return false;
+    if(!file_access_nibbles(file, file->access_rights, access, &primary, &alternate)) return false;
     if(dfc_emulator_access_nibble_allows(
            emulator, primary < DFC_ACCESS_FREE ? (uint8_t)(primary | key_prefix) : primary) ||
        dfc_emulator_access_nibble_allows(
            emulator, alternate < DFC_ACCESS_FREE ? (uint8_t)(alternate | key_prefix) : alternate))
         return true;
     for(size_t i = 0; i < file->additional_access_rights_count; i++) {
-        if(!file_access_nibbles(file->additional_access_rights[i], access, &primary, &alternate))
+        if(!file_access_nibbles(
+               file, file->additional_access_rights[i], access, &primary, &alternate))
             return false;
         if(dfc_emulator_access_nibble_allows(
                emulator, primary < DFC_ACCESS_FREE ? (uint8_t)(primary | key_prefix) : primary) ||
@@ -121,10 +126,11 @@ uint8_t dfc_emulator_file_effective_comm_settings_for_rights(
 bool dfc_emulator_file_access_is_free(const DfcFile* file, DfcFileAccess access) {
     uint8_t primary;
     uint8_t alternate;
-    if(!file_access_nibbles(file->access_rights, access, &primary, &alternate)) return false;
+    if(!file_access_nibbles(file, file->access_rights, access, &primary, &alternate)) return false;
     if(primary == DFC_ACCESS_FREE || alternate == DFC_ACCESS_FREE) return true;
     for(size_t i = 0; i < file->additional_access_rights_count; i++) {
-        if(!file_access_nibbles(file->additional_access_rights[i], access, &primary, &alternate))
+        if(!file_access_nibbles(
+               file, file->additional_access_rights[i], access, &primary, &alternate))
             return false;
         if(primary == DFC_ACCESS_FREE || alternate == DFC_ACCESS_FREE) return true;
     }
@@ -136,7 +142,7 @@ bool dfc_emulator_file_access_can_authenticate(const DfcFile* file, DfcFileAcces
     uint8_t alternate;
     for(size_t set = 0; set <= file->additional_access_rights_count; set++) {
         uint16_t rights = set == 0 ? file->access_rights : file->additional_access_rights[set - 1];
-        if(!file_access_nibbles(rights, access, &primary, &alternate)) return false;
+        if(!file_access_nibbles(file, rights, access, &primary, &alternate)) return false;
         if(primary < DFC_ACCESS_FREE || alternate < DFC_ACCESS_FREE) return true;
     }
     return false;
@@ -167,7 +173,8 @@ uint8_t dfc_emulator_file_effective_comm_settings(
                              0;
     for(size_t set = 0; set <= file->additional_access_rights_count; set++) {
         uint16_t rights = set == 0 ? file->access_rights : file->additional_access_rights[set - 1];
-        if(!file_access_nibbles(rights, access, &primary, &alternate)) return configured_comm;
+        if(!file_access_nibbles(file, rights, access, &primary, &alternate))
+            return configured_comm;
         free_access = free_access || primary == DFC_ACCESS_FREE || alternate == DFC_ACCESS_FREE;
         authenticated_access =
             authenticated_access ||

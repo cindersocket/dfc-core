@@ -70,14 +70,32 @@ MIFARE_SOURCES = (
 # Each *_reader.c is empty until an app sets DFC_ENABLE_READER.
 MIFARE_PLUGINS = {
     # An app emulates whatever card was saved, so these build the clones too.
-    "classic": (("CLASSIC", "MINI", "CLASSIC_CLONES", "GEN1A"), (), ("src/dfc_crypto1.c", "src/dfc_mfc.c", "src/dfc_mfc_reader.c")),
+    "classic": (
+        ("CLASSIC", "MINI", "CLASSIC_CLONES", "GEN1A"),
+        (),
+        ("src/dfc_crypto1.c", "src/dfc_mfc.c", "src/dfc_mfc_reader.c"),
+    ),
     "gen4": (
         ("GEN4",),
         ("DES",),
-        ("src/dfc_crypto1.c", "src/dfc_gen4.c", "src/dfc_gen4_reader.c", "src/dfc_mfc.c", "src/dfc_mfc_reader.c"),
+        (
+            "src/dfc_crypto1.c",
+            "src/dfc_gen4.c",
+            "src/dfc_gen4_reader.c",
+            "src/dfc_mfc.c",
+            "src/dfc_mfc_reader.c",
+        ),
     ),
-    "ultralight": (("ULTRALIGHT", "ULTRALIGHT_EV1", "ULTRALIGHT_CLONES"), (), ("src/dfc_mfu.c", "src/dfc_mfu_reader.c")),
-    "ultralight_c": (("ULTRALIGHT_C", "ULTRALIGHT_CLONES"), ("DES",), ("src/dfc_mfu.c", "src/dfc_mfu_reader.c")),
+    "ultralight": (
+        ("ULTRALIGHT", "ULTRALIGHT_EV1", "ULTRALIGHT_CLONES"),
+        (),
+        ("src/dfc_mfu.c", "src/dfc_mfu_reader.c"),
+    ),
+    "ultralight_c": (
+        ("ULTRALIGHT_C", "ULTRALIGHT_CLONES"),
+        ("DES",),
+        ("src/dfc_mfu.c", "src/dfc_mfu_reader.c"),
+    ),
     "ultralight_aes": (("ULTRALIGHT_AES",), ("AES",), ("src/dfc_mfu.c", "src/dfc_mfu_reader.c")),
     "plus": (
         ("PLUS",),

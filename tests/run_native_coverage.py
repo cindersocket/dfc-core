@@ -201,9 +201,9 @@ def ratcheted_minimums(
                 configured[mode][category],
                 math.floor(metrics[mode][category]["percent"] * 10) / 10,
             )
-            for category in categories
+            for category in configured[mode]
         }
-        for mode, categories in configured.items()
+        for mode in configured
     }
 
 

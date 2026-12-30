@@ -326,9 +326,9 @@ static MunitResult
     prepare_delegated_fixture(&fixture);
     authenticate_legacy(&fixture, 0, zero_key);
     DfcApplication target_before = fixture.credential.apps[0];
-    target_before.delegated_free_blocks =
-        target_before.delegated_quota_limit - DFC_APPLICATION_GENERAL_OVERHEAD_BLOCKS -
-        DFC_DELEGATED_APPLICATION_OVERHEAD_BLOCKS - DFC_KEY_STORAGE_INDEX_BLOCKS - 1;
+    target_before.delegated_free_blocks = target_before.delegated_quota_limit -
+                                          DFC_APPLICATION_GENERAL_OVERHEAD_BLOCKS -
+                                          DFC_DELEGATED_APPLICATION_OVERHEAD_BLOCKS - 2;
     DfcApplication other_before = fixture.credential.apps[1];
     size_t old_pool_used = fixture.credential.file_pool_used;
 

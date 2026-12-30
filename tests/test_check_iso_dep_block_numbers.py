@@ -96,6 +96,16 @@ class BlockNumberModelTests(unittest.TestCase):
         self.assert_rejected("frame-exchange F201 => F201\n", "only DESELECT")
         self.assertEqual(violations("frame-exchange C2 => C2\n"), [])
 
+    def test_an_ev3_answers_s_parameters_without_counting_it(self) -> None:
+        ev3 = "picc-generation: EV3\n"
+        answer = "frame-exchange F0906E000000 => F0A00DA20B80020F0081020F00820100\n"
+        self.assertEqual(violations(ev3 + answer + "frame-exchange 0200 => 0200\n"), [])
+        self.assert_rejected(ev3 + "frame-exchange F000 => 02\n", "S(PARAMETERS)")
+        # Only measured on an EV3, and only right after RATS.
+        self.assert_rejected(answer, "only DESELECT")
+        self.assert_rejected("picc-generation: EV1\n" + answer, "only DESELECT")
+        self.assert_rejected(ev3 + "frame-exchange 0200 => 0200\n" + answer, "only DESELECT")
+
     def test_a_silent_deselect_does_not_end_checking(self) -> None:
         # A DESELECT with the wrong CID is ignored, so the card is still active and
         # the numbers after it must still be right.

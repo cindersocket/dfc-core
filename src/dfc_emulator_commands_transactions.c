@@ -69,15 +69,26 @@ static bool transaction_mac_publish_candidate(
     return result == TransactionMacUpdateOk;
 }
 
+// Of two selected applications one can have a transaction MAC. It covers the files of that
+// application only (hardware_physical_ev3_8k_pm3_tmac_dual_primary_plain.vec).
+static bool transaction_mac_covers(const DfcEmulator* emulator, uint8_t file_selector) {
+    const DfcFile* file = transaction_mac_file_const(emulator);
+    if(!file) return false;
+    const bool secondary = emulator->selected_secondary_application &&
+                           (file_selector & 0x80u) != 0;
+    return file->app_index ==
+           (secondary ? emulator->selected_secondary_app_index : emulator->selected_app_index);
+}
+
 bool dfc_emulator_command_transaction_mac_add_data(
     DfcEmulator* emulator,
     uint8_t command,
-    uint8_t file_number,
+    uint8_t file_selector,
     uint32_t offset,
     uint32_t length,
     const uint8_t* data,
     size_t data_length) {
-    if(!transaction_mac_file(emulator)) return true;
+    if(!transaction_mac_covers(emulator, file_selector)) return true;
     DfcTransactionMacAccumulator candidate;
     TransactionMacUpdateResult result = transaction_mac_candidate(emulator, &candidate);
     if(result != TransactionMacUpdateOk) {
@@ -87,7 +98,7 @@ bool dfc_emulator_command_transaction_mac_add_data(
     if(offset > 0xFFFFFFu || length > 0xFFFFFFu || (data_length && !data))
         result = TransactionMacUpdateTerminal;
     else if(!dfc_transaction_mac_accumulator_add_data(
-                &candidate, command, file_number, offset, length, data, data_length))
+                &candidate, command, file_selector, offset, length, data, data_length))
         result = TransactionMacUpdateCryptoFailed;
     return transaction_mac_publish_candidate(emulator, &candidate, result);
 }
@@ -95,11 +106,11 @@ bool dfc_emulator_command_transaction_mac_add_data(
 bool dfc_emulator_command_transaction_mac_add_zero_data(
     DfcEmulator* emulator,
     uint8_t command,
-    uint8_t file_number,
+    uint8_t file_selector,
     uint32_t offset,
     uint32_t length,
     size_t data_length) {
-    if(!transaction_mac_file(emulator)) return true;
+    if(!transaction_mac_covers(emulator, file_selector)) return true;
     DfcTransactionMacAccumulator candidate;
     TransactionMacUpdateResult result = transaction_mac_candidate(emulator, &candidate);
     if(result != TransactionMacUpdateOk) {
@@ -108,7 +119,7 @@ bool dfc_emulator_command_transaction_mac_add_zero_data(
     }
     if(offset > 0xFFFFFFu || length > 0xFFFFFFu ||
        !dfc_transaction_mac_accumulator_add_zero_data(
-           &candidate, command, file_number, offset, length, data_length))
+           &candidate, command, file_selector, offset, length, data_length))
         result = TransactionMacUpdateCryptoFailed;
     return transaction_mac_publish_candidate(emulator, &candidate, result);
 }
@@ -116,13 +127,13 @@ bool dfc_emulator_command_transaction_mac_add_zero_data(
 bool dfc_emulator_command_transaction_mac_add_record_update(
     DfcEmulator* emulator,
     uint8_t command,
-    uint8_t file_number,
+    uint8_t file_selector,
     uint32_t record_number,
     uint32_t offset,
     uint32_t length,
     const uint8_t* data,
     size_t data_length) {
-    if(!transaction_mac_file(emulator)) return true;
+    if(!transaction_mac_covers(emulator, file_selector)) return true;
     DfcTransactionMacAccumulator candidate;
     TransactionMacUpdateResult result = transaction_mac_candidate(emulator, &candidate);
     if(result != TransactionMacUpdateOk) {
@@ -133,7 +144,14 @@ bool dfc_emulator_command_transaction_mac_add_record_update(
        (data_length && !data))
         result = TransactionMacUpdateTerminal;
     else if(!dfc_transaction_mac_accumulator_add_record_update(
-                &candidate, command, file_number, record_number, offset, length, data, data_length))
+                &candidate,
+                command,
+                file_selector,
+                record_number,
+                offset,
+                length,
+                data,
+                data_length))
         result = TransactionMacUpdateCryptoFailed;
     return transaction_mac_publish_candidate(emulator, &candidate, result);
 }
@@ -149,9 +167,9 @@ bool dfc_emulator_command_transaction_mac_can_add_record_update(
 bool dfc_emulator_command_transaction_mac_add_value(
     DfcEmulator* emulator,
     uint8_t command,
-    uint8_t file_number,
+    uint8_t file_selector,
     const uint8_t value[4]) {
-    if(!transaction_mac_file(emulator)) return true;
+    if(!transaction_mac_covers(emulator, file_selector)) return true;
     DfcTransactionMacAccumulator candidate;
     TransactionMacUpdateResult result = transaction_mac_candidate(emulator, &candidate);
     if(result != TransactionMacUpdateOk) {
@@ -160,22 +178,22 @@ bool dfc_emulator_command_transaction_mac_add_value(
     }
     if(!value)
         result = TransactionMacUpdateTerminal;
-    else if(!dfc_transaction_mac_accumulator_add_value(&candidate, command, file_number, value))
+    else if(!dfc_transaction_mac_accumulator_add_value(&candidate, command, file_selector, value))
         result = TransactionMacUpdateCryptoFailed;
     return transaction_mac_publish_candidate(emulator, &candidate, result);
 }
 
 bool dfc_emulator_command_transaction_mac_add_clear_record(
     DfcEmulator* emulator,
-    uint8_t file_number) {
-    if(!transaction_mac_file(emulator)) return true;
+    uint8_t file_selector) {
+    if(!transaction_mac_covers(emulator, file_selector)) return true;
     DfcTransactionMacAccumulator candidate;
     TransactionMacUpdateResult result = transaction_mac_candidate(emulator, &candidate);
     if(result != TransactionMacUpdateOk) {
         emulator->transaction_mac_retryable_failure = result == TransactionMacUpdateCryptoFailed;
         return false;
     }
-    if(!dfc_transaction_mac_accumulator_add_clear_record(&candidate, file_number))
+    if(!dfc_transaction_mac_accumulator_add_clear_record(&candidate, file_selector))
         result = TransactionMacUpdateCryptoFailed;
     return transaction_mac_publish_candidate(emulator, &candidate, result);
 }
@@ -806,14 +824,22 @@ void dfc_emulator_command_commit_transaction(
 #endif
     bool changed = false;
 #if DFC_ENABLE_TRANSACTION_MAC
+    DfcFile* transaction_file = transaction_mac_file(emulator);
+    // With two applications selected, the MAC needs a change in the one that has it.
+    bool mac_covers_a_change = !emulator->selected_secondary_application;
     if(emulator->transaction_mac.has_pending) changed = true;
 #endif
     for(size_t i = 0; i < emulator->credential->num_files; i++) {
         DfcFile* file = &emulator->credential->files[i];
         if(!dfc_emulator_app_is_selected(emulator, file->app_index)) continue;
         if((file->type == DFC_FILE_TYPE_VALUE && file->state.value.pending) ||
-           file->transaction_pending)
+           file->transaction_pending) {
             changed = true;
+#if DFC_ENABLE_TRANSACTION_MAC
+            if(transaction_file && file->app_index == transaction_file->app_index)
+                mac_covers_a_change = true;
+#endif
+        }
     }
 
     if(!changed) {
@@ -822,7 +848,13 @@ void dfc_emulator_command_commit_transaction(
     }
 
 #if DFC_ENABLE_TRANSACTION_MAC
-    DfcFile* transaction_file = transaction_mac_file(emulator);
+    if(!mac_covers_a_change) {
+        if(return_transaction_mac) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+            return;
+        }
+        transaction_file = NULL;
+    }
     uint8_t mac[DFC_WIRE_MAC_LENGTH] = {0};
     uint32_t next_counter = 0;
     if(transaction_file) {

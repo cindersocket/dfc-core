@@ -104,6 +104,9 @@ static const DfcCommandLength ev2_commands[] = {
     {DFC_CMD_CREDIT, 5, 5},
     {DFC_CMD_AUTHENTICATE_ISO, 1, 1},
     {DFC_CMD_LIMITED_CREDIT, 5, 5},
+    // Of these two only the bare command is refused for its length before its place.
+    {DFC_CMD_GET_FILE_COUNTERS, 1, DFC_COMMAND_ANY_LENGTH},
+    {DFC_CMD_CREATE_TRANSACTION_MAC_FILE, 1, DFC_COMMAND_ANY_LENGTH},
     {DFC_CMD_WRITE_RECORD, 7, DFC_COMMAND_ANY_LENGTH},
     {DFC_CMD_WRITE_RECORD_ISO, 7, DFC_COMMAND_ANY_LENGTH},
     {DFC_CMD_WRITE_DATA, 7, DFC_COMMAND_ANY_LENGTH},

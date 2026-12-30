@@ -72,8 +72,7 @@ class BuildConfigGateTests(unittest.TestCase):
 
         for clone, card in MIFARE_CLONES.items():
             self.assertIn(
-                f'"DFC_ENABLE_DESFIRE=0;DFC_ENABLE_MIFARE_{card}=1;'
-                f'DFC_ENABLE_MIFARE_{clone}=1"',
+                f'"DFC_ENABLE_DESFIRE=0;DFC_ENABLE_MIFARE_{card}=1;DFC_ENABLE_MIFARE_{clone}=1"',
                 matrix,
             )
 

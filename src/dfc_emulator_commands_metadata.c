@@ -77,8 +77,10 @@ void dfc_emulator_command_get_version(DfcEmulator* emulator, DfcByteBuf* tx_buff
 }
 
 void dfc_emulator_command_get_version_continuation(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
-    static const uint8_t production_legacy[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x24};
-    static const uint8_t production_ev3[] = {0x00, 0x00, 0x00, '0', '0', 0x01, 0x24};
+    static const uint8_t production_legacy[DFC_PRODUCTION_DATA_LENGTH] = {
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x24};
+    static const uint8_t production_ev3[DFC_PRODUCTION_DATA_LENGTH] = {
+        0x00, 0x00, 0x00, '0', '0', 0x01, 0x24};
 
     if(emulator->get_version_frame == 1) {
         uint8_t default_version[7];
@@ -107,10 +109,11 @@ void dfc_emulator_command_get_version_continuation(DfcEmulator* emulator, DfcByt
         } else {
             dfc_bytebuf_append_bytes(tx_buffer, emulator->credential->uid, DFC_DESFIRE_UID_LEN);
         }
-        const uint8_t* production = emulator->credential->card.generation == DfcGenerationEv3 ?
-                                        production_ev3 :
-                                        production_legacy;
-        dfc_bytebuf_append_bytes(tx_buffer, production, sizeof(production_legacy));
+        const DfcCard* card = &emulator->credential->card;
+        const uint8_t* production = card->has_production_data            ? card->production_data :
+                                    card->generation == DfcGenerationEv3 ? production_ev3 :
+                                                                           production_legacy;
+        dfc_bytebuf_append_bytes(tx_buffer, production, DFC_PRODUCTION_DATA_LENGTH);
         return;
     }
 
@@ -133,6 +136,12 @@ void dfc_emulator_command_read_signature(
     }
     if(buffer[1] != 0) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_NO_CHANGES);
+        return;
+    }
+    // hardware_physical_ev3_8k_pm3_ridvc_open80_signature.vec
+    if(emulator->credential->picc_random_id &&
+       !dfc_emulator_command_secure_session_open(emulator)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_UNEXPECTED_COMMAND);
         return;
     }
     if(!emulator->credential->picc_has_static_signature) {

@@ -65,6 +65,8 @@ static bool logged_in(const Bench* bench) {
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
 
 // EV3 has two more keys at card level, and says so (hardware_physical_ev3_8k_ev2_picc_level.vec).
+// With its four originality keys it starts a login that nothing completes
+// (hardware_physical_ev3_4k_originality-ev2-first.vec).
 static MunitResult test_missing_card_keys(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -75,10 +77,19 @@ static MunitResult test_missing_card_keys(const MunitParameter params[], void* d
             // Both have keys 10 to 12, for delegated applications, not yet enabled.
             bool refused = (key >= 0x10 && key <= 0x12) ||
                            (generation == DfcGenerationEv3 && (key == 0x18 || key == 0x19));
+            const bool originality = generation == DfcGenerationEv3 && key <= 4;
             munit_assert_uint8(
                 SEND(&bench, 0x90, 0x71, 0, 0, 2, key, 0, 0),
                 ==,
-                refused ? DFC_STATUS_PERMISSION_DENIED : DFC_STATUS_NO_SUCH_KEY);
+                originality ? DFC_CMD_ADDITIONAL_FRAME :
+                refused     ? DFC_STATUS_PERMISSION_DENIED :
+                              DFC_STATUS_NO_SUCH_KEY);
+            if(originality) {
+                uint8_t answer[6 + 32] = {0x90, DFC_CMD_ADDITIONAL_FRAME, 0, 0, 32};
+                munit_assert_uint8(
+                    send(&bench, answer, sizeof(answer)), ==, DFC_STATUS_AUTHENTICATION_ERR);
+                munit_assert_false(logged_in(&bench));
+            }
             bench_close(&bench);
         }
     }

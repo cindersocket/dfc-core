@@ -69,9 +69,10 @@ class MakefileContractTests(unittest.TestCase):
             text,
         )
         self.assertIn(
-            "./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --reader-minimum $(READER_MINIMUM) "
+            "./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --include-nonreplayable "
+            "--notes $(REPLAY_NOTES) --reader-minimum $(READER_MINIMUM) "
             "$(DFC_FULL_CAPACITY_VECTORS)",
-            text,
+            text.replace("\\\n\t\t", ""),
         )
 
     def test_every_vector_directory_is_replayed(self) -> None:

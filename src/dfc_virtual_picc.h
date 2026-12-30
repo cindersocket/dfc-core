@@ -57,6 +57,9 @@ typedef struct {
     // Reader frame budget after PCB and CRC, before CID and the card's INF cap.
     // Set by RATS; zero means the default (DFC_ISO_DEP_MAX_INF).
     uint8_t iso_dep_max_inf;
+    // The reader's budget alone, and whether the answer being sent may fill it.
+    uint8_t iso_dep_reader_max_inf;
+    bool pending_response_reader_frame;
     uint8_t expected_pcd_sequence;
     uint8_t picc_sequence;
     // Native command capacity plus wrapped APDU header and Le.

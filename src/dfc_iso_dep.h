@@ -10,6 +10,7 @@
 #define DFC_ISO_DEP_I_BLOCK_FIXED_MASK 0xE2
 #define DFC_ISO_DEP_R_BLOCK            0xA2
 #define DFC_ISO_DEP_S_BLOCK            0xC2
+#define DFC_ISO_DEP_S_PARAMETERS       0xF0
 #define DFC_ISO_DEP_PPS                0xD0
 #define DFC_ISO_DEP_PPS0               0x11
 #define DFC_ISO_DEP_R_NAK              0x10

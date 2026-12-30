@@ -212,11 +212,20 @@ DfcEv2CommandSecurity dfc_ev2_prepare_command(
         *clear_len = command_len;
         return DfcEv2CommandPlain;
     }
+    // With a random UID the signature would give the card away, so it needs the MAC of a login.
+    if(command[0] == DFC_CMD_READ_SIGNATURE && command_len == 2 &&
+       emulator->credential->picc_random_id)
+        return DfcEv2CommandUnexpected;
     // A card finds a missing file before it looks at the MAC, and a command too short for
     // its data and a MAC before it computes one (hardware_physical_ev3_8k_ev2_session_errors.vec).
     if(dfc_ev2_command_has(&metadata, DfcEv2CommandTargetsFile) && command_len > 1 &&
        emulator->selected_application == DfcEmulatorSelectedApplicationApp &&
        !target_file(emulator, command, command_len)) {
+        // Without the MAC, whose length is not that of a plain command
+        // (hardware_physical_ev3_8k_pm3_record_access_cyclic_enc.vec).
+        const DfcCommandLength* plain = dfc_ev2_command_length(command[0]);
+        if(plain && command_len >= 1 + (size_t)plain->shortest + DFC_WIRE_MAC_LENGTH)
+            command_len -= DFC_WIRE_MAC_LENGTH;
         if(command_len > clear_capacity) return DfcEv2CommandInvalid;
         memmove(clear_command, command, command_len);
         *clear_len = command_len;

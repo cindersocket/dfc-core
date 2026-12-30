@@ -3377,8 +3377,8 @@
     },
     {
       "path": "v6/synthetic/iso-dep-card-block-number-toggle.vec",
-      "sha256": "edae63e33e3c58701ebe3b7b2d0099a6a106ca1233f993e9facf337adaeff7c0",
-      "size": 3001,
+      "sha256": "3898060cc27d574ec87c609715383102e3a0af5cde6aa01fa811b3b119f271aa",
+      "size": 3203,
       "role": "emulator-vector",
       "metadata": {
         "name": "ISO-DEP card block number toggles on every transmitted block",

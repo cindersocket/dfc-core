@@ -70,8 +70,6 @@ step exchange 90AA0000011100 919D
 step scan
 step exchange 9071000002180000 919D
 step scan
-step exchange 90AA0000011800 919D
-step scan
 step exchange 9071000002200000 919D
 step scan
 step exchange 90AA0000012000 919D
