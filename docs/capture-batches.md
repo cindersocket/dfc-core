@@ -86,3 +86,11 @@ grep -l 'capture-batch: iso-write-2026-11-01' tests/vectors/desfire/v*/*/*.vec
     set-level rule as the native handlers.
   - `tests/test_dfc_der.c`, `tests/test_dfc_text.c`, `tests/test_dfc_model.c`: the byte they use
     as "invalid" is now `0x04`, and the model sweep expects modes 0-3 and bit 7 to be valid.
+
+## ev2-4k-20261229-08
+
+[Physical EV2 4K sessions](../tests/vectors/desfire/v7/hardware/ev2-4k-20261229-08/README.md)
+from 04456E02861690 cover allocation, transaction readbacks, chained
+writes and NFC file publication. The batch comprises the evidence
+directory and eight sibling hardware_physical_ev2_4k_04456e_*.vec files.
+Only vectors, evidence, documentation and manifest entries changed.
