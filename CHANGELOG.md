@@ -2,6 +2,11 @@
 
 ## 2.3.0 (Unreleased)
 
+- Set the octet that the emulated Classic card looked at when a selected card got a frame
+  of fewer than eight bits. The frame was dropped either way.
+- Load every broken credential fixture again with its one fault mended, so a file that is
+  refused for another reason no longer passes. Three fixtures were refused for another
+  reason and now carry only the fault they are named for.
 - Wrap the MIFARE card and reader in Python, Rust (feature `mifare`), .NET and Java. The
   published packages still carry no MIFARE cards.
 - Build a DESFire credential from values in Python (`Credential.from_model`) and read and
