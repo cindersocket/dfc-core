@@ -217,6 +217,7 @@ internal static unsafe class CredentialMarshaller
                         p.VirtualCardProximityMandatory != 0
                     )
                     : null,
+            ProximityMandatory = p.VirtualCardConfigured == 0 && p.VirtualCardProximityMandatory != 0,
             DamKeys =
                 p.HasDamKeys != 0
                     ? new DfcDamKeys(Copy(source->DamAuthKey, 16), Copy(source->DamMacKey, 16), Copy(source->DamEncryptionKey, 16))
@@ -634,6 +635,10 @@ internal static unsafe class CredentialMarshaller
                 p->VirtualCardAuthenticationMandatory = Flag(vc.AuthenticationMandatory);
                 p->VirtualCardProximityMandatory = Flag(vc.ProximityMandatory);
             }
+        }
+        else
+        {
+            p->VirtualCardProximityMandatory = Flag(picc.ProximityMandatory);
         }
 
         if (picc.DamKeys is { } dam)

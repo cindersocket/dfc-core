@@ -479,7 +479,7 @@ int32_t dfc_ffi_credential_set_picc(DfcFfiCredential* credential, const DfcFfiPi
         return DFC_FFI_INVALID_ARGUMENT;
     }
 #else
-    if(p->virtual_card_configured) return DfcDerUnsupported;
+    if(p->virtual_card_configured || p->virtual_card_proximity_mandatory) return DfcDerUnsupported;
 #endif
 #if !DFC_ENABLE_DELEGATED_APPLICATIONS
     if(p->has_dam_keys) return DfcDerUnsupported;
@@ -556,7 +556,6 @@ int32_t dfc_ffi_credential_set_picc(DfcFfiCredential* credential, const DfcFfiPi
             p->virtual_card_select_encryption_key,
             sizeof(c->virtual_card_select_encryption_key));
         c->virtual_card_authentication_mandatory = p->virtual_card_authentication_mandatory != 0;
-        c->virtual_card_proximity_mandatory = p->virtual_card_proximity_mandatory != 0;
     } else {
         c->virtual_card_installation_id_len = 0;
         memset(c->virtual_card_installation_id, 0, sizeof(c->virtual_card_installation_id));
@@ -570,8 +569,9 @@ int32_t dfc_ffi_credential_set_picc(DfcFfiCredential* credential, const DfcFfiPi
             0,
             sizeof(c->virtual_card_select_encryption_key));
         c->virtual_card_authentication_mandatory = false;
-        c->virtual_card_proximity_mandatory = false;
     }
+    // A card may require proximity without a virtual card.
+    c->virtual_card_proximity_mandatory = p->virtual_card_proximity_mandatory != 0;
 #endif
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     c->picc_has_dam_keys = p->has_dam_keys != 0;

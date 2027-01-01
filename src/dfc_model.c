@@ -248,7 +248,10 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
     has_ev2 = has_ev2 || c->picc_has_ev2_capabilities;
 #endif
 #if DFC_ENABLE_VIRTUAL_CARD
-    has_ev2 = has_ev2 || c->virtual_card_configured;
+    has_ev2 = has_ev2 || c->virtual_card_configured || c->virtual_card_proximity_mandatory;
+    // Only a virtual card can be selected with authentication.
+    if(c->virtual_card_authentication_mandatory && !c->virtual_card_configured)
+        return DfcDerMalformed;
     if(c->virtual_card_configured) {
         if(c->virtual_card_installation_id_len > DFC_VIRTUAL_CARD_MAX_INSTALLATION_ID_LENGTH ||
            !dfc_uid_length_is_valid(c->virtual_card_uid_len)) {
@@ -321,7 +324,8 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
 #if DFC_ENABLE_TRANSACTION_MAC
         if(f->type > DFC_FILE_TYPE_TRANSACTION_MAC) return DfcDerUnsupported;
 #else
-        if(f->type == DFC_FILE_TYPE_TRANSACTION_MAC || f->type > DFC_FILE_TYPE_CYCLIC_RECORD) return DfcDerUnsupported;
+        if(f->type == DFC_FILE_TYPE_TRANSACTION_MAC || f->type > DFC_FILE_TYPE_CYCLIC_RECORD)
+            return DfcDerUnsupported;
 #endif
         size_t key_count = f->app_index == DFC_FILE_OWNER_PICC ? c->picc_num_keys :
                                                                  c->apps[f->app_index].num_keys;

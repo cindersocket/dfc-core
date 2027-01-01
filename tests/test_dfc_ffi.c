@@ -1438,6 +1438,11 @@ int main(void) {
     for(size_t i = 0; i < sizeof(read_picc.virtual_card_select_encryption_key); i++)
         CHECK(read_picc.virtual_card_select_encryption_key[i] == 0);
     CHECK(!read_picc.virtual_card_authentication_mandatory);
+    // The card may still ask for proximity. That setting needs no virtual card.
+    CHECK(read_picc.virtual_card_proximity_mandatory);
+    update_picc.virtual_card_proximity_mandatory = 0;
+    CHECK(dfc_ffi_credential_set_picc(updated, &update_picc) == DFC_FFI_OK);
+    CHECK(dfc_ffi_credential_get_picc(updated, &read_picc) == DFC_FFI_OK);
     CHECK(!read_picc.virtual_card_proximity_mandatory);
     for(size_t i = 0; i < sizeof(read_picc.dam_auth_key); i++)
         CHECK(read_picc.dam_auth_key[i] == 0);

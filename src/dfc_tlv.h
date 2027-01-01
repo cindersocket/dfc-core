@@ -60,7 +60,7 @@ void dfc_tlv_put_constructed(DfcTlvWriter* w, uint8_t tag, DfcTlvBody fn, const 
 
 #if DFC_ENABLE_DER_DECODER
 
-#define DFC_TLV_FIELDS_MAX   20
+#define DFC_TLV_FIELDS_MAX   21
 #define DFC_TLV_FIELD_ABSENT UINT16_MAX // An offset no field can have
 
 typedef struct {

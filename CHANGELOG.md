@@ -2,6 +2,8 @@
 
 ## 2.3.0 (Unreleased)
 
+- Save that a card requires a proximity check when it has no virtual card. The setting was
+  lost, so a saved card answered readers it should have refused.
 - Accept a value file with an unused limited credit amount in `dfc_ffi_credential_add_file`.
   Every debit leaves one, and such a card could not be built again.
 - Let an application load the DESFire `.dfcb` codec and the engine one at a time. The

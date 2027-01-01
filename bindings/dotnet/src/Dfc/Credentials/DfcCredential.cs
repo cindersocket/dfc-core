@@ -175,6 +175,12 @@ public sealed record DfcPicc(
     /// <summary>Virtual card, when configured.</summary>
     public DfcVirtualCardConfiguration? VirtualCard { get; init; }
 
+    /// <summary>
+    /// Whether a card without a virtual card requires a proximity check. With one, the
+    /// setting is <see cref="DfcVirtualCardConfiguration.ProximityMandatory"/>.
+    /// </summary>
+    public bool ProximityMandatory { get; init; }
+
     /// <summary>Delegated-application management keys, when present.</summary>
     public DfcDamKeys? DamKeys { get; init; }
 }
