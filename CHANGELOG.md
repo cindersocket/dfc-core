@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Add card emulation for MIFARE Classic 1K/4K, Mini, Ultralight, Ultralight C,
+  Ultralight EV1, Ultralight AES and MIFARE Plus (levels 0, 1 and 3). Each has
+  its own `DFC_ENABLE_MIFARE_*` switch and all are off by default.
+- Add `DFC_ENABLE_DESFIRE`, on by default, so a build can leave DESFire out.
+- Add `dfc_mifare.h`, one interface for every enabled MIFARE card, and a flat
+  version in `dfc_ffi_mifare.h` with its own ABI number. `dfc_ffi.h` is
+  unchanged.
+- Replay the captured MIFARE sessions against the emulated cards, parity
+  included, and add a fuzzer for them (`make -C tests fuzz-mifare`).
+- Share the three-pass login, AES session MAC, ISO-DEP block helpers and basic
+  utilities between DESFire and the MIFARE cards. DESFire behavior is unchanged.
+
 ## 2.2.1 (2026-12-24)
 
 - Use tiny-crypto-c streaming AES and DES CMAC and shared secure wiping in the
@@ -20,14 +34,6 @@
   and capacity captures, plus repeated EV3 8 KiB lifecycle captures.
 - Update tiny-crypto-c to its v3.0.0 Flipper source package and use its shared
   AN10922 and CRC implementations in the Tiny backend.
-- Provide a source-only Flipper package with a FAM helper, keeping the
-  platform port and tiny-crypto-c in the consuming application.
-- Correct transaction timer thresholds and feature-gate handling, with
-  regression coverage for disabled features.
-- Decrypt reassembled EV2 commands in place so chained secure writes retain
-  their command buffer ownership.
-- Add configurable Tiny-Crypto AES and DES S-box modes and exercise their
-  combinations in CI.
 
 ## 2.1.0 (2026-12-04)
 
