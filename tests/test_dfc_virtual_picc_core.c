@@ -11,6 +11,13 @@ typedef struct {
     bool zeroed;
 } VirtualPiccFreeAudit;
 
+// A card is silent to frames that are longer than its ATS allows.
+static void announce_largest_frames(DfcCredential* credential) {
+    static const uint8_t ats[] = {0x06, 0x78, 0x77, 0x81, 0x02, 0x80};
+    memcpy(credential->picc_ats, ats, sizeof(ats));
+    credential->picc_ats_len = sizeof(ats);
+}
+
 static void observe_virtual_picc_free(const void* pointer, void* context) {
     VirtualPiccFreeAudit* audit = context;
     if(pointer != audit->target) return;
@@ -582,13 +589,13 @@ static MunitResult test_iso_command_aborts_incoming_native_write_chain(
     dfc_credential_copy_model(credential_before, &credential);
     const size_t emulator_allocations = dfc_host_allocation_count(DfcAllocEmulator);
     const size_t chain_allocations = dfc_host_allocation_count(DfcAllocCommandChain);
-    uint8_t first[6 + DFC_EV1_MAX_FRAME_PAYLOAD] = {0};
+    uint8_t first[6 + DFC_EV1_MAX_WRAPPED_DATA] = {0};
     first[0] = DFC_ISO7816_CLA_WRAPPER;
     first[1] = DFC_CMD_WRITE_DATA;
-    first[4] = DFC_EV1_MAX_FRAME_PAYLOAD;
+    first[4] = DFC_EV1_MAX_WRAPPED_DATA;
     first[5] = file->number;
     first[9] = 100;
-    for(size_t i = 0; i < 52; i++)
+    for(size_t i = 0; i < DFC_EV1_MAX_WRAPPED_DATA - 7; i++)
         first[12 + i] = (uint8_t)(i + 1);
     munit_assert_int(
         dfc_virtual_picc_iso_dep_exchange(
@@ -1439,6 +1446,7 @@ static MunitResult test_iso_dep_reader_chaining(const MunitParameter params[], v
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    announce_largest_frames(&credential);
     credential.card.generation = DfcGenerationEv3; // whose block rules these are
     DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
     DfcVirtualPiccActivation activation;
@@ -2041,8 +2049,7 @@ static MunitResult
     const size_t frame_lengths[] = {
         sizeof(((DfcVirtualPiccSession*)0)->pending_command),
         sizeof(((DfcVirtualPiccSession*)0)->pending_command) + 1,
-        255,
-        600,
+        1 + 253, // the largest frame that a card can announce
     };
 
     for(size_t case_index = 0; case_index < sizeof(frame_lengths) / sizeof(frame_lengths[0]);
@@ -2052,13 +2059,14 @@ static MunitResult
         DfcCredential credential;
         load_standard_credential(&credential);
         credential.card.generation = DfcGenerationEv3; // whose block rules these are
+        announce_largest_frames(&credential);
         DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
         munit_assert_not_null(session);
         uint8_t response[8];
         size_t response_len = 0;
         activate_iso_dep(session, 0, response, sizeof(response), &response_len);
 
-        uint8_t frame[600] = {0};
+        uint8_t frame[1 + 253] = {0};
         frame[0] = 0x02;
         frame[1] = DFC_ISO7816_CLA_STANDARD;
         frame[2] = DFC_ISO7816_INS_UPDATE_BINARY;
@@ -2333,7 +2341,7 @@ static MunitResult
 
     uint8_t response[128];
     size_t response_len = 0;
-    const uint8_t ack[] = {0xA0};
+    const uint8_t ack[] = {0xA2};
     munit_assert_int(
         dfc_virtual_picc_iso_dep_frame_exchange(
             session, ack, sizeof(ack), response, sizeof(response), &response_len),
@@ -2344,7 +2352,7 @@ static MunitResult
     munit_assert_uint8(response[1], ==, 0x00);
     munit_assert_memory_equal(48, response + 2, session->emulator->tx_buffer->data);
 
-    const uint8_t next[] = {0xA9, 0x00};
+    const uint8_t next[] = {0xAB, 0x00};
     munit_assert_int(
         dfc_virtual_picc_iso_dep_frame_exchange(
             session, next, sizeof(next), response, sizeof(response), &response_len),
@@ -2800,7 +2808,7 @@ static MunitResult
             size_t received = 0;
             while(received < 58) {
                 const uint8_t ack[] = {
-                    (uint8_t)(0xA0 | session->picc_sequence | (use_cid ? 8 : 0)), cid};
+                    (uint8_t)(0xA2 | session->picc_sequence | (use_cid ? 8 : 0)), cid};
                 munit_assert_int(
                     dfc_virtual_picc_iso_dep_frame_exchange(
                         session, ack, use_cid ? 2 : 1, response, sizeof(response), &response_len),

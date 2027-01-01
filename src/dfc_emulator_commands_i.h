@@ -126,6 +126,12 @@ const uint8_t* dfc_emulator_command_auth_key(
     uint8_t* factory,
     size_t factory_capacity,
     size_t* key_len);
+// Whether another application than the one at this index has the ISO name.
+bool dfc_emulator_command_df_name_in_use(
+    const DfcCredential* credential,
+    const uint8_t* df_name,
+    size_t df_name_len,
+    size_t excluded_app_index);
 bool dfc_emulator_command_picc_disabled_special_key(
     DfcEmulator* emulator,
     uint8_t key_no,

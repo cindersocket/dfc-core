@@ -897,6 +897,10 @@ static MunitResult test_large_request_boundaries(const MunitParameter params[], 
     (void)data;
     Fixture fixture;
     fixture_open(&fixture, 80, 3, 1);
+    // One frame can hold the command only if the card announces such frames.
+    static const uint8_t ats[] = {0x06, 0x78, 0x77, 0x81, 0x02, 0x80};
+    memcpy(fixture.credential.picc_ats, ats, sizeof(ats));
+    fixture.credential.picc_ats_len = sizeof(ats);
     activate_iso_dep(&fixture);
     uint8_t complete[DFC_READER_MAX_RESPONSE];
     size_t requests, responses;

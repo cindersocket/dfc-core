@@ -234,14 +234,25 @@ size_t build_legacy_encrypted_payload(
     const uint8_t* clear,
     size_t clear_len,
     uint8_t* out) {
+    return build_legacy_marked_payload(session_key, session_key_len, clear, clear_len, false, out);
+}
+
+size_t build_legacy_marked_payload(
+    const uint8_t* session_key,
+    size_t session_key_len,
+    const uint8_t* clear,
+    size_t clear_len,
+    bool marked,
+    uint8_t* out) {
     uint8_t padded[32];
     memset(padded, 0, sizeof(padded));
     memcpy(padded, clear, clear_len);
     uint16_t crc = test_crc16_iso14443(clear, clear_len);
     padded[clear_len] = crc & 0xFF;
     padded[clear_len + 1] = crc >> 8;
+    if(marked) padded[clear_len + 2] = 0x80;
 
-    size_t padded_len = ((clear_len + 2 + 7) / 8) * 8;
+    size_t padded_len = ((clear_len + 2 + marked + 7) / 8) * 8;
     test_d40_send_crypt(session_key, session_key_len, padded, padded_len, out);
     return padded_len;
 }

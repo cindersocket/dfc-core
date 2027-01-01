@@ -297,7 +297,10 @@ static inline void dfc_write_uint32_le(uint8_t output[4], uint32_t value) {
 
 // Extended application and key-set fields.
 #define DFC_EXTENDED_SETTINGS_KEY_SETS                 0x01
+#define DFC_EXTENDED_SETTINGS_VIRTUAL_CARD_KEYS        0x02
 #define DFC_EXTENDED_SETTINGS_APPLICATION_CAPABILITIES 0x04
+#define DFC_EXTENDED_SETTINGS_EV3_DENIED               0x08
+#define DFC_EXTENDED_SETTINGS_RESERVED_MASK            0xE0
 // KeySettings3 Bit4: application deletion with AppMasterKey always enabled.
 #define DFC_EXTENDED_SETTINGS_DELETE_APP_MASTER        0x10
 #define DFC_KEY_SET_NUMBER_MASK                        0x0F
@@ -335,6 +338,8 @@ uint8_t dfc_key_type_for_set_type(uint8_t type);
 #define DFC_COMM_MODE_MASK                0x03
 // File option bit 7: the file settings are followed by a count of additional access rights.
 #define DFC_FILE_OPTION_ADDITIONAL_RIGHTS 0x80
+// Of a Transaction MAC file on an EV3.
+#define DFC_FILE_OPTION_COUNTER_LIMIT     0x20
 
 #define DFC_TRANSACTION_MAC_KEY_TYPE_AES 0x02
 
@@ -502,6 +507,7 @@ uint8_t dfc_key_type_for_set_type(uint8_t type);
 #define DFC_CONFIGURATION_DEFAULT_KEY               0x01
 #define DFC_DEFAULT_KEY_LENGTH                      (DFC_MAX_KEY_LEN + 1) // With its version
 #define DFC_CONFIGURATION_SECURE_MESSAGING          0x04
+#define DFC_CONFIGURATION_DF_NAME                   0x06
 #define DFC_CONFIGURATION_CARD_OR_APPLICATION       0x00
 #define DFC_CONFIGURATION_DISABLE_FORMAT            0x01
 #define DFC_CONFIGURATION_RANDOM_ID                 0x02

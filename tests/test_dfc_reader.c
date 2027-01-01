@@ -2640,7 +2640,11 @@ static MunitResult
         if(cases[i] == IsoAuthInternalUnrelatedCommand) {
             munit_assert_size(response_len, >=, DFC_ISO7816_STATUS_WORD_LENGTH);
             munit_assert_uint8(response[response_len - 2], ==, 0x91);
-            munit_assert_uint8(response[response_len - 1], ==, DFC_STATUS_OK);
+            munit_assert_uint8(response[response_len - 1], ==, DFC_STATUS_COMMAND_ABORTED);
+        } else if(cases[i] == IsoAuthInternalWrongReference) {
+            munit_assert_size(response_len, ==, DFC_ISO7816_STATUS_WORD_LENGTH);
+            munit_assert_uint8(response[0], ==, DFC_ISO7816_SW_WRONG_PARAMETERS_HI);
+            munit_assert_uint8(response[1], ==, DFC_ISO7816_SW_WRONG_PARAMETERS_LO);
         } else if(cases[i] == IsoAuthExternalShort) {
             munit_assert_size(response_len, ==, DFC_ISO7816_STATUS_WORD_LENGTH);
             munit_assert_uint8(response[0], ==, DFC_ISO7816_SW_WRONG_LENGTH_HI);

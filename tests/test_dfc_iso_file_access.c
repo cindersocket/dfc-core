@@ -587,10 +587,9 @@ static MunitResult
     return MUNIT_OK;
 }
 
-// No capture exists for cyclic ISO numbering (the captured card had no memory
-// left to build a cyclic file), so this states the assumed rule: record 1 is the
-// most recently written, record 0 is the last written, and a read-through (P2
-// bits 2-0 = 101b) runs to the oldest. The linear half of the same rules is
+// Record 1 of a cyclic file is the most recently written, and so is record 0. A
+// read-through (P2 bits 2-0 = 101b) returns the newest P1 records, oldest first
+// (hardware_physical_ev2_4k_iso_read_end.vec). The linear half of the same rules is
 // measured in hardware_physical_ev3_2k_iso_file_negatives.vec.
 static MunitResult
     test_iso_read_record_cyclic_numbering(const MunitParameter params[], void* user_data) {
@@ -622,9 +621,11 @@ static MunitResult
         {1, 0x04, 0, 3, {3, 3, 3}},
         {3, 0x04, 0, 3, {1, 1, 1}},
         {0, 0x04, 0, 3, {3, 3, 3}},
-        {1, 0x05, 0, 9, {3, 3, 3, 2, 2, 2, 1, 1, 1}},
-        {2, 0x05, 0, 6, {2, 2, 2, 1, 1, 1}},
-        {1, 0x05, 4, 4, {3, 3, 3, 2}},
+        {3, 0x05, 0, 9, {1, 1, 1, 2, 2, 2, 3, 3, 3}},
+        {2, 0x05, 0, 6, {2, 2, 2, 3, 3, 3}},
+        {2, 0x05, 4, 4, {2, 2, 2, 3}},
+        {1, 0x05, 0, 3, {3, 3, 3}},
+        {0, 0x05, 0, 3, {3, 3, 3}},
     };
     for(size_t i = 0; i < sizeof(reads) / sizeof(reads[0]); i++) {
         const uint8_t command[] = {
@@ -1298,10 +1299,13 @@ static MunitResult test_iso_mac_le_boundaries(const MunitParameter params[], voi
             type == DFC_FILE_TYPE_STANDARD_DATA ? 0 : 0x04,
             DFC_WIRE_MAC_LENGTH,
         };
-        DfcSecureMessaging before = *session->emulator->secure_messaging;
         exchange(session, read, sizeof(read), response, sizeof(response), &response_len);
         munit_assert_memory_equal(2, response, ((uint8_t[]){0x6C, 0x00}));
-        munit_assert_memory_equal(sizeof(before), session->emulator->secure_messaging, &before);
+        // The refusal cost the login.
+        munit_assert_false(dfc_emulator_native_authentication_active(session->emulator));
+        dfc_secure_messaging_free(session->emulator->secure_messaging);
+        session->emulator->secure_messaging = NULL;
+        authenticate_as(session, 1);
 
         read[4] = DFC_WIRE_MAC_LENGTH + 1;
         exchange(session, read, sizeof(read), response, sizeof(response), &response_len);
@@ -1322,6 +1326,9 @@ static MunitResult test_iso_mac_le_boundaries(const MunitParameter params[], voi
     uint8_t read[] = {0, DFC_ISO7816_INS_READ_BINARY, 0, 0, DFC_SM_LEGACY_MAC_LENGTH};
     exchange(session, read, sizeof(read), response, sizeof(response), &response_len);
     munit_assert_memory_equal(2, response, ((uint8_t[]){0x6C, 0x00}));
+    dfc_secure_messaging_free(session->emulator->secure_messaging);
+    session->emulator->secure_messaging = NULL;
+    authenticate_d40_as(session, 1);
     read[4]++;
     exchange(session, read, sizeof(read), response, sizeof(response), &response_len);
     munit_assert_size(response_len, ==, 7);

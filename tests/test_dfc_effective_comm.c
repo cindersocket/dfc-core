@@ -437,14 +437,18 @@ static MunitResult
     uint8_t expected[100];
     for(size_t i = 0; i < sizeof(expected); i++)
         expected[i] = (uint8_t)(i + 1);
-    uint8_t first[6 + DFC_EV1_MAX_FRAME_PAYLOAD];
+    enum {
+        FirstPart = DFC_EV1_MAX_WRAPPED_DATA - 7,
+        LastPart = 100 - FirstPart
+    };
+    uint8_t first[6 + DFC_EV1_MAX_WRAPPED_DATA];
     first[0] = 0x90;
     first[1] = DFC_CMD_WRITE_DATA;
     first[2] = 0;
     first[3] = 0;
-    first[4] = DFC_EV1_MAX_FRAME_PAYLOAD;
+    first[4] = DFC_EV1_MAX_WRAPPED_DATA;
     memcpy(first + 5, ((uint8_t[]){1, 0, 0, 0, 100, 0, 0}), 7);
-    memcpy(first + 12, expected, 52);
+    memcpy(first + 12, expected, FirstPart);
     first[sizeof(first) - 1] = 0;
 
     uint8_t response[16];
@@ -457,8 +461,8 @@ static MunitResult
     munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_CMD_ADDITIONAL_FRAME}));
     munit_assert_uint16(session->emulator->ev2_command_counter, ==, 4);
 
-    uint8_t last[6 + 48] = {0x90, DFC_CMD_ADDITIONAL_FRAME, 0, 0, 48};
-    memcpy(last + 5, expected + 52, 48);
+    uint8_t last[6 + LastPart] = {0x90, DFC_CMD_ADDITIONAL_FRAME, 0, 0, LastPart};
+    memcpy(last + 5, expected + FirstPart, LastPart);
     last[sizeof(last) - 1] = 0;
     munit_assert_int(
         dfc_virtual_picc_iso_dep_exchange(
