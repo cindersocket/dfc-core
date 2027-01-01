@@ -254,9 +254,9 @@ With `--check` it only confirms that every behavior is still in a plan, which CI
 Branches do not tell values apart. `PINNED` in that script lists activations that are kept
 because only their values show a bug that a mutation test of the core planted.
 
-Two vectors are skipped by every binding, with the reason in the plan:
-`set-model` and `roll-model-key-set` edit the model in place, which no binding
-exposes, and `vecb-ev1-create-file-full-pool` expects the runner's compile-time
+Three vectors are skipped by every binding, with the reason in the plan.
+`model_key_set_invariants` and `model_sdm_encrypted_range_overflow` use `set-model` to edit
+the model in place, which no binding exposes. `vecb-ev1-create-file-full-pool` expects the runner's compile-time
 file table, which is smaller than the one the shipped libraries use.
 
 Run a binding's replay locally (each prints replayed and skipped counts):

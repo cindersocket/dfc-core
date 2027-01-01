@@ -15,6 +15,7 @@ Write, OTP, and static-lock transitions remain a separate physical capture gate.
 | `key <16 octets>` | The first login key, in the order a reader uses it |
 | `version`, `signature` | What GET_VERSION and READ_SIG answer |
 | `run <batch>/<session>` | Replay one recording in a new field |
+| `except <batch>/<session> <frame,...> <reason>` | The same, but the answers to these frames must differ from the recording. Frames count from 0 |
 | `prefix <session> <longer session>` | The recorder saved the same field session twice; the longer copy must contain this one |
 | `expect <file>` | The memory must now equal this dump |
 | `skip <session> <reason>` | Not replayed |
