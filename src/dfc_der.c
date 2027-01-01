@@ -800,6 +800,43 @@ static bool model_pools_are_valid(const DfcCredential* c) {
     return file_total == c->file_pool_used;
 }
 
+// The authentication and messaging policy of the PICC or of one application.
+static DfcModelStatus validate_authentication(
+    DfcGeneration generation,
+    uint8_t key_settings_2,
+    uint8_t commands,
+    bool has_commands,
+    bool has_preferred,
+    uint8_t preferred,
+    bool has_sm_disable,
+    uint8_t sm_disable) {
+    if(commands & (uint8_t)(UINT8_MAX ^ DFC_AUTH_COMMAND_ALL)) return DfcDerMalformed;
+    if(has_preferred &&
+       (preferred == 0 || (preferred & (preferred - 1u)) != 0 ||
+        (preferred & DFC_AUTH_COMMAND_ALL) == 0 ||
+        ((has_commands ? commands :
+                         dfc_credential_possible_auth_commands(key_settings_2, generation)) &
+         preferred) == 0))
+        return DfcDerMalformed;
+    uint8_t allowed = dfc_credential_possible_auth_commands(key_settings_2, generation) |
+                      DFC_AUTH_COMMAND_ISO7816;
+    if(commands & (uint8_t)(UINT8_MAX ^ allowed)) return DfcDerMalformed;
+    if(commands & (uint8_t)(UINT8_MAX ^ dfc_credential_compiled_auth_commands())) {
+        return DfcDerUnsupported;
+    }
+    if(has_preferred && !(dfc_credential_compiled_auth_commands() & preferred)) {
+        return DfcDerUnsupported;
+    }
+    if(generation < DfcGenerationEv2 &&
+       (commands & (DFC_AUTH_COMMAND_EV2_FIRST | DFC_AUTH_COMMAND_EV2_NON_FIRST))) {
+        return DfcDerMalformed;
+    }
+    if(has_sm_disable && (sm_disable & (uint8_t)(UINT8_MAX ^ DFC_SM_DISABLE_VALID_MASK))) {
+        return DfcDerMalformed;
+    }
+    return DfcDerOk;
+}
+
 // Reject a model that would encode into something a conforming decoder refuses,
 // so an invalid credential cannot leave this process.
 DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
@@ -821,36 +858,16 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
     // SEQUENCE OF as its tag with length zero.
     if(c->picc_num_keys > DFC_MAX_KEYS) return DfcDerMalformed;
     if(c->picc_ats_len > DFC_PICC_ATS_MAX) return DfcDerMalformed;
-    uint8_t picc_commands = dfc_credential_picc_auth_commands(c);
-    if(picc_commands & (uint8_t)(UINT8_MAX ^ DFC_AUTH_COMMAND_ALL)) return DfcDerMalformed;
-    if(c->picc_has_preferred_auth_command &&
-       (c->picc_preferred_auth_command == 0 ||
-        (c->picc_preferred_auth_command & (c->picc_preferred_auth_command - 1u)) != 0 ||
-        (c->picc_preferred_auth_command & DFC_AUTH_COMMAND_ALL) == 0 ||
-        ((c->picc_has_auth_commands ?
-              picc_commands :
-              dfc_credential_possible_auth_commands(c->picc_key_settings_2, c->card.generation)) &
-         c->picc_preferred_auth_command) == 0))
-        return DfcDerMalformed;
-    uint8_t picc_allowed =
-        dfc_credential_possible_auth_commands(c->picc_key_settings_2, c->card.generation) |
-        DFC_AUTH_COMMAND_ISO7816;
-    if(picc_commands & (uint8_t)(UINT8_MAX ^ picc_allowed)) return DfcDerMalformed;
-    if(picc_commands & (uint8_t)(UINT8_MAX ^ dfc_credential_compiled_auth_commands())) {
-        return DfcDerUnsupported;
-    }
-    if(c->picc_has_preferred_auth_command &&
-       !(dfc_credential_compiled_auth_commands() & c->picc_preferred_auth_command)) {
-        return DfcDerUnsupported;
-    }
-    if(c->card.generation < DfcGenerationEv2 &&
-       (picc_commands & (DFC_AUTH_COMMAND_EV2_FIRST | DFC_AUTH_COMMAND_EV2_NON_FIRST))) {
-        return DfcDerMalformed;
-    }
-    if(c->picc_has_sm_disable &&
-       (c->picc_sm_disable & (uint8_t)(UINT8_MAX ^ DFC_SM_DISABLE_VALID_MASK))) {
-        return DfcDerMalformed;
-    }
+    DfcModelStatus status = validate_authentication(
+        c->card.generation,
+        c->picc_key_settings_2,
+        dfc_credential_picc_auth_commands(c),
+        c->picc_has_auth_commands,
+        c->picc_has_preferred_auth_command,
+        c->picc_preferred_auth_command,
+        c->picc_has_sm_disable,
+        c->picc_sm_disable);
+    if(status != DfcDerOk) return status;
 
     // Generation gating. A feature that a generation does not define is
     // malformed, which is distinct from a feature this build omits.
@@ -879,37 +896,16 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
 #endif
     for(size_t i = 0; i < c->num_apps; i++) {
         const DfcApplication* a = &c->apps[i];
-        uint8_t commands = dfc_credential_app_auth_commands(c, a);
-        if(commands & (uint8_t)(UINT8_MAX ^ DFC_AUTH_COMMAND_ALL)) return DfcDerMalformed;
-        if(a->has_preferred_auth_command &&
-           (a->preferred_auth_command == 0 ||
-            (a->preferred_auth_command & (a->preferred_auth_command - 1u)) != 0 ||
-            (a->preferred_auth_command & DFC_AUTH_COMMAND_ALL) == 0 ||
-            ((a->has_auth_commands ?
-                  commands :
-                  dfc_credential_possible_auth_commands(a->key_settings_2, c->card.generation)) &
-             a->preferred_auth_command) == 0))
-            return DfcDerMalformed;
-        uint8_t allowed =
-            dfc_credential_possible_auth_commands(a->key_settings_2, c->card.generation) |
-            DFC_AUTH_COMMAND_ISO7816;
-        if(commands & (uint8_t)(UINT8_MAX ^ allowed)) return DfcDerMalformed;
-        if(commands & (uint8_t)(UINT8_MAX ^ dfc_credential_compiled_auth_commands())) {
-            return DfcDerUnsupported;
-        }
-        if(a->has_preferred_auth_command &&
-           !(dfc_credential_compiled_auth_commands() & a->preferred_auth_command)) {
-            return DfcDerUnsupported;
-        }
-        if(c->card.generation < DfcGenerationEv2 &&
-           (commands & (DFC_AUTH_COMMAND_EV2_FIRST | DFC_AUTH_COMMAND_EV2_NON_FIRST))) {
-            return DfcDerMalformed;
-        }
-        if(a->has_sm_disable &&
-           (a->sm_disable & (uint8_t)(UINT8_MAX ^ DFC_SM_DISABLE_VALID_MASK))) {
-            return DfcDerMalformed;
-        }
-        (void)a;
+        status = validate_authentication(
+            c->card.generation,
+            a->key_settings_2,
+            dfc_credential_app_auth_commands(c, a),
+            a->has_auth_commands,
+            a->has_preferred_auth_command,
+            a->preferred_auth_command,
+            a->has_sm_disable,
+            a->sm_disable);
+        if(status != DfcDerOk) return status;
 #if DFC_ENABLE_KEY_SETS
         has_ev2 = has_ev2 || a->num_key_sets >= DFC_KEY_SET_MINIMUM_COUNT;
 #endif
