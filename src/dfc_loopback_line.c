@@ -368,6 +368,7 @@ static DfcLoopbackStatus exchange(DfcLoopback* lb, ExchangeVerb verb, char* line
     uint8_t* response = lb->response;
     bool borrowed = false;
     if(!response && lb->response_capacity) {
+        if(lb->upload) return DfcLoopbackState;
         if(!lb->host->buffer_get || !lb->host->buffer_release) return DfcLoopbackMemory;
         response = lb->host->buffer_get(lb->context, lb->response_capacity);
         if(!response) return DfcLoopbackMemory;

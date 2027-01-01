@@ -316,12 +316,39 @@ static MunitResult scripted_random(const MunitParameter params[], void* data) {
     return MUNIT_OK;
 }
 
+static MunitResult transient_response_guards_upload(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    Host* host = host_start();
+    dfc_loopback_init(&host->loopback, &operations, host, NULL, DFC_LOOPBACK_RESPONSE_MAX);
+    install(host, "v8-minimal.dfcb");
+    assert_starts(host, "select", "OK");
+    // Transient borrow succeeds and wipes host->buffer before release.
+    assert_starts(host, "apdu 9060000000", "OK rx=");
+    munit_assert_false(host->held);
+    // Starting an upload holds the shared transfer buffer; exchange must refuse
+    // instead of colliding with the in-flight upload.
+    assert_starts(host, "put 4 00000000", "OK");
+    munit_assert_true(host->held);
+    assert_answer(host, "apdu 9060000000", "ERR state\n");
+    assert_answer(host, "native 60", "ERR state\n");
+    munit_assert_true(host->held);
+    host_stop(host);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
     {"/refusals", refusals, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/upload", upload_checks, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/desfire", desfire, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/mifare", mifare, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/random", scripted_random, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/transient-response-guards-upload",
+     transient_response_guards_upload,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 };
 
