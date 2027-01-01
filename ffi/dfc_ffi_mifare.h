@@ -100,6 +100,37 @@ DFC_FFI_EXPORT uint32_t dfc_ffi_mifare_types(void);
 DFC_FFI_EXPORT int32_t
     dfc_ffi_mifare_create(const DfcFfiMifareOptions* options, DfcFfiMifare** out);
 DFC_FFI_EXPORT void dfc_ffi_mifare_free(DfcFfiMifare* card);
+DFC_FFI_EXPORT int32_t dfc_ffi_mifare_type(const DfcFfiMifare* card, uint32_t* type);
+
+// What a credential file holds, DESFire cards included, from its first octets.
+// `card_type` is the value that docs/credential-format-v8.md lists.
+typedef struct {
+    uint8_t is_text;
+    uint8_t version;
+    uint8_t card_type;
+} DfcFfiFileInfo;
+
+// Every library offers this one. Returns a DfcModelStatus. Capacity means that
+// `head` ends too early. Unsupported still reports what was read.
+DFC_FFI_EXPORT int32_t
+    dfc_ffi_mifare_probe_file(const uint8_t* head, size_t length, DfcFfiFileInfo* info);
+
+// The card in a credential file, whichever encoding that is. Reports a
+// DfcModelStatus besides the common failures. A DESFire card is unsupported here
+// and belongs to dfc_ffi_credential_load. `error` may be NULL.
+DFC_FFI_EXPORT int32_t dfc_ffi_mifare_load(
+    const uint8_t* content,
+    size_t length,
+    DfcFfiRandomCallback random,
+    void* random_context,
+    DfcFfiMifare** out,
+    DfcFfiError* error);
+// A file of the card as it stands. With `out` NULL and `capacity` 0, `*length`
+// receives the size without writing. Text is not NUL-terminated.
+DFC_FFI_EXPORT int32_t
+    dfc_ffi_mifare_encode(const DfcFfiMifare* card, uint8_t* out, size_t capacity, size_t* length);
+DFC_FFI_EXPORT int32_t
+    dfc_ffi_mifare_write_text(const DfcFfiMifare* card, char* out, size_t capacity, size_t* length);
 
 // One frame each way, as it is on air: `bits` counts data bits without parity,
 // and each whole octet has a parity bit, first octet in the most significant bit.

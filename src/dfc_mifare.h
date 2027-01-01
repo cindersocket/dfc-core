@@ -85,4 +85,11 @@ void dfc_mifare_exchange(DfcMifare* card, const DfcTypeAFrame* request, DfcTypeA
 // Loss of field. What the card had stored stays.
 void dfc_mifare_field_off(DfcMifare* card);
 
+// For a radio that answers wake-up and anticollision itself. Selects the card from
+// any state and reports the identity to answer with, a random UID included. It may
+// run before the reader arrives. The next exchange is then the first command.
+bool dfc_mifare_select(DfcMifare* card, DfcTypeAIdentity* identity);
+// False once the card halted or dropped out, and waits for the next wake-up.
+bool dfc_mifare_is_selected(const DfcMifare* card);
+
 #endif // DFC_ENABLE_MIFARE

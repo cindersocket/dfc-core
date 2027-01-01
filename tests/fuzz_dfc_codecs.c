@@ -19,7 +19,7 @@ static void require(bool condition) {
 // accepts it also writes back unchanged.
 static void fuzz_mifare(const uint8_t* data, size_t size) {
     static DfcMifareFile file, again;
-    static uint8_t input[DFC_TEXT_MAX_SIZE], storage[2][DFC_MIFARE_TEXT_STORAGE_MAX];
+    static uint8_t input[DFC_TEXT_MAX_SIZE], storage[2][DFC_MIFARE_STORAGE_MAX];
     static uint8_t binary[2][DFC_DER_MAX_SIZE];
     static char text[DFC_TEXT_MAX_SIZE];
     static const DfcMifareFile empty;

@@ -3,11 +3,13 @@
  */
 #include "dfc_ffi_mifare.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "dfc_base.h"
-#include "dfc_mifare_file.h"
+#include "dfc_ffi_internal.h"
+#include "dfc_mifare_text.h"
 #include "dfc_port_ffi.h"
 
 uint32_t dfc_ffi_mifare_abi_version(void) {
@@ -16,6 +18,14 @@ uint32_t dfc_ffi_mifare_abi_version(void) {
 
 uint32_t dfc_ffi_mifare_types(void) {
     return dfc_mifare_types();
+}
+
+int32_t dfc_ffi_mifare_probe_file(const uint8_t* head, size_t length, DfcFfiFileInfo* info) {
+    if(!info || (!head && length)) return DFC_FFI_INVALID_ARGUMENT;
+    DfcFileInfo found;
+    DfcModelStatus status = dfc_file_probe(head, length, &found);
+    *info = (DfcFfiFileInfo){found.text, found.version, found.card_type};
+    return status;
 }
 
 #if DFC_ENABLE_MIFARE
@@ -172,6 +182,114 @@ void dfc_ffi_mifare_free(DfcFfiMifare* card) {
     free(card);
 }
 
+int32_t dfc_ffi_mifare_type(const DfcFfiMifare* card, uint32_t* type) {
+    if(!card || !type) return DFC_FFI_INVALID_ARGUMENT;
+    *type = card->card.type;
+    return DFC_FFI_OK;
+}
+
+static DfcModelStatus
+    read_file(DfcFfiMifare* card, const uint8_t* content, size_t length, DfcTextError* detail) {
+    DfcModelStatus status = DfcModelUnsupported;
+#if DFC_ENABLE_MIFARE_FILES && DFC_ENABLE_TEXT_CODEC
+    if(content[0] != DFC_DER_CREDENTIAL_TAG) {
+        status = dfc_mifare_text_parse(
+            &card->file, (const char*)content, length, card->octets, card->octets_length, detail);
+        if(status != DfcModelOk) return status;
+    }
+#endif
+#if DFC_ENABLE_MIFARE_FILES
+    if(content[0] == DFC_DER_CREDENTIAL_TAG) {
+        memcpy(card->octets, content, length);
+        status = dfc_mifare_der_decode(&card->file, card->octets, length);
+        if(status != DfcModelOk) return status;
+    }
+#else
+    (void)length;
+#endif
+    if(status == DfcModelOk) status = dfc_mifare_file_open(&card->file, &card->card);
+    if(status == DfcModelUnsupported)
+        snprintf(detail->message, sizeof(detail->message), "this build leaves the card out");
+    return status;
+}
+
+int32_t dfc_ffi_mifare_load(
+    const uint8_t* content,
+    size_t length,
+    DfcFfiRandomCallback random,
+    void* random_context,
+    DfcFfiMifare** out,
+    DfcFfiError* error) {
+    dfc_ffi_set_error(error, DfcModelOk, 0, NULL);
+    if(out) *out = NULL;
+    if(!out || !content || length == 0) {
+        dfc_ffi_set_error(error, DFC_FFI_INVALID_ARGUMENT, 0, "invalid argument");
+        return DFC_FFI_INVALID_ARGUMENT;
+    }
+    // Text needs room for what it describes, binary only for itself.
+    bool text = content[0] != DFC_DER_CREDENTIAL_TAG;
+    size_t octets = text                      ? DFC_MIFARE_STORAGE_MAX :
+                    length > DFC_DER_MAX_SIZE ? DFC_DER_MAX_SIZE + 1 :
+                                                length;
+    if(!text && length > octets) length = octets;
+    DfcFfiMifare* card = calloc(1, sizeof(*card) + octets);
+    if(!card) return DFC_FFI_OUT_OF_MEMORY;
+    card->octets_length = octets;
+    card->random = random;
+    card->random_context = random_context;
+    DfcTextError detail = {0};
+    DfcModelStatus status = read_file(card, content, length, &detail);
+    if(status != DfcModelOk) {
+        dfc_ffi_set_error(
+            error,
+            status,
+            (uint32_t)detail.line,
+            detail.message[0] ? detail.message : dfc_der_status_name(status));
+        dfc_ffi_mifare_free(card);
+        return status;
+    }
+    *out = card;
+    return DfcModelOk;
+}
+
+#if DFC_ENABLE_MIFARE_FILES
+static DfcMifareFile current_file(const DfcFfiMifare* card) {
+    DfcMifareFile file = card->file;
+    dfc_mifare_file_sync(&file, &card->card);
+    return file;
+}
+#endif
+
+int32_t
+    dfc_ffi_mifare_encode(const DfcFfiMifare* card, uint8_t* out, size_t capacity, size_t* length) {
+    if(!card || !length || (!out && capacity)) return DFC_FFI_INVALID_ARGUMENT;
+#if DFC_ENABLE_MIFARE_FILES && DFC_ENABLE_DER_ENCODER
+    DfcMifareFile file = current_file(card);
+    DfcModelStatus status = dfc_mifare_der_encode(&file, NULL, 0, length);
+    if(status != DfcModelOk || !out) return status;
+    if(*length > capacity) return DFC_FFI_BUFFER_TOO_SMALL;
+    return dfc_mifare_der_encode(&file, out, capacity, length);
+#else
+    return DFC_FFI_UNSUPPORTED;
+#endif
+}
+
+int32_t dfc_ffi_mifare_write_text(
+    const DfcFfiMifare* card,
+    char* out,
+    size_t capacity,
+    size_t* length) {
+    if(!card || !length || (!out && capacity)) return DFC_FFI_INVALID_ARGUMENT;
+#if DFC_ENABLE_MIFARE_FILES && DFC_ENABLE_TEXT_CODEC
+    DfcMifareFile file = current_file(card);
+    DfcModelStatus status = dfc_mifare_text_write(&file, out, capacity, length);
+    // Counting sets the length and never fails for want of room.
+    return status == DfcModelCapacity ? out ? DFC_FFI_BUFFER_TOO_SMALL : DFC_FFI_OK : status;
+#else
+    return DFC_FFI_UNSUPPORTED;
+#endif
+}
+
 size_t dfc_ffi_mifare_frame_capacity(void) {
     return DFC_TYPE_A_FRAME_MAX;
 }
@@ -263,6 +381,28 @@ void dfc_ffi_mifare_free(DfcFfiMifare* card) {
     (void)card;
 }
 
+int32_t dfc_ffi_mifare_type(const DfcFfiMifare* card, uint32_t* type) {
+    (void)card;
+    (void)type;
+    return DFC_FFI_UNSUPPORTED;
+}
+
+int32_t dfc_ffi_mifare_load(
+    const uint8_t* content,
+    size_t length,
+    DfcFfiRandomCallback random,
+    void* random_context,
+    DfcFfiMifare** out,
+    DfcFfiError* error) {
+    (void)content;
+    (void)length;
+    (void)random;
+    (void)random_context;
+    if(out) *out = NULL;
+    dfc_ffi_set_error(error, DFC_FFI_UNSUPPORTED, 0, "this build carries no MIFARE card");
+    return DFC_FFI_UNSUPPORTED;
+}
+
 size_t dfc_ffi_mifare_frame_capacity(void) {
     return 0;
 }
@@ -311,6 +451,25 @@ int32_t dfc_ffi_mifare_export_image(
 int32_t dfc_ffi_mifare_export_record(
     const DfcFfiMifare* card,
     uint8_t* out,
+    size_t capacity,
+    size_t* length) {
+    (void)card;
+    (void)out;
+    (void)capacity;
+    return nothing_to_export(length);
+}
+
+int32_t
+    dfc_ffi_mifare_encode(const DfcFfiMifare* card, uint8_t* out, size_t capacity, size_t* length) {
+    (void)card;
+    (void)out;
+    (void)capacity;
+    return nothing_to_export(length);
+}
+
+int32_t dfc_ffi_mifare_write_text(
+    const DfcFfiMifare* card,
+    char* out,
     size_t capacity,
     size_t* length) {
     (void)card;

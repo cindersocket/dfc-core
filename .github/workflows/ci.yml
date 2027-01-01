@@ -252,6 +252,8 @@ jobs:
         uses: ./.github/actions/setup-tiny-crypto
       - name: Check the full EV3 target footprint
         run: TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" ./scripts/check-embedded-footprint.sh
+      - name: Check the Flipper package and its plugins
+        run: TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" python3 tests/test_flipper_package.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

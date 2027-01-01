@@ -11,10 +11,6 @@
 
 #if DFC_ENABLE_MIFARE_FILES && DFC_ENABLE_TEXT_CODEC
 
-// Holds the memory, record and extensions of any card.
-#define DFC_MIFARE_TEXT_STORAGE_MAX \
-    (sizeof(DfcMfpRecord) + DFC_MIFARE_MEMORY_MAX + DFC_EXTENSION_MAX)
-
 // Reads a card. `file` points into `storage`, which must outlive it, and is zeroed
 // on failure. `detail` may be NULL. Unsupported for a DESFire card, Capacity when
 // `storage` is too small or the source fails.

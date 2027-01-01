@@ -469,8 +469,8 @@ bool dfc_text_req_token(
 
 #define EXTENSION_ROW 32
 
-static void extension_key(char key[24], size_t row) {
-    snprintf(key, 24, "Extension Data %02u", (unsigned)row);
+static void extension_key(char key[28], size_t row) {
+    snprintf(key, 28, "Extension Data %02u", (unsigned)row);
 }
 
 // Rows of 32 octets, only the last one shorter.
@@ -478,7 +478,7 @@ bool dfc_text_opt_extensions(DfcTextReader* p, uint8_t* out, size_t capacity, si
     size_t length = 0;
     size_t line = 0;
     for(size_t row = 0; length % EXTENSION_ROW == 0; row++) {
-        char key[24];
+        char key[28];
         extension_key(key, row);
         DfcTextLine l;
         if(!dfc_text_lookup(p, key, &l, true)) {
@@ -613,7 +613,7 @@ void dfc_text_put_bool(DfcTextWriter* w, const char* key, bool value) {
 
 void dfc_text_put_extensions(DfcTextWriter* w, const uint8_t* data, size_t length) {
     for(size_t offset = 0; offset < length; offset += EXTENSION_ROW) {
-        char key[24];
+        char key[28];
         extension_key(key, offset / EXTENSION_ROW);
         size_t left = length - offset;
         dfc_text_put_hex(w, key, data + offset, DFC_MIN(left, (size_t)EXTENSION_ROW));

@@ -10,7 +10,7 @@
 #include "dfc_base.h"
 
 #define REQA           0x26
-#define WUPA           0x52
+#define WUPA           DFC_TYPE_A_WUPA
 #define SELECT_LEVEL1  0x93
 #define SELECT_LEVEL2  0x95
 #define NVB_SELECT     0x70

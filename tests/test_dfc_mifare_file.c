@@ -41,7 +41,7 @@ static uint8_t memory[DFC_MIFARE_MEMORY_MAX];
 static DfcMfpRecord plus;
 static uint8_t binary[BINARY_MAX], again[BINARY_MAX];
 static char text[TEXT_MAX], text_again[TEXT_MAX];
-static uint8_t storage[DFC_MIFARE_TEXT_STORAGE_MAX];
+static uint8_t storage[DFC_MIFARE_STORAGE_MAX];
 static const uint8_t extensions[] = {0xC1, 0x02, 0xAA, 0xBB, 0xE4, 0x00};
 
 static void fill(void* out, size_t length, uint8_t seed) {
@@ -485,7 +485,56 @@ static MunitResult test_examples(const MunitParameter params[], void* data) {
     return MUNIT_OK;
 }
 
+// The shortcut for a radio that selects by itself, from every state of a card.
+static MunitResult test_select(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const char* const names[] = {
+        "mini", "classic-1k-clone", "classic-4k-partial", "ultralight-c", "ultralight-aes", "plus"};
+    static const uint8_t halt[] = {0x50, 0x00};
+    static const uint8_t read[] = {0x30, 0x00};
+    for(size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        DfcMifareFile file;
+        static DfcMifare card;
+        DfcTypeAIdentity identity;
+        DfcTypeAFrame request, reply;
+        size_t length = read_example(names[i], "dfcb", binary, sizeof(binary));
+        munit_assert_int(dfc_mifare_der_decode(&file, binary, length), ==, DfcModelOk);
+        munit_assert_int(dfc_mifare_file_open(&file, &card), ==, DfcModelOk);
+        munit_assert_false(dfc_mifare_is_selected(&card));
+        dfc_type_a_reply(&request, halt, sizeof(halt), true);
+        for(int round = 0; round < 3; round++) {
+            munit_assert_true(dfc_mifare_select(&card, &identity));
+            munit_assert_true(dfc_mifare_is_selected(&card));
+            munit_assert_uint8(identity.uid_length, ==, file.identity.uid_length);
+            munit_assert_memory_equal(identity.uid_length, identity.uid, file.identity.uid);
+            munit_assert_memory_equal(2, identity.atqa, file.identity.atqa);
+            munit_assert_uint8(
+                identity.sak, ==, file.card_type == DfcCardPlus ? 0x20 : file.identity.sak);
+            if(round == 1 && !(file.behavior & DFC_MIFARE_LOOSE_OPCODES)) {
+                dfc_mifare_exchange(&card, &request, &reply);
+                munit_assert_uint16(reply.bits, ==, 0);
+                munit_assert_false(dfc_mifare_is_selected(&card));
+            }
+        }
+        if(file.card_type == DfcCardUltralightC) {
+            dfc_type_a_reply(&request, read, sizeof(read), true);
+            dfc_mifare_exchange(&card, &request, &reply);
+            munit_assert_uint16(reply.bits, ==, 18 * 8);
+        }
+        if(file.card_type != DfcCardUltralightAes) continue;
+        // Bit 0 of the first settings octet turns on the random UID.
+        file.memory[41 * 4] |= 0x01;
+        munit_assert_int(dfc_mifare_file_open(&file, &card), ==, DfcModelOk);
+        munit_assert_true(dfc_mifare_select(&card, &identity));
+        munit_assert_uint8(identity.uid_length, ==, 4);
+        munit_assert_uint8(identity.uid[0], ==, 0x08);
+    }
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/select", test_select, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/examples", test_examples, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/round-trips", test_round_trips, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/only-canonical-binary", test_only_canonical_binary, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

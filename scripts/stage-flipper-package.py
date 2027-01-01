@@ -53,6 +53,89 @@ FLIPPER_CDEFINES = [
     ["TC_TLV_ENCODE_PROFILES", "0"],
 ]
 
+# A plugin for each kind of card reads and writes `.dfcb` bytes. The text plugin
+# turns text into those bytes and back for every card.
+MIFARE_SOURCES = (
+    "src/dfc_base.c",
+    "src/dfc_challenge.c",
+    "src/dfc_crypto.c",
+    "src/dfc_crypto_disabled.c",
+    "src/dfc_file.c",
+    "src/dfc_mifare.c",
+    "src/dfc_mifare_file.c",
+    "src/dfc_tlv.c",
+    "src/dfc_type_a.c",
+)
+MIFARE_PLUGINS = {
+    "classic": (("CLASSIC", "MINI"), (), ("src/dfc_crypto1.c", "src/dfc_mfc.c")),
+    "ultralight": (("ULTRALIGHT", "ULTRALIGHT_EV1"), (), ("src/dfc_mfu.c",)),
+    "ultralight_c": (("ULTRALIGHT_C",), ("DES",), ("src/dfc_mfu.c",)),
+    "ultralight_aes": (("ULTRALIGHT_AES",), ("AES",), ("src/dfc_mfu.c",)),
+    "plus": (
+        ("PLUS",),
+        ("AES",),
+        ("src/dfc_crypto1.c", "src/dfc_iso_dep_card.c", "src/dfc_mfc.c", "src/dfc_mfp.c"),
+    ),
+}
+CIPHER_SOURCES = {
+    "AES": ("src/aes_cmac.c", "src/dfc_aes_session.c"),
+    "DES": ("src/des_cmac.c", "src/dfc_crypto_des_chain.c"),
+}
+TEXT_PLUGIN_SOURCES = (
+    "src/dfc_base.c",
+    "src/dfc_common.c",
+    "src/dfc_credential.c",
+    "src/dfc_der.c",
+    "src/dfc_file.c",
+    "src/dfc_mifare_file.c",
+    "src/dfc_mifare_text.c",
+    "src/dfc_text.c",
+    "src/dfc_text_lines.c",
+    "src/dfc_tlv.c",
+)
+TINY_SOURCES = ("src/common.c", "src/crc.c", "src/tlv.c")
+TINY_CIPHER_SOURCES = {
+    "AES": ("src/aes.c", "src/aes_cmac.c", "src/aes_mac.c", "src/aes_modes.c"),
+    "DES": ("src/des.c", "src/des_mac.c", "src/des_modes.c"),
+}
+TINY_CHAIN_SOURCES = ("src/an10922.c", "src/block_modes.c", "src/mac_core.c")
+
+
+def _plugin(
+    sources: tuple[str, ...] | list[str], ciphers: tuple[str, ...], changes: dict[str, str]
+) -> dict[str, object]:
+    defines = {name: value for name, value in FLIPPER_CDEFINES}
+    for cipher in ("AES", "DES"):
+        if cipher not in ciphers:
+            defines[f"TC_ENABLE_{cipher}"] = "0"
+    if len(ciphers) < 2:
+        defines["TC_ENABLE_AN10922"] = "0"
+    defines.update(changes)
+    tiny = [*TINY_SOURCES, *(TINY_CHAIN_SOURCES if ciphers else ())]
+    for cipher in ciphers:
+        tiny += TINY_CIPHER_SOURCES[cipher]
+    return {
+        "sources": sorted(sources),
+        "tiny_crypto_sources": sorted(tiny),
+        "cdefines": [[name, value] for name, value in defines.items()],
+    }
+
+
+def plugins(core: list[str]) -> dict[str, dict[str, object]]:
+    """Sources and definitions of each plugin, complete without the others."""
+    result = {
+        "desfire": _plugin(core, ("AES", "DES"), {"DFC_ENABLE_TEXT_CODEC": "0"}),
+        "text": _plugin(TEXT_PLUGIN_SOURCES, (), {"DFC_ENABLE_MIFARE_FILES": "1"}),
+    }
+    for name, (cards, ciphers, extra) in MIFARE_PLUGINS.items():
+        sources = {*MIFARE_SOURCES, *extra}
+        for cipher in ciphers:
+            sources.update(CIPHER_SOURCES[cipher])
+        changes = {"DFC_ENABLE_DESFIRE": "0", "DFC_ENABLE_TEXT_CODEC": "0"}
+        changes.update({f"DFC_ENABLE_MIFARE_{card}": "1" for card in cards})
+        result[name] = _plugin(sorted(sources), ciphers, changes)
+    return result
+
 
 def core_sources(root: Path = ROOT) -> list[str]:
     """Read the authoritative source list from CMake."""
@@ -71,7 +154,9 @@ def core_sources(root: Path = ROOT) -> list[str]:
         raise ValueError("CMake DFC_CORE_SOURCES contains duplicates or is empty")
     if any(not (root / source).is_file() for source in sources):
         raise ValueError("CMake DFC_CORE_SOURCES names a missing file")
-    return sources
+    # CMake adds these for the ciphers a build needs, and this one needs both.
+    ciphers = {source for group in CIPHER_SOURCES.values() for source in group}
+    return sources + sorted(ciphers - set(sources))
 
 
 def package_manifest(root: Path = ROOT) -> dict[str, object]:
@@ -80,13 +165,15 @@ def package_manifest(root: Path = ROOT) -> dict[str, object]:
     text_sources = [source for source in sources if source in TEXT_CODEC_SOURCES]
     if len(text_sources) != len(TEXT_CODEC_SOURCES):
         raise ValueError("a text codec source is missing")
+    core = [source for source in sources if source not in text_sources]
     return {
         "schema": 1,
         "version": version,
         "include_dirs": ["src", "port"],
-        "core_sources": [source for source in sources if source not in text_sources],
+        "core_sources": core,
         "text_codec_sources": text_sources,
         "cdefines": FLIPPER_CDEFINES,
+        "plugins": plugins(core),
     }
 
 
@@ -121,6 +208,7 @@ def stage(destination: Path, root: Path = ROOT) -> dict[str, object]:
         PACKAGE_HELPER,
         *PORT_HEADERS,
         *(Path(name) for name in manifest["core_sources"] + manifest["text_codec_sources"]),
+        *(Path(name) for plugin in manifest["plugins"].values() for name in plugin["sources"]),
     }
     for folder in (root / "src",):
         for header in folder.rglob("*"):
