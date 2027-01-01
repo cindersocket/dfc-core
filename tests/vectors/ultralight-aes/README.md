@@ -16,6 +16,8 @@ by then locked out, what it cannot use: damaged frames in each state, every opco
 and number, and anticollision stopped at every bit. It has 194 sessions and 52,927
 frames.
 
+[Batch 20261229-02](hardware/20261229-02/README.md) adds 1,949 sessions from 04AAD4F2F02190 with marked page boundaries, staged updates, a public NDEF area and mixed page locks.
+
 [Replay order](replay/sessions.txt) drives the emulated card through these recordings. The [Ultralight README](../ultralight/README.md#replay) explains the entries.
 
 The [capture plan](../../../docs/ultralight-aes-capture-plan.md) tracks client
