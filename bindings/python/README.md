@@ -76,6 +76,22 @@ application, file, and key values for inspection. The card model includes its
 nonvolatile-memory high-water mark and explicit EV2 NonFirst counter behavior;
 application and file models include v7 delete and additional-access policies.
 
+`Credential.from_model` builds a credential from the same values, so a card can be
+described from nothing or changed from a loaded one:
+
+```python
+from dataclasses import replace
+
+with Credential.load(content) as credential:
+    model = credential.model()
+card = replace(model.card, uid=bytes.fromhex("04112233445566"))
+with Credential.from_model(replace(model, card=card)) as changed:
+    persisted = changed.encode()
+```
+
+A value that does not fit its field raises `InvalidArgumentError`; it is never cut
+short.
+
 `Credential`, `VirtualPicc`, and `Reader` are context managers. Close them
 promptly: finalizers are only a fallback. Creating a `VirtualPicc` consumes its
 credential on current ABIs, so the original credential handle is closed after a

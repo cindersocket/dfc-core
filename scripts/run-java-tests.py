@@ -23,6 +23,9 @@ class Invocation:
 
 SPECIAL_INVOCATIONS = {
     "DfcAdvancedApiTest": (Invocation("native"),),
+    "DfcCredentialModelTest": (
+        Invocation("native", ("examples/credentials", "tests/replay-plans")),
+    ),
     "DfcJniNarrowingTest": (Invocation("native", ("examples/credentials/v8-minimal.dfc",)),),
     "DfcJniReplayRandomTest": (Invocation("native", ("examples/credentials/v8-minimal.dfc",)),),
     "DfcJniHandleConcurrencyTest": (

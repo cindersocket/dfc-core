@@ -24,7 +24,8 @@ class FfiGeneratorTests(unittest.TestCase):
         generator = load_generator()
 
         contract = dict(generator.JNI_PACKED_LAYOUT)
-        self.assertEqual(contract["DFC_JNI_SNAPSHOT_SIZE"], 18)
+        self.assertEqual(contract["DFC_JNI_SNAPSHOT_SIZE"], 19)
+        self.assertEqual(contract["DFC_JNI_SNAPSHOT_EV2_KEY_OFFSET"], 18)
         self.assertEqual(contract["DFC_JNI_DIAGNOSTIC_MAC_KEY_OFFSET"], 20)
         self.assertEqual(contract["DFC_JNI_DIAGNOSTIC_SIZE"], 36)
         self.assertEqual(contract["DFC_JNI_READER_STATE_READER_CAPABILITIES_OFFSET"], 16)
