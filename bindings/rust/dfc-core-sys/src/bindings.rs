@@ -32,6 +32,8 @@ pub const DFC_FFI_ISO_AUTH_AES: u32 = 9;
 pub const DFC_FFI_PICC_BUFFER_TOO_SMALL: u32 = 3;
 pub const DFC_FFI_MESSAGE_MAX: u32 = 96;
 pub const DFC_FFI_OWNER_PICC: i32 = -1;
+pub const DFC_FFI_READER_CARD_KEEPS_SESSION_AFTER_DELETE: u32 = 1;
+pub const DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER: u32 = 2;
 pub const DFC_FFI_RESPONSE_VERSION_SIZE: _bindgen_ty_1 = 28;
 pub const DFC_FFI_RESPONSE_KEY_SETTINGS_SIZE: _bindgen_ty_1 = 9;
 pub const DFC_FFI_RESPONSE_FILE_SETTINGS_SIZE: _bindgen_ty_1 = 32;
@@ -813,6 +815,12 @@ unsafe extern "C" {
     pub fn dfc_ffi_reader_session_state(
         session: *const DfcFfiReaderSession,
         out: *mut DfcFfiReaderState,
+    ) -> i32;
+}
+unsafe extern "C" {
+    pub fn dfc_ffi_reader_session_set_card(
+        session: *mut DfcFfiReaderSession,
+        card: u32,
     ) -> i32;
 }
 unsafe extern "C" {

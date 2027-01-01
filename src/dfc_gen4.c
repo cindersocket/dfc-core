@@ -10,22 +10,9 @@
 #include "dfc_base.h"
 #include "dfc_crypto.h"
 #include "dfc_port.h"
+#include "dfc_mifare_protocol.h"
 
-#define CMD_HALT   0x50
-#define CMD_RATS   0xE0
-#define CMD_AUTH_A 0x60 // GET_VERSION when it stands alone
-#define CMD_AUTH_B 0x61
-#define CMD_READ   0x30
-#define CMD_WRITE  0xA0
-
-#define CMD_WRITE_PAGE     0xA2
-#define CMD_FAST_READ      0x3A
-#define CMD_READ_COUNTER   0x39
-#define CMD_CHECK_TEARING  0x3E
-#define CMD_READ_SIGNATURE 0x3C
-#define CMD_PASSWORD       0x1B
-#define CMD_LOGIN          0x1A
-#define CMD_CONTINUE       0xAF
+#define CMD_RATS 0xE0
 
 #define FN_OFFSET       5
 #define ARGUMENTS       6
@@ -287,10 +274,9 @@ static void fast_read(DfcGen4* card, uint8_t first, uint8_t last, DfcTypeAFrame*
 }
 
 static bool login_cipher(DfcGen4* card, bool encrypt, const uint8_t* in, uint8_t* out, size_t n) {
-    // Each half of the key is stored last octet first.
     uint8_t key[16];
     for(size_t i = 0; i < sizeof(key); i++) {
-        size_t from = i ^ 7;
+        size_t from = dfc_mfu_key_place(i, 8);
         key[i] = block_at(card, (uint8_t)(PAGE_KEY + from / PAGE_LENGTH))[from % PAGE_LENGTH];
     }
     bool ok = dfc_crypto_des_cbc(encrypt, key, sizeof(key), card->iv, in, out, n);
@@ -299,7 +285,7 @@ static bool login_cipher(DfcGen4* card, bool encrypt, const uint8_t* in, uint8_t
 }
 
 static void begin_login(DfcGen4* card, DfcTypeAFrame* reply) {
-    uint8_t random[8], message[9] = {CMD_CONTINUE};
+    uint8_t random[8], message[9] = {DFC_MFU_CONTINUE};
     memset(card->iv, 0, sizeof(card->iv));
     if(!dfc_random_fill(random, sizeof(random)) ||
        !login_cipher(card, true, random, message + 1, sizeof(random))) {
@@ -346,7 +332,7 @@ static void
         dfc_type_a_reply_short(reply, DFC_TYPE_A_ACK);
         return;
     }
-    if(phase == DfcGen4PhaseLogin && length == 19 && data[0] == CMD_CONTINUE) {
+    if(phase == DfcGen4PhaseLogin && length == 19 && data[0] == DFC_MFU_CONTINUE) {
         finish_login(card, data + 1, reply);
         return;
     }
@@ -357,17 +343,17 @@ static void
 static bool page_command(DfcGen4* card, const uint8_t* data, size_t length, DfcTypeAFrame* reply) {
     static const uint8_t torn = 0xBD; // Never torn, whichever counter
     switch(data[0]) {
-    case CMD_FAST_READ:
+    case DFC_MFU_FAST_READ:
         if(length < 4) return false;
         fast_read(card, data[1], data[2], reply);
         return true;
-    case CMD_READ_COUNTER:
+    case DFC_MFU_READ_COUNTER:
         dfc_type_a_reply(reply, block_at(card, PAGE_COUNTERS), 3, true);
         return true;
-    case CMD_CHECK_TEARING:
+    case DFC_MFU_CHECK_TEARING:
         dfc_type_a_reply(reply, &torn, 1, true);
         return true;
-    case CMD_READ_SIGNATURE:
+    case DFC_MFU_READ_SIGNATURE:
         send_pages(card, PAGE_SIGNATURE, 8, reply);
         return true;
     default:
@@ -380,11 +366,11 @@ static void
     uint8_t limit = card->active[DfcGen4LastBlock];
     bool ultralight_c = card->active[DfcGen4UltralightMode] == DFC_GEN4_MODE_ULTRALIGHT_C;
     switch(data[0]) {
-    case CMD_AUTH_A:
+    case DFC_MFC_AUTH_A:
         if(ultralight_c || length != 3) break;
         send_pages(card, PAGE_VERSION, 2, reply);
         return;
-    case CMD_READ:
+    case DFC_MF_READ:
         if(length < 4) break;
         if(data[1] > limit) {
             refuse_and_drop(card, reply);
@@ -393,7 +379,7 @@ static void
         send_pages(card, data[1], 4, reply);
         card->deaf = true;
         return;
-    case CMD_PASSWORD:
+    case DFC_MFU_PASSWORD:
         // A short password ends in the CRC of the frame.
         if(length < 5 || memcmp(data + 1, block_at(card, PAGE_PASSWORD), PAGE_LENGTH) != 0) {
             refuse_and_drop(card, reply);
@@ -401,17 +387,17 @@ static void
         }
         dfc_type_a_reply(reply, block_at(card, PAGE_PASSWORD_REPLY), 2, true);
         return;
-    case CMD_LOGIN:
+    case DFC_MFU_AUTHENTICATE:
         if(!ultralight_c) break;
         begin_login(card, reply);
         return;
-    case CMD_WRITE_PAGE:
+    case DFC_MFU_WRITE:
         if(length != 8) break;
         if(data[1] > limit) return; // Silent, and still selected
         write_page(card, data[1], false, data + 2);
         dfc_type_a_reply_short(reply, DFC_TYPE_A_ACK);
         return;
-    case CMD_WRITE:
+    case DFC_MFC_WRITE:
         if(length != 4) break;
         card->phase = DfcGen4PhaseWrite;
         card->target = data[1];
@@ -452,8 +438,16 @@ static Command peek_command(const DfcMfc* classic, const DfcTypeAFrame* request)
 // frame was one of these, or is one that the card drops out at.
 static bool run_foreign_command(DfcGen4* card, const Command* command, DfcTypeAFrame* reply) {
     static const uint8_t own[] = {
-        CMD_AUTH_A, CMD_AUTH_B, CMD_READ, CMD_WRITE, CMD_PASSWORD, 0xB0, 0xC0, 0xC1, 0xC2};
-    if(command->length != 0 && command->data[0] == CMD_HALT) {
+        DFC_MFC_AUTH_A,
+        DFC_MFC_AUTH_B,
+        DFC_MF_READ,
+        DFC_MFC_WRITE,
+        DFC_MFU_PASSWORD,
+        0xB0,
+        0xC0,
+        0xC1,
+        0xC2};
+    if(command->length != 0 && command->data[0] == DFC_MF_HALT) {
         halt(card);
         card->deaf = false;
         return true;
@@ -499,7 +493,7 @@ static void classic_exchange(DfcGen4* card, const DfcTypeAFrame* request, DfcTyp
         return;
     }
     writes = writes || command == 0xB0;
-    bool once = command == CMD_READ && card->read_once && card->once == block &&
+    bool once = command == DFC_MF_READ && card->read_once && card->once == block &&
                 card->config.store;
     // The session engine knows one memory. It gets the hidden block for a moment.
     uint8_t kept[DFC_MFC_BLOCK_LENGTH];
@@ -582,7 +576,7 @@ static void rats(DfcGen4* card, uint8_t parameter, DfcTypeAFrame* reply) {
 
 static void run_command(DfcGen4* card, const uint8_t* data, size_t length, DfcTypeAFrame* reply) {
     switch(data[0]) {
-    case CMD_HALT:
+    case DFC_MF_HALT:
         if(length > HALT_LENGTH_MAX || data[1] != 0) break;
         halt(card);
         return;
@@ -596,7 +590,7 @@ static void run_command(DfcGen4* card, const uint8_t* data, size_t length, DfcTy
         // Sent back, whatever they were for.
         dfc_type_a_reply(reply, data, 1, true);
         return;
-    case CMD_READ_SIGNATURE:
+    case DFC_MFU_READ_SIGNATURE:
         send_pages(card, PAGE_SIGNATURE, 8, reply);
         return;
     default:
@@ -609,12 +603,17 @@ static void run_command(DfcGen4* card, const uint8_t* data, size_t length, DfcTy
     }
     // Without a login a Classic refuses these, and stays selected.
     static const uint8_t refused[] = {
-        CMD_READ, CMD_READ_COUNTER, CMD_FAST_READ, CMD_CHECK_TEARING, CMD_WRITE, CMD_WRITE_PAGE};
+        DFC_MF_READ,
+        DFC_MFU_READ_COUNTER,
+        DFC_MFU_FAST_READ,
+        DFC_MFU_CHECK_TEARING,
+        DFC_MFC_WRITE,
+        DFC_MFU_WRITE};
     if(!is_ultralight(card) && memchr(refused, data[0], sizeof(refused))) {
         dfc_type_a_reply_short(reply, NAK);
         return;
     }
-    if(data[0] == CMD_PASSWORD)
+    if(data[0] == DFC_MFU_PASSWORD)
         refuse_and_drop(card, reply);
     else
         drop(card, reply);
@@ -636,7 +635,7 @@ void dfc_gen4_exchange(DfcGen4* card, const DfcTypeAFrame* request, DfcTypeAFram
     }
     const uint8_t* data = request->data;
     size_t length = dfc_type_a_octets(request);
-    bool asks_login = data[0] == CMD_AUTH_A || data[0] == CMD_AUTH_B;
+    bool asks_login = data[0] == DFC_MFC_AUTH_A || data[0] == DFC_MFC_AUTH_B;
     bool intact = length > 2 && dfc_type_a_parity_ok(request) && dfc_type_a_crc_ok(data, length);
     // A command it knows makes it forget that it was halted before.
     if(intact && (asks_login || data[0] == CMD_RATS)) selection->halted = false;
@@ -648,7 +647,7 @@ void dfc_gen4_exchange(DfcGen4* card, const DfcTypeAFrame* request, DfcTypeAFram
     }
     if(card->phase == DfcGen4PhaseCommand && length > 1 && data[0] == DFC_GEN4_COMMAND)
         settings_command(card, request, reply);
-    else if(!intact && !(length >= 2 && data[0] == CMD_HALT))
+    else if(!intact && !(length >= 2 && data[0] == DFC_MF_HALT))
         drop(card, reply);
     else if(card->phase != DfcGen4PhaseCommand)
         continue_command(card, data, length, reply);

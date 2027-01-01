@@ -168,6 +168,8 @@ DfcReaderStatus dfc_iso_dep_reader_step(
         return fail(link, DfcReaderProtocolError);
     if(number != link->sequence || link->offset + link->part != link->message_length)
         return fail(link, DfcReaderProtocolError);
+    // One that goes on without bringing anything could go on for ever.
+    if((code & DFC_ISO_DEP_MORE) && length == 1) return fail(link, DfcReaderProtocolError);
     if(length - 1 > link->capacity - link->answer_length)
         return fail(link, DfcReaderBufferTooSmall);
     memcpy(link->answer + link->answer_length, frame + 1, length - 1);

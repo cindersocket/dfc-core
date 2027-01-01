@@ -12,6 +12,7 @@
 #if DFC_ENABLE_MIFARE_READER
 
 #include "dfc_gen4_reader.h"
+#include "dfc_iso_dep.h"
 #include "dfc_iso_dep_reader.h"
 #include "dfc_mfc_reader.h"
 #include "dfc_mfp_reader.h"
@@ -95,9 +96,11 @@ static bool type_is_built(uint32_t type) {
     }
 }
 
+#if FAMILY_ULTRALIGHT
 static bool is_ultralight(uint32_t type) {
     return type >= DFC_FFI_MIFARE_ULTRALIGHT && type <= DFC_FFI_MIFARE_ULTRALIGHT_AES;
 }
+#endif
 
 uint32_t dfc_ffi_mifare_reader_types(void) {
     uint32_t types = 0;
@@ -299,6 +302,13 @@ static bool is_for_plus(const DfcFfiMifareReader* reader, const DfcFfiMifareOper
     }
 }
 
+// The largest frame that both the radio and this build can take.
+static uint8_t frame_size_code(uint32_t code) {
+    while(code && dfc_iso_dep_max_inf((uint8_t)code) + 3u > DFC_TYPE_A_FRAME_MAX)
+        code--;
+    return (uint8_t)code;
+}
+
 static DfcReaderStatus
     begin_plus(DfcFfiMifareReader* reader, const DfcFfiMifareOperation* operation) {
     DfcMfpReader* plus = &reader->plus;
@@ -309,7 +319,7 @@ static DfcReaderStatus
     switch(operation->operation) {
     case DFC_FFI_MIFARE_OP_ACTIVATE:
         if(operation->option > 8) return DfcReaderInvalid;
-        dfc_iso_dep_reader_begin(&reader->link, (uint8_t)operation->option);
+        dfc_iso_dep_reader_begin(&reader->link, frame_size_code(operation->option));
         return DfcReaderOk;
     case DFC_FFI_MIFARE_OP_DESELECT:
         return dfc_iso_dep_reader_begin_deselect(&reader->link);
@@ -503,6 +513,11 @@ static DfcReaderStatus
             size_t length;
             status = dfc_gen4_read_answer(answer, reader->function, &data, &length);
             if(status == DfcReaderOk) keep(reader, data, length);
+            if(status == DfcReaderCardError) {
+                uint8_t code;
+                if(dfc_type_a_read_answer(answer, &code, &length) == DfcTypeAAnswerShort)
+                    reader->refusal = code;
+            }
         }
         break;
 #endif
@@ -510,6 +525,9 @@ static DfcReaderStatus
     case RunsLink: {
         bool activating = !reader->link.active;
         status = step_link(reader, answer, request);
+        // A card may take longer frames than this build has room for.
+        if(activating && reader->link.max_inf > DFC_TYPE_A_FRAME_MAX - 3)
+            reader->link.max_inf = DFC_TYPE_A_FRAME_MAX - 3;
         if(status == DfcReaderOk && activating)
             keep(
                 reader,
@@ -529,6 +547,17 @@ static DfcReaderStatus
         break;
     }
     return status;
+}
+
+// A card in ISO-DEP stays there after a refusal, and only deselecting it or the loss of the
+// field brings it out.
+static bool link_is_active(const DfcFfiMifareReader* reader) {
+#if DFC_ENABLE_MIFARE_PLUS
+    return reader->link.active;
+#else
+    (void)reader;
+    return false;
+#endif
 }
 
 static bool leaves_selected(const DfcFfiMifareReader* reader) {
@@ -581,12 +610,25 @@ int32_t dfc_ffi_mifare_reader_step(
         *request_bits = next.bits;
     } else {
         if(status == DfcReaderBufferTooSmall) status = DfcReaderProtocolError; // Not ours
-        reader->selected = status == DfcReaderOk && leaves_selected(reader);
+        reader->selected = (status == DfcReaderOk && leaves_selected(reader)) ||
+                           link_is_active(reader);
         reader->running = RunsNothing;
+        // Keys and sessions are of no more use without the card.
+        if(!reader->selected) forget(reader);
         dfc_secure_wipe(received, sizeof(*received));
     }
     dfc_secure_wipe(&next, sizeof(next));
     return status;
+}
+
+void dfc_ffi_mifare_reader_abort(DfcFfiMifareReader* reader) {
+    if(!reader || reader->running == RunsNothing) return;
+    reader->running = RunsNothing;
+    reader->selected = false;
+    dfc_secure_wipe(&reader->request, sizeof(reader->request));
+    dfc_secure_wipe(&reader->answer, sizeof(reader->answer));
+    // Its keys and sessions are of no more use either.
+    forget(reader);
 }
 
 int32_t
@@ -685,6 +727,10 @@ int32_t dfc_ffi_mifare_reader_step(
     (void)request_capacity;
     if(request_bits) *request_bits = 0;
     return DFC_FFI_READER_UNSUPPORTED;
+}
+
+void dfc_ffi_mifare_reader_abort(DfcFfiMifareReader* reader) {
+    (void)reader;
 }
 
 int32_t

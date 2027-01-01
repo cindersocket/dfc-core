@@ -286,7 +286,8 @@ def coverage_sources(repo_root: Path) -> list[Path]:
 def mifare_sources(repo_root: Path) -> list[Path]:
     src = repo_root / "src"
     found = {path for pattern in ("dfc_mf*.c", "dfc_mifare*.c") for path in src.glob(pattern)}
-    names = ("dfc_gen4.c", "dfc_type_a.c", "dfc_iso_dep_card.c", "dfc_crypto1.c")
+    names = ("dfc_iso_dep_card.c", "dfc_iso_dep_reader.c", "dfc_crypto1.c")
+    found |= {path for pattern in ("dfc_gen4*.c", "dfc_type_a*.c") for path in src.glob(pattern)}
     return sorted(found | {src / name for name in names})
 
 
@@ -296,7 +297,8 @@ def mifare_metrics(output_root: Path, tests: list[Path], sources: list[Path], co
     objects = [
         path
         for path in tests
-        if path.name.removeprefix("test_") in names or path.name == "test_dfc_mifare_replay"
+        if path.name.removeprefix("test_") in names
+        or path.name in ("test_dfc_mifare_replay", "test_dfc_mifare_reader")
     ]
     if not objects:
         raise RuntimeError("no MIFARE suites were given")

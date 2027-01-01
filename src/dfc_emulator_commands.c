@@ -277,6 +277,11 @@ void dfc_emulator_command_clear_pending_chain(DfcEmulator* emulator) {
     emulator->pending_chain_offset = 0;
     emulator->pending_chain_frame = 0;
     emulator->pending_chain_last = 0;
+#if DFC_ENABLE_SDM
+    emulator->sdm_reply = false;
+    emulator->sdm_reply_offset = 0;
+    emulator->pending_chain_base = 0;
+#endif
     emulator->pending_chain_chunk_count = 0;
     emulator->pending_chain_chunk_index = 0;
     emulator->pending_chain_zero = false;
@@ -330,6 +335,48 @@ static size_t ev1_frame_payload(const DfcEmulator* emulator, size_t entry, bool 
     return (limit / entry) * entry;
 }
 
+#if DFC_ENABLE_SDM
+// Shortens `end` to `start` when what starts there needs more room than the frame has left.
+static size_t end_before(size_t at, size_t end, size_t frame_end, size_t start, size_t room) {
+    return start > at && start < end && frame_end - start < room ? start : end;
+}
+
+// How much of an SDM reply goes into the frame that starts `at` octets into it. The card
+// begins a UID, a counter, a MAC or an enciphered block only where the frame has room for it,
+// for a block 16 octets more than its text takes. Enciphered PICC data it does split
+// (hardware_physical_ev3_8k_sdm_frames.vec).
+static size_t sdm_frame_length(DfcEmulator* emulator, size_t at, size_t length) {
+    if(!emulator->sdm_reply) return length;
+    const DfcFile* file =
+        dfc_emulator_find_selected_file(emulator, emulator->sdm_read_cache_file_number, NULL);
+    if(!file || file->type != DFC_FILE_TYPE_STANDARD_DATA) return length;
+    const DfcSdmSettings* sdm = &file->state.data.sdm;
+    at += emulator->sdm_reply_offset;
+    const size_t frame_end = at + length;
+    size_t end = frame_end;
+    if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagUidOffset))
+        end = end_before(
+            at,
+            end,
+            frame_end,
+            sdm->uid_offset,
+            (size_t)emulator->credential->uid_len * DFC_SDM_HEX_EXPANSION);
+    if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterOffset))
+        end = end_before(at, end, frame_end, sdm->counter_offset, 3 * DFC_SDM_HEX_EXPANSION);
+    if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagMacOffset))
+        end = end_before(
+            at, end, frame_end, sdm->mac_offset, DFC_WIRE_MAC_LENGTH * DFC_SDM_HEX_EXPANSION);
+    if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEncryptedFile)) {
+        const size_t block = DFC_AES_KEY_LENGTH * DFC_SDM_HEX_EXPANSION;
+        const size_t blocks_end = sdm->encrypted_file_offset + sdm->encrypted_file_length;
+        for(size_t start = sdm->encrypted_file_offset; start < blocks_end && start < end;
+            start += block)
+            end = end_before(at, end, frame_end, start, block + DFC_AES_KEY_LENGTH);
+    }
+    return end - at;
+}
+#endif
+
 // `entry` is the size of one listing entry, so no frame splits one; 1 for data.
 // `comm` is the communication mode the answer is returned under: an enciphered
 // file's records come back enciphered, and a legacy session secures by that mode.
@@ -343,6 +390,10 @@ void dfc_emulator_command_emit_payload_with_chaining_comm(
     uint8_t comm,
     bool length_unknown) {
     bool iso_transport = emulator->pending_chain_last == DFC_ISO_DEP_RESPONSE_PENDING;
+#if DFC_ENABLE_SDM
+    const bool sdm_reply = emulator->sdm_reply;
+    const uint32_t sdm_reply_offset = emulator->sdm_reply_offset;
+#endif
     dfc_emulator_command_clear_pending_chain(emulator);
 
     // Secure the whole answer once, then split the result; intermediate frames
@@ -466,6 +517,15 @@ void dfc_emulator_command_emit_payload_with_chaining_comm(
     size_t last = is_secured ? max_response_payload(emulator) : frame;
     emulator->pending_chain_frame = frame;
     emulator->pending_chain_last = last;
+#if DFC_ENABLE_SDM
+    if(sdm_reply && !is_secured) {
+        emulator->sdm_reply = true;
+        emulator->sdm_reply_offset = sdm_reply_offset;
+        const size_t first = sdm_frame_length(emulator, 0, frame);
+        if(first < frame && first < payload_len) frame = last = first;
+        emulator->pending_chain_base = frame;
+    }
+#endif
     if(payload_len <= last) {
         dfc_emulator_command_append_status_payload(tx_buffer, DFC_STATUS_OK, payload, payload_len);
         if(secured_in_pending) dfc_secure_wipe(emulator->pending_chain, pending_used);
@@ -570,6 +630,15 @@ static void handle_pending_chain_continuation(DfcEmulator* emulator, DfcByteBuf*
         if(chunk > remaining) chunk = remaining;
     } else {
         chunk = remaining <= last ? remaining : frame;
+#if DFC_ENABLE_SDM
+        if(emulator->sdm_reply)
+            chunk = DFC_MIN(
+                chunk,
+                sdm_frame_length(
+                    emulator,
+                    emulator->pending_chain_base + emulator->pending_chain_offset,
+                    frame));
+#endif
     }
     bool final_frame = chunk == remaining;
     // These octets were secured as one response before being split.
@@ -825,12 +894,6 @@ static void handle_get_card_uid(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
     dfc_secure_wipe(response, sizeof(response));
 }
 
-#if DFC_ENABLE_DELEGATED_APPLICATIONS
-uint16_t
-    dfc_emulator_command_delegated_application_overhead_blocks(uint8_t num_keys, size_t key_length);
-
-#endif
-
 // Unwraps commands that carry a clear header followed by a protected body.
 // Unmodified bodies are borrowed from apdu. Transformed bodies use scratch,
 // and scratch_len tells the caller how much of that buffer it must wipe.
@@ -842,6 +905,7 @@ size_t dfc_emulator_command_unwrap_write_payload(
     size_t apdu_len,
     size_t header_len,
     uint8_t comm,
+    size_t expected_len,
     uint8_t* scratch,
     size_t scratch_cap,
     const uint8_t** clear,
@@ -866,13 +930,14 @@ size_t dfc_emulator_command_unwrap_write_payload(
         *clear = scratch;
         *scratch_len = DFC_MIN(wrapped_len, scratch_cap);
         size_t data_len = 0;
-        if(!dfc_secure_messaging_verify_command_with_length(
+        if(!dfc_secure_messaging_verify_command_expecting(
                emulator->secure_messaging,
                DFC_COMM_ENCIPHERED,
                apdu,
                cmd_header,
                wrapped,
                wrapped_len,
+               expected_len,
                scratch,
                scratch_cap,
                &data_len))
@@ -906,13 +971,14 @@ size_t dfc_emulator_command_unwrap_write_payload(
     *clear = scratch;
     *scratch_len = DFC_MIN(wrapped_len, scratch_cap);
     size_t data_len = 0;
-    if(!dfc_secure_messaging_verify_command_with_length(
+    if(!dfc_secure_messaging_verify_command_expecting(
            emulator->secure_messaging,
            DFC_COMM_ENCIPHERED,
            apdu,
            cmd_header,
            wrapped,
            wrapped_len,
+           expected_len,
            scratch,
            scratch_cap,
            &data_len))
@@ -1057,22 +1123,32 @@ static void handle_create_delegated_application_continuation(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
         goto cleanup;
     }
-    // Reusing an occupied slot requires the same quota and either version 0xFF
-    // or a version strictly greater than the current occupant.
+    // Using a slot again requires the same quota and either version 0xFF or a version
+    // greater than the last one, also after its application was deleted
+    // (hardware_physical_ev3_8k_delegated_slots.vec).
     {
+        uint8_t taken_version = 0;
+        uint16_t taken_quota = 0;
         uint16_t slot = (uint16_t)(header[DFC_DELEGATED_SLOT_OFFSET] |
                                    ((uint16_t)header[DFC_DELEGATED_SLOT_OFFSET + 1] << 8));
         uint8_t slot_version = header[DFC_DELEGATED_SLOT_VERSION_OFFSET];
         for(size_t i = 0; i < emulator->credential->num_apps; i++) {
-            DfcApplication* existing = &emulator->credential->apps[i];
+            const DfcApplication* existing = &emulator->credential->apps[i];
             if(!existing->delegated || existing->delegated_slot_number != slot) continue;
-            if(existing->delegated_quota_limit != quota_limit ||
-               (slot_version != 0xFF && slot_version <= existing->delegated_slot_version)) {
-                dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
-                goto cleanup;
-            }
+            taken_version = existing->delegated_slot_version;
+            taken_quota = existing->delegated_quota_limit;
             replaced_app_index = i;
             break;
+        }
+        const uint8_t* empty = dfc_credential_empty_delegated_slot(emulator->credential, slot);
+        if(replaced_app_index == SIZE_MAX && empty) {
+            taken_version = empty[2];
+            taken_quota = dfc_read_uint16_be(empty + 3);
+        }
+        if(taken_quota != 0 && (taken_quota != quota_limit ||
+                                (slot_version != 0xFF && slot_version <= taken_version))) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+            goto cleanup;
         }
     }
     uint8_t create_command[] = {
@@ -1147,6 +1223,7 @@ static void handle_create_delegated_application_continuation(
     app->delegated_slot_version = header[DFC_DELEGATED_SLOT_VERSION_OFFSET];
     app->delegated_quota_limit = quota_limit;
     app->delegated_free_blocks = quota_limit - overhead_blocks;
+    dfc_credential_forget_delegated_slot(emulator->credential, app->delegated_slot_number);
     if(!response_secured) {
         const uint8_t clear_command[] = {DFC_CMD_CREATE_DELEGATED_APPLICATION};
         const uint8_t clear_response[] = {DFC_STATUS_OK};
@@ -1214,14 +1291,16 @@ static void handle_get_delegated_info(
         dfc_bytebuf_append_byte(tx_buffer, app->aid[0]);
         return;
     }
-    dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_APPLICATION_NOT_FOUND);
+    const uint8_t* empty = dfc_credential_empty_delegated_slot(emulator->credential, slot_number);
+    if(!empty) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_APPLICATION_NOT_FOUND);
+        return;
+    }
+    // Nothing is used up in an empty slot, and it names no application.
+    const uint8_t info[] = {
+        DFC_STATUS_OK, empty[2], empty[4], empty[3], empty[4], empty[3], 0, 0, 0};
+    dfc_bytebuf_append_bytes(tx_buffer, info, sizeof(info));
 }
-#endif
-
-#if DFC_ENABLE_SDM
-#endif
-
-#if DFC_ENABLE_SDM
 #endif
 
 #if DFC_ENABLE_RECORD_FILES
@@ -1240,7 +1319,7 @@ static void
         return;
     }
     // Only a reader the file's rights admit learns anything about how it is stored.
-    if(!dfc_emulator_record_storage_is_consistent(file)) {
+    if(!dfc_emulator_records_are_stored(file)) {
         // The stored bytes do not cover the declared records: refuse, never index.
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
         return;
@@ -2151,6 +2230,14 @@ DfcEv2CommandSecurity dfc_emulator_ev2_prepare_secured_command(
         *clear_command_len = secured_command_len;
         return DfcEv2CommandPlainCounted;
     }
+    // The rest of a plain answer belongs to the command that asked for it, which counts once.
+    if(emulator->ev2_session_active && emulator->ev2_plain_answer_pending &&
+       secured_command_len == 1 && secured_command_len <= clear_capacity &&
+       secured_command[0] == DFC_CMD_ADDITIONAL_FRAME) {
+        clear_command[0] = secured_command[0];
+        *clear_command_len = secured_command_len;
+        return DfcEv2CommandPlainCounted;
+    }
     DfcEv2CommandSecurity security = dfc_ev2_prepare_command(
         emulator,
         secured_command,
@@ -2190,10 +2277,12 @@ bool dfc_emulator_ev2_execute_prepared_command(
 
     const uint8_t* response = dfc_bytebuf_get_data(native_response);
     size_t response_len = dfc_bytebuf_get_size_bytes(native_response);
+    if(dfc_random_failure_is_retryable()) return command_handled;
+    emulator->ev2_plain_answer_pending = false;
     if(response_len > 0 && security == DfcEv2CommandPlainCounted &&
        !emulator->command_chain_active && emulator->ev2_session_active) {
-        if(dfc_random_failure_is_retryable()) {
-            // The transport discards this provisional response and retries.
+        if(response[0] == DFC_CMD_ADDITIONAL_FRAME) {
+            emulator->ev2_plain_answer_pending = true;
         } else if(response[0] == DFC_STATUS_OK) {
             emulator->ev2_command_counter++;
         } else {

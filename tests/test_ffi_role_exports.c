@@ -44,7 +44,8 @@ int main(void) {
     DfcFfiReaderState state;
     size_t output_len = 1;
     memset(&state, 0xA5, sizeof(state));
-    if(dfc_ffi_reader_session_new(&session) != DFC_FFI_UNSUPPORTED || session != NULL ||
+    if(dfc_ffi_reader_session_set_card(NULL, 0) != DFC_FFI_UNSUPPORTED ||
+       dfc_ffi_reader_session_new(&session) != DFC_FFI_UNSUPPORTED || session != NULL ||
        dfc_ffi_reader_exchange_new(&exchange) != DFC_FFI_UNSUPPORTED || exchange != NULL ||
        dfc_ffi_reader_session_state(NULL, &state) != DFC_FFI_UNSUPPORTED ||
        dfc_ffi_reader_step(NULL, NULL, 0, NULL, 0, &output_len) != DFC_FFI_UNSUPPORTED ||

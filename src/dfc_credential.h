@@ -141,7 +141,7 @@ typedef union {
 
 typedef struct {
     uint8_t app_index;
-    // EV1 only: place in the application, counted from 1. 0 until a file is
+    // Not on an EV2: place in the application, counted from 1. 0 until a file is
     // created or deleted there; the array order counts until then. Not saved.
     uint8_t slot;
     // Slice into DfcCredential.file_pool holding the known contents.
@@ -389,6 +389,9 @@ typedef struct {
     uint8_t picc_dam_auth_key[DFC_AES_KEY_LENGTH];
     uint8_t picc_dam_mac_key[DFC_AES_KEY_LENGTH];
     uint8_t picc_dam_encryption_key[DFC_AES_KEY_LENGTH];
+    // Slots whose application was deleted. The card keeps their version and quota.
+    uint8_t picc_delegated_slot_count;
+    uint8_t picc_delegated_slots[DFC_DELEGATED_EMPTY_SLOTS][DFC_DELEGATED_SLOT_LENGTH];
 #endif
 
     // Variable file payload storage. Standard-data files allocate slices here.
@@ -590,6 +593,10 @@ const uint8_t* dfc_file_data_const(const DfcCredential* credential, const DfcFil
 // Returns false if the pool is exhausted or data_len exceeds DFC_MAX_FILE_DATA.
 bool dfc_file_resize(DfcCredential* credential, DfcFile* file, size_t data_len);
 void dfc_file_release(DfcCredential* credential, DfcFile* file);
+// A file format stores the records there are, and a card needs room for all it may take.
+// Give each record file with nothing missing that room, in order, as far as the pool goes.
+// A file left out can still be read.
+void dfc_credential_reserve_records(DfcCredential* credential);
 size_t dfc_credential_file_pool_free(const DfcCredential* credential);
 
 // Copy the complete pointer-free model, including both pools and their slice
@@ -612,6 +619,20 @@ bool dfc_credential_materialize_contents(
     DfcCredential* credential,
     uint8_t* scratch,
     size_t scratch_len);
+
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+// The slot in DFC_DELEGATED_SLOT_LENGTH octets, or NULL when it is not an empty one.
+const uint8_t* dfc_credential_empty_delegated_slot(const DfcCredential* credential, uint16_t slot);
+// Keeps the slot of an application that is about to be deleted. When all places are taken
+// the one kept longest goes.
+void dfc_credential_keep_delegated_slot(DfcCredential* credential, const DfcApplication* app);
+void dfc_credential_forget_delegated_slot(DfcCredential* credential, uint16_t slot);
+// False when the octets are not a list of different slots with a quota.
+bool dfc_credential_restore_delegated_slots(
+    DfcCredential* credential,
+    const uint8_t* slots,
+    size_t length);
+#endif
 
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
 // The card-level AES keys of an EV2 or EV3 besides the master key: 10-12 for delegated

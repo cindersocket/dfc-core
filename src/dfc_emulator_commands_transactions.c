@@ -583,6 +583,15 @@ void dfc_emulator_command_commit_reader_id(
     uint8_t clear_reader_id[DFC_TRANSACTION_READER_ID_LENGTH];
     const uint8_t* reader_id = buffer + 1;
     if(dfc_emulator_native_authentication_active(emulator)) {
+        // The length counts before the MAC and before the file is looked for
+        // (hardware_physical_ev3_8k_tmac_older_sessions.vec).
+        if(buffer_len != 1 + DFC_TRANSACTION_READER_ID_LENGTH +
+                             (emulator->secure_messaging->cipher == DFC_CMD_AUTHENTICATE_LEGACY ?
+                                  DFC_SM_LEGACY_MAC_LENGTH :
+                                  DFC_WIRE_MAC_LENGTH)) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
+            return;
+        }
         size_t clear_length = SIZE_MAX;
         if(dfc_secure_messaging_applies_ev1(emulator->secure_messaging, buffer[0])) {
             clear_length = dfc_secure_messaging_verify_ev1_transmitted_command_mac(
@@ -605,15 +614,13 @@ void dfc_emulator_command_commit_reader_id(
             return;
         }
         reader_id = clear_reader_id;
-        buffer_len = 1 + clear_length;
+    } else if(buffer_len != 1 + DFC_TRANSACTION_READER_ID_LENGTH) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
+        return;
     }
     DfcFile* file = transaction_mac_file(emulator);
     if(!file) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
-        return;
-    }
-    if(buffer_len != 1 + DFC_TRANSACTION_READER_ID_LENGTH) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
     uint8_t read_write = dfc_access_nibble(file->access_rights, 4);
@@ -846,6 +853,7 @@ void dfc_emulator_command_commit_transaction(
 #if DFC_ENABLE_TRANSACTION_MAC
     if(transaction_file) {
         transaction_file->state.transaction_mac.counter = next_counter;
+        memcpy(transaction_file->state.transaction_mac.mac, mac, sizeof(mac));
         if(return_transaction_mac) {
             const uint8_t counter[] = {
                 (uint8_t)next_counter,

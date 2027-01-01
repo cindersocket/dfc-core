@@ -49,7 +49,7 @@ static DfcReaderStatus begin(DfcMfpReader* reader, uint8_t code) {
     reader->message[0] = code;
     reader->message_length = 1;
     reader->length = 0;
-    reader->refusal = 0;
+    reader->refusal = DFC_READER_SILENCE;
     return DfcReaderOk;
 }
 

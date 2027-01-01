@@ -372,6 +372,9 @@ internal static unsafe partial class Native
     internal static partial int dfc_ffi_reader_session_state(nint session, NativeReaderState* output);
 
     [LibraryImport(Library)]
+    internal static partial int dfc_ffi_reader_session_set_card(nint session, uint card);
+
+    [LibraryImport(Library)]
     internal static partial int dfc_ffi_reader_exchange_new(nint* output);
 
     [LibraryImport(Library)]

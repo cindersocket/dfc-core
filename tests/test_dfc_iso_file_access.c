@@ -4,7 +4,10 @@
 #include "dfc_emulator_commands_i.h"
 #include "dfc_crypto_internal.h"
 #include "des_cmac.h"
+#include "dfc_port_host.h"
 #include "dfc_response.h"
+
+#include <stdio.h>
 
 static const uint8_t SessionKey[16] = {
     0x10,
@@ -1360,6 +1363,82 @@ static MunitResult test_iso_mac_le_boundaries(const MunitParameter params[], voi
     return MUNIT_OK;
 }
 
+// The usual file for signed links has 256 octets, and any size is allowed.
+static MunitResult test_sdm_renders_files_of_any_size(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const size_t sizes[] = {192, 193, 256, 400};
+    for(size_t i = 0; i < sizeof(sizes) / sizeof(sizes[0]); i++) {
+        DfcCredential credential;
+        DfcVirtualPiccSession* session = prepare_session(&credential, DFC_FILE_TYPE_STANDARD_DATA);
+        DfcFile* file = &credential.files[0];
+        const uint32_t offset = (uint32_t)(sizes[i] - 2u * credential.uid_len);
+        munit_assert_true(dfc_file_resize(&credential, file, sizes[i]));
+        file->access_rights = ACCESS_FREE;
+        memset(dfc_file_data(&credential, file), '-', sizes[i]);
+        dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
+        dfc_file_sdm_flag_set(file, DfcSdmFlagUidOffset, true);
+        file->state.data.sdm.uid_offset = offset;
+        file->state.data.sdm.options = DFC_SDM_UID_MIRROR_MASK;
+        file->state.data.sdm_read_counter = 41;
+
+        uint8_t read[] = {
+            0,
+            DFC_ISO7816_INS_READ_BINARY,
+            (uint8_t)((offset - 1) >> 8),
+            (uint8_t)(offset - 1),
+            (uint8_t)(sizes[i] - offset + 1)};
+        uint8_t response[32];
+        size_t length = 0;
+        dfc_host_fail_next_allocation(DfcAllocSdmRead);
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_exchange(
+                session, read, sizeof(read), response, sizeof(response), &length),
+            ==,
+            DfcVirtualPiccStatusProtocolError);
+        munit_assert_uint32(file->state.data.sdm_read_counter, ==, 41);
+        munit_assert_null(session->emulator->sdm_read_cache);
+
+        exchange(session, read, sizeof(read), response, sizeof(response), &length);
+        munit_assert_size(length, ==, read[4] + 2u);
+        munit_assert_memory_equal(2, response + length - 2, "\x90\x00");
+        munit_assert_uint8(response[0], ==, '-');
+        for(size_t n = 0; n < credential.uid_len; n++) {
+            char octet[3];
+            snprintf(octet, sizeof(octet), "%02X", credential.uid[n]);
+            munit_assert_memory_equal(2, response + 1 + 2 * n, octet);
+        }
+        // The rest of the file is the same read.
+        read[2] = read[3] = 0;
+        exchange(session, read, sizeof(read), response, sizeof(response), &length);
+        munit_assert_uint8(response[0], ==, '-');
+        munit_assert_uint32(file->state.data.sdm_read_counter, ==, 42);
+
+        // Native reads of the file go the same way.
+        dfc_emulator_retire_sdm_read_cache(session->emulator);
+        const uint8_t native[] = {
+            0x90,
+            DFC_CMD_READ_DATA,
+            0,
+            0,
+            7,
+            file->number,
+            (uint8_t)offset,
+            (uint8_t)(offset >> 8),
+            0,
+            2,
+            0,
+            0,
+            0};
+        dfc_host_fail_next_allocation(DfcAllocSdmRead);
+        exchange(session, native, sizeof(native), response, sizeof(response), &length);
+        munit_assert_uint8(response[length - 1], ==, DFC_STATUS_MEMORY_ERROR);
+        munit_assert_uint32(file->state.data.sdm_read_counter, ==, 42);
+        dfc_virtual_picc_session_free(session);
+    }
+    return MUNIT_OK;
+}
+
 static MunitResult
     test_iso_sdm_capacity_is_atomic(const MunitParameter params[], void* user_data) {
     (void)params;
@@ -1373,10 +1452,7 @@ static MunitResult
     file->access_rights = ACCESS_FREE;
     dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
     file->state.data.sdm_read_counter = 41;
-    session->emulator->sdm_read_cache_valid = false;
-    session->emulator->sdm_read_cache_family = 0;
-    uint8_t cache[DFC_SDM_READ_CACHE_SIZE];
-    memcpy(cache, session->emulator->sdm_read_cache, sizeof(cache));
+    munit_assert_null(session->emulator->sdm_read_cache);
 
     munit_assert_int(
         dfc_virtual_picc_iso_dep_exchange(
@@ -1387,7 +1463,7 @@ static MunitResult
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, 41);
     munit_assert_false(session->emulator->sdm_read_cache_valid);
     munit_assert_uint8(session->emulator->sdm_read_cache_family, ==, 0);
-    munit_assert_memory_equal(sizeof(cache), session->emulator->sdm_read_cache, cache);
+    munit_assert_null(session->emulator->sdm_read_cache);
     exchange(session, read, sizeof(read), response, sizeof(response), &response_len);
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, 42);
     munit_assert_uint8(session->emulator->sdm_read_cache_family, ==, DfcSdmReadFamilyIso7816);
@@ -1652,6 +1728,12 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
     {"/mac-le-boundaries", test_iso_mac_le_boundaries, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/sdm-renders-files-of-any-size",
+     test_sdm_renders_files_of_any_size,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/sdm-capacity-atomic",
      test_iso_sdm_capacity_is_atomic,
      NULL,

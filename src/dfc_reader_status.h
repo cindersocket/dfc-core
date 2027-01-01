@@ -20,3 +20,6 @@ typedef enum {
     // This build does not carry what the operation needs.
     DfcReaderUnsupported,
 } DfcReaderStatus;
+
+// In `refusal` of the readers in dfc_*_reader.h: the card said nothing at all.
+#define DFC_READER_SILENCE 0xFF

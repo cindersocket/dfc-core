@@ -885,6 +885,19 @@ static void check_reader_header_length_bound(void) {
     dfc_ffi_reader_session_free(session);
 }
 
+static void check_reader_card(void) {
+    DfcFfiReaderSession* session = NULL;
+    CHECK(dfc_ffi_reader_session_new(&session) == DFC_FFI_OK);
+    CHECK(
+        dfc_ffi_reader_session_set_card(
+            session,
+            DFC_FFI_READER_CARD_KEEPS_SESSION_AFTER_DELETE |
+                DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER) == DFC_FFI_OK);
+    CHECK(dfc_ffi_reader_session_set_card(session, 0) == DFC_FFI_OK);
+    CHECK(dfc_ffi_reader_session_set_card(session, 4) == DFC_FFI_INVALID_ARGUMENT);
+    CHECK(dfc_ffi_reader_session_set_card(NULL, 0) == DFC_FFI_INVALID_ARGUMENT);
+    dfc_ffi_reader_session_free(session);
+}
 static void check_failed_reader_result_is_retired(void) {
     DfcFfiReaderSession* session = NULL;
     DfcFfiReaderExchange* exchange = NULL;
@@ -1224,7 +1237,7 @@ static void check_optional_fields(void) {
     DfcFfiCredential* source = parse_test_credential();
     DfcFfiCredential* target = parse_test_credential();
     if(!source || !target) return;
-    uint8_t fields[64];
+    uint8_t fields[256];
     size_t length = 99;
     CHECK(dfc_ffi_credential_get_optional_fields(source, NULL, 0, &length) == DFC_FFI_OK);
     CHECK(length == 0);
@@ -1234,7 +1247,8 @@ static void check_optional_fields(void) {
 
     static const uint8_t extension[] = {0xC0, 0x02, 0xAB, 0xCD};
     // Either one alone is enough, and a buffer that just fits will do.
-    const size_t fixed = DFC_DEFAULT_KEY_LENGTH + DFC_CARD_KEY_STATE_LENGTH;
+    const size_t fixed =
+        DFC_DEFAULT_KEY_LENGTH + DFC_CARD_KEY_STATE_LENGTH + DFC_DELEGATED_EMPTY_SLOTS_LENGTH;
     memcpy(target->model.extensions.data, extension, sizeof(extension));
     target->model.extensions.length = sizeof(extension);
     CHECK(
@@ -1255,7 +1269,7 @@ static void check_optional_fields(void) {
     memcpy(source->model.extensions.data, extension, sizeof(extension));
     source->model.extensions.length = sizeof(extension);
     CHECK(dfc_ffi_credential_get_optional_fields(source, NULL, 0, &length) == DFC_FFI_OK);
-    CHECK(length == DFC_DEFAULT_KEY_LENGTH + DFC_CARD_KEY_STATE_LENGTH + sizeof(extension));
+    CHECK(length == fixed + sizeof(extension));
     CHECK(
         dfc_ffi_credential_get_optional_fields(source, fields, length - 1, &length) ==
         DFC_FFI_BUFFER_TOO_SMALL);
@@ -1292,6 +1306,7 @@ int main(void) {
     check_rejected_card_and_picc_updates();
     check_application_creation_rollback();
     check_reader_header_length_bound();
+    check_reader_card();
     check_failed_reader_result_is_retired();
     check_rejected_file_creation_is_atomic();
     check_non_data_declared_size_is_canonical();

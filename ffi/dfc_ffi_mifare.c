@@ -11,6 +11,13 @@
 #include "dfc_ffi_internal.h"
 #include "dfc_mifare_text.h"
 #include "dfc_port_ffi.h"
+#include "dfc_type_a.h"
+
+_Static_assert(
+    DFC_FFI_MODEL_OK == DfcModelOk && DFC_FFI_MODEL_MALFORMED == DfcModelMalformed &&
+        DFC_FFI_MODEL_UNSUPPORTED == DfcModelUnsupported &&
+        DFC_FFI_MODEL_CAPACITY == DfcModelCapacity,
+    "file status values drifted");
 
 uint32_t dfc_ffi_mifare_abi_version(void) {
     return DFC_FFI_MIFARE_ABI_VERSION;
@@ -444,7 +451,7 @@ int32_t dfc_ffi_mifare_load(
 }
 
 size_t dfc_ffi_mifare_frame_capacity(void) {
-    return 0;
+    return DFC_ENABLE_MIFARE_READER ? DFC_TYPE_A_FRAME_MAX : 0;
 }
 
 int32_t dfc_ffi_mifare_exchange(

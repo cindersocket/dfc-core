@@ -15,8 +15,8 @@
 
 // The longest frame any enabled card exchanges, CRC included. FAST_READ of the
 // whole memory sets it for the two newer Ultralights.
-#if DFC_ENABLE_MIFARE_GEN4
-#define DFC_TYPE_A_FRAME_MAX 258 // 64 pages
+#if DFC_ENABLE_MIFARE_GEN4 || (DFC_ENABLE_DESFIRE && DFC_ENABLE_READER)
+#define DFC_TYPE_A_FRAME_MAX 258 // 64 pages. An ISO-DEP block takes up to 256
 #elif DFC_ENABLE_MIFARE_ULTRALIGHT_AES
 #define DFC_TYPE_A_FRAME_MAX 250 // 60 pages and a MAC
 #elif DFC_ENABLE_MIFARE_ULTRALIGHT_EV1

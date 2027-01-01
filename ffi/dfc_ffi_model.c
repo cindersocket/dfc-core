@@ -270,9 +270,10 @@ int32_t dfc_ffi_credential_get_file_data(
     return DfcDerOk;
 }
 
-// The default key and the state of the card-level keys, each all zero without one, and then
-// the extensions as they are in a file.
-#define OPTIONAL_FIELDS_LENGTH (DFC_DEFAULT_KEY_LENGTH + DFC_CARD_KEY_STATE_LENGTH)
+// The default key, the state of the card-level keys and the empty delegated slots, each all
+// zero where there is none, and then the extensions as they are in a file.
+#define DELEGATED_SLOTS_OFFSET (DFC_DEFAULT_KEY_LENGTH + DFC_CARD_KEY_STATE_LENGTH)
+#define OPTIONAL_FIELDS_LENGTH (DELEGATED_SLOTS_OFFSET + DFC_DELEGATED_EMPTY_SLOTS_LENGTH)
 
 int32_t dfc_ffi_credential_get_optional_fields(
     const DfcFfiCredential* credential,
@@ -287,6 +288,9 @@ int32_t dfc_ffi_credential_get_optional_fields(
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     present = present || c->picc_card_keys_set != 0;
 #endif
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    present = present || c->picc_delegated_slot_count != 0;
+#endif
     *len = present ? OPTIONAL_FIELDS_LENGTH + extensions : 0;
     if(!out) return DfcDerOk;
     if(*len > cap) return DFC_FFI_BUFFER_TOO_SMALL;
@@ -295,6 +299,12 @@ int32_t dfc_ffi_credential_get_optional_fields(
     memcpy(out, c->picc_default_key, DFC_DEFAULT_KEY_LENGTH);
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     if(c->picc_card_keys_set) dfc_credential_card_key_state(c, out + DFC_DEFAULT_KEY_LENGTH);
+#endif
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    memcpy(
+        out + DELEGATED_SLOTS_OFFSET,
+        c->picc_delegated_slots,
+        (size_t)c->picc_delegated_slot_count * DFC_DELEGATED_SLOT_LENGTH);
 #endif
 #if DFC_EXTENSION_CAPACITY > 0
     memcpy(out + OPTIONAL_FIELDS_LENGTH, c->extensions.data, extensions);
@@ -313,6 +323,18 @@ int32_t dfc_ffi_credential_set_optional_fields(
     if(extensions > DFC_EXTENSION_CAPACITY) return DfcDerCapacity;
     if(extensions && !dfc_extensions_are_well_formed(data + OPTIONAL_FIELDS_LENGTH, extensions))
         return DfcDerMalformed;
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    size_t slots = 0;
+    while(len && slots < DFC_DELEGATED_EMPTY_SLOTS_LENGTH &&
+          dfc_read_uint16_be(data + DELEGATED_SLOTS_OFFSET + slots + 3) != 0)
+        slots += DFC_DELEGATED_SLOT_LENGTH;
+    if(slots) {
+        if(!dfc_credential_restore_delegated_slots(c, data + DELEGATED_SLOTS_OFFSET, slots))
+            return DfcDerMalformed;
+    } else {
+        c->picc_delegated_slot_count = 0;
+    }
+#endif
     memset(c->picc_default_key, 0, sizeof(c->picc_default_key));
     memset(&c->extensions, 0, sizeof(c->extensions));
 #if DFC_ENABLE_EV2_SECURE_MESSAGING

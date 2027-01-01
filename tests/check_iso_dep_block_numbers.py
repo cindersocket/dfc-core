@@ -21,11 +21,11 @@ from the same bug. The rule, as measured on genuine EV3 silicon:
 * An R-block repeating the card's last number retransmits the last block,
   whether it is an ACK or a NAK. An R(ACK) with the other number advances a
   response chain, or is ignored if none is pending. An R(NAK) with the other
-  number is answered by an R(ACK) with the card's last number.
+  number is answered by an R(ACK) with the card's last number, and that R(ACK)
+  is then the last block.
 
 A genuine EV1 differs. It ignores an I-block that does not carry its own next
-number, its last block right after RATS is an R(ACK) numbered 1, and an R(ACK)
-it sends in answer to an R(NAK) becomes its last block. It answers PPS.
+number, and its last block right after RATS is an R(ACK) numbered 1.
 
 Every frame-exchange step in every vector, physical or synthetic, must follow
 the model. A synthetic vector that contradicts it is wrong, because the
@@ -204,7 +204,7 @@ def check_vector(path: Path, root: Path = VECTOR_ROOT) -> list[str]:
                     errors.append(
                         f"{where}: R(NAK) must be answered by R(ACK) with number {last_bn}"
                     )
-                if ev1 and response:
+                if response:
                     last_sent = response
             elif chain_pending:
                 if response:

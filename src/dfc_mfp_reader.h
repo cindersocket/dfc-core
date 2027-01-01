@@ -27,7 +27,7 @@ typedef struct {
     bool authenticated;
     bool first; // The kind of login under way
     bool plain;
-    uint8_t refusal; // The card's status after DfcReaderCardError
+    uint8_t refusal; // The card's status, or DFC_READER_SILENCE
     uint8_t blocks;
     uint8_t message[DFC_MFP_READER_MESSAGE_MAX];
     uint8_t message_length;

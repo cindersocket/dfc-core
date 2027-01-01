@@ -15,18 +15,14 @@
 #include "dfc_base.h"
 #include "dfc_challenge.h"
 #include "dfc_port.h"
+#include "dfc_mifare_protocol.h"
 
 // Every difference from NXP's cards belongs to a copy of them.
 #define COPIES(card, flag) (DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES && (card)->config.behavior.flag)
 
-#define CMD_AUTHENTICATE 0x1A
-#define CMD_CONTINUE     0xAF
-#define CMD_READ         0x30
-#define CMD_HLTA         0x50
 // NXP's own, on the AES card. Not public, so no login with it succeeds here.
-#define KEY_ORIGINALITY  2
-#define EARLY_PAGES_AES  16
-#define CMD_READ_SIG     0x3C
+#define KEY_ORIGINALITY 2
+#define EARLY_PAGES_AES 16
 
 #define NAK_ARGUMENT 0x00 // Also every other refusal
 #define NAK_DAMAGED  0x01
@@ -140,7 +136,8 @@ static void answer(DfcMfu* card, const uint8_t* data, size_t length, DfcTypeAFra
                card->mac_key, card->message_counter, data, length, protected + length)) {
             drop(card, reply);
         } else {
-            card->message_counter++;
+            // The last count goes to an answer. It stays there, so no command follows it.
+            if(card->message_counter != UINT16_MAX) card->message_counter++;
             dfc_type_a_reply(reply, protected, length + DFC_WIRE_MAC_LENGTH, true);
         }
         return;
@@ -201,7 +198,7 @@ static void load_keys(DfcMfu* card) {
     for(size_t key = 0; key < (is_c(card) ? 1u : sizeof(card->keys) / sizeof(card->keys[0]));
         key++) {
         for(size_t i = 0; i < DFC_MFU_KEY_LENGTH; i++)
-            card->keys[key][i] = stored[key * DFC_MFU_KEY_LENGTH + (i ^ (part - 1))];
+            card->keys[key][i] = stored[key * DFC_MFU_KEY_LENGTH + dfc_mfu_key_place(i, part)];
     }
 #else
     (void)card;
@@ -590,7 +587,7 @@ static void begin_login(DfcMfu* card, const uint8_t* command, DfcTypeAFrame* rep
         return;
     }
 #endif
-    uint8_t message[1 + sizeof(card->random_b)] = {CMD_CONTINUE};
+    uint8_t message[1 + sizeof(card->random_b)] = {DFC_MFU_CONTINUE};
     bool drawn = dfc_random_fill(card->random_b, length);
     if(number == KEY_ORIGINALITY) {
         // Without the key, nobody can tell a random challenge from an encrypted one.
@@ -640,7 +637,8 @@ static bool accept_token(DfcMfu* card, const uint8_t* token, uint8_t* message) {
             count_failure(failures);
         card->messaging = accepted && card->messaging_enabled;
         if(card->messaging)
-            accepted = dfc_aes_session_key(key, 0x5AA5, clear, card->random_b, card->mac_key);
+            accepted = dfc_aes_session_key(
+                key, DFC_MFU_MAC_KEY_LABEL, clear, card->random_b, card->mac_key);
     }
 #endif
     next_message(card);
@@ -671,16 +669,16 @@ typedef struct {
 } Command;
 
 static const Command commands[] = {
-    {CMD_READ, 2, ON_ORIGINAL | ON_C | ON_EV1 | ON_AES, read_pages},
+    {DFC_MF_READ, 2, ON_ORIGINAL | ON_C | ON_EV1 | ON_AES, read_pages},
     {0xA2, 6, ON_ORIGINAL | ON_C | ON_EV1 | ON_AES, write_page},
     {0xA0, 2, ON_ORIGINAL | ON_C | ON_EV1, begin_compatible_write},
 #if HAS_LOGIN
-    {CMD_AUTHENTICATE, 2, ON_C | ON_AES, begin_login},
+    {DFC_MFU_AUTHENTICATE, 2, ON_C | ON_AES, begin_login},
 #endif
 #if HAS_RECORD
     {0x3A, 3, ON_EV1 | ON_AES, fast_read},
     {0x60, 1, ON_EV1 | ON_AES, get_version},
-    {CMD_READ_SIG, 2, ON_EV1 | ON_AES, read_signature},
+    {DFC_MFU_READ_SIGNATURE, 2, ON_EV1 | ON_AES, read_signature},
     {0x39, 2, ON_EV1 | ON_AES, read_counter},
     {0xA5, 6, ON_EV1 | ON_AES, increment_counter},
     {0x4B, 21, ON_EV1 | ON_AES, select_virtual_card},
@@ -700,7 +698,7 @@ static const Command* find_command(const DfcMfu* card, const uint8_t* data, size
     uint8_t opcode = data[0];
     // Ultralight C knows AUTHENTICATE by both its octets, and only until a login
     // has begun.
-    if(is_c(card) && opcode == CMD_AUTHENTICATE &&
+    if(is_c(card) && opcode == DFC_MFU_AUTHENTICATE &&
        (card->phase == DfcMfuPhaseLogin || card->access != DfcMfuAccessNone ||
         (octets > 1 && data[1] != 0)))
         return NULL;
@@ -756,10 +754,11 @@ static void reject_unknown(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAF
     bool intact = octets >= 2 && check_frame(request, octets - 2) == FrameIntact;
     // HLTA is a command all the same, so only its right length is looked into. NXP's
     // AES card refuses it as well.
-    bool halt = octets >= 2 && request->data[0] == CMD_HLTA;
+    bool halt = octets >= 2 && request->data[0] == DFC_MF_HALT;
     bool refused = halt ? octets == 4 && (is_c(card) || is_aes(card)) : octets >= 2 && is_c(card);
     if((refused && !COPIES(card, ignores_unknown_commands)) ||
-       (intact && request->data[0] == CMD_READ_SIG && COPIES(card, refuses_read_signature)))
+       (intact && request->data[0] == DFC_MFU_READ_SIGNATURE &&
+        COPIES(card, refuses_read_signature)))
         refuse(card, intact ? NAK_ARGUMENT : NAK_DAMAGED, reply);
     else
         drop(card, reply);
@@ -774,10 +773,11 @@ static void run_command(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFram
     }
     size_t length = command->length;
     // The original card overlooks an octet too many in READ.
-    if(card->config.type == DfcMfuOriginal && command->opcode == CMD_READ && octets == 5) length++;
+    if(card->config.type == DfcMfuOriginal && command->opcode == DFC_MF_READ && octets == 5)
+        length++;
 #if DFC_ENABLE_MIFARE_ULTRALIGHT_AES
     // A login always travels plain, even to replace a protected session.
-    bool protected = card->messaging && command->opcode != CMD_AUTHENTICATE;
+    bool protected = card->messaging && command->opcode != DFC_MFU_AUTHENTICATE;
     if(!admit(card, check_frame(request, length + (protected ? DFC_WIRE_MAC_LENGTH : 0)), reply))
         return;
     if(protected && !verify_message(card, request->data, length)) {
@@ -794,9 +794,9 @@ static void run_command(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFram
 // The frame after a login has begun.
 static void continue_login(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFrame* reply) {
     size_t octets = dfc_type_a_octets(request);
-    if(!is_c(card) || (octets && request->data[0] == CMD_CONTINUE)) {
+    if(!is_c(card) || (octets && request->data[0] == DFC_MFU_CONTINUE)) {
         if(!admit(card, check_frame(request, 1 + 2 * challenge_length(card)), reply)) return;
-        if(request->data[0] == CMD_CONTINUE)
+        if(request->data[0] == DFC_MFU_CONTINUE)
             finish_login(card, request->data + 1, reply);
         else
             drop(card, reply);
@@ -823,7 +823,7 @@ static size_t early_read_end(const DfcMfu* card) {
 }
 
 static bool is_early_read(const DfcMfu* card, const DfcTypeAFrame* request) {
-    if(dfc_type_a_octets(request) != 4 || request->data[0] != CMD_READ) return false;
+    if(dfc_type_a_octets(request) != 4 || request->data[0] != DFC_MF_READ) return false;
     if(is_aes(card) ? request->data[1] >= early_read_end(card) : request->data[1] != 0)
         return false;
     return is_c(card) ? dfc_type_a_parity_ok_up_to(request, 2) :

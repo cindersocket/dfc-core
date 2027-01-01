@@ -212,6 +212,18 @@ class FlipperPackageTests(unittest.TestCase):
                     }.get(name, set()),
                 )
 
+    def test_every_plugin_uses_the_table_ciphers(self) -> None:
+        # The computed S-boxes take about 240 ms to encipher 2048 octets on the
+        # Flipper, and the card has under 20 ms to start its answer.
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest = STAGER.stage(Path(temporary) / "package")
+        for name, build in {"shared": manifest, **manifest["plugins"]}.items():
+            defines = dict(tuple(pair) for pair in build["cdefines"])
+            for cipher in ("AES", "DES"):
+                with self.subTest(build=name, cipher=cipher):
+                    mode = f"TC_{cipher}_SBOX_MODE"
+                    self.assertEqual(defines.get(mode), f"{mode}_FAST")
+
     @unittest.skipUnless((TINY / "src/tlv.c").is_file(), "needs tiny-crypto-c 4 or later")
     def test_each_plugin_is_complete(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

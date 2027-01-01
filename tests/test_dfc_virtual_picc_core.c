@@ -179,8 +179,7 @@ static MunitResult
     const size_t pending_offset = session->emulator->pending_chain_offset;
     const uint32_t sdm_counter = file->state.data.sdm_read_counter;
     const bool sdm_cache_valid = session->emulator->sdm_read_cache_valid;
-    uint8_t sdm_cache[DFC_SDM_READ_CACHE_SIZE];
-    memcpy(sdm_cache, session->emulator->sdm_read_cache, sizeof(sdm_cache));
+    const uint8_t* sdm_cache = session->emulator->sdm_read_cache;
     const uint8_t read_binary[] = {0, DFC_ISO7816_INS_READ_BINARY, 0, 0, 3};
 
     assert_iso_abort_preflight_is_atomic(session);
@@ -188,14 +187,14 @@ static MunitResult
     munit_assert_size(session->emulator->pending_chain_offset, ==, pending_offset);
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, sdm_counter);
     munit_assert_true(session->emulator->sdm_read_cache_valid == sdm_cache_valid);
-    munit_assert_memory_equal(sizeof(sdm_cache), session->emulator->sdm_read_cache, sdm_cache);
+    munit_assert_ptr_equal(session->emulator->sdm_read_cache, sdm_cache);
 
     assert_iso_abort_and_no_native_continuation(session);
     munit_assert_size(session->emulator->pending_chain_len, ==, 0);
     assert_zeroed_bytes(session->emulator->pending_chain, pending_len);
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, sdm_counter);
     munit_assert_true(session->emulator->sdm_read_cache_valid == sdm_cache_valid);
-    munit_assert_memory_equal(sizeof(sdm_cache), session->emulator->sdm_read_cache, sdm_cache);
+    munit_assert_ptr_equal(session->emulator->sdm_read_cache, sdm_cache);
 
     // With the chain gone, read the SDM file. The current file is only honoured
     // inside the application that holds it, so select that application first.

@@ -68,6 +68,18 @@ void dfc_ffi_reader_session_clear(DfcFfiReaderSession* session) {
     if(session) dfc_reader_session_clear(&session->session);
 }
 
+int32_t dfc_ffi_reader_session_set_card(DfcFfiReaderSession* session, uint32_t card) {
+    const uint32_t known = DFC_FFI_READER_CARD_KEEPS_SESSION_AFTER_DELETE |
+                           DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER;
+    if(!session || (card & ~known)) return DFC_FFI_INVALID_ARGUMENT;
+    session->session.card = (DfcReaderCard){
+        .keeps_session_after_delete = (card & DFC_FFI_READER_CARD_KEEPS_SESSION_AFTER_DELETE) != 0,
+        .nonfirst_resets_command_counter =
+            (card & DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER) != 0,
+    };
+    return DfcReaderOk;
+}
+
 int32_t dfc_ffi_reader_session_state(const DfcFfiReaderSession* session, DfcFfiReaderState* out) {
     if(!session || !out) return DFC_FFI_INVALID_ARGUMENT;
     const DfcReaderSession* s = &session->session;
@@ -433,6 +445,12 @@ void dfc_ffi_reader_session_free(DfcFfiReaderSession* session) {
 
 void dfc_ffi_reader_session_clear(DfcFfiReaderSession* session) {
     DFC_UNUSED(session);
+}
+
+int32_t dfc_ffi_reader_session_set_card(DfcFfiReaderSession* session, uint32_t card) {
+    (void)session;
+    (void)card;
+    return DFC_FFI_UNSUPPORTED;
 }
 
 int32_t dfc_ffi_reader_session_state(const DfcFfiReaderSession* session, DfcFfiReaderState* out) {

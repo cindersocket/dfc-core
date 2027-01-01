@@ -580,6 +580,8 @@ static MunitResult test_aes_published_example(const MunitParameter params[], voi
         munit_assert_true(dfc_aes_counter_mac(
             bench.card.mac_key, bench.card.message_counter, read, 2, read + 2));
         munit_assert_int(raw(&bench, read, sizeof(read), true), ==, full ? 0 : DATA);
+        // The answer had the last count. It must not start again at zero.
+        if(!full) munit_assert_uint16(bench.card.message_counter, ==, UINT16_MAX);
     }
     return MUNIT_OK;
 }

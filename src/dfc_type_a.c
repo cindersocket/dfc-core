@@ -3,7 +3,7 @@
  */
 #include "dfc_type_a.h"
 
-#if DFC_ENABLE_MIFARE
+#if DFC_ENABLE_TYPE_A
 
 #include <string.h>
 
@@ -246,4 +246,4 @@ DfcTypeAOutcome dfc_type_a_receive(
 }
 
 #endif // DFC_ENABLE_EMULATOR
-#endif // DFC_ENABLE_MIFARE
+#endif // DFC_ENABLE_TYPE_A

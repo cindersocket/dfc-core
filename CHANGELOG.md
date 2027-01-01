@@ -29,6 +29,8 @@
   Versions 4 through 7 still load.
 - Load and save those files through the flat MIFARE interface, and recognise any
   credential file with `dfc_ffi_mifare_probe_file`.
+- Drive every MIFARE card from the flat interface too, with `dfc_ffi_mifare_reader_new`,
+  `_begin` and `_step`. It works in frames, so the caller needs nothing but a radio.
 - Add `dfc_mifare_select` for radios that select a card in hardware, and
   `parity_unknown` for those that do not report parity.
 - Follow a genuine DESFire EV1 2K in its memory accounting, the order of its
@@ -54,8 +56,35 @@
   decipher it. The emulator sent it in the clear, which a reader could not verify.
 - Send GetVersion and GetDFNames in an EV2 session with one MAC over all frames. A MAC on the
   first frame broke the session.
+- Tell the reader how a card differs from the EV2 and EV3 rules, from C with
+  `dfc_ffi_reader_session_set_card` and from every binding. Only the C core could.
+- Fix EV2 login from Rust without reader capabilities, which always failed, and let Rust carry
+  the optional fields of a credential into one it rebuilds.
+- Python reports SDM offsets and the counter limit of a file as `None` when it has none. They
+  read as 0, which is an offset too.
+- Guard the .NET reader and the .NET and Python Transaction MAC verifiers against use from two
+  threads. A transport that calls back into its own .NET reader gets an exception.
+- Stop an Ultralight AES session for good when its command counter runs out. It started again
+  at zero, so that old messages were good once more.
 - Accept Secure Dynamic Messaging settings only on an EV3 and only for a file with an ISO
   file id, as the cards do.
+- Read files with Secure Dynamic Messaging of any size. The emulator refused those over 192
+  octets, and 256 is the usual size.
+- Follow a genuine EV3 8K in Secure Dynamic Messaging: which settings it refuses and in what
+  order, which reads count, where a frame ends early so that a mirror stays whole, what goes
+  into the keys, and enciphered card data without a UID. 15 new recordings of that card
+  are replayed.
+- Keep the version and quota of a delegated slot after its application is deleted, as the
+  cards do, and store them in the new optional field `PICC Delegated Empty Slots`. The
+  delegated key can now delete such an application.
+- Follow the EV3 8K in who may change key sets and how those commands are checked in each kind
+  of login, in the length check of CommitReaderID, and in ISO file commands inside a login. A
+  transaction MAC file now reads as its last counter and MAC; the MAC was never stored.
+- Repeat an R(ACK) that answered an R(NAK) when the reader asks again, on every generation.
+- Reuse the place of a deleted file on an EV3, refuse transaction timers above 3, and do not
+  let an application on an EV3 select itself by its ISO file id.
+- Read enciphered data whose length the card pads, plain replies of several frames in an EV2
+  session, and record files that were saved and loaded again. The reader refused all three.
 - Keep what an EV2 or EV3 received of a chained write that the reader broke off, take an empty
   continuation frame, and fill native frames with 59 octets of data.
 - Follow both cards in how value commands, key versions, proximity checks and logins with a

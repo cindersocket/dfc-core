@@ -32,6 +32,9 @@ uint32_t dfc_crypto1_word(DfcCrypto1* cipher, uint32_t input, bool encrypted);
 // The generator's value `count` steps after `value`.
 uint32_t dfc_crypto1_successor(uint32_t value, uint32_t count);
 
+// Encrypts the parity bit of an octet once the octet itself went through the cipher. The
+// keystream bit for it is the first of the next octet.
+void dfc_crypto1_hide_parity(const DfcCrypto1* cipher, DfcTypeAFrame* frame, size_t index);
 // Encrypts a frame of whole octets with its parity, or a reply of four bits. Both ends
 // do the same to what they send.
 void dfc_crypto1_seal(DfcCrypto1* cipher, DfcTypeAFrame* frame);

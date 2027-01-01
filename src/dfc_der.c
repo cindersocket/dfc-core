@@ -13,8 +13,7 @@
 #define FILE_TYPE_CYCLIC   0x04u
 #define FILE_TYPE_TMAC     0x05u
 
-#define U24_MAX           16777215u
-#define TAG_COUNT(values) (sizeof(values) / sizeof((values)[0]))
+#define U24_MAX 16777215u
 
 // Tag numbers, from the assignment tables in section 2.2.3. Under implicit
 // tagging the identifier octet is 0x80 for a primitive component and 0xA0 for a
@@ -66,6 +65,7 @@
 #define PICC_RANDOM_ID_LEGACY P(16)
 #define PICC_DEFAULT_KEY      P(17)
 #define PICC_CARD_KEYS        P(18)
+#define PICC_DELEGATED_SLOTS  P(19)
 
 // ProximityContents
 #define PROX_KEY       P(0)
@@ -476,6 +476,14 @@ static void body_picc(DfcTlvWriter* w, const void* p) {
         dfc_tlv_put(w, PICC_CARD_KEYS, state, sizeof(state));
         dfc_secure_wipe(state, sizeof(state));
     }
+#endif
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    if(c->picc_delegated_slot_count)
+        dfc_tlv_put(
+            w,
+            PICC_DELEGATED_SLOTS,
+            c->picc_delegated_slots[0],
+            (size_t)c->picc_delegated_slot_count * DFC_DELEGATED_SLOT_LENGTH);
 #endif
 }
 
@@ -1144,7 +1152,7 @@ static DfcDerStatus decode_sdm(DfcFile* file, DfcTlvSlice body) {
         SDM_LIMIT,
         SDM_READ_COUNTER};
     DfcTlvFields f;
-    if(!dfc_tlv_fields(body, order, TAG_COUNT(order), &f)) return DfcDerMalformed;
+    if(!dfc_tlv_fields(body, order, DFC_TLV_ORDER_LENGTH(order), &f)) return DfcDerMalformed;
     if(!dfc_tlv_get_octets(dfc_tlv_find(&f, SDM_OPTIONS), 1, &file->state.data.sdm.options))
         return DfcDerMalformed;
     uint8_t rights[2];
@@ -1199,7 +1207,7 @@ static DfcDerStatus decode_key_sets(DfcCredential* c, DfcApplication* app, DfcTl
     static const uint8_t sorder[] = {SET_NUMBER, SET_VERSION, SET_TYPE, SET_INITIALIZED, SET_KEYS};
     static const uint8_t korder[] = {KEY_SLOT, KEY_VALUE, KEY_VERSION};
     DfcTlvFields f;
-    if(!dfc_tlv_fields(body, order, TAG_COUNT(order), &f)) return DfcDerMalformed;
+    if(!dfc_tlv_fields(body, order, DFC_TLV_ORDER_LENGTH(order), &f)) return DfcDerMalformed;
     uint64_t key_count, max_size;
     if(!dfc_tlv_get_uint(dfc_tlv_find(&f, KS_KEY_COUNT), DFC_MAX_KEYS, &key_count) ||
        key_count == 0) {
@@ -1233,7 +1241,8 @@ static DfcDerStatus decode_key_sets(DfcCredential* c, DfcApplication* app, DfcTl
     while(walk.len > 0) {
         if(!dfc_tlv_next(&walk, &item)) return DfcDerMalformed;
         DfcTlvFields sf;
-        if(!dfc_tlv_fields(item.body, sorder, TAG_COUNT(sorder), &sf)) return DfcDerMalformed;
+        if(!dfc_tlv_fields(item.body, sorder, DFC_TLV_ORDER_LENGTH(sorder), &sf))
+            return DfcDerMalformed;
         uint64_t number, type;
         if(!dfc_tlv_get_uint(dfc_tlv_find(&sf, SET_NUMBER), DFC_MAX_KEY_SETS - 1, &number))
             return DfcDerMalformed;
@@ -1265,7 +1274,8 @@ static DfcDerStatus decode_key_sets(DfcCredential* c, DfcApplication* app, DfcTl
             if(kitem.tag != TAG_SEQUENCE) return DfcDerMalformed;
             if(slot >= key_count) return DfcDerMalformed;
             DfcTlvFields kf;
-            if(!dfc_tlv_fields(kitem.body, korder, TAG_COUNT(korder), &kf)) return DfcDerMalformed;
+            if(!dfc_tlv_fields(kitem.body, korder, DFC_TLV_ORDER_LENGTH(korder), &kf))
+                return DfcDerMalformed;
             uint64_t number_slot;
             if(!dfc_tlv_get_uint(dfc_tlv_find(&kf, KEY_SLOT), DFC_MAX_KEYS - 1, &number_slot)) {
                 return DfcDerMalformed;
@@ -1295,7 +1305,7 @@ static DfcDerStatus decode_delegated(DfcApplication* app, DfcTlvSlice body, unsi
     static const uint8_t order[] = {
         DEL_SLOT, DEL_VERSION, DEL_QUOTA, DEL_FREE, DEL_FORMAT_DISABLED};
     DfcTlvFields f;
-    if(!dfc_tlv_fields(body, order, TAG_COUNT(order), &f)) return DfcDerMalformed;
+    if(!dfc_tlv_fields(body, order, DFC_TLV_ORDER_LENGTH(order), &f)) return DfcDerMalformed;
     uint64_t slot, quota, free_blocks;
     if(!dfc_tlv_get_uint(dfc_tlv_find(&f, DEL_SLOT), 0xFFFFu, &slot)) return DfcDerMalformed;
     if(!dfc_tlv_get_octets(dfc_tlv_find(&f, DEL_VERSION), 1, &app->delegated_slot_version))
@@ -1320,7 +1330,7 @@ static DfcDerStatus decode_proximity(DfcCredential* c, DfcTlvSlice body) {
 #if DFC_ENABLE_PROXIMITY_CHECK
     static const uint8_t order[] = {PROX_KEY, PROX_OPTION, PROX_PUBLISHED, PROX_BITRATE};
     DfcTlvFields f;
-    if(!dfc_tlv_fields(body, order, TAG_COUNT(order), &f)) return DfcDerMalformed;
+    if(!dfc_tlv_fields(body, order, DFC_TLV_ORDER_LENGTH(order), &f)) return DfcDerMalformed;
     if(!dfc_tlv_get_octets(
            dfc_tlv_find(&f, PROX_KEY), sizeof(c->picc_proximity_key), c->picc_proximity_key)) {
         return DfcDerMalformed;
@@ -1351,7 +1361,7 @@ static DfcDerStatus decode_virtual_card(DfcCredential* c, DfcTlvSlice body) {
     static const uint8_t order[] = {
         VC_INSTALL_ID, VC_INFO, VC_CAPS, VC_UID, VC_MAC_KEY, VC_ENC_KEY, VC_AUTH_REQ, VC_PROX_REQ};
     DfcTlvFields f;
-    if(!dfc_tlv_fields(body, order, TAG_COUNT(order), &f)) return DfcDerMalformed;
+    if(!dfc_tlv_fields(body, order, DFC_TLV_ORDER_LENGTH(order), &f)) return DfcDerMalformed;
     const uint8_t* install = dfc_tlv_find(&f, VC_INSTALL_ID);
     if(!install) return DfcDerMalformed;
     DfcTlvSlice install_body = dfc_tlv_body(install);
@@ -1406,7 +1416,7 @@ static DfcDerStatus decode_dam(DfcCredential* c, DfcTlvSlice body) {
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     static const uint8_t order[] = {DAM_AUTH, DAM_MAC, DAM_ENC};
     DfcTlvFields f;
-    if(!dfc_tlv_fields(body, order, TAG_COUNT(order), &f)) return DfcDerMalformed;
+    if(!dfc_tlv_fields(body, order, DFC_TLV_ORDER_LENGTH(order), &f)) return DfcDerMalformed;
     if(!dfc_tlv_get_octets(
            dfc_tlv_find(&f, DAM_AUTH), sizeof(c->picc_dam_auth_key), c->picc_dam_auth_key)) {
         return DfcDerMalformed;
@@ -1463,7 +1473,8 @@ static DfcDerStatus decode_keys(
         if(!dfc_tlv_next(&body, &tlv)) return DfcDerMalformed;
         if(tlv.tag != TAG_SEQUENCE) return DfcDerMalformed;
         DfcTlvFields f;
-        if(!dfc_tlv_fields(tlv.body, order, TAG_COUNT(order), &f)) return DfcDerMalformed;
+        if(!dfc_tlv_fields(tlv.body, order, DFC_TLV_ORDER_LENGTH(order), &f))
+            return DfcDerMalformed;
         uint64_t slot;
         if(!dfc_tlv_get_uint(dfc_tlv_find(&f, KEY_SLOT), 13, &slot)) return DfcDerMalformed;
         if(slot != n) return DfcDerMalformed; // ascending, contiguous from 0
@@ -1496,7 +1507,7 @@ static DfcDerStatus
         FILE_SDM,
         FILE_ADDITIONAL_RIGHTS};
     DfcTlvFields f;
-    if(!dfc_tlv_fields(body, order, TAG_COUNT(order), &f)) return DfcDerMalformed;
+    if(!dfc_tlv_fields(body, order, DFC_TLV_ORDER_LENGTH(order), &f)) return DfcDerMalformed;
 
     uint64_t number, type;
     if(!dfc_tlv_get_uint(dfc_tlv_find(&f, FILE_NUMBER), DFC_EV1_MAX_FILE_NUMBER, &number))
@@ -1563,7 +1574,7 @@ static DfcDerStatus
         if(!data) return DfcDerMalformed;
         static const uint8_t dorder[] = {DATA_SIZE, DATA_KNOWN, DATA_COMPLETE};
         DfcTlvFields d;
-        if(!dfc_tlv_fields(dfc_tlv_body(data), dorder, TAG_COUNT(dorder), &d))
+        if(!dfc_tlv_fields(dfc_tlv_body(data), dorder, DFC_TLV_ORDER_LENGTH(dorder), &d))
             return DfcDerMalformed;
         uint64_t size;
         if(!dfc_tlv_get_uint(dfc_tlv_find(&d, DATA_SIZE), U24_MAX, &size) || size == 0)
@@ -1589,7 +1600,7 @@ static DfcDerStatus
         static const uint8_t vorder[] = {
             VAL_LOWER, VAL_UPPER, VAL_CURRENT, VAL_LIMITED, VAL_LIMIT};
         DfcTlvFields v;
-        if(!dfc_tlv_fields(dfc_tlv_body(value), vorder, TAG_COUNT(vorder), &v))
+        if(!dfc_tlv_fields(dfc_tlv_body(value), vorder, DFC_TLV_ORDER_LENGTH(vorder), &v))
             return DfcDerMalformed;
         int64_t lower, upper, current;
         if(!dfc_tlv_get_int(dfc_tlv_find(&v, VAL_LOWER), &lower)) return DfcDerMalformed;
@@ -1619,7 +1630,8 @@ static DfcDerStatus
         static const uint8_t torder[] = {
             TMAC_COUNTER, TMAC_VALUE, TMAC_KEY_TYPE, TMAC_KEY_VERSION, TMAC_KEY, TMAC_READER_ID};
         DfcTlvFields tm;
-        if(!dfc_tlv_fields(dfc_tlv_body(transaction_mac), torder, TAG_COUNT(torder), &tm)) {
+        if(!dfc_tlv_fields(
+               dfc_tlv_body(transaction_mac), torder, DFC_TLV_ORDER_LENGTH(torder), &tm)) {
             return DfcDerMalformed;
         }
         uint64_t counter;
@@ -1661,7 +1673,7 @@ static DfcDerStatus
         static const uint8_t rorder[] = {
             REC_SIZE, REC_MAX, REC_CURRENT, REC_COMPLETE, REC_RECORDS};
         DfcTlvFields r;
-        if(!dfc_tlv_fields(dfc_tlv_body(record), rorder, TAG_COUNT(rorder), &r))
+        if(!dfc_tlv_fields(dfc_tlv_body(record), rorder, DFC_TLV_ORDER_LENGTH(rorder), &r))
             return DfcDerMalformed;
         uint64_t rsize, rmax, rcur;
         if(!dfc_tlv_get_uint(dfc_tlv_find(&r, REC_SIZE), U24_MAX, &rsize) || rsize == 0)
@@ -1760,7 +1772,8 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
 
     static const uint8_t corder[] = {CRED_VERSION, CRED_CARD, CRED_PICC, CRED_APPS};
     DfcTlvFields cf;
-    if(!dfc_tlv_fields(root.body, corder, TAG_COUNT(corder), &cf)) return DfcDerMalformed;
+    if(!dfc_tlv_fields(root.body, corder, DFC_TLV_ORDER_LENGTH(corder), &cf))
+        return DfcDerMalformed;
 
     dfc_credential_clear(credential);
     credential->extensions.length = (uint16_t)extensions.len;
@@ -1795,9 +1808,10 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
     const uint8_t* caorder = version == DFC_MIN_READ_FORMAT_VERSION ? caorder_v4 :
                              version < 7                            ? caorder_v5 :
                                                                       caorder_v7;
-    size_t caorder_len = version == DFC_MIN_READ_FORMAT_VERSION ? TAG_COUNT(caorder_v4) :
-                         version < 7                            ? TAG_COUNT(caorder_v5) :
-                                                                  TAG_COUNT(caorder_v7);
+    size_t caorder_len = version == DFC_MIN_READ_FORMAT_VERSION ?
+                             DFC_TLV_ORDER_LENGTH(caorder_v4) :
+                         version < 7 ? DFC_TLV_ORDER_LENGTH(caorder_v5) :
+                                       DFC_TLV_ORDER_LENGTH(caorder_v7);
     if(!card || !dfc_tlv_fields(dfc_tlv_body(card), caorder, caorder_len, &caf))
         return DfcDerMalformed;
     uint64_t generation, storage, provenance;
@@ -1885,10 +1899,11 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         PICC_PREFERRED_AUTH,
         PICC_RANDOM_ID_LEGACY,
         PICC_DEFAULT_KEY,
-        PICC_CARD_KEYS};
+        PICC_CARD_KEYS,
+        PICC_DELEGATED_SLOTS};
     const uint8_t* picc = dfc_tlv_find(&cf, CRED_PICC);
     DfcTlvFields pf;
-    if(!picc || !dfc_tlv_fields(dfc_tlv_body(picc), porder, TAG_COUNT(porder), &pf)) {
+    if(!picc || !dfc_tlv_fields(dfc_tlv_body(picc), porder, DFC_TLV_ORDER_LENGTH(porder), &pf)) {
         return DfcDerMalformed;
     }
     if(!dfc_tlv_get_octets(dfc_tlv_find(&pf, PICC_KS1), 1, &credential->picc_key_settings_1)) {
@@ -2008,6 +2023,17 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
 #endif
     }
 
+    const uint8_t* slots = dfc_tlv_find(&pf, PICC_DELEGATED_SLOTS);
+    if(slots) {
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+        const DfcTlvSlice rows = dfc_tlv_body(slots);
+        if(version < 8 || !dfc_credential_restore_delegated_slots(credential, rows.p, rows.len))
+            return DfcDerMalformed;
+#else
+        return DfcDerUnsupported;
+#endif
+    }
+
     // Applications, before PICC files so app_index values resolve.
     const uint8_t* apps = dfc_tlv_find(&cf, CRED_APPS);
     if(!apps) return DfcDerMalformed;
@@ -2034,7 +2060,8 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         if(tlv.tag != TAG_SEQUENCE) return DfcDerMalformed;
         if(credential->num_apps >= DFC_MAX_APPS) return DfcDerCapacity;
         DfcTlvFields af;
-        if(!dfc_tlv_fields(tlv.body, aorder, TAG_COUNT(aorder), &af)) return DfcDerMalformed;
+        if(!dfc_tlv_fields(tlv.body, aorder, DFC_TLV_ORDER_LENGTH(aorder), &af))
+            return DfcDerMalformed;
 
         DfcApplication* app = &credential->apps[credential->num_apps];
         if(!dfc_tlv_get_octets(dfc_tlv_find(&af, APP_AID), 3, app->aid)) return DfcDerMalformed;
@@ -2152,6 +2179,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
 
     st = dfc_credential_validate_model(credential);
     if(st != DfcDerOk) return st;
+    dfc_credential_reserve_records(credential);
 
     credential->dirty = false;
     return DfcDerOk;

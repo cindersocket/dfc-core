@@ -1,0 +1,167 @@
+# Every key is zero unless changed in the file.
+# Wildcards stand for the card's own production data.
+name: physical EV3 8K, ISO-DEP blocks that carry a card number
+case-id: hardware-physical-ev3-8k-card-number-blocks
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-29
+requires: ev1
+uid: 04544432A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-ats: 067577810280
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+inject-random 2C8E379454CC5739
+exchange native-apdu 900A0000010000 => CA656F351F0BF49691AF
+exchange native-apdu 90AF0000103B967D9CCC844293EB7168DDC32A4BC100 => 094B7AE52022CA5D9100
+exchange native-apdu 90FC000000 => 9100
+scan
+inject-random D7CBBCACCE7C0720
+exchange native-apdu 900A0000010000 => 987E94CBF3237B8691AF
+exchange native-apdu 90AF0000103B967D9CCC844293EC7D842953AA1D6400 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA000005F1C0010F0200 => 9100
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90CD0000070100EEEE00010000 => 9100
+exchange native-apdu 903D00006B010000006400005A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A00 => 917E
+field-off
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 0A0060 => 0A00AF04010133001A05
+frame-exchange 0B00AF => 0B00AF04010103001A05
+frame-exchange 0A00AF => 0A000004544432A02290??????????????
+frame-exchange 0B00905A000003F1C00100 => 0B009100
+frame-exchange 0A00BD01000000640000 => 0A00AF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+expect-error protocol-error frame-exchange AB00
+frame-exchange AA00 => 0A00AF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+frame-exchange BA00 => 0A00AF0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+frame-exchange BB00 => AA00
+field-off
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 0A005AF1C001 => 0A0000
+frame-exchange 1B003D01000000080000 => AB00
+frame-exchange 0A001122334455667788 => 0A0000
+frame-exchange 1B0090BD0000 => AB00
+frame-exchange 0A00070100000064000000 => 0A001122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+expect-error protocol-error frame-exchange AB00
+frame-exchange BB00 => AA00
+frame-exchange AA00 => AA00
+frame-exchange BA00 => AA00
+expect-error protocol-error frame-exchange AB00
+frame-exchange 0260 => 03CA
+expect-error protocol-error frame-exchange 0A0160
+frame-exchange 0B0060 => 0A00AF04010133001A05
+expect-error protocol-error frame-exchange BA
+expect-error protocol-error frame-exchange BA01
+frame-exchange 0A00 => 0B00
+frame-exchange 0B00 => 0A00
+frame-exchange CA00 => CA00
+expect-error protocol-error frame-exchange 0260
+field-off
+scan
+frame-exchange E081 => 067577810280
+frame-exchange 0A0160 => 0A01AF04010133001A05
+frame-exchange 0B01AF => 0B01AF04010103001A05
+frame-exchange 0A01AF => 0A010004544432A02290??????????????
+frame-exchange 0B01905A000003F1C00100 => 0B019100
+frame-exchange 0A01BD01000000640000 => 0A01AF1122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+expect-error protocol-error frame-exchange AB01
+frame-exchange AA01 => 0A01AF1122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+frame-exchange BA01 => 0A01AF1122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+frame-exchange BB01 => AA01
+field-off
+scan
+frame-exchange E081 => 067577810280
+frame-exchange 0A015AF1C001 => 0A0100
+frame-exchange 1B013D01000000080000 => AB01
+frame-exchange 0A011122334455667788 => 0A0100
+frame-exchange 1B0190BD0000 => AB01
+frame-exchange 0A01070100000064000000 => 0A011122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+expect-error protocol-error frame-exchange AB01
+frame-exchange BB01 => AA01
+frame-exchange AA01 => AA01
+frame-exchange BA01 => AA01
+expect-error protocol-error frame-exchange AB01
+expect-error protocol-error frame-exchange 0260
+expect-error protocol-error frame-exchange 0A0060
+frame-exchange 0B0160 => 0B01CA
+expect-error protocol-error frame-exchange BA
+expect-error protocol-error frame-exchange BA00
+frame-exchange 0A01 => 0A01
+frame-exchange 0B01 => 0B01
+frame-exchange CA01 => CA01
+expect-error protocol-error frame-exchange 0260
+field-off
+scan
+frame-exchange E085 => 067577810280
+frame-exchange 0A0560 => 0A05AF04010133001A05
+frame-exchange 0B05AF => 0B05AF04010103001A05
+frame-exchange 0A05AF => 0A050004544432A02290??????????????
+frame-exchange 0B05905A000003F1C00100 => 0B059100
+frame-exchange 0A05BD01000000640000 => 0A05AF1122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+expect-error protocol-error frame-exchange AB05
+frame-exchange AA05 => 0A05AF1122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+frame-exchange BA05 => 0A05AF1122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+frame-exchange BB05 => AA05
+field-off
+scan
+frame-exchange E085 => 067577810280
+frame-exchange 0A055AF1C001 => 0A0500
+frame-exchange 1B053D01000000080000 => AB05
+frame-exchange 0A051122334455667788 => 0A0500
+frame-exchange 1B0590BD0000 => AB05
+frame-exchange 0A05070100000064000000 => 0A051122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+expect-error protocol-error frame-exchange AB05
+frame-exchange BB05 => AA05
+frame-exchange AA05 => AA05
+frame-exchange BA05 => AA05
+expect-error protocol-error frame-exchange AB05
+expect-error protocol-error frame-exchange 0260
+expect-error protocol-error frame-exchange 0A0460
+frame-exchange 0B0560 => 0B05CA
+expect-error protocol-error frame-exchange BA
+expect-error protocol-error frame-exchange BA04
+frame-exchange 0A05 => 0A05
+frame-exchange 0B05 => 0B05
+frame-exchange CA05 => CA05
+expect-error protocol-error frame-exchange 0260
+field-off
+scan
+frame-exchange E08E => 067577810280
+frame-exchange 0A0E60 => 0A0EAF04010133001A05
+frame-exchange 0B0EAF => 0B0EAF04010103001A05
+frame-exchange 0A0EAF => 0A0E0004544432A02290??????????????
+frame-exchange 0B0E905A000003F1C00100 => 0B0E9100
+frame-exchange 0A0EBD01000000640000 => 0A0EAF1122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+expect-error protocol-error frame-exchange AB0E
+frame-exchange AA0E => 0A0EAF1122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+frame-exchange BA0E => 0A0EAF1122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+frame-exchange BB0E => AA0E
+field-off
+scan
+frame-exchange E08E => 067577810280
+frame-exchange 0A0E5AF1C001 => 0A0E00
+frame-exchange 1B0E3D01000000080000 => AB0E
+frame-exchange 0A0E1122334455667788 => 0A0E00
+frame-exchange 1B0E90BD0000 => AB0E
+frame-exchange 0A0E070100000064000000 => 0A0E1122334455667788000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
+expect-error protocol-error frame-exchange AB0E
+frame-exchange BB0E => AA0E
+frame-exchange AA0E => AA0E
+frame-exchange BA0E => AA0E
+expect-error protocol-error frame-exchange AB0E
+expect-error protocol-error frame-exchange 0260
+expect-error protocol-error frame-exchange 0A0F60
+frame-exchange 0B0E60 => 0B0ECA
+expect-error protocol-error frame-exchange BA
+expect-error protocol-error frame-exchange BA0F
+frame-exchange 0A0E => 0A0E
+frame-exchange 0B0E => 0B0E
+frame-exchange CA0E => CA0E
+expect-error protocol-error frame-exchange 0260

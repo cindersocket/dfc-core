@@ -7,6 +7,8 @@
 
 #include <string.h>
 
+#include "dfc_base.h"
+
 #define NOT_A_FUNCTION SIZE_MAX
 
 typedef struct {
@@ -51,11 +53,14 @@ bool dfc_gen4_build_command(
     size_t length) {
     uint8_t message[6 + DFC_GEN4_SETTINGS_LENGTH] = {DFC_GEN4_COMMAND};
     dfc_type_a_silent(request);
-    if(length != shape_of(function).takes || !password || (length && !arguments)) return false;
+    const size_t takes = shape_of(function).takes;
+    if(takes == NOT_A_FUNCTION || length != takes || !password || (length && !arguments))
+        return false;
     memcpy(message + 1, password, DFC_GEN4_PASSWORD_LENGTH);
     message[5] = (uint8_t)function;
     if(length) memcpy(message + 6, arguments, length);
     dfc_type_a_reply(request, message, 6 + length, true);
+    dfc_secure_wipe(message, sizeof(message));
     return true;
 }
 

@@ -958,6 +958,18 @@ static bool command_requires_response_data(const DfcCommand* command) {
     return false;
 }
 
+// How many octets a successful answer carries, or SIZE_MAX when the command leaves it open.
+static size_t expected_response_length(const DfcCommand* command) {
+    if(command->ins == DFC_CMD_GET_VALUE) return sizeof(uint32_t);
+    if((command->ins == DFC_CMD_READ_DATA || command->ins == DFC_CMD_READ_DATA_ISO) &&
+       command->data_len >= DfcEv2FileHeaderLength) {
+        const size_t length = (size_t)command->data[4] | ((size_t)command->data[5] << 8) |
+                              ((size_t)command->data[6] << 16);
+        if(length != 0) return length;
+    }
+    return SIZE_MAX;
+}
+
 static bool is_file_command(uint8_t ins) {
     DfcEv2CommandMetadata metadata = dfc_ev2_command_metadata(ins);
     return dfc_ev2_command_has(&metadata, DfcEv2CommandFile);
@@ -1387,6 +1399,7 @@ static DfcReaderStatus reader_exchange_begin(
     exchange->ins = command->ins;
     exchange->comm_mode = options->comm_mode;
     exchange->requires_response_data = command_requires_response_data(command);
+    exchange->expected_data_len = expected_response_length(command);
     exchange->invalidates_session = invalidates_session(session, command);
     exchange->selects_picc = command->ins == DFC_CMD_SELECT_APPLICATION &&
                              command->data_len == 3 && command->data[0] == 0 &&
@@ -1647,12 +1660,13 @@ static DfcReaderStatus check_answer(DfcReaderExchange* ex) {
             ex->response_plan == PlanD40Mac ?
                 dfc_secure_messaging_unwrap_d40_response_mac(
                     &session->sm, ex->data, ex->data_len, ex->data, sizeof(ex->data), &clear_len) :
-                dfc_secure_messaging_unwrap(
+                dfc_secure_messaging_unwrap_expecting(
                     &session->sm,
                     DFC_COMM_ENCIPHERED,
                     status,
                     ex->data,
                     ex->data_len,
+                    ex->expected_data_len,
                     ex->data,
                     sizeof(ex->data),
                     &clear_len);

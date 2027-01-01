@@ -872,6 +872,24 @@ static bool parse_dam_keys(DfcTextReader* p) {
 #endif
 }
 
+static bool parse_delegated_slots(DfcTextReader* p) {
+    DfcTextLine probe;
+    if(!dfc_text_lookup(p, "PICC Delegated Empty Slots", &probe, false)) return !p->failed;
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    uint8_t slots[DFC_DELEGATED_EMPTY_SLOTS_LENGTH];
+    size_t length = 0;
+    bool present = false;
+    if(!dfc_text_opt_hex(
+           p, "PICC Delegated Empty Slots", slots, sizeof(slots), sizeof(slots), &length, &present))
+        return false;
+    return dfc_credential_restore_delegated_slots(credential_of(p), slots, length) ||
+           dfc_text_fail(p, 0, "PICC Delegated Empty Slots: expected 5 octets for each slot");
+#else
+    return dfc_text_fail_class(
+        p, DfcTextUnsupported, 0, "PICC Delegated Empty Slots: not in this build");
+#endif
+}
+
 static bool parse_card_keys(DfcTextReader* p) {
     DfcTextLine probe;
     if(!dfc_text_lookup(p, "PICC Card Key State", &probe, false)) return !p->failed;
@@ -957,6 +975,7 @@ static bool parse_picc(DfcTextReader* p) {
     if(!parse_virtual_card(p)) return false;
     if(!parse_dam_keys(p)) return false;
     if(!parse_card_keys(p)) return false;
+    if(!parse_delegated_slots(p)) return false;
     return true;
 }
 
@@ -1097,6 +1116,7 @@ static DfcTextStatus parse_credential(
         if(detail) *detail = p.err;
         return p.status;
     }
+    dfc_credential_reserve_records(credential);
     credential->dirty = false;
     return DfcTextOk;
 }
@@ -1359,6 +1379,8 @@ static DfcTextStatus
             snprintf(key, sizeof(key), "%s Record Count", prefix);
             dfc_text_put_uint(w, key, f->state.record.count);
             size_t stored = f->data_len / f->state.record.size;
+            // The rest is room for records to come.
+            if(stored > f->state.record.count) stored = f->state.record.count;
             for(size_t r = 0; r < stored && known; r++) {
                 snprintf(key, sizeof(key), "%s Record %02X", prefix, (unsigned)r);
                 dfc_text_put_hex(w, key, known + r * f->state.record.size, f->state.record.size);
@@ -1504,6 +1526,14 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
         dfc_text_put_hex(w, "PICC Card Key State", state, sizeof(state));
         dfc_secure_wipe(state, sizeof(state));
     }
+#endif
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    if(c->picc_delegated_slot_count)
+        dfc_text_put_hex(
+            w,
+            "PICC Delegated Empty Slots",
+            c->picc_delegated_slots[0],
+            (size_t)c->picc_delegated_slot_count * DFC_DELEGATED_SLOT_LENGTH);
 #endif
 
     DfcTextStatus st = write_files(w, c, "PICC", DFC_FILE_OWNER_PICC);

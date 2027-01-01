@@ -37,6 +37,8 @@ internal static unsafe partial class Native
     internal const long DFC_FFI_PICC_BUFFER_TOO_SMALL = 3;
     internal const long DFC_FFI_MESSAGE_MAX = 96;
     internal const long DFC_FFI_OWNER_PICC = -1;
+    internal const long DFC_FFI_READER_CARD_KEEPS_SESSION_AFTER_DELETE = 1;
+    internal const long DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER = 2;
     internal const long DFC_FFI_RESPONSE_VERSION_SIZE = 28;
     internal const long DFC_FFI_RESPONSE_KEY_SETTINGS_SIZE = 9;
     internal const long DFC_FFI_RESPONSE_FILE_SETTINGS_SIZE = 32;
@@ -97,6 +99,8 @@ internal static unsafe partial class Native
         hash = LayoutWord(hash, unchecked((ulong)3L));
         hash = LayoutWord(hash, unchecked((ulong)96L));
         hash = LayoutWord(hash, unchecked((ulong)-1L));
+        hash = LayoutWord(hash, unchecked((ulong)1L));
+        hash = LayoutWord(hash, unchecked((ulong)2L));
         hash = LayoutWord(hash, unchecked((ulong)28L));
         hash = LayoutWord(hash, unchecked((ulong)9L));
         hash = LayoutWord(hash, unchecked((ulong)32L));

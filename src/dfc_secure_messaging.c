@@ -586,6 +586,7 @@ static size_t enciphered_decode(
     size_t crc_suffix_len,
     const uint8_t* wrapped,
     size_t wrapped_len,
+    size_t expected_len,
     uint8_t* out,
     size_t out_capacity) {
     if(!session_is_valid(sm) || !wrapped || wrapped_len == 0 ||
@@ -610,7 +611,22 @@ static size_t enciphered_decode(
 
     size_t data_len = SIZE_MAX;
     size_t first_candidate = first_padded_clear_length(out, wrapped_len, crc_len);
-    if(sm->cipher == DFC_CMD_AUTHENTICATE_LEGACY) {
+    // A CRC that ends in 00 also agrees one octet early, so one message in 256 has two
+    // lengths. The length the command announced decides, where there is one.
+    if(expected_len >= first_candidate && expected_len <= wrapped_len - crc_len) {
+        uint32_t crc;
+        if(sm->cipher == DFC_CMD_AUTHENTICATE_LEGACY) {
+            crc = dfc_crc16_iso14443_extend(DFC_CRC16_INITIAL, out, expected_len);
+        } else {
+            crc = dfc_crc32_extend(DFC_CRC32_INITIAL, crc_prefix, crc_prefix_len);
+            crc = dfc_crc32_extend(crc, out, expected_len);
+            crc = dfc_crc32_extend(crc, crc_suffix, crc_suffix_len);
+        }
+        if(crc_matches(out + expected_len, crc_len, crc)) data_len = expected_len;
+    }
+    if(data_len != SIZE_MAX) {
+        // The announced length holds.
+    } else if(sm->cipher == DFC_CMD_AUTHENTICATE_LEGACY) {
         // Where the payload ends is not on the wire, so try each boundary whose
         // tail is padding and keep the first whose CRC16 agrees. Accepting a
         // boundary without checking the CRC would admit any ciphertext at all.
@@ -781,12 +797,13 @@ size_t dfc_secure_messaging_wrap_with_length_marker(
 }
 
 // PICC -> PCD direction for plain and enciphered response payloads.
-bool dfc_secure_messaging_unwrap(
+bool dfc_secure_messaging_unwrap_expecting(
     DfcSecureMessaging* sm,
     uint8_t comm_mode,
     uint8_t status,
     const uint8_t* wrapped,
     size_t wrapped_len,
+    size_t expected_len,
     uint8_t* out,
     size_t out_capacity,
     size_t* out_len) {
@@ -802,11 +819,24 @@ bool dfc_secure_messaging_unwrap(
     if(comm_mode == DFC_COMM_MAC) return false;
 
     if(comm_mode != DFC_COMM_ENCIPHERED) return false;
-    size_t clear_len =
-        enciphered_decode(sm, NULL, 0, &status, 1, wrapped, wrapped_len, out, out_capacity);
+    size_t clear_len = enciphered_decode(
+        sm, NULL, 0, &status, 1, wrapped, wrapped_len, expected_len, out, out_capacity);
     if(clear_len == SIZE_MAX) return false;
     *out_len = clear_len;
     return true;
+}
+
+bool dfc_secure_messaging_unwrap(
+    DfcSecureMessaging* sm,
+    uint8_t comm_mode,
+    uint8_t status,
+    const uint8_t* wrapped,
+    size_t wrapped_len,
+    uint8_t* out,
+    size_t out_capacity,
+    size_t* out_len) {
+    return dfc_secure_messaging_unwrap_expecting(
+        sm, comm_mode, status, wrapped, wrapped_len, SIZE_MAX, out, out_capacity, out_len);
 }
 
 // PICC -> PCD direction for plain and enciphered response payloads.
@@ -847,13 +877,14 @@ size_t dfc_secure_messaging_generate_response(
 
 // PCD -> PICC direction (emulator verifying an incoming command): mirrors
 // dfc_secure_messaging_wrap, so `header` has the same meaning there.
-bool dfc_secure_messaging_verify_command_with_length(
+bool dfc_secure_messaging_verify_command_expecting(
     DfcSecureMessaging* sm,
     uint8_t comm_mode,
     const uint8_t* header,
     size_t header_len,
     const uint8_t* wrapped,
     size_t wrapped_len,
+    size_t expected_len,
     uint8_t* out,
     size_t out_capacity,
     size_t* out_len) {
@@ -871,10 +902,33 @@ bool dfc_secure_messaging_verify_command_with_length(
 
     if(comm_mode != DFC_COMM_ENCIPHERED) return false;
     size_t clear_len = enciphered_decode(
-        sm, header, header_len, NULL, 0, wrapped, wrapped_len, out, out_capacity);
+        sm, header, header_len, NULL, 0, wrapped, wrapped_len, expected_len, out, out_capacity);
     if(clear_len == SIZE_MAX) return false;
     *out_len = clear_len;
     return true;
+}
+
+bool dfc_secure_messaging_verify_command_with_length(
+    DfcSecureMessaging* sm,
+    uint8_t comm_mode,
+    const uint8_t* header,
+    size_t header_len,
+    const uint8_t* wrapped,
+    size_t wrapped_len,
+    uint8_t* out,
+    size_t out_capacity,
+    size_t* out_len) {
+    return dfc_secure_messaging_verify_command_expecting(
+        sm,
+        comm_mode,
+        header,
+        header_len,
+        wrapped,
+        wrapped_len,
+        SIZE_MAX,
+        out,
+        out_capacity,
+        out_len);
 }
 
 size_t dfc_secure_messaging_open_command_at(
