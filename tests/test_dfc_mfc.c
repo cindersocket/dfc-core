@@ -393,7 +393,7 @@ static MunitResult test_readable_key_b(const MunitParameter params[], void* data
     bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.readable_key_b_has_access = true});
     open_sector(&bench, 0x61, 4);
     munit_assert_int(command(&bench, 0x30, 4), ==, NOT_SHORT);
-    munit_assert_int(command(&bench, 0xA0, 7), ==, 0x04);
+    munit_assert_int(command(&bench, 0xA0, 7), ==, DFC_TYPE_A_ACK);
     return MUNIT_OK;
 }
 
@@ -553,6 +553,34 @@ static MunitResult test_damage_ends_session(const MunitParameter params[], void*
         munit_assert_uint(bench.reply.data[0], ==, 0);
         munit_assert_uint(dfc_type_a_parity_bit(&bench.reply, 0), ==, skips);
     }
+    return MUNIT_OK;
+}
+
+// How a card that refuses damage answers each kind of it. The captures cover the rest.
+static MunitResult test_refuses_damage(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const uint8_t read[2] = {0x30, 4}, payload[16] = {0x11};
+    bench_init(&bench, DfcMfc1K, (DfcMfcBehavior){.refuses_damage = true, .refuses_with_5 = true});
+
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(exchange(&bench, read, sizeof(read), true, true), ==, 5);
+    munit_assert_true(wake(&bench, 0x26));
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(exchange(&bench, read, 1, true, false), ==, NO_REPLY);
+    munit_assert_true(wake(&bench, 0x26));
+
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(command(&bench, 0xA0, 4), ==, DFC_TYPE_A_ACK);
+    munit_assert_int(exchange(&bench, payload, sizeof(payload), true, true), ==, 1);
+    munit_assert_uint(block_at(&bench, 4)[0], ==, 0);
+
+    // HALT with another second octet
+    open_sector(&bench, 0x60, 4);
+    munit_assert_int(command(&bench, 0x50, 4), ==, NO_REPLY);
+    munit_assert_false(wake(&bench, 0x26));
+    munit_assert_true(wake(&bench, 0x52));
     return MUNIT_OK;
 }
 
@@ -769,6 +797,7 @@ static MunitTest tests[] = {
     {"/backdoor-key", test_backdoor_key, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/loose-opcodes", test_loose_opcodes, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/damage-ends-session", test_damage_ends_session, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/refuses-damage", test_refuses_damage, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/backdoor-closed", test_backdoor_closed, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/arbitrary-frames", test_arbitrary_frames, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

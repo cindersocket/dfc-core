@@ -184,6 +184,7 @@ void dfc_mfc_forget_session(DfcMfc* card) {
     card->nonce = 0;
     card->phase = DfcMfcPhaseCommand;
     card->encrypted = false;
+    card->nested = false;
     card->authenticated = false;
     card->key_backdoor = false;
     card->transfer_valid = false;
@@ -194,6 +195,7 @@ void dfc_mfc_field_off(DfcMfc* card) {
     card->backdoor = DfcMfcBackdoorClosed;
     dfc_type_a_reset(&card->selection);
     card->selection.skips_split_bit = card->config.behavior.damage_ends_session;
+    card->selection.counts_sent_bits = card->config.behavior.refuses_damage;
 }
 
 static void drop_out(DfcMfc* card, DfcTypeAFrame* reply) {
@@ -244,7 +246,8 @@ static void reject_operand(DfcMfc* card, bool complete, DfcTypeAFrame* reply) {
 // reader must select the card again.
 static void refuse(DfcMfc* card, DfcTypeAFrame* reply) {
     uint8_t code = card->config.behavior.refuses_with_5 ? NAK_FRAME : NAK_NO_TRANSFER;
-    if(card->transfer_valid) code &= (uint8_t)~NAK_NO_TRANSFER;
+    if(card->transfer_valid && !card->config.behavior.refuses_damage)
+        code &= (uint8_t)~NAK_NO_TRANSFER;
     send_short(card, code, reply);
     dfc_mfc_forget_session(card);
     dfc_type_a_release(&card->selection);
@@ -252,14 +255,17 @@ static void refuse(DfcMfc* card, DfcTypeAFrame* reply) {
 
 static bool choose_nonce(DfcMfc* card, bool key_b) {
     const DfcMfcBehavior* behavior = &card->config.behavior;
-    if(behavior->nonce == DfcMfcNonceStatic) {
+    // The generator of a card with a static challenge starts over at a plain login.
+    if(behavior->nonce == DfcMfcNonceStatic && !card->nested) {
+        if(card->encrypted) key_b &= card->key_b;
         card->nonce = key_b ? behavior->static_nonce_b : behavior->static_nonce;
+        if(card->encrypted) card->nonce = dfc_crypto1_successor(card->nonce, 160);
         return true;
     }
     uint8_t random[4];
-    size_t length = behavior->nonce == DfcMfcNonceWeak ? 2 : sizeof(random);
+    size_t length = behavior->nonce == DfcMfcNonceRandom ? sizeof(random) : 2;
     if(!dfc_random_fill(random, length)) return false;
-    if(behavior->nonce == DfcMfcNonceWeak) {
+    if(behavior->nonce != DfcMfcNonceRandom) {
         // The generator never holds zero.
         uint32_t seed = (uint32_t)random[0] << 8 | random[1];
         card->nonce = dfc_crypto1_successor(seed ? seed : 1, 32);
@@ -295,6 +301,11 @@ static uint32_t nested_nonce(uint16_t seed, const uint8_t key[DFC_CRYPTO1_KEY_LE
 static void
     begin_login(DfcMfc* card, bool key_b, bool backdoor, uint8_t block, DfcTypeAFrame* reply) {
     bool present = block < card->config.block_count;
+    if(!present && card->config.behavior.refuses_damage) {
+        card->encrypted = false;
+        refuse(card, reply);
+        return;
+    }
     if((!present && !card->config.behavior.challenge_past_end) || !choose_nonce(card, key_b)) {
         drop_out(card, reply);
         return;
@@ -328,6 +339,7 @@ static void
         dfc_type_a_set_parity_bit(reply, i, parity ^ dfc_crypto1_peek(&card->cipher));
     }
     card->encrypted = true;
+    card->nested = nested;
     card->authenticated = false;
     card->phase = DfcMfcPhaseLogin;
     card->key_b = key_b;
@@ -408,14 +420,22 @@ static void read_block(DfcMfc* card, uint8_t block, DfcTypeAFrame* reply) {
     dfc_secure_wipe(data, sizeof(data));
 }
 
+// A readable Key B that is usable has the rights of Key A.
+static bool may_change_trailer(const DfcMfc* card, const TrailerAccess* access, uint8_t keys) {
+    if(card->config.behavior.readable_key_b_has_access && access->read_key_b != 0 &&
+       (keys & KEY_A))
+        keys |= KEY_B;
+    return permitted(card, keys);
+}
+
 bool dfc_mfc_may_write(const DfcMfc* card, uint8_t block) {
     uint8_t condition;
     if(block == 0 && (!card->config.behavior.gen4 || card->config.behavior.block0_locked))
         return false;
     if(!access_condition(card, block, &condition)) return false;
     if(block != dfc_mfc_trailer_of(block)) return permitted(card, data_access[condition].write);
-    return permitted(
-        card, trailer_access[condition].write_keys | trailer_access[condition].write_access);
+    const TrailerAccess* access = &trailer_access[condition];
+    return may_change_trailer(card, access, access->write_keys | access->write_access);
 }
 
 static void write_block(DfcMfc* card, const uint8_t* data) {
@@ -428,11 +448,12 @@ static void write_block(DfcMfc* card, const uint8_t* data) {
     // Keys and access bits are granted separately. The card acknowledges the
     // write and keeps whatever part it may not change.
     if(!access_condition(card, card->block, &condition)) return;
-    if(permitted(card, trailer_access[condition].write_keys)) {
+    const TrailerAccess* access = &trailer_access[condition];
+    if(may_change_trailer(card, access, access->write_keys)) {
         memcpy(stored + KEY_A_OFFSET, data + KEY_A_OFFSET, DFC_CRYPTO1_KEY_LENGTH);
         memcpy(stored + KEY_B_OFFSET, data + KEY_B_OFFSET, DFC_CRYPTO1_KEY_LENGTH);
     }
-    if(permitted(card, trailer_access[condition].write_access))
+    if(may_change_trailer(card, access, access->write_access))
         memcpy(stored + ACCESS_OFFSET, data + ACCESS_OFFSET, KEY_B_OFFSET - ACCESS_OFFSET);
 }
 
@@ -602,7 +623,8 @@ static void run_command(DfcMfc* card, uint8_t opcode, uint8_t block, DfcTypeAFra
                 return;
             }
             store_value(block_data(card, block), card->transfer_value, card->transfer_address);
-            if(card->config.behavior.gen4) card->transfer_valid = false;
+            if(card->config.behavior.gen4 || card->config.behavior.refuses_damage)
+                card->transfer_valid = false;
             send_short(card, DFC_TYPE_A_ACK, reply);
             return;
         default:
@@ -710,6 +732,13 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
     if(!intact || length != body + 2 || !dfc_type_a_crc_ok(plain, length)) {
         if(card->config.behavior.gen4) {
             drop_out(card, reply);
+        } else if(card->config.behavior.refuses_damage) {
+            bool command = card->phase == DfcMfcPhaseCommand;
+            if(command && (plain[0] & 0xFE) == CMD_AUTH_A) card->encrypted = false;
+            if(length == body + 2)
+                send_short(card, command ? NAK_FRAME : NAK_FRAME & ~NAK_NO_TRANSFER, reply);
+            dfc_mfc_forget_session(card);
+            dfc_type_a_release(&card->selection);
         } else if(card->phase == DfcMfcPhaseOperand) {
             reject_operand(card, length == body + 2, reply);
         } else if(card->config.behavior.damage_ends_session) {
@@ -732,7 +761,9 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
         send_short(card, DFC_TYPE_A_ACK, reply);
     } else if(card->phase == DfcMfcPhaseOperand) {
         apply_operand(card, plain, reply);
-    } else if(!card->config.behavior.loose_opcodes && dfc_type_a_is_halt(plain, length)) {
+    } else if(
+        (!card->config.behavior.loose_opcodes && dfc_type_a_is_halt(plain, length)) ||
+        (card->config.behavior.refuses_damage && plain[0] == CMD_HALT)) {
         dfc_mfc_forget_session(card);
         dfc_type_a_halt(&card->selection);
     } else {

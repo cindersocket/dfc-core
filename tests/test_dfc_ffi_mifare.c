@@ -197,8 +197,8 @@ static MunitResult test_bad_options(const MunitParameter params[], void* data) {
             ultralight                                    ? 0x20 :
             shapes[i].type == DFC_FFI_MIFARE_PLUS         ? 0xBF :
             shapes[i].type == DFC_FFI_MIFARE_GEN4         ? 0 :
-            options.image_length == 72 * 16               ? 0xFC3F :
-                                                            0xBC3F);
+            options.image_length == 72 * 16               ? 0x1FC3F :
+                                                            0x1BC3F);
     }
     // Hidden sectors need the two extra ones, and seeds one for each sector.
     static uint8_t extended[72 * 16];

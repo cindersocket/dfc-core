@@ -9,6 +9,9 @@
   settings commands, shadow modes, UIDs of 4, 7 and 10 octets, and Classic and
   Ultralight modes, as 322 recordings of version 03A0 show them. Credential files hold
   one as card type `40`.
+- Emulate a second kind of Fudan Classic with `RefusesDamage`: it refuses damaged frames
+  where the FM11RF08S mostly stays silent, and a transfer empties its buffer. A card with
+  static challenges now has its fixed challenge for a nested login too.
 - Advance credential writers to version 8, with a card type any loader can read
   through `dfc_file_probe` and optional extension fields that survive a save.
   Versions 4 through 7 still load.

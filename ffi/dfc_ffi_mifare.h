@@ -42,6 +42,7 @@ extern "C" {
 #define DFC_FFI_MIFARE_HAS_BACKDOOR_KEY          0x2000 // See `backdoor_key`
 #define DFC_FFI_MIFARE_HIDDEN_SECTORS            0x4000 // Blocks 64 to 71 are addressed 128 to 135
 #define DFC_FFI_MIFARE_LOOSE_OPCODES             0x8000
+#define DFC_FFI_MIFARE_REFUSES_DAMAGE            0x10000 // Not with DAMAGE_ENDS_SESSION
 // Classic family and Ultralight family:
 #define DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN      0x0020
 // Plus:

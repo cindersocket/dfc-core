@@ -23,7 +23,7 @@ static const Shape shapes[] = {
     {DfcCardMini, 320, 4, 0xBC3E},
     {DfcCardClassic1K, 1024, 7, 0xBC3D},
     {DfcCardClassic1K, 1152, 4, 0xFC3E},
-    {DfcCardClassic4K, 4096, 7, 0xBC3E},
+    {DfcCardClassic4K, 4096, 7, 0x1AC3E},
     {DfcCardUltralight, 64, 7, 0x20},
     {DfcCardUltralightC, 192, 7, 0x360},
     {DfcCardUltralightEv1, 80, 7, 0x20},
@@ -336,6 +336,12 @@ static MunitResult test_rules(const MunitParameter params[], void* data) {
         REFUSES(bad.ultralight.counters[0] = DFC_MFU_COUNTER_MAX + 1);
         for(uint32_t bit = 0; bit < DFC_MIFARE_BEHAVIOR_COUNT; bit++) {
             if(shape->behavior >> bit & 1 || (bit < 2 && (classic || is_plus))) continue;
+            // A Classic may have either of these, but not both.
+            const uint32_t damage = DFC_MIFARE_DAMAGE_ENDS_SESSION | DFC_MIFARE_REFUSES_DAMAGE;
+            if(classic && (1u << bit & damage)) {
+                REFUSES(bad.behavior |= damage);
+                continue;
+            }
             REFUSES(bad.behavior = 1u << bit);
         }
         if(is_plus) {

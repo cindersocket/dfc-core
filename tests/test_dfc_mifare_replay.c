@@ -330,7 +330,8 @@ static void queue_classic_nonce(
         for(size_t i = 0; i < sizeof(nonce); i++)
             nonce[i] ^= dfc_crypto1_byte(&cipher, drawn[i] ^ uid[i], true);
     }
-    if(config->behavior.nonce == DfcMfcNonceWeak) {
+    if(config->behavior.nonce == DfcMfcNonceWeak ||
+       (config->behavior.nonce == DfcMfcNonceStatic && card->nested)) {
         // Winding the generator round its whole period but 32 steps finds the
         // seed. A challenge it could not have made will not match the reply.
         uint32_t value = (uint32_t)nonce[0] << 24 | (uint32_t)nonce[1] << 16 |
@@ -386,6 +387,8 @@ static void start_classic(char* arguments) {
             config.behavior.gen1a_backdoor = true;
         else if(strcmp(word, "damage-ends-session") == 0)
             config.behavior.damage_ends_session = true;
+        else if(strcmp(word, "refuses-damage") == 0)
+            config.behavior.refuses_damage = true;
         else if(strcmp(word, "loose-opcodes") == 0)
             config.behavior.loose_opcodes = true;
         else if(strcmp(word, "hidden-sectors") == 0)
@@ -511,6 +514,7 @@ static void classic_through_files(void) {
             (behavior->gen1a_backdoor ? DFC_MIFARE_GEN1A_BACKDOOR : 0) |
             (behavior->damage_ends_session ? DFC_MIFARE_DAMAGE_ENDS_SESSION : 0) |
             (behavior->loose_opcodes ? DFC_MIFARE_LOOSE_OPCODES : 0) |
+            (behavior->refuses_damage ? DFC_MIFARE_REFUSES_DAMAGE : 0) |
             (behavior->has_backdoor_key ? DFC_MIFARE_HAS_BACKDOOR_KEY : 0) |
             (config->hidden_sectors ? DFC_MIFARE_HIDDEN_SECTORS : 0),
         .static_nonce = behavior->static_nonce,

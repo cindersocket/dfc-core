@@ -43,7 +43,8 @@
 #define DFC_MIFARE_HAS_BACKDOOR_KEY          0x2000u
 #define DFC_MIFARE_HIDDEN_SECTORS            0x4000u
 #define DFC_MIFARE_LOOSE_OPCODES             0x8000u
-#define DFC_MIFARE_BEHAVIOR_COUNT            16
+#define DFC_MIFARE_REFUSES_DAMAGE            0x10000u
+#define DFC_MIFARE_BEHAVIOR_COUNT            17
 
 typedef struct {
     uint8_t card_type; // DfcCardType

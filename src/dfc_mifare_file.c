@@ -19,7 +19,7 @@
 #define CLASSIC_BEHAVIOR                                                                        \
     (CRYPTO1_BEHAVIOR | DFC_MIFARE_REFUSES_WITH_5 | DFC_MIFARE_GEN1A_BACKDOOR |                 \
      DFC_MIFARE_DAMAGE_ENDS_SESSION | DFC_MIFARE_HAS_BACKDOOR_KEY | DFC_MIFARE_HIDDEN_SECTORS | \
-     DFC_MIFARE_LOOSE_OPCODES)
+     DFC_MIFARE_LOOSE_OPCODES | DFC_MIFARE_REFUSES_DAMAGE)
 #define ULTRALIGHT_BEHAVIOR DFC_MIFARE_REFUSES_FAILED_LOGIN
 #define ULTRALIGHT_C_BEHAVIOR                                    \
     (ULTRALIGHT_BEHAVIOR | DFC_MIFARE_IGNORES_UNKNOWN_COMMANDS | \
@@ -31,7 +31,7 @@ typedef struct {
     uint8_t card_type;
     uint8_t unit_length;
     uint16_t units[2]; // The sizes it comes in
-    uint16_t behavior;
+    uint32_t behavior;
 } Shape;
 
 static const Shape* shape_of(uint8_t card_type) {
@@ -91,6 +91,8 @@ static bool crypto1_is_valid(const DfcMifareFile* file) {
     bool fixed = behavior & DFC_MIFARE_STATIC_NONCE;
     size_t blocks = file->memory_length / DFC_MFC_BLOCK_LENGTH;
     if((behavior & DFC_MIFARE_WEAK_NONCE) && fixed) return false;
+    if((behavior & DFC_MIFARE_DAMAGE_ENDS_SESSION) && (behavior & DFC_MIFARE_REFUSES_DAMAGE))
+        return false;
     if(!fixed && (file->static_nonce || file->static_nonce_b)) return false;
     if((behavior & DFC_MIFARE_HIDDEN_SECTORS) && blocks != EXTRA_SECTOR_BLOCKS) return false;
     if(!(behavior & DFC_MIFARE_HAS_BACKDOOR_KEY) &&
@@ -223,6 +225,7 @@ static DfcMfcBehavior classic_behavior(const DfcMifareFile* file) {
         .gen1a_backdoor = flags & DFC_MIFARE_GEN1A_BACKDOOR,
         .damage_ends_session = flags & DFC_MIFARE_DAMAGE_ENDS_SESSION,
         .loose_opcodes = flags & DFC_MIFARE_LOOSE_OPCODES,
+        .refuses_damage = flags & DFC_MIFARE_REFUSES_DAMAGE,
         .has_backdoor_key = flags & DFC_MIFARE_HAS_BACKDOOR_KEY,
     };
     memcpy(behavior.backdoor_key, file->backdoor_key, sizeof(behavior.backdoor_key));
