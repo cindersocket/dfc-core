@@ -20,6 +20,9 @@
 #define CMD_CONTINUE     0xAF
 #define CMD_READ         0x30
 #define CMD_HLTA         0x50
+// NXP's own, on the AES card. Not public, so no login with it succeeds here.
+#define KEY_ORIGINALITY  2
+#define EARLY_PAGES_AES  16
 #define CMD_READ_SIG     0x3C
 
 #define NAK_ARGUMENT 0x00 // Also every other refusal
@@ -204,6 +207,7 @@ static void load_keys(DfcMfu* card) {
 
 static void power_up(DfcMfu* card) {
     card->selection.overlooks_crc = is_c(card);
+    card->selection.keeps_check_whole = is_aes(card);
     load_locks(card);
     load_protection(card);
     load_keys(card);
@@ -370,16 +374,19 @@ static bool store_page(DfcMfu* card, size_t page, const uint8_t* data) {
 
 // --------------------------------------------------------------- commands ---
 
-static void read_pages(DfcMfu* card, const uint8_t* command, DfcTypeAFrame* reply) {
-    size_t end = read_end(card);
-    if(command[1] >= end) {
+static void read_until(DfcMfu* card, size_t page, size_t end, DfcTypeAFrame* reply) {
+    if(page >= end) {
         refuse(card, NAK_ARGUMENT, reply);
         return;
     }
     uint8_t data[4 * DFC_MFU_PAGE_LENGTH];
     for(size_t i = 0; i < 4; i++)
-        load_page(card, (command[1] + i) % end, data + i * DFC_MFU_PAGE_LENGTH);
+        load_page(card, (page + i) % end, data + i * DFC_MFU_PAGE_LENGTH);
     answer(card, data, sizeof(data), reply);
+}
+
+static void read_pages(DfcMfu* card, const uint8_t* command, DfcTypeAFrame* reply) {
+    read_until(card, command[1], read_end(card), reply);
 }
 
 static void write_page(DfcMfu* card, const uint8_t* command, DfcTypeAFrame* reply) {
@@ -544,6 +551,9 @@ static uint16_t failure_limit(const DfcMfu* card) {
 
 // Each key has its own count. The failure past the limit locks it out for good.
 static bool key_locked_out(const DfcMfu* card, uint8_t number) {
+    // A card with both its own keys locked out refuses the originality key too,
+    // though nobody had tried it.
+    if(number == KEY_ORIGINALITY) return key_locked_out(card, 0) && key_locked_out(card, 1);
     uint16_t limit = failure_limit(card);
     return limit != 0 && record_of(card)->failed_logins[number] > limit;
 }
@@ -567,8 +577,7 @@ static void begin_login(DfcMfu* card, const uint8_t* command, DfcTypeAFrame* rep
     uint8_t number = command[1];
     size_t length = challenge_length(card);
     forget_session(card);
-    // The AES card's originality key, number 2, is not public.
-    if(number > (is_aes(card) ? 1 : 0)) {
+    if(number > (is_aes(card) ? KEY_ORIGINALITY : 0)) {
         refuse(card, NAK_ARGUMENT, reply);
         return;
     }
@@ -579,15 +588,22 @@ static void begin_login(DfcMfu* card, const uint8_t* command, DfcTypeAFrame* rep
     }
 #endif
     uint8_t message[1 + sizeof(card->random_b)] = {CMD_CONTINUE};
-    if(!dfc_random_fill(card->random_b, length) || !dfc_cipher_cbc(
-                                                       login_cipher(card),
-                                                       true,
-                                                       card->keys[number],
-                                                       DFC_MFU_KEY_LENGTH,
-                                                       card->iv,
-                                                       card->random_b,
-                                                       message + 1,
-                                                       length)) {
+    bool drawn = dfc_random_fill(card->random_b, length);
+    if(number == KEY_ORIGINALITY) {
+        // Without the key, nobody can tell a random challenge from an encrypted one.
+        memcpy(message + 1, card->random_b, length);
+    } else if(drawn) {
+        drawn = dfc_cipher_cbc(
+            login_cipher(card),
+            true,
+            card->keys[number],
+            DFC_MFU_KEY_LENGTH,
+            card->iv,
+            card->random_b,
+            message + 1,
+            length);
+    }
+    if(!drawn) {
         drop(card, reply);
         return;
     }
@@ -598,6 +614,7 @@ static void begin_login(DfcMfu* card, const uint8_t* command, DfcTypeAFrame* rep
 
 // Judges the reader's token and, when it is right, opens the session.
 static bool accept_token(DfcMfu* card, const uint8_t* token, uint8_t* message) {
+    if(card->login_key == KEY_ORIGINALITY) return false;
     const uint8_t* key = card->keys[card->login_key];
     size_t length = challenge_length(card);
     uint8_t clear[2 * sizeof(card->random_b)];
@@ -735,9 +752,11 @@ static void reject_unknown(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAF
     size_t octets = dfc_type_a_octets(request);
     const DfcMfuBehavior* behavior = &card->config.behavior;
     bool intact = octets >= 2 && check_frame(request, octets - 2) == FrameIntact;
-    // HLTA is a command all the same, so only its right length is looked into.
-    bool misshapen = octets < 2 || (request->data[0] == CMD_HLTA && octets != 4);
-    if((is_c(card) && !misshapen && !behavior->ignores_unknown_commands) ||
+    // HLTA is a command all the same, so only its right length is looked into. NXP's
+    // AES card refuses it as well.
+    bool halt = octets >= 2 && request->data[0] == CMD_HLTA;
+    bool refused = halt ? octets == 4 && (is_c(card) || is_aes(card)) : octets >= 2 && is_c(card);
+    if((refused && !behavior->ignores_unknown_commands) ||
        (intact && request->data[0] == CMD_READ_SIG && behavior->refuses_read_signature))
         refuse(card, intact ? NAK_ARGUMENT : NAK_DAMAGED, reply);
     else
@@ -794,13 +813,19 @@ static void continue_login(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAF
 }
 #endif
 
-// READ of page 0, which selects a card part-way through anticollision. An
-// Ultralight C does not look at the CRC then.
+// READ of page 0 selects a card part-way through anticollision. An Ultralight C does
+// not look at the CRC then. An AES card takes sixteen pages, and wraps at their end.
+static size_t early_read_end(const DfcMfu* card) {
+    size_t end = read_end(card);
+    return is_aes(card) && end > EARLY_PAGES_AES ? EARLY_PAGES_AES : end;
+}
+
 static bool is_early_read(const DfcMfu* card, const DfcTypeAFrame* request) {
-    return dfc_type_a_octets(request) == 4 && request->data[0] == CMD_READ &&
-           request->data[1] == 0 &&
-           (is_c(card) ? dfc_type_a_parity_ok_up_to(request, 2) :
-                         check_frame(request, 2) == FrameIntact);
+    if(dfc_type_a_octets(request) != 4 || request->data[0] != CMD_READ) return false;
+    if(is_aes(card) ? request->data[1] >= early_read_end(card) : request->data[1] != 0)
+        return false;
+    return is_c(card) ? dfc_type_a_parity_ok_up_to(request, 2) :
+                        check_frame(request, 2) == FrameIntact;
 }
 
 // The identity in use, or NULL when a random one could not be drawn.
@@ -830,7 +855,7 @@ void dfc_mfu_exchange(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFrame*
     if((selection->state == DfcTypeALevel1 || selection->state == DfcTypeALevel2) &&
        is_early_read(card, request)) {
         selection->state = DfcTypeASelected;
-        read_pages(card, request->data, reply);
+        read_until(card, request->data[1], early_read_end(card), reply);
         return;
     }
     bool waiting = selection->state == DfcTypeAUnselected;
@@ -851,7 +876,9 @@ void dfc_mfu_exchange(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFrame*
         return;
     }
 #endif
-    if(dfc_type_a_is_halt(request->data, dfc_type_a_octets(request))) {
+    // Only the AES card is known to look at the parity of HLTA.
+    if(dfc_type_a_is_halt(request->data, dfc_type_a_octets(request)) &&
+       (!is_aes(card) || dfc_type_a_parity_ok(request))) {
         forget_session(card);
         dfc_type_a_halt(selection);
         return;

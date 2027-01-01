@@ -144,6 +144,21 @@ def verify():
     return total
 
 
+def verify_damaged_frames(batch, count):
+    """The batch's list of requests with wrong parity must match its recordings."""
+    with (ROOT / batch / "analysis" / "parity-errors.tsv").open(newline="") as stream:
+        listed = [tuple(row.values()) for row in csv.DictReader(stream, delimiter="\t")]
+    found = []
+    for name in dict.fromkeys(row[0] for row in listed):
+        raw = (ROOT / batch / f"{name}.trace").read_bytes()
+        for index, frame in enumerate(trace_frames(raw)):
+            damaged = unpack_damaged(frame)
+            if damaged:
+                octets, wrong = damaged
+                found.append((name, str(index), octets.hex().upper(), " ".join(map(str, wrong))))
+    assert found == listed and len(listed) == count, batch
+
+
 def verify_order(batch):
     """A batch that changes its card as it goes must replay in recorded order."""
     with (ROOT / batch / "inventory.csv").open(newline="") as stream:

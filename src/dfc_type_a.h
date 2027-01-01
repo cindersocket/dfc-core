@@ -66,6 +66,8 @@ typedef struct {
     uint8_t check_error;
     // The card overlooks a wrong CRC, or wrong parity over it, when it is selected.
     bool overlooks_crc;
+    // The card stays silent when anticollision stops inside its check octet.
+    bool keeps_check_whole;
 } DfcTypeASelection;
 
 typedef enum {

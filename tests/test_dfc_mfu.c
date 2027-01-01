@@ -787,15 +787,54 @@ static MunitResult test_c_selection_crc(const MunitParameter params[], void* dat
     return MUNIT_OK;
 }
 
+// Batch 20261228-38: where NXP's AES card parts from its Ultralight C.
+static MunitResult test_aes_frames(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    bench_init(&bench, DfcMfuAes, 60);
+    // It ignores what it does not know.
+    munit_assert_int(fresh(&bench, "FF"), ==, NO_REPLY);
+    munit_assert_int(fresh(&bench, "A004"), ==, NO_REPLY);
+    new_field(&bench);
+    munit_assert_int(bare(&bench, "6363"), ==, NO_REPLY);
+    // HLTA has to be intact.
+    for(size_t i = 0; i < 4; i++) {
+        new_field(&bench);
+        munit_assert_int(damaged(&bench, "5000", i, 0), ==, 1);
+        munit_assert_int(wake(&bench, 0x26), ==, DATA);
+    }
+    munit_assert_int(fresh(&bench, "5001"), ==, 0);
+    munit_assert_int(fresh(&bench, "500000"), ==, NO_REPLY);
+    // Any of the first sixteen pages selects it early, with a good CRC only.
+    munit_assert_int(early(&bench, "300F", PARITY_GOOD, 0), ==, DATA);
+    munit_assert_memory_equal(3, bench.reply.data + 4, page(&bench, 0)); // Wraps early
+    munit_assert_int(send(&bench, "3010"), ==, DATA);
+    munit_assert_int(early(&bench, "3010", PARITY_GOOD, 0), ==, NO_REPLY);
+    munit_assert_int(early(&bench, "300F", PARITY_GOOD, 1), ==, NO_REPLY);
+    munit_assert_int(early(&bench, "300F", 3, 0), ==, NO_REPLY);
+    // Once both its own keys are locked out, so is the third.
+    set_page(&bench, 0x2A, "8C050200");
+    bench.record.failed_logins[0] = 3;
+    munit_assert_int(fresh(&bench, "1A00"), ==, 4);
+    munit_assert_int(fresh(&bench, "1A02"), ==, DATA);
+    bench.record.failed_logins[1] = 3;
+    munit_assert_int(fresh(&bench, "1A02"), ==, 4);
+    return MUNIT_OK;
+}
+
 // Anticollision may stop at any bit, and the card goes on from there.
 static MunitResult test_split_anticollision(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     static Bench bench;
-    bench_init(&bench, DfcMfuC, 48);
-    const uint8_t* id = bench.card.config.identity.uid;
-    const uint8_t level[5] = {0x88, id[0], id[1], id[2], 0x88 ^ id[0] ^ id[1] ^ id[2]};
-    for(size_t known = 0; known < 40; known++) {
+    for(size_t round = 0; round < 80; round++) {
+        // The AES card does not answer inside its check octet.
+        size_t known = round % 40;
+        bool aes = round >= 40, silent = aes && known > 32;
+        bench_init(&bench, aes ? DfcMfuAes : DfcMfuC, aes ? 60 : 48);
+        const uint8_t* id = bench.card.config.identity.uid;
+        const uint8_t level[5] = {0x88, id[0], id[1], id[2], 0x88 ^ id[0] ^ id[1] ^ id[2]};
         for(int wrong = 0; wrong < 2; wrong++) {
             size_t octets = known / 8, split = known % 8;
             if(wrong && known == 0) continue;
@@ -808,8 +847,8 @@ static MunitResult test_split_anticollision(const MunitParameter params[], void*
             dfc_mfu_field_off(&bench.card);
             munit_assert_int(wake(&bench, 0x52), ==, DATA);
             dfc_mfu_exchange(&bench.card, &request, &bench.reply);
-            munit_assert_uint(bench.reply.bits, ==, wrong ? 0 : 40 - known);
-            if(wrong) continue;
+            munit_assert_uint(bench.reply.bits, ==, wrong || silent ? 0 : 40 - known);
+            if(wrong || silent) continue;
             munit_assert_uint8(bench.reply.data[0], ==, level[octets] >> split);
             munit_assert_memory_equal(4 - octets, bench.reply.data + 1, level + octets + 1);
             for(size_t i = octets; i < 5; i++)
@@ -842,8 +881,14 @@ static MunitResult test_aes_keys(const MunitParameter params[], void* data) {
     expect(&bench, "3030", "00000000000000000000000000000000");
     munit_assert_int(login(&bench, 1, zero), ==, DATA);
     munit_assert_int(bench.card.access, ==, DfcMfuAccessIdentity);
-    // The originality key is NXP's and is not modelled.
+    // The originality key is NXP's: it gets a challenge, but no login succeeds.
+    munit_assert_int(fresh(&bench, "1A02"), ==, DATA);
+    munit_assert_uint(bench.reply.bits, ==, 19 * 8);
+    new_field(&bench);
     munit_assert_int(login(&bench, 2, zero), ==, 0);
+    munit_assert_int(bench.card.access, ==, DfcMfuAccessNone);
+    munit_assert_int(fresh(&bench, "1A03"), ==, 0);
+    new_field(&bench);
     // Key locks can be set but not cleared, until they are frozen.
     munit_assert_int(fresh(&bench, "A22D40000000"), ==, ACK);
     munit_assert_int(send(&bench, "A22D00000000"), ==, ACK);
@@ -1105,6 +1150,7 @@ static MunitTest tests[] = {
     TEST("/c-login-interrupted", test_c_login_interrupted),
     TEST("/compatible-write", test_compatible_write),
     TEST("/c-selection-crc", test_c_selection_crc),
+    TEST("/aes-frames", test_aes_frames),
     TEST("/split-anticollision", test_split_anticollision),
     TEST("/aes-failure-limit", test_aes_failure_limit),
     TEST("/aes-random-id", test_aes_random_id),

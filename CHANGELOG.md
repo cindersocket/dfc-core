@@ -33,6 +33,8 @@
 - Follow NXP's Ultralight C with frames it cannot use: unknown commands, damaged and
   misshapen frames, second logins, wrong CRCs before it is selected, and refused
   compatibility writes. `IgnoresUnknownCommands` marks the clones that stay silent.
+- Follow NXP's Ultralight AES in the same way. It differs in its silence, its early
+  reads and its HLTA. Its originality key now gets a challenge or a lockout.
 - Answer anticollision that stops inside an octet, on every MIFARE card.
 - Describe a self-contained plugin for each kind of card in the Flipper package.
 - Add the three cipher sources and the command registry that the Flipper package
