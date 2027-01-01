@@ -20,9 +20,10 @@
     (CRYPTO1_BEHAVIOR | DFC_MIFARE_REFUSES_WITH_5 | DFC_MIFARE_GEN1A_BACKDOOR |                 \
      DFC_MIFARE_DAMAGE_ENDS_SESSION | DFC_MIFARE_HAS_BACKDOOR_KEY | DFC_MIFARE_HIDDEN_SECTORS | \
      DFC_MIFARE_LOOSE_OPCODES)
-#define ULTRALIGHT_BEHAVIOR (DFC_MIFARE_REFUSES_FAILED_LOGIN | DFC_MIFARE_REFUSES_UNKNOWN_COMMANDS)
-#define ULTRALIGHT_C_BEHAVIOR \
-    (ULTRALIGHT_BEHAVIOR | DFC_MIFARE_REFUSES_READ_SIGNATURE | DFC_MIFARE_FULL_COUNTER_TAKES_ZERO)
+#define ULTRALIGHT_BEHAVIOR DFC_MIFARE_REFUSES_FAILED_LOGIN
+#define ULTRALIGHT_C_BEHAVIOR                                    \
+    (ULTRALIGHT_BEHAVIOR | DFC_MIFARE_IGNORES_UNKNOWN_COMMANDS | \
+     DFC_MIFARE_REFUSES_READ_SIGNATURE | DFC_MIFARE_FULL_COUNTER_TAKES_ZERO)
 
 #define EXTRA_SECTOR_BLOCKS (64 + DFC_MFC_EXTRA_BLOCKS)
 
@@ -247,7 +248,7 @@ static bool start(DfcMifareFile* file, DfcMifare* card, DfcMifareType type) {
             .type = (DfcMfuType)(type - DfcMifareUltralight + DfcMfuOriginal),
             .behavior =
                 {
-                    .refuses_unknown_commands = flags & DFC_MIFARE_REFUSES_UNKNOWN_COMMANDS,
+                    .ignores_unknown_commands = flags & DFC_MIFARE_IGNORES_UNKNOWN_COMMANDS,
                     .refuses_failed_login = flags & DFC_MIFARE_REFUSES_FAILED_LOGIN,
                     .refuses_read_signature = flags & DFC_MIFARE_REFUSES_READ_SIGNATURE,
                     .full_counter_takes_zero = flags & DFC_MIFARE_FULL_COUNTER_TAKES_ZERO,

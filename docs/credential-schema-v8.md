@@ -64,7 +64,7 @@ Text joins the names with `, ` in the order of their bits.
 | `0008` | `ChallengePastEnd` | Classic, Plus |
 | `0010` | `SetModType` | Classic, Plus |
 | `0020` | `RefusesFailedLogin` | all |
-| `0040` | `RefusesUnknownCommands` | Ultralight family |
+| `0040` | `IgnoresUnknownCommands` | Ultralight C |
 | `0080` | `HasLevel2` | Plus |
 | `0100` | `RefusesReadSignature` | Ultralight C |
 | `0200` | `FullCounterTakesZero` | Ultralight C |

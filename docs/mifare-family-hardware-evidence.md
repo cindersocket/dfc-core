@@ -51,7 +51,18 @@ Remaining targeted ULC captures include AUTH0=`03` protecting OTP, counter carry
 
 [Batch 20261228-28](../tests/vectors/ultralight-c/hardware/20261228-28/README.md) is a USCUID-UL set up as an Ultralight C, so it is evidence for that clone and not for NXP silicon. The emulated card reproduces it with two settings that NXP cards do not need: it refuses READ_SIG where they stay silent, and it accepts a zero step on a counter at `FFFF`. The rest of the batch needs no special case.
 
-[Batch 20261228-29](../tests/vectors/ultralight-c/hardware/20261228-29/README.md) takes a genuine NXP Ultralight C from its delivered state until every lock is set. A full counter refuses every step, zero included, as the earlier NXP capture did. This specimen refuses unknown commands with NAK 0, where some other NXP specimens stay silent. It also refuses a login started over before the first is finished, but stays silent for a READ sent at that point. All 853 recordings replay.
+[Batch 20261228-29](../tests/vectors/ultralight-c/hardware/20261228-29/README.md) takes a genuine NXP Ultralight C from its delivered state until every lock is set. A full counter refuses every step, zero included, as the earlier NXP capture did. It refuses unknown commands with NAK 0. It also refuses a login started over before the first is finished, but stays silent for a READ sent at that point. All 853 recordings replay.
+
+[Batch 20261228-37](../tests/vectors/ultralight-c/hardware/20261228-37/README.md) covers what the same card does with frames it cannot use. An Ultralight C follows it unless a clone's profile says otherwise:
+
+- Every confirmed NXP card that was sent an unknown command refused it. The silent ones are clones: Feiju FJ8010, USCUID-UL, and four cards whose UIDs end in `1589`. PM3 fingerprints three of those as Giantec GT23SC4489, and the fourth shares their UID ending and silence. The flag `IgnoresUnknownCommands` marks them. The Original and AES cards from NXP stay silent.
+- A second AUTHENTICATE is refused once a login has begun or succeeded.
+- Until it is selected, the card overlooks a wrong CRC in SELECT and in READ of page 0.
+- COMPATIBILITY_WRITE to a page that cannot be written is refused at its first step.
+- HLTA works in spite of wrong parity.
+- An error sends a card that was woken from HALT back to HALT.
+
+The card hears nothing for 1.37 ms after it has refused a frame. The emulated card keeps no time and does not reproduce this. A build with Ultralight C alone holds frames of 19 octets, so it cannot refuse a longer one.
 
 ## Ultralight EV1 and AES
 

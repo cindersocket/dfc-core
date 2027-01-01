@@ -24,11 +24,11 @@ static const Shape shapes[] = {
     {DfcCardClassic1K, 1024, 7, 0xBC3D},
     {DfcCardClassic1K, 1152, 4, 0xFC3E},
     {DfcCardClassic4K, 4096, 7, 0xBC3E},
-    {DfcCardUltralight, 64, 7, 0x60},
+    {DfcCardUltralight, 64, 7, 0x20},
     {DfcCardUltralightC, 192, 7, 0x360},
-    {DfcCardUltralightEv1, 80, 7, 0x60},
-    {DfcCardUltralightEv1, 164, 7, 0x60},
-    {DfcCardUltralightAes, 240, 7, 0x60},
+    {DfcCardUltralightEv1, 80, 7, 0x20},
+    {DfcCardUltralightEv1, 164, 7, 0x20},
+    {DfcCardUltralightAes, 240, 7, 0x20},
     {DfcCardPlus, 2048, 7, 0xBE},
     {DfcCardPlus, 4096, 4, 0xBD},
 };
@@ -315,10 +315,14 @@ static MunitResult test_rules(const MunitParameter params[], void* data) {
     return MUNIT_OK;
 }
 
+#define EV1_SHAPE (&shapes[6])
+#define C_SHAPE   (&shapes[5])
+
 // Replaces the first `from` in the text of a small card and reads it.
-static DfcTextStatus parse_with(const char* from, const char* to, DfcTextError* error) {
+static DfcTextStatus
+    parse_with(const Shape* shape, const char* from, const char* to, DfcTextError* error) {
     static char changed[TEXT_MAX];
-    DfcMifareFile file = card_for(&shapes[6], true);
+    DfcMifareFile file = card_for(shape, true);
     size_t length = 0;
     munit_assert_int(dfc_mifare_text_write(&file, text, sizeof(text), &length), ==, DfcTextOk);
     char* at = strstr(text, from);
@@ -351,11 +355,6 @@ static MunitResult test_text_errors(const MunitParameter params[], void* data) {
         {"MIFARE Ultralight EV1", "MIFARE Ultralight EV2", DfcTextUnsupported, 3},
         {"Card Type: MIFARE Ultralight EV1", "Card Generation: EV1", DfcTextUnsupported, 3},
         {"RefusesFailedLogin", "ExplodesOnTouch", DfcTextUnsupported, 0},
-        {"RefusesFailedLogin, RefusesUnknownCommands",
-         "RefusesUnknownCommands, RefusesFailedLogin",
-         DfcTextMalformed,
-         0},
-        {"RefusesFailedLogin, ", "RefusesFailedLogin,", DfcTextMalformed, 0},
         {"Page 00: ", "Page 00: 00 ", DfcTextMalformed, 0},
         {"Page 01: ??", "Page 01: ?? ??", DfcTextMalformed, 0},
         {"Page 01: ??\n", "", DfcTextMalformed, 0},
@@ -366,18 +365,32 @@ static MunitResult test_text_errors(const MunitParameter params[], void* data) {
     };
     DfcTextError error;
     for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
-        munit_assert_int(parse_with(cases[i].from, cases[i].to, &error), ==, cases[i].status);
+        munit_assert_int(
+            parse_with(EV1_SHAPE, cases[i].from, cases[i].to, &error), ==, cases[i].status);
         munit_assert_char(error.message[0], !=, '\0');
         if(cases[i].line) munit_assert_size(error.line, ==, cases[i].line);
     }
+    // Only some cards can have two behaviours.
+    munit_assert_int(
+        parse_with(
+            C_SHAPE,
+            "RefusesFailedLogin, IgnoresUnknownCommands",
+            "IgnoresUnknownCommands, RefusesFailedLogin",
+            &error),
+        ==,
+        DfcTextMalformed);
+    munit_assert_int(
+        parse_with(C_SHAPE, "RefusesFailedLogin, ", "RefusesFailedLogin,", &error),
+        ==,
+        DfcTextMalformed);
     // Comments may be longer than the streaming window. Other lines may not.
     static char longer[2000];
     memset(longer, 'x', sizeof(longer) - 1);
     longer[0] = '#';
     strcpy(longer + sizeof(longer) - 12, "\nPage 00: ");
-    munit_assert_int(parse_with("Page 00: ", longer, &error), ==, DfcTextOk);
+    munit_assert_int(parse_with(EV1_SHAPE, "Page 00: ", longer, &error), ==, DfcTextOk);
     longer[0] = 'x';
-    munit_assert_int(parse_with("Page 00: ", longer, &error), ==, DfcTextMalformed);
+    munit_assert_int(parse_with(EV1_SHAPE, "Page 00: ", longer, &error), ==, DfcTextMalformed);
     return MUNIT_OK;
 }
 

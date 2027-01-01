@@ -36,7 +36,10 @@ typedef struct {
     // Set for a request whose parity the radio did not report. It then counts as
     // right, encrypted or not.
     bool parity_unknown;
-    // Data bits, parity excluded. Zero means the card stays silent.
+    // Data bits, parity excluded. Zero means the card stays silent. Bits that do
+    // not fill an octet are the lowest of the last octet in a request. In a reply
+    // they are the lowest of the first: the rest of the octet that anticollision
+    // stopped in, whose parity bit is still that of the whole octet.
     uint16_t bits;
 } DfcTypeAFrame;
 
@@ -61,6 +64,8 @@ typedef struct {
     // Added to the check octet of a four-octet UID. A magic card sends the octet
     // it has stored, right or wrong. Every other card leaves this at zero.
     uint8_t check_error;
+    // The card overlooks a wrong CRC, or wrong parity over it, when it is selected.
+    bool overlooks_crc;
 } DfcTypeASelection;
 
 typedef enum {
@@ -77,6 +82,8 @@ void dfc_type_a_set_parity_bit(DfcTypeAFrame* frame, size_t index, bool value);
 // Whole octets in the frame, or zero when it ends inside one.
 size_t dfc_type_a_octets(const DfcTypeAFrame* frame);
 bool dfc_type_a_parity_ok(const DfcTypeAFrame* frame);
+// The same for the first octets alone, which may be all a card checks.
+bool dfc_type_a_parity_ok_up_to(const DfcTypeAFrame* frame, size_t length);
 // Whether the last two octets are the CRC_A of the ones before them.
 bool dfc_type_a_crc_ok(const uint8_t* data, size_t length);
 

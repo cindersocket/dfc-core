@@ -313,11 +313,9 @@ static MunitResult test_c_datasheet_login(const MunitParameter params[], void* d
     expect(&bench, "1A00", "AF577293FD2F34CA51");
     expect(&bench, "AF0A638559FC7737F9F15D7862EBBE967A", "003B884FA07C137CE1");
     dfc_host_clear_random_buffer();
-    // A key only works from the next activation on.
     munit_assert_int(send(&bench, "A22C00000000"), ==, ACK);
     uint8_t delivered[16];
     unhex("49454D4B41455242214E4143554F5946", delivered);
-    munit_assert_int(login(&bench, 0, delivered), ==, DATA);
     new_field(&bench);
     munit_assert_int(login(&bench, 0, delivered), ==, 0);
     return MUNIT_OK;
@@ -399,10 +397,10 @@ static MunitResult test_session_ends(const MunitParameter params[], void* data) 
         select_card(&bench);
         munit_assert_int(send(&bench, "3004"), ==, 0);
     }
-    // A new login drops the old one before it is answered.
+    // A second login is refused, and ends the first.
     new_field(&bench);
     munit_assert_int(login(&bench, 0, zero), ==, DATA);
-    munit_assert_int(send(&bench, "1A00"), ==, DATA);
+    munit_assert_int(send(&bench, "1A00"), ==, 0);
     munit_assert_int(bench.card.access, ==, DfcMfuAccessNone);
     // Halt keeps the card quiet to REQA.
     new_field(&bench);
@@ -577,10 +575,11 @@ static MunitResult test_c_clone(const MunitParameter params[], void* data) {
     static Bench bench;
     for(int clone = 0; clone < 2; clone++) {
         bench_init(&bench, DfcMfuC, 48);
+        bench.card.config.behavior.ignores_unknown_commands = clone;
         bench.card.config.behavior.refuses_read_signature = clone;
         bench.card.config.behavior.full_counter_takes_zero = clone;
-        munit_assert_int(fresh(&bench, "3C00"), ==, clone ? 0 : NO_REPLY);
-        munit_assert_int(fresh(&bench, "60"), ==, NO_REPLY);
+        munit_assert_int(fresh(&bench, "3C00"), ==, 0);
+        munit_assert_int(fresh(&bench, "60"), ==, clone ? NO_REPLY : 0);
         munit_assert_int(fresh(&bench, "A229FFFF0000"), ==, ACK);
         munit_assert_int(send(&bench, "A22900000000"), ==, clone ? ACK : 0);
         munit_assert_int(fresh(&bench, "A22901000000"), ==, 0);
@@ -589,20 +588,236 @@ static MunitResult test_c_clone(const MunitParameter params[], void* data) {
     return MUNIT_OK;
 }
 
-// Batch 20261228-29: a card that refuses unknown commands also refuses a login
-// started over, but any other command there meets silence.
-static MunitResult test_c_login_restart(const MunitParameter params[], void* data) {
+// Batch 20261228-37. A frame the card cannot use ends the session. These differ in
+// what it says first.
+static int damaged(Bench* bench, const char* octets, size_t bad_parity_at, uint8_t crc_error) {
+    uint8_t data[DFC_TYPE_A_FRAME_MAX];
+    DfcTypeAFrame request;
+    dfc_type_a_reply(&request, data, unhex(octets, data), true);
+    size_t length = request.bits / 8u;
+    if(crc_error) {
+        request.data[length - 2] ^= crc_error;
+        request.parity_unknown = true;
+    }
+    if(bad_parity_at < length)
+        dfc_type_a_set_parity_bit(
+            &request, bad_parity_at, !dfc_type_a_parity_bit(&request, bad_parity_at));
+    dfc_mfu_exchange(&bench->card, &request, &bench->reply);
+    if(bench->reply.bits == 0) return NO_REPLY;
+    return bench->reply.bits == 4 ? bench->reply.data[0] : DATA;
+}
+
+#define PARITY_GOOD SIZE_MAX
+
+static int bare(Bench* bench, const char* octets) {
+    uint8_t data[DFC_TYPE_A_FRAME_MAX];
+    return raw(bench, data, unhex(octets, data), false);
+}
+
+static MunitResult test_c_refusals(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     static Bench bench;
-    for(int refuses = 0; refuses < 2; refuses++) {
+    static const struct {
+        const char* command;
+        int reply, damaged_reply, clone_reply;
+    } cases[] = {
+        // Not a command, whatever its length
+        {"60", 0, 1, NO_REPLY},
+        {"3C00", 0, 1, NO_REPLY},
+        {"AF", 0, 1, NO_REPLY},
+        {"FF000000000000000000", 0, 1, NO_REPLY},
+        // AUTHENTICATE goes by both its octets
+        {"1A", 0, 1, NO_REPLY},
+        {"1A01", 0, 1, NO_REPLY},
+        {"1A0000", NO_REPLY, NO_REPLY, NO_REPLY},
+        // The wrong length for a command
+        {"30", NO_REPLY, NO_REPLY, NO_REPLY},
+        {"300000", NO_REPLY, NO_REPLY, NO_REPLY},
+        {"A204", NO_REPLY, NO_REPLY, NO_REPLY},
+        {"500000", NO_REPLY, NO_REPLY, NO_REPLY},
+        // HLTA with another argument
+        {"5001", 0, 1, NO_REPLY},
+    };
+    for(int clone = 0; clone < 2; clone++) {
         bench_init(&bench, DfcMfuC, 48);
-        bench.card.config.behavior.refuses_unknown_commands = refuses;
+        bench.card.config.behavior.ignores_unknown_commands = clone;
+        for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+            munit_assert_int(
+                fresh(&bench, cases[i].command),
+                ==,
+                clone ? cases[i].clone_reply : cases[i].reply);
+            munit_assert_int(send(&bench, "3000"), ==, NO_REPLY);
+            new_field(&bench);
+            munit_assert_int(
+                damaged(&bench, cases[i].command, PARITY_GOOD, 1),
+                ==,
+                clone ? NO_REPLY : cases[i].damaged_reply);
+        }
+        // Without a CRC. The last is the CRC of nothing.
+        new_field(&bench);
+        munit_assert_int(bare(&bench, "60"), ==, NO_REPLY);
+        new_field(&bench);
+        munit_assert_int(bare(&bench, "1A00"), ==, NO_REPLY);
+        new_field(&bench);
+        munit_assert_int(bare(&bench, "1234"), ==, clone ? NO_REPLY : 1);
+        new_field(&bench);
+        munit_assert_int(bare(&bench, "6363"), ==, clone ? NO_REPLY : 0);
+        // A command it does have is refused on either.
+        new_field(&bench);
+        munit_assert_int(damaged(&bench, "3000", 1, 0), ==, 1);
+    }
+    return MUNIT_OK;
+}
+
+// HLTA works in spite of its parity, but not of its CRC.
+static MunitResult test_c_halt(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    bench_init(&bench, DfcMfuC, 48);
+    for(size_t i = 0; i < 4; i++) {
+        new_field(&bench);
+        munit_assert_int(damaged(&bench, "5000", i, 0), ==, NO_REPLY);
+        munit_assert_int(wake(&bench, 0x26), ==, NO_REPLY);
+        munit_assert_int(wake(&bench, 0x52), ==, DATA);
+    }
+    new_field(&bench);
+    munit_assert_int(damaged(&bench, "5000", PARITY_GOOD, 1), ==, 1);
+    munit_assert_int(wake(&bench, 0x26), ==, DATA);
+    // An error sends a card that was halted before back there.
+    new_field(&bench);
+    munit_assert_int(send(&bench, "5000"), ==, NO_REPLY);
+    select_card(&bench);
+    munit_assert_int(send(&bench, "60"), ==, 0);
+    munit_assert_int(wake(&bench, 0x26), ==, NO_REPLY);
+    munit_assert_int(wake(&bench, 0x52), ==, DATA);
+    return MUNIT_OK;
+}
+
+// Batches 20261228-29 and -37: what may follow the challenge.
+static MunitResult test_c_login_interrupted(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const struct {
+        const char* command;
+        int reply;
+    } cases[] = {
+        {"1A00", 0},
+        {"60", 0},
+        {"3000", NO_REPLY},
+        {"302C", NO_REPLY},
+        {"A20400000000", NO_REPLY},
+        {"A004", NO_REPLY},
+        {"5000", NO_REPLY},
+        {"AF", NO_REPLY},
+        {"AF22222222222222222222222222222222", 0},
+        {"0022222222222222222222222222222222", 0},
+    };
+    for(int clone = 0; clone < 2; clone++) {
+        bench_init(&bench, DfcMfuC, 48);
+        bench.card.config.behavior.ignores_unknown_commands = clone;
+        for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+            bool unknown = cases[i].reply == 0 && cases[i].command[0] != 'A';
+            munit_assert_int(fresh(&bench, "1A00"), ==, DATA);
+            munit_assert_int(
+                send(&bench, cases[i].command), ==, clone && unknown ? NO_REPLY : cases[i].reply);
+            munit_assert_int(send(&bench, "3000"), ==, NO_REPLY);
+            // None of them halts it.
+            munit_assert_int(wake(&bench, 0x26), ==, DATA);
+        }
         munit_assert_int(fresh(&bench, "1A00"), ==, DATA);
-        munit_assert_int(send(&bench, "1A00"), ==, refuses ? 0 : NO_REPLY);
-        munit_assert_int(send(&bench, "3000"), ==, NO_REPLY);
-        munit_assert_int(fresh(&bench, "1A00"), ==, DATA);
-        munit_assert_int(send(&bench, "3000"), ==, NO_REPLY);
+        munit_assert_int(damaged(&bench, "3004", PARITY_GOOD, 1), ==, 1);
+    }
+    return MUNIT_OK;
+}
+
+// A page that cannot be written is refused before its data is sent.
+static MunitResult test_compatible_write(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const char* const refused[] = {"A000", "A001", "A030", "A0FF"};
+    bench_init(&bench, DfcMfuC, 48);
+    for(size_t i = 0; i < sizeof(refused) / sizeof(refused[0]); i++)
+        munit_assert_int(fresh(&bench, refused[i]), ==, 0);
+    munit_assert_int(fresh(&bench, "A004"), ==, ACK);
+    munit_assert_int(damaged(&bench, "11223344000000000000000000000000", 0, 0), ==, 1);
+    munit_assert_int(fresh(&bench, "A004"), ==, ACK);
+    munit_assert_int(send(&bench, "3000"), ==, NO_REPLY);
+    munit_assert_memory_equal(4, page(&bench, 4), "\0\0\0\0");
+    return MUNIT_OK;
+}
+
+static int early(Bench* bench, const char* octets, size_t bad_parity_at, uint8_t crc_error) {
+    dfc_mfu_field_off(&bench->card);
+    munit_assert_int(wake(bench, 0x52), ==, DATA);
+    return damaged(bench, octets, bad_parity_at, crc_error);
+}
+
+// Until it is selected an Ultralight C does not look at a CRC.
+static MunitResult test_c_selection_crc(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    static const DfcMfuType types[] = {DfcMfuC, DfcMfuEv1};
+    for(size_t i = 0; i < 2; i++) {
+        bool c = types[i] == DfcMfuC;
+        bench_init(&bench, types[i], c ? 48 : 20);
+        char select[] = "93708800000000";
+        const uint8_t* id = bench.card.config.identity.uid;
+        snprintf(
+            select + 6,
+            sizeof(select) - 6,
+            "%02X%02X%02X%02X",
+            id[0],
+            id[1],
+            id[2],
+            0x88 ^ id[0] ^ id[1] ^ id[2]);
+        munit_assert_int(early(&bench, select, PARITY_GOOD, 0), ==, DATA);
+        munit_assert_int(early(&bench, select, PARITY_GOOD, 1), ==, c ? DATA : NO_REPLY);
+        munit_assert_int(early(&bench, select, 8, 0), ==, c ? DATA : NO_REPLY);
+        munit_assert_int(early(&bench, select, 6, 0), ==, NO_REPLY);
+        munit_assert_int(early(&bench, "3000", PARITY_GOOD, 1), ==, c ? DATA : NO_REPLY);
+        munit_assert_int(early(&bench, "3000", 3, 0), ==, c ? DATA : NO_REPLY);
+        munit_assert_int(early(&bench, "3000", 1, 0), ==, NO_REPLY);
+        munit_assert_int(early(&bench, "3004", PARITY_GOOD, 0), ==, NO_REPLY);
+    }
+    return MUNIT_OK;
+}
+
+// Anticollision may stop at any bit, and the card goes on from there.
+static MunitResult test_split_anticollision(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    bench_init(&bench, DfcMfuC, 48);
+    const uint8_t* id = bench.card.config.identity.uid;
+    const uint8_t level[5] = {0x88, id[0], id[1], id[2], 0x88 ^ id[0] ^ id[1] ^ id[2]};
+    for(size_t known = 0; known < 40; known++) {
+        for(int wrong = 0; wrong < 2; wrong++) {
+            size_t octets = known / 8, split = known % 8;
+            if(wrong && known == 0) continue;
+            DfcTypeAFrame request = {.bits = (uint16_t)(16 + known), .parity_unknown = true};
+            request.data[0] = 0x93;
+            request.data[1] = (uint8_t)((octets + 2) << 4 | split);
+            memcpy(request.data + 2, level, octets + 1);
+            request.data[2 + octets] &= (uint8_t)((1u << split) - 1);
+            if(wrong) request.data[2 + (known - 1) / 8] ^= (uint8_t)(1u << ((known - 1) % 8));
+            dfc_mfu_field_off(&bench.card);
+            munit_assert_int(wake(&bench, 0x52), ==, DATA);
+            dfc_mfu_exchange(&bench.card, &request, &bench.reply);
+            munit_assert_uint(bench.reply.bits, ==, wrong ? 0 : 40 - known);
+            if(wrong) continue;
+            munit_assert_uint8(bench.reply.data[0], ==, level[octets] >> split);
+            munit_assert_memory_equal(4 - octets, bench.reply.data + 1, level + octets + 1);
+            for(size_t i = octets; i < 5; i++)
+                munit_assert_int(
+                    dfc_type_a_parity_bit(&bench.reply, i - octets),
+                    ==,
+                    dfc_type_a_odd_parity(level[i]));
+        }
     }
     return MUNIT_OK;
 }
@@ -885,7 +1100,12 @@ static MunitTest tests[] = {
     TEST("/aes-protection", test_aes_protection),
     TEST("/aes-signature", test_aes_signature),
     TEST("/c-clone", test_c_clone),
-    TEST("/c-login-restart", test_c_login_restart),
+    TEST("/c-refusals", test_c_refusals),
+    TEST("/c-halt", test_c_halt),
+    TEST("/c-login-interrupted", test_c_login_interrupted),
+    TEST("/compatible-write", test_compatible_write),
+    TEST("/c-selection-crc", test_c_selection_crc),
+    TEST("/split-anticollision", test_split_anticollision),
     TEST("/aes-failure-limit", test_aes_failure_limit),
     TEST("/aes-random-id", test_aes_random_id),
     TEST("/random-failure", test_ultralight_random_failure_is_silent),

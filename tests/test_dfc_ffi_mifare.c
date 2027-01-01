@@ -187,7 +187,7 @@ static MunitResult test_bad_options(const MunitParameter params[], void* data) {
             accepted,
             ==,
             shapes[i].type == DFC_FFI_MIFARE_ULTRALIGHT_C ? 0x360 :
-            ultralight                                    ? 0x60 :
+            ultralight                                    ? 0x20 :
             shapes[i].type == DFC_FFI_MIFARE_PLUS         ? 0xBF :
             options.image_length == 72 * 16               ? 0xFC3F :
                                                             0xBC3F);
