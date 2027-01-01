@@ -113,7 +113,7 @@ CONFORMANCE_COVERAGE_RUNNER := $(CONFORMANCE_RUNNER)_coverage
 CONFORMANCE_PROFILES := minimal_ev1 full_ev1 full_ev2 minimal_ev3
 CONFORMANCE_PROFILE_RUNNERS := $(addprefix $(CONFORMANCE_RUNNER)_,$(CONFORMANCE_PROFILES))
 CONFORMANCE_FULL_CAPACITY_RUNNER := $(CONFORMANCE_RUNNER)_full_capacity
-CONFORMANCE_COMMON := $(CORE_SRC) dfc_vector_replay_random.c \
+CONFORMANCE_COMMON := $(CORE_SRC) dfc_vector_replay_random.c dfc_vector_reader.c \
 	$(HOST)/dfc_bytebuf_host.c $(CRYPTO_SRC)
 
 TESTS := test_dfc_crypto test_cmac test_dfc_an10922 test_dfc_shared_session test_dfc_session test_dfc_secure_messaging test_dfc_desfire_protocol \
@@ -370,9 +370,12 @@ DFC_FEATURE_GATED_VECTORS := $(wildcard vectors/desfire/v*/emulator/value_*.vec)
 	vectors/desfire/v7/hardware/hardware_physical_ev3_8k_free_memory.vec
 DFC_PROFILE_VECTORS := $(filter-out $(DFC_EV2_PHYSICAL_VECTORS) $(DFC_FEATURE_GATED_VECTORS),$(DFC_VECTORS))
 
+# What the client side (dfc_vector_reader.c) must at least have followed in the vectors:
+# commands, those in a session, logins, SDM messages, transaction MACs, altered replies refused.
+READER_MINIMUM := 33000,6700,5400,6,2,1500
 vectors: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
 	@test -n "$(DFC_VECTORS)" || (echo "no DESFire conformance vectors found"; exit 1)
-	./$(CONFORMANCE_FULL_CAPACITY_RUNNER) $(DFC_FULL_CAPACITY_VECTORS)
+	./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --reader-minimum $(READER_MINIMUM) $(DFC_FULL_CAPACITY_VECTORS)
 	./$(CONFORMANCE_RUNNER) $(DFC_COMPILE_CAPACITY_VECTORS)
 
 # Replay plans are what the language bindings run (see docs/conformance-vector-format.md).

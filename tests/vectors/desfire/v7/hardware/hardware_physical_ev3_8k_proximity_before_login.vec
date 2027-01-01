@@ -1,0 +1,28 @@
+# Every key is zero unless changed in the file.
+# Sessions of a longer recording that reach code the other recordings do not. The octets
+# are the card's own.
+name: physical EV3 8K, proximity check steps out of order in an older session
+case-id: hardware-physical-ev3-8k-proximity-before-login
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28
+requires: ev2-secure-messaging,auth-aes,proximity-check
+uid: 047D689A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+inject-random A1041DA58A4A640F
+exchange native-apdu 900A0000010000 => 1855E0DF2A06155B91AF
+exchange native-apdu 90AF0000103B967D9CCC844293EB46DF44E3E2191900 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA000005F1C0010F8300 => 9100
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90F0000000 => 910B
+exchange native-apdu 90F20000010000 => 910C
+exchange native-apdu 90FD000008000000000000000000 => 910B
+exchange native-apdu 9045000000 => 0F839100

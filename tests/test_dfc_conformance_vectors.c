@@ -24,6 +24,7 @@
 #include "dfc_emulator.h"
 #include "dfc_virtual_picc.h"
 #include "dfc_port_host.h"
+#include "dfc_vector_reader.h"
 
 enum {
     VectorMaximumLineLength = 4096,
@@ -1255,8 +1256,21 @@ static bool line_is_cut(int line) {
     return next < g_cut_count && g_cuts[next].first <= line;
 }
 
+// A random UID has to be the one in the capture. Left to the host's generator, nothing
+// that depends on it could be checked, and nobody would notice.
+static DfcVirtualPiccStatus
+    scan(VectorState* st, DfcVirtualPiccSession* session, DfcVirtualPiccActivation* activation) {
+    if(session->credential->picc_random_id &&
+       dfc_host_random_remaining() < DFC_RANDOM_UID_LEN - 1) {
+        fail(st, "a random UID needs inject-random before the card is activated");
+        return DfcVirtualPiccStatusNoCard;
+    }
+    return dfc_virtual_picc_scan_iso14443a(session, activation);
+}
+
 static bool run_vector(const char* path) {
     plan_reset();
+    vector_reader_begin();
     bool plan_started = false;
     dfc_host_clear_random_buffer();
     FILE* f = fopen(path, "r");
@@ -1320,12 +1334,13 @@ static bool run_vector(const char* path) {
         st.steps_run++;
 
         if(strcmp(verb, "scan") == 0) {
+            vector_reader_activate();
             if(strtok(NULL, " \t")) {
                 fail(&st, "scan takes no arguments");
                 break;
             }
             if(!session) session = dfc_virtual_picc_session_alloc(&credential);
-            if(dfc_virtual_picc_scan_iso14443a(session, &activation) != DfcVirtualPiccStatusOk) {
+            if(scan(&st, session, &activation) != DfcVirtualPiccStatusOk) {
                 fail(&st, "scan refused: credential not detectable");
                 break;
             }
@@ -1334,6 +1349,7 @@ static bool run_vector(const char* path) {
             continue;
         }
         if(strcmp(verb, "field-off") == 0) {
+            vector_reader_activate();
             if(strtok(NULL, " \t")) {
                 fail(&st, "field-off takes no arguments");
                 break;
@@ -1365,6 +1381,7 @@ static bool run_vector(const char* path) {
             continue;
         }
         if(strcmp(verb, "set-model") == 0) {
+            vector_reader_interrupt();
             char* model_path = strtok(NULL, " \t");
             char* eq = strtok(NULL, " \t");
             char* value = strtok(NULL, " \t");
@@ -1378,6 +1395,7 @@ static bool run_vector(const char* path) {
             continue;
         }
         if(strcmp(verb, "roll-model-key-set") == 0) {
+            vector_reader_interrupt();
 #if DFC_ENABLE_KEY_SETS
             char* app_text = strtok(NULL, " \t");
             char* set_text = strtok(NULL, " \t");
@@ -1430,7 +1448,11 @@ static bool run_vector(const char* path) {
                 break;
             }
             if(!session) session = dfc_virtual_picc_session_alloc(&credential);
-            dfc_emulator_advance_time(session->emulator, (uint32_t)milliseconds);
+            if(dfc_virtual_picc_advance_time(session, (uint32_t)milliseconds) !=
+               DfcVirtualPiccStatusOk) {
+                fail(&st, "advance-time failed");
+                break;
+            }
             plan_printf("step advance-time %llu\n", (unsigned long long)milliseconds);
             continue;
         }
@@ -1657,7 +1679,7 @@ static bool run_vector(const char* path) {
 
         if(!session) session = dfc_virtual_picc_session_alloc(&credential);
         if(!have_activation) {
-            if(dfc_virtual_picc_scan_iso14443a(session, &activation) != DfcVirtualPiccStatusOk) {
+            if(scan(&st, session, &activation) != DfcVirtualPiccStatusOk) {
                 fail(&st, "exchange activation refused");
                 break;
             }
@@ -1676,6 +1698,14 @@ static bool run_vector(const char* path) {
                 (unsigned long long)tolerances[t].delta);
         }
         plan_printf("\n");
+        // A status alone, or a reply with open octets, is not all that the card sent.
+        bool reader_follows = !is_frame && !is_status;
+        for(int i = 0; reader_follows && i < want_len; i++)
+            reader_follows = mask[i];
+        if(reader_follows)
+            vector_reader_command(session->emulator, cmd, (size_t)cmd_len);
+        else
+            vector_reader_interrupt();
         uint8_t got[VectorMaximumByteCount];
         size_t got_len = 0;
         DfcVirtualPiccStatus rc =
@@ -1690,6 +1720,12 @@ static bool run_vector(const char* path) {
         }
         if(!compare(&st, got, got_len, want, mask, (size_t)want_len, tolerances, tolerance_count))
             break;
+        const char* reason = NULL;
+        if(reader_follows &&
+           !vector_reader_reply(session->emulator, want, (size_t)want_len, &reason)) {
+            fail(&st, "%s", reason);
+            break;
+        }
     }
 
     if(line_result == VectorLineTooLong)
@@ -1770,10 +1806,29 @@ int main(int argc, char** argv) {
             first_vector = 5;
         }
     }
+    // The least that the reader's side must have checked, in the order of its report.
+    enum {
+        ReaderTotalCount = 6
+    };
+    unsigned int minimum[ReaderTotalCount] = {0};
+    if(argc > first_vector + 1 && strcmp(argv[first_vector], "--reader-minimum") == 0) {
+        const char* cursor = argv[first_vector + 1];
+        for(size_t i = 0; i < ReaderTotalCount; i++) {
+            char* end;
+            minimum[i] = (unsigned int)strtoul(cursor, &end, 10);
+            if(end == cursor || *end != (i + 1 < ReaderTotalCount ? ',' : '\0')) {
+                fprintf(stderr, "--reader-minimum needs %d numbers\n", ReaderTotalCount);
+                return 2;
+            }
+            cursor = end + 1;
+        }
+        first_vector += 2;
+    }
     if(argc <= first_vector) {
         fprintf(
             stderr,
-            "usage: %s [--export-plans <directory> [--cuts <file>]] <vector-file> [...]\n",
+            "usage: %s [--export-plans <directory> [--cuts <file>]] [--reader-minimum <n,n,n,n,n,n>] "
+            "<vector-file> [...]\n",
             argv[0]);
         return 2;
     }
@@ -1801,6 +1856,35 @@ int main(int argc, char** argv) {
         }
         if(!run_vector(argv[i])) failed++;
     }
+    const VectorReaderTotals reader = vector_reader_totals();
+    printf(
+        "reader: %u commands followed, %u of them secured, %u logins, %u SDM messages, "
+        "%u transaction MACs, %u altered replies refused, %u commands not followed\n",
+        reader.followed,
+        reader.secured,
+        reader.logins,
+        reader.sdm_messages,
+        reader.transaction_macs,
+        reader.refused,
+        reader.not_followed);
+    const unsigned int checked[ReaderTotalCount] = {
+        reader.followed,
+        reader.secured,
+        reader.logins,
+        reader.sdm_messages,
+        reader.transaction_macs,
+        reader.refused};
+    bool reader_checked_enough = true;
+    for(size_t i = 0; i < ReaderTotalCount; i++) {
+        if(checked[i] >= minimum[i]) continue;
+        fprintf(
+            stderr,
+            "reader: total %zu is %u, expected at least %u\n",
+            i + 1,
+            checked[i],
+            minimum[i]);
+        reader_checked_enough = false;
+    }
     if(g_plan_directory)
         printf("%d replay plans written (%d are skip-only)\n", g_plan_written, g_plan_skipped);
     int total = argc - first_vector;
@@ -1814,5 +1898,5 @@ int main(int argc, char** argv) {
     } else {
         printf("%d of %d vectors passed\n", ran - failed, ran);
     }
-    return failed == 0 ? 0 : 1;
+    return failed == 0 && reader_checked_enough ? 0 : 1;
 }

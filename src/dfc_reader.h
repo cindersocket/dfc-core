@@ -77,6 +77,15 @@ typedef enum {
     DfcReaderFramingNative,
 } DfcReaderFraming;
 
+// How a card differs from the EV2 and EV3 rules that the reader follows. The caller sets
+// what it knows about the card; a session that is cleared or replaced keeps it.
+typedef struct {
+    // An EV1: the card's own key stays logged in after it has deleted an application.
+    bool keeps_session_after_delete;
+    // A NonFirst login starts the command counter again. One recording of an EV3 4K shows it.
+    bool nonfirst_resets_command_counter;
+} DfcReaderCard;
+
 typedef struct {
     // DFC_READER_AUTH_NONE, DFC_CMD_AUTHENTICATE_LEGACY / _ISO / _AES, or
     // DFC_READER_AUTH_EV2.
@@ -84,6 +93,7 @@ typedef struct {
     uint8_t key_no;
     // SelectApplication updates the scope even though it retires authentication.
     bool selected_application_is_picc;
+    DfcReaderCard card;
     // Legacy/EV1 and EV2 keys are alternative session families. Keep their
     // secret material in the same storage; the EV2 transaction context below
     // survives key retirement for a following NonFirst authentication.

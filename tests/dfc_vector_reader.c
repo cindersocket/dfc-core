@@ -1,0 +1,897 @@
+// Plays the reader against the recorded replies of a conformance vector.
+//
+// The vector runner shows that the emulated card answers as the real one did. This shows
+// that the library's reader would have had the same conversation: it builds each recorded
+// command again, and it has to accept each recorded reply.
+//
+// Copyright (c) 2026 CinderSocket
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include "dfc_vector_reader.h"
+
+#include <string.h>
+
+#include "dfc_credential.h"
+#include "dfc_reader.h"
+
+#if DFC_ENABLE_DESFIRE && DFC_ENABLE_READER
+
+#include "dfc_credential_i.h"
+#include "dfc_crypto_internal.h"
+#include "dfc_emulator_commands_i.h"
+#include "dfc_emulator_i.h"
+#include "dfc_ev2_command.h"
+#include "dfc_ev2_crypto.h"
+#include "dfc_sdm.h"
+#include "dfc_transaction_mac.h"
+
+enum {
+    AttemptCount = 3,
+    FrameMaximum = DFC_COMMAND_MAX_APDU,
+    OperationMaximum = 64,
+    OperationDataMaximum = 8192,
+};
+
+// The recording does not tell the communication mode of a file, so all are tried.
+static const uint8_t attempt_modes[AttemptCount] = {
+    DFC_COMM_ENCIPHERED,
+    DFC_COMM_MAC,
+    DFC_COMM_PLAIN,
+};
+
+typedef struct {
+    bool live;
+    DfcReaderSession session;
+    DfcReaderExchange exchange;
+    DfcCommand command;
+    uint8_t next[FrameMaximum];
+    size_t next_length;
+} Attempt;
+
+// What went into the open transaction, for its MAC.
+typedef struct {
+    uint8_t ins;
+    uint8_t file;
+    uint32_t record, offset, length;
+    size_t data, data_length;
+} Operation;
+
+typedef struct {
+    Operation operations[OperationMaximum];
+    size_t count;
+    uint8_t data[OperationDataMaximum];
+    size_t data_length;
+    bool incomplete;
+} Transaction;
+
+typedef struct {
+    bool active, answered;
+    uint8_t ins, key_no;
+    uint8_t key[DFC_MAX_KEY_LEN];
+    size_t key_length;
+    uint8_t opening[FrameMaximum];
+    size_t opening_length;
+    uint8_t challenge[64];
+    size_t challenge_length;
+    DfcReaderFraming framing;
+} Login;
+
+static VectorReaderTotals totals;
+static Attempt attempts[AttemptCount];
+static Login login;
+static Transaction open_transaction, committed;
+static bool in_flight, was_secured;
+
+VectorReaderTotals vector_reader_totals(void) {
+    return totals;
+}
+
+void vector_reader_interrupt(void) {
+    for(size_t i = 0; i < AttemptCount; i++)
+        attempts[i].live = false;
+    in_flight = false;
+    login.active = false;
+    open_transaction.incomplete = true;
+}
+
+static void transaction_reset(Transaction* transaction) {
+    transaction->count = 0;
+    transaction->data_length = 0;
+    transaction->incomplete = false;
+}
+
+void vector_reader_activate(void) {
+    vector_reader_interrupt();
+    transaction_reset(&open_transaction);
+}
+
+void vector_reader_begin(void) {
+    vector_reader_activate();
+    committed.incomplete = true;
+}
+
+// Takes the session from the emulated card, which is where the real one was.
+static void take_session(DfcReaderSession* session, const DfcEmulator* emulator) {
+    dfc_reader_session_init(session);
+    session->selected_application_is_picc = emulator->selected_application !=
+                                            DfcEmulatorSelectedApplicationApp;
+    session->card.keeps_session_after_delete = emulator->credential->card.generation ==
+                                               DfcGenerationEv1;
+    session->card.nonfirst_resets_command_counter =
+        emulator->credential->card.ev2_nonfirst_resets_command_counter;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    memcpy(
+        session->ev2_transaction_identifier,
+        emulator->ev2_transaction_identifier,
+        sizeof(session->ev2_transaction_identifier));
+    session->ev2_command_counter = emulator->ev2_command_counter;
+    if(emulator->ev2_session_active) {
+        session->auth_mode = DFC_READER_AUTH_EV2;
+        session->key_no = emulator->ev2_authenticated_key_no;
+        memcpy(
+            session->ev2_encryption_key,
+            emulator->ev2_session_encryption_key,
+            sizeof(session->ev2_encryption_key));
+        memcpy(session->ev2_mac_key, emulator->ev2_session_mac_key, sizeof(session->ev2_mac_key));
+        return;
+    }
+#endif
+    if(!dfc_emulator_native_authentication_active(emulator)) return;
+    session->auth_mode = emulator->secure_messaging->cipher;
+    session->key_no = emulator->auth_key_no;
+    session->sm = *emulator->secure_messaging;
+    session->sm.pcd = true;
+}
+
+// Both ends have to agree on the keys and on how far the session is.
+static bool sessions_agree(const DfcReaderSession* session, const DfcEmulator* emulator) {
+    DfcReaderSession card;
+    take_session(&card, emulator);
+    if(session->auth_mode != card.auth_mode) return false;
+    if(card.auth_mode == DFC_READER_AUTH_NONE) return true;
+    if(card.auth_mode == DFC_READER_AUTH_EV2) {
+        return session->ev2_command_counter == card.ev2_command_counter &&
+               memcmp(
+                   session->ev2_transaction_identifier,
+                   card.ev2_transaction_identifier,
+                   sizeof(card.ev2_transaction_identifier)) == 0 &&
+               memcmp(
+                   session->ev2_encryption_key,
+                   card.ev2_encryption_key,
+                   sizeof(card.ev2_encryption_key)) == 0 &&
+               memcmp(session->ev2_mac_key, card.ev2_mac_key, sizeof(card.ev2_mac_key)) == 0;
+    }
+    if(session->sm.session_key_len != card.sm.session_key_len ||
+       memcmp(session->sm.session_key, card.sm.session_key, card.sm.session_key_len) != 0)
+        return false;
+    return card.auth_mode == DFC_CMD_AUTHENTICATE_LEGACY ||
+           memcmp(session->sm.iv, card.sm.iv, dfc_block_size_for_cipher(card.sm.cipher)) == 0;
+}
+
+// Splits what a reader sent. False for what the library's reader never sends.
+static bool split_command(
+    const uint8_t* wire,
+    size_t length,
+    DfcReaderFraming* framing,
+    DfcCommand* command) {
+    const uint8_t* data = wire + 1;
+    size_t data_length = length - 1;
+    *framing = DfcReaderFramingNative;
+    command->ins = wire[0];
+    if(wire[0] == DFC_ISO7816_CLA_WRAPPER) {
+        if(length < 5 || wire[2] != 0 || wire[3] != 0) return false;
+        *framing = DfcReaderFramingIso7816;
+        command->ins = wire[1];
+        data = wire + 5;
+        data_length = length == 5 ? 0 : wire[4];
+        if(length != 5 && length != data_length + DFC_COMMAND_APDU_OVERHEAD) return false;
+    } else if(wire[0] == 0) {
+        return false;
+    }
+    if(data_length > sizeof(command->data)) return false;
+    memcpy(command->data, data, data_length);
+    command->data_len = data_length;
+    return true;
+}
+
+// Takes the protection off a recorded command. A wrong guess gives a command that the
+// reader then builds differently.
+static bool open_command(const DfcReaderSession* session, uint8_t mode, DfcCommand* command) {
+    if(mode == DFC_COMM_PLAIN) return true;
+    if(session->auth_mode == DFC_READER_AUTH_NONE) return false;
+    const DfcEv2CommandMetadata metadata = dfc_ev2_command_metadata(command->ins);
+    const bool read = dfc_ev2_command_has(&metadata, DfcEv2CommandFileRead);
+    const size_t header = metadata.encrypted_header_length;
+    const bool encrypts = !read && header != DfcEv2NoEncryptedHeader;
+    const bool ev2 = session->auth_mode == DFC_READER_AUTH_EV2;
+
+    if(ev2) {
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+        if(command->data_len < DFC_WIRE_MAC_LENGTH) return false;
+        command->data_len -= DFC_WIRE_MAC_LENGTH;
+        const bool file = dfc_ev2_command_has(&metadata, DfcEv2CommandFile);
+        if(!encrypts || (mode == DFC_COMM_MAC && file)) return true;
+        if(command->data_len <= header) return false;
+        uint8_t clear[DFC_COMMAND_MAX_DATA];
+        size_t clear_length = 0;
+        if(!dfc_ev2_decrypt_data(
+               session->ev2_encryption_key,
+               DfcEv2DirectionCommand,
+               session->ev2_command_counter,
+               session->ev2_transaction_identifier,
+               command->data + header,
+               command->data_len - header,
+               clear,
+               &clear_length,
+               false))
+            return false;
+        memcpy(command->data + header, clear, clear_length);
+        command->data_len = header + clear_length;
+        return true;
+#else
+        return false;
+#endif
+    }
+
+    DfcSecureMessaging card = session->sm;
+    card.pcd = false;
+    const bool legacy = session->auth_mode == DFC_CMD_AUTHENTICATE_LEGACY;
+    if(mode == DFC_COMM_MAC) {
+        const size_t mac = legacy ? DFC_SM_LEGACY_MAC_LENGTH : DFC_WIRE_MAC_LENGTH;
+        const bool sends_mac =
+            legacy ? command->ins == DFC_CMD_COMMIT_READER_ID ||
+                         (!read && dfc_ev2_command_has(&metadata, DfcEv2CommandFile)) :
+                     dfc_secure_messaging_ev1_transmits_command_mac(command->ins);
+        if(!sends_mac) return true;
+        if(command->data_len < mac) return false;
+        command->data_len -= mac;
+        return true;
+    }
+    if(!encrypts || command->ins == DFC_CMD_CHANGE_KEY) return true;
+    if(command->data_len <= header) return false;
+    uint8_t head[1 + DFC_READER_MAX_CLEAR_HEADER_LENGTH], clear[DFC_COMMAND_MAX_DATA];
+    head[0] = command->ins;
+    memcpy(head + 1, command->data, header);
+    size_t clear_length = 0;
+    if(!dfc_secure_messaging_verify_command_with_length(
+           &card,
+           DFC_COMM_ENCIPHERED,
+           head,
+           header + 1,
+           command->data + header,
+           command->data_len - header,
+           clear,
+           sizeof(clear),
+           &clear_length))
+        return false;
+    memcpy(command->data + header, clear, clear_length);
+    command->data_len = header + clear_length;
+    return true;
+}
+
+static bool is_login(uint8_t ins) {
+    return ins == DFC_CMD_AUTHENTICATE_LEGACY || ins == DFC_CMD_AUTHENTICATE_ISO ||
+           ins == DFC_CMD_AUTHENTICATE_AES || ins == DFC_CMD_AUTHENTICATE_EV2_FIRST ||
+           ins == DFC_CMD_AUTHENTICATE_EV2_NON_FIRST;
+}
+
+static bool is_ev2_login(uint8_t ins) {
+    return ins == DFC_CMD_AUTHENTICATE_EV2_FIRST || ins == DFC_CMD_AUTHENTICATE_EV2_NON_FIRST;
+}
+
+static void begin_login(
+    DfcEmulator* emulator,
+    DfcReaderFraming framing,
+    const DfcCommand* command,
+    const uint8_t* wire,
+    size_t length) {
+    memset(&login, 0, sizeof(login));
+    if(command->data_len == 0 || length > sizeof(login.opening)) return;
+    if(!is_ev2_login(command->ins) && command->data_len != 1) return;
+    login.ins = command->ins;
+    login.key_no = command->data[0];
+    login.framing = framing;
+    size_t key_length = 0;
+    uint8_t factory[DFC_MAX_KEY_LEN];
+    const uint8_t* key = dfc_emulator_command_auth_key(
+        emulator, login.key_no, factory, sizeof(factory), &key_length);
+    if(!key || key_length == 0 || key_length > sizeof(login.key)) return;
+    memcpy(login.key, key, key_length);
+    login.key_length = key_length;
+    memcpy(login.opening, wire, length);
+    login.opening_length = length;
+    take_session(&attempts[0].session, emulator);
+    login.active = true;
+}
+
+// Finds the challenge of the recorded reader in its answer to the card's.
+static bool recover_challenge(const uint8_t* token, uint8_t* random, size_t* random_length) {
+    const size_t length = is_ev2_login(login.ins) ?
+                              DFC_EV2_RANDOM_LENGTH :
+                              dfc_reader_challenge_length(login.ins, login.key_length);
+    if(login.challenge_length != length) return false;
+    *random_length = length;
+    uint8_t iv[16] = {0};
+    if(is_ev2_login(login.ins))
+        return dfc_crypto_aes_cbc(false, login.key, 16, iv, token, random, length);
+    if(login.ins == DFC_CMD_AUTHENTICATE_LEGACY)
+        return dfc_crypto_des_ecb(true, login.key, login.key_length, token, random);
+    if(login.ins == DFC_CMD_AUTHENTICATE_AES) {
+        memcpy(iv, login.challenge, 16);
+        return dfc_crypto_aes_cbc(false, login.key, 16, iv, token, random, length);
+    }
+    memcpy(iv, login.challenge + length - 8, 8);
+    return dfc_crypto_des_cbc(false, login.key, login.key_length, iv, token, random, length);
+}
+
+// The second frame of a login. From here the reader's own code can follow it.
+static bool continue_login(const DfcCommand* command, const uint8_t* wire, size_t length) {
+    Attempt* attempt = &attempts[0];
+    uint8_t random[16];
+    size_t random_length = 0;
+    if(command->ins != DFC_CMD_ADDITIONAL_FRAME || !login.answered ||
+       command->data_len != 2 * login.challenge_length ||
+       !recover_challenge(command->data, random, &random_length))
+        return false;
+    DfcReaderStatus status;
+    if(is_ev2_login(login.ins)) {
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+        const bool first = login.ins == DFC_CMD_AUTHENTICATE_EV2_FIRST;
+        DfcReaderFraming framing;
+        DfcCommand opening;
+        if(!split_command(login.opening, login.opening_length, &framing, &opening)) return false;
+        const bool capable = first && opening.data_len > 2;
+        status = dfc_reader_authenticate_ev2_begin(
+            &attempt->exchange,
+            &attempt->session,
+            login.framing,
+            first,
+            login.key_no,
+            login.key,
+            random,
+            capable ? opening.data + 2 : NULL,
+            capable ? opening.data_len - 2 : 0);
+#else
+        return false;
+#endif
+    } else {
+        status = dfc_reader_authenticate_begin(
+            &attempt->exchange,
+            &attempt->session,
+            login.framing,
+            login.ins,
+            login.key_no,
+            login.key,
+            login.key_length,
+            random,
+            random_length);
+    }
+    if(status != DfcReaderOk ||
+       dfc_reader_step(
+           &attempt->exchange,
+           NULL,
+           0,
+           attempt->next,
+           sizeof(attempt->next),
+           &attempt->next_length) != DfcReaderPending ||
+       attempt->next_length != login.opening_length ||
+       memcmp(attempt->next, login.opening, login.opening_length) != 0)
+        return false;
+    uint8_t reply[sizeof(login.challenge) + 2];
+    size_t reply_length;
+    if(login.framing == DfcReaderFramingIso7816) {
+        memcpy(reply, login.challenge, login.challenge_length);
+        reply[login.challenge_length] = 0x91;
+        reply[login.challenge_length + 1] = DFC_CMD_ADDITIONAL_FRAME;
+        reply_length = login.challenge_length + 2;
+    } else {
+        reply[0] = DFC_CMD_ADDITIONAL_FRAME;
+        memcpy(reply + 1, login.challenge, login.challenge_length);
+        reply_length = login.challenge_length + 1;
+    }
+    attempt->live = dfc_reader_step(
+                        &attempt->exchange,
+                        reply,
+                        reply_length,
+                        attempt->next,
+                        sizeof(attempt->next),
+                        &attempt->next_length) == DfcReaderPending &&
+                    attempt->next_length == length && memcmp(attempt->next, wire, length) == 0;
+    return attempt->live;
+}
+
+void vector_reader_command(DfcEmulator* emulator, const uint8_t* wire, size_t length) {
+    DfcReaderFraming framing;
+    DfcCommand command;
+    if(!split_command(wire, length, &framing, &command)) {
+        totals.not_followed++;
+        vector_reader_interrupt();
+        return;
+    }
+    if(login.active) {
+        if(login.answered && continue_login(&command, wire, length)) return;
+        login.active = false;
+        in_flight = false;
+    }
+    if(in_flight) {
+        // The reader is part of the way through an answer or a login.
+        in_flight = false;
+        for(size_t i = 0; i < AttemptCount; i++) {
+            Attempt* attempt = &attempts[i];
+            attempt->live = attempt->live && attempt->next_length == length &&
+                            memcmp(attempt->next, wire, length) == 0;
+            in_flight = in_flight || attempt->live;
+        }
+        if(in_flight) return;
+    }
+    if(command.ins == DFC_CMD_ADDITIONAL_FRAME) {
+        // The rest of a command that the recorded reader split in its own way.
+        totals.not_followed++;
+        open_transaction.incomplete = true;
+        return;
+    }
+    if(is_login(command.ins)) {
+        begin_login(emulator, framing, &command, wire, length);
+        if(!login.active) vector_reader_interrupt();
+        transaction_reset(&open_transaction);
+        return;
+    }
+    for(size_t i = 0; i < AttemptCount; i++) {
+        Attempt* attempt = &attempts[i];
+        attempt->command = command;
+        take_session(&attempt->session, emulator);
+        was_secured = attempt->session.auth_mode != DFC_READER_AUTH_NONE;
+        const DfcReaderOptions options = {.comm_mode = attempt_modes[i]};
+        attempt->live =
+            open_command(&attempt->session, attempt_modes[i], &attempt->command) &&
+            dfc_reader_exchange_begin(
+                &attempt->exchange, &attempt->session, framing, &attempt->command, &options) ==
+                DfcReaderOk &&
+            dfc_reader_step(
+                &attempt->exchange,
+                NULL,
+                0,
+                attempt->next,
+                sizeof(attempt->next),
+                &attempt->next_length) == DfcReaderPending &&
+            attempt->next_length == length && memcmp(attempt->next, wire, length) == 0;
+        in_flight = in_flight || attempt->live;
+    }
+    if(!in_flight) {
+        totals.not_followed++;
+        open_transaction.incomplete = true;
+    }
+}
+
+#if DFC_ENABLE_SDM
+static bool check_sdm_message(
+    const DfcEmulator* emulator,
+    const DfcApplication* application,
+    const DfcFile* file,
+    const uint8_t* message,
+    size_t length) {
+    const DfcSdmSettings* sdm = &file->state.data.sdm;
+    const DfcSdmFlag needed = DfcSdmFlagEnabled | DfcSdmFlagMacInputOffset | DfcSdmFlagMacOffset;
+    if((sdm->flags & needed) != needed || sdm->mac_offset + 2 * DFC_WIRE_MAC_LENGTH > length)
+        return true;
+    const uint8_t* meta_key =
+        dfc_credential_key_const(emulator->credential, application, sdm->access_rights >> 12);
+    const uint8_t* file_key = dfc_credential_key_const(
+        emulator->credential, application, (sdm->access_rights >> 8) & 0xF);
+    if(!file_key) return true;
+    const size_t uid_length = emulator->credential->uid_len;
+    DfcSdmVerifyConfig config = {
+        .mac_input_offset = sdm->mac_input_offset,
+        .mac_offset = sdm->mac_offset,
+    };
+    if((sdm->flags & DfcSdmFlagPiccDataOffset) != 0) {
+        config.encrypted_picc_data = (DfcSdmVerifyField){true, sdm->picc_data_offset};
+        config.encrypted_picc_data_length = uid_length == 7 ? 32 : 64;
+    }
+    if((sdm->flags & DfcSdmFlagUidOffset) != 0) {
+        config.plain_uid = (DfcSdmVerifyField){true, sdm->uid_offset};
+        config.plain_uid_length = uid_length;
+    }
+    if((sdm->flags & DfcSdmFlagCounterOffset) != 0)
+        config.plain_read_counter = (DfcSdmVerifyField){true, sdm->counter_offset};
+    if((sdm->flags & DfcSdmFlagEncryptedFile) != 0) {
+        config.encrypted_file_data = (DfcSdmVerifyField){true, sdm->encrypted_file_offset};
+        config.encrypted_file_data_length = sdm->encrypted_file_length;
+    }
+    uint8_t clear[DFC_COMMAND_MAX_DATA], altered[DFC_READER_MAX_RESPONSE];
+    size_t required = 0;
+    DfcSdmVerifyResult result;
+    if(dfc_sdm_verify_ascii(
+           message, length, &config, meta_key, file_key, clear, sizeof(clear), &required, &result) !=
+           DfcSdmVerifyOk ||
+       (result.has_uid && (result.uid_length != uid_length ||
+                           memcmp(result.uid, emulator->credential->uid, uid_length) != 0)) ||
+       (result.has_read_counter && result.read_counter != file->state.data.sdm_read_counter))
+        return false;
+    totals.sdm_messages++;
+    memcpy(altered, message, length);
+    altered[sdm->mac_offset] = altered[sdm->mac_offset] == '0' ? '1' : '0';
+    if(dfc_sdm_verify_ascii(
+           altered, length, &config, meta_key, file_key, clear, sizeof(clear), &required, &result) !=
+       DfcSdmVerifyAuthenticationFailed)
+        return false;
+    totals.refused++;
+    return true;
+}
+#endif
+
+#if DFC_ENABLE_TRANSACTION_MAC
+static uint32_t read_le(const uint8_t* data, size_t length) {
+    uint32_t value = 0;
+    while(length--)
+        value = value << 8 | data[length];
+    return value;
+}
+
+static void add_operation(const DfcCommand* command, const uint8_t* reply, size_t length) {
+    Transaction* transaction = &open_transaction;
+    if(transaction->count == OperationMaximum) {
+        transaction->incomplete = true;
+        return;
+    }
+    Operation operation = {.ins = command->ins, .file = command->data[0]};
+    const uint8_t* data = reply;
+    switch(command->ins) {
+    case DFC_CMD_UPDATE_RECORD:
+    case DFC_CMD_UPDATE_RECORD_ISO:
+        operation.record = read_le(command->data + 1, 3);
+        operation.offset = read_le(command->data + 4, 3);
+        operation.length = read_le(command->data + 7, 3);
+        data = command->data + DfcEv2UpdateRecordHeaderLength;
+        length = command->data_len - DfcEv2UpdateRecordHeaderLength;
+        break;
+    case DFC_CMD_WRITE_DATA:
+    case DFC_CMD_WRITE_DATA_ISO:
+    case DFC_CMD_WRITE_RECORD:
+    case DFC_CMD_WRITE_RECORD_ISO:
+        data = command->data + DfcEv2FileHeaderLength;
+        length = command->data_len - DfcEv2FileHeaderLength;
+        // fall through
+    case DFC_CMD_READ_DATA:
+    case DFC_CMD_READ_DATA_ISO:
+    case DFC_CMD_READ_RECORDS:
+    case DFC_CMD_READ_RECORDS_ISO:
+        operation.offset = read_le(command->data + 1, 3);
+        operation.length = read_le(command->data + 4, 3);
+        if(operation.length == 0) operation.length = (uint32_t)length;
+        break;
+    case DFC_CMD_CREDIT:
+    case DFC_CMD_DEBIT:
+    case DFC_CMD_LIMITED_CREDIT:
+        data = command->data + 1;
+        length = command->data_len - 1;
+        break;
+    case DFC_CMD_COMMIT_READER_ID:
+        data = NULL;
+        length = 0;
+        break;
+    case DFC_CMD_GET_VALUE:
+        break;
+    case DFC_CMD_CLEAR_RECORD_FILE:
+        length = 0;
+        break;
+    default:
+        return;
+    }
+    if(length > sizeof(transaction->data) - transaction->data_length ||
+       2 * DFC_TRANSACTION_READER_ID_LENGTH >
+           sizeof(transaction->data) - transaction->data_length) {
+        transaction->incomplete = true;
+        return;
+    }
+    operation.data = transaction->data_length;
+    if(length) memcpy(transaction->data + transaction->data_length, data, length);
+    operation.data_length = length;
+    transaction->data_length += length;
+    transaction->operations[transaction->count++] = operation;
+}
+
+static bool check_transaction_mac(
+    const DfcEmulator* emulator,
+    const DfcFile* file,
+    const Transaction* transaction,
+    const uint8_t* receipt) {
+    static uint8_t input[2 * OperationDataMaximum];
+    DfcTransactionMacVerifier verifier;
+    bool good = false, altered = true;
+    if(dfc_transaction_mac_verifier_init(
+           &verifier,
+           input,
+           sizeof(input),
+           file->state.transaction_mac.key,
+           emulator->credential->uid,
+           emulator->credential->uid_len,
+           read_le(receipt, 4)) != DfcTransactionMacOk)
+        return false;
+    for(size_t i = 0; i < transaction->count; i++) {
+        const Operation* operation = &transaction->operations[i];
+        const uint8_t* data = transaction->data + operation->data;
+        DfcTransactionMacStatus status;
+        switch(operation->ins) {
+        case DFC_CMD_UPDATE_RECORD:
+        case DFC_CMD_UPDATE_RECORD_ISO:
+            status = dfc_transaction_mac_add_record_update(
+                &verifier,
+                operation->ins,
+                operation->file,
+                operation->record,
+                operation->offset,
+                operation->length,
+                data,
+                operation->data_length);
+            break;
+        case DFC_CMD_CREDIT:
+        case DFC_CMD_DEBIT:
+        case DFC_CMD_LIMITED_CREDIT:
+        case DFC_CMD_GET_VALUE:
+            status = dfc_transaction_mac_add_value(
+                &verifier, operation->ins, operation->file, read_le(data, 4));
+            break;
+        case DFC_CMD_CLEAR_RECORD_FILE:
+            status = dfc_transaction_mac_add_clear_record(&verifier, operation->file);
+            break;
+        case DFC_CMD_COMMIT_READER_ID:
+            status = dfc_transaction_mac_add_reader_id(
+                &verifier,
+                data,
+                operation->data_length > DFC_TRANSACTION_READER_ID_LENGTH ?
+                    data + DFC_TRANSACTION_READER_ID_LENGTH :
+                    NULL);
+            break;
+        default:
+            status = dfc_transaction_mac_add_data(
+                &verifier,
+                operation->ins,
+                operation->file,
+                operation->offset,
+                operation->length,
+                data,
+                operation->data_length);
+        }
+        if(status != DfcTransactionMacOk) {
+            dfc_transaction_mac_verifier_clear(&verifier);
+            return false;
+        }
+    }
+    uint8_t mac[DFC_WIRE_MAC_LENGTH];
+    memcpy(mac, receipt + 4, sizeof(mac));
+    bool ok = dfc_transaction_mac_verify(&verifier, mac, &good) == DfcTransactionMacOk && good;
+    mac[0] ^= 1;
+    ok = ok && dfc_transaction_mac_verify(&verifier, mac, &altered) == DfcTransactionMacOk &&
+         !altered;
+    dfc_transaction_mac_verifier_clear(&verifier);
+    if(ok) {
+        totals.transaction_macs++;
+        totals.refused++;
+    }
+    return ok;
+}
+#endif
+
+// What a finished command says beyond its own reply.
+static bool check_contents(
+    DfcEmulator* emulator,
+    const DfcCommand* command,
+    const uint8_t* data,
+    size_t length,
+    const char** reason) {
+    (void)command;
+    (void)data;
+    (void)length;
+    (void)reason;
+    DfcApplication* application = dfc_emulator_current_app(emulator);
+    if(emulator->selected_application != DfcEmulatorSelectedApplicationApp || !application ||
+       emulator->selected_secondary_application) {
+        open_transaction.incomplete = true;
+        return true;
+    }
+#if DFC_ENABLE_SDM || DFC_ENABLE_TRANSACTION_MAC
+    const bool read = command->ins == DFC_CMD_READ_DATA || command->ins == DFC_CMD_READ_DATA_ISO;
+    const DfcFile* file = NULL;
+    for(size_t i = 0; read && i < emulator->credential->num_files; i++) {
+        const DfcFile* candidate = &emulator->credential->files[i];
+        if(candidate->number == command->data[0] &&
+           &emulator->credential->apps[candidate->app_index] == application)
+            file = candidate;
+    }
+#endif
+#if DFC_ENABLE_SDM
+    if(file && !was_secured && dfc_file_type_is_data(file->type) &&
+       command->data_len == DfcEv2FileHeaderLength &&
+       memcmp(command->data + 1, "\0\0\0", 3) == 0 &&
+       !check_sdm_message(emulator, application, file, data, length)) {
+        *reason = "the reader does not accept the card's SDM message";
+        return false;
+    }
+#endif
+#if DFC_ENABLE_TRANSACTION_MAC
+    const DfcFile* mac_file = dfc_credential_find_transaction_mac_file(
+        emulator->credential, (size_t)(application - emulator->credential->apps));
+    const uint8_t* receipt = NULL;
+    const Transaction* transaction = &committed;
+    if(command->ins == DFC_CMD_COMMIT_TRANSACTION) {
+        committed = open_transaction;
+        transaction_reset(&open_transaction);
+        if(length == 4 + DFC_WIRE_MAC_LENGTH) receipt = data;
+    } else if(command->ins == DFC_CMD_ABORT_TRANSACTION) {
+        transaction_reset(&open_transaction);
+    } else if(mac_file && file == mac_file) {
+        if(length == 4 + DFC_WIRE_MAC_LENGTH) receipt = data;
+    } else if(mac_file) {
+        const size_t before = open_transaction.count;
+        add_operation(command, data, length);
+        if(command->ins == DFC_CMD_COMMIT_READER_ID && open_transaction.count > before) {
+            Operation* operation = &open_transaction.operations[before];
+            uint8_t* end = open_transaction.data + open_transaction.data_length;
+            memcpy(end, command->data, DFC_TRANSACTION_READER_ID_LENGTH);
+            memcpy(end + DFC_TRANSACTION_READER_ID_LENGTH, data, length);
+            operation->data_length = DFC_TRANSACTION_READER_ID_LENGTH + length;
+            open_transaction.data_length += operation->data_length;
+        }
+    }
+    if(mac_file && receipt && !transaction->incomplete && transaction->count > 0 &&
+       !check_transaction_mac(emulator, mac_file, transaction, receipt)) {
+        *reason = "the reader does not accept the card's transaction MAC";
+        return false;
+    }
+#endif
+    return true;
+}
+
+// The same reply with one bit changed must not pass.
+static bool refuses_altered(const Attempt* attempt, const uint8_t* reply, size_t length) {
+    static Attempt copy;
+    uint8_t altered[DFC_READER_MAX_RESPONSE], next[FrameMaximum];
+    size_t next_length;
+    if(length > sizeof(altered)) return true;
+    copy = *attempt;
+    copy.exchange.session = &copy.session;
+    memcpy(altered, reply, length);
+    altered[attempt->next[0] == DFC_ISO7816_CLA_WRAPPER ? 0 : 1] ^= 1;
+    return dfc_reader_step(&copy.exchange, altered, length, next, sizeof(next), &next_length) !=
+           DfcReaderOk;
+}
+
+static bool attempts_wrapped(void) {
+    for(size_t i = 0; i < AttemptCount; i++)
+        if(attempts[i].live) return attempts[i].exchange.framing == DfcReaderFramingIso7816;
+    return false;
+}
+
+bool vector_reader_reply(
+    DfcEmulator* emulator,
+    const uint8_t* reply,
+    size_t length,
+    const char** reason) {
+    if(login.active && !login.answered) {
+        const bool native = login.framing == DfcReaderFramingNative;
+        const size_t overhead = native ? 1 : 2;
+        login.active = length > overhead && length - overhead <= sizeof(login.challenge) &&
+                       reply[native ? 0 : length - 1] == DFC_CMD_ADDITIONAL_FRAME;
+        if(!login.active) return true;
+        login.challenge_length = length - overhead;
+        memcpy(login.challenge, reply + (native ? 1 : 0), login.challenge_length);
+        login.answered = true;
+        return true;
+    }
+    if(!in_flight && !login.active) return true;
+    if(attempts_wrapped() ? length < 2 || reply[length - 2] != 0x91 :
+                            length == 2 && reply[0] >= 0x60) {
+        // An EV1 keeps to the framing of the first command, whatever follows.
+        vector_reader_interrupt();
+        return true;
+    }
+
+    const bool logging_in = login.active;
+    bool pending = false, accepted = false, refused = false, too_long = false;
+    login.active = false;
+    in_flight = false;
+    for(size_t i = 0; i < AttemptCount && !accepted; i++) {
+        Attempt* attempt = &attempts[i];
+        if(!attempt->live) continue;
+        // A legacy session protects what is read from a file and nothing else.
+        const DfcEv2CommandMetadata metadata = dfc_ev2_command_metadata(attempt->command.ins);
+        const bool authenticated = attempt->session.auth_mode != DFC_READER_AUTH_NONE &&
+                                   attempt_modes[i] != DFC_COMM_PLAIN && length > 2 &&
+                                   (attempt->session.auth_mode != DFC_CMD_AUTHENTICATE_LEGACY ||
+                                    dfc_ev2_command_has(&metadata, DfcEv2CommandFileRead));
+        static Attempt before;
+        if(authenticated) before = *attempt;
+        too_long = too_long || attempt->exchange.data_len + length > DFC_READER_MAX_RESPONSE;
+        const DfcReaderStatus status = dfc_reader_step(
+            &attempt->exchange,
+            reply,
+            length,
+            attempt->next,
+            sizeof(attempt->next),
+            &attempt->next_length);
+        attempt->live = status == DfcReaderPending;
+        pending = pending || attempt->live;
+        refused = refused || status == DfcReaderCardError;
+        if(status != DfcReaderOk || !sessions_agree(&attempt->session, emulator)) continue;
+        accepted = true;
+        if(logging_in) {
+            totals.logins++;
+            break;
+        }
+        totals.followed++;
+        if(was_secured) totals.secured++;
+        size_t data_length = 0;
+        const uint8_t* data = dfc_reader_result_data(&attempt->exchange, &data_length);
+        if(authenticated && !attempt->exchange.special_success && data_length &&
+           attempt->session.auth_mode != DFC_READER_AUTH_NONE) {
+            if(!refuses_altered(&before, reply, length)) {
+                *reason = "the reader accepts the card's reply with a bit changed";
+                return false;
+            }
+            totals.refused++;
+        }
+        if(attempt->command.ins == DFC_CMD_SELECT_APPLICATION) {
+            transaction_reset(&open_transaction);
+            committed.incomplete = true;
+        } else if(!check_contents(emulator, &attempt->command, data, data_length, reason)) {
+            return false;
+        }
+    }
+    if(accepted) {
+        for(size_t i = 0; i < AttemptCount; i++)
+            attempts[i].live = false;
+        return true;
+    }
+    if(pending) {
+        in_flight = true;
+        return true;
+    }
+    open_transaction.incomplete = true;
+    if(too_long) {
+        totals.not_followed++;
+        return true;
+    }
+    if(refused) {
+        totals.followed++;
+        return true;
+    }
+    *reason = logging_in ? "the reader does not accept the card's login" :
+                           "the reader does not accept the card's reply";
+    return false;
+}
+
+#else
+
+void vector_reader_begin(void) {
+}
+
+void vector_reader_activate(void) {
+}
+
+void vector_reader_interrupt(void) {
+}
+
+void vector_reader_command(DfcEmulator* emulator, const uint8_t* command, size_t length) {
+    (void)emulator;
+    (void)command;
+    (void)length;
+}
+
+bool vector_reader_reply(
+    DfcEmulator* emulator,
+    const uint8_t* reply,
+    size_t length,
+    const char** reason) {
+    (void)emulator;
+    (void)reply;
+    (void)length;
+    (void)reason;
+    return true;
+}
+
+VectorReaderTotals vector_reader_totals(void) {
+    return (VectorReaderTotals){0};
+}
+
+#endif

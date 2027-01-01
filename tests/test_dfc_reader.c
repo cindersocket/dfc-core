@@ -2147,6 +2147,79 @@ static MunitResult test_streamed_secure_write(const MunitParameter params[], voi
     return MUNIT_OK;
 }
 
+// Deletes an application from the card level. `damage` alters one bit of the card's answer.
+static DfcReaderStatus delete_from_picc(Link* link, const uint8_t aid[3], bool damage) {
+    const uint8_t wire_aid[3] = {aid[2], aid[1], aid[0]};
+    DfcCommand command;
+    DfcReaderExchange ex;
+    munit_assert_int(dfc_command_delete_application(&command, wire_aid), ==, DfcCommandOk);
+    if(!damage) return link_send(link, &command, DFC_COMM_PLAIN, &ex);
+    const DfcReaderOptions options = {.comm_mode = DFC_COMM_PLAIN};
+    munit_assert_int(
+        dfc_reader_exchange_begin(&ex, &link->session, link->framing, &command, &options),
+        ==,
+        DfcReaderOk);
+    uint8_t request[DFC_COMMAND_MAX_APDU];
+    uint8_t response[64];
+    size_t request_len = 0;
+    size_t response_len = 0;
+    munit_assert_int(
+        dfc_reader_step(&ex, NULL, 0, request, sizeof(request), &request_len),
+        ==,
+        DfcReaderPending);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            link->picc, request, request_len, response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, >, 2);
+    response[0] ^= 1;
+    return dfc_reader_step(&ex, response, response_len, request, sizeof(request), &request_len);
+}
+
+// The answer to DeleteApplication carries a MAC although the session ends with it, except on
+// an EV1, which stays logged in (hardware_genuine_ev1_2k_*, hardware_physical_ev3_8k_*).
+static MunitResult test_delete_application_answer(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const struct {
+        DfcGeneration generation;
+        bool keeps_session;
+    } cards[] = {{DfcGenerationEv1, true}, {DfcGenerationEv2, false}, {DfcGenerationEv3, false}};
+    const uint8_t picc[3] = {0};
+    const uint8_t zero_key[16] = {0};
+    for(size_t i = 0; i < sizeof(cards) / sizeof(cards[0]); i++) {
+        for(size_t damage = 0; damage < 2; damage++) {
+            static Link link;
+            link_open(&link, cards[i].generation, DfcReaderFramingIso7816);
+            link.session.card.keeps_session_after_delete = cards[i].keeps_session;
+            select_app(&link, picc);
+            munit_assert_int(
+                authenticate(&link, DFC_CMD_AUTHENTICATE_ISO, 0, zero_key, sizeof(zero_key)),
+                ==,
+                DfcReaderOk);
+            const DfcReaderStatus status = delete_from_picc(&link, AID_AES, damage != 0);
+            munit_assert_int(status, ==, damage ? DfcReaderIntegrityError : DfcReaderOk);
+            munit_assert_int(
+                dfc_reader_session_is_authenticated(&link.session),
+                ==,
+                !damage && cards[i].keeps_session);
+            munit_assert_true(link.session.selected_application_is_picc);
+            munit_assert_int(
+                link.session.card.keeps_session_after_delete, ==, cards[i].keeps_session);
+            // The kept session still works, in step with the card.
+            if(!damage && cards[i].keeps_session) {
+                DfcCommand command;
+                DfcReaderExchange ex;
+                munit_assert_int(dfc_command_get_application_ids(&command), ==, DfcCommandOk);
+                munit_assert_int(link_send(&link, &command, DFC_COMM_PLAIN, &ex), ==, DfcReaderOk);
+            }
+            link_close(&link);
+        }
+    }
+    return MUNIT_OK;
+}
+
 static MunitResult test_streamed_secure_record(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -2232,6 +2305,30 @@ static void read_file(Link* link, uint8_t number, uint8_t comm, uint32_t offset,
     munit_assert_size(len, ==, length);
     assert_file_bytes(data, len, number, offset);
 }
+
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+static MunitResult
+    test_nonfirst_login_follows_the_card(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    for(size_t resets = 0; resets < 2; resets++) {
+        static Link link;
+        link_open(&link, DfcGenerationEv3, DfcReaderFramingIso7816);
+        link.credential.card.ev2_nonfirst_resets_command_counter = resets != 0;
+        link.session.card.nonfirst_resets_command_counter = resets != 0;
+        select_app(&link, AID_AES);
+        munit_assert_int(authenticate_ev2(&link, true, 0, AES_KEY_0), ==, DfcReaderOk);
+        read_file(&link, FileMac, DFC_COMM_MAC, 0, 8);
+        munit_assert_uint16(link.session.ev2_command_counter, ==, 1);
+        munit_assert_int(authenticate_ev2(&link, false, 0, AES_KEY_0), ==, DfcReaderOk);
+        munit_assert_uint16(link.session.ev2_command_counter, ==, resets ? 0 : 1);
+        munit_assert_int(link.session.card.nonfirst_resets_command_counter, ==, resets != 0);
+        read_file(&link, FileMac, DFC_COMM_MAC, 0, 8);
+        link_close(&link);
+    }
+    return MUNIT_OK;
+}
+#endif
 
 static void write_then_read(Link* link, uint8_t number, uint8_t comm) {
     const uint8_t payload[] = {0xDE, 0xAD, 0xBE, 0xEF, 0x01, 0x02};
@@ -5771,6 +5868,12 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
     {"/ev2-session", test_ev2_session, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/nonfirst-login-follows-the-card",
+     test_nonfirst_login_follows_the_card,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/ev2-change-file-settings-effective-comm",
      test_ev2_change_file_settings_effective_comm,
      NULL,
@@ -5797,6 +5900,12 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
 #endif
+    {"/delete-application-answer",
+     test_delete_application_answer,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/commit-reader-id-requires-mac",
      test_commit_reader_id_requires_mac_mode,
      NULL,
