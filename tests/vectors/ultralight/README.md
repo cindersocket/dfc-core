@@ -16,6 +16,7 @@ Write, OTP, and static-lock transitions remain a separate physical capture gate.
 | `version`, `signature` | What GET_VERSION and READ_SIG answer |
 | `run <batch>/<session>` | Replay one recording in a new field |
 | `prefix <session> <longer session>` | The recorder saved the same field session twice; the longer copy must contain this one |
+| `expect <file>` | The memory must now equal this dump |
 | `skip <session> <reason>` | Not replayed |
 
 Some behaviours differ between specimens. NXP's Ultralight C refuses a command it does not have, and `ignores-unknown` marks the clones that stay silent instead. `refuses-failed-login` answers a wrong EV1 password with NAK 0, where NXP's cards stay silent. The USCUID-UL clone needs two of its own as an Ultralight C: `refuses-signature` answers READ_SIG with NAK 0, and `full-counter-takes-zero` accepts a zero step at `FFFF`. Memory carries over from one session to the next until the next card.

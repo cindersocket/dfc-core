@@ -70,6 +70,8 @@ typedef struct {
 
 static char listed[SESSION_MAX][SESSION_NAME];
 static size_t listed_count;
+// Where the family being replayed keeps its files.
+static const char* family_root;
 
 static size_t read_file(const char* root, const char* name, uint8_t* output, size_t capacity) {
     char path[256];
@@ -452,6 +454,20 @@ static void load_classic_dump(const char* name) {
     munit_assert_true(dfc_mfc_init(&classic, &config));
 }
 
+// What the card holds must be what was read from it at this point. A backdoor reads keys
+// as zero. A dump as long as the two hidden sectors is of those.
+static void expect_classic_memory(const char* name, bool masked) {
+    static uint8_t dump[sizeof(classic_memory)], held[sizeof(classic_memory)];
+    const size_t hidden = classic.config.hidden_sectors ? 8 * DFC_MFC_BLOCK_LENGTH : 0;
+    const size_t plain = classic.config.block_count * DFC_MFC_BLOCK_LENGTH - hidden;
+    const size_t length = read_file(CLASSIC_ROOT, name, dump, sizeof(dump));
+    munit_assert_true(length == plain || (hidden && length == hidden));
+    memcpy(held, classic_memory + (length == plain ? 0 : plain), length);
+    for(size_t i = 0; masked && i < length; i++)
+        if(i % 64 >= 48 && (i % 16 < 6 || i % 16 >= 10)) held[i] = 0;
+    munit_assert_memory_equal(length, held, dump);
+}
+
 static bool classic_entry(const char* word, char* arguments) {
     if(strcmp(word, "blank") == 0) {
         load_blank_blocks(classic_memory, classic.config.block_count, arguments);
@@ -472,14 +488,9 @@ static bool classic_entry(const char* word, char* arguments) {
         }
         classic.config.nested_seeds = classic_nested;
     } else if(strcmp(word, "expect") == 0) {
-        static uint8_t dump[sizeof(classic_memory)];
-        size_t length = read_file(CLASSIC_ROOT, arguments, dump, sizeof(dump));
-        munit_assert_size(
-            length,
-            ==,
-            (classic.config.block_count - (classic.config.hidden_sectors ? 8 : 0)) *
-                DFC_MFC_BLOCK_LENGTH);
-        munit_assert_memory_equal(length, classic_memory, dump);
+        expect_classic_memory(arguments, false);
+    } else if(strcmp(word, "expect-masked") == 0) {
+        expect_classic_memory(arguments, true);
     } else {
         return false;
     }
@@ -634,6 +645,16 @@ static bool ultralight_entry(const char* word, char* arguments) {
         uint8_t* stored = ultralight_memory + (des ? 0x2C : 0x30) * DFC_MFU_PAGE_LENGTH;
         for(size_t i = 0; i < sizeof(key); i++)
             stored[i] = key[i - i % part + part - 1 - i % part];
+    } else if(strcmp(word, "expect") == 0) {
+        // The Proxmark3 client puts what it knows of the card in front of the pages.
+        enum {
+            HeaderLength = 56
+        };
+        static uint8_t dump[HeaderLength + sizeof(ultralight_memory)];
+        const size_t pages = ultralight.config.page_count * DFC_MFU_PAGE_LENGTH;
+        munit_assert_size(
+            read_file(family_root, arguments, dump, sizeof(dump)), ==, HeaderLength + pages);
+        munit_assert_memory_equal(pages, ultralight_memory, dump + HeaderLength);
     } else if(strcmp(word, "version") == 0) {
         munit_assert_size(parse_hex(arguments, ultralight_record.version, 8), ==, 8);
     } else if(strcmp(word, "signature") == 0) {
@@ -883,6 +904,7 @@ static MunitResult replay_family(const Family* family) {
     unsigned contained = 0;
     char path[128], line[256];
     listed_count = 0;
+    family_root = family->root;
     snprintf(path, sizeof(path), "%sreplay/sessions.txt", family->root);
     FILE* list = fopen(path, "r");
     munit_assert_not_null(list);
