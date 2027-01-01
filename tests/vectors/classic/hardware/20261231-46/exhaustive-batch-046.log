@@ -1,0 +1,199 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231234134.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C104; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-04; trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C105; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-05; trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C106; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-06; trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C107; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-07; trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C108; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-08; trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C109; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-09; trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C10A; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-0A; trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C10B; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-0B; trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C10C; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-0C; trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C10D; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-0D; trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C10E; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-0E; trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C10F; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-0F; trace clear; hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF; hf 14a raw --crypto1 -c C110; trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-10; trace clear; hf 14a
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C104
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-04
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-04.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C105
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-05
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-05.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C106
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-06
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-06.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C107
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-07
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-07.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C108
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-08
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-08.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C109
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-09
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-09.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C10A
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-0A
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-0A.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C10B
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-0B
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-0B.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C10C
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-0C
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-0C.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C10D
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-0D
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-0D.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C10E
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-0E
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-0E.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C10F
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-0F
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-0F.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C110
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-10
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-10.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C111
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-11
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-11.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C112
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-12
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-12.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C113
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-13
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-13.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C114
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-14
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-14.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C115
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-15
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-15.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C11F
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-1F
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-1F.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C13F
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-3F
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-3F.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C17F
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-7F
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-7F.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C1FF
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C1-address-FF
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C1-address-FF.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C200
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C2-address-00
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C2-address-00.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6000FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C201
+[+] 04 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/C30-stage-C2-address-01
+[+] Saved 156 bytes to binary file `/tmp/dfc-mini-20261231-46/C30-stage-C2-address-01.trace`

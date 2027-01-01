@@ -1,0 +1,25 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231233756.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf ndefread -v; trace save -f /tmp/dfc-mini-20261231-46/A04-ndef-uri-read
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf ndefread -v
+[=] reading MAD v1 sector
+[+] GPB....... 0xC1
+[+] Version... 1
+[+] CRC8...... 0x14 ( ok )
+[+] Multi application card
+[=] reading data from tag
+
+[\] 0
+[|] 1
+[/] 2
+[-] 3[#] Auth error
+[!!] error, reading sector 5 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/A04-ndef-uri-read
+[+] Saved 120 bytes to binary file `/tmp/dfc-mini-20261231-46/A04-ndef-uri-read.trace`

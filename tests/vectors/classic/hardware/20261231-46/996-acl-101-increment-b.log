@@ -1,0 +1,18 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231233654.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf value --blk 4 -b -k B0B1B2B3B4B5 --inc 1; trace save -f /tmp/dfc-mini-20261231-46/996-acl-101-increment-b
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf value --blk 4 -b -k B0B1B2B3B4B5 --inc 1
+[=] Value incremented by : 1
+[=] Writing block no 4, key type:B - B0B1B2B3B4B5
+[+] Update ... : success
+[+] Dec ...... : 102
+[+] Hex ...... : 0x66
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/996-acl-101-increment-b
+[+] Saved 249 bytes to binary file `/tmp/dfc-mini-20261231-46/996-acl-101-increment-b.trace`

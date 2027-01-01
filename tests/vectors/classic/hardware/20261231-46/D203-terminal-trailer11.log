@@ -1,0 +1,19 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231234357.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf wrbl --blk 11 -a -k FFFFFFFFFFFF -d 222222222222C4BD23692B2B2B2B2B2B; trace save -f /tmp/dfc-mini-20261231-46/D203-terminal-trailer11
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf wrbl --blk 11 -a -k FFFFFFFFFFFF -d 222222222222C4BD23692B2B2B2B2B2B
+[=] Sector trailer (ST) write detected
+[+] ST checks ( ok )
+[=] Writing block no 11, key type:A - FFFFFFFFFFFF
+[=] data: 22 22 22 22 22 22 C4 BD 23 69 2B 2B 2B 2B 2B 2B 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/D203-terminal-trailer11
+[+] Saved 208 bytes to binary file `/tmp/dfc-mini-20261231-46/D203-terminal-trailer11.trace`

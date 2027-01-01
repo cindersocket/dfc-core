@@ -1,0 +1,19 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231233503.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hw tearoff --delay 900; hf mf wrbl --blk 18 -a -k FFFFFFFFFFFF -d 55555555555555555555555555555555; trace save -f /tmp/dfc-mini-20261231-46/801-tear-write-900
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hw tearoff --delay 900
+[=] Tear-off hook configured with delay of 900 us
+[usb|script] pm3 --> hf mf wrbl --blk 18 -a -k FFFFFFFFFFFF -d 55555555555555555555555555555555
+[=] Writing block no 18, key type:A - FFFFFFFFFFFF
+[=] data: 55 55 55 55 55 55 55 55 55 55 55 55 55 55 55 55 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/801-tear-write-900
+[+] Saved 208 bytes to binary file `/tmp/dfc-mini-20261231-46/801-tear-write-900.trace`

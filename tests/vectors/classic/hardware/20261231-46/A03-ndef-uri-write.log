@@ -1,0 +1,37 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231233755.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf ndefwrite --mini -p -d 0310D1010C55036578616D706C652E636F6DFE -v; trace save -f /tmp/dfc-mini-20261231-46/A03-ndef-uri-write
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf ndefwrite --mini -p -d 0310D1010C55036578616D706C652E636F6DFE -v
+[=] Number of sectors selected: 5
+[=] Num of Bytes... 19
+[=]  00: 03 10 D1 01 0C 55 03 65 78 61 6D 70 6C 65 2E 63 | .....U.example.c
+[=]  10: 6F 6D FE                                        | om.
+[=] Sector 1 is NDEF formatted
+[=] Sector 2 is NDEF formatted
+[=] Sector 3 is NDEF formatted
+[=] Sector 4 is NDEF formatted
+[=] Sector 5 is NDEF formatted
+[=] Sector 6 is NDEF formatted
+[=] Sector 7 is NDEF formatted
+[=] Sector 8 is NDEF formatted
+[=] Sector 9 is NDEF formatted
+[=] Sector 10 is NDEF formatted
+[=] Sector 11 is NDEF formatted
+[=] Sector 12 is NDEF formatted
+[=] Sector 13 is NDEF formatted
+[=] Sector 14 is NDEF formatted
+[=] Sector 15 is NDEF formatted
+[=] Total avail ndef mem... 720
+[=] First block............ 4
+
+[\] 4
+[|] 5
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/A03-ndef-uri-write
+[+] Saved 208 bytes to binary file `/tmp/dfc-mini-20261231-46/A03-ndef-uri-write.trace`

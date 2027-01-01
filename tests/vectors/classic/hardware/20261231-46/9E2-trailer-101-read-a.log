@@ -1,0 +1,33 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231233711.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf rdbl --blk 7 -a -k A0A1A2A3A4A5 -v; trace save -f /tmp/dfc-mini-20261231-46/9E2-trailer-101-read-a
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf rdbl --blk 7 -a -k A0A1A2A3A4A5 -v
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   7 | 00 00 00 00 00 00 F7 87 80 69 00 00 00 00 00 00 | .........i......
+
+[=] ------------------------ Sector trailer decoder ------------------------
+[=]  Key A........ 000000000000
+[=]  ACR.......... F78780
+[=]  User / gpb... 69
+[=]  Key B........ 000000000000
+[=] 
+[=]   # | access rights
+[=] ----+-------------------------------------------------------------------
+[=]   4 | read AB; write AB; increment AB; decrement transfer restore AB
+[=]   5 | read AB; write AB; increment AB; decrement transfer restore AB
+[=]   6 | read AB; write AB; increment AB; decrement transfer restore AB
+[=]   7 | read ACCESS by AB; write ACCESS by B
+[=] ------------------------------------------------------------------------
+
+
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/9E2-trailer-101-read-a
+[+] Saved 188 bytes to binary file `/tmp/dfc-mini-20261231-46/9E2-trailer-101-read-a.trace`
