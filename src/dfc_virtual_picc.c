@@ -372,6 +372,19 @@ static void iso_auth_abort_on_unexpected_command(
         dfc_emulator_clear_iso_authentication(emulator);
 }
 
+// The algorithm that fits the keys of `app`, or of the card without one.
+static uint8_t
+    iso_auth_fitting_algorithm(const DfcCredential* credential, const DfcApplication* app) {
+    switch((app ? app->key_settings_2 : credential->picc_key_settings_2) & DFC_KEY_TYPE_MASK) {
+    case DFC_KEY_TYPE_AES:
+        return DFC_ISO7816_AUTH_ALGORITHM_AES;
+    case DFC_KEY_TYPE_3K3DES:
+        return DFC_ISO7816_AUTH_ALGORITHM_3TDEA;
+    default:
+        return DFC_ISO7816_AUTH_ALGORITHM_2TDEA;
+    }
+}
+
 static bool iso_auth_key(
     DfcEmulator* emulator,
     uint8_t algorithm,
@@ -388,32 +401,16 @@ static bool iso_auth_key(
     uint8_t key_no = reference & DFC_ISO7816_AUTH_KEY_NUMBER_MASK;
     if((app && key_no >= app->num_keys) || (!app && key_no != 0)) return false;
 
-    uint8_t key_type = (app ? app->key_settings_2 : credential->picc_key_settings_2) &
-                       DFC_KEY_TYPE_MASK;
-    uint8_t cipher;
-    size_t key_len;
-    if(key_type == DFC_KEY_TYPE_AES) {
-        cipher = DFC_CMD_AUTHENTICATE_AES;
-        key_len = DFC_AES_KEY_LENGTH;
-        if(challenge_len != DFC_ISO7816_AUTH_CHALLENGE_LONG ||
-           (algorithm != DFC_ISO7816_AUTH_ALGORITHM_CONTEXT &&
-            algorithm != DFC_ISO7816_AUTH_ALGORITHM_AES))
-            return false;
-    } else if(key_type == DFC_KEY_TYPE_3K3DES) {
-        cipher = DFC_CMD_AUTHENTICATE_ISO;
-        key_len = DFC_MAX_KEY_LEN;
-        if(challenge_len != DFC_ISO7816_AUTH_CHALLENGE_LONG ||
-           (algorithm != DFC_ISO7816_AUTH_ALGORITHM_CONTEXT &&
-            algorithm != DFC_ISO7816_AUTH_ALGORITHM_3TDEA))
-            return false;
-    } else {
-        cipher = DFC_CMD_AUTHENTICATE_ISO;
-        key_len = DFC_AES_KEY_LENGTH;
-        if(challenge_len != DFC_ISO7816_AUTH_CHALLENGE_2TDEA ||
-           (algorithm != DFC_ISO7816_AUTH_ALGORITHM_CONTEXT &&
-            algorithm != DFC_ISO7816_AUTH_ALGORITHM_2TDEA))
-            return false;
-    }
+    const uint8_t fitting = iso_auth_fitting_algorithm(credential, app);
+    if(algorithm != DFC_ISO7816_AUTH_ALGORITHM_CONTEXT && algorithm != fitting) return false;
+    if(challenge_len != (fitting == DFC_ISO7816_AUTH_ALGORITHM_2TDEA ?
+                             DFC_ISO7816_AUTH_CHALLENGE_2TDEA :
+                             DFC_ISO7816_AUTH_CHALLENGE_LONG))
+        return false;
+    const uint8_t cipher = fitting == DFC_ISO7816_AUTH_ALGORITHM_AES ? DFC_CMD_AUTHENTICATE_AES :
+                                                                       DFC_CMD_AUTHENTICATE_ISO;
+    const size_t key_len = fitting == DFC_ISO7816_AUTH_ALGORITHM_3TDEA ? DFC_MAX_KEY_LEN :
+                                                                         DFC_AES_KEY_LENGTH;
     uint8_t commands = app ? dfc_credential_app_auth_commands(credential, app) :
                              dfc_credential_picc_auth_commands(credential);
     uint8_t disabled = dfc_emulator_effective_sm_disable(emulator);
@@ -428,6 +425,46 @@ static bool iso_auth_key(
     emulator->iso_auth_key_no = key_no;
     emulator->iso_auth_reference = reference;
     return true;
+}
+
+// Measured on a genuine EV1 (hardware_genuine_ev1_2k_iso_authentication.vec): an
+// unknown algorithm, or a key reference of the wrong kind, is 6A86. An algorithm
+// that does not fit the key is 6982 and comes before the reference.
+static bool ev1_iso_auth_parameters_are_wrong(
+    const DfcEmulator* emulator,
+    uint8_t algorithm,
+    uint8_t reference) {
+    const DfcCredential* credential = emulator->credential;
+    if(credential->card.generation != DfcGenerationEv1) return false;
+    if(algorithm != DFC_ISO7816_AUTH_ALGORITHM_CONTEXT &&
+       algorithm != DFC_ISO7816_AUTH_ALGORITHM_2TDEA &&
+       algorithm != DFC_ISO7816_AUTH_ALGORITHM_3TDEA &&
+       algorithm != DFC_ISO7816_AUTH_ALGORITHM_AES)
+        return true;
+    const DfcApplication* app = dfc_emulator_current_app((DfcEmulator*)emulator);
+    if(algorithm != DFC_ISO7816_AUTH_ALGORITHM_CONTEXT &&
+       algorithm != iso_auth_fitting_algorithm(
+                        emulator->credential, dfc_emulator_current_app((DfcEmulator*)emulator)))
+        return false;
+    if(!app) return reference != 0 && (reference & DFC_ISO7816_AUTH_APP_REFERENCE) == 0;
+    return (reference & (uint8_t)~DFC_ISO7816_AUTH_KEY_NUMBER_MASK) !=
+               DFC_ISO7816_AUTH_APP_REFERENCE ||
+           (reference & DFC_ISO7816_AUTH_KEY_NUMBER_MASK) >= DFC_MAX_KEYS;
+}
+
+// Measured on a genuine EV1 (hardware_genuine_ev1_2k_iso_key_numbers.vec): with a
+// key number the application does not have, EXTERNAL AUTHENTICATE succeeds whatever
+// it is given, but no login follows: INTERNAL AUTHENTICATE is then refused.
+static bool
+    ev1_iso_auth_key_is_missing(const DfcEmulator* emulator, uint8_t algorithm, uint8_t reference) {
+    if(emulator->credential->card.generation != DfcGenerationEv1 ||
+       (algorithm != DFC_ISO7816_AUTH_ALGORITHM_CONTEXT &&
+        algorithm != iso_auth_fitting_algorithm(
+                         emulator->credential, dfc_emulator_current_app((DfcEmulator*)emulator))))
+        return false;
+    const DfcApplication* app = dfc_emulator_current_app((DfcEmulator*)emulator);
+    return app && (reference & DFC_ISO7816_AUTH_KEY_NUMBER_MASK) >=
+                      (app->key_settings_2 & DFC_NUM_KEYS_MASK);
 }
 
 static DfcVirtualPiccStatus handle_iso_external_authenticate(
@@ -454,6 +491,20 @@ static DfcVirtualPiccStatus handle_iso_external_authenticate(
             response,
             response_capacity,
             response_len);
+    }
+    if(ev1_iso_auth_parameters_are_wrong(emulator, apdu[2], apdu[3])) {
+        dfc_emulator_clear_iso_authentication(emulator);
+        return iso_auth_status(
+            DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
+            DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
+            response,
+            response_capacity,
+            response_len);
+    }
+    if(apdu[4] == challenge_len * 2 && ev1_iso_auth_key_is_missing(emulator, apdu[2], apdu[3])) {
+        dfc_emulator_clear_iso_authentication(emulator);
+        return iso_auth_status(
+            DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO, response, response_capacity, response_len);
     }
     if(apdu[4] != challenge_len * 2 || !iso_auth_key(emulator, apdu[2], apdu[3], challenge_len)) {
         dfc_emulator_clear_iso_authentication(emulator);
@@ -644,6 +695,24 @@ static DfcVirtualPiccStatus handle_iso_authenticate(
     if(response_capacity < DFC_ISO7816_STATUS_WORD_LENGTH)
         return DfcVirtualPiccStatusBufferTooSmall;
     uint8_t ins = apdu[1];
+    const bool ev1 = session->credential->card.generation == DfcGenerationEv1;
+    const bool ev1_wrong_le = ev1 &&
+                              (ins == DFC_ISO7816_INS_GET_CHALLENGE ?
+                                   apdu_len == 4 :
+                                   ins == DFC_ISO7816_INS_INTERNAL_AUTHENTICATE &&
+                                       session->iso_challenge_given && apdu_len >= 6 &&
+                                       apdu_len == (size_t)6 + apdu[4] && apdu[apdu_len - 1] == 0);
+    if(ev1_wrong_le) {
+        // Measured: an EV1 wants the exact Le, and INTERNAL AUTHENTICATE says so
+        // from the first GET CHALLENGE of the activation on, logged in or not.
+        dfc_emulator_clear_iso_authentication(emulator);
+        return iso_auth_status(
+            DFC_ISO7816_SW_WRONG_LE_HI,
+            DFC_ISO7816_SW_WRONG_LE_LO,
+            response,
+            response_capacity,
+            response_len);
+    }
     if(ins == DFC_ISO7816_INS_GET_CHALLENGE) {
         if(apdu_len != 5)
             return iso_auth_status(0x67, 0x00, response, response_capacity, response_len);
@@ -669,6 +738,7 @@ static DfcVirtualPiccStatus handle_iso_authenticate(
             memcpy(emulator->pending_authentication.iso_auth_card_first, challenge, challenge_len);
             emulator->iso_auth_challenge_len = (uint8_t)challenge_len;
             emulator->iso_auth_phase = 1;
+            session->iso_challenge_given = true;
             memcpy(response, emulator->pending_authentication.iso_auth_card_first, challenge_len);
             response[challenge_len] = DFC_ISO7816_SW_OK_HI;
             response[challenge_len + 1] = DFC_ISO7816_SW_OK_LO;
@@ -898,6 +968,7 @@ static void clear_protocol(DfcVirtualPiccSession* session) {
     session->iso_file_selected = false;
     session->iso_file_index = 0;
     session->iso_master_file_selected = false;
+    session->iso_challenge_given = false;
     session->framing = PiccFramingOpen;
 }
 
@@ -907,6 +978,7 @@ DfcVirtualPiccStatus dfc_virtual_picc_reset_protocol(DfcVirtualPiccSession* sess
 
     dfc_emulator_reset_activation(session->emulator);
     clear_protocol(session);
+    session->iso_dep_halted = false;
     return DfcVirtualPiccStatusOk;
 }
 
@@ -1022,6 +1094,7 @@ DfcVirtualPiccStatus dfc_virtual_picc_scan_iso14443a(
         clear_protocol(session);
     }
     session->activated = true;
+    session->iso_dep_halted = false;
     return DfcVirtualPiccStatusOk;
 }
 
@@ -1073,6 +1146,18 @@ static size_t iso_dep_chunk_limit(const DfcVirtualPiccSession* session) {
  *     I-block numbered 1, so A3/B3 return 03 before any command has run.
  *  7. Only DESELECT is answered among S-blocks, and a second RATS in an active
  *     session is ignored (a new ISO 14443-3 selection starts over).
+ *
+ * A genuine EV1 differs (hardware_genuine_ev1_2k_iso_dep_blocks.vec):
+ *
+ *  a. It ignores an I-block that does not carry its own next number.
+ *  b. An empty I-block is a command of the wrong length: 6700.
+ *  c. Its last block right after RATS is an R(ACK) numbered 1, and an R(ACK)
+ *     that answers an R(NAK) becomes the last block.
+ *  d. It ignores an R- or S-block with anything behind it, and frames that are
+ *     longer than it announced.
+ *  e. It answers PPS as the first block after RATS.
+ *  f. Any other frame before RATS, a RATS it does not like, or DESELECT halts
+ *     it until the next selection.
  *
  * Only the functions on the tests/check_virtual_picc_staging.py allow-list may
  * change picc_sequence, so a rule cannot be broken from somewhere unrelated.
@@ -1157,13 +1242,19 @@ static DfcVirtualPiccStatus build_iso_dep_empty_i_block(
     uint8_t* response,
     size_t response_capacity,
     size_t* response_len) {
-    size_t block_len = use_cid ? 2 : 1;
+    const bool ev1 = session->credential->card.generation == DfcGenerationEv1;
+    const size_t header_len = use_cid ? 2 : 1;
+    size_t block_len = header_len + (ev1 ? DFC_ISO7816_STATUS_WORD_LENGTH : 0);
     if(response_capacity < block_len) return DfcVirtualPiccStatusBufferTooSmall;
     response[0] =
         (uint8_t)(DFC_ISO_DEP_I_BLOCK | (session->picc_sequence & DFC_ISO_DEP_SEQUENCE_BIT));
     if(use_cid) {
         response[0] |= DFC_ISO_DEP_CID;
         response[1] = session->iso_dep_cid;
+    }
+    if(ev1) {
+        response[header_len] = DFC_ISO7816_SW_WRONG_LENGTH_HI;
+        response[header_len + 1] = DFC_ISO7816_SW_WRONG_LENGTH_LO;
     }
     session->picc_sequence ^= DFC_ISO_DEP_SEQUENCE_BIT;
     memcpy(session->last_picc_block, response, block_len);
@@ -1653,11 +1744,10 @@ static DfcVirtualPiccStatus handle_iso_select(
             return write_status_word(0x67, 0x00, response, response_capacity, response_len);
         if(!consistent)
             return write_status_word(0x6A, 0x87, response, response_capacity, response_len);
-        bool in_application = session->emulator->selected_application ==
-                              DfcEmulatorSelectedApplicationApp;
         if(lc == 0) {
             // The parent of an application is the master file, which has none.
-            if(p1 == DFC_ISO7816_SELECT_PARENT && !in_application)
+            if(p1 == DFC_ISO7816_SELECT_PARENT &&
+               session->emulator->selected_application != DfcEmulatorSelectedApplicationApp)
                 return write_status_word(0x6A, 0x82, response, response_capacity, response_len);
             return select_iso_master_file(session, response, response_capacity, response_len);
         }
@@ -1692,8 +1782,19 @@ static DfcVirtualPiccStatus handle_iso_select(
             response_len);
     }
 
+    // Measured on a genuine EV1 (hardware_genuine_ev1_2k_iso_names.vec): applications
+    // are only found from the card level, and only when they may be listed. A
+    // SELECT that finds nothing leaves the login and the selection alone.
+    const bool in_application = session->emulator->selected_application ==
+                                DfcEmulatorSelectedApplicationApp;
+    const bool applications_visible =
+        !ev1 ||
+        (!in_application &&
+         ((session->credential->picc_key_settings_1 & DFC_KS1_FREE_DIRECTORY_ACCESS) != 0 ||
+          dfc_emulator_command_is_authenticated_as_master(session->emulator)));
+
     if(p1 == DFC_ISO7816_SELECT_BY_DF_NAME) {
-        for(size_t i = 0; i < session->credential->num_apps; i++) {
+        for(size_t i = 0; applications_visible && i < session->credential->num_apps; i++) {
             DfcApplication* app = &session->credential->apps[i];
             if(app->iso_aid_len > 0 && lc == app->iso_aid_len &&
                memcmp(data, app->iso_aid, lc) == 0) {
@@ -1712,7 +1813,8 @@ static DfcVirtualPiccStatus handle_iso_select(
             }
         }
 
-        if(lc == sizeof(DFC_ISO_AID) && memcmp(data, DFC_ISO_AID, lc) == 0) {
+        if(!(ev1 && in_application) && lc == sizeof(DFC_ISO_AID) &&
+           memcmp(data, DFC_ISO_AID, lc) == 0) {
             return select_iso_master_file(session, response, response_capacity, response_len);
         }
     }
@@ -1724,7 +1826,7 @@ static DfcVirtualPiccStatus handle_iso_select(
            !(ev1 && p1 != DFC_ISO7816_SELECT_BY_FILE_ID)) {
             return select_iso_master_file(session, response, response_capacity, response_len);
         }
-        for(size_t i = 0; i < session->credential->num_apps; i++) {
+        for(size_t i = 0; applications_visible && i < session->credential->num_apps; i++) {
             DfcApplication* app = &session->credential->apps[i];
             if(app->has_iso_file_id && app->iso_file_id == file_id) {
                 if(standard_iso_files_blocked_by_transaction_mac(session->credential, i))
@@ -1766,7 +1868,7 @@ static DfcVirtualPiccStatus handle_iso_select(
         }
     }
 
-    dfc_emulator_reset_session(session->emulator);
+    if(!ev1) dfc_emulator_reset_session(session->emulator);
     return write_status_word(
         DFC_ISO7816_SW_NOT_FOUND_HI,
         DFC_ISO7816_SW_NOT_FOUND_LO,
@@ -1824,9 +1926,7 @@ static bool iso_file_read_length(
     uint8_t comm,
     size_t le,
     size_t available,
-    size_t* data_len,
-    bool* short_eof) {
-    *short_eof = false;
+    size_t* data_len) {
     if(le == 0) {
         *data_len = available;
         return true;
@@ -1841,8 +1941,6 @@ static bool iso_file_read_length(
         if(requested <= mac_len) return false;
         requested -= mac_len;
     }
-    // EV1 returns the remaining bytes with an EOF warning; later generations complete normally.
-    *short_eof = session->credential->card.generation == DfcGenerationEv1 && requested > available;
     *data_len = DFC_MIN(requested, available);
     return true;
 }
@@ -1909,6 +2007,9 @@ static size_t iso_file_offset(const uint8_t* command) {
     return ((size_t)command[2] << 8) | command[3];
 }
 
+// Header and Le included, in one block or several. ISO file commands may be longer.
+#define EV1_MAX_WRAPPED_COMMAND (DFC_EV1_MAX_WRAPPED_DATA + 6u)
+
 // The checks a genuine EV1 makes before it looks at a file's contents, in its
 // order (hardware_genuine_ev1_2k_iso_commands.vec and _iso_writes.vec). Returns
 // true with the status word when it refuses the command.
@@ -1937,6 +2038,14 @@ static bool ev1_refuses_iso_file_command(
     } else {
         uint8_t comm = DFC_COMM_PLAIN;
         if(iso_file_read_comm(session, file, &comm)) {
+            if(record && !record_file) {
+                // The card fails and loses the file, whatever P1, P2 and Le are
+                // (hardware_genuine_ev1_2k_read_record_on_data_file.vec).
+                (void)dfc_emulator_delete_file(session->emulator, file->number);
+                *high = DFC_ISO7816_SW_NO_DIAGNOSTIC_HI;
+                *low = DFC_ISO7816_SW_NO_DIAGNOSTIC_LO;
+                return true;
+            }
             if(command_len < 5) return true;
             if(record == record_file) return false;
         }
@@ -2072,10 +2181,17 @@ static DfcVirtualPiccStatus handle_iso_file_command(
                 response_capacity,
                 response_len);
         }
+        size_t available = file->data_len - offset;
+        if(ev1) {
+            // Measured: a read may ask for too much only from the start of the
+            // file. The short Le 00 means 256 octets and always fits.
+            if(offset > 0 && le > available)
+                return write_iso_conditions_not_satisfied(
+                    response, response_capacity, response_len);
+            if(command_len == 5 && le == 0) available = DFC_MIN(available, (size_t)256);
+        }
         size_t requested;
-        bool short_eof;
-        if(!iso_file_read_length(
-               session, comm, le, file->data_len - offset, &requested, &short_eof)) {
+        if(!iso_file_read_length(session, comm, le, available, &requested)) {
             return write_status_word(
                 DFC_ISO7816_SW_WRONG_LE_HI,
                 DFC_ISO7816_SW_WRONG_LE_LO,
@@ -2107,8 +2223,8 @@ static DfcVirtualPiccStatus handle_iso_file_command(
             comm,
             read_view ? read_view + offset : NULL,
             requested,
-            short_eof ? DFC_ISO7816_SW_EOF_BEFORE_LE_HI : DFC_ISO7816_SW_OK_HI,
-            short_eof ? DFC_ISO7816_SW_EOF_BEFORE_LE_LO : DFC_ISO7816_SW_OK_LO,
+            DFC_ISO7816_SW_OK_HI,
+            DFC_ISO7816_SW_OK_LO,
             response,
             response_capacity,
             response_len);
@@ -2177,6 +2293,16 @@ static DfcVirtualPiccStatus handle_iso_file_command(
         // P2 bits 2-0 pick one record (100b) or P1 through the last (101b);
         // any other value is rejected (measured).
         uint8_t read_mode = (uint8_t)(command[3] & 0x07);
+        if(ev1 && command_len == 7 && command[4] == 0) {
+            // The two extended forms tried: a Le of 5 octets and the open one.
+            const bool open = command[5] == 0 && command[6] == 0;
+            return write_status_word(
+                open ? DFC_ISO7816_SW_WRONG_LE_HI : DFC_ISO7816_SW_WRONG_LENGTH_HI,
+                0,
+                response,
+                response_capacity,
+                response_len);
+        }
         if(command_len != 5 || (read_mode != 4 && read_mode != 5)) {
             return write_status_word(
                 DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
@@ -2202,6 +2328,16 @@ static DfcVirtualPiccStatus handle_iso_file_command(
         // returns the newest P1 records (all of them for 0), oldest first.
         size_t ev1_index = 0;
         if(ev1) {
+            // A short Le is refused even for records that do not exist, but not
+            // when all records are asked for.
+            size_t wanted = (read_mode == 5 ? command[2] : 1u) * record_size;
+            if(command[4] != 0 && command[4] < wanted)
+                return write_status_word(
+                    DFC_ISO7816_SW_WRONG_LE_HI,
+                    DFC_ISO7816_SW_WRONG_LE_LO,
+                    response,
+                    response_capacity,
+                    response_len);
             if(command[2] >= record_count && !(read_mode == 5 && command[2] == record_count))
                 return write_iso_conditions_not_satisfied(
                     response, response_capacity, response_len);
@@ -2210,15 +2346,8 @@ static DfcVirtualPiccStatus handle_iso_file_command(
         }
         size_t total = records * record_size;
         size_t requested;
-        bool short_eof;
-        if(ev1 && command[4] != 0 && command[4] < total)
-            return write_status_word(
-                DFC_ISO7816_SW_WRONG_LE_HI,
-                DFC_ISO7816_SW_WRONG_LE_LO,
-                response,
-                response_capacity,
-                response_len);
-        if(!iso_file_read_length(session, comm, command[4], total, &requested, &short_eof)) {
+        const size_t le = ev1 && read_mode == 5 && command[2] == 0 ? 0 : command[4];
+        if(!iso_file_read_length(session, comm, le, total, &requested)) {
             return write_status_word(
                 DFC_ISO7816_SW_WRONG_LE_HI,
                 DFC_ISO7816_SW_WRONG_LE_LO,
@@ -2231,7 +2360,6 @@ static DfcVirtualPiccStatus handle_iso_file_command(
         // file (a genuine EV3 returns a 300-byte record whole). Only the
         // newest-first cyclic read-through needs reordering into a buffer.
         const bool contiguous = records == 1 || !cyclic || ev1;
-        if(ev1) short_eof = false;
         uint8_t assembled[256];
         if(!contiguous && requested > sizeof(assembled)) {
             return write_status_word(
@@ -2264,8 +2392,8 @@ static DfcVirtualPiccStatus handle_iso_file_command(
             comm,
             source,
             requested,
-            short_eof ? DFC_ISO7816_SW_EOF_BEFORE_LE_HI : DFC_ISO7816_SW_OK_HI,
-            short_eof ? DFC_ISO7816_SW_EOF_BEFORE_LE_LO : DFC_ISO7816_SW_OK_LO,
+            DFC_ISO7816_SW_OK_HI,
+            DFC_ISO7816_SW_OK_LO,
             response,
             response_capacity,
             response_len);
@@ -2629,6 +2757,15 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
     if(session->credential->card.generation == DfcGenerationEv1 && command_len > 0) {
         const bool apdu_class = command[0] == DFC_ISO7816_CLA_STANDARD ||
                                 command[0] == DFC_ISO7816_CLA_WRAPPER;
+        if(session->framing == PiccFramingOpen && !apdu_class &&
+           command_len > EV1_MAX_WRAPPED_COMMAND)
+            // Too long to look at, and it decides nothing.
+            return write_status_word(
+                DFC_ISO7816_SW_WRONG_LENGTH_HI,
+                DFC_ISO7816_SW_WRONG_LENGTH_LO,
+                response,
+                response_capacity,
+                response_len);
         if(session->framing == PiccFramingOpen)
             session->framing = apdu_class ? PiccFramingApdu : PiccFramingNative;
         if(session->framing == PiccFramingNative) {
@@ -2646,11 +2783,16 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
                 response_len);
         }
         if(!apdu_class) {
+            // An extended length that does not fit counts before the class, unless
+            // the command is too long to look at (hardware_genuine_ev1_2k_long_commands.vec).
+            const bool extended_length_is_wrong =
+                command_len > 7 && command_len <= EV1_MAX_WRAPPED_COMMAND && command[4] == 0 &&
+                (((size_t)command[5] << 8) | command[6]) + 7 != command_len;
             if(dfc_emulator_abort_pending_native_work(session->emulator))
                 dfc_emulator_reset_session(session->emulator);
             return write_status_word(
-                command_len < 4 ? DFC_ISO7816_SW_WRONG_LENGTH_HI :
-                                  DFC_ISO7816_SW_CLA_NOT_SUPPORTED_HI,
+                command_len < 4 || extended_length_is_wrong ? DFC_ISO7816_SW_WRONG_LENGTH_HI :
+                                                              DFC_ISO7816_SW_CLA_NOT_SUPPORTED_HI,
                 0,
                 response,
                 response_capacity,
@@ -2774,12 +2916,17 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
             well_formed = command_len == 5 ||
                           (!ev1 && command_len == 7 && command[5] == 0 && command[6] == 0);
         } else {
-            well_formed = command_len == declared_len + 1 && command[declared_len] == 0;
+            well_formed = command_len == declared_len + 1 && command[declared_len] == 0 &&
+                          (!ev1 || command_len <= EV1_MAX_WRAPPED_COMMAND);
         }
         if(!well_formed) {
             // Even a malformed wrapped APDU terminates an in-progress native
             // multipass command. It must not leave CmdState accepting a later AF.
-            if(dfc_emulator_abort_pending_native_work(session->emulator))
+            // On an EV1 it also ends an ISO or AES login, as every error does.
+            const bool ends_login = ev1 && session->emulator->secure_messaging &&
+                                    session->emulator->secure_messaging->cipher !=
+                                        DFC_CMD_AUTHENTICATE_LEGACY;
+            if(dfc_emulator_abort_pending_native_work(session->emulator) || ends_login)
                 dfc_emulator_reset_session(session->emulator);
             if(response_capacity < 2) return DfcVirtualPiccStatusBufferTooSmall;
             response[0] = 0x91;
@@ -2946,6 +3093,27 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_exchange(
     return status;
 }
 
+// The frames an EV1 stays silent on. Rules a, d and f above.
+static bool
+    ev1_ignores_frame(DfcVirtualPiccSession* session, const uint8_t* frame, size_t frame_len) {
+    if(session->iso_dep_halted) return true;
+    if(!session->iso_dep_selected) {
+        const bool good_rats = dfc_iso_dep_is_rats(frame, frame_len) && frame_len == 2 &&
+                               (frame[1] & 0x0F) != 0x0F && (frame[1] >> 4) <= 8;
+        session->iso_dep_halted = !good_rats;
+        return !good_rats;
+    }
+    if(frame_len == 0) return true;
+    const uint8_t pcb = frame[0];
+    const size_t header_len = pcb & DFC_ISO_DEP_CID ? 2 : 1;
+    if(dfc_iso_dep_is_i_block(pcb))
+        return (pcb & DFC_ISO_DEP_I_BLOCK_FIXED_MASK) != DFC_ISO_DEP_I_BLOCK ||
+               frame_len > (size_t)1 + iso_dep_card_max_inf(session->credential) ||
+               ((pcb ^ session->picc_sequence) & DFC_ISO_DEP_SEQUENCE_BIT) != 0;
+    return (dfc_iso_dep_is_r_block(pcb) || dfc_iso_dep_is_deselect(pcb)) &&
+           frame_len != header_len;
+}
+
 DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
     DfcVirtualPiccSession* session,
     const uint8_t* frame,
@@ -2957,6 +3125,9 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
     if(!session || !frame || !response || !response_len) return DfcVirtualPiccStatusProtocolError;
     if(!session->activated) return DfcVirtualPiccStatusNoCard;
     *response_len = 0;
+    const bool ev1 = session->credential->card.generation == DfcGenerationEv1;
+    if(ev1 && ev1_ignores_frame(session, frame, frame_len))
+        return DfcVirtualPiccStatusProtocolError;
 
     if(dfc_iso_dep_is_rats(frame, frame_len)) {
         // Measured: once activated the card ignores a repeated RATS. It does
@@ -2979,7 +3150,8 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
         // Before it has sent anything, the card answers a retransmission
         // request as if its last block were an empty I-block numbered 1
         // (measured: A3 and B3 right after RATS return 03).
-        session->last_picc_block[0] = (uint8_t)(DFC_ISO_DEP_I_BLOCK | DFC_ISO_DEP_SEQUENCE_BIT);
+        session->last_picc_block[0] = (uint8_t)((ev1 ? DFC_ISO_DEP_R_BLOCK : DFC_ISO_DEP_I_BLOCK) |
+                                                DFC_ISO_DEP_SEQUENCE_BIT);
         session->last_picc_block_len = 1;
         return DfcVirtualPiccStatusOk;
     }
@@ -2988,6 +3160,20 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
     if(!validate_pending_response(session)) return DfcVirtualPiccStatusProtocolError;
 
     uint8_t pcb = frame[0];
+    if(ev1 && dfc_iso_dep_is_pps(pcb)) {
+        // Only as the first block after RATS, and only for the speed in use: a session
+        // has no way to change it.
+        const bool first_block = session->picc_sequence == 0 &&
+                                 session->last_picc_block[0] ==
+                                     (DFC_ISO_DEP_R_BLOCK | DFC_ISO_DEP_SEQUENCE_BIT);
+        if(!first_block || frame_len != 3 || (pcb & 0x0F) != session->iso_dep_cid ||
+           frame[1] != DFC_ISO_DEP_PPS0 || frame[2] != 0)
+            return DfcVirtualPiccStatusProtocolError;
+        if(response_capacity < 1) return DfcVirtualPiccStatusBufferTooSmall;
+        response[0] = pcb;
+        *response_len = 1;
+        return DfcVirtualPiccStatusOk;
+    }
     // DESELECT is valid at every ISO-DEP phase, including while the first
     // response block is staged for a capacity retry. Validate and echo it
     // before retiring the response loan and activation-scoped session state.
@@ -2999,6 +3185,7 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
         *response_len = frame_len;
         dfc_emulator_reset_activation(session->emulator);
         clear_protocol(session);
+        session->iso_dep_halted = ev1;
         return DfcVirtualPiccStatusOk;
     }
     if(iso_dep_initial_response_is_staged(session)) {
@@ -3122,7 +3309,7 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
             return DfcVirtualPiccStatusOk;
         }
         if((pcb & DFC_ISO_DEP_R_NAK) != 0) {
-            return build_iso_dep_r_block(
+            DfcVirtualPiccStatus nak_status = build_iso_dep_r_block(
                 current_sequence,
                 false,
                 (pcb & DFC_ISO_DEP_CID) != 0,
@@ -3130,6 +3317,11 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
                 response,
                 response_capacity,
                 response_len);
+            if(ev1 && nak_status == DfcVirtualPiccStatusOk) {
+                memcpy(session->last_picc_block, response, *response_len);
+                session->last_picc_block_len = *response_len;
+            }
+            return nak_status;
         }
         if(session->pending_response_len == 0) return DfcVirtualPiccStatusProtocolError;
         DfcVirtualPiccStatus status = write_and_remember_iso_dep_response_block(

@@ -117,7 +117,7 @@ static bool opt_iso_file_id(DfcTextReader* p, const char* key, bool* present, ui
     uint8_t raw[2];
     dfc_text_hex_decode(&l, raw, 2);
     uint16_t v = (uint16_t)((raw[0] << 8) | raw[1]);
-    if(dfc_iso_file_id_is_reserved(v))
+    if(!dfc_credential_can_hold_iso_file_id(credential_of(p), v))
         return dfc_text_fail(p, l.number, "%s: %04X is reserved", key, v);
     *present = true;
     *value = v;
@@ -904,6 +904,22 @@ static bool parse_picc(DfcTextReader* p) {
     if(!dfc_text_opt_bool(p, "PICC Format Disabled", &c->picc_format_disabled)) return false;
 
     bool present = false;
+    size_t default_key_len = 0;
+    if(!dfc_text_opt_hex(
+           p,
+           "PICC Default Key",
+           c->picc_default_key,
+           sizeof(c->picc_default_key),
+           sizeof(c->picc_default_key),
+           &default_key_len,
+           &present))
+        return false;
+    if(present && default_key_len != sizeof(c->picc_default_key))
+        return dfc_text_fail(p, 0, "PICC Default Key: expected 25 octets");
+    // The factory default is all zero and has one spelling: no line.
+    if(present && !dfc_credential_has_default_key(c))
+        return dfc_text_fail(p, 0, "PICC Default Key: all zero, leave it out");
+    present = false;
     size_t ats_len = 0;
     if(!dfc_text_opt_hex(
            p, "PICC ATS", c->picc_ats, sizeof(c->picc_ats), U24_MAX, &ats_len, &present)) {
@@ -1390,6 +1406,8 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
     if(c->picc_random_id) dfc_text_put_bool(w, "PICC Random ID", true);
     if(c->picc_random_id_legacy) dfc_text_put_bool(w, "PICC Random ID Legacy Prefix", true);
     if(c->picc_format_disabled) dfc_text_put_bool(w, "PICC Format Disabled", true);
+    if(dfc_credential_has_default_key(c))
+        dfc_text_put_hex(w, "PICC Default Key", c->picc_default_key, sizeof(c->picc_default_key));
     if(c->picc_ats_len > 0) dfc_text_put_hex(w, "PICC ATS", c->picc_ats, c->picc_ats_len);
     if(c->picc_has_sak) dfc_text_put_hex(w, "PICC SAK", &c->picc_sak, 1);
     if(c->picc_has_atqa) dfc_text_put_hex(w, "PICC ATQA", c->picc_atqa, 2);

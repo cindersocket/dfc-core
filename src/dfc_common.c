@@ -77,6 +77,10 @@ size_t dfc_key_len_for_cipher(uint8_t cipher) {
     return 8;
 }
 
+size_t dfc_secure_messaging_crc_length(uint8_t cipher) {
+    return cipher == DFC_CMD_AUTHENTICATE_LEGACY ? 2 : 4;
+}
+
 size_t dfc_block_size_for_cipher(uint8_t cipher) {
     return cipher == DFC_CMD_AUTHENTICATE_AES ? 16 : 8;
 }

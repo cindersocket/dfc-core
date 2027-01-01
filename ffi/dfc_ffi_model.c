@@ -507,7 +507,8 @@ int32_t dfc_ffi_credential_add_application(
     uint32_t* index) {
     if(!credential || !a || a->df_name_len > 16 || a->num_keys > DFC_MAX_KEYS ||
        a->key_len > DFC_MAX_KEY_LEN ||
-       (a->has_iso_file_id && dfc_iso_file_id_is_reserved(a->iso_file_id))) {
+       (a->has_iso_file_id &&
+        !dfc_credential_can_hold_iso_file_id(&credential->model, a->iso_file_id))) {
         return DFC_FFI_INVALID_ARGUMENT;
     }
     if(a->num_key_sets >= DFC_KEY_SET_MINIMUM_COUNT) {
@@ -611,7 +612,9 @@ int32_t dfc_ffi_credential_add_file(
     DfcFfiCredential* credential,
     const DfcFfiFile* f,
     uint32_t* index) {
-    if(!credential || !f || (f->has_iso_file_id && dfc_iso_file_id_is_reserved(f->iso_file_id))) {
+    if(!credential || !f ||
+       (f->has_iso_file_id &&
+        !dfc_credential_can_hold_iso_file_id(&credential->model, f->iso_file_id))) {
         return DFC_FFI_INVALID_ARGUMENT;
     }
 #if !DFC_ENABLE_SDM

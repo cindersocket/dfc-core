@@ -64,6 +64,7 @@
 #define PICC_DAM              C(14)
 #define PICC_PREFERRED_AUTH   P(15)
 #define PICC_RANDOM_ID_LEGACY P(16)
+#define PICC_DEFAULT_KEY      P(17)
 
 // ProximityContents
 #define PROX_KEY       P(0)
@@ -465,6 +466,8 @@ static void body_picc(DfcTlvWriter* w, const void* p) {
         dfc_tlv_put_int(w, PICC_PREFERRED_AUTH, c->picc_preferred_auth_command);
     }
     if(c->picc_random_id_legacy) dfc_tlv_put_bool(w, PICC_RANDOM_ID_LEGACY, true);
+    if(dfc_credential_has_default_key(c))
+        dfc_tlv_put(w, PICC_DEFAULT_KEY, c->picc_default_key, sizeof(c->picc_default_key));
 }
 
 #if DFC_ENABLE_KEY_SETS
@@ -914,7 +917,7 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
         const DfcApplication* a = &c->apps[i];
         if(a->num_keys > DFC_MAX_KEYS) return DfcDerMalformed;
         if(a->iso_aid_len > 16) return DfcDerMalformed;
-        if(a->has_iso_file_id && dfc_iso_file_id_is_reserved(a->iso_file_id)) {
+        if(a->has_iso_file_id && !dfc_credential_can_hold_iso_file_id(c, a->iso_file_id)) {
             return DfcDerMalformed;
         }
         for(size_t j = i + 1; j < c->num_apps; j++) {
@@ -941,12 +944,7 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
             (f->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) == 0)) {
             return DfcDerMalformed;
         }
-#if DFC_ENABLE_SDM
-        if((f->comm_settings & DFC_SDM_ENABLED_MASK) != 0 &&
-           !dfc_file_sdm_flag_is_set(f, DfcSdmFlagEnabled)) {
-            return DfcDerMalformed;
-        }
-#endif
+        // A file created with the SDM bit has no SDM settings until they are written.
         if(f->type == FILE_TYPE_TMAC ?
                !dfc_transaction_mac_access_rights_are_valid(f->access_rights, key_count) :
                !dfc_access_rights_are_valid(f->access_rights, key_count)) {
@@ -975,10 +973,9 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
                f->state.value.current > f->state.value.upper_limit) {
                 return DfcDerMalformed;
             }
-            if(f->state.value.limited_credit > 3 ||
-               ((f->state.value.limited_credit & 0x01u) == 0 &&
-                f->state.value.limited_credit_value != 0) ||
-               f->state.value.limited_credit_value < 0) {
+            // A debit leaves a limit behind even when LimitedCredit is off (measured:
+            // hardware_genuine_ev1_2k_values.vec).
+            if(f->state.value.limited_credit > 3 || f->state.value.limited_credit_value < 0) {
                 return DfcDerMalformed;
             }
         } else if(f->type == FILE_TYPE_TMAC) {
@@ -1006,7 +1003,7 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
             if(f->type == FILE_TYPE_CYCLIC && f->state.record.max_records < 2)
                 return DfcDerMalformed;
         }
-        if(f->has_iso_file_id && dfc_iso_file_id_is_reserved(f->iso_file_id)) {
+        if(f->has_iso_file_id && !dfc_credential_can_hold_iso_file_id(c, f->iso_file_id)) {
             return DfcDerMalformed;
         }
 #if DFC_ENABLE_SDM
@@ -1539,7 +1536,7 @@ static DfcDerStatus
         uint8_t raw[2];
         if(!dfc_tlv_get_octets(fid, 2, raw)) return DfcDerMalformed;
         uint16_t v = (uint16_t)((raw[0] << 8) | raw[1]);
-        if(dfc_iso_file_id_is_reserved(v)) return DfcDerMalformed;
+        if(!dfc_credential_can_hold_iso_file_id(c, v)) return DfcDerMalformed;
         file->has_iso_file_id = true;
         file->iso_file_id = v;
     }
@@ -1877,7 +1874,8 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         PICC_VCARD,
         PICC_DAM,
         PICC_PREFERRED_AUTH,
-        PICC_RANDOM_ID_LEGACY};
+        PICC_RANDOM_ID_LEGACY,
+        PICC_DEFAULT_KEY};
     const uint8_t* picc = dfc_tlv_find(&cf, CRED_PICC);
     DfcTlvFields pf;
     if(!picc || !dfc_tlv_fields(dfc_tlv_body(picc), porder, TAG_COUNT(porder), &pf)) {
@@ -1920,6 +1918,14 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
     if(!dfc_tlv_get_default_false(&pf, PICC_FORMAT_DIS, &credential->picc_format_disabled)) {
         return DfcDerMalformed;
     }
+    const uint8_t* default_key = dfc_tlv_find(&pf, PICC_DEFAULT_KEY);
+    // The factory default is all zero and has one spelling: no field.
+    if(default_key &&
+       (version < 8 ||
+        !dfc_tlv_get_octets(
+            default_key, sizeof(credential->picc_default_key), credential->picc_default_key) ||
+        !dfc_credential_has_default_key(credential)))
+        return DfcDerMalformed;
     const uint8_t* ats = dfc_tlv_find(&pf, PICC_ATS);
     if(ats) {
         DfcTlvSlice ats_body = dfc_tlv_body(ats);
@@ -2017,7 +2023,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
             uint8_t raw[2];
             if(!dfc_tlv_get_octets(afid, 2, raw)) return DfcDerMalformed;
             uint16_t v = (uint16_t)((raw[0] << 8) | raw[1]);
-            if(dfc_iso_file_id_is_reserved(v)) return DfcDerMalformed;
+            if(!dfc_credential_can_hold_iso_file_id(credential, v)) return DfcDerMalformed;
             app->has_iso_file_id = true;
             app->iso_file_id = v;
         }

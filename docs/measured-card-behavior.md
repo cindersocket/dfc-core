@@ -165,7 +165,7 @@ CreateValueFile, each with an unusual communication byte, then GetFileSettings.
 ## What an EV1 does differently
 
 Vectors: `tests/vectors/desfire/v7/hardware/hardware_genuine_ev1_2k_*.vec`, about
-13,000 exchanges with one genuine DESFire EV1 2K.
+35,000 exchanges with one genuine DESFire EV1 2K.
 
 - **Memory:** a 2K card has 2304 octets, counted in blocks of 32. FreeMem, the
   size of each structure and the slots that deleted files leave behind are in
@@ -178,6 +178,27 @@ Vectors: `tests/vectors/desfire/v7/hardware/hardware_genuine_ev1_2k_*.vec`, abou
   is `6A 86`. An older capture of an EV1 4K has three commands without `Le` that
   succeed. They were written down from a PC/SC reader, so that vector is no
   longer replayed; `ev1_issued-credential-surface.vec` has the complete commands.
+- **Length of a command:** a wrapped command carries at most 54 octets of data. A
+  longer one is `91 7E`. An unwrapped one of more than 60 octets is `67 00`.
+- **Blocks:** it ignores an I-block that does not carry the number it expects,
+  answers an empty one with `67 00`, and halts on anything but RATS after
+  selection. See the comment on the block layer in `src/dfc_virtual_picc.c`.
+- **Errors end an ISO or AES login.** A D40 login outlives most of them.
+- **Free access:** GetValue is free, and in plain, when bit 1 of the options is set.
+  Settings that anyone may change are taken in plain only.
+- **ISO login:** EXTERNAL AUTHENTICATE with a key number from the number of keys up
+  to 13 succeeds whatever it is sent, but INTERNAL AUTHENTICATE is then `6D 00`.
+- **ISO files:** READ BINARY never warns about the end of a file (`62 82`): it
+  returns what there is, and an offset past the end is `69 85`. READ RECORD on a
+  data file answers `6F 00` and the file is gone.
+- **ISO identifiers:** any value is taken for a file or an application, the
+  reserved ones included. An application can only be selected from card level, and
+  only when it may be listed.
+- **SetConfiguration:** option 0 (format and random UID), 1 (the key new
+  applications start with) and 2 (the ATS, which must end in `80`).
+- **Time extensions:** the card asks for more time after some blocks, and very
+  often after failed logins. `hardware_genuine_ev1_2k_time_extensions.vec` records
+  it; the emulator answers at once and never asks.
 - **Debit by zero** counts as a debit: committing it clears the limited credit.
 - **No EV2 commands:** creating a Transaction MAC file is `1C`.
 

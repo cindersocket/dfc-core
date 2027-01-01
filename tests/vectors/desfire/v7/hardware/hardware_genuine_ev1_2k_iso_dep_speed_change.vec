@@ -1,0 +1,34 @@
+# PPS asks for 212 kbit/s and more. The card agrees and changes speed; the reader stays
+# at 106 kbit/s, so nothing it sends afterwards is understood.
+# Not replayed: a vector has no speed, and the emulator only agrees to the one in use.
+name: physical EV1 2K, a speed change the reader does not follow
+case-id: hardware-genuine-ev1-2k-iso-dep-speed-change
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV1 2K, 2026-12-28
+replayable: false
+requires: ev1
+uid: 046D47CA677680
+picc-generation: EV1
+picc-storage: 2048
+picc-software-version: 04010101041605
+picc-key-settings-1: 01
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+picc-ats: 067577810280
+
+scan
+frame-exchange E080 => 067577810280
+frame-exchange D0110F => D0
+expect-error protocol-error frame-exchange 02906E000000
+expect-error protocol-error frame-exchange 03906E000000
+scan
+frame-exchange E080 => 067577810280
+frame-exchange D01104 => D0
+expect-error protocol-error frame-exchange 02906E000000
+expect-error protocol-error frame-exchange 03906E000000
+scan
+frame-exchange E080 => 067577810280
+frame-exchange D01101 => D0
+expect-error protocol-error frame-exchange 02906E000000
+expect-error protocol-error frame-exchange 03906E000000

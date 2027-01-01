@@ -60,17 +60,18 @@ void dfc_tlv_put_constructed(DfcTlvWriter* w, uint8_t tag, DfcTlvBody fn, const 
 
 #if DFC_ENABLE_DER_DECODER
 
-#define DFC_TLV_FIELDS_MAX 17
+#define DFC_TLV_FIELDS_MAX   18
+#define DFC_TLV_FIELD_ABSENT UINT16_MAX // An offset no field can have
 
 typedef struct {
     const uint8_t* base;
     const uint8_t* order;
-    uint32_t present;
     uint16_t encoded_offset[DFC_TLV_FIELDS_MAX];
     uint8_t count;
 } DfcTlvFields;
 
-_Static_assert(DFC_DER_MAX_SIZE <= UINT16_MAX, "DER offsets must fit uint16_t");
+// A field takes two octets or more, so its offset stays below the marker.
+_Static_assert(DFC_DER_MAX_SIZE <= DFC_TLV_FIELD_ABSENT, "DER offsets must fit uint16_t");
 
 #if DFC_BUILD_ROLE == DFC_ROLE_TARGET && SIZE_MAX == UINT32_MAX
 _Static_assert(sizeof(DfcTlvFields) <= 48, "DER field index must remain stack-bounded");

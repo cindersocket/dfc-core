@@ -140,8 +140,6 @@ static inline bool dfc_command_uses_iso_dep_response_chaining(uint8_t command) {
 #define DFC_ISO7816_SW_WRONG_LE_LO            0x00
 #define DFC_ISO7816_SW_NO_DIAGNOSTIC_HI       0x6F
 #define DFC_ISO7816_SW_NO_DIAGNOSTIC_LO       0x00
-#define DFC_ISO7816_SW_EOF_BEFORE_LE_HI       0x62
-#define DFC_ISO7816_SW_EOF_BEFORE_LE_LO       0x82
 #define DFC_ISO7816_SELECT_PATH_FROM_MF       0x08
 #define DFC_ISO7816_SELECT_PATH_FROM_DF       0x09
 #define DFC_ISO7816_STATUS_WORD_LENGTH        2
@@ -271,8 +269,11 @@ static inline void dfc_write_uint32_le(uint8_t output[4], uint32_t value) {
 // Under secure messaging a frame carries the whole cipher blocks that fit.
 #define DFC_EV1_MAX_FRAME_PAYLOAD        59
 // Octets one wrapped command may carry. A genuine EV1 refuses a wrapped command
-// of more than 60 octets, header and Le included, with 917E.
+// of more than 60 octets, header and Le included, with 917E
+// (hardware_genuine_ev1_2k_long_commands.vec).
 #define DFC_EV1_MAX_WRAPPED_DATA         54
+// Value file option: GetValue needs no right (EV1 only).
+#define DFC_VALUE_OPTION_FREE_READ       0x02
 #define DFC_EV3_MAX_RESPONSE_PAYLOAD     58
 #define DFC_EV3_ISO_FIDS_PER_FRAME       27
 #define DFC_ISO_FID_SIZE                 2
@@ -491,6 +492,8 @@ uint8_t dfc_key_type_for_set_type(uint8_t type);
 #define DFC_EV2_MAC_LABEL_LOW                       0xA5
 #define DFC_CONFIGURATION_APPLICATION_CAPABILITIES  0x05
 #define DFC_CONFIGURATION_USER_ATS                  0x02
+#define DFC_CONFIGURATION_DEFAULT_KEY               0x01
+#define DFC_DEFAULT_KEY_LENGTH                      (DFC_MAX_KEY_LEN + 1) // With its version
 #define DFC_CONFIGURATION_SECURE_MESSAGING          0x04
 #define DFC_CONFIGURATION_CARD_OR_APPLICATION       0x00
 #define DFC_CONFIGURATION_DISABLE_FORMAT            0x01
@@ -530,6 +533,8 @@ uint8_t dfc_key_type_for_set_type(uint8_t type);
 
 size_t dfc_key_len_for_cipher(uint8_t cipher);
 size_t dfc_block_size_for_cipher(uint8_t cipher);
+// The checksum inside enciphered data: CRC16 in a D40 session, CRC32 in others.
+size_t dfc_secure_messaging_crc_length(uint8_t cipher);
 
 bool dfc_desfire_uid_is_detectable(const uint8_t* uid, size_t uid_len);
 const char* dfc_authentication_mode_to_string(uint8_t auth_command);

@@ -1447,6 +1447,12 @@ static bool run_vector(const char* path) {
             continue;
         }
 
+        // Whatever state a card can be brought into has to be one that can be saved.
+        if(dfc_credential_validate_model(&credential) == DfcModelMalformed) {
+            fail(&st, "the state before this step cannot be saved");
+            break;
+        }
+
         bool is_status = strcmp(verb, "status") == 0;
         bool is_exchange = strcmp(verb, "exchange") == 0;
         bool is_frame = strcmp(verb, "frame-exchange") == 0;

@@ -229,9 +229,14 @@ void dfc_emulator_command_get_value(
     // batch): GetValue works with any one of the Read, Write or Read&Write rights. When none
     // is satisfied, the answer is "authenticate" (AE) if a key could still satisfy one of
     // them, and "denied" (9D) when none can.
-    if(!(dfc_emulator_command_file_allows_read(file, emulator) ||
-         dfc_emulator_command_file_allows_write(file, emulator) ||
-         dfc_emulator_command_file_allows_read_write(file, emulator))) {
+    // On an EV1 bit 1 of the value file's options lets anyone read the value, and
+    // unprotected (hardware_genuine_ev1_2k_protected_transfers.vec). An EV3 has no such
+    // bypass (hardware_physical_ev3_2k_value_record_transaction_boundaries.vec).
+    const bool free_value = emulator->credential->card.generation == DfcGenerationEv1 &&
+                            (file->state.value.limited_credit & DFC_VALUE_OPTION_FREE_READ) != 0;
+    if(!free_value && !(dfc_emulator_command_file_allows_read(file, emulator) ||
+                        dfc_emulator_command_file_allows_write(file, emulator) ||
+                        dfc_emulator_command_file_allows_read_write(file, emulator))) {
         dfc_bytebuf_append_byte(tx_buffer, value_refusal_status(file, true, true, true));
         return;
     }
@@ -251,8 +256,9 @@ void dfc_emulator_command_get_value(
     }
 #endif
 
-    uint8_t comm = dfc_emulator_file_effective_comm_settings_for_rights(
-        emulator, file, true, true, true, file->comm_settings);
+    uint8_t comm = free_value ? DFC_COMM_PLAIN :
+                                dfc_emulator_file_effective_comm_settings_for_rights(
+                                    emulator, file, true, true, true, file->comm_settings);
     bool ev1_sm = dfc_emulator_native_authentication_active(emulator) &&
                   dfc_secure_messaging_applies_ev1(emulator->secure_messaging, DFC_CMD_GET_VALUE);
 
@@ -335,6 +341,25 @@ void dfc_emulator_command_value_delta(
     const uint8_t* body = apdu + 1;
     size_t body_len = apdu_len - 1;
     int32_t amount = 0;
+
+    // Measured on a genuine EV1 (hardware_genuine_ev1_2k_protected_transfers.vec): the
+    // length is compared with the one the protection asks for before anything else.
+    if(emulator->credential->card.generation == DfcGenerationEv1 &&
+       dfc_emulator_native_authentication_active(emulator)) {
+        const uint8_t cipher = emulator->secure_messaging->cipher;
+        const uint8_t comm = dfc_emulator_file_effective_comm_settings_for_rights(
+            emulator, file, debit, !plain_credit, true, file->comm_settings);
+        const size_t protected_len =
+            comm == DFC_COMM_PLAIN ? 4 :
+            comm == DFC_COMM_MAC   ? 4 + (cipher == DFC_CMD_AUTHENTICATE_LEGACY ?
+                                              DFC_SM_LEGACY_MAC_LENGTH :
+                                              DFC_WIRE_MAC_LENGTH) :
+                                     dfc_block_size_for_cipher(cipher);
+        if(body_len != 1 + protected_len) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
+            return;
+        }
+    }
 
     if(dfc_emulator_native_authentication_active(emulator) &&
        dfc_secure_messaging_applies_ev1(emulator->secure_messaging, cmd)) {

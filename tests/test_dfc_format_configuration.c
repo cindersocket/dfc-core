@@ -48,6 +48,75 @@ static MunitResult test_disabled_round_trips(const MunitParameter params[], void
     return MUNIT_OK;
 }
 
+static size_t find_bytes(const uint8_t* data, size_t length, const uint8_t* part, size_t size) {
+    for(size_t i = 0; i + size <= length; i++)
+        if(memcmp(data + i, part, size) == 0) return i;
+    return SIZE_MAX;
+}
+
+static MunitResult test_default_key_round_trips(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static DfcCredential credential, decoded;
+    static uint8_t der[DFC_DER_MAX_SIZE];
+    static char text[DFC_TEXT_MAX_SIZE];
+    size_t der_len = 0, text_len = 0;
+    dfc_credential_clear(&credential);
+    credential.uid_len = DFC_DESFIRE_UID_LEN;
+    memcpy(credential.uid, "\x04\x22\x33\x44\x55\x66\x77", credential.uid_len);
+    credential.card.generation = DfcGenerationEv1;
+    credential.card.storage = 2048;
+    credential.card.uid_provenance = DfcUidProvenanceReal;
+    credential.picc_key_settings_1 = 0x0F;
+    credential.picc_key_settings_2 = 1;
+    munit_assert_true(dfc_credential_keys_resize(&credential, NULL, 1, 16));
+
+    // The factory default is not written at all.
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    // An EV1 always takes the ISO login for its own key, also after it was saved.
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+    munit_assert_true(dfc_credential_picc_auth_commands(&decoded) & DFC_AUTH_COMMAND_ISO7816);
+    const size_t plain_len = der_len;
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    munit_assert_null(strstr(text, "Default Key"));
+
+    for(size_t i = 0; i < sizeof(credential.picc_default_key); i++)
+        credential.picc_default_key[i] = (uint8_t)(i + 1);
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    munit_assert_size(der_len, >=, plain_len + 2 + sizeof(credential.picc_default_key));
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+    munit_assert_memory_equal(
+        sizeof(decoded.picc_default_key), decoded.picc_default_key, credential.picc_default_key);
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    char* line = strstr(text, "PICC Default Key: 01 02 03");
+    munit_assert_not_null(line);
+    DfcTextError detail = {0};
+    munit_assert_int(dfc_text_parse(&decoded, text, text_len, &detail), ==, DfcTextOk);
+    munit_assert_memory_equal(
+        sizeof(decoded.picc_default_key), decoded.picc_default_key, credential.picc_default_key);
+
+    // Spelling out the factory default is refused in both encodings.
+    const size_t at =
+        find_bytes(der, der_len, credential.picc_default_key, sizeof(credential.picc_default_key));
+    munit_assert_size(at, !=, SIZE_MAX);
+    munit_assert_uint8(der[at - 2], ==, 0x91);
+    memset(der + at, 0, sizeof(credential.picc_default_key));
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+    line += strlen("PICC Default Key: ");
+    for(size_t i = 0; i < sizeof(credential.picc_default_key); i++)
+        memcpy(line + 3 * i, "00", 2);
+    munit_assert_int(dfc_text_parse(&decoded, text, text_len, &detail), !=, DfcTextOk);
+
+    // The field is new in version 8.
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    const uint8_t version[] = {0x80, 0x01, DFC_FORMAT_VERSION};
+    const size_t version_at = find_bytes(der, der_len, version, sizeof(version));
+    munit_assert_size(version_at, <, 8);
+    der[version_at + 2] = 7;
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+    return MUNIT_OK;
+}
+
 static uint8_t send_configuration(Link* link, uint8_t value, uint8_t comm_mode) {
     DfcCommand command;
     DfcReaderExchange exchange;
@@ -648,6 +717,44 @@ static MunitResult test_ev3_user_ats_validation(const MunitParameter params[], v
     return MUNIT_OK;
 }
 
+// What a genuine EV1 takes, and what a new application gets from it.
+static MunitResult test_ev1_options(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static Link link;
+    open_authenticated_picc(&link, DfcGenerationEv1);
+    munit_assert_uint8(
+        send_configuration(&link, 0x04, DFC_COMM_ENCIPHERED), ==, DFC_STATUS_PARAMETER_ERROR);
+    munit_assert_false(link.credential.picc_format_disabled);
+
+    open_authenticated_picc(&link, DfcGenerationEv1);
+    uint8_t key[DFC_DEFAULT_KEY_LENGTH];
+    for(size_t i = 0; i < sizeof(key); i++)
+        key[i] = (uint8_t)(0x40 + i);
+    DfcCommand command;
+    DfcReaderExchange exchange;
+    munit_assert_int(
+        dfc_command_set_configuration(&command, DFC_CONFIGURATION_DEFAULT_KEY, key, sizeof(key)),
+        ==,
+        DfcCommandOk);
+    munit_assert_int(link_send(&link, &command, DFC_COMM_ENCIPHERED, &exchange), ==, DfcReaderOk);
+    munit_assert_memory_equal(sizeof(key), link.credential.picc_default_key, key);
+
+    const uint8_t aid[] = {0x07, 0x00, 0x00};
+    DfcApplication* app = dfc_credential_create_application_desfire_order(
+        &link.credential, aid, 0x0F, DFC_KEY_TYPE_AES | 2);
+    munit_assert_not_null(app);
+    dfc_credential_apply_default_key(&link.credential, app);
+    munit_assert_memory_equal(
+        DFC_AES_KEY_LENGTH, dfc_credential_key(&link.credential, app, 1), key);
+    munit_assert_uint8(app->key_versions[1], ==, key[DFC_MAX_KEY_LEN]);
+
+    munit_assert_uint8(send_configuration(&link, 0x03, DFC_COMM_ENCIPHERED), ==, DFC_STATUS_OK);
+    munit_assert_true(link.credential.picc_format_disabled);
+    munit_assert_true(link.credential.picc_random_id);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
     {"/disabled-round-trips", test_disabled_round_trips, NULL, NULL, 0, NULL},
     {"/authenticated-disable", test_authenticated_disable, NULL, NULL, 0, NULL},
@@ -721,6 +828,8 @@ static MunitTest tests[] = {
      NULL,
      0,
      NULL},
+    {"/default-key-round-trips", test_default_key_round_trips, NULL, NULL, 0, NULL},
+    {"/ev1-options", test_ev1_options, NULL, NULL, 0, NULL},
     {"/corrupt-full-command-is-atomic", test_corrupt_full_command_is_atomic, NULL, NULL, 0, NULL},
     {NULL, NULL, NULL, NULL, 0, NULL},
 };

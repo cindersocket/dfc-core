@@ -1,7 +1,8 @@
 # DFC credential schema, version 8: MIFARE cards
 
 This lists the fields of every card but DESFire, whose fields are in the
-[v7 schema](credential-schema-v7.md). The [format guide](credential-format-v8.md)
+[v7 schema](credential-schema-v7.md), with one
+[addition](credential-format-v8.md#desfire-cards). The [format guide](credential-format-v8.md)
 explains the card type and extensions. The [examples](../examples/credentials/README.md)
 hold a pair for each card.
 

@@ -43,7 +43,7 @@ uint16_t dfc_crc16_iso14443_extend(uint16_t crc, const uint8_t* data, size_t len
 }
 
 uint16_t dfc_crc16_iso14443(const uint8_t* data, size_t length) {
-    return dfc_crc16_iso14443_extend(0x6363, data, length);
+    return dfc_crc16_iso14443_extend(DFC_CRC16_INITIAL, data, length);
 }
 
 uint32_t dfc_crc32_extend(uint32_t crc, const uint8_t* data, size_t length) {
@@ -63,7 +63,7 @@ uint32_t dfc_crc32_extend(uint32_t crc, const uint8_t* data, size_t length) {
 }
 
 uint32_t dfc_crc32(const uint8_t* data, size_t length) {
-    return dfc_crc32_extend(0xFFFFFFFFu, data, length);
+    return dfc_crc32_extend(DFC_CRC32_INITIAL, data, length);
 }
 
 void dfc_rotate_left(uint8_t* buffer, size_t len) {
