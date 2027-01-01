@@ -272,7 +272,8 @@
         "kind": "physical",
         "vectors": [
           "v4/emulator/hardware_genuine_ev3_4k_transactions.vec",
-          "v6/hardware/hardware_physical_ev3_2k_iso_write_transaction.vec"
+          "v6/hardware/hardware_physical_ev3_2k_iso_write_transaction.vec",
+          "v7/hardware/hardware_physical_ev3_2k_two_app_transaction.vec"
         ]
       }
     },
@@ -342,7 +343,19 @@
       "evidence": {
         "kind": "physical",
         "vectors": [
-          "v4/emulator/hardware_genuine_ev3_4k_delegated-application-lifecycle.vec"
+          "v4/emulator/hardware_genuine_ev3_4k_delegated-application-lifecycle.vec",
+          "v7/hardware/hardware_physical_ev3_2k_delegated_same_aid_replacement.vec"
+        ]
+      }
+    },
+    {
+      "id": "additional-access-rights",
+      "family": "data-files",
+      "description": "Additional access-right set limits, updates, and retrieval.",
+      "evidence": {
+        "kind": "physical",
+        "vectors": [
+          "v7/hardware/hardware_physical_ev3_2k_additional_access_rights.vec"
         ]
       }
     },
@@ -643,6 +656,24 @@
       "function": "dfc_virtual_picc.c:stage_pending_command",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_virtual_picc.c",
+      "function": "dfc_virtual_picc.c:handle_native_exchange",
+      "category": "fault-only",
+      "rationale": "Allocation-failure atomicity before native dispatch is deterministic fault injection; a card transcript cannot force host allocation failure."
+    },
+    {
+      "file": "dfc_virtual_picc.c",
+      "function": "dfc_virtual_picc.c:pending_command_is_valid",
+      "category": "fault-only",
+      "rationale": "Corrupt retry-owner combinations are deterministic state-invariant tests and cannot be produced by a valid card exchange."
+    },
+    {
+      "file": "dfc_virtual_picc.c",
+      "function": "dfc_virtual_picc.c:prepare_pending_command",
+      "category": "fault-only",
+      "rationale": "Dynamic retry allocation boundaries and failures are deterministic host fault tests; physical vectors cover the successful request-reassembly owner."
     },
     {
       "file": "dfc_sdm.c",

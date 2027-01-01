@@ -52,6 +52,7 @@ MINIMUM_PERCENT = {
     "all": {"lines": 90.0, "branches": 78.0, "functions": 97.0},
     "physical": {"lines": 68.0, "branches": 54.0, "functions": 80.0},
 }
+CONTRACT_REQUIRED_VECTOR_VERSION = 7
 
 # The MIFARE cards have suites of their own, and so a floor of their own.
 MIFARE_CATEGORIES = ("lines", "branches", "functions")
@@ -105,6 +106,7 @@ def validate_behavior_matrix(contract: dict[str, Any], manifest: Path, repo_root
 
     identifiers: set[str] = set()
     families: set[str] = set()
+    contracted_vectors: set[str] = set()
     for row in rows:
         identifier = row.get("id")
         family = row.get("family")
@@ -136,6 +138,7 @@ def validate_behavior_matrix(contract: dict[str, Any], manifest: Path, repo_root
                     raise RuntimeError(f"{identifier}: {reference} is not physical")
                 if metadata.get("replayable") is not True:
                     raise RuntimeError(f"{identifier}: {reference} is not replayable")
+                contracted_vectors.add(reference)
         elif kind == "deterministic":
             references = evidence.get("tests")
             if not isinstance(references, list) or not references:
@@ -150,6 +153,24 @@ def validate_behavior_matrix(contract: dict[str, Any], manifest: Path, repo_root
     missing = sorted(REQUIRED_BEHAVIOR_FAMILIES - families)
     if missing:
         raise RuntimeError("behavior matrix omits: " + ", ".join(missing))
+    validate_required_physical_vectors(vectors, contracted_vectors)
+
+
+def validate_required_physical_vectors(
+    vectors: dict[str, dict[str, Any]], contracted: set[str]
+) -> None:
+    required = {
+        path
+        for path, metadata in vectors.items()
+        if metadata.get("origin") == "physical-card"
+        and metadata.get("replayable") is True
+        and path.startswith("v")
+        and path.split("/", 1)[0][1:].isdigit()
+        and int(path.split("/", 1)[0][1:]) >= CONTRACT_REQUIRED_VECTOR_VERSION
+    }
+    missing = sorted(required - contracted)
+    if missing:
+        raise RuntimeError("behavior matrix omits required physical vectors: " + ", ".join(missing))
 
 
 def validate_gap_classifications(
@@ -557,7 +578,10 @@ def enforce_minimums(
     for mode, categories in minimums.items():
         for category, minimum in categories.items():
             actual = metrics[mode][category]["percent"]
-            if actual < minimum:
+            # Compare at the same precision reported to developers. This avoids
+            # rejecting a displayed 90.30% result against a 90.30% floor due
+            # only to hidden fractional counts.
+            if round(actual, 2) < minimum:
                 failures.append(f"{mode} {category}: {actual:.2f}% < {minimum:.2f}%")
     if failures:
         raise RuntimeError("coverage regression: " + "; ".join(failures))

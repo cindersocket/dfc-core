@@ -32,6 +32,18 @@ class NativeCoverageTests(unittest.TestCase):
             COVERAGE.REQUIRED_BEHAVIOR_FAMILIES,
         )
 
+    def test_new_physical_vectors_must_be_contracted(self) -> None:
+        vectors = {
+            "v6/hardware/legacy.vec": {"origin": "physical-card", "replayable": True},
+            "v7/hardware/required.vec": {"origin": "physical-card", "replayable": True},
+            "v7/synthetic/modeled.vec": {"origin": "synthetic", "replayable": True},
+        }
+
+        with self.assertRaisesRegex(RuntimeError, "required physical vectors.*required.vec"):
+            COVERAGE.validate_required_physical_vectors(vectors, set())
+
+        COVERAGE.validate_required_physical_vectors(vectors, {"v7/hardware/required.vec"})
+
     def test_coverage_history_cannot_lower_a_floor(self) -> None:
         contract = {
             "coverage_history": [
@@ -279,6 +291,19 @@ class NativeCoverageTests(unittest.TestCase):
 
         metrics["physical"]["branches"]["percent"] -= 0.01
         with self.assertRaisesRegex(RuntimeError, "physical branches"):
+            COVERAGE.enforce_minimums(metrics)
+
+    def test_coverage_minimums_use_reported_precision(self) -> None:
+        metrics = {
+            mode: {category: {"percent": minimum} for category, minimum in categories.items()}
+            for mode, categories in COVERAGE.MINIMUM_PERCENT.items()
+        }
+        metrics["all"]["lines"]["percent"] = 89.999
+
+        COVERAGE.enforce_minimums(metrics)
+
+        metrics["all"]["lines"]["percent"] = 89.994
+        with self.assertRaisesRegex(RuntimeError, "all lines"):
             COVERAGE.enforce_minimums(metrics)
 
     def test_public_script_uses_an_isolated_copy(self) -> None:
