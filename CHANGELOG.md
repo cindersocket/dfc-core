@@ -75,11 +75,14 @@
   octets, and 256 is the usual size.
 - Follow a genuine EV3 8K in Secure Dynamic Messaging: which settings it refuses and in what
   order, which reads count, where a frame ends early so that a mirror stays whole, what goes
-  into the keys, and enciphered card data without a UID. 15 new recordings of that card
+  into the keys, and enciphered card data without a UID. 17 new recordings of that card
   are replayed.
 - Keep the version and quota of a delegated slot after its application is deleted, as the
   cards do, and store them in the new optional field `PICC Delegated Empty Slots`. The
   delegated key can now delete such an application.
+- Reserve the whole quota of a delegated application on the card, count its files against that
+  quota as an EV3 8K does, and refuse with `0E` what no longer fits or a quota too small for
+  the application itself. The free blocks did not change before.
 - Follow the EV3 8K in who may change key sets and how those commands are checked in each kind
   of login, in the length check of CommitReaderID, and in ISO file commands inside a login. A
   transaction MAC file now reads as its last counter and MAC; the MAC was never stored.

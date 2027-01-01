@@ -205,7 +205,9 @@ static size_t card_nonvolatile_capacity_bytes(const DfcCard* card) {
  * keys. An EV1 keeps 48 octets beside them. A newer card keeps four octets for each
  * key and twenty more in blocks of their own, does so for every key set, and spends
  * one more block on having sets. A backup file holds its data twice, and a record
- * file has one block of its own.
+ * file has one block of its own. A delegated application takes its whole quota when it
+ * is created, and its files are counted against that quota in the same way
+ * (hardware_physical_ev3_8k_delegated_quota.vec).
  */
 #define MEMORY_BLOCK                 32u
 #define EV1_APPLICATIONS_PER_BLOCK   4u
@@ -265,13 +267,33 @@ static size_t application_directory_bytes(const DfcCredential* credential, size_
     return whole_blocks(slots, ev1 ? EV1_APPLICATIONS_PER_BLOCK : 1);
 }
 
+static bool is_delegated(const DfcCredential* credential, size_t app_index) {
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    return app_index < credential->num_apps && credential->apps[app_index].delegated;
+#else
+    (void)credential;
+    (void)app_index;
+    return false;
+#endif
+}
+
 static size_t block_memory_use(const DfcCredential* credential) {
-    size_t used = application_directory_bytes(credential, credential->num_apps);
+    size_t ordinary = 0;
+    size_t used = 0;
     for(size_t i = 0; i < credential->num_apps; i++) {
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+        if(credential->apps[i].delegated) {
+            used += credential->apps[i].delegated_quota_limit * (size_t)MEMORY_BLOCK;
+            continue;
+        }
+#endif
+        ordinary++;
         used += block_application_bytes(credential->card.generation, &credential->apps[i]) +
                 whole_blocks(dfc_credential_count_files_in_app(credential, i), FILES_PER_BLOCK);
     }
+    used += application_directory_bytes(credential, ordinary);
     for(size_t i = 0; i < credential->num_files; i++) {
+        if(is_delegated(credential, credential->files[i].app_index)) continue;
         size_t bytes = block_file_bytes(&credential->files[i]);
         if(bytes > SIZE_MAX - used) return SIZE_MAX;
         used += bytes;
@@ -324,7 +346,34 @@ static bool has_nonvolatile_memory_capacity(DfcEmulator* emulator, size_t alloca
     update_nonvolatile_memory_high_water(emulator);
     size_t used = emulator->credential->card.nonvolatile_memory_high_water;
     size_t capacity = card_nonvolatile_capacity_bytes(&emulator->credential->card);
-    return used <= capacity && allocation <= capacity - used;
+    return allocation == 0 || (used <= capacity && allocation <= capacity - used);
+}
+
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+bool dfc_emulator_command_has_free_blocks(DfcEmulator* emulator, uint16_t blocks) {
+    return has_nonvolatile_memory_capacity(emulator, blocks * (size_t)MEMORY_BLOCK);
+}
+
+void dfc_emulator_command_charge_blocks(
+    DfcEmulator* emulator,
+    uint32_t used_before,
+    uint16_t blocks) {
+    charge_memory(emulator, used_before, blocks * (size_t)MEMORY_BLOCK);
+}
+#endif
+
+// Takes what a new file needs from its application's quota or from the card.
+static void charge_new_file(DfcEmulator* emulator, size_t app_index, size_t bytes) {
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    DfcApplication* app = &emulator->credential->apps[app_index];
+    if(app->delegated) {
+        app->delegated_free_blocks = (uint16_t)(app->delegated_free_blocks - bytes / MEMORY_BLOCK);
+        return;
+    }
+#else
+    (void)app_index;
+#endif
+    charge_memory(emulator, emulator->credential->card.nonvolatile_memory_high_water, bytes);
 }
 
 void dfc_emulator_command_free_mem(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
@@ -493,6 +542,7 @@ void dfc_emulator_command_format_picc(
         format_selected_application(emulator);
         uint16_t overhead = dfc_emulator_command_delegated_application_overhead_blocks(
             (uint8_t)app->num_keys, app->key_len);
+        app->file_slots = 0;
         app->delegated_free_blocks =
             app->delegated_quota_limit >= overhead ? app->delegated_quota_limit - overhead : 0;
         dfc_credential_mark_dirty(emulator->credential);
@@ -1730,11 +1780,27 @@ static bool new_file_allocation_is_available(
         dfc_credential_count_files_in_app(credential, emulator->selected_app_index);
     const size_t allocation =
         new_file_bytes(credential, emulator->selected_app_index, candidate, files, &slots);
-    if(allocation == SIZE_MAX || !has_nonvolatile_memory_capacity(emulator, allocation)) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
-        return false;
-    }
-    return true;
+    bool fits = allocation != SIZE_MAX;
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    if(is_delegated(credential, emulator->selected_app_index))
+        fits = fits && allocation / MEMORY_BLOCK <=
+                           credential->apps[emulator->selected_app_index].delegated_free_blocks;
+    else
+#endif
+        fits = fits && has_nonvolatile_memory_capacity(emulator, allocation);
+    if(!fits) dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
+    return fits;
+}
+
+// Counts a file that was just added to the selected application.
+static void account_created_file(DfcEmulator* emulator, const DfcFile* file) {
+    DfcCredential* credential = emulator->credential;
+    const size_t app_index = emulator->selected_app_index;
+    size_t slots;
+    const size_t files = dfc_credential_count_files_in_app(credential, app_index);
+    const size_t bytes = new_file_bytes(credential, app_index, file, files - 1, &slots);
+    credential->apps[app_index].file_slots = (uint8_t)slots;
+    charge_new_file(emulator, app_index, bytes);
 }
 
 static void publish_created_file(DfcEmulator* emulator, DfcFile* file, DfcByteBuf* tx_buffer) {
@@ -1747,12 +1813,7 @@ static void publish_created_file(DfcEmulator* emulator, DfcFile* file, DfcByteBu
     }
     dfc_emulator_transaction_snapshot_note_persistent_change(emulator);
     // The capacity check has already brought the stored count up to date.
-    const size_t app_index = emulator->selected_app_index;
-    size_t slots;
-    const size_t files = dfc_credential_count_files_in_app(credential, app_index);
-    const size_t bytes = new_file_bytes(credential, app_index, file, files - 1, &slots);
-    credential->apps[app_index].file_slots = (uint8_t)slots;
-    charge_memory(emulator, credential->card.nonvolatile_memory_high_water, bytes);
+    account_created_file(emulator, file);
     dfc_credential_mark_dirty(credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
 }
@@ -2193,7 +2254,7 @@ void dfc_emulator_command_create_transaction_mac_file(
     file->contents_complete = true;
     memcpy(file->state.transaction_mac.key, buffer + 6, DFC_AES_KEY_LENGTH);
     file->state.transaction_mac.key_version = buffer[6 + DFC_AES_KEY_LENGTH];
-    update_nonvolatile_memory_high_water(emulator);
+    account_created_file(emulator, file);
     dfc_credential_mark_dirty(emulator->credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
 cleanup:

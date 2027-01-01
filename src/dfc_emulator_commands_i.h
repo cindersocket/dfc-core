@@ -109,6 +109,13 @@ uint8_t dfc_emulator_command_file_read_write_refusal_status(const DfcFile* file)
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
 uint16_t
     dfc_emulator_command_delegated_application_overhead_blocks(uint8_t num_keys, size_t key_length);
+// Whether the card has this many blocks of memory left. Also brings the stored count of used
+// memory up to date.
+bool dfc_emulator_command_has_free_blocks(DfcEmulator* emulator, uint16_t blocks);
+void dfc_emulator_command_charge_blocks(
+    DfcEmulator* emulator,
+    uint32_t used_before,
+    uint16_t blocks);
 #endif
 void dfc_emulator_command_apply_ev1_response_secure_messaging(
     DfcEmulator* emulator,
