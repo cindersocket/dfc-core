@@ -565,6 +565,22 @@ static MunitResult test_aes_published_example(const MunitParameter params[], voi
     // The same command again has a used counter in its MAC.
     munit_assert_int(send(&bench, "A204AABBCCDD876BA2ACF99B33A8"), ==, 0);
     munit_assert_int(send(&bench, "3004"), ==, NO_REPLY);
+
+    // A counter that has run out takes nothing more, however good the MAC.
+    for(unsigned full = 0; full < 2; full++) {
+        new_field(&bench);
+        queue("0D2BBA17011098E9864C8AA5192AF796");
+        munit_assert_int(send(&bench, "1A00"), ==, DATA);
+        munit_assert_int(
+            send(&bench, "AF794693B2A31E7F10964A2BD834590AC485F84E9F8B13197AB32433346F60B821"),
+            ==,
+            DATA);
+        bench.card.message_counter = full ? UINT16_MAX : UINT16_MAX - 1;
+        uint8_t read[2 + DFC_WIRE_MAC_LENGTH] = {0x30, 0x04};
+        munit_assert_true(dfc_aes_counter_mac(
+            bench.card.mac_key, bench.card.message_counter, read, 2, read + 2));
+        munit_assert_int(raw(&bench, read, sizeof(read), true), ==, full ? 0 : DATA);
+    }
     return MUNIT_OK;
 }
 

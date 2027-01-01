@@ -245,6 +245,15 @@ static MunitResult test_personalization(const MunitParameter params[], void* dat
     munit_assert_uint8(bench.record.level, ==, 0);
     expect(&bench, "A8019000000000000000000000000000000001", "90");
     expect(&bench, "A8039000000000000000000000000000000003", "90");
+    // Every one of the three card keys counts.
+    munit_assert_uint8(bench.record.personalized, ==, 0x0B);
+    for(unsigned bit = 0; bit < 4; bit++) {
+        if(bit == 2) continue;
+        bench.record.personalized = (uint8_t)(0x0B & ~(1u << bit));
+        expect(&bench, "AA", "0B");
+        munit_assert_uint8(bench.record.level, ==, 0);
+    }
+    bench.record.personalized = 0x0B;
     expect(&bench, "A8044000000000000000000000000000000004", "90");
     munit_assert_uint8(bench.record.sector_keys[4][15], ==, 4);
     expect(&bench, "A803B000000000000000000000000000000005", "90");
