@@ -726,10 +726,119 @@ static MunitResult test_too_many_files(const MunitParameter params[], void* data
     return MUNIT_OK;
 }
 
+typedef struct {
+    const char* text;
+    size_t len;
+    size_t offset;
+    size_t chunk_max;
+} TextStreamSource;
+
+static bool read_text_stream_chunk(void* ctx, char* out, size_t capacity, size_t* read_len) {
+    TextStreamSource* src = (TextStreamSource*)ctx;
+    size_t remaining = src->len - src->offset;
+    size_t want = remaining < capacity ? remaining : capacity;
+    if(src->chunk_max > 0 && want > src->chunk_max) want = src->chunk_max;
+    if(want > 0) {
+        memcpy(out, src->text + src->offset, want);
+        src->offset += want;
+    }
+    *read_len = want;
+    return true;
+}
+
+static MunitResult test_parse_stream_matches_buffered(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const char WITH_RECORDS[] =
+        "Filetype: DFC Credential\n"
+        "Version: 8\n"
+        "Card Generation: EV2\n"
+        "Card Storage: 4096\n"
+        "UID: 04 11 22 33 44 55 66\n"
+        "UID Provenance: Real\n"
+        "PICC Key Settings 1: 0F\n"
+        "PICC Key Settings 2: 81\n"
+        "PICC Authentication Commands: AES\n"
+        "PICC Key Count: 1\n"
+        "PICC Key 00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+        "PICC Key 00 Version: 00\n"
+        "PICC File Count: 0\n"
+        "Application Count: 1\n"
+        "Application 00 AID: 01 02 03\n"
+        "Application 00 Key Settings 1: 0F\n"
+        "Application 00 Key Settings 2: 82\n"
+        "Application 00 Authentication Commands: AES\n"
+        "Application 00 Key Count: 2\n"
+        "Application 00 Key 00: 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00\n"
+        "Application 00 Key 00 Version: 01\n"
+        "Application 00 Key 01: 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00\n"
+        "Application 00 Key 01 Version: 02\n"
+        "Application 00 File Count: 1\n"
+        "Application 00 File 00 Number: 02\n"
+        "Application 00 File 00 Type: Cyclic Record\n"
+        "Application 00 File 00 Communication Settings: 00\n"
+        "Application 00 File 00 Access Rights: EE EE\n"
+        "Application 00 File 00 Record Size: 4\n"
+        "Application 00 File 00 Max Records: 3\n"
+        "Application 00 File 00 Record Count: 2\n"
+        "Application 00 File 00 Record 00: DE AD BE EF\n"
+        "Application 00 File 00 Record 01: CA FE BA BE\n"
+        "Application 00 File 00 Record Complete: 1\n";
+
+    static DfcCredential buffered;
+    static DfcCredential streamed;
+    DfcTextError detail = {0};
+    munit_assert_int(
+        dfc_text_parse(&buffered, WITH_RECORDS, strlen(WITH_RECORDS), &detail), ==, DfcTextOk);
+
+    char window[256];
+    TextStreamSource src = {
+        .text = WITH_RECORDS,
+        .len = strlen(WITH_RECORDS),
+        .offset = 0,
+        .chunk_max = 19,
+    };
+    munit_assert_int(
+        dfc_text_parse_stream(
+            &streamed, read_text_stream_chunk, &src, window, sizeof(window), &detail),
+        ==,
+        DfcTextOk);
+    munit_assert_memory_equal(sizeof(buffered), &streamed, &buffered);
+    // PICC factory zero key takes 0 bytes; two identical app keys share one 16 B slot.
+    munit_assert_size(dfc_credential_key_pool_used(&streamed), ==, 16);
+
+    // A window too small for the longest line fails cleanly and wipes the credential.
+    char tiny_window[16];
+    TextStreamSource short_src = {
+        .text = WITH_RECORDS,
+        .len = strlen(WITH_RECORDS),
+        .offset = 0,
+        .chunk_max = 8,
+    };
+    munit_assert_int(
+        dfc_text_parse_stream(
+            &streamed,
+            read_text_stream_chunk,
+            &short_src,
+            tiny_window,
+            sizeof(tiny_window),
+            &detail),
+        ==,
+        DfcTextMalformed);
+    munit_assert_size(dfc_credential_key_pool_used(&streamed), ==, 0);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
     {"/too-many-files", test_too_many_files, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/write-stream-matches-buffered",
      test_write_stream_matches_buffered,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/parse-stream-matches-buffered",
+     test_parse_stream_matches_buffered,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

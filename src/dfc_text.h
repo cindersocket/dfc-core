@@ -29,6 +29,16 @@
 DfcTextStatus
     dfc_text_parse(DfcCredential* credential, const char* text, size_t len, DfcTextError* detail);
 
+// Streaming form of dfc_text_parse: pulls successive chunks from `source` into
+// caller-provided `window` (`window_capacity` must fit the longest line).
+DfcTextStatus dfc_text_parse_stream(
+    DfcCredential* credential,
+    DfcTextSource source,
+    void* context,
+    char* window,
+    size_t window_capacity,
+    DfcTextError* detail);
+
 // Write the canonical text of `credential` into `out`, which is NUL-terminated
 // when there is room for the terminator. `*len` receives the octet count the
 // text occupies, excluding that terminator, whether or not it fit. Returns

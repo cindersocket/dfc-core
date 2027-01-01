@@ -49,7 +49,7 @@ static bool type_is_record(uint8_t type) {
     return type == TYPE_LINEAR || type == TYPE_CYCLIC;
 }
 
-static uint8_t auth_command_for(size_t index) {
+static uint8_t text_auth_command_for(size_t index) {
     if(index == 2) return DFC_CMD_AUTHENTICATE_AES;
     if(index == 1) return DFC_CMD_AUTHENTICATE_ISO;
     return DFC_CMD_AUTHENTICATE_LEGACY;
@@ -294,47 +294,44 @@ static bool parse_record_contents(DfcTextReader* p, const char* prefix, DfcFile*
     f->state.record.max_records = (uint32_t)rmax;
     f->state.record.count = (uint32_t)rcount;
 
-    // Count the contiguous record lines without moving the parser. The pool
-    // slice is sized once, then the same short span is consumed and decoded.
+    // Decode contiguous record lines in one forward pass so streaming readers
+    // never need lookahead past the current line window. Because `f` is the
+    // newest file, its slice sits at the end of `file_pool` and grows in place.
     size_t stored = 0;
-    size_t pos = p->cursor_pos;
-    size_t number = p->cursor_line;
     while(true) {
         snprintf(key, sizeof(key), "%s Record %02X", prefix, (unsigned)stored);
-        const char* s;
-        size_t len;
         DfcTextLine l;
-        do {
-            if(!dfc_text_raw_line(p, &pos, &s, &len)) goto records_counted;
-            number++;
-        } while(dfc_text_line_is_skipped(s, len));
-        if(!dfc_text_split_line(p, s, len, number, &l)) return false;
-        size_t key_len = strlen(key);
-        if(l.key_len != key_len || memcmp(l.key, key, key_len) != 0) break;
-        stored++;
-    }
-records_counted:
-    if(p->failed) return false;
-    if(stored > rcount) return dfc_text_fail(p, 0, "%s: more records than Record Count", prefix);
-
-    uint8_t* dst = NULL;
-    if(stored > 0) {
-        if(!dfc_file_resize(credential_of(p), f, stored * (size_t)rsize)) {
-            return dfc_text_fail_class(p, DfcTextCapacity, 0, "%s: records do not fit", prefix);
+        if(!dfc_text_lookup(p, key, &l, true)) {
+            if(p->failed) return false;
+            break;
         }
-        dst = dfc_file_data(credential_of(p), f);
+        if(stored >= rcount) {
+            return dfc_text_fail(p, 0, "%s: more records than Record Count", prefix);
+        }
+        size_t n = 0;
+        if(!dfc_text_hex_count(p, &l, key, &n)) return false;
+        if(n != rsize) return dfc_text_fail(p, l.number, "%s: length is not Record Size", key);
+        DfcCredential* cred = credential_of(p);
+        if(stored == 0) {
+            if(!dfc_file_resize(cred, f, (size_t)rsize)) {
+                return dfc_text_fail_class(
+                    p, DfcTextCapacity, 0, "%s: records do not fit", prefix);
+            }
+        } else {
+            if((size_t)f->data_offset + f->data_len != cred->file_pool_used ||
+               (size_t)rsize > (size_t)DFC_MAX_FILE_DATA - f->data_len ||
+               (size_t)rsize > (size_t)DFC_FILE_POOL_SIZE - cred->file_pool_used) {
+                return dfc_text_fail_class(
+                    p, DfcTextCapacity, 0, "%s: records do not fit", prefix);
+            }
+            f->data_len = (DfcFilePoolSize)(f->data_len + rsize);
+            cred->file_pool_used = (DfcFilePoolSize)(cred->file_pool_used + rsize);
+        }
+        uint8_t* dst = dfc_file_data(cred, f);
         if(!dst)
             return dfc_text_fail_class(p, DfcTextCapacity, 0, "%s: no room for records", prefix);
-        for(size_t i = 0; i < stored; i++) {
-            snprintf(key, sizeof(key), "%s Record %02X", prefix, (unsigned)i);
-            DfcTextLine l;
-            if(!dfc_text_lookup(p, key, &l, true))
-                return dfc_text_fail(p, 0, "%s: record vanished", prefix);
-            size_t n = 0;
-            if(!dfc_text_hex_count(p, &l, key, &n)) return false;
-            if(n != rsize) return dfc_text_fail(p, l.number, "%s: length is not Record Size", key);
-            dfc_text_hex_decode(&l, dst + i * (size_t)rsize, (size_t)rsize);
-        }
+        dfc_text_hex_decode(&l, dst + stored * (size_t)rsize, (size_t)rsize);
+        stored++;
     }
 
     snprintf(key, sizeof(key), "%s Record Complete", prefix);
@@ -663,7 +660,7 @@ static bool parse_applications(DfcTextReader* p) {
             snprintf(key, sizeof(key), "%s Authentication Mode", prefix);
             size_t auth = 0;
             if(!dfc_text_req_token(p, key, AUTH_NAMES, 3, &auth)) return false;
-            app->auth_command = auth_command_for(auth);
+            app->auth_command = text_auth_command_for(auth);
             app->preferred_auth_command = AUTH_COMMAND_BITS[auth];
             app->has_preferred_auth_command = true;
         }
@@ -953,7 +950,7 @@ static bool parse_picc(DfcTextReader* p) {
     } else {
         size_t auth = 0;
         if(!dfc_text_req_token(p, "PICC Authentication Mode", AUTH_NAMES, 3, &auth)) return false;
-        c->picc_auth_command = auth_command_for(auth);
+        c->picc_auth_command = text_auth_command_for(auth);
         c->picc_preferred_auth_command = AUTH_COMMAND_BITS[auth];
         c->picc_has_preferred_auth_command = true;
     }
@@ -1022,28 +1019,11 @@ static bool parse_extensions(DfcTextReader* p, DfcExtensions* extensions) {
 
 // Fills `credential` in place. Like the binary decoder, it is only reached
 // through its public entry point, which owns the failure contract.
-static DfcTextStatus parse_credential(
+static DfcTextStatus parse_credential_reader(
+    DfcTextReader* reader,
     DfcCredential* credential,
-    const char* text,
-    size_t len,
     DfcTextError* detail) {
-    if(detail) {
-        detail->line = 0;
-        detail->message[0] = '\0';
-    }
-    if(!credential || !text) return DfcTextMalformed;
-    if(len > DFC_TEXT_MAX_SIZE) {
-        if(detail) {
-            detail->line = 0;
-            snprintf(detail->message, sizeof(detail->message), "file is larger than this build");
-        }
-        return DfcTextCapacity;
-    }
-
-    DfcTextReader p;
-    memset(&p, 0, sizeof(p));
-    p.text = text;
-    p.len = len;
+    DfcTextReader p = *reader;
     p.model = credential;
     p.status = DfcTextOk;
 
@@ -1160,9 +1140,55 @@ static DfcTextStatus parse_credential(
 
 DfcTextStatus
     dfc_text_parse(DfcCredential* credential, const char* text, size_t len, DfcTextError* detail) {
-    DfcTextStatus status = parse_credential(credential, text, len, detail);
+    if(detail) {
+        detail->line = 0;
+        detail->message[0] = '\0';
+    }
+    if(!credential || !text) {
+        if(credential) dfc_credential_clear(credential);
+        return DfcTextMalformed;
+    }
+    if(len > DFC_TEXT_MAX_SIZE) {
+        if(detail) {
+            snprintf(detail->message, sizeof(detail->message), "file is larger than this build");
+        }
+        if(credential) dfc_credential_clear(credential);
+        return DfcTextCapacity;
+    }
+    DfcTextReader reader;
+    memset(&reader, 0, sizeof(reader));
+    reader.text = text;
+    reader.len = len;
+    DfcTextStatus status = parse_credential_reader(&reader, credential, detail);
     // One exit for every failure, argument and capacity errors included.
-    if(status != DfcTextOk && credential) dfc_credential_clear(credential);
+    if(status != DfcTextOk) dfc_credential_clear(credential);
+    return status;
+}
+
+DfcTextStatus dfc_text_parse_stream(
+    DfcCredential* credential,
+    DfcTextSource source,
+    void* context,
+    char* window,
+    size_t window_capacity,
+    DfcTextError* detail) {
+    if(detail) {
+        detail->line = 0;
+        detail->message[0] = '\0';
+    }
+    if(!credential || !source || !window || window_capacity == 0) {
+        if(credential) dfc_credential_clear(credential);
+        return DfcTextMalformed;
+    }
+    DfcTextReader reader;
+    memset(&reader, 0, sizeof(reader));
+    reader.source = source;
+    reader.source_context = context;
+    reader.text = window;
+    reader.window = window;
+    reader.window_capacity = window_capacity;
+    DfcTextStatus status = parse_credential_reader(&reader, credential, detail);
+    if(status != DfcTextOk) dfc_credential_clear(credential);
     return status;
 }
 
