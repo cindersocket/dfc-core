@@ -4287,16 +4287,16 @@
     },
     {
       "path": "v7/hardware/hardware_physical_ev2_4k_change_key_ev2.vec",
-      "sha256": "5052fea310c53a6f3292e162001041c126ed523e73ce4b96abd8840d08dce71f",
-      "size": 1710,
+      "sha256": "63c96652bed8d250c271deb1fd424efa374a58cdd4600275d48da3b9781f163f",
+      "size": 1813,
       "role": "emulator-vector",
       "metadata": {
         "name": "physical EV2 ChangeKeyEV2 and authentication with the changed key",
         "case-id": "hardware-physical-ev2-4k-change-key-ev2",
         "source": "physical-card-proxmark3",
         "origin": "physical-card",
-        "replayable": false,
-        "steps": 11
+        "replayable": true,
+        "steps": 13
       }
     },
     {
@@ -4525,16 +4525,16 @@
     },
     {
       "path": "v7/hardware/hardware_physical_ev2_4k_tmac_backup_commit_status.vec",
-      "sha256": "db3166b4093243c99a5ed99c73d72273c1120d2738aeb0a1687dc08467432680",
-      "size": 1919,
+      "sha256": "a183da1430d18027bd8877ef35b44dfde78e1ee2a36e4eec03e48b8428a3c793",
+      "size": 2028,
       "role": "emulator-vector",
       "metadata": {
         "name": "physical EV2-authenticated plain backup write and Transaction MAC commit status",
         "case-id": "hardware-physical-ev2-4k-tmac-backup-commit-status",
         "source": "physical-card-proxmark3",
         "origin": "physical-card",
-        "replayable": false,
-        "steps": 17
+        "replayable": true,
+        "steps": 19
       }
     },
     {
