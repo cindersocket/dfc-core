@@ -539,12 +539,6 @@
       "rationale": "Model precondition boundaries cannot be expressed as card exchanges and are covered deterministically."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "dfc_file_data",
-      "category": "library-only",
-      "rationale": "Model storage boundaries cannot be expressed as card exchanges and are covered deterministically."
-    },
-    {
       "file": "dfc_sdm.c",
       "function": "dfc_sdm_verify_ascii",
       "category": "library-only",
@@ -593,12 +587,6 @@
       "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:dfc_credential_keys_resize_total",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
       "file": "dfc_secure_messaging.c",
       "function": "dfc_secure_messaging_unwrap",
       "category": "capture-derived",
@@ -621,12 +609,6 @@
       "function": "dfc_secure_messaging_unwrap_ev1_response",
       "category": "library-only",
       "rationale": "Host-side builder or verifier is covered deterministically and is not entered by the emulated card front door."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential_format_picc",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
       "file": "dfc_credential.c",
@@ -707,12 +689,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:dfc_key_pool_compact_after_release",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
       "file": "dfc_common.c",
       "function": "dfc_sdm_access_rights_are_valid",
       "category": "capture-derived",
@@ -761,12 +737,6 @@
       "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:dfc_credential_key_at",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
       "file": "dfc_transaction_mac.c",
       "function": "dfc_transaction_mac.c:entry_data",
       "category": "capture-derived",
@@ -801,12 +771,6 @@
       "function": "dfc_credential_init_blank",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:dfc_rotate_key_blocks_left",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
     },
     {
       "file": "dfc_credential.c",
@@ -1319,12 +1283,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential.c:dfc_credential_keys_resize_total",
-      "category": "fault-only",
-      "rationale": "Deterministic capacity or memory-failure tests cover a condition that a card transcript cannot control reliably."
-    },
-    {
       "file": "dfc_emulator.c",
       "function": "dfc_emulator_transaction_snapshot_committed_data",
       "category": "capture-derived",
@@ -1519,12 +1477,6 @@
     {
       "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:virtual_picc_anticollision",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential.c:dfc_credential_key_at",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -1812,12 +1764,6 @@
     },
     {
       "file": "dfc_credential.c",
-      "function": "dfc_credential_get_application",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
       "function": "dfc_credential_create_application_desfire_order",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
@@ -1908,18 +1854,6 @@
     },
     {
       "file": "dfc_credential.c",
-      "function": "dfc_credential_key_set_version",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential_key_set_type",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
       "function": "dfc_credential_file_pool_free",
       "category": "fault-only",
       "rationale": "Deterministic capacity or memory-failure tests cover a condition that a card transcript cannot control reliably."
@@ -1975,12 +1909,6 @@
     {
       "file": "dfc_credential.c",
       "function": "dfc_credential.c:dfc_credential_rotate_key_set_metadata",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential_keys_release",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -2235,6 +2163,144 @@
       "function": "dfc_sdm_layout_fields",
       "category": "library-only",
       "rationale": "Orders the offsets for the client that decodes GetFileSettings; the emulated card does not call it."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential.c:key_pool_counts_valid",
+      "category": "fault-only",
+      "rationale": "Corrupt key-pool counts fail closed under deterministic model-integrity tests and cannot arise from a card exchange."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential.c:scan_app_refs",
+      "category": "capture-derived",
+      "rationale": "Internal key-pool reference scan inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential.c:scan_or_rewrite_key_ref",
+      "category": "capture-derived",
+      "rationale": "Internal key-pool reference scan and compaction inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential.c:set_key_at",
+      "category": "capture-derived",
+      "rationale": "Internal key-pool interning and slot update inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_can_apply_default_key",
+      "category": "fault-only",
+      "rationale": "Full key-pool capacity and replacement reclamation boundaries are covered deterministically and cannot be forced by a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:extra_refs_offset_of",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:get_slot_ref",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_is_all_zero",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_len_of",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_pool_counts_valid",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_pool_find_slot",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_pool_slot_const",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_pool_slot_mut",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_ref_read_le",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_ref_write_le",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:num_keys_of",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:owner_storage_width",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:set_key_at",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:set_slot_ref",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_emulator.c",
+      "function": "dfc_emulator_command_chain_alloc",
+      "category": "fault-only",
+      "rationale": "On-demand command-chain allocation failure is deterministic host fault injection and cannot be forced by a card transcript."
+    },
+    {
+      "file": "dfc_virtual_picc.c",
+      "function": "dfc_virtual_picc.c:write_sw",
+      "category": "capture-derived",
+      "rationale": "Internal status-word writer inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_key_set_type_const",
+      "category": "capture-derived",
+      "rationale": "Internal key-set metadata lookup inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_key_set_version_const",
+      "category": "capture-derived",
+      "rationale": "Internal key-set metadata lookup inherits physical provenance from its enclosing replayed card command."
     }
   ]
 }

@@ -359,6 +359,65 @@ static MunitResult
     return MUNIT_OK;
 }
 
+static MunitResult test_can_apply_default_key(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcCredential c;
+    memset(&c, 0, sizeof(c));
+    dfc_credential_clear(&c);
+
+    // Null and corrupt pool fail closed; unset default key always fits.
+    munit_assert_false(dfc_credential_can_apply_default_key(NULL, NULL, 16));
+    munit_assert_true(dfc_credential_can_apply_default_key(&c, NULL, 16));
+
+    // Default key with zero material and non-zero version needs no pool entry.
+    c.picc_default_key[DFC_MAX_KEY_LEN] = 0x07;
+    munit_assert_true(dfc_credential_can_apply_default_key(&c, NULL, 16));
+
+    // Fill the pool with distinct 16-byte keys across applications so < 16 B remain free.
+    DfcApplication* first = add_app(&c, 0x01, DFC_KEY_TYPE_AES | 2);
+    munit_assert_not_null(first);
+    uint8_t shared[16];
+    memset(shared, 0x41, sizeof(shared));
+    munit_assert_true(dfc_credential_set_key(&c, first, 0, shared, sizeof(shared)));
+    munit_assert_true(dfc_credential_set_key(&c, first, 1, shared, sizeof(shared)));
+
+    DfcApplication* second = add_app(&c, 0x02, DFC_KEY_TYPE_AES | 2);
+    munit_assert_not_null(second);
+    munit_assert_true(dfc_credential_set_key(&c, second, 0, shared, sizeof(shared)));
+    uint8_t unique[16];
+    memset(unique, 0x42, sizeof(unique));
+    munit_assert_true(dfc_credential_set_key(&c, second, 1, unique, sizeof(unique)));
+
+    for(size_t aid = 3; aid < DFC_MAX_APPS && dfc_credential_key_pool_free(&c) >= 16; aid++) {
+        DfcApplication* app = add_app(&c, (uint8_t)aid, DFC_KEY_TYPE_AES | DFC_MAX_KEYS);
+        if(!app) break;
+        for(size_t s = 0; s < DFC_MAX_KEYS && dfc_credential_key_pool_free(&c) >= 16; s++) {
+            uint8_t key[16] = {0};
+            key[0] = (uint8_t)(aid + 0x10);
+            key[1] = (uint8_t)(s + 1);
+            if(!dfc_credential_set_key(&c, app, s, key, sizeof(key))) break;
+        }
+    }
+
+    if(dfc_credential_key_pool_free(&c) < 16) {
+        // Already interned default key fits even when the pool is full.
+        memcpy(c.picc_default_key, shared, sizeof(shared));
+        munit_assert_true(dfc_credential_can_apply_default_key(&c, NULL, 16));
+
+        // Novel default key fails without replacement or when replaced app shares all refs.
+        memset(c.picc_default_key, 0x77, 16);
+        munit_assert_false(dfc_credential_can_apply_default_key(&c, NULL, 16));
+        munit_assert_false(dfc_credential_can_apply_default_key(&c, first, 16));
+
+        // Replacing an app with a uniquely owned 16 B key reclaims enough for 16 B, not 24 B.
+        munit_assert_true(dfc_credential_can_apply_default_key(&c, second, 16));
+        munit_assert_false(dfc_credential_can_apply_default_key(&c, second, 24));
+    }
+
+    return MUNIT_OK;
+}
+
 #if DFC_ENABLE_KEY_SETS
 static MunitResult
     test_failed_resize_preserves_key_set_metadata(const MunitParameter params[], void* data) {
@@ -602,6 +661,7 @@ static MunitTest tests[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
+    {"/can-apply-default-key", test_can_apply_default_key, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 #if DFC_ENABLE_KEY_SETS
     {"/failed-resize-preserves-key-set-metadata",
      test_failed_resize_preserves_key_set_metadata,

@@ -109,8 +109,7 @@ static void dfc_application_clear(DfcApplication* app) {
 }
 
 DfcApplication* dfc_credential_get_application(DfcCredential* credential, size_t app_index) {
-    if(app_index >= credential->num_apps) return NULL;
-    return &credential->apps[app_index];
+    return (DfcApplication*)dfc_credential_get_application_const(credential, app_index);
 }
 
 const DfcApplication*
@@ -631,8 +630,7 @@ uint8_t* dfc_credential_key_set_version(
     DfcCredential* credential,
     DfcApplication* app,
     size_t key_set_number) {
-    uint8_t* data = dfc_key_set_metadata_mutable(credential, app);
-    return data && key_set_number < app->num_key_sets ? &data[key_set_number] : NULL;
+    return (uint8_t*)dfc_credential_key_set_version_const(credential, app, key_set_number);
 }
 
 const uint8_t* dfc_credential_key_set_version_const(
@@ -650,9 +648,7 @@ uint8_t* dfc_credential_key_set_type(
     DfcCredential* credential,
     DfcApplication* app,
     size_t key_set_number) {
-    uint8_t* data = dfc_key_set_metadata_mutable(credential, app);
-    return data && key_set_number < app->num_key_sets ? &data[app->num_key_sets + key_set_number] :
-                                                        NULL;
+    return (uint8_t*)dfc_credential_key_set_type_const(credential, app, key_set_number);
 }
 
 const uint8_t* dfc_credential_key_set_type_const(
@@ -697,11 +693,7 @@ bool dfc_credential_key_set_set_initialized(
 #endif
 
 uint8_t* dfc_file_data(DfcCredential* credential, DfcFile* file) {
-    if(!credential || !file || file->data_offset == DFC_FILE_POOL_NONE || file->data_len == 0) {
-        return NULL;
-    }
-    if(file->data_offset + file->data_len > credential->file_pool_used) return NULL;
-    return credential->file_pool + file->data_offset;
+    return (uint8_t*)dfc_file_data_const(credential, file);
 }
 
 const uint8_t* dfc_file_data_const(const DfcCredential* credential, const DfcFile* file) {
@@ -768,8 +760,8 @@ void dfc_credential_reserve_records(DfcCredential* credential) {
             continue;
         const uint64_t size = file->state.record.size;
         const uint64_t room = size * file->state.record.max_records;
-        if(size == 0 || file->data_len != size * file->state.record.count ||
-           room <= file->data_len || room > DFC_MAX_FILE_DATA ||
+        if(room <= file->data_len || file->data_len != size * file->state.record.count ||
+           room > DFC_MAX_FILE_DATA ||
            room - file->data_len > dfc_credential_file_pool_free(credential))
             continue;
         if(file->data_len == 0) {
@@ -785,8 +777,7 @@ void dfc_credential_reserve_records(DfcCredential* credential) {
         memset(credential->file_pool + end, 0, extra);
         for(size_t j = 0; j < credential->num_files; j++) {
             DfcFile* other = &credential->files[j];
-            if(other->data_offset != DFC_FILE_POOL_NONE && other->data_len > 0 &&
-               other->data_offset >= end)
+            if(other->data_len > 0 && other->data_offset >= end)
                 other->data_offset = (DfcFilePoolSize)(other->data_offset + extra);
         }
         file->data_len = (DfcFilePoolSize)room;
@@ -877,25 +868,38 @@ static bool key_pool_counts_valid(const DfcCredential* credential) {
 }
 
 static uint8_t* key_pool_slot_mut(DfcCredential* credential, bool zone24, DfcKeyRef ref) {
-    if(ref == 0) return NULL;
-    if(zone24) {
-        if(ref > credential->key_pool_24_count) return NULL;
-        return credential->key_pool + DFC_KEY_POOL_SIZE - (size_t)ref * 24u;
-    }
-    if(ref > credential->key_pool_16_count) return NULL;
-    return credential->key_pool + (size_t)(ref - 1u) * 16u;
+    size_t count = zone24 ? credential->key_pool_24_count : credential->key_pool_16_count;
+    if(ref == 0 || ref > count) return NULL;
+    return zone24 ? credential->key_pool + DFC_KEY_POOL_SIZE - (size_t)ref * 24u :
+                    credential->key_pool + (size_t)(ref - 1u) * 16u;
 }
 
 static const uint8_t*
     key_pool_slot_const(const DfcCredential* credential, bool zone24, DfcKeyRef ref) {
     if(ref == 0) return dfc_zero_key;
     if(!key_pool_counts_valid(credential)) return NULL;
-    if(zone24) {
-        if(ref > credential->key_pool_24_count) return NULL;
-        return credential->key_pool + DFC_KEY_POOL_SIZE - (size_t)ref * 24u;
+    return key_pool_slot_mut((DfcCredential*)credential, zone24, ref);
+}
+
+static bool key_is_all_zero(const uint8_t* key, size_t len) {
+    uint8_t non_zero = 0;
+    for(size_t i = 0; i < len; i++)
+        non_zero |= key[i];
+    return non_zero == 0;
+}
+
+static DfcKeyRef key_pool_find_slot(
+    const DfcCredential* credential,
+    bool zone24,
+    const uint8_t* key,
+    size_t width) {
+    size_t count = zone24 ? credential->key_pool_24_count : credential->key_pool_16_count;
+    for(size_t ref = 1; ref <= count; ref++) {
+        if(dfc_ct_equal(
+               key_pool_slot_mut((DfcCredential*)credential, zone24, (DfcKeyRef)ref), key, width))
+            return (DfcKeyRef)ref;
     }
-    if(ref > credential->key_pool_16_count) return NULL;
-    return credential->key_pool + (size_t)(ref - 1u) * 16u;
+    return 0;
 }
 
 #if DFC_ENABLE_KEY_SETS
@@ -956,23 +960,26 @@ static bool set_slot_ref(
 #endif
 }
 
+static bool scan_key_refs(DfcKeyRef* refs, size_t count, DfcKeyRef needle, DfcKeyRef replacement) {
+    for(size_t s = 0; s < count; s++) {
+        if(refs[s] == needle) {
+            if(replacement == 0) return true;
+            refs[s] = replacement;
+        }
+    }
+    return false;
+}
+
 static bool scan_app_refs(
     DfcCredential* credential,
     DfcApplication* app,
     bool zone24,
     DfcKeyRef needle,
-    DfcKeyRef replacement,
-    bool do_rewrite) {
-    if(!app || app->num_keys == 0 || app->num_keys > DFC_MAX_KEYS) return false;
-    if((owner_storage_width(credential, app) == 24u) != zone24) return false;
-    bool found = false;
-    for(size_t s = 0; s < app->num_keys; s++) {
-        if(app->key_refs[s] == needle) {
-            if(!do_rewrite) return true;
-            app->key_refs[s] = replacement;
-            found = true;
-        }
-    }
+    DfcKeyRef replacement) {
+    if(app->num_keys == 0 || app->num_keys > DFC_MAX_KEYS ||
+       (owner_storage_width(credential, app) == 24u) != zone24)
+        return false;
+    if(scan_key_refs(app->key_refs, app->num_keys, needle, replacement)) return true;
 #if DFC_ENABLE_KEY_SETS
     if(app->num_key_sets >= DFC_KEY_SET_MINIMUM_COUNT) {
         uint8_t* metadata = dfc_key_set_metadata_mutable(credential, app);
@@ -982,15 +989,14 @@ static bool scan_app_refs(
             for(size_t k = 0; k < total; k++) {
                 uint8_t* p = refs + k * sizeof(DfcKeyRef);
                 if(key_ref_read_le(p) == needle) {
-                    if(!do_rewrite) return true;
+                    if(replacement == 0) return true;
                     key_ref_write_le(p, replacement);
-                    found = true;
                 }
             }
         }
     }
 #endif
-    return found;
+    return false;
 }
 
 static bool scan_or_rewrite_key_ref(
@@ -998,37 +1004,24 @@ static bool scan_or_rewrite_key_ref(
     bool zone24,
     DfcKeyRef needle,
     DfcKeyRef replacement,
-    bool do_rewrite,
+    const DfcApplication* exclude_app,
     const DfcApplication* extra_app) {
-    bool found = false;
     if(credential->picc_num_keys > 0 && credential->picc_num_keys <= DFC_MAX_KEYS &&
-       (dfc_credential_stored_key_length(credential->picc_key_len) == 24u) == zone24) {
-        for(size_t s = 0; s < credential->picc_num_keys; s++) {
-            if(credential->picc_key_refs[s] == needle) {
-                if(!do_rewrite) return true;
-                credential->picc_key_refs[s] = replacement;
-                found = true;
-            }
-        }
-    }
+       (dfc_credential_stored_key_length(credential->picc_key_len) == 24u) == zone24 &&
+       scan_key_refs(credential->picc_key_refs, credential->picc_num_keys, needle, replacement))
+        return true;
     const size_t active_apps = credential->num_apps <= DFC_MAX_APPS ? credential->num_apps :
                                                                       DFC_MAX_APPS;
     for(size_t i = 0; i < active_apps; i++) {
-        if(scan_app_refs(
-               credential, &credential->apps[i], zone24, needle, replacement, do_rewrite)) {
-            if(!do_rewrite) return true;
-            found = true;
-        }
+        if(&credential->apps[i] == exclude_app) continue;
+        if(scan_app_refs(credential, &credential->apps[i], zone24, needle, replacement))
+            return true;
     }
     if(extra_app &&
-       (extra_app < credential->apps || extra_app >= credential->apps + active_apps)) {
-        if(scan_app_refs(
-               credential, (DfcApplication*)extra_app, zone24, needle, replacement, do_rewrite)) {
-            if(!do_rewrite) return true;
-            found = true;
-        }
-    }
-    return found;
+       (extra_app < credential->apps || extra_app >= credential->apps + active_apps) &&
+       scan_app_refs(credential, (DfcApplication*)extra_app, zone24, needle, replacement))
+        return true;
+    return false;
 }
 
 static void key_pool_release_entry(
@@ -1040,7 +1033,7 @@ static void key_pool_release_entry(
     DfcKeyRef* count_ptr = zone24 ? &credential->key_pool_24_count :
                                     &credential->key_pool_16_count;
     if(ref > *count_ptr) return;
-    if(scan_or_rewrite_key_ref(credential, zone24, ref, 0, false, extra_app)) return;
+    if(scan_or_rewrite_key_ref(credential, zone24, ref, 0, NULL, extra_app)) return;
     DfcKeyRef last = *count_ptr;
     size_t width = zone24 ? 24u : 16u;
     if(ref != last) {
@@ -1048,7 +1041,7 @@ static void key_pool_release_entry(
             key_pool_slot_mut(credential, zone24, ref),
             key_pool_slot_mut(credential, zone24, last),
             width);
-        (void)scan_or_rewrite_key_ref(credential, zone24, last, ref, true, extra_app);
+        (void)scan_or_rewrite_key_ref(credential, zone24, last, ref, NULL, extra_app);
     }
     dfc_secure_wipe(key_pool_slot_mut(credential, zone24, last), width);
     (*count_ptr)--;
@@ -1083,8 +1076,7 @@ static bool set_key_at(
     size_t slot,
     const uint8_t* key,
     size_t key_len) {
-    if(!credential || !key || key_len == 0 || key_len > DFC_MAX_KEY_LEN ||
-       !key_pool_counts_valid(credential))
+    if(!key_pool_counts_valid(credential) || !key || key_len == 0 || key_len > DFC_MAX_KEY_LEN)
         return false;
     size_t stored_len = owner_storage_width(credential, app);
     if(key_len > stored_len) return false;
@@ -1095,35 +1087,30 @@ static bool set_key_at(
     uint8_t padded[DFC_MAX_KEY_LEN] = {0};
     memcpy(padded, key, key_len);
 
-    uint8_t non_zero = 0;
-    for(size_t i = 0; i < stored_len; i++)
-        non_zero |= padded[i];
-
     bool ok = false;
-    if(non_zero == 0) {
+    if(key_is_all_zero(padded, stored_len)) {
         (void)set_slot_ref(credential, app, set, slot, 0);
         key_pool_release_entry(credential, zone24, old_ref, app);
         ok = true;
         goto cleanup;
     }
 
+    DfcKeyRef existing = key_pool_find_slot(credential, zone24, padded, stored_len);
+    if(existing != 0) {
+        (void)set_slot_ref(credential, app, set, slot, existing);
+        if(old_ref != existing) key_pool_release_entry(credential, zone24, old_ref, app);
+        ok = true;
+        goto cleanup;
+    }
+
     DfcKeyRef* count_ptr = zone24 ? &credential->key_pool_24_count :
                                     &credential->key_pool_16_count;
-    for(size_t ref = 1; ref <= *count_ptr; ref++) {
-        if(dfc_ct_equal(
-               key_pool_slot_mut(credential, zone24, (DfcKeyRef)ref), padded, stored_len)) {
-            (void)set_slot_ref(credential, app, set, slot, (DfcKeyRef)ref);
-            if(old_ref != (DfcKeyRef)ref) key_pool_release_entry(credential, zone24, old_ref, app);
-            ok = true;
-            goto cleanup;
-        }
-    }
 
     // If this slot uniquely owns its current pool entry in the same zone,
     // overwrite in place so rotating a unique key never fails when full.
     if(old_ref != 0 && old_ref <= *count_ptr) {
         (void)set_slot_ref(credential, app, set, slot, 0);
-        bool shared = scan_or_rewrite_key_ref(credential, zone24, old_ref, 0, false, app);
+        bool shared = scan_or_rewrite_key_ref(credential, zone24, old_ref, 0, NULL, app);
         (void)set_slot_ref(credential, app, set, slot, old_ref);
         if(!shared) {
             memcpy(key_pool_slot_mut(credential, zone24, old_ref), padded, stored_len);
@@ -1155,12 +1142,12 @@ bool dfc_credential_set_key(
     return set_key_at(credential, application, 0, slot, key, key_len);
 }
 
-static bool dfc_credential_keys_resize_single(
+bool dfc_credential_keys_resize(
     DfcCredential* credential,
     DfcApplication* app,
     size_t num_keys,
     size_t key_len) {
-    if(!credential || !key_pool_counts_valid(credential)) return false;
+    if(!key_pool_counts_valid(credential)) return false;
     if(num_keys > DFC_MAX_KEYS || key_len > DFC_MAX_KEY_LEN) return false;
 
     size_t old_num = num_keys_of(credential, app);
@@ -1191,14 +1178,6 @@ static bool dfc_credential_keys_resize_single(
     return true;
 }
 
-bool dfc_credential_keys_resize(
-    DfcCredential* credential,
-    DfcApplication* app,
-    size_t num_keys,
-    size_t key_len) {
-    return dfc_credential_keys_resize_single(credential, app, num_keys, key_len);
-}
-
 #if DFC_ENABLE_KEY_SETS
 bool dfc_credential_key_sets_resize(
     DfcCredential* credential,
@@ -1207,7 +1186,7 @@ bool dfc_credential_key_sets_resize(
     size_t num_keys,
     size_t active_key_len,
     size_t max_key_size) {
-    if(!credential || !app || !key_pool_counts_valid(credential)) return false;
+    if(!key_pool_counts_valid(credential) || !app) return false;
     if(num_key_sets < DFC_KEY_SET_MINIMUM_COUNT || num_key_sets > DFC_MAX_KEY_SETS) return false;
     if(num_keys == 0 || num_keys > DFC_MAX_KEYS || active_key_len > DFC_MAX_KEY_LEN ||
        max_key_size > DFC_MAX_KEY_LEN)
@@ -1414,10 +1393,7 @@ size_t dfc_credential_key_pool_free(const DfcCredential* credential) {
 }
 
 bool dfc_credential_has_default_key(const DfcCredential* credential) {
-    uint8_t any = 0;
-    for(size_t i = 0; i < sizeof(credential->picc_default_key); i++)
-        any |= credential->picc_default_key[i];
-    return any != 0;
+    return !key_is_all_zero(credential->picc_default_key, sizeof(credential->picc_default_key));
 }
 
 // A genuine EV1 creates files and applications with any identifier
@@ -1430,73 +1406,28 @@ bool dfc_credential_can_apply_default_key(
     const DfcCredential* credential,
     const DfcApplication* replaced,
     size_t stored_key_len) {
-    if(!credential || !key_pool_counts_valid(credential)) return false;
-    if(!dfc_credential_has_default_key(credential)) return true;
+    if(!key_pool_counts_valid(credential)) return false;
     const size_t stored_len = dfc_credential_stored_key_length(stored_key_len);
     const bool zone24 = stored_len == 24u;
-    uint8_t padded[DFC_MAX_KEY_LEN] = {0};
-    memcpy(padded, credential->picc_default_key, stored_len);
-    uint8_t non_zero = 0;
-    for(size_t i = 0; i < stored_len; i++)
-        non_zero |= padded[i];
-    bool fits = (non_zero == 0);
-    if(!fits) {
-        const size_t count = zone24 ? credential->key_pool_24_count :
-                                      credential->key_pool_16_count;
-        for(size_t ref = 1; ref <= count; ref++) {
-            const uint8_t* existing = key_pool_slot_const(credential, zone24, (DfcKeyRef)ref);
-            if(existing && dfc_ct_equal(existing, padded, stored_len)) {
-                fits = true;
-                break;
-            }
-        }
-        if(!fits) {
-            size_t free_bytes = dfc_credential_key_pool_free(credential);
-            if(count < DFC_KEY_REF_MAX && free_bytes >= stored_len) {
-                fits = true;
-            } else if(replaced && replaced->num_keys > 0 && replaced->num_keys <= DFC_MAX_KEYS) {
-                // Account for any pool entry uniquely owned by `replaced` that
-                // releasing `replaced` would reclaim.
-                const size_t old_width = owner_storage_width(credential, replaced);
-                const bool old_zone24 = old_width == 24u;
-                const size_t active_apps =
-                    credential->num_apps <= DFC_MAX_APPS ? credential->num_apps : DFC_MAX_APPS;
-                for(size_t s = 0; s < replaced->num_keys && !fits; s++) {
-                    const DfcKeyRef ref = replaced->key_refs[s];
-                    if(ref == 0) continue;
-                    bool used_elsewhere = false;
-                    if(credential->picc_num_keys <= DFC_MAX_KEYS &&
-                       (dfc_credential_stored_key_length(credential->picc_key_len) == 24u) ==
-                           old_zone24) {
-                        for(size_t p = 0; p < credential->picc_num_keys; p++) {
-                            if(credential->picc_key_refs[p] == ref) {
-                                used_elsewhere = true;
-                                break;
-                            }
-                        }
-                    }
-                    for(size_t i = 0; i < active_apps && !used_elsewhere; i++) {
-                        if(&credential->apps[i] == replaced) continue;
-                        if(scan_app_refs(
-                               (DfcCredential*)credential,
-                               (DfcApplication*)&credential->apps[i],
-                               old_zone24,
-                               ref,
-                               0,
-                               false)) {
-                            used_elsewhere = true;
-                        }
-                    }
-                    if(!used_elsewhere && free_bytes + old_width >= stored_len &&
-                       (old_zone24 == zone24 || count < DFC_KEY_REF_MAX)) {
-                        fits = true;
-                    }
-                }
-            }
-        }
+    const uint8_t* key = credential->picc_default_key;
+    if(key_is_all_zero(key, stored_len) ||
+       key_pool_find_slot(credential, zone24, key, stored_len) != 0)
+        return true;
+    const size_t count = zone24 ? credential->key_pool_24_count : credential->key_pool_16_count;
+    const size_t free_bytes = dfc_credential_key_pool_free(credential);
+    if(count < DFC_KEY_REF_MAX && free_bytes >= stored_len) return true;
+    if(!replaced || replaced->num_keys == 0 || replaced->num_keys > DFC_MAX_KEYS) return false;
+    const size_t old_width = owner_storage_width(credential, replaced);
+    const bool old_zone24 = old_width == 24u;
+    if(free_bytes + old_width < stored_len || (old_zone24 != zone24 && count >= DFC_KEY_REF_MAX))
+        return false;
+    for(size_t s = 0; s < replaced->num_keys; s++) {
+        const DfcKeyRef ref = replaced->key_refs[s];
+        if(ref != 0 && !scan_or_rewrite_key_ref(
+                           (DfcCredential*)credential, old_zone24, ref, 0, replaced, NULL))
+            return true;
     }
-    dfc_secure_wipe(padded, sizeof(padded));
-    return fits;
+    return false;
 }
 
 bool dfc_credential_apply_default_key(DfcCredential* credential, DfcApplication* application) {
