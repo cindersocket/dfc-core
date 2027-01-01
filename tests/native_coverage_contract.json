@@ -1243,6 +1243,12 @@
       "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
     },
     {
+      "file": "dfc_emulator_commands_records.c",
+      "function": "dfc_emulator_commands_records.c:record_file_for",
+      "category": "capture-required",
+      "rationale": "Refusals shared by the record write, update and clear commands; close them with replayable card exchanges."
+    },
+    {
       "file": "dfc_transaction_mac.c",
       "function": "dfc_transaction_mac.c:accumulator_add_segments_and_zeroes",
       "category": "capture-derived",
