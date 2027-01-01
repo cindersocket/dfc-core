@@ -1,0 +1,39 @@
+name: EV3 8K PC/SC dual application backup writes, abort and independent readback
+case-id: hardware-physical-ev3-8k-pcsc-dual-abort
+origin: physical-card
+source: ACS ACR1552 1S CL PICC, PC/SC, 2026-12-29
+requires: ev2-secure-messaging,auth-aes,backup-files
+uid: 04BD6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F8300 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CB0000070000EEEE10000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B4C5D60F8300 => 9100
+exchange native-apdu 905A000003B4C5D600 => 9100
+exchange native-apdu 90CB0000070000EEEE10000000 => 9100
+exchange native-apdu 905A000006B1C2D3B4C5D600 => 9100
+inject-random B58145A6195A19813A910FBFD893920D
+inject-random 14E08ACA
+exchange native-apdu 9071000002000000 => 199FFC2BCBA49AF5FDC8112EE6403FA791AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F47344699EBFA5DE6E45DA47444B0ADC6AE3AEA00 => B572CCC045C2975405F21FB63C840D1A6301E94C8B63E3E5F1CA926B16F5BC119100
+inject-random F162751B541A9C38AC7AAA961A0472C6
+exchange native-apdu 90770000018000 => 8A08D7FD68F2A9A6B23324028290141491AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F4734464B6B736D7BCFE237D17C0083A1D9E2E700 => B38F83A35E53B02FC115362DF212F1199100
+exchange native-apdu 903D00000800000000010000A100 => 9100
+exchange native-apdu 903D00000880000000010000B200 => 9100
+exchange native-apdu 90A700000883822819F899920900 => A49DD93476570ADA9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90BD0000070000000001000000 => 009100
+exchange native-apdu 905A000003B4C5D600 => 9100
+exchange native-apdu 90BD0000070000000001000000 => 009100

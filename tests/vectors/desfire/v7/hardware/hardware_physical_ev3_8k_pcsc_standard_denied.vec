@@ -1,0 +1,51 @@
+# Full capture retained. Native replay first differs at original line 34: response mismatch
+replayable: false
+name: EV3 8K PC/SC standard alternate commands, denied and settings readback
+case-id: hardware-physical-ev3-8k-pcsc-standard-denied
+origin: physical-card
+source: ACS ACR1552 1S CL PICC, PC/SC, 2026-12-29
+uid: 04BD6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F8300 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CD0000070100000000010000 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 908D00000801000000010000AB00 => 91AE
+exchange native-apdu 90F50000010100 => 000000000001009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 908D00000801000100010000AB00 => 91AE
+exchange native-apdu 90F50000010100 => 000000000001009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 908D00000901FF0000020000ABAB00 => 91AE
+exchange native-apdu 90F50000010100 => 000000000001009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 908D00000B08000000040000ABABABAB00 => 91F0
+exchange native-apdu 90F50000010100 => 000000000001009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 908D0000070100000000000000 => 919E
+exchange native-apdu 90F50000010100 => 000000000001009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90AD0000070100000001000000 => 91AE
+exchange native-apdu 90F50000010100 => 000000000001009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90AD0000070100010001000000 => 91AE
+exchange native-apdu 90F50000010100 => 000000000001009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90AD00000701FF000002000000 => 91AE
+exchange native-apdu 90F50000010100 => 000000000001009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90AD0000070800000004000000 => 91F0
+exchange native-apdu 90F50000010100 => 000000000001009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90AD0000070100000000000000 => 91AE
+exchange native-apdu 90F50000010100 => 000000000001009100

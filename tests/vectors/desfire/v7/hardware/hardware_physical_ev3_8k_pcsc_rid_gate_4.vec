@@ -1,0 +1,49 @@
+name: EV3 8K PC/SC virtual card directory before and after 4 proximity rounds with UID verification
+case-id: hardware-physical-ev3-8k-pcsc-rid-gate-4
+origin: physical-card
+source: ACS ACR1552 1S CL PICC, PC/SC, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 04BD6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-random-id: 1
+picc-format-disabled: 1
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 0A
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 04BD6F32A02290
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-pc-mandatory: 1
+vc-auth-mandatory: 1
+
+inject-random 28235E
+scan
+inject-random 0C5D2EBAF5BA87DD01A421D7C1DBF4FF
+exchange iso-apdu 00A4040007D276000085010000 => 6F2285200C5D2EBAF5BA87DD01A421D7C1DBF4FF2062E9D8545BC875B2284159CD0FB8009000
+exchange iso-apdu 0082000008D12F2451BFB192E4 => 9000
+exchange native-apdu 906A000000 => 910B
+inject-random 374D4D8F94CC88AC
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F200000302000100 => 374D9190
+exchange native-apdu 90F200000302020300 => 4D8F9190
+exchange native-apdu 90F200000302040500 => 94CC9190
+exchange native-apdu 90F200000302060700 => 88AC9190
+exchange native-apdu 90FD0000086416DEB496FCC60D00 => 4E111EFE2634C79C9190
+exchange native-apdu 906A000000 => 9100
+inject-random 5EEA00856578637805C4C2BF3E35108A
+inject-random 0F62D25E
+exchange native-apdu 9071000002000000 => CA5000AFEC640C55358DB48CAB8EA0AA91AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446E1E7EB55B708902B98E14E370BB3412B00 => 596B6D31B0A012295633AAC171AF63911A6327686B50B17354711972F4DF49E39100
+exchange native-apdu 9051000008D9E445B7B9AABDAB00 => AC922F71F28C534B5FD240A41EDD7BADDDA6D66FFA3278119100
+exchange native-apdu 904500000855774297946B034E00 => 0F819715D36D9A6F58EE9100

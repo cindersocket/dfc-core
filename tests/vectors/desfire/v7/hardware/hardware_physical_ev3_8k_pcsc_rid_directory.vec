@@ -1,0 +1,38 @@
+# Full capture retained. Native replay first differs at original line 27: response mismatch
+replayable: false
+name: EV3 8K PC/SC Random ID authenticated identity and format refusal after reset
+case-id: hardware-physical-ev3-8k-pcsc-rid-directory
+origin: physical-card
+source: ACS ACR1552 1S CL PICC, PC/SC, 2026-12-29
+requires: auth-iso
+uid: 04BD6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-random-id: 1
+picc-format-disabled: 1
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+inject-random 1B77F1
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 3361935F37CD5245
+exchange native-apdu 901A0000010000 => 234C912DBE46C16691AF
+exchange native-apdu 90AF0000101F2015882AAD9AD90317B395B5C1AF3F00 => B9855359CEB58C369100
+exchange native-apdu 9051000000 => C82D29FBB3BD6DE5FB863C25C829C6129100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 906E000000 => C01E009100
+exchange native-apdu 9045000000 => 0F019100
+exchange native-apdu 9069000002000000 => 91A0
+exchange native-apdu 905A00000300000000 => 9100
+inject-random C613610CDADBDA66
+exchange native-apdu 901A0000010000 => A559445DF2DF0DCB91AF
+exchange native-apdu 90AF000010A5A8104D52943EA01BE493CF402B01FF00 => F477639D147351F49100
+exchange native-apdu 90FC000000 => 911C
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100

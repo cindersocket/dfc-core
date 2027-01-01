@@ -1,0 +1,23 @@
+name: EV3 8K Proxmark3 authenticated factory identity
+case-id: hardware-physical-ev3-8k-pm3-key
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: auth-iso
+uid: 04668232A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 118C4C6AD60DAF0E
+exchange native-apdu 901A0000010000 => 726121E9F87378E591AF
+exchange native-apdu 90AF000010CF0C6F7FD0EE4B0C84A836D531135CB500 => 2D79525382E3DB549100
+exchange native-apdu 9051000000 => 7D9C1984480DDC454982F4BAFE5CE0C39100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100

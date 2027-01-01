@@ -1,0 +1,28 @@
+# Full capture retained. Native replay first differs at original line 20: response mismatch
+replayable: false
+name: EV3 8K PC/SC factory identity, signature and empty directories
+case-id: hardware-physical-ev3-8k-pcsc-factory
+origin: physical-card
+source: ACS ACR1552 1S CL PICC, PC/SC, 2026-12-29
+requires: static-signature
+uid: 04BD6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+picc-static-signature: B183D8FFDF44271C812EF90ED9FE411DB1AC83B71B791BA291CB3183AC23AD692FDE8AF96807186154CA41D1CF6BC07DBF6E9FDF4817CB1A
+
+scan
+exchange native-apdu 9060000000 => 04010133001A0591AF
+exchange native-apdu 90AF000000 => 04010103001A0591AF
+exchange native-apdu 90AF000000 => 04BD6F32A02290213752303034259100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 906D000000 => 9100
+exchange native-apdu 906E000000 => 0020009100
+exchange native-apdu 9045000000 => 0F019100
+exchange native-apdu 90640000010000 => 009100
+exchange native-apdu 903C0000010000 => B183D8FFDF44271C812EF90ED9FE411DB1AC83B71B791BA291CB3183AC23AD692FDE8AF96807186154CA41D1CF6BC07DBF6E9FDF4817CB1A9190

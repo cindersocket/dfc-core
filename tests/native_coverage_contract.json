@@ -1952,12 +1952,6 @@
     },
     {
       "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:response_storage",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:discard_pending_command",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
@@ -2060,12 +2054,6 @@
     },
     {
       "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:retire_finished_response_storage",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:write_and_remember_iso_dep_response_block",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
@@ -2163,12 +2151,6 @@
     {
       "file": "dfc_credential.c",
       "function": "dfc_credential_set_card_key",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_commands.c:begin_or_reject_command_chain",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },

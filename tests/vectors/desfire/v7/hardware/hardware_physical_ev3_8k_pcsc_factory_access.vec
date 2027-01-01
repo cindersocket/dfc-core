@@ -1,0 +1,29 @@
+name: EV3 8K PC/SC factory PICC access before and after ISO authentication
+case-id: hardware-physical-ev3-8k-pcsc-factory-access
+origin: physical-card
+source: ACS ACR1552 1S CL PICC, PC/SC, 2026-12-29
+requires: auth-iso
+uid: 04BD6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 9051000000 => 91AE
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 251C8622BAD4B041
+exchange native-apdu 901A0000010000 => DCDB9BF78AFC30AE91AF
+exchange native-apdu 90AF000010FEE079A03EF2CB4A3C4AA9D66D38C29400 => 07209FBEA5F103FC9100
+exchange native-apdu 9051000000 => 9A6F65579B59A40C05EE31E78B484CDF9100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 2A06F975CB04D3F9
+exchange native-apdu 901A0000010000 => 6C34030653A71D0C91AF
+exchange native-apdu 90AF000010E46619795236BA6090DA3FA29BD8D89700 => BB7D27C3E1058F3D9100
+exchange native-apdu 9045000000 => 0F010C6EB84F75ADC3F29100
+exchange native-apdu 905A00000300000000 => 9100
