@@ -18,7 +18,14 @@ MIFARE_TECHNOLOGIES = (
     "ULTRALIGHT_EV1",
     "ULTRALIGHT_AES",
     "PLUS",
+    "GEN4",
 )
+# Behavior of cards that are not NXP's, and a card it can belong to.
+MIFARE_CLONES = {
+    "CLASSIC_CLONES": "CLASSIC",
+    "GEN1A": "CLASSIC",
+    "ULTRALIGHT_CLONES": "ULTRALIGHT_C",
+}
 
 
 class BuildConfigGateTests(unittest.TestCase):
@@ -62,6 +69,29 @@ class BuildConfigGateTests(unittest.TestCase):
         self.assertIn('"DFC_ENABLE_EMULATOR=0;DFC_ENABLE_READER=1"', matrix)
         for technology in MIFARE_TECHNOLOGIES:
             self.assertIn(f'"DFC_ENABLE_DESFIRE=0;DFC_ENABLE_MIFARE_{technology}=1"', matrix)
+
+        for clone, card in MIFARE_CLONES.items():
+            self.assertIn(
+                f'"DFC_ENABLE_DESFIRE=0;DFC_ENABLE_MIFARE_{card}=1;'
+                f'DFC_ENABLE_MIFARE_{clone}=1"',
+                matrix,
+            )
+
+    def test_clones_need_their_card_and_are_off(self) -> None:
+        target = "DFC_BUILD_ROLE=DFC_ROLE_TARGET"
+        for clone, card in MIFARE_CLONES.items():
+            with self.subTest(clone=clone):
+                switch = f"DFC_ENABLE_MIFARE_{clone}"
+                alone = self.check_configuration(target, f"{switch}=1")
+                self.assertNotEqual(alone.returncode, 0)
+                self.assertIn("clones", alone.stderr)
+                together = self.check_configuration(
+                    target, f"{switch}=1", f"DFC_ENABLE_MIFARE_{card}=1"
+                )
+                self.assertEqual(together.returncode, 0, together.stderr)
+        header = (ROOT / "src/dfc_build_config.h").read_text(encoding="utf-8")
+        for name in (*MIFARE_TECHNOLOGIES, *MIFARE_CLONES):
+            self.assertIn(f"#define DFC_ENABLE_MIFARE_{name} 0\n", header)
 
     def check_configuration(self, *definitions: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(

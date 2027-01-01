@@ -36,7 +36,11 @@ typedef enum {
 // 20261229-43. That card refuses a damaged frame of the right length with 5, or with 1
 // while a value waits for its transfer or operand, and one of any other length in
 // silence. Either ends the session. It ignores the top bit of a value operand, and
-// takes a decrement of a negative value by zero for an overflow.
+// takes a decrement of a negative value by zero for an overflow. That card also takes
+// `set_mod_type`, which the original Classic did not have.
+//
+// A build has what is not NXP's only with DFC_ENABLE_MIFARE_CLASSIC_CLONES,
+// DFC_ENABLE_MIFARE_GEN1A or DFC_ENABLE_MIFARE_GEN4. Without it, dfc_mfc_init refuses.
 typedef struct {
     DfcMfcNonce nonce;
     // For a login with Key A. The first login inside a session gets a challenge 160 steps

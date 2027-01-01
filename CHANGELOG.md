@@ -5,6 +5,11 @@
 - Add card emulation for MIFARE Classic 1K/4K, Mini, Ultralight, Ultralight C,
   Ultralight EV1, Ultralight AES and MIFARE Plus (levels 0, 1 and 3). Each has
   its own `DFC_ENABLE_MIFARE_*` switch and all are off by default.
+- Build only what NXP's cards do unless asked for more. Clones and magic cards have
+  switches of their own, also off by default: `DFC_ENABLE_MIFARE_CLASSIC_CLONES`,
+  `DFC_ENABLE_MIFARE_GEN1A`, `DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES` and
+  `DFC_ENABLE_MIFARE_GEN4`. A build without the one a card needs refuses the card as
+  unsupported, and `dfc_mifare_behaviors` tells what it can follow.
 - Emulate the Ultimate Magic Card (Gen 4 GTU) with `DFC_ENABLE_MIFARE_GEN4`: its
   settings commands, shadow modes, UIDs of 4, 7 and 10 octets, and Classic and
   Ultralight modes, as 322 recordings of version 03A0 show them. Credential files hold

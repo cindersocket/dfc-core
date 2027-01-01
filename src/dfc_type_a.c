@@ -221,8 +221,8 @@ DfcTypeAOutcome dfc_type_a_receive(
     const DfcTypeAFrame* request,
     DfcTypeAFrame* reply) {
     dfc_type_a_silent(reply);
-    bool wake = (request->bits == 7 ||
-                 (request->bits >= 6 && request->bits <= 8 && selection->trusts_count)) &&
+    bool wake = (request->bits == 7 || (request->bits >= 6 && request->bits <= 8 &&
+                                        DFC_ENABLE_MIFARE_GEN4 && selection->trusts_count)) &&
                 (request->data[0] == WUPA || (request->data[0] == REQA && !selection->halted));
     if(selection->state == DfcTypeAUnselected) {
         if(wake) {

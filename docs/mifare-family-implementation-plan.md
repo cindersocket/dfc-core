@@ -22,6 +22,18 @@ with neither are refused.
 | `DFC_ENABLE_MIFARE_PLUS` | Plus S, X and SE, 2K and 4K | Crypto1, AES |
 | `DFC_ENABLE_MIFARE_GEN4` | Ultimate Magic Card (Gen 4 GTU) | Crypto1, DES |
 
+| `DFC_ENABLE_MIFARE_CLASSIC_CLONES` | Fudan's and unbranded Classic cards | |
+| `DFC_ENABLE_MIFARE_GEN1A` | Gen 1a magic Classic | |
+| `DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES` | Copies of Ultralight C and EV1 | |
+
+The last four are for cards that are not NXP's. Without them a build does what NXP's
+cards do and nothing else. A credential file or option that asks for more is refused as
+unsupported, never treated as a genuine card. The codecs still read and write such a
+file. `dfc_mifare_behaviors` in `src/dfc_mifare_file.h` lists the marks a build can
+follow. The first two add to Classic or Mini and the third to Ultralight C or EV1, so
+each needs one of those. The test suite replays all recordings with the four switched on,
+and once more without them, where every clone must be turned away.
+
 The MIFARE switches are off by default. Any combination with at least one card
 builds, and no switch turns on another card. `src/dfc_build_config.h` derives the
 shared parts, and `CMakeLists.txt` compiles only the sources a build needs. The

@@ -101,8 +101,12 @@ DfcModelStatus dfc_mifare_file_validate(const DfcMifareFile* file);
 // The card type a DfcMifareType has in a file.
 DfcCardType dfc_mifare_card_type(DfcMifareType type);
 
+// The DFC_MIFARE_* marks that this build can follow on a card of that type. What only
+// clones and magic cards do has to be switched on, see dfc_build_config.h.
+uint32_t dfc_mifare_behaviors(DfcCardType type);
+
 // Starts the card. It writes to `file` and what that points to, all of which must
-// outlive it. Unsupported when this build leaves the card out.
+// outlive it. Unsupported when this build leaves the card, or a mark it has, out.
 DfcModelStatus dfc_mifare_file_open(DfcMifareFile* file, DfcMifare* card);
 
 // Takes over what a running card changed outside `file`, before saving.

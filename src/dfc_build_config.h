@@ -46,6 +46,22 @@
 #ifndef DFC_ENABLE_MIFARE_PLUS
 #define DFC_ENABLE_MIFARE_PLUS 0
 #endif
+// Cards that are not NXP's. Without these a build behaves as genuine silicon does, and
+// refuses a card that asks for anything else.
+//
+// Fudan's and unbranded Classic cards: constant challenges, a key B that stays usable when
+// it can be read, hidden sectors, backdoor keys and their own ways to refuse.
+#ifndef DFC_ENABLE_MIFARE_CLASSIC_CLONES
+#define DFC_ENABLE_MIFARE_CLASSIC_CLONES 0
+#endif
+// The Gen 1a magic Classic, which opens to two frames sent before selection.
+#ifndef DFC_ENABLE_MIFARE_GEN1A
+#define DFC_ENABLE_MIFARE_GEN1A 0
+#endif
+// Copies of Ultralight C and EV1: Giantec, Feiju and USCUID-UL.
+#ifndef DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES
+#define DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES 0
+#endif
 // The Ultimate Magic Card, also sold as Gen 4 GTU.
 #ifndef DFC_ENABLE_MIFARE_GEN4
 #define DFC_ENABLE_MIFARE_GEN4 0
@@ -64,6 +80,15 @@
 // without any of them.
 #ifndef DFC_ENABLE_MIFARE_FILES
 #define DFC_ENABLE_MIFARE_FILES DFC_ENABLE_MIFARE
+#endif
+
+#if (DFC_ENABLE_MIFARE_CLASSIC_CLONES || DFC_ENABLE_MIFARE_GEN1A) && \
+    !DFC_ENABLE_MIFARE_CLASSIC && !DFC_ENABLE_MIFARE_MINI
+#error "Classic clones and Gen 1a cards require MIFARE Classic or Mini"
+#endif
+#if DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES && !DFC_ENABLE_MIFARE_ULTRALIGHT_C && \
+    !DFC_ENABLE_MIFARE_ULTRALIGHT_EV1
+#error "Ultralight clones require Ultralight C or Ultralight EV1"
 #endif
 
 #if !DFC_ENABLE_DESFIRE && !DFC_ENABLE_MIFARE && !DFC_ENABLE_MIFARE_FILES

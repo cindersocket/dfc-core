@@ -38,7 +38,8 @@ typedef enum {
     DfcMfuAes, // 60 pages
 } DfcMfuType;
 
-// Where silicon differs. Each has been captured both ways.
+// Where copies differ from NXP's cards. Each has been captured both ways. A build has them
+// only with DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES, and dfc_mfu_init refuses them without it.
 typedef struct {
     // Stay silent for a command an Ultralight C does not have, where NXP's refuses
     // it. The mark of clones: Giantec GT23SC4489, Feiju FJ8010 and USCUID-UL. The

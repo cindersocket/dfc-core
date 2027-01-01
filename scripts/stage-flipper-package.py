@@ -67,14 +67,15 @@ MIFARE_SOURCES = (
     "src/dfc_type_a.c",
 )
 MIFARE_PLUGINS = {
-    "classic": (("CLASSIC", "MINI"), (), ("src/dfc_crypto1.c", "src/dfc_mfc.c")),
+    # An app emulates whatever card was saved, so these build the clones too.
+    "classic": (("CLASSIC", "MINI", "CLASSIC_CLONES", "GEN1A"), (), ("src/dfc_crypto1.c", "src/dfc_mfc.c")),
     "gen4": (
         ("GEN4",),
         ("DES",),
         ("src/dfc_crypto1.c", "src/dfc_gen4.c", "src/dfc_mfc.c"),
     ),
-    "ultralight": (("ULTRALIGHT", "ULTRALIGHT_EV1"), (), ("src/dfc_mfu.c",)),
-    "ultralight_c": (("ULTRALIGHT_C",), ("DES",), ("src/dfc_mfu.c",)),
+    "ultralight": (("ULTRALIGHT", "ULTRALIGHT_EV1", "ULTRALIGHT_CLONES"), (), ("src/dfc_mfu.c",)),
+    "ultralight_c": (("ULTRALIGHT_C", "ULTRALIGHT_CLONES"), ("DES",), ("src/dfc_mfu.c",)),
     "ultralight_aes": (("ULTRALIGHT_AES",), ("AES",), ("src/dfc_mfu.c",)),
     "plus": (
         ("PLUS",),

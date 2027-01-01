@@ -199,6 +199,18 @@ class FlipperPackageTests(unittest.TestCase):
                     dict(defines).get("DFC_ENABLE_DESFIRE", "1") == "1",
                     name in {"loader", "desfire", "text"},
                 )
+                clones = {key for key in dict(defines) if key.endswith(("_CLONES", "_GEN1A"))}
+                self.assertEqual(
+                    clones,
+                    {
+                        "classic": {
+                            "DFC_ENABLE_MIFARE_CLASSIC_CLONES",
+                            "DFC_ENABLE_MIFARE_GEN1A",
+                        },
+                        "ultralight": {"DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES"},
+                        "ultralight_c": {"DFC_ENABLE_MIFARE_ULTRALIGHT_CLONES"},
+                    }.get(name, set()),
+                )
 
     @unittest.skipUnless((TINY / "src/tlv.c").is_file(), "needs tiny-crypto-c 4 or later")
     def test_each_plugin_is_complete(self) -> None:
