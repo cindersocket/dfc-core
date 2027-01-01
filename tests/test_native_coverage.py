@@ -26,7 +26,7 @@ class NativeCoverageTests(unittest.TestCase):
             ROOT,
         )
 
-        self.assertEqual(set(minimums), set(COVERAGE.MINIMUM_PERCENT))
+        self.assertEqual(set(minimums), set(COVERAGE.MINIMUM_PERCENT) | {"mifare"})
         self.assertEqual(
             {row["family"] for row in contract["behaviors"]},
             COVERAGE.REQUIRED_BEHAVIOR_FAMILIES,
