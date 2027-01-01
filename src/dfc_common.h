@@ -471,8 +471,6 @@ uint8_t dfc_key_type_for_set_type(uint8_t type);
 #define DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_LO  0x85
 #define DFC_ISO7816_SW_WRONG_LENGTH_HI              0x67
 #define DFC_ISO7816_SW_WRONG_LENGTH_LO              0x00
-#define DFC_FORMAT_VERSION                          7
-#define DFC_MIN_READ_FORMAT_VERSION                 4
 #define DFC_PROXIMITY_RANDOM_LENGTH                 8
 #define DFC_PROXIMITY_PUBLISHED_TIME_LENGTH         2
 #define DFC_PROXIMITY_TRANSCRIPT_MAX                (DFC_PROXIMITY_RANDOM_LENGTH * 2)

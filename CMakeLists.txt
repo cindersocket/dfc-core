@@ -123,12 +123,15 @@ set(DFC_CORE_SOURCES
     src/dfc_ev2.c
     src/dfc_ev2_command.c
     src/dfc_ev2_crypto.c
+    src/dfc_file.c
     src/dfc_profile.c
     src/dfc_reader.c
     src/dfc_response.c
     src/dfc_sdm.c
     src/dfc_secure_messaging.c
     src/dfc_text.c
+    src/dfc_text_lines.c
+    src/dfc_tlv.c
     src/dfc_transaction_mac.c
     src/dfc_virtual_picc.c)
 
