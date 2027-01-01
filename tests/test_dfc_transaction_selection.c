@@ -56,8 +56,11 @@ static void expect_native_trailing_status(
     munit_assert_uint8(response[response_len - 1], ==, expected_status);
 }
 
-static void
-    expect_iso_ok(DfcVirtualPiccSession* session, const uint8_t* command, size_t command_len) {
+static void expect_iso_status(
+    DfcVirtualPiccSession* session,
+    const uint8_t* command,
+    size_t command_len,
+    const uint8_t status[2]) {
     uint8_t response[64];
     size_t response_len = 0;
     munit_assert_int(
@@ -66,8 +69,12 @@ static void
         ==,
         DfcVirtualPiccStatusOk);
     munit_assert_size(response_len, ==, 2);
-    munit_assert_uint8(response[0], ==, 0x90);
-    munit_assert_uint8(response[1], ==, 0x00);
+    munit_assert_memory_equal(2, response, status);
+}
+
+static void
+    expect_iso_ok(DfcVirtualPiccSession* session, const uint8_t* command, size_t command_len) {
+    expect_iso_status(session, command, command_len, (const uint8_t[]){0x90, 0x00});
 }
 
 static DfcApplication* add_application(
@@ -879,26 +886,21 @@ static MunitResult
 }
 
 // A command the emulator does not answer must leave an open transaction exactly
-// as it was. A bare AUTHENTICATE with no key number is such a command: the call
-// reports "not handled" and writes no response. (A truncated SELECT APPLICATION
-// used to be the example, but the card answers that one with a length error, so
-// it now has an answer and is covered by the bad-commands physical vector.)
+// as it was. Only an empty one is left without an answer: the call reports "not
+// handled" and writes no response. The card answers every truncated command with
+// a length error.
 static MunitResult
     test_internal_no_response_keeps_transaction(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
-    const uint8_t truncated_authenticate[] = {DFC_CMD_AUTHENTICATE_LEGACY};
+    const uint8_t empty_command[1] = {0};
 
     SelectionFixture fixture;
     fixture_open(&fixture);
     begin_transaction(&fixture);
     dfc_bytebuf_reset(fixture.session->emulator->tx_buffer);
     munit_assert_false(dfc_emulator_handle_command(
-        fixture.session->emulator,
-        truncated_authenticate,
-        sizeof(truncated_authenticate),
-        fixture.session->emulator->tx_buffer,
-        NULL));
+        fixture.session->emulator, empty_command, 0, fixture.session->emulator->tx_buffer, NULL));
     munit_assert_size(dfc_bytebuf_get_size_bytes(fixture.session->emulator->tx_buffer), ==, 0);
     assert_transaction_still_pending(&fixture);
     abort_open_transaction(&fixture);
@@ -1242,20 +1244,22 @@ static MunitResult
     const struct {
         const uint8_t* command;
         size_t length;
+        uint8_t status[2];
     } cases[] = {
-        {select_same_name, sizeof(select_same_name)},
-        {select_other_name, sizeof(select_other_name)},
-        {select_same_fid, sizeof(select_same_fid)},
-        {select_other_fid, sizeof(select_other_fid)},
-        {select_picc_name, sizeof(select_picc_name)},
-        {select_picc_fid, sizeof(select_picc_fid)},
+        {select_same_name, sizeof(select_same_name), {0x90, 0x00}},
+        {select_other_name, sizeof(select_other_name), {0x90, 0x00}},
+        {select_same_fid, sizeof(select_same_fid), {0x90, 0x00}},
+        // Another application is found by its file ID only from the card level.
+        {select_other_fid, sizeof(select_other_fid), {0x6A, 0x82}},
+        {select_picc_name, sizeof(select_picc_name), {0x90, 0x00}},
+        {select_picc_fid, sizeof(select_picc_fid), {0x90, 0x00}},
     };
 
     for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
         SelectionFixture fixture;
         fixture_open(&fixture);
         begin_transaction(&fixture);
-        expect_iso_ok(fixture.session, cases[i].command, cases[i].length);
+        expect_iso_status(fixture.session, cases[i].command, cases[i].length, cases[i].status);
         assert_transaction_rolled_back(&fixture);
         assert_app0_has_nothing_to_commit(&fixture);
         fixture_close(&fixture);
@@ -1406,9 +1410,9 @@ static MunitResult test_host_failed_iso_selection_capacity_retry_is_atomic(
         ((uint8_t[]){DFC_ISO7816_SW_NOT_FOUND_HI, DFC_ISO7816_SW_NOT_FOUND_LO}));
     assert_transaction_rolled_back(&fixture);
     munit_assert_false(dfc_emulator_native_authentication_active(fixture.session->emulator));
+    // An EV3 falls back to the card level when it does not have the name.
     munit_assert_int(
-        fixture.session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationApp);
-    munit_assert_size(fixture.session->emulator->selected_app_index, ==, 0);
+        fixture.session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationPicc);
     fixture_close(&fixture);
     return MUNIT_OK;
 }

@@ -38,12 +38,19 @@ not know is reported as unsupported, together with its value.
 
 ## DESFire cards
 
-Two things differ from version 7:
+Three things differ from version 7:
 
 - `PICC Default Key` is the key that new applications start with: 24 octets of key
   and one of key version. In text it follows `PICC Format Disabled`. In binary it is
-  field `91` of component `A2`, the last one. The factory default, all zero, is
+  field `91` of component `A2`. The factory default, all zero, is
   never written, and a file that spells it out is malformed.
+- `PICC Card Key State` says which of the card-level keys besides the master key are
+  set: 24 octets, namely one with a bit for each of the keys 10, 11, 12, 20, 21, 22
+  and 23 from the lowest bit up, one version for each, and the virtual card
+  configuration key, which is key 20. In text it follows the keys for delegated
+  applications. In binary it is field `92` of component `A2`, the last one. Without it
+  the keys a file holds count as set, with version 0, and there is no key 20. A state
+  that sets nothing, or a key the file does not hold, is malformed.
 - The ISO identifiers `0000`, `3F00`, `3FFF` and `FFFF` are valid on an EV1, which
   takes any identifier. Other cards still refuse them.
 

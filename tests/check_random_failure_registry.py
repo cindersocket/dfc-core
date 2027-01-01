@@ -13,6 +13,7 @@ REGISTRY = {
         "src/dfc_virtual_picc.c",
         "virtual_card_challenge",
     ): "test_random_failures_are_atomic",
+    ("src/dfc_virtual_picc.c", "made_up_card"): "test_random_failures_are_atomic",
     ("src/dfc_virtual_picc.c", "random_uid_tail"): "test_random_failures_are_atomic",
     ("src/dfc_mfc.c", "random"): "test_random_failure_sends_no_challenge",
     ("src/dfc_mfp.c", "card->random_b"): "test_plus_random_failure_is_silent",

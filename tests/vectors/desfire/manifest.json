@@ -927,8 +927,8 @@
     },
     {
       "path": "v4/emulator/hardware_genuine_ev3_4k_virtual_card.vec",
-      "sha256": "e277c75056c1160ec0861cd3e73b4bea023775c7b27d196dba73fa314d86bca8",
-      "size": 798,
+      "sha256": "67d1c2227b7b9b546ffee6ea00bb2e2f21ea613c2d34621f97594a3e18129b81",
+      "size": 967,
       "role": "emulator-vector",
       "metadata": {
         "name": "genuine EV3 authenticated virtual-card selection",
@@ -1081,7 +1081,7 @@
     },
     {
       "path": "v4/emulator/modeled_ev3_virtual_card_authenticated.vec",
-      "sha256": "4e7cb2fc92b5706b326ad245a7c58e4b1d6078aa17fa89b76291994890ec56a3",
+      "sha256": "b912e27adeed0ab850913b1dacd8d59e59ccd17627565c3b240fda2c3675cffd",
       "size": 807,
       "role": "emulator-vector",
       "metadata": {
@@ -2369,7 +2369,7 @@
     },
     {
       "path": "v6/hardware/hardware_physical_ev3_2k_iso_dep_request_chaining.vec",
-      "sha256": "8712b8e9f15a16c4310e41f95e84d1376dae1f6fb98a8b29e10f5e395aef970f",
+      "sha256": "a5fc434a79b71f2125f03c44d52f2a7c6e7fa42160b622e0b6f7dbd1df2cc77b",
       "size": 4511,
       "role": "emulator-vector",
       "metadata": {
@@ -3237,8 +3237,8 @@
     },
     {
       "path": "v6/synthetic/format-application-boundaries.vec",
-      "sha256": "6250eaac9be0fcebcce5371e2b2d5223077ab38e7818563e8a8258fb70751dfe",
-      "size": 2238,
+      "sha256": "b0d9a45917718868d35bb0fc21974f58fc8c0e84c8487c504dba01e1721bc830",
+      "size": 2289,
       "role": "emulator-vector",
       "metadata": {
         "name": "format application boundaries",
@@ -3377,7 +3377,7 @@
     },
     {
       "path": "v6/synthetic/iso-dep-card-block-number-toggle.vec",
-      "sha256": "cdcc34dff982ac2c275c0eff71274e701e2f2dc3d84fbb932a176fa01dd451f7",
+      "sha256": "edae63e33e3c58701ebe3b7b2d0099a6a106ca1233f993e9facf337adaeff7c0",
       "size": 3001,
       "role": "emulator-vector",
       "metadata": {

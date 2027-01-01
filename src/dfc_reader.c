@@ -2201,10 +2201,9 @@ DfcReaderStatus dfc_reader_virtual_card_open(
     size_t response_len,
     uint8_t challenge[DFC_VIRTUAL_CARD_CHALLENGE_LENGTH],
     uint8_t clear_data[DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH]) {
-    const size_t cryptogram_len =
-        DFC_VIRTUAL_CARD_CHALLENGE_LENGTH + DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH;
+    const size_t data_len = DFC_VIRTUAL_CARD_CHALLENGE_LENGTH + DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH;
     if(!select_encryption_key || !response || !challenge || !clear_data) return DfcReaderInvalid;
-    if(response_len != 4 + cryptogram_len + 2) return DfcReaderProtocolError;
+    if(response_len != 4 + data_len + 2) return DfcReaderProtocolError;
     if(response[response_len - 2] != DFC_ISO7816_SW_OK_HI ||
        response[response_len - 1] != DFC_ISO7816_SW_OK_LO) {
         return DfcReaderCardError;
@@ -2213,17 +2212,21 @@ DfcReaderStatus dfc_reader_virtual_card_open(
        response[3] != VC_DATA_LENGTH) {
         return DfcReaderProtocolError;
     }
-    uint8_t clear[DFC_VIRTUAL_CARD_CHALLENGE_LENGTH + DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH];
-    uint8_t iv[DFC_AES_KEY_LENGTH] = {0};
+    // The challenge is sent in the clear and is the initial vector of the card data
+    // (hardware_physical_ev2_4k_selection_authenticated.vec).
+    uint8_t iv[DFC_VIRTUAL_CARD_CHALLENGE_LENGTH];
+    memcpy(iv, response + 4, sizeof(iv));
     if(!dfc_worker_aes_cbc_decrypt(
-           select_encryption_key, DFC_AES_KEY_LENGTH, iv, cryptogram_len, response + 4, clear)) {
-        dfc_secure_wipe(clear, sizeof(clear));
+           select_encryption_key,
+           DFC_AES_KEY_LENGTH,
+           iv,
+           DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH,
+           response + 4 + DFC_VIRTUAL_CARD_CHALLENGE_LENGTH,
+           clear_data)) {
+        dfc_secure_wipe(clear_data, DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH);
         return DfcReaderProtocolError;
     }
-    memcpy(challenge, clear, DFC_VIRTUAL_CARD_CHALLENGE_LENGTH);
-    memcpy(
-        clear_data, clear + DFC_VIRTUAL_CARD_CHALLENGE_LENGTH, DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH);
-    dfc_secure_wipe(clear, sizeof(clear));
+    memcpy(challenge, response + 4, DFC_VIRTUAL_CARD_CHALLENGE_LENGTH);
     return DfcReaderOk;
 }
 

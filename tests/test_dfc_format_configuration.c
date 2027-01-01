@@ -117,6 +117,74 @@ static MunitResult test_default_key_round_trips(const MunitParameter params[], v
     return MUNIT_OK;
 }
 
+// Setting a card-level key switches on its feature, and which keys are set survives a save.
+static MunitResult test_card_keys_round_trip(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static DfcCredential credential, decoded;
+    static uint8_t der[DFC_DER_MAX_SIZE];
+    static char text[DFC_TEXT_MAX_SIZE];
+    size_t der_len = 0, text_len = 0;
+    dfc_credential_clear(&credential);
+    credential.uid_len = DFC_DESFIRE_UID_LEN;
+    memcpy(credential.uid, "\x04\x22\x33\x44\x55\x66\x77", credential.uid_len);
+    credential.card.generation = DfcGenerationEv2;
+    credential.card.storage = 4096;
+    credential.card.uid_provenance = DfcUidProvenanceReal;
+    credential.picc_key_settings_1 = 0x0F;
+    credential.picc_key_settings_2 = DFC_KEY_TYPE_AES | 1;
+    munit_assert_true(dfc_credential_keys_resize(&credential, NULL, 1, DFC_AES_KEY_LENGTH));
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    munit_assert_null(strstr(text, "Card Key State"));
+
+    static const uint8_t numbers[] = {0x10, 0x20, 0x21, 0x23};
+    uint8_t key[DFC_AES_KEY_LENGTH];
+    for(size_t i = 0; i < sizeof(numbers); i++) {
+        memset(key, 0xA0 + (int)i, sizeof(key));
+        munit_assert_false(dfc_credential_card_key_is_set(&credential, numbers[i]));
+        munit_assert_true(
+            dfc_credential_set_card_key(&credential, numbers[i], key, (uint8_t)(i + 1)));
+    }
+    munit_assert_false(dfc_credential_set_card_key(&credential, 0x13, key, 0));
+    munit_assert_true(credential.picc_has_proximity_key);
+    munit_assert_uint16(credential.picc_proximity_published_response_time, ==, 0x06A0);
+    munit_assert_true(credential.virtual_card_configured);
+
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    for(int as_text = 0; as_text < 2; as_text++) {
+        DfcTextError detail = {0};
+        if(as_text)
+            munit_assert_int(dfc_text_parse(&decoded, text, text_len, &detail), ==, DfcTextOk);
+        else
+            munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+        for(uint8_t number = 0x10; number <= 0x23; number++) {
+            const uint8_t* at = memchr(numbers, number, sizeof(numbers));
+            munit_assert_int(dfc_credential_card_key_is_set(&decoded, number), ==, at != NULL);
+            if(!at) continue;
+            memset(key, 0xA0 + (int)(at - numbers), sizeof(key));
+            munit_assert_memory_equal(sizeof(key), dfc_credential_card_key(&decoded, number), key);
+            munit_assert_uint8(
+                dfc_credential_card_key_version(&decoded, number), ==, at - numbers + 1);
+        }
+    }
+
+    // It cannot name a key whose value the file does not hold.
+    char* line = strstr(text, "PICC Card Key State: 59 ");
+    munit_assert_not_null(line);
+    memcpy(line + strlen("PICC Card Key State: "), "D9", 2);
+    DfcTextError detail = {0};
+    munit_assert_int(dfc_text_parse(&decoded, text, text_len, &detail), !=, DfcTextOk);
+
+    // The field is new in version 8.
+    const uint8_t version[] = {0x80, 0x01, DFC_FORMAT_VERSION};
+    const size_t version_at = find_bytes(der, der_len, version, sizeof(version));
+    munit_assert_size(version_at, <, 8);
+    der[version_at + 2] = 7;
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+    return MUNIT_OK;
+}
+
 static uint8_t send_configuration(Link* link, uint8_t value, uint8_t comm_mode) {
     DfcCommand command;
     DfcReaderExchange exchange;
@@ -206,26 +274,30 @@ static MunitResult
     return MUNIT_OK;
 }
 
-static MunitResult test_picc_configuration_requires_supporting_keys(
-    const MunitParameter params[],
-    void* user_data) {
+static MunitResult
+    test_picc_configuration_requires_virtual_card(const MunitParameter params[], void* user_data) {
     (void)params;
     (void)user_data;
-    static const uint8_t unsupported[] = {
-        DFC_CONFIGURATION_PROXIMITY_MANDATORY,
-        DFC_CONFIGURATION_AUTHENTICATION_MANDATORY,
-    };
-    for(size_t i = 0; i < sizeof(unsupported); i++) {
-        Link link;
-        open_authenticated_picc(&link, DfcGenerationEv3);
-        DfcCredential before = link.credential;
-        munit_assert_uint8(
-            send_configuration(&link, unsupported[i], DFC_COMM_ENCIPHERED),
-            ==,
-            DFC_STATUS_PERMISSION_DENIED);
-        expect_credential_unchanged(&before, &link.credential);
-        link_close(&link);
-    }
+    // Selection needs a virtual card to select. A proximity check needs no key of its own:
+    // the card takes the setting before key 0x21 is set.
+    Link link;
+    open_authenticated_picc(&link, DfcGenerationEv3);
+    DfcCredential before = link.credential;
+    munit_assert_uint8(
+        send_configuration(&link, DFC_CONFIGURATION_AUTHENTICATION_MANDATORY, DFC_COMM_ENCIPHERED),
+        ==,
+        DFC_STATUS_PERMISSION_DENIED);
+    expect_credential_unchanged(&before, &link.credential);
+    link_close(&link);
+
+    open_authenticated_picc(&link, DfcGenerationEv3);
+    munit_assert_uint8(
+        send_configuration(&link, DFC_CONFIGURATION_PROXIMITY_MANDATORY, DFC_COMM_ENCIPHERED),
+        ==,
+        DFC_STATUS_OK);
+    munit_assert_true(link.credential.virtual_card_proximity_mandatory);
+    munit_assert_false(link.credential.picc_has_proximity_key);
+    link_close(&link);
     return MUNIT_OK;
 }
 
@@ -809,8 +881,8 @@ static MunitTest tests[] = {
      NULL,
      0,
      NULL},
-    {"/picc-configuration-requires-supporting-keys",
-     test_picc_configuration_requires_supporting_keys,
+    {"/picc-configuration-requires-virtual-card",
+     test_picc_configuration_requires_virtual_card,
      NULL,
      NULL,
      0,
@@ -829,6 +901,7 @@ static MunitTest tests[] = {
      0,
      NULL},
     {"/default-key-round-trips", test_default_key_round_trips, NULL, NULL, 0, NULL},
+    {"/card-keys-round-trip", test_card_keys_round_trip, NULL, NULL, 0, NULL},
     {"/ev1-options", test_ev1_options, NULL, NULL, 0, NULL},
     {"/corrupt-full-command-is-atomic", test_corrupt_full_command_is_atomic, NULL, NULL, 0, NULL},
     {NULL, NULL, NULL, NULL, 0, NULL},

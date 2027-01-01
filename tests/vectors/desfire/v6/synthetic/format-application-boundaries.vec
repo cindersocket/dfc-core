@@ -37,8 +37,9 @@ assert   files[0].data_len                = 4
 assert   files[0].data                    = A1A2A3A4
 assert   credential.dirty                = 0
 
-# A well-formed command is also refused for an ordinary application.
-status   90FC000000                       => 9D
+# A well-formed command is also refused for an ordinary application. Without a login a
+# genuine EV2 and EV3 answer AE.
+status   90FC000000                       => AE
 assert   emulator.selected_application = 2
 assert   credential.num_apps            = 1
 assert   apps[0].aid                     = 000001

@@ -81,6 +81,24 @@ static MunitResult check_example(const char* name, size_t expected_apps, size_t 
     uint8_t response[128];
     size_t response_len = 0;
     const uint8_t get_version[] = {0x90, 0x60, 0x00, 0x00, 0x00};
+    if(from_binary.virtual_card_authentication_mandatory ||
+       from_binary.virtual_card_proximity_mandatory) {
+        // The card takes nothing else before the reader has selected and checked it.
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_exchange(
+                session,
+                get_version,
+                sizeof(get_version),
+                response,
+                sizeof(response),
+                &response_len),
+            ==,
+            DfcVirtualPiccStatusOk);
+        munit_assert_size(response_len, ==, 2);
+        munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, 0x0B}));
+        session->emulator->virtual_card_selected = true;
+        session->emulator->proximity_verified = true;
+    }
     munit_assert_int(
         dfc_virtual_picc_iso_dep_exchange(
             session, get_version, sizeof(get_version), response, sizeof(response), &response_len),

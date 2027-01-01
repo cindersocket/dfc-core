@@ -90,7 +90,7 @@ bool dfc_emulator_command_authenticate_ev2_start(
     }
     uint8_t key_no = apdu[1];
 #if DFC_ENABLE_SPECIAL_KEY_STATUS
-    if(dfc_emulator_command_picc_disabled_special_key(emulator, key_no)) {
+    if(dfc_emulator_command_picc_disabled_special_key(emulator, key_no, true)) {
         reject_authentication_start(emulator, tx_buffer, DFC_STATUS_PERMISSION_DENIED);
         return true;
     }
@@ -400,7 +400,7 @@ void dfc_emulator_command_authenticate_step1(
     clear_pending_authentication(emulator);
 
 #if DFC_ENABLE_SPECIAL_KEY_STATUS
-    if(dfc_emulator_command_picc_disabled_special_key(emulator, key_no)) {
+    if(dfc_emulator_command_picc_disabled_special_key(emulator, key_no, true)) {
         reject_authentication_start(emulator, tx_buffer, DFC_STATUS_PERMISSION_DENIED);
         return;
     }

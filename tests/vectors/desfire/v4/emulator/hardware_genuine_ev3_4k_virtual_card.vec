@@ -15,7 +15,9 @@ vc-select-mac-key: 00000000000000000000000000000000
 vc-select-enc-key: 00000000000000000000000000000000
 vc-auth-mandatory: 1
 vc-pc-mandatory: 0
-inject-random 51AA812994272D173FBF5041EB9DD4BB
+inject-random EAE09DA19886124B01A2C40AD6F32442
 exchange iso-apdu 00A4040003EEE00000 => 6F228520EAE09DA19886124B01A2C40AD6F3244298E52C1F5A053E3A777B148137EE4EFD9000
 exchange iso-apdu 00820000085A6EFCC73A2C4FAC => 9000
-assert emulator.virtual_card_selected = 1
+# The proof was made from the deciphered challenge. The card says 9000 to any proof, and
+# the capture did not go on to see whether it took this one. It would not have.
+assert emulator.virtual_card_selected = 0

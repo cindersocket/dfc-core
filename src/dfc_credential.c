@@ -1277,6 +1277,161 @@ bool dfc_credential_materialize_contents(
     return complete;
 }
 
+#if DFC_ENABLE_PROXIMITY_CHECK
+void dfc_credential_default_proximity(DfcCredential* credential) {
+    const bool ev2 = credential->card.generation == DfcGenerationEv2;
+    credential->picc_proximity_option = 0x01;
+    credential->picc_proximity_published_response_time = ev2 ? 0x06A0 : 0x0320;
+    credential->picc_has_proximity_bitrate = true;
+    credential->picc_proximity_bitrate = ev2 ? 0x07 : 0x00;
+}
+#endif
+
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+// The position of a card-level key in the stored state, or DFC_CARD_KEY_COUNT.
+static uint8_t card_key_index(uint8_t key_number) {
+    if(key_number >= DFC_DAM_AUTH_KEY_NUMBER && key_number <= DFC_DAM_ENCRYPTION_KEY_NUMBER)
+        return key_number - DFC_DAM_AUTH_KEY_NUMBER;
+    if(key_number >= DFC_VC_CONFIGURATION_KEY_NUMBER &&
+       key_number <= DFC_VC_SELECT_ENCRYPTION_KEY_NUMBER)
+        return key_number - DFC_VC_CONFIGURATION_KEY_NUMBER + 3;
+    return DFC_CARD_KEY_COUNT;
+}
+
+static uint8_t card_keys_set(const DfcCredential* credential) {
+    uint8_t set = credential->picc_card_keys_set;
+    if(set) return set;
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    if(credential->picc_has_dam_keys) set |= 0x07;
+#endif
+#if DFC_ENABLE_PROXIMITY_CHECK
+    if(credential->picc_has_proximity_key) set |= 0x10;
+#endif
+#if DFC_ENABLE_VIRTUAL_CARD
+    if(credential->virtual_card_configured) set |= 0x60;
+#endif
+    return set;
+}
+
+bool dfc_credential_card_key_is_set(const DfcCredential* credential, uint8_t key_number) {
+    const uint8_t index = card_key_index(key_number);
+    return index < DFC_CARD_KEY_COUNT && (card_keys_set(credential) >> index & 1) != 0;
+}
+
+uint8_t* dfc_credential_card_key(DfcCredential* credential, uint8_t key_number) {
+    switch(key_number) {
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    case DFC_DAM_AUTH_KEY_NUMBER:
+        return credential->picc_dam_auth_key;
+    case DFC_DAM_MAC_KEY_NUMBER:
+        return credential->picc_dam_mac_key;
+    case DFC_DAM_ENCRYPTION_KEY_NUMBER:
+        return credential->picc_dam_encryption_key;
+#endif
+#if DFC_ENABLE_PROXIMITY_CHECK
+    case DFC_VC_PROXIMITY_KEY_NUMBER:
+        return credential->picc_proximity_key;
+#endif
+#if DFC_ENABLE_VIRTUAL_CARD
+    case DFC_VC_SELECT_MAC_KEY_NUMBER:
+        return credential->virtual_card_select_mac_key;
+    case DFC_VC_SELECT_ENCRYPTION_KEY_NUMBER:
+        return credential->virtual_card_select_encryption_key;
+#endif
+    case DFC_VC_CONFIGURATION_KEY_NUMBER:
+        return credential->virtual_card_configuration_key;
+    default:
+        return NULL;
+    }
+}
+
+uint8_t dfc_credential_card_key_version(const DfcCredential* credential, uint8_t key_number) {
+    const uint8_t index = card_key_index(key_number);
+    return index < DFC_CARD_KEY_COUNT ? credential->picc_card_key_versions[index] : 0;
+}
+
+void dfc_credential_card_key_state(
+    const DfcCredential* credential,
+    uint8_t state[DFC_CARD_KEY_STATE_LENGTH]) {
+    state[0] = credential->picc_card_keys_set;
+    memcpy(state + 1, credential->picc_card_key_versions, DFC_CARD_KEY_COUNT);
+    memcpy(
+        state + 1 + DFC_CARD_KEY_COUNT,
+        credential->virtual_card_configuration_key,
+        DFC_AES_KEY_LENGTH);
+}
+
+bool dfc_credential_restore_card_key_state(
+    DfcCredential* credential,
+    const uint8_t state[DFC_CARD_KEY_STATE_LENGTH]) {
+    uint8_t possible = 0x08;
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    if(credential->picc_has_dam_keys) possible |= 0x07;
+#endif
+#if DFC_ENABLE_PROXIMITY_CHECK
+    if(credential->picc_has_proximity_key) possible |= 0x10;
+#endif
+#if DFC_ENABLE_VIRTUAL_CARD
+    if(credential->virtual_card_configured) possible |= 0x60;
+#endif
+    if(state[0] == 0 || (state[0] & (uint8_t)~possible) != 0 ||
+       credential->card.generation == DfcGenerationEv1)
+        return false;
+    credential->picc_card_keys_set = state[0];
+    memcpy(credential->picc_card_key_versions, state + 1, DFC_CARD_KEY_COUNT);
+    memcpy(
+        credential->virtual_card_configuration_key,
+        state + 1 + DFC_CARD_KEY_COUNT,
+        DFC_AES_KEY_LENGTH);
+    return true;
+}
+
+#if DFC_ENABLE_VIRTUAL_CARD
+// What a genuine EV2 says about itself when nothing else was configured
+// (hardware_physical_ev2_4k_selection_authenticated.vec).
+static void configure_virtual_card(DfcCredential* credential) {
+    static const uint8_t name[] = {0xD2, 0x76, 0x00, 0x00, 0x85, 0x01, 0x00};
+    if(credential->virtual_card_configured) return;
+    credential->virtual_card_configured = true;
+    memcpy(credential->virtual_card_installation_id, name, sizeof(name));
+    credential->virtual_card_installation_id_len = sizeof(name);
+    credential->virtual_card_information = 0x04;
+    credential->virtual_card_capabilities[0] = 0x00;
+    credential->virtual_card_capabilities[1] = 0x0B;
+    memcpy(credential->virtual_card_uid, credential->uid, credential->uid_len);
+    credential->virtual_card_uid_len = credential->uid_len;
+}
+#endif
+
+bool dfc_credential_set_card_key(
+    DfcCredential* credential,
+    uint8_t key_number,
+    const uint8_t key[DFC_AES_KEY_LENGTH],
+    uint8_t version) {
+    uint8_t* stored = dfc_credential_card_key(credential, key_number);
+    if(!stored) return false;
+    const uint8_t index = card_key_index(key_number);
+    credential->picc_card_keys_set = card_keys_set(credential) | (uint8_t)(1u << index);
+    credential->picc_card_key_versions[index] = version;
+    memcpy(stored, key, DFC_AES_KEY_LENGTH);
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    if(index < 3) credential->picc_has_dam_keys = true;
+#endif
+#if DFC_ENABLE_PROXIMITY_CHECK
+    if(key_number == DFC_VC_PROXIMITY_KEY_NUMBER && !credential->picc_has_proximity_key) {
+        credential->picc_has_proximity_key = true;
+        dfc_credential_default_proximity(credential);
+    }
+#endif
+#if DFC_ENABLE_VIRTUAL_CARD
+    if(key_number == DFC_VC_SELECT_MAC_KEY_NUMBER ||
+       key_number == DFC_VC_SELECT_ENCRYPTION_KEY_NUMBER)
+        configure_virtual_card(credential);
+#endif
+    return true;
+}
+#endif
+
 void dfc_credential_mark_dirty(DfcCredential* credential) {
     credential->dirty = true;
 }

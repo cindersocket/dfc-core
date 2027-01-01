@@ -116,8 +116,17 @@ void dfc_emulator_command_get_key_version(
         return;
     }
 #if DFC_ENABLE_SPECIAL_KEY_STATUS
-    if(dfc_emulator_command_picc_disabled_special_key(emulator, key_no)) {
+    if(dfc_emulator_command_picc_disabled_special_key(emulator, key_no, false)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+        return;
+    }
+#endif
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(!emulator_current_app(emulator) &&
+       dfc_credential_card_key_is_set(emulator->credential, key_no)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
+        dfc_bytebuf_append_byte(
+            tx_buffer, dfc_credential_card_key_version(emulator->credential, key_no));
         return;
     }
 #endif
@@ -612,6 +621,9 @@ static void commit_picc_master_key_type(DfcEmulator* emulator, uint8_t requested
                                                 DFC_CMD_AUTHENTICATE_LEGACY;
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     credential->picc_has_dam_keys = false;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    credential->picc_card_keys_set &= 0x78;
+#endif
     dfc_secure_wipe(credential->picc_dam_auth_key, sizeof(credential->picc_dam_auth_key));
     dfc_secure_wipe(credential->picc_dam_mac_key, sizeof(credential->picc_dam_mac_key));
     dfc_secure_wipe(
@@ -627,6 +639,21 @@ static void commit_picc_master_key_type(DfcEmulator* emulator, uint8_t requested
 // the Cmd||KeyNo header (the command MAC already protects it). Format verified
 // against Proxmark3 (DesfireChangeKey DACEV2): different key = (newKey XOR
 // oldKey) || version || CRC32(newKey); same key = newKey || version. [ported #7]
+// The card-level key a ChangeKey at card level names, other than the master key.
+static uint8_t* change_key_card_key(DfcEmulator* emulator, uint8_t key_no) {
+    if(emulator->selected_application != DfcEmulatorSelectedApplicationPicc) return NULL;
+    return dfc_credential_card_key(emulator->credential, key_no);
+}
+
+// The master key changes the keys that open a session of their own, the virtual card
+// configuration key itself and the keys behind it
+// (hardware_physical_ev2_4k_ev2_picc_keys.vec).
+static bool can_change_card_key(const DfcEmulator* emulator, uint8_t key_no) {
+    const uint8_t login = emulator->ev2_authenticated_key_no;
+    if(login == 0) return key_no <= DFC_VC_CONFIGURATION_KEY_NUMBER;
+    return login == DFC_VC_CONFIGURATION_KEY_NUMBER && key_no >= DFC_VC_CONFIGURATION_KEY_NUMBER;
+}
+
 static void handle_change_key_ev2_standard(
     DfcEmulator* emulator,
     const uint8_t* apdu,
@@ -634,11 +661,16 @@ static void handle_change_key_ev2_standard(
     DfcByteBuf* tx_buffer) {
     uint8_t encoded_key_no = apdu[1];
     uint8_t key_no = encoded_key_no & 0x3F;
-    if(key_no >= emulator_num_keys(emulator)) {
+    uint8_t* card_key = change_key_card_key(emulator, key_no);
+    if(!card_key && key_no >= emulator_num_keys(emulator)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_NO_SUCH_KEY);
         return;
     }
-    if(!can_change_key_as(emulator, key_no, emulator->ev2_authenticated_key_no)) {
+    if(card_key && !can_change_card_key(emulator, key_no)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+        return;
+    }
+    if(!card_key && !can_change_key_as(emulator, key_no, emulator->ev2_authenticated_key_no)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
         return;
     }
@@ -684,7 +716,8 @@ static void handle_change_key_ev2_standard(
                 (uint8_t)((emulator->credential->picc_key_settings_2 & ~DFC_KEY_TYPE_MASK) |
                           requested_type)) :
             emulator_key_len(emulator);
-    bool aes_key = requested_type == DFC_KEY_TYPE_AES;
+    bool aes_key = card_key || requested_type == DFC_KEY_TYPE_AES;
+    if(card_key) key_len = DFC_AES_KEY_LENGTH;
     size_t version_len = aes_key ? DFC_CHANGE_KEY_EV2_VERSION_LENGTH : 0;
     bool different = key_no != emulator->ev2_authenticated_key_no;
     size_t expected_len = key_len + version_len + (different ? 4 : 0);
@@ -696,7 +729,7 @@ static void handle_change_key_ev2_standard(
 
     uint8_t new_version = aes_key ? clear[key_len] : 0;
     uint8_t new_key[DFC_MAX_KEY_LEN] = {0};
-    uint8_t* old_key = emulator_key(emulator, key_no);
+    uint8_t* old_key = card_key ? card_key : emulator_key(emulator, key_no);
     if(!old_key) {
         dfc_secure_wipe(new_key, sizeof(new_key));
         dfc_secure_wipe(clear, sizeof(clear));
@@ -730,17 +763,21 @@ static void handle_change_key_ev2_standard(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
         return;
     }
-    old_key = emulator_key(emulator, key_no);
-    if(!old_key) {
-        dfc_secure_wipe(new_key, sizeof(new_key));
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
-        return;
+    if(card_key) {
+        (void)dfc_credential_set_card_key(emulator->credential, key_no, new_key, new_version);
+    } else {
+        old_key = emulator_key(emulator, key_no);
+        if(!old_key) {
+            dfc_secure_wipe(new_key, sizeof(new_key));
+            dfc_secure_wipe(clear, sizeof(clear));
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
+            return;
+        }
+        memcpy(old_key, new_key, key_len);
+        if(picc_master) commit_picc_master_key_type(emulator, requested_type);
+        if(!aes_key) new_version = des_key_version(new_key);
+        *emulator_key_version(emulator, key_no) = new_version;
     }
-    memcpy(old_key, new_key, key_len);
-    if(picc_master) commit_picc_master_key_type(emulator, requested_type);
-    if(!aes_key) new_version = des_key_version(new_key);
-    *emulator_key_version(emulator, key_no) = new_version;
     dfc_credential_mark_dirty(emulator->credential);
     dfc_secure_wipe(new_key, sizeof(new_key));
     dfc_secure_wipe(clear, sizeof(clear));
@@ -784,8 +821,12 @@ void dfc_emulator_command_change_key(
     DfcApplication* target_app = change_key_target_app(emulator, apdu[1]);
     size_t target_key_count = target_app ? (target_app->num_keys ? target_app->num_keys : 1) :
                                            emulator_num_keys(emulator);
+    bool names_card_key = false;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    names_card_key = emulator->ev2_session_active && change_key_card_key(emulator, key_no);
+#endif
     if((emulator->selected_application == DfcEmulatorSelectedApplicationApp && !target_app) ||
-       key_no >= target_key_count) {
+       (!names_card_key && key_no >= target_key_count)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_NO_SUCH_KEY);
         return;
     }
@@ -1395,12 +1436,7 @@ void dfc_emulator_command_set_configuration(
                 return;
             }
             if((configuration & DFC_CONFIGURATION_PROXIMITY_MANDATORY) != 0) {
-#if DFC_ENABLE_PROXIMITY_CHECK && DFC_ENABLE_VIRTUAL_CARD
-                if(!emulator->credential->picc_has_proximity_key) {
-                    dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
-                    return;
-                }
-#else
+#if !(DFC_ENABLE_PROXIMITY_CHECK && DFC_ENABLE_VIRTUAL_CARD)
                 dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
                 return;
 #endif

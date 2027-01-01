@@ -465,6 +465,62 @@ static MunitResult test_random_failures_are_atomic(const MunitParameter params[]
         link_close(&link);
     }
 
+#if DFC_ENABLE_VIRTUAL_CARD
+    // An EV2 makes up a virtual card for a name it does not have, or changes nothing.
+    {
+        static const uint8_t unknown_name[] = {
+            0x00, 0xA4, 0x04, 0x00, 0x03, 0xB1, 0xB2, 0xB3, 0x00};
+        static const uint8_t get_key_settings[] = {0x90, 0x45, 0x00, 0x00, 0x00};
+        const uint8_t made_up_card[32] = {0x51, 0x52, 0x53};
+        uint8_t response[64];
+        size_t response_len = 0;
+        link_open(&link, DfcGenerationEv2, DfcReaderFramingIso7816);
+        select_app(&link, AID_AES);
+        DfcEmulator before = *link.picc->emulator;
+        dfc_host_set_random_buffer(made_up_card, sizeof(made_up_card) - 1);
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_exchange(
+                link.picc,
+                unknown_name,
+                sizeof(unknown_name),
+                response,
+                sizeof(response),
+                &response_len),
+            ==,
+            DfcVirtualPiccStatusProtocolError);
+        assert_emulator_unchanged(&before, &link);
+        dfc_host_clear_random_buffer();
+        dfc_host_set_random_buffer(made_up_card, sizeof(made_up_card));
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_exchange(
+                link.picc,
+                unknown_name,
+                sizeof(unknown_name),
+                response,
+                sizeof(response),
+                &response_len),
+            ==,
+            DfcVirtualPiccStatusOk);
+        munit_assert_size(response_len, ==, 38);
+        munit_assert_memory_equal(4, response, "\x6F\x22\x85\x20");
+        munit_assert_memory_equal(sizeof(made_up_card), response + 4, made_up_card);
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_exchange(
+                link.picc,
+                get_key_settings,
+                sizeof(get_key_settings),
+                response,
+                sizeof(response),
+                &response_len),
+            ==,
+            DfcVirtualPiccStatusOk);
+        munit_assert_size(response_len, ==, 2);
+        munit_assert_memory_equal(2, response, "\x91\x0B");
+        dfc_host_clear_random_buffer();
+        link_close(&link);
+    }
+#endif
+
 #if DFC_ENABLE_ISO7816_AUTH
     const uint8_t reader_random_first[DFC_ISO7816_AUTH_CHALLENGE_LONG] = {0xA1};
     const uint8_t reader_random_second[DFC_ISO7816_AUTH_CHALLENGE_LONG] = {0xB2};

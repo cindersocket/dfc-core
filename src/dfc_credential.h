@@ -359,6 +359,12 @@ typedef struct {
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     bool picc_has_ev2_capabilities;
     uint8_t picc_ev2_capabilities[DFC_EV2_CAPABILITY_LENGTH];
+    // Which of the card-level keys 10-12 and 20-23 are set, lowest number in bit 0, and
+    // their versions. Zero when not known: then the flags of the feature a key belongs to
+    // decide. See dfc_credential_card_key_is_set.
+    uint8_t picc_card_keys_set;
+    uint8_t picc_card_key_versions[DFC_CARD_KEY_COUNT];
+    uint8_t virtual_card_configuration_key[DFC_AES_KEY_LENGTH];
 #endif
 
 #if DFC_ENABLE_STATIC_SIGNATURE
@@ -606,6 +612,34 @@ bool dfc_credential_materialize_contents(
     DfcCredential* credential,
     uint8_t* scratch,
     size_t scratch_len);
+
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+// The card-level AES keys of an EV2 or EV3 besides the master key: 10-12 for delegated
+// applications, 20-23 for virtual cards and the proximity check.
+bool dfc_credential_card_key_is_set(const DfcCredential* credential, uint8_t key_number);
+// The storage of such a key, or NULL when this build does not have the feature.
+uint8_t* dfc_credential_card_key(DfcCredential* credential, uint8_t key_number);
+uint8_t dfc_credential_card_key_version(const DfcCredential* credential, uint8_t key_number);
+// The state above in one piece, as files store it: the keys that are set, all versions, and
+// the virtual card configuration key.
+void dfc_credential_card_key_state(
+    const DfcCredential* credential,
+    uint8_t state[DFC_CARD_KEY_STATE_LENGTH]);
+// False when it names keys whose values the credential does not have.
+bool dfc_credential_restore_card_key_state(
+    DfcCredential* credential,
+    const uint8_t state[DFC_CARD_KEY_STATE_LENGTH]);
+// Stores a key and switches on what depends on it.
+bool dfc_credential_set_card_key(
+    DfcCredential* credential,
+    uint8_t key_number,
+    const uint8_t key[DFC_AES_KEY_LENGTH],
+    uint8_t version);
+#endif
+#if DFC_ENABLE_PROXIMITY_CHECK
+// What a genuine card of the generation publishes about its response time.
+void dfc_credential_default_proximity(DfcCredential* credential);
+#endif
 
 void dfc_credential_mark_dirty(DfcCredential* credential);
 void dfc_credential_clear_dirty(DfcCredential* credential);

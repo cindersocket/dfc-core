@@ -31,12 +31,28 @@ static bool proximity_wire_mac(
     return ok;
 }
 
+// Without a key of its own the check runs on an AES session, or on the factory key when the
+// card insists on the check.
+static bool proximity_key_available(const DfcEmulator* emulator) {
+    bool available = emulator->credential->picc_has_proximity_key ||
+                     (dfc_emulator_native_authentication_active(emulator) &&
+                      emulator->secure_messaging->cipher == DFC_CMD_AUTHENTICATE_AES);
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    available = available || emulator->ev2_session_active;
+#endif
+#if DFC_ENABLE_VIRTUAL_CARD
+    available = available || emulator->credential->virtual_card_proximity_mandatory;
+#endif
+    return available;
+}
+
 bool dfc_emulator_command_prepare_proximity_check(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
     DfcCredential* credential = emulator->credential;
-    if(!credential->picc_has_proximity_key) {
+    if(!proximity_key_available(emulator)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PROXIMITY_KEY_DISABLED);
         return true;
     }
+    if(!credential->picc_has_proximity_key) dfc_credential_default_proximity(credential);
 
     uint8_t proximity_random[DFC_PROXIMITY_RANDOM_LENGTH] = {0};
     if(!dfc_random_fill(proximity_random, sizeof(proximity_random))) {
@@ -76,7 +92,10 @@ void dfc_emulator_command_proximity_check(
         return;
     }
     if(!emulator->proximity_active) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PROXIMITY_KEY_DISABLED);
+        const bool complete = buffer[1] > 0 && buffer[1] <= DFC_PROXIMITY_RANDOM_LENGTH &&
+                              buffer_len == (size_t)buffer[1] + 2;
+        dfc_bytebuf_append_byte(
+            tx_buffer, complete ? DFC_STATUS_PROXIMITY_KEY_DISABLED : DFC_STATUS_NO_CHANGES);
         return;
     }
 
@@ -125,7 +144,7 @@ void dfc_emulator_command_verify_proximity_check(
         proximity_abort(emulator, tx_buffer, DFC_STATUS_NO_CHANGES);
         return;
     }
-    if(!emulator->credential->picc_has_proximity_key || !emulator->proximity_active) {
+    if(!emulator->proximity_active) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PROXIMITY_KEY_DISABLED);
         return;
     }
@@ -155,6 +174,10 @@ void dfc_emulator_command_verify_proximity_check(
     }
     bool verified = !emulator->proximity_failed &&
                     dfc_ct_equal(expected, buffer + 1, sizeof(expected));
+#if DFC_ENABLE_VIRTUAL_CARD
+    // A card that has not been selected gives itself away to nobody.
+    if(dfc_emulator_waits_for_selection(emulator)) verified = false;
+#endif
 
     uint8_t response[DFC_WIRE_MAC_LENGTH] = {0};
     bool response_ready =
