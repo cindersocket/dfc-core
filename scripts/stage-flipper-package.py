@@ -112,6 +112,22 @@ TEXT_PLUGIN_SOURCES = (
     "src/dfc_tlv.c",
 )
 LOADER_SOURCES = ("src/dfc_file.c", "src/dfc_tlv.c")
+# DESFire in two halves, for an app that never holds both at once. They pass the model
+# itself, see dfc_model.h. The engine has no codec; the codec has no engine.
+DESFIRE_CODEC_SOURCES = (
+    "src/dfc_base.c",
+    "src/dfc_common.c",
+    "src/dfc_credential.c",
+    "src/dfc_der.c",
+    "src/dfc_file.c",
+    "src/dfc_model.c",
+    "src/dfc_tlv.c",
+)
+DESFIRE_ENGINE_CDEFINES = {
+    "DFC_ENABLE_TEXT_CODEC": "0",
+    "DFC_ENABLE_DER_DECODER": "0",
+    "DFC_ENABLE_DER_ENCODER": "0",
+}
 # The development interface. Both files compile to nothing unless an app sets
 # DFC_ENABLE_LOOPBACK: the line part goes with the loader, the card part with
 # each card.
@@ -151,6 +167,13 @@ def plugins(core: list[str]) -> dict[str, dict[str, object]]:
         "desfire": _plugin(
             [*core, LOOPBACK_CARD_SOURCE], ("AES", "DES"), {"DFC_ENABLE_TEXT_CODEC": "0"}
         ),
+        # The loopback card needs the codec, so here that source only refuses the switch.
+        "desfire_engine": _plugin(
+            [*(s for s in core if s != "src/dfc_der.c"), LOOPBACK_CARD_SOURCE],
+            ("AES", "DES"),
+            DESFIRE_ENGINE_CDEFINES,
+        ),
+        "desfire_codec": _plugin(DESFIRE_CODEC_SOURCES, (), {"DFC_ENABLE_TEXT_CODEC": "0"}),
         "text": _plugin(TEXT_PLUGIN_SOURCES, (), {"DFC_ENABLE_MIFARE_FILES": "1"}),
         # What an app needs to choose a plugin. It decodes no card.
         "loader": _plugin(

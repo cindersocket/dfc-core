@@ -37,6 +37,8 @@ libraries of one, tiny-crypto-c included:
 | Name | Cards |
 | --- | --- |
 | `desfire` | DESFire EV1 to EV3 |
+| `desfire_engine` | DESFire emulation and reader, without the `.dfcb` codec |
+| `desfire_codec` | DESFire `.dfcb` files: reading, writing and checking, no emulation |
 | `classic` | MIFARE Classic 1K and 4K, and Mini |
 | `ultralight` | MIFARE Ultralight and Ultralight EV1 |
 | `ultralight_c` | MIFARE Ultralight C |
@@ -50,12 +52,45 @@ libraries of one, tiny-crypto-c included:
 defines, libraries = getattr(dfc, "dfc_core_plugin")(app_root, "classic")
 ```
 
-Each plugin is complete on its own, so exchange `.dfcb` octets with it and never a
-model. `dfc_file_probe` tells from the first octets of a file which plugin it needs.
+Each plugin is complete on its own. Exchange `.dfcb` octets with it and never a model,
+except between `desfire_codec` and `desfire_engine` as below. `dfc_file_probe` tells from the first octets of a file which plugin it needs.
 A Flipper answers the wake-up and anticollision in hardware. Call
 `dfc_mifare_select` to bring a MIFARE card to the same point and to learn the UID,
 ATQA and SAK to set. Its radio does not report the parity of received frames, so set
 `parity_unknown` in each request.
+
+### Loading the DESFire codec and engine one at a time
+
+`desfire_codec` and `desfire_engine` share the model, `DfcCredential`, so that an
+application never holds both in memory. The model has no pointers. The application owns
+its memory and passes it from one plugin to the other. Each plugin's entry point, which
+the application writes, also reports `DFC_MODEL_LAYOUT` from `dfc_model.h`.
+
+1. Load the codec plugin. Note its `DFC_MODEL_LAYOUT`, allocate `sizeof(DfcCredential)`
+   as the plugin reports it, and fill it with `dfc_der_decode`. Unload the plugin.
+2. Load the engine plugin and pass it the memory and the codec's layout value. It calls
+   `dfc_model_accept` first and goes on only for `DfcModelOk`. `DfcModelUnsupported`
+   means that the two plugins were built with different switches or capacities; the
+   model is then not read. `DfcModelMalformed` means that the model breaks a rule.
+3. Allocate the session, `dfc_virtual_picc_session_alloc`, and run the card.
+4. Free the session. This rolls back an unfinished transaction. If
+   `credential->dirty` is clear, the card is as it was loaded and there is nothing to
+   save.
+5. Unload the engine, load the codec, and write the card with `dfc_der_encode`.
+
+The codec runs every check while it decodes. `dfc_model_accept` runs
+`dfc_credential_validate_model` again on the engine's side. Build both plugins and the
+application with the same capacity overrides and feature switches. The layout value
+covers the structures, the switches that add members to them and the capacities; it does
+not tell one version of dfc-core from another, so build both plugins from one checkout.
+
+The engine plugin can be built with `DFC_ENABLE_LOOPBACK`. It then drives an attached
+card, `dfc_loopback_card_attach_desfire`; it cannot open a card from `.dfcb` octets, and
+`encode` answers `DfcLoopbackUnsupported`. Use the `desfire` plugin for a loopback card
+that loads and saves by itself.
+
+A `.dfcb` file records the two Virtual Card mandates only beside an installed Virtual
+Card. A card that has a mandate and no installation loses it when saved.
 
 Add application capacity overrides to that list before creating the app. The package does not
 provide a Flipper hardware port; the consuming app supplies the `DfcPort` and

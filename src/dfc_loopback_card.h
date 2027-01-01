@@ -4,7 +4,9 @@
  * The card half of the loopback interface (dfc_loopback_line.h): one emulated
  * card of whichever family the build has, driven through its public API.
  *
- * Built only with DFC_ENABLE_LOOPBACK and the emulator.
+ * Built only with DFC_ENABLE_LOOPBACK and the emulator. A build without the .dfcb codec,
+ * such as the desfire_engine plugin, drives an attached card. There, opening a card from
+ * bytes is not offered and the `encode` operation answers Unsupported.
  */
 #pragma once
 
