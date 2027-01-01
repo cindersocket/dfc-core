@@ -382,9 +382,18 @@ UNITY_EXPORTS: dict[str, tuple[tuple[str, str | None], ...]] = {
         ("dfc_der_encode", "!defined(DFC_TEXT_EXPORT_PLUGIN)"),
         ("dfc_der_encoded_size", "!defined(DFC_TEXT_EXPORT_PLUGIN)"),
         ("dfc_file_probe", "!defined(DFC_TEXT_EXPORT_PLUGIN) && !defined(DFC_TEXT_IMPORT_PLUGIN)"),
-        ("dfc_card_type_name", "!defined(DFC_TEXT_EXPORT_PLUGIN) && !defined(DFC_TEXT_IMPORT_PLUGIN)"),
-        ("dfc_card_type_is_desfire", "!defined(DFC_TEXT_EXPORT_PLUGIN) && !defined(DFC_TEXT_IMPORT_PLUGIN)"),
-        ("dfc_der_status_name", "!defined(DFC_TEXT_EXPORT_PLUGIN) && !defined(DFC_TEXT_IMPORT_PLUGIN)"),
+        (
+            "dfc_card_type_name",
+            "!defined(DFC_TEXT_EXPORT_PLUGIN) && !defined(DFC_TEXT_IMPORT_PLUGIN)",
+        ),
+        (
+            "dfc_card_type_is_desfire",
+            "!defined(DFC_TEXT_EXPORT_PLUGIN) && !defined(DFC_TEXT_IMPORT_PLUGIN)",
+        ),
+        (
+            "dfc_der_status_name",
+            "!defined(DFC_TEXT_EXPORT_PLUGIN) && !defined(DFC_TEXT_IMPORT_PLUGIN)",
+        ),
         ("dfc_secure_wipe", None),
     ),
 }
@@ -584,7 +593,13 @@ def stage(destination: Path, root: Path = ROOT) -> dict[str, object]:
         for source in plugin["sources"]:
             lines.append(f'#include "../../{source}"')
             text = (root / source).read_text(encoding="utf-8")
-            defined = sorted(set(re.findall(r"^[ \t]*#[ \t]*define[ \t]+([A-Za-z_][A-Za-z0-9_]*)", text, re.MULTILINE)))
+            defined = sorted(
+                set(
+                    re.findall(
+                        r"^[ \t]*#[ \t]*define[ \t]+([A-Za-z_][A-Za-z0-9_]*)", text, re.MULTILINE
+                    )
+                )
+            )
             for macro in defined:
                 lines.append(f"#undef {macro}")
             lines.append("")
@@ -603,7 +618,9 @@ def stage(destination: Path, root: Path = ROOT) -> dict[str, object]:
         for symbol, guard in UNITY_EXPORTS[name]:
             if guard:
                 lines.append(f"#if {guard}")
-            lines.append(f"extern __typeof__({symbol}) {symbol} __attribute__((externally_visible));")
+            lines.append(
+                f"extern __typeof__({symbol}) {symbol} __attribute__((externally_visible));"
+            )
             if guard:
                 lines.append("#endif")
         lines.append("#endif")

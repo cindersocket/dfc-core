@@ -9,5 +9,5 @@ package com.cindersocket.dfc;
  * @param nonFirstResetsCommandCounter whether an EV2 NonFirst login starts the command counter
  *     again
  */
-public record
-    DfcReaderCard(boolean keepsSessionAfterDelete, boolean nonFirstResetsCommandCounter) {}
+public record DfcReaderCard(boolean keepsSessionAfterDelete, boolean nonFirstResetsCommandCounter) {
+}

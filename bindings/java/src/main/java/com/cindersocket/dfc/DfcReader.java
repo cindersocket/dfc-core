@@ -442,13 +442,11 @@ public final class DfcReader implements AutoCloseable {
    * @throws IOException if the transport exchange fails
    */
   public synchronized DfcResponse updateRecord(int fileNumber, int recordNumber, int offset,
-      byte[] data, Framing framing, Communication communication)
-      throws DfcException, IOException {
+      byte[] data, Framing framing, Communication communication) throws DfcException, IOException {
     return write(UPDATE_RECORD, fileNumber, recordNumber, offset, data, framing, communication);
   }
   private DfcResponse write(int instruction, int fileNumber, int recordNumber, int offset,
-      byte[] data, Framing framing, Communication communication)
-      throws DfcException, IOException {
+      byte[] data, Framing framing, Communication communication) throws DfcException, IOException {
     Objects.requireNonNull(data, "data");
     Objects.requireNonNull(framing, "framing");
     Objects.requireNonNull(communication, "communication");
@@ -478,8 +476,8 @@ public final class DfcReader implements AutoCloseable {
     Objects.requireNonNull(currentKey, "currentKey");
     Objects.requireNonNull(framing, "framing");
     int length = newKey.length;
-    boolean validLength = aesKey ? length == AES_KEY_LENGTH
-                                 : length == 8 || length == 16 || length == 24;
+    boolean validLength =
+        aesKey ? length == AES_KEY_LENGTH : length == 8 || length == 16 || length == 24;
     if ((keyNumber & ~0xff) != 0 || (newVersion & ~0xff) != 0 || !validLength
         || (currentKey.length != 0 && currentKey.length != length))
       throw new IllegalArgumentException("ChangeKey parameters");

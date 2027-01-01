@@ -285,7 +285,9 @@ class FlipperPackageTests(unittest.TestCase):
             with self.subTest(build=name, wide_ops=True):
                 self.assertEqual(defines.get("TC_AES_WIDE_OPS"), "1")
 
-        reader_defines = dict(tuple(pair) for pair in manifest["plugins"]["desfire_reader"]["cdefines"])
+        reader_defines = dict(
+            tuple(pair) for pair in manifest["plugins"]["desfire_reader"]["cdefines"]
+        )
         self.assertEqual(reader_defines.get("DFC_ENABLE_EMULATOR"), "0")
         self.assertEqual(reader_defines.get("DFC_ENABLE_READER"), "1")
 
@@ -328,7 +330,14 @@ class FlipperPackageTests(unittest.TestCase):
                         *(f"-D{k}={v}" for k, v in defines),
                     ]
                     subprocess.run(
-                        [compiler, *options, "-c", str(unity_path), "-o", str(Path(temporary) / f"{name}.o")],
+                        [
+                            compiler,
+                            *options,
+                            "-c",
+                            str(unity_path),
+                            "-o",
+                            str(Path(temporary) / f"{name}.o"),
+                        ],
                         check=True,
                     )
 

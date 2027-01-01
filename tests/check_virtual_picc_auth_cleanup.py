@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """Keep virtual-PICC authentication secrets on one cleanup path."""
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 
 
 def find_definition(source: str, name: str, start: int = 0) -> int:
     pattern = re.compile(
-        r"^(?:static\s+)?(?:[A-Za-z_][A-Za-z0-9_*\s]*?)\b"
-        + re.escape(name)
-        + r"\(",
+        r"^(?:static\s+)?(?:[A-Za-z_][A-Za-z0-9_*\s]*?)\b" + re.escape(name) + r"\(",
         re.MULTILINE,
     )
     match = pattern.search(source, start)

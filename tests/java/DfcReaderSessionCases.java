@@ -24,7 +24,8 @@ final class DfcReaderSessionCases {
   private static final byte[] APPLICATION = {1, 2, 3};
   private static final byte[] NO_KEY = new byte[0];
   private static final int LARGE = 400;
-  private static final int RECORD = 300; private static final int READ_CHUNK = 40;
+  private static final int RECORD = 300;
+  private static final int READ_CHUNK = 40;
   private static final int CARD_AUTHENTICATION_ERROR = 0xae;
 
   private DfcReaderSessionCases() {}
@@ -57,15 +58,13 @@ final class DfcReaderSessionCases {
 
   private static byte[] filled(int length, int seed) {
     byte[] bytes = new byte[length];
-    for (int i = 0; i < length; i++)
-      bytes[i] = (byte) (i ^ seed);
+    for (int i = 0; i < length; i++) bytes[i] = (byte) (i ^ seed);
     return bytes;
   }
 
   private static String hex(byte[] bytes) {
     StringBuilder text = new StringBuilder();
-    for (byte value : bytes)
-      text.append(String.format(" %02X", value & 0xff));
+    for (byte value : bytes) text.append(String.format(" %02X", value & 0xff));
     return text.toString().trim();
   }
 
@@ -74,13 +73,9 @@ final class DfcReaderSessionCases {
     StringBuilder text = new StringBuilder();
     text.append(prefix).append("Number: 0").append(index).append('\n');
     text.append(prefix).append("Type: ").append(type).append('\n');
-    text.append(prefix)
-        .append("Communication Settings: 0")
-        .append(communication)
-        .append('\n');
+    text.append(prefix).append("Communication Settings: 0").append(communication).append('\n');
     text.append(prefix).append("Access Rights: 00 00\n");
-    for (String line : body.split("\n"))
-      text.append(prefix).append(line).append('\n');
+    for (String line : body.split("\n")) text.append(prefix).append(line).append('\n');
     return text.toString();
   }
 
@@ -129,9 +124,8 @@ final class DfcReaderSessionCases {
     return reader.session().authenticationMode();
   }
 
-  private static byte[] read(
-      DfcReader reader, int file, int length, DfcReader.Communication communication)
-      throws Exception {
+  private static byte[] read(DfcReader reader, int file, int length,
+      DfcReader.Communication communication) throws Exception {
     byte[] result = new byte[length];
     for (int offset = 0; offset < length; offset += READ_CHUNK) {
       int count = Math.min(READ_CHUNK, length - offset);
@@ -160,8 +154,8 @@ final class DfcReaderSessionCases {
           check(Arrays.equals(written, filled(LARGE, 0x30 + file)), "caller data untouched");
         }
         byte[] record = filled(RECORD, 0x11);
-        check(reader.writeRecord(3, 0, record, ISO, DfcReader.Communication.ENCIPHERED)
-                  .successful(),
+        check(
+            reader.writeRecord(3, 0, record, ISO, DfcReader.Communication.ENCIPHERED).successful(),
             "write record");
         reader.exchange(DfcCommand.commitTransaction(), ISO, PLAIN);
         DfcCommand readRecord = DfcCommand.readRecords(3, 0, 1);
@@ -202,8 +196,8 @@ final class DfcReaderSessionCases {
       check(mode(reader) == DfcReaderSession.AuthenticationMode.NONE,
           "changing the login key ends the session");
       check(Arrays.equals(replacement, filled(16, 0x21)), "caller key untouched");
-      DfcException old = refused(
-          DfcException.class, "old key", () -> login(reader, false, 0, new byte[16]));
+      DfcException old =
+          refused(DfcException.class, "old key", () -> login(reader, false, 0, new byte[16]));
       check(old.cardStatus() == CARD_AUTHENTICATION_ERROR, "old key status " + old.cardStatus());
       login(reader, false, 0, replacement);
       login(reader, false, 1, replacement);
@@ -285,8 +279,7 @@ final class DfcReaderSessionCases {
   }
 
   private static void testDelegatedApplication(String maximalPath) throws Exception {
-    DfcCredential credential =
-        DfcCredentialCodec.load(Files.readAllBytes(Path.of(maximalPath)));
+    DfcCredential credential = DfcCredentialCodec.load(Files.readAllBytes(Path.of(maximalPath)));
     byte[] authenticationKey = filled(16, 0);
     byte[] macKey = filled(16, 0);
     byte[] encryptionKey = filled(16, 0);
@@ -305,9 +298,7 @@ final class DfcReaderSessionCases {
               -> reader.createDelegatedApplication(
                   new byte[9], encryptionKey, macKey, initial, 3, ISO));
       refused(IllegalArgumentException.class, "short DAM key",
-          ()
-              -> reader.createDelegatedApplication(
-                  header, new byte[15], macKey, initial, 3, ISO));
+          () -> reader.createDelegatedApplication(header, new byte[15], macKey, initial, 3, ISO));
       reader.createDelegatedApplication(header, encryptionKey, macKey, initial, 3, ISO);
       check(mode(reader) == DfcReaderSession.AuthenticationMode.EV2, "delegated keeps session");
       select(reader, new byte[] {0x0c, 0x0b, 0x0a});
@@ -322,13 +313,20 @@ final class DfcReaderSessionCases {
       DfcTransport transport = frame -> {
         DfcReader inner = holder[0];
         for (ThrowingCall call : new ThrowingCall[] {
-                 () -> inner.exchange(DfcCommand.getVersion(), ISO, PLAIN),
-                 () -> inner.writeData(0, 0, new byte[1], ISO, PLAIN),
-                 () -> inner.authenticate(DfcReader.Cipher.AES, 0, new byte[16], ISO),
-                 () -> inner.authenticateEv2First(0, new byte[16], NO_KEY, ISO),
-                 () -> inner.changeKey(0, new byte[16], NO_KEY, true, 0, ISO),
-                 () -> inner.changeKeyEv2(0, 0, new byte[16], NO_KEY, 0, ISO),
-                 () -> inner.setCard(new DfcReaderCard(false, false)),
+                 ()
+                     -> inner.exchange(DfcCommand.getVersion(), ISO, PLAIN),
+                 ()
+                     -> inner.writeData(0, 0, new byte[1], ISO, PLAIN),
+                 ()
+                     -> inner.authenticate(DfcReader.Cipher.AES, 0, new byte[16], ISO),
+                 ()
+                     -> inner.authenticateEv2First(0, new byte[16], NO_KEY, ISO),
+                 ()
+                     -> inner.changeKey(0, new byte[16], NO_KEY, true, 0, ISO),
+                 ()
+                     -> inner.changeKeyEv2(0, 0, new byte[16], NO_KEY, 0, ISO),
+                 ()
+                     -> inner.setCard(new DfcReaderCard(false, false)),
                  inner::session,
                  inner::clearSession,
              }) {
@@ -344,8 +342,7 @@ final class DfcReaderSessionCases {
         select(reader, APPLICATION);
         login(reader, true, 0, new byte[16]);
         byte[] written = filled(LARGE, 3);
-        check(reader.writeData(2, 0, written, ISO, DfcReader.Communication.ENCIPHERED)
-                  .successful(),
+        check(reader.writeData(2, 0, written, ISO, DfcReader.Communication.ENCIPHERED).successful(),
             "write despite reentry");
         check(Arrays.equals(read(reader, 2, LARGE, DfcReader.Communication.ENCIPHERED), written),
             "contents despite reentry");
@@ -365,8 +362,8 @@ final class DfcReaderSessionCases {
   private static void testOptionalFieldsSurvive() throws Exception {
     String line = "PICC Default Key: " + hex(filled(25, 0x30)) + "\n";
     String after = "PICC Key 00 Version: 00\n";
-    try (DfcCredential credential = DfcCredentialCodec.parse(
-             cardText("EV3", "AES", "").replace(after, after + line));
+    try (DfcCredential credential =
+             DfcCredentialCodec.parse(cardText("EV3", "AES", "").replace(after, after + line));
         DfcCredential decoded = DfcCredentialCodec.decode(credential.encode());
         DfcCredential reparsed = DfcCredentialCodec.parse(decoded.writeText());
         DfcVirtualPicc picc = activated(reparsed);
