@@ -1,6 +1,6 @@
 #include "dfc_emulator_commands_i.h"
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 
 static bool storage_version_code(const DfcCard* card, uint8_t* code) {
     // Match the legacy 8 KiB capacity of a zeroed, not yet configured card.

@@ -1,6 +1,6 @@
 #include "dfc_emulator_i.h"
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 
 bool dfc_emulator_is_authenticated_with_key(const DfcEmulator* emulator, uint8_t key_no) {
     return (dfc_emulator_native_authentication_active(emulator) && emulator->auth_key_no == key_no)

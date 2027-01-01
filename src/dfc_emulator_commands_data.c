@@ -4,7 +4,7 @@
 #include "dfc_ev2_crypto.h"
 #include "dfc_sdm_i.h"
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 
 #define read_uint24_le dfc_emulator_read_uint24_le
 

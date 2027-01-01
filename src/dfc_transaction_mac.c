@@ -7,6 +7,8 @@
 
 #include <string.h>
 
+#if DFC_ENABLE_DESFIRE
+
 #define TRANSACTION_BLOCK_SIZE      16u
 #define TRANSACTION_VERIFIER_COOKIE 0x544D4143u
 
@@ -700,3 +702,5 @@ DfcTransactionMacStatus dfc_transaction_mac_verify(
     dfc_secure_wipe(wire_mac, sizeof(wire_mac));
     return ok ? DfcTransactionMacOk : DfcTransactionMacCryptoFailed;
 }
+
+#endif // DFC_ENABLE_DESFIRE

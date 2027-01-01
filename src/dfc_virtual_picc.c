@@ -5,7 +5,7 @@
 #include "dfc_emulator_commands_i.h"
 #include "dfc_iso_dep.h"
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 
 #define TAG "DfcVirtualPicc"
 
@@ -468,22 +468,15 @@ static DfcVirtualPiccStatus handle_iso_external_authenticate(
     uint8_t clear[DFC_ISO7816_AUTH_CHALLENGE_LONG * 2];
     uint8_t iv[DFC_AES_KEY_LENGTH] = {0};
     DfcVirtualPiccStatus result;
-    bool decrypted = emulator->iso_auth_cipher == DFC_CMD_AUTHENTICATE_AES ?
-                         dfc_worker_aes_cbc_decrypt(
-                             emulator->pending_authentication.iso_auth_key,
-                             emulator->iso_auth_key_len,
-                             iv,
-                             challenge_len * 2,
-                             apdu + 5,
-                             clear) :
-                         dfc_worker_des_cbc_decrypt(
-                             emulator->pending_authentication.iso_auth_key,
-                             emulator->iso_auth_key_len,
-                             iv,
-                             challenge_len * 2,
-                             apdu + 5,
-                             clear);
-    if(!decrypted) {
+    if(!dfc_cipher_cbc(
+           dfc_cipher_for_authentication(emulator->iso_auth_cipher),
+           false,
+           emulator->pending_authentication.iso_auth_key,
+           emulator->iso_auth_key_len,
+           iv,
+           apdu + 5,
+           clear,
+           challenge_len * 2)) {
         result = DfcVirtualPiccStatusProtocolError;
         goto iso_external_cleanup;
     }
@@ -588,22 +581,15 @@ static DfcVirtualPiccStatus handle_iso_internal_authenticate(
         emulator->pending_authentication.iso_auth_external_iv,
         emulator->iso_auth_cipher == DFC_CMD_AUTHENTICATE_AES ? DFC_AES_KEY_LENGTH :
                                                                 DFC_SM_LEGACY_BLOCK_SIZE);
-    bool encrypted = emulator->iso_auth_cipher == DFC_CMD_AUTHENTICATE_AES ?
-                         dfc_worker_aes_cbc_encrypt(
-                             emulator->pending_authentication.iso_auth_key,
-                             emulator->iso_auth_key_len,
-                             iv,
-                             challenge_len * 2,
-                             clear,
-                             response) :
-                         dfc_worker_des_cbc_encrypt(
-                             emulator->pending_authentication.iso_auth_key,
-                             emulator->iso_auth_key_len,
-                             iv,
-                             challenge_len * 2,
-                             clear,
-                             response);
-    if(!encrypted) {
+    if(!dfc_cipher_cbc(
+           dfc_cipher_for_authentication(emulator->iso_auth_cipher),
+           true,
+           emulator->pending_authentication.iso_auth_key,
+           emulator->iso_auth_key_len,
+           iv,
+           clear,
+           response,
+           challenge_len * 2)) {
         wipe_response = true;
         goto iso_internal_cleanup;
     }
@@ -1031,47 +1017,19 @@ DfcVirtualPiccStatus dfc_virtual_picc_scan_iso14443a(
     return DfcVirtualPiccStatusOk;
 }
 
-static bool is_rats(const uint8_t* frame, size_t frame_len) {
-    return frame_len >= 2 && (frame[0] & 0xF0) == DFC_ISO_DEP_RATS;
-}
-
-static bool is_i_block(uint8_t pcb) {
-    return (pcb & DFC_ISO_DEP_BLOCK_MASK) == 0x00;
-}
-
-static bool is_r_block(uint8_t pcb) {
-    return (pcb & DFC_ISO_DEP_BLOCK_MASK) == 0x80;
-}
-
-static bool is_s_block(uint8_t pcb) {
-    return (pcb & DFC_ISO_DEP_BLOCK_MASK) == 0xC0;
-}
-
 static bool iso_dep_cid_matches(
     const DfcVirtualPiccSession* session,
     const uint8_t* frame,
     size_t frame_len) {
-    if(frame[0] & DFC_ISO_DEP_CID) {
-        return frame_len >= 2 && frame[1] == session->iso_dep_cid;
-    }
-    return session->iso_dep_cid == 0;
+    return dfc_iso_dep_cid_matches(session->iso_dep_cid, frame, frame_len);
 }
 
-// Largest INF per response block for the reader frame size announced in RATS
-// (its FSDI nibble). A block is PCB + INF + two CRC bytes, so INF is the frame
-// size minus three before optional CID overhead and the card's own limit are
-// applied by iso_dep_chunk_limit. Without CID, measured EV3 responses use
-// 13-byte pieces at FSDI 0 and 48-byte pieces at FSDI 8.
-static uint8_t iso_dep_max_inf_for_fsdi(uint8_t size_index) {
-    static const uint16_t frame_size[] = {16, 24, 32, 40, 48, 64, 96, 128, 256};
-    uint16_t frame =
-        size_index < sizeof(frame_size) / sizeof(frame_size[0]) ? frame_size[size_index] : 256;
-    return (uint8_t)(frame - 3);
-}
-
+// Largest INF per response block, before optional CID overhead and the card's own
+// limit are applied by iso_dep_chunk_limit. Without CID, measured EV3 responses
+// use 13-byte pieces at FSDI 0 and 48-byte pieces at FSDI 8.
 static uint8_t iso_dep_card_max_inf(const DfcCredential* credential) {
     if(credential->picc_ats_len < 2) return 48;
-    return iso_dep_max_inf_for_fsdi((uint8_t)(credential->picc_ats[1] & 0x0F));
+    return dfc_iso_dep_max_inf((uint8_t)(credential->picc_ats[1] & 0x0F));
 }
 
 static size_t iso_dep_chunk_limit(const DfcVirtualPiccSession* session) {
@@ -2805,7 +2763,7 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
     if(!session->activated) return DfcVirtualPiccStatusNoCard;
     *response_len = 0;
 
-    if(is_rats(frame, frame_len)) {
+    if(dfc_iso_dep_is_rats(frame, frame_len)) {
         // Measured: once activated the card ignores a repeated RATS. It does
         // not answer and does not restart its block numbering. A reader
         // reaches RATS again only through a new ISO 14443-3 selection.
@@ -2817,7 +2775,7 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
         *response_len = ats_len;
         session->iso_dep_selected = true;
         session->iso_dep_cid = (uint8_t)(frame[1] & 0x0F);
-        uint8_t reader_max_inf = iso_dep_max_inf_for_fsdi((uint8_t)(frame[1] >> 4));
+        uint8_t reader_max_inf = dfc_iso_dep_max_inf((uint8_t)(frame[1] >> 4));
         uint8_t card_max_inf = iso_dep_card_max_inf(session->credential);
         session->iso_dep_max_inf = reader_max_inf < card_max_inf ? reader_max_inf : card_max_inf;
         session->expected_pcd_sequence = 0;
@@ -2838,7 +2796,7 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
     // DESELECT is valid at every ISO-DEP phase, including while the first
     // response block is staged for a capacity retry. Validate and echo it
     // before retiring the response loan and activation-scoped session state.
-    if(is_s_block(pcb) && (pcb & (uint8_t)~DFC_ISO_DEP_CID) == DFC_ISO_DEP_S_BLOCK) {
+    if(dfc_iso_dep_is_deselect(pcb)) {
         if(!iso_dep_cid_matches(session, frame, frame_len))
             return DfcVirtualPiccStatusProtocolError;
         if(response_capacity < frame_len) return DfcVirtualPiccStatusBufferTooSmall;
@@ -2849,11 +2807,11 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
         return DfcVirtualPiccStatusOk;
     }
     if(iso_dep_initial_response_is_staged(session)) {
-        if(!is_i_block(pcb)) return DfcVirtualPiccStatusProtocolError;
+        if(!dfc_iso_dep_is_i_block(pcb)) return DfcVirtualPiccStatusProtocolError;
         return replay_staged_iso_dep_response(
             session, frame, frame_len, response, response_capacity, response_len);
     }
-    if(is_i_block(pcb)) {
+    if(dfc_iso_dep_is_i_block(pcb)) {
         // The advertised ATS supports CID but not NAD.
         if(pcb & DFC_ISO_DEP_NAD) return DfcVirtualPiccStatusProtocolError;
         if(!iso_dep_cid_matches(session, frame, frame_len))
@@ -2952,7 +2910,7 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
         return status;
     }
 
-    if(is_r_block(pcb)) {
+    if(dfc_iso_dep_is_r_block(pcb)) {
         if(!iso_dep_cid_matches(session, frame, frame_len))
             return DfcVirtualPiccStatusProtocolError;
         // A direct-API retry waiting to be replayed is not a frame-level response
@@ -2990,4 +2948,4 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
     return DfcVirtualPiccStatusProtocolError;
 }
 
-#endif // DFC_ENABLE_EMULATOR
+#endif // DFC_ENABLE_DESFIRE_EMULATOR

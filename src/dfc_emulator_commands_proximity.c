@@ -1,6 +1,6 @@
 #include "dfc_emulator_commands_i.h"
 
-#if DFC_ENABLE_EMULATOR && DFC_ENABLE_PROXIMITY_CHECK
+#if DFC_ENABLE_DESFIRE_EMULATOR && DFC_ENABLE_PROXIMITY_CHECK
 
 static void proximity_abort(DfcEmulator* emulator, DfcByteBuf* tx_buffer, uint8_t status) {
     emulator->proximity_active = false;

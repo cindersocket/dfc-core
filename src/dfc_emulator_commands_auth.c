@@ -3,7 +3,7 @@
 #include "dfc_ev2.h"
 #include "dfc_ev2_crypto.h"
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 
 #define TAG                          DFC_EMULATOR_TAG
 #define emulator_accepts_auth_cipher dfc_emulator_accepts_auth_cipher
@@ -22,6 +22,11 @@ static void
     reject_authentication_start(DfcEmulator* emulator, DfcByteBuf* tx_buffer, uint8_t status) {
     dfc_emulator_clear_active_authentication(emulator);
     dfc_bytebuf_append_byte(tx_buffer, status);
+}
+
+static uint8_t token_failure_status(DfcChallengeResult result) {
+    return result == DfcChallengeRejected ? DFC_STATUS_AUTHENTICATION_ERR :
+                                            DFC_STATUS_MEMORY_ERROR;
 }
 
 static void clear_pending_authentication_state(DfcEmulator* emulator) {
@@ -218,24 +223,18 @@ void dfc_emulator_command_authenticate_ev2_continuation(
     memset(secrets.iv, 0, sizeof(secrets.iv));
     memset(secrets.response, 0, sizeof(secrets.response));
     bool authentication_complete = false;
-    if(!dfc_worker_aes_cbc_decrypt(
-           emulator->pending_authentication.ev2.static_key,
-           DFC_AES_KEY_LENGTH,
-           secrets.iv,
-           sizeof(secrets.clear),
-           apdu + 1,
-           secrets.clear)) {
+    DfcChallengeResult token = dfc_challenge_open_token(
+        DfcCipherAes,
+        emulator->pending_authentication.ev2.static_key,
+        DFC_AES_KEY_LENGTH,
+        secrets.iv,
+        emulator->pending_authentication.ev2.random_b,
+        DFC_EV2_RANDOM_LENGTH,
+        apdu + 1,
+        secrets.clear);
+    if(token != DfcChallengeAccepted) {
         fail_pending_ev2_authentication(emulator);
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_MEMORY_ERROR);
-        goto ev2_continuation_cleanup;
-    }
-    // The response is not assembled until authentication succeeds, so use its
-    // first block as comparison scratch while validating the reader token.
-    dfc_ev2_rotate_left(emulator->pending_authentication.ev2.random_b, secrets.response);
-    if(!dfc_ct_equal(
-           secrets.clear + DFC_EV2_RANDOM_LENGTH, secrets.response, DFC_EV2_RANDOM_LENGTH)) {
-        fail_pending_ev2_authentication(emulator);
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+        dfc_bytebuf_append_byte(tx_buffer, token_failure_status(token));
         goto ev2_continuation_cleanup;
     }
     if(!dfc_ev2_derive_session_keys(
@@ -448,13 +447,15 @@ void dfc_emulator_command_authenticate_step1(
         goto auth_start_cleanup;
     }
 
-    bool encrypted_ok =
-        cipher == DFC_CMD_AUTHENTICATE_AES ?
-            dfc_worker_aes_cbc_encrypt(
-                key, key_len, secrets.iv, challenge_len, secrets.random_b, secrets.encrypted) :
-            dfc_worker_des_cbc_encrypt(
-                key, key_len, secrets.iv, challenge_len, secrets.random_b, secrets.encrypted);
-    if(!encrypted_ok) {
+    if(!dfc_cipher_cbc(
+           dfc_cipher_for_authentication(cipher),
+           true,
+           key,
+           key_len,
+           secrets.iv,
+           secrets.random_b,
+           secrets.encrypted,
+           challenge_len)) {
         dfc_emulator_clear_active_authentication(emulator);
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_MEMORY_ERROR);
         goto auth_start_cleanup;
@@ -519,71 +520,55 @@ void dfc_emulator_command_authenticate_step2(
             block_size);
     }
 
-    bool decrypted_ok = true;
-    if(cipher == DFC_CMD_AUTHENTICATE_AES) {
-        decrypted_ok = dfc_worker_aes_cbc_decrypt(
-            key,
-            key_len,
-            secrets.phase.exchange.iv,
-            challenge_len * 2,
-            apdu + 1,
-            secrets.phase.exchange.plain);
-    } else if(cipher == DFC_CMD_AUTHENTICATE_LEGACY) {
-        decrypted_ok = d40_receive_plain(
-            key, key_len, apdu + 1, challenge_len * 2, secrets.phase.exchange.plain);
-    } else {
-        decrypted_ok = dfc_worker_des_cbc_decrypt(
-            key,
-            key_len,
-            secrets.phase.exchange.iv,
-            challenge_len * 2,
-            apdu + 1,
-            secrets.phase.exchange.plain);
-    }
-    if(!decrypted_ok) {
-        fail_pending_authentication(emulator);
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_MEMORY_ERROR);
-        goto auth_step2_cleanup;
-    }
-
+    // D40 always deciphers, so only its chain differs from the shared handshake.
+    const uint8_t* random_b = emulator->pending_authentication.native.random_b;
     uint8_t* rnd_a = secrets.phase.exchange.plain;
-    uint8_t* rnd_b_rot = secrets.phase.exchange.plain + challenge_len;
-
-    // This scratch becomes the derived session key after the challenge check.
-    memcpy(secrets.session_key, emulator->pending_authentication.native.random_b, challenge_len);
-    dfc_rotate_left(secrets.session_key, challenge_len);
-
-    if(!dfc_ct_equal(rnd_b_rot, secrets.session_key, challenge_len)) {
-        DFC_LOG_W(TAG, "Authenticate step 2: RndB' mismatch");
+    DfcChallengeResult token;
+    if(cipher == DFC_CMD_AUTHENTICATE_LEGACY) {
+        if(!d40_receive_plain(key, key_len, apdu + 1, challenge_len * 2, rnd_a)) {
+            token = DfcChallengeCipherFailed;
+        } else {
+            token =
+                dfc_challenge_rotation_matches(random_b, rnd_a + challenge_len, challenge_len) ?
+                    DfcChallengeAccepted :
+                    DfcChallengeRejected;
+        }
+    } else {
+        token = dfc_challenge_open_token(
+            dfc_cipher_for_authentication(cipher),
+            key,
+            key_len,
+            secrets.phase.exchange.iv,
+            random_b,
+            challenge_len,
+            apdu + 1,
+            rnd_a);
+    }
+    if(token != DfcChallengeAccepted) {
+        DFC_LOG_W(TAG, "Authenticate step 2: reader token refused");
         fail_pending_authentication(emulator);
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+        dfc_bytebuf_append_byte(tx_buffer, token_failure_status(token));
         goto auth_step2_cleanup;
     }
 
     size_t session_key_len = 0;
     dfc_derive_session_key(
-        cipher,
-        key,
-        key_len,
-        rnd_a,
-        emulator->pending_authentication.native.random_b,
-        secrets.session_key,
-        &session_key_len);
+        cipher, key, key_len, rnd_a, random_b, secrets.session_key, &session_key_len);
 
-    // RndA has been consumed by derivation. Rotate it in place before the
-    // response encryption, then retire the exchange arm of the scratch union.
-    dfc_rotate_left(rnd_a, challenge_len);
+    // RndA has been consumed by derivation, so sealing may rotate it in place.
+    // The exchange arm of the scratch union is retired after this.
     if(cipher == DFC_CMD_AUTHENTICATE_LEGACY) {
         memset(secrets.phase.exchange.iv, 0, sizeof(secrets.phase.exchange.iv));
     }
 
-    bool response_ok =
-        cipher == DFC_CMD_AUTHENTICATE_AES ?
-            dfc_worker_aes_cbc_encrypt(
-                key, key_len, secrets.phase.exchange.iv, challenge_len, rnd_a, secrets.encrypted) :
-            dfc_worker_des_cbc_encrypt(
-                key, key_len, secrets.phase.exchange.iv, challenge_len, rnd_a, secrets.encrypted);
-    if(!response_ok) {
+    if(!dfc_challenge_seal_answer(
+           dfc_cipher_for_authentication(cipher),
+           key,
+           key_len,
+           secrets.phase.exchange.iv,
+           rnd_a,
+           challenge_len,
+           secrets.encrypted)) {
         fail_pending_authentication(emulator);
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_MEMORY_ERROR);
         goto auth_step2_cleanup;

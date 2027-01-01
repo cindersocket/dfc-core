@@ -1,7 +1,7 @@
 #include "dfc_emulator_commands_i.h"
 #include "dfc_credential_i.h"
 
-#if DFC_ENABLE_EMULATOR && DFC_ENABLE_RECORD_FILES
+#if DFC_ENABLE_DESFIRE_EMULATOR && DFC_ENABLE_RECORD_FILES
 
 #define read_uint24_le dfc_emulator_read_uint24_le
 void dfc_emulator_command_write_record(

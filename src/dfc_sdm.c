@@ -7,6 +7,8 @@
 #include "dfc_common.h"
 #include "dfc_sdm_i.h"
 
+#if DFC_ENABLE_DESFIRE
+
 #define SDM_ASCII_OCTETS_PER_BYTE 2
 #define SDM_WIRE_MAC_LENGTH       8
 #define SDM_ASCII_MAC_LENGTH      (SDM_WIRE_MAC_LENGTH * SDM_ASCII_OCTETS_PER_BYTE)
@@ -379,3 +381,5 @@ cleanup:
     return status;
 #endif
 }
+
+#endif // DFC_ENABLE_DESFIRE

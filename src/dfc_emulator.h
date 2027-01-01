@@ -246,7 +246,7 @@ _Static_assert(
     "native and ISO pending authentication must share storage");
 #endif
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 
 DfcEmulator* dfc_emulator_alloc(DfcCredential* credential);
 
@@ -300,4 +300,4 @@ bool dfc_emulator_reject_after_proximity_failure(
     DfcByteBuf* tx_buffer);
 #endif
 
-#endif // DFC_ENABLE_EMULATOR
+#endif // DFC_ENABLE_DESFIRE_EMULATOR

@@ -2,7 +2,7 @@
 
 #include "dfc_emulator_i.h"
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
 enum {

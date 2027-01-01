@@ -3,7 +3,7 @@
 #include "dfc_ev2.h"
 #include "dfc_transaction_mac_i.h"
 
-#if DFC_ENABLE_EMULATOR
+#if DFC_ENABLE_DESFIRE_EMULATOR
 #if DFC_ENABLE_TRANSACTION_MAC
 static DfcFile* transaction_mac_file(DfcEmulator* emulator) {
     DfcFile* file = dfc_credential_find_transaction_mac_file(

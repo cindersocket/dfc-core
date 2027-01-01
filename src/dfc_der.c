@@ -2,6 +2,8 @@
 
 #include <string.h>
 
+#if DFC_ENABLE_DESFIRE
+
 #define FILE_TYPE_STANDARD 0x00u
 #define FILE_TYPE_BACKUP   0x01u
 #define FILE_TYPE_VALUE    0x02u
@@ -2389,3 +2391,5 @@ DfcDerStatus dfc_der_decode(DfcCredential* credential, const uint8_t* in, size_t
 #endif // DFC_ENABLE_DER_DECODER
 
 #endif // DFC_ENABLE_BINARY_CODEC
+
+#endif // DFC_ENABLE_DESFIRE

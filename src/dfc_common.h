@@ -9,7 +9,10 @@
 
 #include "aes_cmac.h"
 #include "des_cmac.h"
+#include "dfc_aes_session.h"
+#include "dfc_base.h"
 #include "dfc_build_config.h"
+#include "dfc_challenge.h"
 #include "dfc_crypto.h"
 
 // DESFire native command bytes used by this app
@@ -312,12 +315,6 @@ bool dfc_transaction_mac_key_type_is_valid(uint8_t value);
 // Returns 16 or 24 for a valid key-set type, and zero for an invalid type.
 size_t dfc_key_set_type_length(uint8_t type);
 uint8_t dfc_key_type_for_set_type(uint8_t type);
-bool dfc_ct_equal(const uint8_t* left, const uint8_t* right, size_t length);
-void dfc_secure_wipe(void* buffer, size_t length);
-uint16_t dfc_crc16_iso14443_extend(uint16_t crc, const uint8_t* data, size_t length);
-uint16_t dfc_crc16_iso14443(const uint8_t* data, size_t length);
-uint32_t dfc_crc32_extend(uint32_t crc, const uint8_t* data, size_t length);
-uint32_t dfc_crc32(const uint8_t* data, size_t length);
 
 // File communication settings
 #define DFC_COMM_PLAIN                    0x00
@@ -424,17 +421,6 @@ uint32_t dfc_crc32(const uint8_t* data, size_t length);
 #ifndef DFC_PICC_ATS_MAX
 #define DFC_PICC_ATS_MAX 20
 #endif
-#define DFC_AES_KEY_LENGTH  16
-#define DFC_AES_CMAC_LENGTH 16
-#define DFC_WIRE_MAC_LENGTH 8
-void dfc_truncate_aes_wire_mac(
-    const uint8_t full[DFC_AES_CMAC_LENGTH],
-    uint8_t wire[DFC_WIRE_MAC_LENGTH]);
-bool dfc_aes_wire_mac(
-    const uint8_t key[DFC_AES_KEY_LENGTH],
-    const uint8_t* input,
-    size_t input_len,
-    uint8_t output[DFC_WIRE_MAC_LENGTH]);
 #define DFC_VIRTUAL_CARD_CHALLENGE_LENGTH           DFC_AES_KEY_LENGTH
 #define DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH          DFC_AES_KEY_LENGTH
 #define DFC_VIRTUAL_CARD_CAPABILITY_LENGTH          2
@@ -496,16 +482,11 @@ bool dfc_aes_wire_mac(
 #define DFC_EV2_TRANSACTION_IDENTIFIER_LENGTH       4
 #define DFC_EV2_CAPABILITY_LENGTH                   6
 #define DFC_EV2_AUTHENTICATION_RESPONSE_LENGTH      32
-#define DFC_EV2_SESSION_VECTOR_LENGTH               32
 #define DFC_EV2_COUNTER_LENGTH                      2
 #define DFC_EV2_ENCRYPTION_LABEL_HIGH               0xA5
 #define DFC_EV2_ENCRYPTION_LABEL_LOW                0x5A
 #define DFC_EV2_MAC_LABEL_HIGH                      0x5A
 #define DFC_EV2_MAC_LABEL_LOW                       0xA5
-#define DFC_EV2_DERIVATION_COUNTER_HIGH             0x00
-#define DFC_EV2_DERIVATION_COUNTER_LOW              0x01
-#define DFC_EV2_DERIVATION_LENGTH_HIGH              0x00
-#define DFC_EV2_DERIVATION_LENGTH_LOW               0x80
 #define DFC_CONFIGURATION_APPLICATION_CAPABILITIES  0x05
 #define DFC_CONFIGURATION_USER_ATS                  0x02
 #define DFC_CONFIGURATION_SECURE_MESSAGING          0x04
@@ -575,8 +556,10 @@ bool dfc_wrap_native_response_as_iso7816(
     size_t output_capacity,
     size_t* output_len);
 
-// Rotate an N-byte buffer left by one byte (used in the RndA/RndB challenge rotation).
-void dfc_rotate_left(uint8_t* buffer, size_t len);
+// The cipher family an authentication command selects.
+static inline DfcCipher dfc_cipher_for_authentication(uint8_t auth_command) {
+    return auth_command == DFC_CMD_AUTHENTICATE_AES ? DfcCipherAes : DfcCipherDes;
+}
 
 bool dfc_worker_aes_cbc_decrypt(
     const uint8_t* key,
