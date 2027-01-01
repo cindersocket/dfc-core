@@ -198,6 +198,8 @@ jobs:
         run: make -C tests fuzz-mifare CC=clang FUZZ_TIME=120
       - name: Fuzz the MIFARE readers with hostile cards
         run: make -C tests fuzz-mifare-reader CC=clang FUZZ_TIME=60
+      - name: Fuzz the loopback lines
+        run: make -C tests fuzz-loopback CC=clang FUZZ_TIME=60
       - name: Upload crashing inputs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -241,6 +241,12 @@
 #define DFC_ENABLE_MIFARE_READER    (DFC_ENABLE_MIFARE && DFC_ENABLE_READER)
 // Frames and selection. A DESFire is selected like any other card.
 #define DFC_ENABLE_TYPE_A           (DFC_ENABLE_MIFARE || DFC_ENABLE_READER)
+// The development interface of dfc_loopback_line.h, which lets whoever can send
+// it lines read and change the card. Off unless asked for, and then built from
+// its own two files.
+#ifndef DFC_ENABLE_LOOPBACK
+#define DFC_ENABLE_LOOPBACK 0
+#endif
 
 // DFC_ENABLE_BINARY_CODEC predates the split between the two directions of the
 // .dfcb codec. Setting it still sets both.
