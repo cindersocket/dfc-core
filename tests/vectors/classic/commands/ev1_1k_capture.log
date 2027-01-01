@@ -1,0 +1,169 @@
+MIFARE Classic EV1 1K capture
+=============================
+
+Card:      blank MIFARE Classic EV1 1K
+UID:       40CA4FC9
+ATQA:      0004
+SAK:       08
+Block 0:   40CA4FC90C880400C828002000000023
+Baseline:  every data block zero; every trailer FFFFFFFFFFFF FF0780 69 FFFFFFFFFFFF
+Reader:    Proxmark3, `hf 14a raw`
+
+The card was returned to the baseline after the capture. Sector 15 and the value
+blocks in sector 1 were rewritten during the walk and then restored.
+
+How to read this log
+--------------------
+
+`hf 14a raw` sends octets and prints what came back. A single nibble in the
+answer is a four bit acknowledgement: 0A is ACK and 04 is NAK. A blank answer is
+silence.
+
+`--crypto1` keeps one authenticated session across commands. The client runs the
+three pass authentication for a `6x<block><key>` frame and then encrypts and
+decrypts each later frame, so the octets below are plaintext. The client prints
+its own 0A or 04 for the authentication step, because a real third pass answer is
+four encrypted octets. An authentication line therefore records whether the
+session opened, not what travelled on the wire.
+
+Activation and the state machine
+--------------------------------
+
+The first frame after the field comes up is always lost to power up.
+
+    52/7                    -> 0400          WUPA from IDLE
+    26/7                    -> 0400          REQA from IDLE
+    26/7                    -> silence       REQA from READY
+    9320                    -> 40CA4FC90C    anticollision, UID and BCC
+    937040CA4FC90C +crc     -> 08            select
+    3000 +crc               -> 04            read before authentication
+    5000 +crc               -> silence       halt from ACTIVE
+    26/7                    -> silence       REQA from HALT
+    52/7                    -> 0400          WUPA from HALT
+    9320                    -> 40CA4FC90C
+    937040CA4FC90C +crc     -> 08
+
+Authentication
+--------------
+
+    6004 FFFFFFFFFFFF       -> session opens
+    6004 AAAAAAAAAAAA       -> session refused
+    6000 FFFFFFFFFFFF       -> session opens
+    6108 FFFFFFFFFFFF       -> client reports success, every later frame NAKs
+    6008 FFFFFFFFFFFF       -> session opens
+
+Key B is readable while the access bits are FF0780, and a readable key B cannot
+carry a session. No operation succeeds after authenticating with it.
+
+Nested authentication, sent inside an open session, opens the new sector:
+
+    6004 FFFFFFFFFFFF       -> session opens
+    3004                    -> 00000000000000000000000000000000
+    600C FFFFFFFFFFFF       -> session opens on sector 3
+    300C                    -> 00000000000000000000000000000000
+    3008                    -> 04            sector 2 is no longer reachable
+
+Reading
+-------
+
+    3000                    -> 40CA4FC90C880400C828002000000023
+    3004                    -> 00000000000000000000000000000000
+    3007                    -> 000000000000FF078069FFFFFFFFFFFF
+
+Key A reads back as zero from a trailer. The access bits, the general purpose
+byte, and key B read back as stored.
+
+    3008                    -> 04            block outside the open sector
+
+A NAK closes the session. Every frame after one is answered with silence:
+
+    3007                    -> 000000000000FF078069FFFFFFFFFFFF
+    3008                    -> 04
+    3007                    -> silence
+
+Writing
+-------
+
+A write is two frames. The card ACKs the command, then ACKs the data.
+
+    A004                    -> 0A
+    0102030405060708090A0B0C0D0E0F10 -> 0A
+    3004                    -> 0102030405060708090A0B0C0D0E0F10
+
+    A000                    -> 04            the manufacturer block is read only
+
+Value blocks
+------------
+
+A value block holds the value, its complement, the value again, then the address
+byte and its complement twice.
+
+    A004                    -> 0A
+    00000000FFFFFFFF0000000004FB04FB -> 0A
+    3004                    -> 00000000FFFFFFFF0000000004FB04FB
+
+Increment, then transfer. The operand frame is answered with silence.
+
+    C104                    -> 0A
+    05000000                -> silence
+    B004                    -> 0A
+    3004                    -> 05000000FAFFFFFF0500000004FB04FB
+
+Decrement, then transfer.
+
+    C004                    -> 0A
+    02000000                -> silence
+    B004                    -> 0A
+    3004                    -> 03000000FCFFFFFF0300000004FB04FB
+
+Restore, then transfer to a different block. The transfer writes the register
+unchanged, so the address octets still name block 4.
+
+    C204                    -> 0A
+    00000000                -> silence
+    B005                    -> 0A
+    3005                    -> 03000000FCFFFFFF0300000004FB04FB
+
+A value operation on a block that does not hold a value block NAKs.
+
+    C106                    -> 04
+
+Changing keys
+-------------
+
+Sector 15, trailer block 63. The trailer is written with key A.
+
+    603F FFFFFFFFFFFF       -> session opens
+    303F                    -> 000000000000FF078069FFFFFFFFFFFF
+    A03F                    -> 0A
+    A0A1A2A3A4A5FF078069B0B1B2B3B4B5 -> 0A
+    603F A0A1A2A3A4A5       -> session opens with the new key A
+    303F                    -> 000000000000FF078069B0B1B2B3B4B5
+    603F FFFFFFFFFFFF       -> session refused, the old key is gone
+
+Access conditions
+-----------------
+
+BF0784 leaves the trailer writable with key A and makes the third data block of
+the sector read only.
+
+    A03F                    -> 0A
+    A0A1A2A3A4A5BF078469B0B1B2B3B4B5 -> 0A
+    603F A0A1A2A3A4A5       -> session opens
+    303F                    -> 000000000000BF078469B0B1B2B3B4B5
+    303E                    -> AABBCCDDEEFF00112233445566778899
+    A03E                    -> 04            write refused
+
+The other blocks of the sector keep their access. Restoring FF0780 with key A
+returns the write.
+
+EV1 sectors
+-----------
+
+Sectors 16 and 17 sit outside the 1K address space and hold the originality
+signature. They authenticate and then refuse a block read.
+
+    6040 5C8FF9990DA2       -> session opens
+    3040                    -> 04
+    6044 75CCB59C9BED       -> session opens
+    3044                    -> 04

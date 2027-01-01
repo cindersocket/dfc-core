@@ -1,0 +1,18 @@
+# PROVENANCE: Captured from genuine MIFARE Classic EV1 1K silicon through Proxmark3.
+name: EV1 1K trailer write changes both keys
+requires: ev1
+source: captured trailer write on sector 15 and the sessions that followed
+uid: 40CA4FC9
+atqa: 0004
+sak: 08
+block0: 40CA4FC90C880400C828002000000023
+auth A 3F FFFFFFFFFFFF => open
+send 303F => 000000000000FF078069FFFFFFFFFFFF
+send A03F => ack
+send A0A1A2A3A4A5FF078069B0B1B2B3B4B5 => ack
+field-off
+auth A 3F A0A1A2A3A4A5 => open
+send 303F => 000000000000FF078069B0B1B2B3B4B5
+field-off
+# The old key no longer opens a session.
+auth A 3F FFFFFFFFFFFF => refused

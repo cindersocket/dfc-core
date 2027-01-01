@@ -1,0 +1,17 @@
+# PROVENANCE: Captured from genuine MIFARE Classic EV1 1K silicon through Proxmark3.
+name: EV1 1K sector read and trailer key masking
+requires: ev1
+source: captured reads of a data block, the manufacturer block, and a sector trailer
+uid: 40CA4FC9
+atqa: 0004
+sak: 08
+block0: 40CA4FC90C880400C828002000000023
+auth A 00 FFFFFFFFFFFF => open
+send 3000 => 40CA4FC90C880400C828002000000023
+field-off
+auth A 04 FFFFFFFFFFFF => open
+send 3004 => 00000000000000000000000000000000
+send 3005 => 00000000000000000000000000000000
+send 3006 => 00000000000000000000000000000000
+# Key A never reads back. The access bits, the general purpose byte, and key B do.
+send 3007 => 000000000000FF078069FFFFFFFFFFFF
