@@ -1,0 +1,58 @@
+# Full capture retained. Native replay first differs at original line 37: the reader does not accept the card's reply
+replayable: false
+name: EV3 8K Proxmark3 fixed lock both native proximity after mandatory ISO selection in rounds 4+4
+case-id: hardware-physical-ev3-8k-pm3-fixed-lock-both-native-rounds-2-4
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 040D8832A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 040D8832A02290
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+vc-pc-mandatory: 1
+picc-format-disabled: 1
+
+field-off
+# Proxmark3 reader UID 040D8832A02290 ATQA 0344 SAK 20 ATS 067577810280
+scan
+inject-random DD93DB616A4BFA19839399684EA8B481
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520DD93DB616A4BFA19839399684EA8B481FC40927EBE6E54EA2B5603CD5E77B5D19000
+exchange iso-apdu 0082000008675D2EB83CE1F2BB => 9000
+inject-random 953A8677DEC2E4D3
+exchange native F0 => 9001032000
+exchange native F20400010203 => 953A8677
+exchange native F20404050607 => DEC2E4D3
+exchange native FDB133DF4CCF018914 => 902EA029566F90604A
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 040D8832A02290 ATQA 0344 SAK 20 ATS 067577810280
+scan
+inject-random 74DC322B3E64EF669E652A1A89384847
+exchange iso-apdu 00A4040007D276000085010000 => 6F22852074DC322B3E64EF669E652A1A89384847E75C50EBE398A1F1AE7E72A1B14A62099000
+exchange iso-apdu 0082000008A8CB52C8FDFFB72A => 9000
+inject-random AA69729E4485EEED
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F200000908000102030405060700 => AA69729E4485EEED9190
+exchange native-apdu 90FD00000845556DDF6D17622900 => 1CD0DB05AE824DAF9190
+inject-random 135795751F86F90211C4E1F0C4B3EB87
+inject-random E27141B4
+exchange native-apdu 9071000002000000 => FDED4891A61EB2C93CB5C8ABD7F121B891AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F47344666BB917262C139FBA17DABA6AFCD5D2600 => A8150A7B40C682F4B44FB52325FB110B9443091AC0B17E06598A9A6B26F503B89100
+exchange native-apdu 90510000083B63B9AE7F9B00E600 => 6D7DD128EB8647B54128B4C94DB91503FD4AE65781E068C89100
+exchange native-apdu 906A000008758B126DC71958DB00 => B476E3B7502B85DB9100

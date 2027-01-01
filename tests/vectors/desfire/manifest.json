@@ -9970,6 +9970,846 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_backup_enc.vec",
+      "sha256": "1476150e8cee786aa5c7487877d9f427be5944e5e71e87ec34028472eb2d1bf1",
+      "size": 9736,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both enc backup commit abort and pending write across reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-backup-enc",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 123
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_backup_mac.vec",
+      "sha256": "8b54dd1384a80c183cf7fa36e36e7dc49fccef875c46225a4df533fb64da83f6",
+      "size": 9592,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both mac backup commit abort and pending write across reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-backup-mac",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 123
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_backup_plain.vec",
+      "sha256": "549753f11487b8635d2e2c85b45168a4bf7ab130b604e737a07b30d57180087d",
+      "size": 9404,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both plain backup commit abort and pending write across reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-backup-plain",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 123
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_directory.vec",
+      "sha256": "aab6fcfbf3fb3390c5c07607d3f5041d3c15a6fca31714d54958ea575419ed68",
+      "size": 3063,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both directory before selection after selection and after proximity",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-directory",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 35
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_dual_enc.vec",
+      "sha256": "f34d76373781adcebf428acb161640b5d8e81bce574db96e0dda7367755c9c9a",
+      "size": 25123,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both two application backup value and records after commit abort and field loss enc",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-dual-enc",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 306
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_dual_mac.vec",
+      "sha256": "f58ea0ed0df79fc946b9aa596f9633f4bf3b029ddefcc543e7ab845bf6f080a8",
+      "size": 23971,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both two application backup value and records after commit abort and field loss mac",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-dual-mac",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 306
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_dual_plain.vec",
+      "sha256": "28db436780b87e4e29197e0e6662050bda9dfe9d715923cf9719c1426b84aa2d",
+      "size": 22439,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both two application backup value and records after commit abort and field loss plain",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-dual-plain",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 306
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_format.vec",
+      "sha256": "14e6c75afce32ca3e0e57effdd242f73d97d03b33881a33ab9f3e56fe10bd1fd",
+      "size": 4504,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both PICC format and directory after reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-format",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 52
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_native_rounds_1_8.vec",
+      "sha256": "be211b22c930a110432fab43440ae84d8e491e0671ccc3f82cb0bb0a752d8e70",
+      "size": 2618,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both native proximity after mandatory ISO selection in rounds 8",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-native-rounds-1-8",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 25
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_native_rounds_2_3.vec",
+      "sha256": "a6772c13b7bba27a188e2f32759e5f307b2e83758c518cd901260e8060f1eb46",
+      "size": 2645,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both native proximity after mandatory ISO selection in rounds 3+5",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-native-rounds-2-3",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 26
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_native_rounds_2_4.vec",
+      "sha256": "25d3fe72e7bea22c07337314fb93bfc8dc6e67b6c3f0f14e688f2cc396e7b535",
+      "size": 2645,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both native proximity after mandatory ISO selection in rounds 4+4",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-native-rounds-2-4",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 26
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_native_rounds_2_7.vec",
+      "sha256": "b4dbe2b27d376aa2d28551c2f39dcfa4451c1bfea7f18afa781aa33828f97a06",
+      "size": 2645,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both native proximity after mandatory ISO selection in rounds 7+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-native-rounds-2-7",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 26
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_native_rounds_4_2.vec",
+      "sha256": "56f3dee49e7c1eb641e1db754c0cab8f5b14b65bb24b9fb7e80f3a8e6693eb5d",
+      "size": 2699,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both native proximity after mandatory ISO selection in rounds 2+2+2+2",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-native-rounds-4-2",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 28
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_native_rounds_8_1.vec",
+      "sha256": "f9edb785065e30560dce3eb7101fafaed0c712c521f379e9d1ca28ef090da70f",
+      "size": 2671,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both native proximity after mandatory ISO selection in rounds 1+1+1+1+1+1+1+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-native-rounds-8-1",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 32
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_reverse_1.vec",
+      "sha256": "033744e1ea67dacc00f7e2b2fc01e835d4df798e5517439d7687177f8028ffb3",
+      "size": 2724,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both proximity before and after virtual selection in 1 rounds",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-reverse-1",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 27
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_reverse_2.vec",
+      "sha256": "7244f7b30ca3d77210e9f9521c24d24506b6e81a711b5b30d5ecb13c3fb74bbc",
+      "size": 2812,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both proximity before and after virtual selection in 2 rounds",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-reverse-2",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 29
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_reverse_4.vec",
+      "sha256": "1921be02a0a730ab5f7d944d4f43b95c52682bde040fe7ab258b611ae0656992",
+      "size": 2988,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both proximity before and after virtual selection in 4 rounds",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-reverse-4",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 33
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_reverse_8.vec",
+      "sha256": "8fef74fdea42dddf520cd9642d303a651085a336f91ed9126f33c4ee9da81240",
+      "size": 3340,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both proximity before and after virtual selection in 8 rounds",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-reverse-8",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 41
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_rounds_1_8.vec",
+      "sha256": "2365c2bf8dba442fa7caf9ca21466e128a408ee9d12ed5aafdcbf982184a5960",
+      "size": 2127,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both proximity rounds 8",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-rounds-1-8",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 20
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_rounds_2_3.vec",
+      "sha256": "50a3e9eab4b22b18cc1685e6705a0c21280f0b9c21c85df74f58700508c58e2e",
+      "size": 2173,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both proximity rounds 3+5",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-rounds-2-3",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 21
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_rounds_2_4.vec",
+      "sha256": "8e5a9b47208042c11217ad341e347dda02ec047a3379d268bf697d9367eddb4e",
+      "size": 2173,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both proximity rounds 4+4",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-rounds-2-4",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 21
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_rounds_2_7.vec",
+      "sha256": "996de69fec17f9a1bd79f52e7b072b8a7a8ff7f09ca2ae77dc1b548d9a625912",
+      "size": 2173,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both proximity rounds 7+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-rounds-2-7",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 21
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_rounds_4_2.vec",
+      "sha256": "052bc6cfba49b2b8c1012eaf885809a7c571e650f79d41450518fe2078c8b5ba",
+      "size": 2265,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both proximity rounds 2+2+2+2",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-rounds-4-2",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 23
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_rounds_8_1.vec",
+      "sha256": "caf1a682281607e32722b158e6500025ca3460ddf09d504ccac94a808aacf87c",
+      "size": 2449,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both proximity rounds 1+1+1+1+1+1+1+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-rounds-8-1",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 27
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_selection.vec",
+      "sha256": "54bc407f78a5338d03c751a41899ffa4a818cabace46757951d25eb376993685",
+      "size": 3866,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both directory after absent, unknown and authenticated selection",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-selection",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 46
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_signature.vec",
+      "sha256": "bfe0cfd7c5f8079bcd96f1a143cd9d5840e666a63a0e6d43db7f2d786ec6cd63",
+      "size": 3340,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both signature before selection after selection and after proximity",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-signature",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 35
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_state.vec",
+      "sha256": "3a6222bde9cbfd45319ddbbe19690e87058dfa7637f7986aa442bc87201f0586",
+      "size": 2947,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both fixed UID directory and remaining memory after cleanup",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-state",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 27
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_version.vec",
+      "sha256": "c85caa28ecfff0868b45d4f2025759f61d77d3252bc1d212bd7556e1587c7a1c",
+      "size": 3305,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock both version before selection after selection and after proximity",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-both-version",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 37
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_disable.vec",
+      "sha256": "c5841a30d5705d87e403ea148b43987cdca473dcb866a7105785f5ae125c11a5",
+      "size": 3574,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed UID factory master format before and after disable with retained standard file",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-disable",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 57
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_factory.vec",
+      "sha256": "fe9b8dc240e0600da4c32a0ae1d0c1f806f9e60024b1170b844642732aa3108e",
+      "size": 1475,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 initial version and identity before fixed UID format restriction",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-factory",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 15
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_require_pc.vec",
+      "sha256": "38578a81a211e3d7cc23b6028c29556329379f5b5e5a4173e03b1c5e07420e48",
+      "size": 6982,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed UID require proximity after mandatory selection with committed encrypted backup",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-require-pc",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 82
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_select.vec",
+      "sha256": "519a3380dfcab86a96fa91b8fecc161308600158affdd6042a69a15eee43e2f6",
+      "size": 5246,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 enable virtual selection after format disable on fixed UID with optional proximity",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-select",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 61
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_backup_enc.vec",
+      "sha256": "be89430ecfee733e5f7479a1e2ee889732fc90bf85eb67a6b7eb7bf00d291c9f",
+      "size": 8781,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc enc backup commit abort and pending write across reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-backup-enc",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 107
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_backup_mac.vec",
+      "sha256": "427eee1f5db4fedbe8785c79645be33f136fad88cfba220a43fe21439d09e5db",
+      "size": 8637,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc mac backup commit abort and pending write across reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-backup-mac",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 107
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_backup_plain.vec",
+      "sha256": "d71659a67d4d3de28ec06cffc2bcd9e111d17ee5057efeb2c93761af13579f83",
+      "size": 8449,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc plain backup commit abort and pending write across reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-backup-plain",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 107
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_directory.vec",
+      "sha256": "9c6a8a6147278336af7d5d1c12026b206ef8bb6ef4c41307bd075dddb9c66c73",
+      "size": 2811,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc directory before selection after selection and after proximity",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-directory",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 31
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_dual_enc.vec",
+      "sha256": "9e33815d88b266273909c0a045148fbbb47f434902dec22f14ea1e5c44bef20e",
+      "size": 24168,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc two application backup value and records after commit abort and field loss enc",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-dual-enc",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 290
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_dual_mac.vec",
+      "sha256": "553e774b42ac9eecc33d8812f78d2803664dec5f412044da3e4cae26b73a1569",
+      "size": 23016,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc two application backup value and records after commit abort and field loss mac",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-dual-mac",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 290
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_dual_plain.vec",
+      "sha256": "f8990a93bd26ea98fdc166d3ef9563172f37e769d66f1158ccb1b21583a185d5",
+      "size": 21484,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc two application backup value and records after commit abort and field loss plain",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-dual-plain",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 290
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_format.vec",
+      "sha256": "8e17f696780b78b2d92e32f32be82ae31e3b659438108e0107b9f9ef7ee73455",
+      "size": 4007,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc PICC format and directory after reactivation",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-format",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 44
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_native_rounds_1_8.vec",
+      "sha256": "2552a0ad25b06547a9653f00aafd6e14bc3312010c4c892c67e69d87279da70b",
+      "size": 2350,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc native proximity after mandatory ISO selection in rounds 8",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-native-rounds-1-8",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 21
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_native_rounds_2_3.vec",
+      "sha256": "5fb41bb2fd0bec738fd1fb72d44e1edd9c2d44a8c4e3362c0fb0e61afa647ebb",
+      "size": 2377,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc native proximity after mandatory ISO selection in rounds 3+5",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-native-rounds-2-3",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 22
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_native_rounds_2_4.vec",
+      "sha256": "1d7c0a4b618c3cbf0869fb33e9e1aab4d3593bb331bcda0e4ac976fe6eae7fa9",
+      "size": 2377,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc native proximity after mandatory ISO selection in rounds 4+4",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-native-rounds-2-4",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 22
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_native_rounds_2_7.vec",
+      "sha256": "4d98acdd21c81d7d4496b329b2bbd82493c1240595d2e2ae9edd9613ff4a9e70",
+      "size": 2377,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc native proximity after mandatory ISO selection in rounds 7+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-native-rounds-2-7",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 22
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_native_rounds_4_2.vec",
+      "sha256": "2475a1970ba7c3cec24ce55a4cf92fc019396532223ee488a4f04d0b15d24855",
+      "size": 2295,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc native proximity after mandatory ISO selection in rounds 2+2+2+2",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-native-rounds-4-2",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 24
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_native_rounds_8_1.vec",
+      "sha256": "3be97bd277a8ca0d25350d923cdd2130762226c5f9b07028dfd54ac9ae252347",
+      "size": 2403,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc native proximity after mandatory ISO selection in rounds 1+1+1+1+1+1+1+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-native-rounds-8-1",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 28
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_reverse_1.vec",
+      "sha256": "5d48ebfc34ad4c975e2955a62863f00441862d38443a1454ffc6a3b3c0ccf738",
+      "size": 2701,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc proximity before and after virtual selection in 1 rounds",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-reverse-1",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 27
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_reverse_2.vec",
+      "sha256": "6b61ca8683b846a84e7c8c9e4e86e70ca8d40c269ad5bb8e821ec9b5415fe05d",
+      "size": 2789,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc proximity before and after virtual selection in 2 rounds",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-reverse-2",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 29
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_reverse_4.vec",
+      "sha256": "44416ef65b85dd79227dfeb4b29cc3e069d71800f66ff2fe2f6b1918dbae94ec",
+      "size": 2965,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc proximity before and after virtual selection in 4 rounds",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-reverse-4",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 33
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_reverse_8.vec",
+      "sha256": "4ab9b79f8071a57680e746802b20e93898eabee83ecaef089ed582085e116030",
+      "size": 3317,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc proximity before and after virtual selection in 8 rounds",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-reverse-8",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 41
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_rounds_1_8.vec",
+      "sha256": "f21aabaefcec5ab27612311baae1c8992de11b2b5f3366ff7add55c63ab61a3e",
+      "size": 2104,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc proximity rounds 8",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-rounds-1-8",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 20
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_rounds_2_3.vec",
+      "sha256": "fbb5ac9be7d5b72bdf1e5ab1df8849a7b3b93bfe9addab084e8c5abf22314798",
+      "size": 2150,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc proximity rounds 3+5",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-rounds-2-3",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 21
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_rounds_2_4.vec",
+      "sha256": "7b24d3717f11e933920607228a9eead5b69e64c581dbb1b2a9c10f417f128b0e",
+      "size": 2150,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc proximity rounds 4+4",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-rounds-2-4",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 21
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_rounds_2_7.vec",
+      "sha256": "f24d45e7ade35c4cb304a1704b2037a8fa693fa9adc202d01c5cc145d89a4372",
+      "size": 2150,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc proximity rounds 7+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-rounds-2-7",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 21
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_rounds_4_2.vec",
+      "sha256": "4659ca79d60450da9df07faea11da9fa4116469a62d40cc262c95b20540ae045",
+      "size": 2242,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc proximity rounds 2+2+2+2",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-rounds-4-2",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 23
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_rounds_8_1.vec",
+      "sha256": "85790b443a2750928c3aed0c4c47c6b17a583ee4eb05f6359df959eb8cf866a0",
+      "size": 2426,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc proximity rounds 1+1+1+1+1+1+1+1",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-rounds-8-1",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 27
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_selection.vec",
+      "sha256": "2ee5e1b04f4270664c12e96d37a143aa8c917b59b83d2c5f35e50221d4e2e98d",
+      "size": 3385,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc directory after absent, unknown and authenticated selection",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-selection",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 38
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_signature.vec",
+      "sha256": "852e496757a65d9b747b6181f79acbba80f4f15c14e7fa9679affc621c1ea090",
+      "size": 3200,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc signature before selection after selection and after proximity",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-signature",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 31
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_state.vec",
+      "sha256": "1ea7df3ffa5ae30b04cc823f38568746b9e3bf44bd06916f752a2115071c038b",
+      "size": 2679,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc fixed UID directory and remaining memory after cleanup",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-state",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 23
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_version.vec",
+      "sha256": "838853c03f0a341cd89d11b4f5e894be8cd73857c50bf0adbb49832d017f3b04",
+      "size": 3189,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 fixed lock vc version before selection after selection and after proximity",
+        "case-id": "hardware-physical-ev3-8k-pm3-fixed-lock-vc-version",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 35
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_final_metadata.vec",
       "sha256": "575307996c36ddf149aae823288647484854efeceff837b6c2e01a805e1f6978",
       "size": 2987,
