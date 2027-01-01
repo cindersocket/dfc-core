@@ -177,7 +177,7 @@ static bool prepare_pending_command(
         return true;
     } else {
         session->pending_command_dynamic =
-            dfc_platform_alloc(DFC_EMULATOR_CHAIN_BUFFER_SIZE, DfcAllocCommandChain);
+            dfc_platform_alloc(DFC_EMULATOR_CHAIN_BUFFER_SIZE, DfcAllocPendingCommand);
         if(!session->pending_command_dynamic) return false;
         memmove(session->pending_command_dynamic, command, command_len);
     }
@@ -2586,7 +2586,11 @@ static DfcVirtualPiccStatus handle_native_exchange(
         response,
         response_capacity,
         response_len);
-    if(status != DfcVirtualPiccStatusBufferTooSmall) discard_prepared_pending_command(session);
+    // BufferTooSmall is retryable only after a complete response was staged.
+    // Early refusals and incomplete native chains must not retain speculative
+    // retry storage or make an unrelated direct command look like a replay.
+    if(status != DfcVirtualPiccStatusBufferTooSmall || !direct_response_is_pending(session))
+        discard_prepared_pending_command(session);
     // The current file is remembered as a position in the credential's file array,
     // and DeleteFile compacts that array, so any change to the file set ends it too.
     if(session->emulator->selected_application != application_before ||
@@ -2619,8 +2623,15 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
 
     if(direct_response_is_pending(session)) {
         if(!allow_direct_retry) return DfcVirtualPiccStatusProtocolError;
-        return replay_direct_response(
-            session, command, command_len, response, response_capacity, response_len);
+        const uint8_t* pending_command = pending_command_data(session);
+        if(pending_command && command_len == session->pending_command_len &&
+           memcmp(command, pending_command, command_len) == 0)
+            return replay_direct_response(
+                session, command, command_len, response, response_capacity, response_len);
+        // A direct exchange is a new operation unless it exactly repeats the
+        // command whose response did not fit. Retire an unread response before
+        // accepting the new command so stale retry state cannot pin the API.
+        clear_transport_storage(session);
     }
 
 #if DFC_ENABLE_ISO7816_AUTH

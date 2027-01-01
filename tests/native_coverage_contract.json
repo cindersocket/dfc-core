@@ -147,6 +147,7 @@
       }
     }
   ],
+  "required_physical_corpus": "all-replayable-v7+",
   "behaviors": [
     {
       "id": "activation-ats-boundaries",

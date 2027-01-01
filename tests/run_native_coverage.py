@@ -153,11 +153,16 @@ def validate_behavior_matrix(contract: dict[str, Any], manifest: Path, repo_root
     missing = sorted(REQUIRED_BEHAVIOR_FAMILIES - families)
     if missing:
         raise RuntimeError("behavior matrix omits: " + ", ".join(missing))
-    validate_required_physical_vectors(vectors, contracted_vectors)
+    corpus = contract.get("required_physical_corpus")
+    if corpus not in (None, "all-replayable-v7+"):
+        raise RuntimeError(f"unknown required physical corpus {corpus!r}")
+    validate_required_physical_vectors(
+        vectors, contracted_vectors, include_required_corpus=corpus == "all-replayable-v7+"
+    )
 
 
 def validate_required_physical_vectors(
-    vectors: dict[str, dict[str, Any]], contracted: set[str]
+    vectors: dict[str, dict[str, Any]], contracted: set[str], include_required_corpus: bool = False
 ) -> None:
     required = {
         path
@@ -168,6 +173,8 @@ def validate_required_physical_vectors(
         and path.split("/", 1)[0][1:].isdigit()
         and int(path.split("/", 1)[0][1:]) >= CONTRACT_REQUIRED_VECTOR_VERSION
     }
+    if include_required_corpus:
+        contracted |= required
     missing = sorted(required - contracted)
     if missing:
         raise RuntimeError("behavior matrix omits required physical vectors: " + ", ".join(missing))

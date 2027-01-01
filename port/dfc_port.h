@@ -91,6 +91,7 @@ typedef enum {
     DfcAllocCommandChain,
     DfcAllocTransactionSnapshot,
     DfcAllocSdmRead,
+    DfcAllocPendingCommand,
     DfcAllocCount,
 } DfcAllocTag;
 

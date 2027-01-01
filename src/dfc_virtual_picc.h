@@ -58,10 +58,10 @@ typedef struct {
     uint8_t iso_dep_reader_max_inf; // The reader's budget alone
     uint8_t expected_pcd_sequence;
     uint8_t picc_sequence;
+    uint16_t pending_command_prepared_len;
     // Large deferred retries have dedicated storage, separate from native and
     // ISO-DEP request reassembly. It is prepared before dispatch.
     uint8_t* pending_command_dynamic;
-    size_t pending_command_prepared_len;
     // Native command capacity plus wrapped APDU header and Le.
     uint8_t pending_command[DFC_WORKER_MAX_BUFFER_SIZE + 6];
     uint8_t pending_response_prefix[3];

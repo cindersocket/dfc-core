@@ -32,7 +32,7 @@ class NativeCoverageTests(unittest.TestCase):
             COVERAGE.REQUIRED_BEHAVIOR_FAMILIES,
         )
 
-    def test_new_physical_vectors_must_be_contracted(self) -> None:
+    def test_required_physical_corpus_tracks_new_vectors(self) -> None:
         vectors = {
             "v6/hardware/legacy.vec": {"origin": "physical-card", "replayable": True},
             "v7/hardware/required.vec": {"origin": "physical-card", "replayable": True},
@@ -43,6 +43,21 @@ class NativeCoverageTests(unittest.TestCase):
             COVERAGE.validate_required_physical_vectors(vectors, set())
 
         COVERAGE.validate_required_physical_vectors(vectors, {"v7/hardware/required.vec"})
+        contracted: set[str] = set()
+        COVERAGE.validate_required_physical_vectors(
+            vectors, contracted, include_required_corpus=True
+        )
+        self.assertEqual(contracted, {"v7/hardware/required.vec"})
+
+    def test_unknown_physical_corpus_selector_is_rejected(self) -> None:
+        contract = COVERAGE.load_contract()
+        contract["required_physical_corpus"] = "some-vectors"
+        with self.assertRaisesRegex(RuntimeError, "unknown required physical corpus"):
+            COVERAGE.validate_behavior_matrix(
+                contract,
+                ROOT / "tests" / "vectors" / "desfire" / "manifest.json",
+                ROOT,
+            )
 
     def test_coverage_history_cannot_lower_a_floor(self) -> None:
         contract = {
