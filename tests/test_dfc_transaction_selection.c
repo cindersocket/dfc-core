@@ -1248,8 +1248,9 @@ static MunitResult
     } cases[] = {
         {select_same_name, sizeof(select_same_name), {0x90, 0x00}},
         {select_other_name, sizeof(select_other_name), {0x90, 0x00}},
-        {select_same_fid, sizeof(select_same_fid), {0x90, 0x00}},
-        // Another application is found by its file ID only from the card level.
+        // An EV3 finds applications by file ID only from the card level, the selected one too
+        // (hardware_physical_ev3_8k_names_and_ids.vec).
+        {select_same_fid, sizeof(select_same_fid), {0x6A, 0x82}},
         {select_other_fid, sizeof(select_other_fid), {0x6A, 0x82}},
         {select_picc_name, sizeof(select_picc_name), {0x90, 0x00}},
         {select_picc_fid, sizeof(select_picc_fid), {0x90, 0x00}},

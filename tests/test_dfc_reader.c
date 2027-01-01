@@ -3032,6 +3032,7 @@ static MunitResult
     dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
     dfc_file_sdm_flag_set(file, DfcSdmFlagPiccDataOffset, true);
     file->state.data.sdm.picc_data_offset = 0;
+    file->state.data.sdm.options = DFC_SDM_UID_MIRROR_MASK | DFC_SDM_COUNTER_MIRROR_MASK;
     file->state.data.sdm_read_counter = 41;
     link.picc->iso_file_selected = true;
     link.picc->iso_file_index = (size_t)(file - link.credential.files);
@@ -4906,7 +4907,8 @@ static MunitResult
         ==,
         DfcReaderOk);
     (void)link_send(&link, &command, DFC_COMM_PLAIN, &ex);
-    munit_assert_uint8(dfc_reader_result_status(&ex), ==, 0x9D);
+    // Another login could change it (hardware_physical_ev3_8k_key_changes.vec).
+    munit_assert_uint8(dfc_reader_result_status(&ex), ==, DFC_STATUS_AUTHENTICATION_ERR);
     munit_assert_memory_equal(
         sizeof(AES_KEY_0), dfc_credential_key_const(&link.credential, app, 0), AES_KEY_0);
     link_close(&link);
@@ -4983,7 +4985,7 @@ static MunitResult test_ev2_change_key(const MunitParameter params[], void* data
         ==,
         DfcReaderOk);
     munit_assert_int(link_send(&link, &command, DFC_COMM_PLAIN, &ex), ==, DfcReaderCardError);
-    munit_assert_uint8(dfc_reader_result_status(&ex), ==, DFC_STATUS_PERMISSION_DENIED);
+    munit_assert_uint8(dfc_reader_result_status(&ex), ==, DFC_STATUS_AUTHENTICATION_ERR);
     munit_assert_false(dfc_reader_session_is_authenticated(&link.session));
     assert_ev2_emulator_session_wiped(link.picc->emulator);
 
@@ -5518,6 +5520,8 @@ static MunitResult test_delegated_application(const MunitParameter params[], voi
     static Link link;
     link_open(&link, DfcGenerationEv2, DfcReaderFramingIso7816);
     DfcCredential* c = &link.credential;
+    // The quota has to fit on the card.
+    c->card.storage = DfcStorage8KByteCount;
     const uint8_t dam_auth[16] = {
         0x41,
         0x42,

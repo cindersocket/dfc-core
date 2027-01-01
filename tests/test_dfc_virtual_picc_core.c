@@ -162,6 +162,7 @@ static MunitResult
     DfcFile* file = &credential.files[0];
     file->access_rights = 0xEEEE;
     dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
+    file->state.data.sdm.options = DFC_SDM_COUNTER_MIRROR_MASK;
     file->state.data.sdm_read_counter = 41;
 
     DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
@@ -228,6 +229,7 @@ static MunitResult
     for(size_t index = 0; index < file->data_len; index++)
         file_data[index] = (uint8_t)index;
     dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
+    file->state.data.sdm.options = DFC_SDM_COUNTER_MIRROR_MASK;
     DfcFile* non_sdm_file = dfc_credential_create_file(&credential, file->app_index, 1);
     munit_assert_not_null(non_sdm_file);
     non_sdm_file->type = DFC_FILE_TYPE_STANDARD_DATA;

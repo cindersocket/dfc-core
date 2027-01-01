@@ -270,7 +270,12 @@ static MunitResult test_round_trip(const MunitParameter params[], void* data) {
     munit_assert_uint32(d2->state.record.max_records, ==, 5);
     munit_assert_uint32(d2->state.record.count, ==, 2);
     munit_assert_true(d2->contents_complete);
-    munit_assert_size(d2->data_len, ==, 8);
+    // Loading makes room for every record the file may hold.
+    munit_assert_size(d2->data_len, ==, 20);
+    const uint8_t* records = dfc_file_data_const(&dst, d2);
+    munit_assert_memory_equal(8, records, dfc_file_data_const(&src, rec));
+    for(size_t i = 8; i < d2->data_len; i++)
+        munit_assert_uint8(records[i], ==, 0);
 
     // Re-encoding the decoded model reproduces the octets, which is what makes
     // the encoding canonical.

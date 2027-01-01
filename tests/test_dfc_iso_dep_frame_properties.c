@@ -269,13 +269,11 @@ static void check_block_number(
     }
     (void)frame_len;
     // Every block the card transmits is remembered for retransmission.
-    if(kind == 0x00 || ((pcb & DFC_ISO_DEP_R_NAK) == 0 &&
-                        !(response_len == fixture->last_block_len &&
-                          memcmp(response, fixture->last_block, response_len) == 0))) {
-        if(response_len <= sizeof(fixture->last_block)) {
-            memcpy(fixture->last_block, response, response_len);
-            fixture->last_block_len = response_len;
-        }
+    // That includes the R(ACK) after an R(NAK)
+    // (hardware_physical_ev3_8k_card_number_blocks.vec).
+    if(response_len <= sizeof(fixture->last_block)) {
+        memcpy(fixture->last_block, response, response_len);
+        fixture->last_block_len = response_len;
     }
 }
 
