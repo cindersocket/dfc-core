@@ -28,10 +28,7 @@ void dfc_secure_wipe(void* buffer, size_t length) {
 }
 
 uint16_t dfc_crc16_iso14443_extend(uint16_t crc, const uint8_t* data, size_t length) {
-#if defined(DFC_CRYPTO_BACKEND_TINY)
-    (void)TC_CRC16_update(&crc, (TC_bytes){.data = data, .length = length});
-    return crc;
-#else
+    if(!data) return crc;
     for(size_t i = 0; i < length; i++) {
         uint8_t byte = data[i] ^ (crc & 0xFF);
         byte ^= byte << 4;
@@ -39,7 +36,6 @@ uint16_t dfc_crc16_iso14443_extend(uint16_t crc, const uint8_t* data, size_t len
                          ((uint16_t)byte >> 4));
     }
     return crc;
-#endif
 }
 
 uint16_t dfc_crc16_iso14443(const uint8_t* data, size_t length) {

@@ -22,34 +22,26 @@ const char* dfc_der_status_name(DfcDerStatus status) {
 }
 
 const char* dfc_card_type_name(uint8_t type) {
-    switch(type) {
-    case DfcCardDesfireEv1:
-        return "MIFARE DESFire EV1";
-    case DfcCardDesfireEv2:
-        return "MIFARE DESFire EV2";
-    case DfcCardDesfireEv3:
-        return "MIFARE DESFire EV3";
-    case DfcCardMini:
-        return "MIFARE Mini";
-    case DfcCardClassic1K:
-        return "MIFARE Classic 1K";
-    case DfcCardClassic4K:
-        return "MIFARE Classic 4K";
-    case DfcCardUltralight:
-        return "MIFARE Ultralight";
-    case DfcCardUltralightC:
-        return "MIFARE Ultralight C";
-    case DfcCardUltralightEv1:
-        return "MIFARE Ultralight EV1";
-    case DfcCardUltralightAes:
-        return "MIFARE Ultralight AES";
-    case DfcCardPlus:
-        return "MIFARE Plus";
-    case DfcCardGen4:
-        return "Ultimate Magic Card";
-    default:
-        return NULL;
-    }
+    static const struct {
+        uint8_t type;
+        const char* name;
+    } names[] = {
+        {DfcCardDesfireEv1, "MIFARE DESFire EV1"},
+        {DfcCardDesfireEv2, "MIFARE DESFire EV2"},
+        {DfcCardDesfireEv3, "MIFARE DESFire EV3"},
+        {DfcCardMini, "MIFARE Mini"},
+        {DfcCardClassic1K, "MIFARE Classic 1K"},
+        {DfcCardClassic4K, "MIFARE Classic 4K"},
+        {DfcCardUltralight, "MIFARE Ultralight"},
+        {DfcCardUltralightC, "MIFARE Ultralight C"},
+        {DfcCardUltralightEv1, "MIFARE Ultralight EV1"},
+        {DfcCardUltralightAes, "MIFARE Ultralight AES"},
+        {DfcCardPlus, "MIFARE Plus"},
+        {DfcCardGen4, "Ultimate Magic Card"},
+    };
+    for(size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++)
+        if(names[i].type == type) return names[i].name;
+    return NULL;
 }
 
 bool dfc_card_type_is_desfire(uint8_t type) {

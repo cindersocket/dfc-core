@@ -5,7 +5,7 @@
 
 #if DFC_ENABLE_AES_CRYPTO
 #include "cmac_internal.h"
-#if defined(DFC_CRYPTO_BACKEND_TINY) && !defined(DFC_CMAC_TEST_BLOCK_HOOKS)
+#if DFC_AES_CMAC_USE_TINY
 #include "cmac_tiny.h"
 #else
 #include "cmac_common.h"
@@ -15,7 +15,7 @@
 
 #define TAG "AESCMAC"
 
-#if !defined(DFC_CRYPTO_BACKEND_TINY) || defined(DFC_CMAC_TEST_BLOCK_HOOKS)
+#if !DFC_AES_CMAC_USE_TINY
 static bool aes_cmac_encrypt_block(void* cipher, const uint8_t* input, uint8_t* output) {
     return dfc_crypto_aes_block_encrypt(cipher, input, output);
 }
@@ -24,7 +24,7 @@ static bool aes_cmac_encrypt_block(void* cipher, const uint8_t* input, uint8_t* 
 bool dfc_aes_cmac_context_init(DfcAesCmacContext* context, const uint8_t* key, size_t key_len) {
     if(!context) return false;
     memset(context, 0, sizeof(*context));
-#if defined(DFC_CRYPTO_BACKEND_TINY) && !defined(DFC_CMAC_TEST_BLOCK_HOOKS)
+#if DFC_AES_CMAC_USE_TINY
     // compute() expands the schedule and derives the subkeys. Doing it here as
     // well only to validate the key would double that work for every CMAC.
     if(!key || key_len != TC_AES_KEYLEN) return false;
@@ -52,7 +52,7 @@ bool dfc_aes_cmac_context_init(DfcAesCmacContext* context, const uint8_t* key, s
 
 void dfc_aes_cmac_context_clear(DfcAesCmacContext* context) {
     if(!context) return;
-#if !defined(DFC_CRYPTO_BACKEND_TINY) || defined(DFC_CMAC_TEST_BLOCK_HOOKS)
+#if !DFC_AES_CMAC_USE_TINY
     dfc_secure_wipe(context->subkey1, sizeof(context->subkey1));
     dfc_secure_wipe(context->subkey2, sizeof(context->subkey2));
     dfc_crypto_aes_block_clear(&context->cipher);
@@ -100,7 +100,7 @@ bool dfc_aes_cmac_context_compute(
         if(cmac) memset(cmac, 0, BLOCK_SIZE);
         return false;
     }
-#if defined(DFC_CRYPTO_BACKEND_TINY) && !defined(DFC_CMAC_TEST_BLOCK_HOOKS)
+#if DFC_AES_CMAC_USE_TINY
     size_t input_length;
     bool success = false;
     struct TC_AES_CMAC_ctx tiny;
