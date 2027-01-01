@@ -2,7 +2,7 @@
 # fmt: off
 
 CONSTANTS = (
-    ('DFC_FFI_ABI_VERSION', 9),
+    ('DFC_FFI_ABI_VERSION', 10),
     ('DFC_FFI_MAX_ADDITIONAL_ACCESS_RIGHTS', 7),
     ('DFC_FFI_OK', 0),
     ('DFC_FFI_INVALID_ARGUMENT', -1),

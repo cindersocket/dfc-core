@@ -1219,6 +1219,51 @@ static void check_standalone_api_success_and_boundaries(void) {
     CHECK(memcmp(overlap_message, overlap_before, sizeof(overlap_message)) == 0);
 }
 
+// A caller that rebuilds a credential from the structures carries the rest along.
+static void test_optional_fields(void) {
+    DfcFfiCredential* source = parse_test_credential();
+    DfcFfiCredential* target = parse_test_credential();
+    if(!source || !target) return;
+    uint8_t fields[64];
+    size_t length = 99;
+    CHECK(dfc_ffi_credential_get_optional_fields(source, NULL, 0, &length) == DFC_FFI_OK);
+    CHECK(length == 0);
+    CHECK(
+        dfc_ffi_credential_get_optional_fields(NULL, NULL, 0, &length) ==
+        DFC_FFI_INVALID_ARGUMENT);
+
+    memset(source->model.picc_default_key, 0x5A, sizeof(source->model.picc_default_key));
+    static const uint8_t extension[] = {0xC0, 0x02, 0xAB, 0xCD};
+    memcpy(source->model.extensions.data, extension, sizeof(extension));
+    source->model.extensions.length = sizeof(extension);
+    CHECK(dfc_ffi_credential_get_optional_fields(source, NULL, 0, &length) == DFC_FFI_OK);
+    CHECK(length == DFC_DEFAULT_KEY_LENGTH + sizeof(extension));
+    CHECK(
+        dfc_ffi_credential_get_optional_fields(source, fields, length - 1, &length) ==
+        DFC_FFI_BUFFER_TOO_SMALL);
+    CHECK(
+        dfc_ffi_credential_get_optional_fields(source, fields, sizeof(fields), &length) ==
+        DFC_FFI_OK);
+    CHECK(dfc_ffi_credential_set_optional_fields(target, fields, length) == DFC_FFI_OK);
+    size_t source_len = 0, target_len = 0;
+    uint8_t* from = encode(source, &source_len);
+    uint8_t* to = encode(target, &target_len);
+    CHECK(from && to && source_len == target_len && memcmp(from, to, source_len) == 0);
+    free(from);
+    free(to);
+
+    CHECK(
+        dfc_ffi_credential_set_optional_fields(target, fields, DFC_DEFAULT_KEY_LENGTH - 1) ==
+        DFC_FFI_INVALID_ARGUMENT);
+    CHECK(dfc_ffi_credential_set_optional_fields(target, fields, length - 1) == DFC_FFI_MALFORMED);
+    CHECK(target->model.extensions.length == sizeof(extension));
+    CHECK(dfc_ffi_credential_set_optional_fields(target, NULL, 0) == DFC_FFI_OK);
+    CHECK(!dfc_credential_has_default_key(&target->model));
+    CHECK(target->model.extensions.length == 0);
+    dfc_ffi_credential_free(source);
+    dfc_ffi_credential_free(target);
+}
+
 int main(void) {
     check_standalone_api_failure_outputs();
     check_sdm_absent_field_contract();

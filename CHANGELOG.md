@@ -20,6 +20,9 @@
   point where a card is full now match.
 - Give an empty DESFire EV1 8K its 7,936 octets, and refuse to delete another application
   from inside one, as a genuine card does.
+- Keep the optional fields of a credential, such as the default key of an EV1, when .NET
+  saves it. It dropped them silently. `dfc_ffi_credential_get_optional_fields` and its
+  counterpart carry them, which raises the interface version to 10.
 - Take all three SetConfiguration options of an EV1. The key that new applications
   start with is saved as `PICC Default Key`, an optional field of version 8.
 - Take the ISO login with the card's own key on every EV1, as a genuine one does

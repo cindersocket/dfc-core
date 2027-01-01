@@ -242,4 +242,32 @@ public sealed record DfcApplication(
 /// <param name="Card">Chip-level description.</param>
 /// <param name="Picc">Master application and card-wide settings.</param>
 /// <param name="Applications">Applications in the order the card lists them.</param>
-public sealed record DfcCredential(DfcCard Card, DfcPicc Picc, IReadOnlyList<DfcApplication> Applications);
+public sealed record DfcCredential(DfcCard Card, DfcPicc Picc, IReadOnlyList<DfcApplication> Applications)
+{
+    /// <summary>
+    /// Optional fields of the file that this model has no property for, as the library keeps them.
+    /// A copy made with <c>with</c> carries them along, so saving it does not lose them.
+    /// </summary>
+    internal OptionalFields OptionalFields { get; init; } = OptionalFields.None;
+}
+
+/// <summary>Opaque octets compared by content, so that they do not make equal credentials differ.</summary>
+internal readonly struct OptionalFields(byte[] octets) : IEquatable<OptionalFields>
+{
+    private readonly byte[]? octets = octets;
+
+    internal static OptionalFields None => default;
+
+    internal ReadOnlySpan<byte> Octets => octets;
+
+    public bool Equals(OptionalFields other) => Octets.SequenceEqual(other.Octets);
+
+    public override bool Equals(object? obj) => obj is OptionalFields other && Equals(other);
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.AddBytes(Octets);
+        return hash.ToHashCode();
+    }
+}

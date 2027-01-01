@@ -72,6 +72,37 @@ public sealed class CredentialCodecTests
     }
 
     [Test]
+    public void OptionalFieldsWithoutAProperty_SurviveAnEdit()
+    {
+        const string source =
+            "Filetype: DFC Credential\n"
+            + "Version: 8\n"
+            + "Card Generation: EV1\n"
+            + "Card Storage: 2048\n"
+            + "UID: 04 22 33 44 55 66 77\n"
+            + "UID Provenance: Random\n"
+            + "PICC Key Settings 1: 0F\n"
+            + "PICC Key Settings 2: 01\n"
+            + "PICC Authentication Commands: D40, ISO\n"
+            + "PICC Preferred Authentication Command: D40\n"
+            + "PICC Key Count: 1\n"
+            + "PICC Key 00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+            + "PICC Key 00 Version: 00\n"
+            + "PICC Default Key: 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14 15 16 17 18 19\n"
+            + "PICC File Count: 0\n"
+            + "Application Count: 0\n"
+            + "Extension Data 00: C0 02 AB CD\n";
+        var credential = Fixtures.Ok(DfcCredentialCodec.Parse(source));
+
+        Assert.That(Fixtures.Ok(DfcCredentialCodec.WriteText(credential)), Is.EqualTo(source));
+
+        var edited = credential with { Card = credential.Card with { Storage = 4096 } };
+        Assert.That(
+            Fixtures.Ok(DfcCredentialCodec.WriteText(edited)),
+            Is.EqualTo(source.Replace("Card Storage: 2048", "Card Storage: 4096", StringComparison.Ordinal)));
+    }
+
+    [Test]
     public void DelegatedFormatSetting_RoundTripsThroughNativeLayout()
     {
         var application = Fixtures.Credential().Applications[0] with

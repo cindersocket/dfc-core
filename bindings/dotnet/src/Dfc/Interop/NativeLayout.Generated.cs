@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 internal static unsafe partial class Native
 {
-    internal const long DFC_FFI_ABI_VERSION = 9;
+    internal const long DFC_FFI_ABI_VERSION = 10;
     internal const long DFC_FFI_MAX_ADDITIONAL_ACCESS_RIGHTS = 7;
     internal const long DFC_FFI_OK = 0;
     internal const long DFC_FFI_INVALID_ARGUMENT = -1;
@@ -65,7 +65,7 @@ internal static unsafe partial class Native
     internal static ulong ExpectedLayoutFingerprint()
     {
         var hash = 14_695_981_039_346_656_037UL;
-        hash = LayoutWord(hash, unchecked((ulong)9L));
+        hash = LayoutWord(hash, unchecked((ulong)10L));
         hash = LayoutWord(hash, unchecked((ulong)7L));
         hash = LayoutWord(hash, unchecked((ulong)0L));
         hash = LayoutWord(hash, unchecked((ulong)-1L));

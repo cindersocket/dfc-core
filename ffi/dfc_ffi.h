@@ -30,7 +30,7 @@ extern "C" {
 #endif
 
 // Raised whenever a struct below or a function's meaning changes.
-#define DFC_FFI_ABI_VERSION                  9
+#define DFC_FFI_ABI_VERSION                  10
 #define DFC_FFI_MAX_ADDITIONAL_ACCESS_RIGHTS 7
 
 // Failures every function may report, alongside its own family's statuses:
@@ -538,6 +538,19 @@ DFC_FFI_EXPORT int32_t dfc_ffi_credential_get_file_data(
     uint8_t* out,
     size_t cap,
     size_t* len);
+// The optional fields of a credential that no structure here has, such as the default
+// key of an EV1 and the extensions a later version may add. The octets are opaque. A
+// caller that rebuilds a credential from the structures hands them to the new one with
+// dfc_ffi_credential_set_optional_fields, or saving it would lose them.
+DFC_FFI_EXPORT int32_t dfc_ffi_credential_get_optional_fields(
+    const DfcFfiCredential* credential,
+    uint8_t* out,
+    size_t cap,
+    size_t* len);
+DFC_FFI_EXPORT int32_t dfc_ffi_credential_set_optional_fields(
+    DfcFfiCredential* credential,
+    const uint8_t* data,
+    size_t len);
 // `owner` is an application index or DFC_FFI_OWNER_PICC. Key set 0 is the
 // active set, and the only one of an application without key sets.
 DFC_FFI_EXPORT int32_t dfc_ffi_credential_get_key(

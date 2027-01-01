@@ -109,12 +109,33 @@ internal static unsafe class CredentialMarshaller
             }
 
             var piccKeys = ReadKeys(credential, Native.OwnerPicc, 0, picc.NumKeys);
-            return new DfcCredential(ToCard(card), ToPicc(&picc, piccKeys, piccFiles), applications);
+            return new DfcCredential(ToCard(card), ToPicc(&picc, piccKeys, piccFiles), applications)
+            {
+                OptionalFields = ReadOptionalFields(credential),
+            };
         }
         finally
         {
             Native.dfc_ffi_secure_zero((byte*)&picc, (nuint)sizeof(NativePicc));
         }
+    }
+
+    private static OptionalFields ReadOptionalFields(nint credential)
+    {
+        nuint length;
+        Check(Native.dfc_ffi_credential_get_optional_fields(credential, null, 0, &length));
+        if (length == 0)
+        {
+            return OptionalFields.None;
+        }
+
+        var octets = new byte[(int)length];
+        fixed (byte* p = octets)
+        {
+            Check(Native.dfc_ffi_credential_get_optional_fields(credential, p, length, &length));
+        }
+
+        return new OptionalFields(octets);
     }
 
     private static byte[] ReadFileData(nint credential, uint index)
@@ -423,6 +444,17 @@ internal static unsafe class CredentialMarshaller
             {
                 return files.Error;
             }
+        }
+
+        fixed (byte* optional = credential.OptionalFields.Octets)
+        {
+            st = Native.dfc_ffi_credential_set_optional_fields(
+                target, optional, (nuint)credential.OptionalFields.Octets.Length);
+        }
+
+        if (st != 0)
+        {
+            return DfcError.FromStatus(st, "the optional fields cannot be represented");
         }
 
         NativeError error;

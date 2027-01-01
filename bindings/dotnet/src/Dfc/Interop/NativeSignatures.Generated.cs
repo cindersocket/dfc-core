@@ -238,6 +238,19 @@ internal static unsafe partial class Native
         nuint* length);
 
     [LibraryImport(Library)]
+    internal static partial int dfc_ffi_credential_get_optional_fields(
+        nint credential,
+        byte* output,
+        nuint capacity,
+        nuint* length);
+
+    [LibraryImport(Library)]
+    internal static partial int dfc_ffi_credential_set_optional_fields(
+        nint credential,
+        byte* data,
+        nuint length);
+
+    [LibraryImport(Library)]
     internal static partial int dfc_ffi_credential_get_key(
         nint credential,
         int owner,
