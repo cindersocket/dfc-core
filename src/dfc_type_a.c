@@ -66,7 +66,11 @@ void dfc_type_a_silent(DfcTypeAFrame* reply) {
 }
 
 void dfc_type_a_reply(DfcTypeAFrame* reply, const uint8_t* data, size_t length, bool crc) {
-    dfc_type_a_silent(reply);
+    // Only what describes the frame: clearing every octet of the largest frame costs
+    // more than building a short answer does.
+    reply->bits = 0;
+    reply->parity_unknown = false;
+    memset(reply->parity, 0, sizeof(reply->parity));
     if(length + (crc ? 2 : 0) > DFC_TYPE_A_FRAME_MAX) return;
     memcpy(reply->data, data, length);
     if(crc) {

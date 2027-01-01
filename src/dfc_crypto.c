@@ -263,7 +263,7 @@ bool dfc_crypto_aes_cbc(
     TC_status result = TC_AES_init(&ctx, (TC_bytes){key, key_len});
     if(result == TC_OK) result = TC_AES_set_iv(&ctx, (TC_bytes){iv, TC_AES_BLOCKLEN});
     if(result == TC_OK) {
-        if(length) memmove(output, input, length);
+        if(length && output != input) memmove(output, input, length);
         result = encrypt ? TC_AES_CBC_encrypt(&ctx, (TC_buffer){output, length}) :
                            TC_AES_CBC_decrypt(&ctx, (TC_buffer){output, length});
     }
@@ -291,7 +291,7 @@ bool dfc_crypto_des_cbc(
     if(!dfc_crypto_des_block_init(&block, encrypt, key, key_len)) return false;
     TC_status result = TC_DES_set_iv(&block.context, (TC_bytes){iv, TC_DES_BLOCKLEN});
     if(result == TC_OK) {
-        if(length) memmove(output, input, length);
+        if(length && output != input) memmove(output, input, length);
         result = encrypt ? TC_DES_CBC_encrypt(&block.context, (TC_buffer){output, length}) :
                            TC_DES_CBC_decrypt(&block.context, (TC_buffer){output, length});
     }

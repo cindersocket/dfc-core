@@ -25,11 +25,9 @@ bool dfc_aes_cmac_context_init(DfcAesCmacContext* context, const uint8_t* key, s
     if(!context) return false;
     memset(context, 0, sizeof(*context));
 #if defined(DFC_CRYPTO_BACKEND_TINY) && !defined(DFC_CMAC_TEST_BLOCK_HOOKS)
-    struct TC_AES_CMAC_ctx tiny;
-    if(key_len > sizeof(context->key) ||
-       TC_AES_CMAC_init(&tiny, (TC_bytes){key, key_len}) != TC_OK)
-        return false;
-    TC_AES_CMAC_ctx_clear(&tiny);
+    // compute() expands the schedule and derives the subkeys. Doing it here as
+    // well only to validate the key would double that work for every CMAC.
+    if(!key || key_len != TC_AES_KEYLEN) return false;
     memcpy(context->key, key, key_len);
     context->key_len = key_len;
 #else

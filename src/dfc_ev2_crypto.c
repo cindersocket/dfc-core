@@ -108,7 +108,7 @@ bool dfc_ev2_encrypt_data(
     padded_len += padding;
     if(padded_len > encrypted_capacity || padded_len > DFC_EV2_MAC_DATA_MAX) return false;
 
-    if(clear_len) memmove(encrypted, clear, clear_len);
+    if(clear_len && encrypted != clear) memmove(encrypted, clear, clear_len);
     encrypted[clear_len] = DFC_EV2_PADDING_MARKER;
     memset(encrypted + clear_len + 1, 0, padded_len - clear_len - 1);
     uint8_t iv[DFC_AES_KEY_LENGTH];

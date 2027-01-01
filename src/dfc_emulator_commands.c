@@ -1641,7 +1641,9 @@ DfcEv2RxChainResult dfc_emulator_ev2_reassemble_command_chain(
 // it was sent before the reader broke off or left stays
 // (hardware_physical_ev3_8k_data_ranges.vec, hardware_physical_ev3_8k_protected_transfers.vec).
 // An EV1 waits for all of it (hardware_genuine_ev1_2k_data_ranges.vec).
-static void write_received_data(DfcEmulator* emulator) {
+// `already` octets of the chain were stored by earlier frames. Copying only what is
+// new keeps the cost of a frame independent of how much came before it.
+static void write_received_data(DfcEmulator* emulator, size_t already) {
     const uint8_t* chain = emulator->command_chain;
     const size_t header_len = 1 + chained_write_header_len(DFC_CMD_WRITE_DATA);
     if(emulator->credential->card.generation == DfcGenerationEv1 || !chain ||
@@ -1659,7 +1661,9 @@ static void write_received_data(DfcEmulator* emulator) {
     size_t received = emulator->command_chain_len - header_len;
     if(received > announced) received = announced;
     if(!data || offset > file->data_len || received > file->data_len - offset) return;
-    memcpy(data + offset, chain + header_len, received);
+    const size_t stored = already > header_len ? already - header_len : 0;
+    if(received <= stored) return;
+    memcpy(data + offset + stored, chain + header_len + stored, received - stored);
     dfc_credential_mark_dirty(emulator->credential);
 }
 
@@ -1701,7 +1705,7 @@ static bool begin_or_reject_command_chain(
     memcpy(emulator->command_chain, buffer, buffer_len);
     emulator->command_chain_active = true;
     emulator->command_chain_len = buffer_len;
-    write_received_data(emulator);
+    write_received_data(emulator, 0);
     emulator->command_chain_expected = expected;
     dfc_bytebuf_append_byte(tx_buffer, DFC_CMD_ADDITIONAL_FRAME);
     return true;
@@ -1971,7 +1975,7 @@ static bool dispatch_native_command(
             emulator->command_chain + emulator->command_chain_len, buffer + 1, continuation_len);
         emulator->command_chain_len += continuation_len;
         if(emulator->command_chain_len < emulator->command_chain_expected) {
-            write_received_data(emulator);
+            write_received_data(emulator, emulator->command_chain_len - continuation_len);
             dfc_bytebuf_append_byte(tx_buffer, DFC_CMD_ADDITIONAL_FRAME);
             return true;
         }

@@ -10,6 +10,11 @@
 #define FEEDBACK_ODD  0x29CE5Cu
 #define FEEDBACK_EVEN 0x870804u
 
+// A frame's keystream is made bit by bit inside its answer time: inline and unroll it.
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC optimize("O3", "unroll-loops")
+#endif
+
 static uint32_t parity32(uint32_t value) {
     value ^= value >> 16;
     value ^= value >> 8;
@@ -32,8 +37,7 @@ void dfc_crypto1_init(DfcCrypto1* cipher, const uint8_t key[DFC_CRYPTO1_KEY_LENG
     }
 }
 
-uint8_t dfc_crypto1_peek(const DfcCrypto1* cipher) {
-    uint32_t x = cipher->odd;
+static inline uint8_t filter(uint32_t x) {
     uint32_t index = (0xF22C0u >> (x & 0x0F)) & 16;
     index |= (0x6C9C0u >> ((x >> 4) & 0x0F)) & 8;
     index |= (0x3C8B0u >> ((x >> 8) & 0x0F)) & 4;
@@ -42,8 +46,12 @@ uint8_t dfc_crypto1_peek(const DfcCrypto1* cipher) {
     return (0xEC57E80Au >> index) & 1;
 }
 
+uint8_t dfc_crypto1_peek(const DfcCrypto1* cipher) {
+    return filter(cipher->odd);
+}
+
 uint8_t dfc_crypto1_bit(DfcCrypto1* cipher, uint8_t input, bool encrypted) {
-    uint8_t output = dfc_crypto1_peek(cipher);
+    uint8_t output = filter(cipher->odd);
     uint32_t feedback = (cipher->odd & FEEDBACK_ODD) ^ (cipher->even & FEEDBACK_EVEN);
     uint32_t next = parity32(feedback) ^ (input & 1) ^ (encrypted ? output : 0);
     uint32_t shifted = (cipher->even << 1 | next) & 0xFFFFFFu;
