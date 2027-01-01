@@ -1,0 +1,105 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * Copyright (c) 2026 CinderSocket
+ *
+ * MIFARE Classic and MIFARE Mini, card side.
+ *
+ * The caller owns the card's memory and hands it to the emulator, which writes
+ * committed blocks straight into it.
+ */
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "dfc_build_config.h"
+#include "dfc_crypto1.h"
+#include "dfc_type_a.h"
+
+#define DFC_MFC_BLOCK_LENGTH 16
+
+typedef enum {
+    DfcMfcMini,
+    DfcMfc1K,
+    DfcMfc4K,
+    DfcMfc2K, // Only as level 1 of a MIFARE Plus
+} DfcMfcType;
+
+typedef enum {
+    DfcMfcNonceRandom, // All 32 bits vary, as on NXP EV1 silicon
+    DfcMfcNonceWeak, // One of 65,535 values from the 16-bit generator
+    DfcMfcNonceStatic, // `static_nonce` every time
+} DfcMfcNonce;
+
+// Where silicon differs. Zero is the behaviour of NXP Classic EV1.
+typedef struct {
+    DfcMfcNonce nonce;
+    uint32_t static_nonce;
+    // Key B stays usable when the access bits make it readable. NXP cards
+    // accept that login and then refuse every command. Here it reads the trailer
+    // as Key A does. Writing the trailer with it is unmeasured and refused.
+    bool readable_key_b_has_access;
+    // Answer a failed login with an encrypted refusal. Other cards stay silent.
+    bool refuses_failed_login;
+    // Offer a challenge for a block past the end of memory, then fail the login.
+    bool challenge_past_end;
+    // SET_MOD_TYPE, which writes the load modulation byte in block 0.
+    bool set_mod_type;
+} DfcMfcBehavior;
+
+typedef struct {
+    DfcTypeAIdentity identity;
+    DfcMfcType type;
+    DfcMfcBehavior behavior;
+    // A 1K card may carry the two EV1 originality sectors, blocks 64 to 71.
+    uint8_t* memory;
+    size_t block_count;
+} DfcMfcConfig;
+
+typedef enum {
+    DfcMfcPhaseCommand,
+    DfcMfcPhaseLogin, // Waiting for the reader's answer to a challenge
+    DfcMfcPhaseWrite, // Waiting for the data of `block`
+    DfcMfcPhaseOperand, // Waiting for the operand of `command`
+} DfcMfcPhase;
+
+typedef struct {
+    DfcMfcConfig config;
+    DfcTypeASelection selection;
+    DfcCrypto1 cipher;
+    uint32_t nonce;
+    DfcMfcPhase phase;
+    bool encrypted; // The cipher is running, from the first challenge on
+    bool authenticated;
+    bool key_b;
+    uint8_t sector;
+    uint8_t command;
+    uint8_t block;
+    // The transfer buffer, which survives a login to another sector.
+    bool transfer_valid;
+    uint8_t transfer_address;
+    int32_t transfer_value;
+} DfcMfc;
+
+// The number of blocks a card type addresses, or zero when it is not built.
+size_t dfc_mfc_block_count(DfcMfcType type);
+
+// False when the type is not built, the memory does not match it, or the
+// identity is not usable. Nothing is retained on failure.
+bool dfc_mfc_init(DfcMfc* card, const DfcMfcConfig* config);
+
+// One reader frame, and the card's answer. Silence is a reply of zero bits.
+void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame* reply);
+
+// Loss of field. Committed memory stays.
+void dfc_mfc_field_off(DfcMfc* card);
+
+// The access rules alone, for a card that applies them under another login. The
+// card's `key_b` says which key is in use. `block` must exist.
+//
+// Reads a block as that key sees it: a trailer hides what the key may not see.
+// False when the key may not read the block, and `data` is then unspecified.
+bool dfc_mfc_load(const DfcMfc* card, uint8_t block, uint8_t data[DFC_MFC_BLOCK_LENGTH]);
+bool dfc_mfc_may_write(const DfcMfc* card, uint8_t block);
+uint8_t dfc_mfc_sector_of(uint8_t block);
+uint8_t dfc_mfc_trailer_of(uint8_t block);

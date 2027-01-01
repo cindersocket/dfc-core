@@ -10,6 +10,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+MIFARE_TECHNOLOGIES = (
+    "CLASSIC",
+    "MINI",
+)
 
 
 class BuildConfigGateTests(unittest.TestCase):
@@ -51,6 +55,59 @@ class BuildConfigGateTests(unittest.TestCase):
             matrix,
         )
         self.assertIn('"DFC_ENABLE_EMULATOR=0;DFC_ENABLE_READER=1"', matrix)
+        for technology in MIFARE_TECHNOLOGIES:
+            self.assertIn(f'"DFC_ENABLE_DESFIRE=0;DFC_ENABLE_MIFARE_{technology}=1"', matrix)
+
+    def check_configuration(self, *definitions: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [
+                os.environ.get("CC", "cc"),
+                "-std=c11",
+                "-fsyntax-only",
+                "-I",
+                str(ROOT / "src"),
+                *(f"-D{definition}" for definition in definitions),
+                "-x",
+                "c",
+                "-",
+            ],
+            input='#include "dfc_build_config.h"\n',
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_technologies_are_independent(self) -> None:
+        target = "DFC_BUILD_ROLE=DFC_ROLE_TARGET"
+        classic = "DFC_ENABLE_MIFARE_CLASSIC=1"
+        no_desfire = "DFC_ENABLE_DESFIRE=0"
+        for definitions in (
+            (target,),
+            (target, classic),
+            (target, classic, no_desfire),
+            *(
+                (target, f"DFC_ENABLE_MIFARE_{technology}=1", no_desfire)
+                for technology in MIFARE_TECHNOLOGIES
+            ),
+        ):
+            with self.subTest(definitions=definitions):
+                result = self.check_configuration(*definitions)
+                self.assertEqual(result.returncode, 0, result.stderr)
+        for definitions, message in (
+            ((target, no_desfire), "A build needs at least one card technology"),
+            (
+                (target, classic, no_desfire, "DFC_ENABLE_AUTH_D40=1"),
+                "DESFire features require DFC_ENABLE_DESFIRE",
+            ),
+            (
+                ("DFC_BUILD_ROLE=DFC_ROLE_HOST", classic),
+                "MIFARE technologies require the emulator",
+            ),
+        ):
+            with self.subTest(definitions=definitions):
+                result = self.check_configuration(*definitions)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
 
     def test_transaction_timer_rejects_missing_capability_data(self) -> None:
         compiler = os.environ.get("CC", "cc")

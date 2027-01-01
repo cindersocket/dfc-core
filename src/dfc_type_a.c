@@ -1,0 +1,175 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * Copyright (c) 2026 CinderSocket
+ */
+#include "dfc_type_a.h"
+
+#if DFC_ENABLE_MIFARE
+
+#include <string.h>
+
+#include "dfc_base.h"
+
+#define REQA           0x26
+#define WUPA           0x52
+#define SELECT_LEVEL1  0x93
+#define SELECT_LEVEL2  0x95
+#define NVB_SELECT     0x70
+#define CASCADE_TAG    0x88
+#define SAK_INCOMPLETE 0x04
+
+bool dfc_type_a_identity_valid(const DfcTypeAIdentity* identity) {
+    return identity && (identity->uid_length == 4 || identity->uid_length == 7);
+}
+
+uint8_t dfc_type_a_odd_parity(uint8_t value) {
+    value ^= value >> 4;
+    value ^= value >> 2;
+    value ^= value >> 1;
+    return (value ^ 1) & 1;
+}
+
+bool dfc_type_a_parity_bit(const DfcTypeAFrame* frame, size_t index) {
+    return (frame->parity[index / 8] >> (7 - index % 8)) & 1;
+}
+
+void dfc_type_a_set_parity_bit(DfcTypeAFrame* frame, size_t index, bool value) {
+    uint8_t mask = (uint8_t)(0x80 >> (index % 8));
+    if(value)
+        frame->parity[index / 8] |= mask;
+    else
+        frame->parity[index / 8] &= (uint8_t)~mask;
+}
+
+size_t dfc_type_a_octets(const DfcTypeAFrame* frame) {
+    return frame->bits % 8 == 0 && frame->bits / 8 <= DFC_TYPE_A_FRAME_MAX ? frame->bits / 8 : 0;
+}
+
+bool dfc_type_a_parity_ok(const DfcTypeAFrame* frame) {
+    size_t length = dfc_type_a_octets(frame);
+    for(size_t i = 0; i < length; i++) {
+        if(dfc_type_a_parity_bit(frame, i) != dfc_type_a_odd_parity(frame->data[i])) return false;
+    }
+    return length != 0;
+}
+
+bool dfc_type_a_crc_ok(const uint8_t* data, size_t length) {
+    if(length < 3) return false;
+    uint16_t crc = dfc_crc16_iso14443(data, length - 2);
+    return data[length - 2] == (uint8_t)crc && data[length - 1] == (uint8_t)(crc >> 8);
+}
+
+void dfc_type_a_silent(DfcTypeAFrame* reply) {
+    memset(reply, 0, sizeof(*reply));
+}
+
+void dfc_type_a_reply(DfcTypeAFrame* reply, const uint8_t* data, size_t length, bool crc) {
+    dfc_type_a_silent(reply);
+    if(length + (crc ? 2 : 0) > DFC_TYPE_A_FRAME_MAX) return;
+    memcpy(reply->data, data, length);
+    if(crc) {
+        uint16_t value = dfc_crc16_iso14443(data, length);
+        reply->data[length++] = (uint8_t)value;
+        reply->data[length++] = (uint8_t)(value >> 8);
+    }
+    for(size_t i = 0; i < length; i++)
+        dfc_type_a_set_parity_bit(reply, i, dfc_type_a_odd_parity(reply->data[i]));
+    reply->bits = (uint16_t)(length * 8);
+}
+
+void dfc_type_a_reply_short(DfcTypeAFrame* reply, uint8_t code) {
+    dfc_type_a_silent(reply);
+    reply->data[0] = code & 0x0F;
+    reply->bits = 4;
+}
+
+void dfc_type_a_reset(DfcTypeASelection* selection) {
+    memset(selection, 0, sizeof(*selection));
+}
+
+void dfc_type_a_release(DfcTypeASelection* selection) {
+    selection->state = DfcTypeAUnselected;
+}
+
+void dfc_type_a_halt(DfcTypeASelection* selection) {
+    selection->state = DfcTypeAUnselected;
+    selection->halted = true;
+}
+
+bool dfc_type_a_is_halt(const uint8_t* data, size_t length) {
+    return length == 4 && data[0] == 0x50 && data[1] == 0x00 && dfc_type_a_crc_ok(data, length);
+}
+
+// The four UID octets one cascade level carries, and their check octet.
+static void
+    level_octets(const DfcTypeAIdentity* identity, DfcTypeAState level, uint8_t output[5]) {
+    if(identity->uid_length == 4) {
+        memcpy(output, identity->uid, 4);
+    } else if(level == DfcTypeALevel1) {
+        output[0] = CASCADE_TAG;
+        memcpy(output + 1, identity->uid, 3);
+    } else {
+        memcpy(output, identity->uid + 3, 4);
+    }
+    output[4] = output[0] ^ output[1] ^ output[2] ^ output[3];
+}
+
+// Answers a select or anticollision frame. False means the card drops out.
+static bool answer_level(
+    DfcTypeASelection* selection,
+    const DfcTypeAIdentity* identity,
+    const DfcTypeAFrame* request,
+    DfcTypeAFrame* reply) {
+    size_t length = dfc_type_a_octets(request);
+    const uint8_t* data = request->data;
+    uint8_t command = selection->state == DfcTypeALevel1 ? SELECT_LEVEL1 : SELECT_LEVEL2;
+    if(length < 2 || data[0] != command || !dfc_type_a_parity_ok(request)) return false;
+
+    uint8_t uid[5];
+    level_octets(identity, selection->state, uid);
+    if(data[1] == NVB_SELECT) {
+        if(length != 9 || !dfc_type_a_crc_ok(data, length) ||
+           memcmp(data + 2, uid, sizeof(uid)) != 0)
+            return false;
+        bool complete = identity->uid_length == 4 || selection->state == DfcTypeALevel2;
+        uint8_t sak = complete ? identity->sak : SAK_INCOMPLETE;
+        selection->state = complete ? DfcTypeASelected : DfcTypeALevel2;
+        dfc_type_a_reply(reply, &sak, 1, true);
+        return true;
+    }
+    // Anticollision. The count covers the two command octets. A prefix ending
+    // inside an octet has not been captured, and is refused.
+    size_t known = length - 2;
+    if(data[1] != (uint8_t)(length << 4) || known >= sizeof(uid) ||
+       memcmp(data + 2, uid, known) != 0)
+        return false;
+    dfc_type_a_reply(reply, uid + known, sizeof(uid) - known, false);
+    return true;
+}
+
+DfcTypeAOutcome dfc_type_a_receive(
+    DfcTypeASelection* selection,
+    const DfcTypeAIdentity* identity,
+    const DfcTypeAFrame* request,
+    DfcTypeAFrame* reply) {
+    dfc_type_a_silent(reply);
+    bool wake = request->bits == 7 &&
+                (request->data[0] == WUPA || (request->data[0] == REQA && !selection->halted));
+    if(selection->state == DfcTypeAUnselected) {
+        if(wake) {
+            selection->state = DfcTypeALevel1;
+            dfc_type_a_reply(reply, identity->atqa, sizeof(identity->atqa), false);
+        }
+        return DfcTypeAHandled;
+    }
+    // A selected card does not answer a wake-up. It drops out, and the next one
+    // finds it.
+    if(request->bits == 7) {
+        dfc_type_a_release(selection);
+        return DfcTypeAHandled;
+    }
+    if(selection->state == DfcTypeASelected) return DfcTypeACommand;
+    if(!answer_level(selection, identity, request, reply)) dfc_type_a_release(selection);
+    return DfcTypeAHandled;
+}
+
+#endif // DFC_ENABLE_MIFARE
