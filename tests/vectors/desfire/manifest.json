@@ -2649,8 +2649,8 @@
     },
     {
       "path": "v6/hardware/hardware_physical_ev3_2k_value_comm_modes.vec",
-      "sha256": "14b3d2c1c90c058c96a18875e0d2b2210cb46da66e7a92999f949dbce9286b90",
-      "size": 8273,
+      "sha256": "316cabc5e30667a6a09f211c1227292613db799be62e1d3867610039bc11a883",
+      "size": 8263,
       "role": "emulator-vector",
       "metadata": {
         "name": "genuine EV3 2K enciphered value file, Debit and Credit plain versus enciphered by authorising right (provisional batch)",

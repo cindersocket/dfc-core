@@ -72,7 +72,7 @@ exchange native DC0427BBBFB8E3CA0B7C => AE
 exchange native 0C0405000000 => 9D
 exchange native 0C0427BBBFB8E3CA0B7C => 9D
 
-# enciphered value file, reviewer: read key1, write free, read&write key0
+# enciphered value file, read key1, write free, read&write key0
 field-off
 scan
 exchange native 5A123456 => 00
