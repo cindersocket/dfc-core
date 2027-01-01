@@ -8,6 +8,8 @@
 
 [Batch 20261228-37](hardware/20261228-37/README.md) returns to that card once it is fully locked, for everything that does not need writable memory: damaged and misshapen frames in each state, anticollision stopped at every bit, every opcode, page and key number, and halted cards. It holds 234 sessions and 49,075 frames.
 
+[Batch 20261229-38](hardware/20261229-38/README.md) covers field resets between compatibility write stages, counter carry, OTP and the boundary between static and high page locks on a second specimen.
+
 The user supplied candidate 3DES keys for eleven NXP cards. [Five authenticated and are classified Saflok](saflok/confirmed.csv); [two failed in both PM3 byte orders](saflok/not_saflok_by_key.csv); [four await hardware testing](hardware/PROVIDED_ULC_KEYS.csv). The [provenance index](hardware/ULC_PROVENANCE_REVIEW.csv) records every UID and observed unauthenticated READ boundary. Failed key tests establish only the user’s exclusion rule for Saflok. The full UID/key list is retained because the user authorized publishing these test-card keys.
 
 An authenticated dump’s pages `2C`–`2F` contain PM3’s inserted input key, not card-observed bytes. Direct authenticated READ of page `2C` failed on the confirmed specimens. The authenticated configurations observed so far report AUTH0=`0A`, AUTH1=`00`. The first rejected unauthenticated READ start is `0A`, although a READ starting at `09` exposes bytes through `0C`.
