@@ -11,6 +11,26 @@ pub struct CredentialPiccSettings(sys::DfcFfiPiccSettings);
 /// File metadata copied from a credential. Transaction-MAC material is wiped on drop.
 pub struct CredentialFile(sys::DfcFfiFile);
 
+/// Optional credential fields that no structure here has, such as the default key
+/// of an EV1 and the extensions a later version may add.
+///
+/// The bytes are opaque and may hold key material. They are wiped on drop.
+pub struct CredentialOptionalFields(Vec<u8>);
+
+impl core::ops::Deref for CredentialOptionalFields {
+    type Target = [u8];
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl Drop for CredentialOptionalFields {
+    fn drop(&mut self) {
+        unsafe { sys::dfc_ffi_secure_zero(self.0.as_mut_ptr().cast(), self.0.len()) }
+    }
+}
+
 impl CredentialKey {
     fn clear(&mut self) {
         wipe(&mut self.0);
@@ -232,6 +252,30 @@ impl Credential {
         let index = native_index(index)?;
         output(|out, cap, len| unsafe {
             sys::dfc_ffi_credential_get_file_data(self.raw.as_ptr(), index, out, cap, len)
+        })
+    }
+
+    /// Returns the optional fields that no structure here has.
+    ///
+    /// A caller that rebuilds a credential from the structures hands them to the
+    /// new one with [`Credential::set_optional_fields`], or saving it would lose
+    /// them.
+    pub fn optional_fields(&self) -> Result<CredentialOptionalFields, Error> {
+        output(|out, cap, len| unsafe {
+            sys::dfc_ffi_credential_get_optional_fields(self.raw.as_ptr(), out, cap, len)
+        })
+        .map(CredentialOptionalFields)
+    }
+
+    /// Replaces the optional fields with ones read by
+    /// [`Credential::optional_fields`]. An empty slice removes them.
+    pub fn set_optional_fields(&mut self, fields: &[u8]) -> Result<(), Error> {
+        status(unsafe {
+            sys::dfc_ffi_credential_set_optional_fields(
+                self.raw.as_ptr(),
+                fields.as_ptr(),
+                fields.len(),
+            )
         })
     }
 

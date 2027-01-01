@@ -17,11 +17,13 @@ from dfc_core import (
     Command,
     CommunicationMode,
     Credential,
+    File,
     InvalidArgumentError,
     PiccAuthenticationMode,
     RandomSourceError,
     Reader,
     ReaderAuthenticationMode,
+    ReaderCard,
     VirtualPicc,
     _native,
     capabilities,
@@ -37,7 +39,7 @@ def _ffi_header_signatures() -> dict[str, tuple[str, tuple[tuple[str, str], ...]
     header = Path(__file__).parents[3] / "ffi" / "dfc_ffi.h"
     source = re.sub(r"/\*.*?\*/|//[^\n]*", "", header.read_text(encoding="utf-8"), flags=re.DOTALL)
     declarations = re.findall(
-        r"^[ \t]*DFC_FFI_EXPORT[ \t]+([^\n]+?)\s+(dfc_ffi_[A-Za-z0-9_]+)\s*\((.*?)\)\s*;",
+        r"^[ \t]*DFC_FFI_EXPORT\s+([^\n]+?)\s+(dfc_ffi_[A-Za-z0-9_]+)\s*\((.*?)\)\s*;",
         source,
         flags=re.DOTALL | re.MULTILINE,
     )
@@ -162,6 +164,7 @@ MAXIMAL_TEXT_FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / 
 CLOSED_READER_CALLS: list[tuple[str, Callable[[Reader], object]]] = [
     ("state", lambda reader: reader.state),
     ("clear", lambda reader: reader.clear()),
+    ("set_card", lambda reader: reader.set_card(ReaderCard.KEEPS_SESSION_AFTER_DELETE)),
     ("run", lambda reader: reader._run()),
     ("exchange", lambda reader: reader.exchange(Command.get_version())),
     (
@@ -681,6 +684,70 @@ def test_card_runtime_policies_round_trip_through_public_model() -> None:
         card = decoded.model().card
         assert card.nonvolatile_memory_high_water == 1536
         assert card.ev2_nonfirst_resets_command_counter
+
+
+def _by_position(files: tuple[File, ...]) -> list[File]:
+    return sorted(files, key=lambda file: (file.owner, file.number))
+
+
+@pytest.mark.parametrize("told", [True, False])
+def test_reader_follows_a_card_whose_nonfirst_login_resets_the_counter(told: bool) -> None:
+    text = MAXIMAL_TEXT_FIXTURE.read_text().replace(
+        "Card Software Version: 04 01 01 03 00 1A 05\n",
+        "Card Software Version: 04 01 01 03 00 1A 05\n"
+        "Card EV2 NonFirst Resets Command Counter: 1\n",
+    )
+    key = bytes(range(0x70, 0x80))
+    with Credential.parse(text) as credential, VirtualPicc(credential) as picc:
+        picc.activate()
+        with Reader(picc) as reader:
+            if told:
+                reader.set_card(ReaderCard.NONFIRST_RESETS_COMMAND_COUNTER)
+            reader.clear()
+            reader.exchange(Command.select_application(bytes.fromhex("010203")))
+            reader.authenticate_ev2(0, key)
+            reader.exchange(Command.get_file_ids(), CommunicationMode.MAC)
+            reader.authenticate_ev2(0, key, first=False)
+            assert reader.state.ev2_command_counter == (0 if told else 1)
+            if told:
+                reader.exchange(Command.get_file_ids(), CommunicationMode.MAC)
+            else:
+                with pytest.raises(CardError):
+                    reader.exchange(Command.get_file_ids(), CommunicationMode.MAC)
+
+
+def test_reader_rejects_an_unknown_card_setting() -> None:
+    with (
+        Credential.decode(FIXTURE.read_bytes()) as credential,
+        VirtualPicc(credential) as picc,
+        Reader(picc) as reader,
+        pytest.raises(InvalidArgumentError),
+    ):
+        reader.set_card(0x80)
+
+
+def test_sdm_settings_round_trip_and_absent_values_are_none() -> None:
+    text = MAXIMAL_TEXT_FIXTURE.read_text().replace(
+        "Application 00 File 00 SDM Counter Limit: 1000\n", ""
+    )
+    with Credential.parse(text) as credential:
+        files = credential.model().files
+        encoded = credential.encode()
+        rendered = credential.to_text()
+    with_sdm = next(file for file in files if file.sdm[0])
+    assert with_sdm.sdm[1:12] == (0xC1, 0xE0FE, 8, 22, 36, 8, 54, 36, 16, None, 7)
+    without_sdm = next(file for file in files if not file.sdm[0])
+    assert without_sdm.sdm[3:9] == (None,) * 6
+    assert without_sdm.sdm[10] is None
+    for load in (lambda: Credential.decode(encoded), lambda: Credential.parse(rendered)):
+        with load() as loaded:
+            assert _by_position(loaded.model().files) == _by_position(files)
+    with (
+        Credential.decode(encoded) as source,
+        VirtualPicc(source) as picc,
+        picc.export() as exported,
+    ):
+        assert _by_position(exported.model().files) == _by_position(files)
 
 
 def test_additional_access_rights_round_trip_through_public_model() -> None:

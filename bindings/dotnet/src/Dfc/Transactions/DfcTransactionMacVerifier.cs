@@ -2,13 +2,17 @@ namespace Dfc.Transactions;
 
 using System;
 using System.Runtime.InteropServices;
+using System.Threading;
 using CSharpFunctionalExtensions;
 using Dfc.Interop;
 
-/// <summary>Collects plain transaction inputs and verifies one returned receipt.</summary>
+/// <summary>
+/// Collects plain transaction inputs and verifies one returned receipt. Calls from different threads take turns.
+/// </summary>
 public sealed unsafe class DfcTransactionMacVerifier : IDisposable
 {
     private readonly TransactionHandle handle;
+    private readonly Lock gate = new();
 
     private DfcTransactionMacVerifier(TransactionHandle handle) => this.handle = handle;
 
@@ -35,6 +39,7 @@ public sealed unsafe class DfcTransactionMacVerifier : IDisposable
 
     private UnitResult<DfcError> Use(Func<nint, int> action)
     {
+        using var scope = gate.EnterScope();
         if (handle.IsClosed || handle.IsInvalid)
             return UnitResult.Failure(DfcError.FromStatus(Native.InvalidArgument, "transaction verifier is closed"));
         bool added = false;
@@ -74,6 +79,7 @@ public sealed unsafe class DfcTransactionMacVerifier : IDisposable
     public UnitResult<DfcError> AddData(byte command, byte fileNumber, uint offset, uint length,
         ReadOnlySpan<byte> data)
     {
+        using var scope = gate.EnterScope();
         bool added = false;
         try
         {
@@ -89,6 +95,7 @@ public sealed unsafe class DfcTransactionMacVerifier : IDisposable
     public UnitResult<DfcError> AddRecordUpdate(byte command, byte fileNumber, uint recordNumber,
         uint offset, uint length, ReadOnlySpan<byte> data)
     {
+        using var scope = gate.EnterScope();
         bool added = false;
         try
         {
@@ -113,6 +120,7 @@ public sealed unsafe class DfcTransactionMacVerifier : IDisposable
     {
         if (current.Length != 16 || encryptedPrevious.Length != 16)
             return UnitResult.Failure(DfcError.FromStatus(Native.InvalidArgument, "reader IDs must be 16 bytes"));
+        using var scope = gate.EnterScope();
         bool added = false;
         try
         {
@@ -130,6 +138,7 @@ public sealed unsafe class DfcTransactionMacVerifier : IDisposable
     {
         if (mac.Length != 8)
             return DfcError.FromStatus(Native.InvalidArgument, "transaction MAC must be 8 bytes");
+        using var scope = gate.EnterScope();
         bool added = false;
         try
         {
@@ -145,7 +154,11 @@ public sealed unsafe class DfcTransactionMacVerifier : IDisposable
     }
 
     /// <summary>Wipes and releases the native verification state.</summary>
-    public void Dispose() => handle.Dispose();
+    public void Dispose()
+    {
+        using var scope = gate.EnterScope();
+        handle.Dispose();
+    }
 
     private sealed class TransactionHandle : SafeHandle
     {

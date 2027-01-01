@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import IntEnum
+from enum import IntEnum, IntFlag
 from typing import Protocol, runtime_checkable
 
 
@@ -338,7 +338,10 @@ class File:
         limited_credit: Raw limited-credit policy value.
         limited_credit_value: Configured limited-credit amount.
         value_pending: Whether a value-file delta is uncommitted.
-        sdm: Raw stable SDM field tuple from the credential ABI.
+        sdm: Raw SDM fields: enabled, options, access rights, UID, counter,
+            PICC data, MAC input, MAC and encrypted file offsets, encrypted file
+            length, counter limit, read counter and transaction counter. An
+            offset or limit that the file does not have is ``None``.
         transaction_mac_key_type: Transaction-MAC key-type byte.
         transaction_mac_key_version: Transaction-MAC key version.
         transaction_mac_key: Secret Transaction-MAC key copy.
@@ -364,7 +367,7 @@ class File:
     limited_credit: int = 0
     limited_credit_value: int = 0
     value_pending: bool = False
-    sdm: tuple[int, ...] = ()
+    sdm: tuple[int | None, ...] = ()
     transaction_mac_key_type: int = 0
     transaction_mac_key_version: int = 0
     transaction_mac_key: bytes = field(default=b"", repr=False)
@@ -469,6 +472,20 @@ class Snapshot:
     ev2_command_counter: int | None
     virtual_card_selected: bool = False
     proximity_verified: bool = False
+
+
+class ReaderCard(IntFlag):
+    """How a card differs from the EV2 and EV3 rules that the reader follows.
+
+    Attributes:
+        KEEPS_SESSION_AFTER_DELETE: An EV1, where the card's own key stays logged
+            in after it has deleted an application.
+        NONFIRST_RESETS_COMMAND_COUNTER: A NonFirst login starts the command
+            counter again.
+    """
+
+    KEEPS_SESSION_AFTER_DELETE = 0x01
+    NONFIRST_RESETS_COMMAND_COUNTER = 0x02
 
 
 @dataclass(frozen=True, slots=True)

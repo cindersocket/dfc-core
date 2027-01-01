@@ -154,6 +154,125 @@ public sealed class ReaderLifetimeTests
         Assert.That(exception!.ObjectName, Is.EqualTo(nameof(DfcReader)));
     }
 
+    [TestCase("session")]
+    [TestCase("clear-session")]
+    [TestCase("set-card")]
+    [TestCase("exchange")]
+    [TestCase("authenticate")]
+    public async Task ReentryFromTransport_ThrowsInsteadOfDeadlocking(string operation)
+    {
+        using var picc = Fixtures.Picc(Fixtures.Credential());
+        var transport = new ReentrantTransport(picc);
+        using var reader = new DfcReader(transport);
+        Exception? refused = null;
+        transport.Reenter = async () =>
+        {
+            // Also from another thread that the transport hands the work to.
+            refused = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => Task.Run(() => ReenterAsync(operation, reader))
+            );
+        };
+
+        var response = await reader.ExchangeAsync(DfcCommand.GetVersion()).WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.IsSuccess, Is.True);
+            Assert.That(refused, Is.Not.Null);
+            Assert.That(reader.IsAuthenticated, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task ReentryFromRandomSource_Throws()
+    {
+        using var picc = Fixtures.Picc(Fixtures.Credential());
+        var random = new ReentrantRandomSource();
+        using var reader = new DfcReader(picc, random: random);
+        await Fixtures.SelectAsync(reader, Fixtures.AesAid);
+        random.Reenter = () => _ = reader.Session;
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => reader.AuthenticateAsync(DfcAuthenticationMode.Aes, 0, Fixtures.AesKey0)
+        );
+
+        random.Reenter = null;
+        Fixtures.Ok(await reader.AuthenticateAsync(DfcAuthenticationMode.Aes, 0, Fixtures.AesKey0));
+    }
+
+    [Test]
+    public async Task ConcurrentOperations_TakeTurns()
+    {
+        using var picc = Fixtures.Picc(Fixtures.Credential());
+        var transport = new BlockingTransport(picc);
+        using var reader = new DfcReader(transport);
+
+        var first = reader.ExchangeAsync(DfcCommand.GetVersion());
+        await transport.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var second = reader.ExchangeAsync(DfcCommand.GetVersion());
+        var state = Task.Run(() => reader.Session);
+        await Task.Delay(100);
+        Assert.Multiple(() =>
+        {
+            Assert.That(second.IsCompleted, Is.False);
+            Assert.That(state.IsCompleted, Is.False);
+        });
+        transport.Continue.TrySetResult();
+
+        var one = Fixtures.Ok(await first.WaitAsync(TimeSpan.FromSeconds(5)));
+        var two = Fixtures.Ok(await second.WaitAsync(TimeSpan.FromSeconds(5)));
+        await state.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.That(two.Data, Is.EqualTo(one.Data));
+    }
+
+    private static async Task ReenterAsync(string operation, DfcReader reader)
+    {
+        switch (operation)
+        {
+            case "session":
+                _ = reader.Session;
+                break;
+            case "clear-session":
+                reader.ClearSession();
+                break;
+            case "set-card":
+                reader.SetCard(DfcReaderCard.None);
+                break;
+            default:
+                await InvokeAsync(operation, reader);
+                break;
+        }
+    }
+
+    private sealed class ReentrantTransport(IDfcApduExchange inner) : IDfcApduExchange
+    {
+        public Func<Task>? Reenter { get; set; }
+
+        public async ValueTask<Result<byte[], DfcProtocolError>> TransmitAsync(
+            ReadOnlyMemory<byte> frame,
+            CancellationToken cancellationToken
+        )
+        {
+            if (this.Reenter is { } reenter)
+            {
+                this.Reenter = null;
+                await reenter().ConfigureAwait(false);
+            }
+            return await inner.TransmitAsync(frame, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private sealed class ReentrantRandomSource : IDfcRandomSource
+    {
+        public Action? Reenter { get; set; }
+
+        public void Fill(Span<byte> destination)
+        {
+            destination.Clear();
+            this.Reenter?.Invoke();
+        }
+    }
+
     private sealed class DisposingTransport(IDfcApduExchange inner) : IDfcApduExchange
     {
         private DfcReader? reader;

@@ -65,6 +65,9 @@ call. Values that do not fit raise `InvalidArgumentError` instead of wrapping.
 transport exception clears the reader's authentication state before it is
 re-raised.
 
+A card that departs from the EV2 and EV3 rules needs `Reader.set_card` with the
+matching `ReaderCard` flags.
+
 ## Credential and handle lifecycle
 
 Load binary or text credentials with `Credential.load`, or use `decode` and
@@ -95,6 +98,8 @@ operation already in progress finishes before its native handle is released.
 
 Calls on one handle are serialized. A physical transport remains responsible for
 its own thread safety.
+`TransactionMacVerifier` calls are serialized too, so `close()` waits for a
+running one.
 
 ## Security
 

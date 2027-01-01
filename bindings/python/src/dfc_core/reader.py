@@ -13,6 +13,7 @@ from .models import (
     CommunicationMode,
     Framing,
     ReaderAuthenticationMode,
+    ReaderCard,
     ReaderState,
     Response,
     Transport,
@@ -705,6 +706,25 @@ class Reader:
         with self._lock:
             self._open()
             N.library().dfc_ffi_reader_session_clear(self._session)
+
+    def set_card(self, card: ReaderCard | int) -> None:
+        """Set how this card differs from the rules that the reader follows.
+
+        ``ReaderCard(0)``, the initial setting, means no difference. ``clear``
+        keeps the setting.
+
+        Args:
+            card: Combination of ``ReaderCard`` flags.
+
+        Raises:
+            InvalidArgumentError: If an unknown flag is set.
+            RuntimeError: If the reader is closed.
+        """
+
+        flags = N.unsigned(card, 32, "card")
+        with self._lock:
+            self._open()
+            N.raise_status(N.library().dfc_ffi_reader_session_set_card(self._session, flags))
 
     def _run(self) -> Response:
         with self._lock:

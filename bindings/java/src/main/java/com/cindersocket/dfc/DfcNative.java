@@ -72,6 +72,16 @@ final class DfcNative {
       byte[] key, byte[] randomFirst, byte[] randomSecond) throws DfcException;
   static native void readerAuthenticateEv2(long handle, int framing, boolean first, int keyNumber,
       byte[] key, byte[] randomA, byte[] capabilities) throws DfcException;
+  static native void readerSetCard(long handle, int card) throws DfcException;
+  static native void readerWrite(long handle, int framing, int instruction, int fileNumber,
+      int recordNumber, int offset, byte[] data, int communicationMode) throws DfcException;
+  static native void readerChangeKey(long handle, int framing, int keyNumber, byte[] newKey,
+      byte[] currentKey, boolean aesKey, int newVersion) throws DfcException;
+  static native void readerChangeKeyEv2(long handle, int framing, int keySetNumber, int keyNumber,
+      byte[] newKey, byte[] currentKey, int newVersion) throws DfcException;
+  static native void readerCreateDelegatedApplication(long handle, int framing, byte[] header,
+      byte[] damEncryptionKey, byte[] damMacKey, byte[] randomPrefix, byte[] initialKey,
+      int initialVersion) throws DfcException;
   static native byte[] readerStep(long handle, byte[] answer) throws DfcException;
   static native byte[] readerResult(long handle) throws DfcException;
   static native int readerStatus(long handle);

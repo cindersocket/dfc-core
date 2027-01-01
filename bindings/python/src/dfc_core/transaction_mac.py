@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ctypes as C
+import threading
 from typing import Self
 
 from . import _native
@@ -21,6 +22,7 @@ class TransactionMacVerifier:
     """Collect transaction inputs in card order and verify one returned receipt.
 
     The native verifier owns private key and transcript copies until ``close``.
+    Calls from different threads take turns, so ``close`` waits for a running one.
     Use the object as a context manager so those copies are wiped promptly.
     """
 
@@ -42,6 +44,7 @@ class TransactionMacVerifier:
             raise ValueError("expected a 16-byte key, 4- or 7-byte UID, and positive capacity")
         _unsigned("counter", counter, 32)
         _unsigned("capacity", capacity, C.sizeof(C.c_size_t) * 8)
+        self._lock = threading.RLock()
         key_raw, key_pointer = _native.byte_pointer(key)
         uid_raw, uid_pointer = _native.byte_pointer(uid)
         handle = _native.Handle()
@@ -65,10 +68,14 @@ class TransactionMacVerifier:
     def close(self) -> None:
         """Wipe and release the native verifier; repeated calls are safe."""
 
-        handle = getattr(self, "_handle", None)
-        if handle:
-            _native.library().dfc_ffi_transaction_mac_verifier_free(handle)
-            self._handle = _native.Handle()
+        lock = getattr(self, "_lock", None)
+        if lock is None:
+            return
+        with lock:
+            handle = getattr(self, "_handle", None)
+            if handle:
+                _native.library().dfc_ffi_transaction_mac_verifier_free(handle)
+                self._handle = _native.Handle()
 
     def __enter__(self) -> Self:
         return self
@@ -89,9 +96,10 @@ class TransactionMacVerifier:
         raw, pointer = _native.byte_pointer(data)
         function = getattr(_native.library(), f"dfc_ffi_transaction_mac_{name}")
         try:
-            self._raise(
-                function(self._handle, command, file_number, offset, length, pointer, len(data))
-            )
+            with self._lock:
+                self._raise(
+                    function(self._handle, command, file_number, offset, length, pointer, len(data))
+                )
         finally:
             _native.secure_zero(raw)
 
@@ -145,18 +153,19 @@ class TransactionMacVerifier:
         _unsigned("length", length, 32)
         raw, pointer = _native.byte_pointer(data)
         try:
-            self._raise(
-                _native.library().dfc_ffi_transaction_mac_add_record_update(
-                    self._handle,
-                    command,
-                    file_number,
-                    record_number,
-                    offset,
-                    length,
-                    pointer,
-                    len(data),
+            with self._lock:
+                self._raise(
+                    _native.library().dfc_ffi_transaction_mac_add_record_update(
+                        self._handle,
+                        command,
+                        file_number,
+                        record_number,
+                        offset,
+                        length,
+                        pointer,
+                        len(data),
+                    )
                 )
-            )
         finally:
             _native.secure_zero(raw)
 
@@ -176,11 +185,12 @@ class TransactionMacVerifier:
         _unsigned("command", command, 8)
         _unsigned("file number", file_number, 8)
         _unsigned("value", value, 32)
-        self._raise(
-            _native.library().dfc_ffi_transaction_mac_add_value(
-                self._handle, command, file_number, value
+        with self._lock:
+            self._raise(
+                _native.library().dfc_ffi_transaction_mac_add_value(
+                    self._handle, command, file_number, value
+                )
             )
-        )
 
     def add_clear_record(self, file_number: int) -> None:
         """Append a clear-record-file operation.
@@ -194,9 +204,12 @@ class TransactionMacVerifier:
         """
 
         _unsigned("file number", file_number, 8)
-        self._raise(
-            _native.library().dfc_ffi_transaction_mac_add_clear_record(self._handle, file_number)
-        )
+        with self._lock:
+            self._raise(
+                _native.library().dfc_ffi_transaction_mac_add_clear_record(
+                    self._handle, file_number
+                )
+            )
 
     def add_reader_id(self, current: bytes, encrypted_previous: bytes) -> None:
         """Append the current and encrypted previous reader identifiers.
@@ -215,11 +228,12 @@ class TransactionMacVerifier:
         current_raw, current_pointer = _native.byte_pointer(current)
         previous_raw, previous_pointer = _native.byte_pointer(encrypted_previous)
         try:
-            self._raise(
-                _native.library().dfc_ffi_transaction_mac_add_reader_id(
-                    self._handle, current_pointer, previous_pointer
+            with self._lock:
+                self._raise(
+                    _native.library().dfc_ffi_transaction_mac_add_reader_id(
+                        self._handle, current_pointer, previous_pointer
+                    )
                 )
-            )
         finally:
             _native.secure_zero(current_raw)
             _native.secure_zero(previous_raw)
@@ -243,11 +257,12 @@ class TransactionMacVerifier:
         raw, pointer = _native.byte_pointer(mac)
         verified = C.c_uint8()
         try:
-            self._raise(
-                _native.library().dfc_ffi_transaction_mac_verify(
-                    self._handle, pointer, C.byref(verified)
+            with self._lock:
+                self._raise(
+                    _native.library().dfc_ffi_transaction_mac_verify(
+                        self._handle, pointer, C.byref(verified)
+                    )
                 )
-            )
             return bool(verified.value)
         finally:
             _native.secure_zero(raw)
