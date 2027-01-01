@@ -448,6 +448,12 @@ step frame 0200 02C007009100
 step scan
 step frame E080 067577810280
 step frame 12906E A2
+step frame C2 C2
+step error protocol-error frame E080
+step error protocol-error frame 02906E000000
+step scan
+step frame E080 067577810280
+step frame 12906E A2
 step frame A2 A2
 step frame 130000 A3
 step frame 0200 02C007009100

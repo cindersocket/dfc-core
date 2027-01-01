@@ -39,11 +39,8 @@ PICC DAM Encryption Key: 60 61 62 63 64 65 66 67 68 69 6A 6B 6C 6D 6E 6F
 PICC File Count: 1
 PICC File 00 Number: 00
 PICC File 00 Type: Standard Data
-PICC File 00 Communication Settings: 80
+PICC File 00 Communication Settings: 00
 PICC File 00 Access Rights: EE EE
-PICC File 00 Additional Access Rights Count: 2
-PICC File 00 Additional Access Rights 00: 0F FF
-PICC File 00 Additional Access Rights 01: F0 FF
 PICC File 00 Size: 4
 PICC File 00 Data: 11 22 33 44
 PICC File 00 Data Complete: 1

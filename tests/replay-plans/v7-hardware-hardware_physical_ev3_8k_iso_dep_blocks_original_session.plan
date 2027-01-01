@@ -259,6 +259,12 @@ step frame 03906E000000 03E01E009100
 step scan
 step frame E080 067577810280
 step frame 02906E000000 02E01E009100
+step frame C2 C2
+step error protocol-error frame 03906E000000
+step error protocol-error frame 02906E000000
+step scan
+step frame E080 067577810280
+step frame 02906E000000 02E01E009100
 step frame 03906E000000 03E01E009100
 step frame C2 C2
 step error protocol-error frame C2

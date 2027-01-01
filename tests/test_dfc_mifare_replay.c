@@ -23,7 +23,7 @@
 #include "munit.h"
 
 #define TRACE_MAX       65536
-#define SESSION_MAX     8192
+#define SESSION_MAX     16384
 #define SESSION_NAME    96
 #define REPORTED_MAX    25
 #define DUMP_BLOCKS_MAX 256
@@ -606,6 +606,7 @@ static const Family classic_family = {
     .followed = {.classic = &classic},
     .sessions = 6297,
     .replies = 60667,
+    .skipped = 3136,
     .nxp_sessions = 2455,
     .nxp_replies = 29082,
     .requests = 64528,
