@@ -101,8 +101,8 @@ static void release_iso_response(DfcVirtualPiccSession* session) {
 // answer did not fit the caller's buffer. It has two parts:
 //
 //   * session->pending_command, a small fixed array for ordinary commands;
-//   * the emulator's command-chain buffer, which the same bytes spill into when
-//     a command that is allowed to be large outgrows the fixed array.
+//   * session->pending_command_dynamic, dedicated retry storage prepared before
+//     dispatch when a command outgrows the fixed array.
 //
 // session->pending_command_len is the length of the staged bytes in whichever
 // part holds them. Rules this section enforces for the rest of the file:
@@ -138,38 +138,67 @@ static void truncate_pending_command(DfcVirtualPiccSession* session, size_t reta
 
 static const uint8_t* pending_command_data(const DfcVirtualPiccSession* session) {
     if(session->pending_command_len > sizeof(session->pending_command))
-        return session->emulator->command_chain;
+        return session->pending_command_dynamic;
     return session->pending_command;
 }
 
 static bool pending_command_is_valid(const DfcVirtualPiccSession* session) {
     if(session->pending_command_len <= sizeof(session->pending_command)) return true;
+    if(session->pending_command_len > DFC_EMULATOR_CHAIN_BUFFER_SIZE) return false;
+    // A completed command awaiting exact replay owns dedicated retry storage.
+    // An incomplete ISO-DEP request still owns the emulator reassembly buffer.
+    // Accept either valid owner here because this guard runs at every frame,
+    // including between chained request fragments.
+    if(session->pending_command_dynamic) return true;
     return !session->emulator->command_chain_active && session->emulator->command_chain &&
-           session->pending_command_len <= DFC_EMULATOR_CHAIN_BUFFER_SIZE &&
            session->emulator->command_chain_len == session->pending_command_len;
+}
+
+static void discard_prepared_pending_command(DfcVirtualPiccSession* session) {
+    if(session->pending_command_dynamic) {
+        dfc_secure_wipe(session->pending_command_dynamic, DFC_EMULATOR_CHAIN_BUFFER_SIZE);
+        dfc_platform_free(session->pending_command_dynamic);
+        session->pending_command_dynamic = NULL;
+    }
+    if(session->pending_command_len == 0)
+        dfc_secure_wipe(session->pending_command, sizeof(session->pending_command));
+    session->pending_command_prepared_len = 0;
+}
+
+static bool prepare_pending_command(
+    DfcVirtualPiccSession* session,
+    const uint8_t* command,
+    size_t command_len) {
+    if(!command || command_len == 0 || command_len > DFC_EMULATOR_CHAIN_BUFFER_SIZE ||
+       session->pending_command_prepared_len != 0)
+        return false;
+    discard_prepared_pending_command(session);
+    if(command_len <= sizeof(session->pending_command)) {
+        return true;
+    } else {
+        session->pending_command_dynamic =
+            dfc_platform_alloc(DFC_EMULATOR_CHAIN_BUFFER_SIZE, DfcAllocCommandChain);
+        if(!session->pending_command_dynamic) return false;
+        memmove(session->pending_command_dynamic, command, command_len);
+    }
+    session->pending_command_prepared_len = command_len;
+    return true;
 }
 
 static bool stage_pending_command(
     DfcVirtualPiccSession* session,
     const uint8_t* command,
     size_t command_len) {
-    if(!command || command_len == 0 || command_len > DFC_EMULATOR_CHAIN_BUFFER_SIZE ||
-       session->emulator->command_chain_active)
-        return false;
-
+    if(!command || command_len == 0) return false;
     if(command_len <= sizeof(session->pending_command)) {
-        if(session->emulator->command_chain) dfc_emulator_discard_command_chain(session->emulator);
-        // Wipe the whole array first: bytes of an earlier, longer command must
-        // not survive past the new length whatever path left them there.
         dfc_secure_wipe(session->pending_command, sizeof(session->pending_command));
-        memcpy(session->pending_command, command, command_len);
+        memmove(session->pending_command, command, command_len);
     } else {
-        if(session->emulator->command_chain) dfc_emulator_discard_command_chain(session->emulator);
-        session->emulator->command_chain =
-            dfc_platform_alloc(DFC_EMULATOR_CHAIN_BUFFER_SIZE, DfcAllocCommandChain);
-        if(!session->emulator->command_chain) return false;
-        memcpy(session->emulator->command_chain, command, command_len);
-        session->emulator->command_chain_len = command_len;
+        if(command_len != session->pending_command_prepared_len ||
+           !session->pending_command_dynamic ||
+           memcmp(session->pending_command_dynamic, command, command_len) != 0)
+            return false;
+        session->pending_command_prepared_len = 0;
     }
     session->pending_command_len = command_len;
     return true;
@@ -254,6 +283,7 @@ static DfcVirtualPiccStatus reassemble_pending_command(
 // Wipes all retry and reassembly storage, fixed and spilled, and empties it.
 static void discard_pending_command(DfcVirtualPiccSession* session) {
     dfc_secure_wipe(session->pending_command, sizeof(session->pending_command));
+    discard_prepared_pending_command(session);
     if(!session->emulator->command_chain_active && session->emulator->command_chain)
         dfc_emulator_discard_command_chain(session->emulator);
     session->pending_command_len = 0;
@@ -262,6 +292,7 @@ static void discard_pending_command(DfcVirtualPiccSession* session) {
 
 static void clear_direct_response(DfcVirtualPiccSession* session) {
     truncate_pending_command(session, 0);
+    discard_prepared_pending_command(session);
     if(!session->pending_response_staged && session->emulator->tx_buffer) {
         dfc_secure_wipe(session->emulator->tx_buffer, sizeof(*session->emulator->tx_buffer));
         dfc_bytebuf_reset(session->emulator->tx_buffer);
@@ -928,6 +959,7 @@ DfcVirtualPiccSession* dfc_virtual_picc_session_alloc(DfcCredential* credential)
 
 void dfc_virtual_picc_session_free(DfcVirtualPiccSession* session) {
     if(!session) return;
+    discard_prepared_pending_command(session);
     if(session->emulator) {
         dfc_emulator_free(session->emulator);
     }
@@ -1388,6 +1420,7 @@ static DfcVirtualPiccStatus replay_staged_iso_dep_response(
         session, response, response_capacity, response_len);
     if(status == DfcVirtualPiccStatusOk) {
         truncate_pending_command(session, 0);
+        discard_prepared_pending_command(session);
         session->expected_pcd_sequence = (frame[0] & DFC_ISO_DEP_SEQUENCE_BIT) ^
                                          DFC_ISO_DEP_SEQUENCE_BIT;
     }
@@ -2534,6 +2567,8 @@ static DfcVirtualPiccStatus handle_native_exchange(
     uint8_t* response,
     size_t response_capacity,
     size_t* response_len) {
+    if(retry_command && !prepare_pending_command(session, retry_command, retry_command_len))
+        return DfcVirtualPiccStatusProtocolError;
     const DfcEmulatorSelectedApplication application_before =
         session->emulator->selected_application;
     const size_t index_before = session->emulator->selected_app_index;
@@ -2551,6 +2586,7 @@ static DfcVirtualPiccStatus handle_native_exchange(
         response,
         response_capacity,
         response_len);
+    if(status != DfcVirtualPiccStatusBufferTooSmall) discard_prepared_pending_command(session);
     // The current file is remembered as a position in the credential's file array,
     // and DeleteFile compacts that array, so any change to the file set ends it too.
     if(session->emulator->selected_application != application_before ||
@@ -3116,11 +3152,16 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
         }
 
         size_t pending_command_len_before = session->pending_command_len;
+        if(!more && !prepare_pending_command(session, frame, frame_len))
+            return DfcVirtualPiccStatusProtocolError;
         // Reassembly may move the command into the chain buffer, so it updates
         // inf and inf_len in place; nothing keeps a second copy of the pointer.
         DfcVirtualPiccStatus staged = reassemble_pending_command(
             session, inf, inf_len, more, response_capacity >= offset, &inf, &inf_len);
-        if(staged != DfcVirtualPiccStatusOk) return staged;
+        if(staged != DfcVirtualPiccStatusOk) {
+            discard_prepared_pending_command(session);
+            return staged;
+        }
 
         if(more) {
             session->expected_pcd_sequence = sequence ^ DFC_ISO_DEP_SEQUENCE_BIT;
@@ -3133,7 +3174,10 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
         // full response buffer on every embedded exchange.
         uint8_t retry_response_before[DFC_ISO7816_STATUS_WORD_LENGTH];
         DfcByteBuf* tx = session->emulator->tx_buffer;
-        if(!tx) return DfcVirtualPiccStatusProtocolError;
+        if(!tx) {
+            discard_prepared_pending_command(session);
+            return DfcVirtualPiccStatusProtocolError;
+        }
         memcpy(retry_response_before, tx->data, sizeof(retry_response_before));
         size_t apdu_response_len = 0;
         // Measured: only an ISO-chained read outgrows the card's own frame size.
@@ -3148,6 +3192,7 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
         if(dfc_random_failure_is_retryable()) {
             memcpy(tx->data, retry_response_before, sizeof(retry_response_before));
             truncate_pending_command(session, pending_command_len_before);
+            discard_prepared_pending_command(session);
             return DfcVirtualPiccStatusProtocolError;
         }
 #if DFC_ENABLE_SDM
@@ -3160,6 +3205,7 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
                 truncate_pending_command(session, 0);
             else
                 truncate_pending_command(session, pending_command_len_before);
+            discard_prepared_pending_command(session);
             return status;
         }
         truncate_pending_command(session, 0);
@@ -3180,6 +3226,7 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
                 return DfcVirtualPiccStatusProtocolError;
             }
         } else if(status == DfcVirtualPiccStatusOk) {
+            discard_prepared_pending_command(session);
             session->expected_pcd_sequence = sequence ^ DFC_ISO_DEP_SEQUENCE_BIT;
         }
         return status;

@@ -84,6 +84,32 @@ class StagingLintTests(unittest.TestCase):
             with self.subTest(statement=statement):
                 self.assert_rejected(inject(FRAME, statement))
 
+    def test_unbounded_copy_inside_the_central_writer_is_rejected(self) -> None:
+        self.assert_rejected(
+            inject(
+                "stage_pending_command",
+                "memcpy(session->pending_command, command, command_len);",
+            )
+        )
+
+    def test_inline_copy_guard_cannot_be_removed_or_weakened(self) -> None:
+        guard = "if(command_len <= sizeof(session->pending_command))"
+        self.assertIn(guard, SOURCE)
+        header = re.search(r"\bstage_pending_command\s*\([^;{]*\)\s*\{", SOURCE)
+        self.assertIsNotNone(header)
+        assert header is not None
+        guard_at = SOURCE.index(guard, header.end())
+        for replacement in ("if(true)", "if(command_len <= DFC_EMULATOR_CHAIN_BUFFER_SIZE)"):
+            with self.subTest(replacement=replacement):
+                mutated = SOURCE[:guard_at] + replacement + SOURCE[guard_at + len(guard) :]
+                self.assert_rejected(mutated)
+        self.assert_rejected(
+            inject(
+                "prepare_pending_command",
+                "memmove(session->pending_command, command, command_len);",
+            )
+        )
+
     def test_every_spelling_of_changing_the_staged_length_is_rejected(self) -> None:
         for statement in (
             "session->pending_command_len = 9999;",

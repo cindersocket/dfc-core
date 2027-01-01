@@ -69,6 +69,8 @@ STAGING_FUNCTIONS = {
     "truncate_pending_command",
     "pending_command_data",
     "pending_command_is_valid",
+    "discard_prepared_pending_command",
+    "prepare_pending_command",
     "stage_pending_command",
     "command_can_use_large_iso_dep_storage",
     "reassemble_pending_command",
@@ -304,6 +306,20 @@ def lint_picc(text: str) -> list[str]:
         errors.append(f"{where(position, '<file>')}: a brace is never closed (unparseable)")
     spans = [(name, start, end) for name, start, end in parsed]
 
+    stage_span = next((item for item in spans if item[0] == "stage_pending_command"), None)
+    if stage_span:
+        stage_body = code[stage_span[1] : stage_span[2] + 1]
+        guarded_inline_copy = re.compile(
+            r"if\s*\(\s*command_len\s*<=\s*sizeof\s*\(\s*session->pending_command\s*\)\s*\)"
+            r"\s*\{(?:(?!\}\s*else).)*"
+            r"memmove\s*\(\s*session->pending_command\s*,\s*command\s*,\s*command_len\s*\)",
+            re.DOTALL,
+        )
+        if not guarded_inline_copy.search(stage_body):
+            errors.append(
+                f"{PICC}: stage_pending_command must keep its inline copy under the exact size bound"
+            )
+
     def owner(position: int) -> str:
         for name, start, end in spans:
             if start <= position <= end:
@@ -321,6 +337,17 @@ def lint_picc(text: str) -> list[str]:
         name = owner(position)
         inside = section[0] <= position <= section[1]
         here = where(position, name)
+        if inside and name in STAGING_FUNCTIONS:
+            unsafe_retry_copy = re.search(
+                r"\b(?:memcpy|memmove)\s*\(\s*" + PATH + r"\bpending_command\b\s*,",
+                statement,
+            )
+            allowed_inline_write = name == "stage_pending_command" and re.search(
+                r"\bmemmove\s*\(\s*session->pending_command\s*,\s*command\s*,\s*command_len\s*\)",
+                statement,
+            )
+            if unsafe_retry_copy and not allowed_inline_write:
+                errors.append(f"{here}: retry-array copy is not the reviewed bounded write")
         # A function header (ends in `{`) is not a statement; it may legitimately
         # contain a protected word in the function's own name.
         if name == "<unknown>" and terminator == ";" and re.search(PROTECTED, statement):
