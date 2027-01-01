@@ -191,6 +191,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             clang libclang-rt-18-dev libmbedtls-dev
+      - uses: ./.github/actions/setup-tiny-crypto
       - name: Fuzz accepted credential round trips
         run: make -C tests fuzz CC=clang FUZZ_TIME=300
       - name: Fuzz the MIFARE cards
@@ -213,6 +214,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends clang llvm libmbedtls-dev
+      - uses: ./.github/actions/setup-tiny-crypto
       - name: Measure unit, synthetic, and physical-vector coverage
         run: ./scripts/run-native-coverage.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -371,8 +373,8 @@ jobs:
             -o Acquire::https::Timeout=20 \
             -o DPkg::Lock::Timeout=60 \
             install -y --no-install-recommends ${{ matrix.packages }}
+      # The TLV reader comes from it with either backend.
       - name: Fetch tiny-crypto-c
-        if: matrix.backend == 'tiny'
         uses: ./.github/actions/setup-tiny-crypto
         timeout-minutes: 5
       - name: Run unit suite
@@ -656,7 +658,7 @@ jobs:
             --features system,role-target,profile-full-ev3 -- -D warnings
           cargo test --manifest-path examples/rust-virtual-picc/Cargo.toml
           cargo clippy --manifest-path examples/rust-virtual-picc/Cargo.toml --all-targets -- -D warnings
-          cargo run --manifest-path examples/rust-virtual-picc/Cargo.toml -- examples/credentials/v7-minimal.dfcb
+          cargo run --manifest-path examples/rust-virtual-picc/Cargo.toml -- examples/credentials/v8-minimal.dfcb
           cargo run --manifest-path examples/rust-virtual-picc/Cargo.toml --bin verify_backend
           DFC_LIB_DIR="$PWD/mismatch" LD_LIBRARY_PATH="$PWD/mismatch" \
             DFC_EXPECT_LAYOUT_MISMATCH=1 cargo test -p dfc-core \

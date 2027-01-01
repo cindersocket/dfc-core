@@ -43,6 +43,14 @@ FLIPPER_CDEFINES = [
     ["TC_CRC_ENABLE_16", "1"],
     ["TC_CRC_ENABLE_32", "1"],
     ["TC_ENABLE_SHA256", "0"],
+    ["TC_ENABLE_TLV", "1"],
+    ["TC_TLV_READ_PROFILES", "1"],
+    ["TC_TLV_HEADER_PROFILES", "1"],
+    ["TC_TLV_CURSOR_PROFILES", "0"],
+    ["TC_TLV_WALK_PROFILES", "0"],
+    ["TC_TLV_TREE_PROFILES", "0"],
+    ["TC_TLV_STREAM_PROFILES", "0"],
+    ["TC_TLV_ENCODE_PROFILES", "0"],
 ]
 
 

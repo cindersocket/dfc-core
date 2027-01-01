@@ -155,8 +155,8 @@ def test_reader_reuses_step_scratch_between_exchanges(monkeypatch: pytest.Monkey
     reader.close()
 
 
-FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v7-minimal.dfcb"
-MAXIMAL_TEXT_FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v7-maximal.dfc"
+FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v8-minimal.dfcb"
+MAXIMAL_TEXT_FIXTURE = Path(__file__).parents[3] / "examples" / "credentials" / "v8-maximal.dfc"
 
 
 CLOSED_READER_CALLS: list[tuple[str, Callable[[Reader], object]]] = [

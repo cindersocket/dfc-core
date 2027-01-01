@@ -89,7 +89,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 cmake --build build --parallel
 dotnet test bindings/dotnet/Dfc.sln -c Release
 dotnet run --project examples/dotnet/Dfc.TransceiveExample.csproj \
-  -- examples/credentials/v7-minimal.dfcb
+  -- examples/credentials/v8-minimal.dfcb
 ```
 
 The production project generates XML documentation and treats missing public

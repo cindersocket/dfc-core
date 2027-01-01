@@ -17,7 +17,7 @@ javac --release 17 -d build-jni/java \
   bindings/java/src/main/java/com/cindersocket/dfc/*.java \
   examples/java/DfcTransceiveExample.java
 java -Djava.library.path=build-jni -cp build-jni/java DfcTransceiveExample \
-  examples/credentials/v7-minimal.dfc
+  examples/credentials/v8-minimal.dfc
 ```
 
 Use a physical transport by implementing `DfcTransport` and passing it to

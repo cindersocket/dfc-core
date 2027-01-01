@@ -1,16 +1,16 @@
-# DFC v7 examples
+# DFC v8 examples
 
 These credentials are **synthetic** and use public test keys. They were not
 captured from a physical card. Never install their keys on a production card.
 Each `.dfc` file and same-named `.dfcb` file represent the same credential.
-The retained `v6-*` pairs are compatibility fixtures for seamless v6 loading;
-saving any of them produces version 7.
+The retained `v6-*` and `v7-*` pairs are compatibility fixtures. Saving any of
+them produces version 8.
 
 | Pair | Shows |
 | --- | --- |
-| [v7-minimal.dfc](v7-minimal.dfc) / [v7-minimal.dfcb](v7-minimal.dfcb) | A small EV3 PICC with a 2TDEA key, ISO and ISO 7816 support, and ISO 7816 preferred. |
-| [v7-auth-commands.dfc](v7-auth-commands.dfc) / [v7-auth-commands.dfcb](v7-auth-commands.dfcb) | Multiple applications, 2TDEA and AES command masks, preferred commands, version overrides, data/value/record files, and application secure-messaging disable. |
-| [v7-maximal.dfc](v7-maximal.dfc) / [v7-maximal.dfcb](v7-maximal.dfcb) | Every optional field group, including delete-with-AppMaster, every file type, key sets and ordinary keys, all six authentication command choices, and all supported key families. |
+| [v8-minimal.dfc](v8-minimal.dfc) / [v8-minimal.dfcb](v8-minimal.dfcb) | A small EV3 PICC with a 2TDEA key, ISO and ISO 7816 support, and ISO 7816 preferred. |
+| [v8-auth-commands.dfc](v8-auth-commands.dfc) / [v8-auth-commands.dfcb](v8-auth-commands.dfcb) | Multiple applications, 2TDEA and AES command masks, preferred commands, version overrides, data/value/record files, and application secure-messaging disable. |
+| [v8-maximal.dfc](v8-maximal.dfc) / [v8-maximal.dfcb](v8-maximal.dfcb) | Every optional field group, including delete-with-AppMaster, every file type, key sets and ordinary keys, all six authentication command choices, and all supported key families. |
 
 The `v7-auth-commands` pair is also an independent vector in the
 `dfc-conformance` corpus.

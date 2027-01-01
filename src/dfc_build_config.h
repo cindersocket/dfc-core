@@ -223,6 +223,15 @@
 #ifndef DFC_ENABLE_TEXT_CODEC
 #define DFC_ENABLE_TEXT_CODEC (DFC_ENABLE_DESFIRE && DFC_BUILD_ROLE != DFC_ROLE_TARGET)
 #endif
+// Octets of optional extensions a loaded credential can carry to its next save.
+// A file with more still loads, but cannot be written again by this build.
+#ifndef DFC_EXTENSION_CAPACITY
+#if DFC_BUILD_ROLE == DFC_ROLE_TARGET
+#define DFC_EXTENSION_CAPACITY 0
+#else
+#define DFC_EXTENSION_CAPACITY 1024
+#endif
+#endif
 // The flat, handle-based interface foreign runtimes bind to. It needs a hosted
 // C library, so a build asks for it explicitly.
 #ifndef DFC_ENABLE_FFI

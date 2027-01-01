@@ -5,6 +5,20 @@
 
 #include <string.h>
 
+// Enforces the section 2.2.1 subset: DER framing with one-octet tags.
+bool dfc_tlv_next(DfcTlvSlice* s, DfcTlv* out) {
+    static const TC_TLV_limits limits = DFC_TLV_LIMITS;
+    TC_TLV_element element;
+    if(TC_TLV_read((TC_bytes){s->p, s->len}, TC_TLV_DER, &limits, &element) != TC_TLV_OK ||
+       element.header.tag_length != 1)
+        return false;
+    out->tag = element.header.tag[0];
+    out->body = (DfcTlvSlice){element.value.data, element.value.length};
+    s->p += element.encoded.length;
+    s->len -= element.encoded.length;
+    return true;
+}
+
 #if DFC_ENABLE_DER_ENCODER
 
 // ------------------------------------------------------------------ writer ---
@@ -116,33 +130,6 @@ void dfc_tlv_put_constructed(DfcTlvWriter* w, uint8_t tag, DfcTlvBody fn, const 
 
 // ------------------------------------------------------------------ reader ---
 
-// Read one TLV from `s`, advancing it. Enforces the section 2.2.1 subset.
-bool dfc_tlv_next(DfcTlvSlice* s, DfcTlv* out) {
-    if(s->len < 2) return false;
-    uint8_t tag = s->p[0];
-    if((tag & 0x1F) == 0x1F) return false; // high-tag-number form
-    size_t hdr = 2;
-    size_t n = s->p[1];
-    if(n & 0x80) {
-        size_t count = n & 0x7F;
-        if(count == 0 || count > 2) return false;
-        if(s->len < 2 + count) return false;
-        n = 0;
-        for(size_t i = 0; i < count; i++)
-            n = (n << 8) | s->p[2 + i];
-        hdr = 2 + count;
-        if(n < 128) return false; // non-minimal long form
-        if(count == 2 && n < 256) return false;
-    }
-    if(s->len < hdr + n) return false;
-    out->tag = tag;
-    out->body.p = s->p + hdr;
-    out->body.len = n;
-    s->p += hdr + n;
-    s->len -= hdr + n;
-    return true;
-}
-
 // Components of one SEQUENCE, keyed by identifier octet, with declaration order
 // enforced. `order` lists the identifiers in the order section 2.2.2 declares
 // them; anything else, or out of order, is malformed.
@@ -189,17 +176,13 @@ const uint8_t* dfc_tlv_find(const DfcTlvFields* f, uint8_t tag) {
 // `field` points at a TLV already validated by dfc_tlv_fields. Reconstructing its
 // body here keeps DfcTlvFields compact without rescanning the parent sequence.
 DfcTlvSlice dfc_tlv_body(const uint8_t* field) {
-    size_t header = 2;
-    size_t length = field[1];
-    if(length & 0x80) {
-        size_t count = length & 0x7F;
-        length = 0;
-        for(size_t i = 0; i < count; i++)
-            length = (length << 8) | field[2 + i];
-        header += count;
-    }
-    DfcTlvSlice body = {field + header, length};
-    return body;
+    static const TC_TLV_limits limits = DFC_TLV_LIMITS;
+    size_t header_length = 2 + (field[1] & 0x80 ? field[1] & 0x7F : 0);
+    TC_TLV_header header;
+    if(TC_TLV_header_read((TC_bytes){field, header_length}, TC_TLV_DER, &limits, &header) !=
+       TC_TLV_OK)
+        return (DfcTlvSlice){0};
+    return (DfcTlvSlice){field + header.header_length, header.length};
 }
 
 bool dfc_tlv_get_int(const uint8_t* field, int64_t* out) {

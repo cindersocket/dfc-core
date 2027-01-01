@@ -384,7 +384,7 @@ mod lifetime_tests {
 
     #[test]
     fn version_seven_policy_fields_are_first_class() {
-        let source = include_str!("../tests/fixtures/v7-maximal.dfc");
+        let source = include_str!("../tests/fixtures/v8-maximal.dfc");
         let credential = Credential::parse_text(source).expect("v7 maximal credential");
         assert!(
             credential
@@ -417,7 +417,7 @@ mod lifetime_tests {
 
     #[test]
     fn card_runtime_policies_round_trip() {
-        let source = include_str!("../tests/fixtures/v7-maximal.dfc").replace(
+        let source = include_str!("../tests/fixtures/v8-maximal.dfc").replace(
             "Card Software Version: 04 01 01 03 00 1A 05\n",
             "Card Software Version: 04 01 01 03 00 1A 05\n\
              Card Nonvolatile Memory High Water: 1536\n\

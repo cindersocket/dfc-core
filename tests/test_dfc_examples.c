@@ -176,19 +176,19 @@ static MunitResult check_example(const char* name, size_t expected_apps, size_t 
 static MunitResult test_minimal(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
-    return check_example("v7-minimal", 0, 0);
+    return check_example("v8-minimal", 0, 0);
 }
 
 static MunitResult test_auth_commands(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
-    return check_example("v7-auth-commands", 2, 6);
+    return check_example("v8-auth-commands", 2, 6);
 }
 
 static MunitResult test_maximal(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
-    MunitResult result = check_example("v7-maximal", 4, 7);
+    MunitResult result = check_example("v8-maximal", 4, 7);
     if(result != MUNIT_OK) return result;
     munit_assert_true(from_binary.picc_has_static_signature);
     munit_assert_true(from_binary.picc_has_proximity_key);
@@ -215,7 +215,7 @@ static MunitResult test_reordered_fields_fail(const MunitParameter params[], voi
     static char reordered[DFC_TEXT_MAX_SIZE];
     DfcTextError detail = {0};
 
-    munit_assert_int(check_example("v7-minimal", 0, 0), ==, MUNIT_OK);
+    munit_assert_int(check_example("v8-minimal", 0, 0), ==, MUNIT_OK);
     const char* generation = strstr(text_input, "Card Generation: EV3\n");
     const char* storage = strstr(text_input, "Card Storage: 4096\n");
     munit_assert_not_null(generation);
@@ -236,7 +236,7 @@ static MunitResult test_reordered_fields_fail(const MunitParameter params[], voi
         dfc_text_parse(&from_text, reordered, original_len, &detail), ==, DfcTextMalformed);
     munit_assert_not_null(strstr(detail.message, "out of order"));
 
-    munit_assert_int(check_example("v7-maximal", 4, 7), ==, MUNIT_OK);
+    munit_assert_int(check_example("v8-maximal", 4, 7), ==, MUNIT_OK);
     const char* capability = strstr(text_input, "Application 00 Capability Data:");
     const char* sm = strstr(text_input, "Application 00 SM Disable:");
     munit_assert_not_null(capability);
@@ -261,7 +261,49 @@ static MunitResult test_reordered_fields_fail(const MunitParameter params[], voi
     return MUNIT_OK;
 }
 
+// Loading a version 7 file and saving it gives the version 8 one.
+static MunitResult test_upgrade(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const char* const names[] = {"minimal", "auth-commands", "maximal"};
+    static uint8_t old[DFC_TEXT_MAX_SIZE];
+    for(size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        char name[64];
+        snprintf(name, sizeof(name), "v8-%s", names[i]);
+        munit_assert_int(
+            check_example(name, i == 0 ? 0 : i * 2, i == 0 ? 0 : 5 + i), ==, MUNIT_OK);
+        for(size_t text = 0; text < 2; text++) {
+            char path[128];
+            snprintf(
+                path,
+                sizeof(path),
+                "../examples/credentials/v7-%s.dfc%s",
+                names[i],
+                text ? "" : "b");
+            FILE* file = fopen(path, "rb");
+            munit_assert_not_null(file);
+            size_t length = fread(old, 1, sizeof(old), file);
+            fclose(file);
+            munit_assert_int(dfc_credential_load(&from_text, old, length, NULL), ==, DfcTextOk);
+            size_t written = 0;
+            munit_assert_int(
+                dfc_der_encode(&from_text, binary_output, sizeof(binary_output), &written),
+                ==,
+                DfcDerOk);
+            munit_assert_memory_equal(written, binary_output, binary_input);
+            munit_assert_int(
+                dfc_text_write(&from_text, text_output, sizeof(text_output), &written),
+                ==,
+                DfcTextOk);
+            munit_assert_size(written, ==, strlen(text_input));
+            munit_assert_memory_equal(written, text_output, text_input);
+        }
+    }
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/upgrade", test_upgrade, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/minimal", test_minimal, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/auth-commands", test_auth_commands, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/maximal", test_maximal, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

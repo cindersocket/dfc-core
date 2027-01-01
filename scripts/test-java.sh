@@ -29,7 +29,7 @@ python3 scripts/run-java-tests.py \
     --native "$build_dir" \
     --mismatch-native "$mismatch_dir"
 java -Xcheck:jni -Djava.library.path="$build_dir" -cp "$classes_dir" DfcTransceiveExample \
-    examples/credentials/v7-minimal.dfc
+    examples/credentials/v8-minimal.dfc
 javadoc -quiet -public -Xdoclint:all -Werror \
     -d "$build_dir/javadoc" \
     bindings/java/src/main/java/com/cindersocket/dfc/*.java

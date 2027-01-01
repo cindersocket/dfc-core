@@ -2,8 +2,9 @@
 
 This document explains how to add DFC core to a C project.
 
-Use a C11 compiler and either mbedTLS 3.x or
-[tiny-crypto-c](https://github.com/mistial-dev/tiny-crypto-c).
+Use a C11 compiler and
+[tiny-crypto-c](https://github.com/mistial-dev/tiny-crypto-c) 4.0.0. It can do
+the cryptography too, or mbedTLS 3.x can.
 
 ## 1. Add the source files
 
@@ -36,7 +37,29 @@ port/host/dfc_port_host.c
 port/host/dfc_bytebuf_host.c
 ```
 
-## 3. Select a crypto backend
+## 3. Add the TLV reader
+
+Binary credentials are read with the DER reader of tiny-crypto-c, whichever
+library does the cryptography. Compile its `src/tlv.c` and define, for it and for
+DFC:
+
+```sh
+-I/path/to/tiny-crypto-c/src \
+-DTC_ENABLE_TLV=1 -DTC_TLV_READ_PROFILES=1 -DTC_TLV_HEADER_PROFILES=1 \
+-DTC_TLV_CURSOR_PROFILES=0 -DTC_TLV_WALK_PROFILES=0 -DTC_TLV_TREE_PROFILES=0 \
+-DTC_TLV_STREAM_PROFILES=0 -DTC_TLV_ENCODE_PROFILES=0
+```
+
+With mbedTLS, turn the ciphers of tiny-crypto-c off:
+
+```sh
+-DTC_ENABLE_AES=0 -DTC_ENABLE_DES=0 -DTC_ENABLE_AN10922=0 \
+-DTC_ENABLE_CRC=0 -DTC_ENABLE_SHA256=0
+```
+
+A build that leaves out the binary codecs needs none of this.
+
+## 4. Select a crypto backend
 
 For mbedTLS 3.x, compile with:
 
@@ -74,7 +97,7 @@ the local implementation. Both clear intermediate key material and zero the
 output on failure. The code lives in its own translation unit, so static links
 do not retain it unless the application calls it.
 
-## 4. Select a feature profile
+## 5. Select a feature profile
 
 Set `DFC_BUILD_PROFILE` to one value from `src/dfc_build_config.h`. The default
 value is `DFC_PROFILE_FULL_EV3`.
@@ -101,7 +124,7 @@ use the feature gates below to omit implementations. `DFC_ENABLE_VALUE_FILES`
 controls value-file command dispatch and credential decoding. A credential
 containing a value file is reported as unsupported when that gate is off.
 
-## 5. Select a build role
+## 6. Select a build role
 
 Set `DFC_BUILD_ROLE` to choose which parts of the library a build carries. The
 role is independent of the profile: the profile selects a card generation, and
@@ -142,7 +165,7 @@ Storage for the credential model is fixed at compile time. Override
 `DFC_FILE_POOL_SIZE`, `DFC_KEY_POOL_SIZE`, `DFC_MAX_APPS`, `DFC_MAX_FILES`, and
 `DFC_MAX_KEYS` in the same way to trade memory against card capacity.
 
-## 6. Build the shared library
+## 7. Build the shared library
 
 The CMake build produces the core as a static archive, `dfc_core`, and as the
 shared library `dfc`. The shared library carries the flat interface in
@@ -218,7 +241,7 @@ native engine keeps its existing fixed capacities and uses the platform port
 for the protocol session. This avoids a second credential model and leaves file
 and application capacity unchanged.
 
-## 7. Measure the embedded footprint
+## 8. Measure the embedded footprint
 
 For the Tiny-Crypto backend, CMake exposes `DFC_TINY_AES_SBOX_MODE` and
 `DFC_TINY_DES_SBOX_MODE`. Host builds default to constant-time implementations;
@@ -263,7 +286,7 @@ The report is written to `build-embedded-footprint/report.txt`. The capacity
 assertions hold the target defaults at 28 applications, 32 files, 14 keys,
 8,192 file-pool bytes, 4,096 key-pool bytes, and 2,048 bytes per file.
 
-## 8. Verify the integration
+## 9. Verify the integration
 
 Run the host tests before you build for the target:
 

@@ -382,6 +382,9 @@ typedef struct {
     uint16_t key_set_metadata_pool_used;
 #endif
 
+    // From a newer writer. Saved again as they came.
+    DfcExtensions extensions;
+
     bool dirty;
 } DfcCredential;
 

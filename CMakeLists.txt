@@ -265,6 +265,25 @@ endforeach()
 
 # ------------------------------------------------------------------ crypto ---
 
+# The TLV reader comes from tiny-crypto-c whichever library does the crypto.
+if(DFC_TINY_CRYPTO_DIR)
+    set(tiny_crypto_SOURCE_DIR "${DFC_TINY_CRYPTO_DIR}")
+else()
+    include(FetchContent)
+    FetchContent_Declare(tiny_crypto
+        GIT_REPOSITORY https://github.com/mistial-dev/tiny-crypto-c.git
+        GIT_TAG ${DFC_TINY_CRYPTO_REVISION})
+    # The Flipper v4.0.0 package is a source bundle without a top-level
+    # CMakeLists.txt. FetchContent populates it without adding another
+    # crypto target; this project compiles only the selected files below.
+    FetchContent_MakeAvailable(tiny_crypto)
+endif()
+# Profile bit 1 is DER.
+list(APPEND DFC_DEFINITIONS
+    TC_ENABLE_TLV=1 TC_TLV_READ_PROFILES=1 TC_TLV_HEADER_PROFILES=1
+    TC_TLV_CURSOR_PROFILES=0 TC_TLV_WALK_PROFILES=0 TC_TLV_TREE_PROFILES=0
+    TC_TLV_STREAM_PROFILES=0 TC_TLV_ENCODE_PROFILES=0)
+
 if(DFC_CRYPTO STREQUAL "tiny")
     set(_DFC_AES_SBOX_MODES constant_time runtime fast packed runtime_words)
     set(_DFC_DES_SBOX_MODES constant_time fast)
@@ -279,19 +298,8 @@ if(DFC_CRYPTO STREQUAL "tiny")
     if(DFC_ROLE STREQUAL "target")
         message(NOTICE "Tiny-Crypto target S-box modes: AES=${DFC_TINY_AES_SBOX_MODE}, DES=${DFC_TINY_DES_SBOX_MODE}; fast mode is variable-time and is required to keep secured EV2 responses within the default ~77 ms frame-wait budget")
     endif()
-    if(DFC_TINY_CRYPTO_DIR)
-        set(tiny_crypto_SOURCE_DIR "${DFC_TINY_CRYPTO_DIR}")
-    else()
-        include(FetchContent)
-        FetchContent_Declare(tiny_crypto
-            GIT_REPOSITORY https://github.com/mistial-dev/tiny-crypto-c.git
-            GIT_TAG ${DFC_TINY_CRYPTO_REVISION})
-        # The Flipper v4.0.0 package is a source bundle without a top-level
-        # CMakeLists.txt. FetchContent populates it without adding another
-        # crypto target; this project compiles only the selected files below.
-        FetchContent_MakeAvailable(tiny_crypto)
-    endif()
     set(DFC_CRYPTO_SOURCES
+        ${tiny_crypto_SOURCE_DIR}/src/tlv.c
         ${tiny_crypto_SOURCE_DIR}/src/common.c
         ${tiny_crypto_SOURCE_DIR}/src/block_modes.c
         ${tiny_crypto_SOURCE_DIR}/src/mac_core.c
@@ -334,9 +342,11 @@ elseif(DFC_CRYPTO STREQUAL "mbedtls")
     if(NOT DFC_MBEDTLS_INCLUDE OR NOT DFC_MBEDCRYPTO)
         message(FATAL_ERROR "mbedTLS 3.x not found; set DFC_MBEDTLS_INCLUDE and DFC_MBEDCRYPTO")
     endif()
-    set(DFC_CRYPTO_INCLUDES ${DFC_MBEDTLS_INCLUDE})
+    set(DFC_CRYPTO_SOURCES ${tiny_crypto_SOURCE_DIR}/src/tlv.c)
+    set(DFC_CRYPTO_INCLUDES ${DFC_MBEDTLS_INCLUDE} ${tiny_crypto_SOURCE_DIR}/src)
     set(DFC_CRYPTO_LIBRARIES ${DFC_MBEDCRYPTO})
-    list(APPEND DFC_DEFINITIONS DFC_CRYPTO_BACKEND_MBEDTLS=1)
+    list(APPEND DFC_DEFINITIONS DFC_CRYPTO_BACKEND_MBEDTLS=1
+        TC_ENABLE_AES=0 TC_ENABLE_DES=0 TC_ENABLE_AN10922=0 TC_ENABLE_CRC=0 TC_ENABLE_SHA256=0)
 else()
     message(FATAL_ERROR "DFC_CRYPTO must be tiny or mbedtls")
 endif()
