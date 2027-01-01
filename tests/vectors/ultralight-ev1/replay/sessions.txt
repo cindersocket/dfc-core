@@ -1,0 +1,163 @@
+# Replay order and starting state for the captured MIFARE Ultralight EV1 sessions.
+#
+# These files describe the captures. They are not captures themselves, and the
+# recordings under ../hardware are never changed. ../../ultralight/README.md
+# explains the entries.
+
+card ev1-128 044F092A911E94 4400 00
+version 0004030101000E03
+signature CCBCF5F14A5C85BFA460176BD54C0D3CDCA3EC83B410FEAF15972E5AB0CEFB3E
+page 00 044F09CA2A911E943148080089062F08ACF1F6BC3ADFA27EFBD9BA224EFB8EA5
+page 08 6146F8056C528144000000000000000000000000000000000000000000000000
+page 20 00000000000000000000000000000000000000BD
+# The password, and the bytes beside AUTH0 and PROT, were never seen.
+page 25 0000002580050000
+page 27 55AA55AA00000000
+run 20261224-01/counter-invalid
+run 20261224-01/counter-one
+run 20261224-01/counter-two
+run 20261224-01/counter-zero
+run 20261224-01/fast-one
+run 20261224-01/fast-outside
+run 20261224-01/fast-range
+run 20261224-01/pwd-wrong
+run 20261224-01/read-beyond
+run 20261224-01/read-first
+run 20261224-01/read-last
+run 20261224-01/signature
+run 20261224-01/tearing
+run 20261224-01/version
+
+card ev1-48 04432C222F1C91 4400 00
+version 0004030101000B03
+signature C9EBC00542232C99C38A5C012BAED1F2FA18DEF091E31375F33B0B6D438715D7
+page 00 04432CE3222F1C9180480800BC041309A7B9F1433E98CD3ACDCFFCDBDEF5F321
+page 08 02E6B918371ADC4F000000000000000000000000000000000000000000000000
+# The password, and the bytes beside AUTH0 and PROT, were never seen.
+page 10 0000001080050000
+page 12 55AA55AA00000000
+run 20261224-02/counter-invalid
+run 20261224-02/counter-one
+run 20261224-02/counter-two
+run 20261224-02/counter-zero
+run 20261224-02/fast-boundary
+run 20261224-02/fast-last-two
+run 20261224-02/fast-outside
+run 20261224-02/fast-valid
+run 20261224-02/pwd-zero
+run 20261224-02/read-beyond
+run 20261224-02/read-final-valid
+run 20261224-02/read-first
+run 20261224-02/read-last
+run 20261224-02/signature
+run 20261224-02/tearing
+run 20261224-02/version
+
+card ev1-48 0467111A2F1C94 4400 00
+version 0004030101000B03
+signature 75EBFF256BC2A4206016AD47AEC87D2AF12D22D3FDCCAAB6281DA90B617FAF30
+page 00 046711FA1A2F1C94BD480800
+# The password, and the bytes beside AUTH0 and PROT, were never seen.
+page 10 0000001080050000
+page 12 55AA55AA00000000
+run 20261224-03/counter-zero
+run 20261224-03/fast-across
+run 20261224-03/fast-last-two
+run 20261224-03/read-beyond
+run 20261224-03/read-last
+run 20261224-03/signature
+run 20261224-03/tearing
+run 20261224-03/version
+
+card ev1-48 04FA3EBA7E1190 4400 00
+version 0004030101000B03
+signature 74EEEAD078154D5508596F2133745FD082FD4802E0FB0F1EFCC4731764353EE8
+page 00 04FA3E48BA7E119045480800
+# The password, and the bytes beside AUTH0 and PROT, were never seen.
+page 10 0000001080050000
+page 12 55AA55AA00000000
+run 20261224-04/counter-zero
+run 20261224-04/fast-across
+run 20261224-04/fast-last-two
+run 20261224-04/read-beyond
+run 20261224-04/read-last
+run 20261224-04/signature
+run 20261224-04/tearing
+run 20261224-04/version
+
+card ev1-48 048AB7BA7E1191 4400 00
+version 0004030101000B03
+signature B28D1371B93591B748AF90C9A0C19F6AD4F7F6655805B01B4B7F945E5BA692AD
+page 10 000000FF00050000
+page 12 FFFFFFFF00000000
+run 20261224-05/counter
+run 20261224-05/pwd-default
+run 20261224-05/pwd-wrong
+run 20261224-05/read-beyond
+run 20261224-05/read-last
+run 20261224-05/signature
+run 20261224-05/tearing
+run 20261224-05/version
+
+card ev1-48 04B24B1A7F1D90 4400 00
+version 0004030101000B03
+signature 319C4223C41C1543A338D450019828BAFA80E2F60D12B241C8D2432029AE1C08
+page 10 000000FF00050000
+page 12 FFFFFFFF00000000
+run 20261224-06/counter
+run 20261224-06/pwd-default
+run 20261224-06/pwd-wrong
+run 20261224-06/read-config
+run 20261224-06/read-last
+run 20261224-06/read-out-of-range
+run 20261224-06/signature
+run 20261224-06/tearing
+run 20261224-06/version
+
+card ev1-48 048EEE5BBC2A81 4400 00 refuses-failed-login
+version 0004030101000B03
+signature 0000000000000000000000000000000000000000000000000000000000000000
+page 00 048EEEEC5BBC2A814C480800DE043E1DDC9F732D392EEA0A29FEE14A32C9DCBF
+# The password, and the bytes beside AUTH0 and PROT, were never seen.
+page 10 0000001080050000
+page 12 55AA55AA00000000
+run 20261224-07/counter
+run 20261224-07/fast-across-boundary
+run 20261224-07/fast-config
+run 20261224-07/fast-tail
+run 20261224-07/pwd-default
+run 20261224-07/pwd-wrong
+run 20261224-07/read-after-invalid-write
+run 20261224-07/read-config
+run 20261224-07/read-first
+run 20261224-07/read-last
+run 20261224-07/read-out-of-range
+run 20261224-07/read-page12
+run 20261224-07/read-page14
+run 20261224-07/read-user
+run 20261224-07/signature
+run 20261224-07/tearing
+run 20261224-07/version
+run 20261224-07/write-out-of-range
+run 20261224-07/write-page4
+run 20261224-07/read-written
+run 20261224-07/restore-page4
+run 20261224-07/read-restored
+
+card ev1-48 04F74351BD2A81 4400 00 refuses-failed-login
+version 0004030101000B03
+signature 0000000000000000000000000000000000000000000000000000000000000000
+page 00 04F7433851BD2A8147480800530E07189E4FDF6531D17C43667AB01F558249FA
+# The password, and the bytes beside AUTH0 and PROT, were never seen.
+page 10 0000001080050000
+page 12 55AA55AA00000000
+run 20261224-08/counter
+run 20261224-08/fast-across-boundary
+run 20261224-08/pwd-default
+run 20261224-08/read-config
+run 20261224-08/read-first
+run 20261224-08/read-last
+run 20261224-08/read-user
+run 20261224-08/signature
+run 20261224-08/tearing
+run 20261224-08/version

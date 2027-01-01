@@ -553,6 +553,7 @@ if __name__ == "__main__":
         "20261228-28": (217, 3154, "048A2A6AE3C480"),
     }
     count = verify_type_a()
+    captures.verify_order("20261228-28")
     verify_full_batch_uids()
     verify_destructive_transitions()
     verify_compatibility_write()
