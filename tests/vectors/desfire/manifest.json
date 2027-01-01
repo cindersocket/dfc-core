@@ -3180,6 +3180,20 @@
       }
     },
     {
+      "path": "v6/synthetic/ev1-get-version-terminal-mac.vec",
+      "sha256": "e7ed2efd40c53903c21bf35aa891d22bd0553d353dd04c3fd003f3e120ff8480",
+      "size": 1308,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV1 GetVersion authenticates only the terminal frame",
+        "case-id": "ev1-get-version-terminal-mac",
+        "source": "captured AES authentication with generated GetVersion response checks",
+        "origin": "synthetic",
+        "replayable": true,
+        "steps": 11
+      }
+    },
+    {
       "path": "v6/synthetic/ev1-terminal-command-error-rolls-back.vec",
       "sha256": "db126e039331d0e78ebd41b61da4ee5d02518bc255d386306c2bb12550238489",
       "size": 1718,
