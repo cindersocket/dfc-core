@@ -1,0 +1,110 @@
+hf 14a raw --crypto1 -skc 6010FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3010
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-baseline-a-read
+hf 14a raw --crypto1 -skc 6110FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3010
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-baseline-b-read
+hf 14a raw --crypto1 -skc 6013FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3013
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-baseline-trailer
+hf 14a raw --crypto1 -skc 6013FFFFFFFFFFFF; hf 14a raw --crypto1 -kc A013; hf 14a raw --crypto1 -c FFFFFFFFFFFFFE078069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-write-invalid-trailer
+hf 14a raw --crypto1 -skc 6010FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3010
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-a-read
+hf 14a raw --crypto1 -skc 6110FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3010
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-b-read
+hf 14a raw --crypto1 -skc 6010FFFFFFFFFFFF; hf 14a raw --crypto1 -c A010
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-a-write-command
+hf 14a raw --crypto1 -skc 6013FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3013
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-trailer-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c 3010
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-backdoor-data-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c 3013
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-backdoor-trailer-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A013
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-backdoor-trailer-write-command
+hf 14a raw --crypto1 -skc 6014FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3014
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-baseline-a-read
+hf 14a raw --crypto1 -skc 6114FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3014
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-baseline-b-read
+hf 14a raw --crypto1 -skc 6017FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3017
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-baseline-trailer
+hf 14a raw --crypto1 -skc 6017FFFFFFFFFFFF; hf 14a raw --crypto1 -kc A017; hf 14a raw --crypto1 -c FFFFFFFFFFFFFF068069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-write-invalid-trailer
+hf 14a raw --crypto1 -skc 6014FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3014
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-after-a-read
+hf 14a raw --crypto1 -skc 6114FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3014
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-after-b-read
+hf 14a raw --crypto1 -skc 6014FFFFFFFFFFFF; hf 14a raw --crypto1 -c A014
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-after-a-write-command
+hf 14a raw --crypto1 -skc 6017FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3017
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-after-trailer-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c 3014
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-backdoor-data-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c 3017
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-backdoor-trailer-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A017
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-backdoor-trailer-write-command
+hf 14a raw --crypto1 -skc 6018FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3018
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-baseline-a-read
+hf 14a raw --crypto1 -skc 6118FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3018
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-baseline-b-read
+hf 14a raw --crypto1 -skc 601BFFFFFFFFFFFF; hf 14a raw --crypto1 -c 301B
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-baseline-trailer
+hf 14a raw --crypto1 -skc 601BFFFFFFFFFFFF; hf 14a raw --crypto1 -kc A01B; hf 14a raw --crypto1 -c FFFFFFFFFFFFFF078169FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-write-invalid-trailer
+hf 14a raw --crypto1 -skc 6018FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3018
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-after-a-read
+hf 14a raw --crypto1 -skc 6118FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3018
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-after-b-read
+hf 14a raw --crypto1 -skc 6018FFFFFFFFFFFF; hf 14a raw --crypto1 -c A018
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-after-a-write-command
+hf 14a raw --crypto1 -skc 601BFFFFFFFFFFFF; hf 14a raw --crypto1 -c 301B
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-after-trailer-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c 3018
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-backdoor-data-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c 301B
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-backdoor-trailer-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A01B
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-backdoor-trailer-write-command
+hf 14a raw --crypto1 -skc 601CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 301C
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-baseline-a-read
+hf 14a raw --crypto1 -skc 611CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 301C
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-baseline-b-read
+hf 14a raw --crypto1 -skc 601FFFFFFFFFFFFF; hf 14a raw --crypto1 -c 301F
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-baseline-trailer
+hf 14a raw --crypto1 -skc 601FFFFFFFFFFFFF; hf 14a raw --crypto1 -kc A01F; hf 14a raw --crypto1 -c FFFFFFFFFFFF00000069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-write-invalid-trailer
+hf 14a raw --crypto1 -skc 601CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 301C
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-after-a-read
+hf 14a raw --crypto1 -skc 611CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 301C
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-after-b-read
+hf 14a raw --crypto1 -skc 601CFFFFFFFFFFFF; hf 14a raw --crypto1 -c A01C
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-after-a-write-command
+hf 14a raw --crypto1 -skc 601FFFFFFFFFFFFF; hf 14a raw --crypto1 -c 301F
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-after-trailer-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c 301C
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-backdoor-data-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c 301F
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-backdoor-trailer-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A01F
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-backdoor-trailer-write-command
+hf 14a raw --crypto1 -skc 6020FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3020
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-baseline-a-read
+hf 14a raw --crypto1 -skc 6120FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3020
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-baseline-b-read
+hf 14a raw --crypto1 -skc 6023FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3023
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-baseline-trailer
+hf 14a raw --crypto1 -skc 6023FFFFFFFFFFFF; hf 14a raw --crypto1 -kc A023; hf 14a raw --crypto1 -c FFFFFFFFFFFFFFFFFF69FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-write-invalid-trailer
+hf 14a raw --crypto1 -skc 6020FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3020
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-after-a-read
+hf 14a raw --crypto1 -skc 6120FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3020
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-after-b-read
+hf 14a raw --crypto1 -skc 6020FFFFFFFFFFFF; hf 14a raw --crypto1 -c A020
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-after-a-write-command
+hf 14a raw --crypto1 -skc 6023FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3023
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-after-trailer-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c 3020
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-backdoor-data-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c 3023
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-backdoor-trailer-read
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c A023
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-backdoor-trailer-write-command

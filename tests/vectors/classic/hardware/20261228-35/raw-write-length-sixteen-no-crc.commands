@@ -1,0 +1,8 @@
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -kc A004; hf 14a raw --crypto1 00112233445566778899AABBCCDDEEFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-write-length-sixteen-no-crc-attempt
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3004
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-write-length-sixteen-no-crc-read-after
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -kc A004; hf 14a raw --crypto1 -c 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-write-length-sixteen-no-crc-repair-zero
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3004
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-write-length-sixteen-no-crc-read-repaired

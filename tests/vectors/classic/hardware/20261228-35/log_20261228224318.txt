@@ -1,0 +1,26 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf fchk -h; hf mf isen --collect_fm11rf08s -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/baseline-nonces
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf mf fchk -h
+
+This is a improved checkkeys method speedwise. It checks MIFARE Classic tags sector keys against a dictionary file with keys
+
+usage:
+    hf mf fchkoptions:
+
+examples/notes:
+    hf mf fchk --mini -k FFFFFFFFFFFF                    -> Key recovery against MIFARE Mini
+    hf mf fchk --1k -k FFFFFFFFFFFF                      -> Key recovery against MIFARE Classic 1k
+    hf mf fchk --2k -k FFFFFFFFFFFF                      -> Key recovery against MIFARE 2k
+    hf mf fchk --4k -k FFFFFFFFFFFF                      -> Key recovery against MIFARE 4k
+    hf mf fchk --1k -f mfc_default_keys.dic              -> Target 1K using default dictionary file
+    hf mf fchk --1k --emu                                -> Target 1K, write keys to emulator memory
+    hf mf fchk --1k --dump                               -> Target 1K, write keys to file
+    hf mf fchk --1k --mem                                -> Target 1K, use dictionary from flash memory
+
+[usb|script] pm3 --> hf mf isen --collect_fm11rf08s -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/baseline-nonces
+[#] AcquireStaticEncryptedNonces: Auth1 error

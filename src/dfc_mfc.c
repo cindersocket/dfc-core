@@ -10,15 +10,19 @@
 #include "dfc_base.h"
 #include "dfc_port.h"
 
-#define CMD_AUTH_A    0x60
-#define CMD_AUTH_B    0x61
-#define CMD_READ      0x30
-#define CMD_WRITE     0xA0
-#define CMD_DECREMENT 0xC0
-#define CMD_INCREMENT 0xC1
-#define CMD_RESTORE   0xC2
-#define CMD_TRANSFER  0xB0
-#define CMD_SET_MOD   0x43
+#define CMD_AUTH_A          0x60
+#define CMD_AUTH_B          0x61
+#define CMD_AUTH_BACKDOOR_A 0x64
+#define CMD_AUTH_BACKDOOR_B 0x65
+#define CMD_READ            0x30
+#define CMD_WRITE           0xA0
+#define CMD_DECREMENT       0xC0
+#define CMD_INCREMENT       0xC1
+#define CMD_RESTORE         0xC2
+#define CMD_TRANSFER        0xB0
+#define CMD_SET_MOD         0x43
+#define CMD_HALT            0x50
+#define CMD_IGNORED         0xF0 // By a card with loose opcodes
 
 // The two frames that open a Gen 1a card. The first has seven bits.
 #define KNOCK_FIRST  0x40
@@ -32,6 +36,8 @@
 #define ACCESS_OFFSET 6
 #define KEY_B_OFFSET  10
 
+#define EXTRA_BLOCKS        8 // The two sectors past the end of a 1K card
+#define HIDDEN_START        0x80
 #define SMALL_SECTORS       32
 #define SMALL_SECTOR_BLOCKS 4
 #define LARGE_SECTOR_BLOCKS 16
@@ -109,14 +115,25 @@ bool dfc_mfc_init(DfcMfc* card, const DfcMfcConfig* config) {
     memset(card, 0, sizeof(*card));
     if(!config || !config->memory || !dfc_type_a_identity_valid(&config->identity)) return false;
     size_t expected = dfc_mfc_block_count(config->type);
-    bool originality = config->type == DfcMfc1K && config->block_count == expected + 8;
-    if(expected == 0 || (config->block_count != expected && !originality)) return false;
+    bool originality = config->type == DfcMfc1K && config->block_count == expected + EXTRA_BLOCKS;
+    if(expected == 0 || (config->block_count != expected && !originality) ||
+       (config->hidden_sectors && !originality))
+        return false;
     card->config = *config;
     return true;
 }
 
 static uint8_t* block_data(const DfcMfc* card, uint8_t block) {
     return card->config.memory + (size_t)block * DFC_MFC_BLOCK_LENGTH;
+}
+
+// Where a block the reader names is kept. Past the end when there is none.
+static uint8_t locate(const DfcMfc* card, uint8_t block) {
+    if(!card->config.hidden_sectors) return block;
+    uint8_t own = (uint8_t)(card->config.block_count - EXTRA_BLOCKS);
+    if(block < own) return block;
+    if(block < HIDDEN_START || block >= HIDDEN_START + EXTRA_BLOCKS) return UINT8_MAX;
+    return (uint8_t)(own + block - HIDDEN_START);
 }
 
 uint8_t dfc_mfc_sector_of(uint8_t block) {
@@ -163,6 +180,7 @@ static void forget_session(DfcMfc* card) {
     card->phase = DfcMfcPhaseCommand;
     card->encrypted = false;
     card->authenticated = false;
+    card->key_backdoor = false;
     card->transfer_valid = false;
 }
 
@@ -248,17 +266,41 @@ static uint32_t cipher_uid(const DfcMfc* card) {
     return (uint32_t)uid[0] << 24 | (uint32_t)uid[1] << 16 | (uint32_t)uid[2] << 8 | uid[3];
 }
 
-static void begin_login(DfcMfc* card, bool key_b, uint8_t block, DfcTypeAFrame* reply) {
+// The static encrypted nonce of an FM11RF08S: a sector's seed stirred with its key,
+// in the 16-bit generator. Checked against five logins to one sector and two to
+// another in batches 35 and 36.
+static uint32_t nested_nonce(uint16_t seed, const uint8_t key[DFC_CRYPTO1_KEY_LENGTH]) {
+    static const uint8_t mix[2][16] = {
+        {0, 8, 9, 4, 6, 11, 1, 15, 12, 5, 2, 13, 10, 14, 3, 7},
+        {0, 13, 1, 14, 4, 10, 15, 7, 5, 3, 8, 6, 9, 2, 12, 11}};
+    uint32_t state = seed;
+    for(size_t i = 0; i < DFC_CRYPTO1_KEY_LENGTH; i++) {
+        state = dfc_crypto1_successor(state, 8);
+        state ^= (uint32_t)mix[i & 1][key[i] >> 4] << 4 | mix[~i & 1][key[i] & 0x0F];
+        state &= 0xFFFF;
+    }
+    return dfc_crypto1_successor(dfc_crypto1_successor(state, 14) & 0xFFFF, 16);
+}
+
+static void
+    begin_login(DfcMfc* card, bool key_b, bool backdoor, uint8_t block, DfcTypeAFrame* reply) {
     bool present = block < card->config.block_count;
     if((!present && !card->config.behavior.challenge_past_end) || !choose_nonce(card, key_b)) {
         drop_out(card, reply);
         return;
     }
+    if(present && card->encrypted && card->config.nested_seeds) {
+        // A backdoor login still gets the challenge of the key it stands in for.
+        card->nonce = nested_nonce(
+            card->config.nested_seeds[dfc_mfc_sector_of(block)],
+            block_data(card, dfc_mfc_trailer_of(block)) + (key_b ? KEY_B_OFFSET : KEY_A_OFFSET));
+    }
     // With no key to check against, the login below cannot succeed.
     static const uint8_t no_key[DFC_CRYPTO1_KEY_LENGTH] = {0};
-    const uint8_t* key = present ? block_data(card, dfc_mfc_trailer_of(block)) +
-                                       (key_b ? KEY_B_OFFSET : KEY_A_OFFSET) :
-                                   no_key;
+    const uint8_t* key = backdoor ? card->config.behavior.backdoor_key :
+                         present  ? block_data(card, dfc_mfc_trailer_of(block)) +
+                                        (key_b ? KEY_B_OFFSET : KEY_A_OFFSET) :
+                                    no_key;
     bool nested = card->encrypted;
     uint8_t nonce[4];
     for(unsigned i = 0; i < 4; i++)
@@ -279,6 +321,7 @@ static void begin_login(DfcMfc* card, bool key_b, uint8_t block, DfcTypeAFrame* 
     card->authenticated = false;
     card->phase = DfcMfcPhaseLogin;
     card->key_b = key_b;
+    card->key_backdoor = backdoor;
     card->block = block;
     card->sector = dfc_mfc_sector_of(block);
 }
@@ -333,13 +376,20 @@ bool dfc_mfc_load(const DfcMfc* card, uint8_t block, uint8_t data[DFC_MFC_BLOCK_
     memset(data + KEY_A_OFFSET, 0, DFC_CRYPTO1_KEY_LENGTH);
     if(!permitted(card, access->read_key_b | shared))
         memset(data + KEY_B_OFFSET, 0, DFC_CRYPTO1_KEY_LENGTH);
-    return block < dfc_mfc_block_count(card->config.type) &&
+    return (block < dfc_mfc_block_count(card->config.type) || card->config.hidden_sectors) &&
            permitted(card, access->read_access | shared);
 }
 
 static void read_block(DfcMfc* card, uint8_t block, DfcTypeAFrame* reply) {
     uint8_t data[DFC_MFC_BLOCK_LENGTH];
-    if(dfc_mfc_load(card, block, data))
+    if(card->key_backdoor) {
+        memcpy(data, block_data(card, block), sizeof(data));
+        if(block == dfc_mfc_trailer_of(block)) {
+            memset(data + KEY_A_OFFSET, 0, DFC_CRYPTO1_KEY_LENGTH);
+            memset(data + KEY_B_OFFSET, 0, DFC_CRYPTO1_KEY_LENGTH);
+        }
+        send(card, data, sizeof(data), true, reply);
+    } else if(dfc_mfc_load(card, block, data))
         send(card, data, sizeof(data), true, reply);
     else
         refuse(card, reply);
@@ -445,9 +495,53 @@ static void set_modulation(DfcMfc* card, uint8_t setting, DfcTypeAFrame* reply) 
     send_short(card, DFC_TYPE_A_ACK, reply);
 }
 
-static void run_command(DfcMfc* card, uint8_t command, uint8_t block, DfcTypeAFrame* reply) {
+// The command that a card with loose opcodes takes one for, or zero. The low digit
+// still counts for a login and a value command.
+static uint8_t loose_command(uint8_t opcode) {
+    switch(opcode & 0xF0) {
+    case CMD_AUTH_A:
+        return opcode & CMD_AUTH_BACKDOOR_B;
+    case CMD_DECREMENT:
+        return opcode & 2 ? CMD_RESTORE : opcode & CMD_INCREMENT;
+    case CMD_READ:
+    case CMD_WRITE:
+    case CMD_TRANSFER:
+    case CMD_HALT:
+    case CMD_IGNORED:
+        return opcode & 0xF0;
+    default:
+        return 0;
+    }
+}
+
+static void run_command(DfcMfc* card, uint8_t opcode, uint8_t block, DfcTypeAFrame* reply) {
+    uint8_t command = card->config.behavior.loose_opcodes ? loose_command(opcode) : opcode;
+    if(command != CMD_SET_MOD) block = locate(card, block);
+    if(card->config.behavior.loose_opcodes && block < card->config.block_count) {
+        if(command == CMD_IGNORED) {
+            drop_out(card, reply);
+            return;
+        }
+        if(command == CMD_HALT) {
+            forget_session(card);
+            dfc_type_a_halt(&card->selection);
+            return;
+        }
+    }
     if(command == CMD_AUTH_A || command == CMD_AUTH_B) {
-        begin_login(card, command == CMD_AUTH_B, block, reply);
+        begin_login(card, command == CMD_AUTH_B, false, block, reply);
+        return;
+    }
+    if(card->config.behavior.has_backdoor_key &&
+       (command == CMD_AUTH_BACKDOOR_A || command == CMD_AUTH_BACKDOOR_B)) {
+        begin_login(card, command == CMD_AUTH_BACKDOOR_B, true, block, reply);
+        return;
+    }
+    if(card->authenticated && card->key_backdoor) {
+        if(command == CMD_READ && block < card->config.block_count)
+            read_block(card, block, reply);
+        else
+            refuse(card, reply);
         return;
     }
     if(command == CMD_SET_MOD && card->authenticated) {
@@ -468,6 +562,7 @@ static void run_command(DfcMfc* card, uint8_t command, uint8_t block, DfcTypeAFr
         case CMD_WRITE:
             if(!dfc_mfc_may_write(card, block)) break;
             card->phase = DfcMfcPhaseWrite;
+            card->command = opcode;
             card->block = block;
             send_short(card, DFC_TYPE_A_ACK, reply);
             return;
@@ -484,6 +579,10 @@ static void run_command(DfcMfc* card, uint8_t command, uint8_t block, DfcTypeAFr
             return;
         case CMD_TRANSFER:
             if(!card->transfer_valid || !can_use_value(card, command, block)) break;
+            if(opcode != command) {
+                drop_out(card, reply);
+                return;
+            }
             store_value(block_data(card, block), card->transfer_value, card->transfer_address);
             send_short(card, DFC_TYPE_A_ACK, reply);
             return;
@@ -585,17 +684,26 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
                   card->phase == DfcMfcPhaseOperand ? 4 :
                                                       2;
     if(!intact || length != body + 2 || !dfc_type_a_crc_ok(plain, length)) {
-        if(card->phase == DfcMfcPhaseOperand)
+        if(card->phase == DfcMfcPhaseOperand) {
             reject_operand(card, length == body + 2, reply);
-        else
+        } else if(card->config.behavior.damage_ends_session) {
+            if(intact && length == body + 2 && card->phase != DfcMfcPhaseLogin)
+                send_short(card, NAK_FRAME, reply);
+            forget_session(card);
+            dfc_type_a_release(&card->selection);
+        } else {
             reject_frame(card, reply);
+        }
+    } else if(card->phase == DfcMfcPhaseWrite && card->command != CMD_WRITE) {
+        // Acknowledged as a write, and then dropped.
+        drop_out(card, reply);
     } else if(card->phase == DfcMfcPhaseWrite) {
         write_block(card, plain);
         card->phase = DfcMfcPhaseCommand;
         send_short(card, DFC_TYPE_A_ACK, reply);
     } else if(card->phase == DfcMfcPhaseOperand) {
         apply_operand(card, plain, reply);
-    } else if(dfc_type_a_is_halt(plain, length)) {
+    } else if(!card->config.behavior.loose_opcodes && dfc_type_a_is_halt(plain, length)) {
         forget_session(card);
         dfc_type_a_halt(&card->selection);
     } else {

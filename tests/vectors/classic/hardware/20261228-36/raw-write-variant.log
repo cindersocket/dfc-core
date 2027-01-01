@@ -1,0 +1,138 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228230604.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[+] executing commands from file: raw-write-variant.commands
+
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 50505050505050505050505050505050
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 [ 36 21 ]
+[usb|script] pm3 --> trace save -f raw-write-variant-a0
+[+] Saved 237 bytes to binary file `raw-write-variant-a0.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 51515151515151515151515151515151
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-a1
+[+] Saved 198 bytes to binary file `raw-write-variant-a1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 52525252525252525252525252525252
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-a2
+[+] Saved 198 bytes to binary file `raw-write-variant-a2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A304
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 53535353535353535353535353535353
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-a3
+[+] Saved 198 bytes to binary file `raw-write-variant-a3.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A404
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 54545454545454545454545454545454
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-a4
+[+] Saved 198 bytes to binary file `raw-write-variant-a4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A504
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 55555555555555555555555555555555
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-a5
+[+] Saved 198 bytes to binary file `raw-write-variant-a5.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A604
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 56565656565656565656565656565656
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-a6
+[+] Saved 198 bytes to binary file `raw-write-variant-a6.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A704
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 57575757575757575757575757575757
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-a7
+[+] Saved 198 bytes to binary file `raw-write-variant-a7.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A804
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 58585858585858585858585858585858
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-a8
+[+] Saved 198 bytes to binary file `raw-write-variant-a8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A904
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 59595959595959595959595959595959
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-a9
+[+] Saved 198 bytes to binary file `raw-write-variant-a9.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AA04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-aa
+[+] Saved 198 bytes to binary file `raw-write-variant-aa.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AB04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5B5B5B5B5B5B5B5B5B5B5B5B5B5B5B5B
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-ab
+[+] Saved 198 bytes to binary file `raw-write-variant-ab.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AC04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5C5C5C5C5C5C5C5C5C5C5C5C5C5C5C5C
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-ac
+[+] Saved 198 bytes to binary file `raw-write-variant-ac.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AD04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5D5D5D5D5D5D5D5D5D5D5D5D5D5D5D5D
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-ad
+[+] Saved 198 bytes to binary file `raw-write-variant-ad.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AE04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-ae
+[+] Saved 198 bytes to binary file `raw-write-variant-ae.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-variant-af
+[+] Saved 198 bytes to binary file `raw-write-variant-af.trace`

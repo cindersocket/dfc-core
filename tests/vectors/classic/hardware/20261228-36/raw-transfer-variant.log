@@ -1,0 +1,699 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228230812.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[+] executing commands from file: raw-transfer-variant.commands
+
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-b0-set
+[+] Saved 257 bytes to binary file `raw-transfer-b0-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c B005
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-b0-pending
+[+] Saved 194 bytes to binary file `raw-transfer-b0-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 69 00 00 00 96 FF FF FF 69 00 00 00 04 FB 04 FB [ 6F 3C ]
+[usb|script] pm3 --> trace save -f raw-transfer-b0-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-b0-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B005
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b0-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-b0-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 69 00 00 00 96 FF FF FF 69 00 00 00 04 FB 04 FB [ 6F 3C ]
+[usb|script] pm3 --> trace save -f raw-transfer-b0-same-session-read
+[+] Saved 236 bytes to binary file `raw-transfer-b0-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-b1-set
+[+] Saved 257 bytes to binary file `raw-transfer-b1-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c B105
+[usb|script] pm3 --> trace save -f raw-transfer-b1-pending
+[+] Saved 184 bytes to binary file `raw-transfer-b1-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-b1-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-b1-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B105
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b1-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-b1-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B105
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b1-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-b1-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-b2-set
+[+] Saved 257 bytes to binary file `raw-transfer-b2-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c B205
+[usb|script] pm3 --> trace save -f raw-transfer-b2-pending
+[+] Saved 184 bytes to binary file `raw-transfer-b2-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-b2-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-b2-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B205
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b2-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-b2-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B205
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b2-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-b2-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-b3-set
+[+] Saved 257 bytes to binary file `raw-transfer-b3-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c B305
+[usb|script] pm3 --> trace save -f raw-transfer-b3-pending
+[+] Saved 184 bytes to binary file `raw-transfer-b3-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-b3-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-b3-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B305
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b3-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-b3-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B305
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b3-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-b3-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-b4-set
+[+] Saved 257 bytes to binary file `raw-transfer-b4-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c B405
+[usb|script] pm3 --> trace save -f raw-transfer-b4-pending
+[+] Saved 184 bytes to binary file `raw-transfer-b4-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-b4-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-b4-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B405
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b4-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-b4-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B405
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b4-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-b4-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-b5-set
+[+] Saved 257 bytes to binary file `raw-transfer-b5-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c B505
+[usb|script] pm3 --> trace save -f raw-transfer-b5-pending
+[+] Saved 184 bytes to binary file `raw-transfer-b5-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-b5-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-b5-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B505
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b5-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-b5-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B505
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b5-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-b5-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-b6-set
+[+] Saved 257 bytes to binary file `raw-transfer-b6-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c B605
+[usb|script] pm3 --> trace save -f raw-transfer-b6-pending
+[+] Saved 184 bytes to binary file `raw-transfer-b6-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-b6-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-b6-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B605
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b6-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-b6-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B605
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b6-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-b6-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-b7-set
+[+] Saved 257 bytes to binary file `raw-transfer-b7-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c B705
+[usb|script] pm3 --> trace save -f raw-transfer-b7-pending
+[+] Saved 184 bytes to binary file `raw-transfer-b7-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-b7-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-b7-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B705
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b7-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-b7-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B705
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b7-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-b7-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-b8-set
+[+] Saved 257 bytes to binary file `raw-transfer-b8-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c B805
+[usb|script] pm3 --> trace save -f raw-transfer-b8-pending
+[+] Saved 184 bytes to binary file `raw-transfer-b8-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-b8-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-b8-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B805
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b8-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-b8-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B805
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b8-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-b8-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-b9-set
+[+] Saved 257 bytes to binary file `raw-transfer-b9-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c B905
+[usb|script] pm3 --> trace save -f raw-transfer-b9-pending
+[+] Saved 184 bytes to binary file `raw-transfer-b9-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-b9-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-b9-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B905
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b9-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-b9-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B905
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-b9-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-b9-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-ba-set
+[+] Saved 257 bytes to binary file `raw-transfer-ba-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c BA05
+[usb|script] pm3 --> trace save -f raw-transfer-ba-pending
+[+] Saved 184 bytes to binary file `raw-transfer-ba-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-ba-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-ba-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BA05
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-ba-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-ba-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BA05
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-ba-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-ba-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-bb-set
+[+] Saved 257 bytes to binary file `raw-transfer-bb-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c BB05
+[usb|script] pm3 --> trace save -f raw-transfer-bb-pending
+[+] Saved 184 bytes to binary file `raw-transfer-bb-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-bb-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-bb-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BB05
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-bb-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-bb-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BB05
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-bb-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-bb-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-bc-set
+[+] Saved 257 bytes to binary file `raw-transfer-bc-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c BC05
+[usb|script] pm3 --> trace save -f raw-transfer-bc-pending
+[+] Saved 184 bytes to binary file `raw-transfer-bc-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-bc-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-bc-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BC05
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-bc-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-bc-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BC05
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-bc-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-bc-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-bd-set
+[+] Saved 257 bytes to binary file `raw-transfer-bd-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c BD05
+[usb|script] pm3 --> trace save -f raw-transfer-bd-pending
+[+] Saved 184 bytes to binary file `raw-transfer-bd-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-bd-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-bd-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BD05
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-bd-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-bd-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BD05
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-bd-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-bd-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-be-set
+[+] Saved 257 bytes to binary file `raw-transfer-be-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c BE05
+[usb|script] pm3 --> trace save -f raw-transfer-be-pending
+[+] Saved 184 bytes to binary file `raw-transfer-be-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-be-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-be-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BE05
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-be-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-be-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BE05
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-be-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-be-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 640000009BFFFFFF6400000004FB04FB
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 07000000F8FFFFFF0700000005FA05FA
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-transfer-bf-set
+[+] Saved 257 bytes to binary file `raw-transfer-bf-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -c BF05
+[usb|script] pm3 --> trace save -f raw-transfer-bf-pending
+[+] Saved 184 bytes to binary file `raw-transfer-bf-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 07 00 00 00 F8 FF FF FF 07 00 00 00 05 FA 05 FA [ 30 51 ]
+[usb|script] pm3 --> trace save -f raw-transfer-bf-pending-after
+[+] Saved 175 bytes to binary file `raw-transfer-bf-pending-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BF05
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-bf-nothing-pending
+[+] Saved 169 bytes to binary file `raw-transfer-bf-nothing-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 05000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc BF05
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[usb|script] pm3 --> trace save -f raw-transfer-bf-same-session-read
+[+] Saved 197 bytes to binary file `raw-transfer-bf-same-session-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 00000000000000000000000000000000
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 00000000000000000000000000000000
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3005
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-transfer-restore
+[+] Saved 341 bytes to binary file `raw-transfer-restore.trace`

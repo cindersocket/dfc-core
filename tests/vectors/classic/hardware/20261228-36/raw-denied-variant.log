@@ -1,0 +1,127 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228230819.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[+] executing commands from file: raw-denied-variant.commands
+
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A000
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-a0-00
+[+] Saved 169 bytes to binary file `raw-denied-a0-00.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A008
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-a0-08
+[+] Saved 169 bytes to binary file `raw-denied-a0-08.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A040
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-a0-40
+[+] Saved 169 bytes to binary file `raw-denied-a0-40.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A080
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-a0-80
+[+] Saved 169 bytes to binary file `raw-denied-a0-80.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A088
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-a0-88
+[+] Saved 169 bytes to binary file `raw-denied-a0-88.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A100
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-a1-00
+[+] Saved 169 bytes to binary file `raw-denied-a1-00.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A108
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-a1-08
+[+] Saved 169 bytes to binary file `raw-denied-a1-08.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A140
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-a1-40
+[+] Saved 169 bytes to binary file `raw-denied-a1-40.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A180
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-a1-80
+[+] Saved 169 bytes to binary file `raw-denied-a1-80.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A188
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-a1-88
+[+] Saved 169 bytes to binary file `raw-denied-a1-88.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF00
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-af-00
+[+] Saved 169 bytes to binary file `raw-denied-af-00.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF08
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-af-08
+[+] Saved 169 bytes to binary file `raw-denied-af-08.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF40
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-af-40
+[+] Saved 169 bytes to binary file `raw-denied-af-40.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF80
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-af-80
+[+] Saved 169 bytes to binary file `raw-denied-af-80.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF88
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-af-88
+[+] Saved 169 bytes to binary file `raw-denied-af-88.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-a1-then-read
+[+] Saved 169 bytes to binary file `raw-denied-a1-then-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-denied-af-then-read
+[+] Saved 169 bytes to binary file `raw-denied-af-then-read.trace`

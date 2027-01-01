@@ -29,6 +29,7 @@ The later hotel-card batches add distinct applications and silicon controls:
 | [30](../tests/vectors/classic/hardware/20261225-30/README.md) | Signed NXP 1K with valid MAD v1 AID `9051` for DORMA/KABA hotel access, complete 72-block dump, distinct sector keys, and negative reads. Preserved. |
 | [33](../tests/vectors/classic/hardware/20261225-33/README.md) | Factory blank Fudan based 1K with static nonce `01200145`, scratch writes and client-reported value transitions. Full before/after 64-block dumps match byte for byte. |
 | [34](../tests/vectors/classic/hardware/20261228-34/README.md) | Gen 1a magic 1K with a fixed challenge for each key. Backdoor reads and writes, damaged writes, invalid access bits, UID and check octet changes, value operations and NDEF images. All 266 recordings replay. |
+| [35](../tests/vectors/classic/hardware/20261228-35/README.md), [36](../tests/vectors/classic/hardware/20261228-36/README.md) | Fudan FM11RF08S 1K. Backdoor key, two hidden sectors, a nested challenge fixed for each sector and key, damaged and short writes, and every opcode and block number in three login states. All 3,105 recordings replay. |
 
 A prior [Fudan Saflok Classic batch](../tests/vectors/classic/hardware/20261224-18/README.md) includes complete prewipe and postwipe dumps and recovered key files. Its verifier checks factory restoration while preserving manufacturer block 0. Only HID credentials are candidates for future wipe work; the hotel cards above remain intact.
 

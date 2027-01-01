@@ -1,0 +1,542 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228230558.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[+] executing commands from file: raw-login-variant.commands
+
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6008FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A00B
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A0A1A2A3A4A5FF078069B0B1B2B3B4B5
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-login-variant-setup
+[+] Saved 195 bytes to binary file `raw-login-variant-setup.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6008A0A1A2A3A4A5
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 B0 B1 B2 B3 B4 B5 [ 6B BB ]
+[usb|script] pm3 --> trace save -f raw-login-variant-60-a
+[+] Saved 217 bytes to binary file `raw-login-variant-60-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6008B0B1B2B3B4B5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-60-b
+[+] Saved 146 bytes to binary file `raw-login-variant-60-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6008A396EFA4E24F
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-60-bd
+[+] Saved 146 bytes to binary file `raw-login-variant-60-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6108A0A1A2A3A4A5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-61-a
+[+] Saved 146 bytes to binary file `raw-login-variant-61-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6108B0B1B2B3B4B5
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 B0 B1 B2 B3 B4 B5 [ 6B BB ]
+[usb|script] pm3 --> trace save -f raw-login-variant-61-b
+[+] Saved 217 bytes to binary file `raw-login-variant-61-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6108A396EFA4E24F
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-61-bd
+[+] Saved 146 bytes to binary file `raw-login-variant-61-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6208A0A1A2A3A4A5
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 B0 B1 B2 B3 B4 B5 [ 6B BB ]
+[usb|script] pm3 --> trace save -f raw-login-variant-62-a
+[+] Saved 217 bytes to binary file `raw-login-variant-62-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6208B0B1B2B3B4B5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-62-b
+[+] Saved 146 bytes to binary file `raw-login-variant-62-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6208A396EFA4E24F
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-62-bd
+[+] Saved 146 bytes to binary file `raw-login-variant-62-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6308A0A1A2A3A4A5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-63-a
+[+] Saved 146 bytes to binary file `raw-login-variant-63-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6308B0B1B2B3B4B5
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 B0 B1 B2 B3 B4 B5 [ 6B BB ]
+[usb|script] pm3 --> trace save -f raw-login-variant-63-b
+[+] Saved 217 bytes to binary file `raw-login-variant-63-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6308A396EFA4E24F
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-63-bd
+[+] Saved 146 bytes to binary file `raw-login-variant-63-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6408A0A1A2A3A4A5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-64-a
+[+] Saved 146 bytes to binary file `raw-login-variant-64-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6408B0B1B2B3B4B5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-64-b
+[+] Saved 146 bytes to binary file `raw-login-variant-64-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6408A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 00 00 00 00 00 00 [ 3D AE ]
+[usb|script] pm3 --> trace save -f raw-login-variant-64-bd
+[+] Saved 217 bytes to binary file `raw-login-variant-64-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6508A0A1A2A3A4A5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-65-a
+[+] Saved 146 bytes to binary file `raw-login-variant-65-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6508B0B1B2B3B4B5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-65-b
+[+] Saved 146 bytes to binary file `raw-login-variant-65-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6508A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 00 00 00 00 00 00 [ 3D AE ]
+[usb|script] pm3 --> trace save -f raw-login-variant-65-bd
+[+] Saved 217 bytes to binary file `raw-login-variant-65-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6608A0A1A2A3A4A5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-66-a
+[+] Saved 146 bytes to binary file `raw-login-variant-66-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6608B0B1B2B3B4B5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-66-b
+[+] Saved 146 bytes to binary file `raw-login-variant-66-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6608A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 00 00 00 00 00 00 [ 3D AE ]
+[usb|script] pm3 --> trace save -f raw-login-variant-66-bd
+[+] Saved 217 bytes to binary file `raw-login-variant-66-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6708A0A1A2A3A4A5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-67-a
+[+] Saved 146 bytes to binary file `raw-login-variant-67-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6708B0B1B2B3B4B5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-67-b
+[+] Saved 146 bytes to binary file `raw-login-variant-67-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6708A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 00 00 00 00 00 00 [ 3D AE ]
+[usb|script] pm3 --> trace save -f raw-login-variant-67-bd
+[+] Saved 217 bytes to binary file `raw-login-variant-67-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6808A0A1A2A3A4A5
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 B0 B1 B2 B3 B4 B5 [ 6B BB ]
+[usb|script] pm3 --> trace save -f raw-login-variant-68-a
+[+] Saved 217 bytes to binary file `raw-login-variant-68-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6808B0B1B2B3B4B5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-68-b
+[+] Saved 146 bytes to binary file `raw-login-variant-68-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6808A396EFA4E24F
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-68-bd
+[+] Saved 146 bytes to binary file `raw-login-variant-68-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6908A0A1A2A3A4A5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-69-a
+[+] Saved 146 bytes to binary file `raw-login-variant-69-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6908B0B1B2B3B4B5
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 B0 B1 B2 B3 B4 B5 [ 6B BB ]
+[usb|script] pm3 --> trace save -f raw-login-variant-69-b
+[+] Saved 217 bytes to binary file `raw-login-variant-69-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6908A396EFA4E24F
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-69-bd
+[+] Saved 146 bytes to binary file `raw-login-variant-69-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6A08A0A1A2A3A4A5
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 B0 B1 B2 B3 B4 B5 [ 6B BB ]
+[usb|script] pm3 --> trace save -f raw-login-variant-6a-a
+[+] Saved 217 bytes to binary file `raw-login-variant-6a-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6A08B0B1B2B3B4B5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-6a-b
+[+] Saved 146 bytes to binary file `raw-login-variant-6a-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6A08A396EFA4E24F
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-6a-bd
+[+] Saved 146 bytes to binary file `raw-login-variant-6a-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6B08A0A1A2A3A4A5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-6b-a
+[+] Saved 146 bytes to binary file `raw-login-variant-6b-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6B08B0B1B2B3B4B5
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 B0 B1 B2 B3 B4 B5 [ 6B BB ]
+[usb|script] pm3 --> trace save -f raw-login-variant-6b-b
+[+] Saved 217 bytes to binary file `raw-login-variant-6b-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6B08A396EFA4E24F
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-6b-bd
+[+] Saved 146 bytes to binary file `raw-login-variant-6b-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6C08A0A1A2A3A4A5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-6c-a
+[+] Saved 146 bytes to binary file `raw-login-variant-6c-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6C08B0B1B2B3B4B5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-6c-b
+[+] Saved 146 bytes to binary file `raw-login-variant-6c-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6C08A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 00 00 00 00 00 00 [ 3D AE ]
+[usb|script] pm3 --> trace save -f raw-login-variant-6c-bd
+[+] Saved 217 bytes to binary file `raw-login-variant-6c-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6D08A0A1A2A3A4A5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-6d-a
+[+] Saved 146 bytes to binary file `raw-login-variant-6d-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6D08B0B1B2B3B4B5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-6d-b
+[+] Saved 146 bytes to binary file `raw-login-variant-6d-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6D08A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 00 00 00 00 00 00 [ 3D AE ]
+[usb|script] pm3 --> trace save -f raw-login-variant-6d-bd
+[+] Saved 217 bytes to binary file `raw-login-variant-6d-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6E08A0A1A2A3A4A5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-6e-a
+[+] Saved 146 bytes to binary file `raw-login-variant-6e-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6E08B0B1B2B3B4B5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-6e-b
+[+] Saved 146 bytes to binary file `raw-login-variant-6e-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6E08A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 00 00 00 00 00 00 [ 3D AE ]
+[usb|script] pm3 --> trace save -f raw-login-variant-6e-bd
+[+] Saved 217 bytes to binary file `raw-login-variant-6e-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6F08A0A1A2A3A4A5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-6f-a
+[+] Saved 146 bytes to binary file `raw-login-variant-6f-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6F08B0B1B2B3B4B5
+[+] 04 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[usb|script] pm3 --> trace save -f raw-login-variant-6f-b
+[+] Saved 146 bytes to binary file `raw-login-variant-6f-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6F08A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3008
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 00 00 00 00 00 00 [ 3D AE ]
+[usb|script] pm3 --> trace save -f raw-login-variant-6f-bd
+[+] Saved 217 bytes to binary file `raw-login-variant-6f-bd.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6008
+[+] A5 F9 [ 90 10 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-60
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-60.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6008
+[+] 8A FB [ E3 43 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-60
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-60.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6108
+[+] A6 2B [ 1E 1F ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-61
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-61.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6108
+[+] F4 1A [ 81 58 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-61
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-61.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6208
+[+] B6 AE [ EB C5 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-62
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-62.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6208
+[+] 11 13 [ 2E 0D ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-62
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-62.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6308
+[+] 6C 23 [ A4 C4 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-63
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-63.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6308
+[+] DC 88 [ A1 04 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-63
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-63.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6408
+[+] 49 98 [ 8E 20 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-64
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-64.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6408
+[+] 58 67 [ A0 18 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-64
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-64.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6508
+[+] B1 3B [ 52 28 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-65
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-65.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6508
+[+] CF 75 [ C3 99 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-65
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-65.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6608
+[+] CF B2 [ EC 47 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-66
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-66.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6608
+[+] BE 2A [ E8 72 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-66
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-66.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6708
+[+] 33 C8 [ 87 47 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-67
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-67.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6708
+[+] 79 4C [ F6 84 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-67
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-67.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6808
+[+] A7 A8 [ 80 C4 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-68
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-68.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6808
+[+] F5 E3 [ E0 56 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-68
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-68.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6908
+[+] 25 4F [ 2F A0 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-69
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-69.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6908
+[+] 4D C4 [ 65 CB ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-69
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-69.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6A08
+[+] C6 2E [ 5A B9 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-6a
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-6a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6A08
+[+] DA 89 [ 75 E8 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-6a
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-6a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6B08
+[+] D4 37 [ AF 63 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-6b
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-6b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6B08
+[+] 00 B9 [ 51 8D ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-6b
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-6b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6C08
+[+] 80 26 [ 91 7A ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-6c
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-6c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6C08
+[+] 41 DE [ A1 C1 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-6c
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-6c.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6D08
+[+] C0 B1 [ 39 D0 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-6d
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-6d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6D08
+[+] 2F E2 [ 70 8D ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-6d
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-6d.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6E08
+[+] A2 DD [ 05 79 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-6e
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-6e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6E08
+[+] A4 98 [ 10 63 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-6e
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-6e.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6F08
+[+] 86 E4 [ 51 AE ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-6f
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-6f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 6F08
+[+] 9A 50 [ 8C DE ]
+[usb|script] pm3 --> trace save -f raw-login-variant-nested-from-backdoor-6f
+[+] Saved 159 bytes to binary file `raw-login-variant-nested-from-backdoor-6f.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6008A0A1A2A3A4A5
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A00B
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> trace save -f raw-login-variant-restore
+[+] Saved 195 bytes to binary file `raw-login-variant-restore.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6008FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300B
+[+] 00 00 00 00 00 00 FF 07 80 69 FF FF FF FF FF FF [ D4 55 ]
+[usb|script] pm3 --> trace save -f raw-login-variant-restored
+[+] Saved 175 bytes to binary file `raw-login-variant-restored.trace`

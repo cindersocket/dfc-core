@@ -1,0 +1,299 @@
+hf 14a raw --crypto1 -skc 6008FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A00B
+hf 14a raw --crypto1 -c A0A1A2A3A4A5FF078069B0B1B2B3B4B5
+trace save -f raw-login-variant-setup
+hf 14a raw --crypto1 -skc 6008A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-60-a
+hf 14a raw --crypto1 -skc 6008B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-60-b
+hf 14a raw --crypto1 -skc 6008A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-60-bd
+hf 14a raw --crypto1 -skc 6108A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-61-a
+hf 14a raw --crypto1 -skc 6108B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-61-b
+hf 14a raw --crypto1 -skc 6108A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-61-bd
+hf 14a raw --crypto1 -skc 6208A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-62-a
+hf 14a raw --crypto1 -skc 6208B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-62-b
+hf 14a raw --crypto1 -skc 6208A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-62-bd
+hf 14a raw --crypto1 -skc 6308A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-63-a
+hf 14a raw --crypto1 -skc 6308B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-63-b
+hf 14a raw --crypto1 -skc 6308A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-63-bd
+hf 14a raw --crypto1 -skc 6408A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-64-a
+hf 14a raw --crypto1 -skc 6408B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-64-b
+hf 14a raw --crypto1 -skc 6408A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-64-bd
+hf 14a raw --crypto1 -skc 6508A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-65-a
+hf 14a raw --crypto1 -skc 6508B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-65-b
+hf 14a raw --crypto1 -skc 6508A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-65-bd
+hf 14a raw --crypto1 -skc 6608A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-66-a
+hf 14a raw --crypto1 -skc 6608B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-66-b
+hf 14a raw --crypto1 -skc 6608A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-66-bd
+hf 14a raw --crypto1 -skc 6708A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-67-a
+hf 14a raw --crypto1 -skc 6708B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-67-b
+hf 14a raw --crypto1 -skc 6708A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-67-bd
+hf 14a raw --crypto1 -skc 6808A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-68-a
+hf 14a raw --crypto1 -skc 6808B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-68-b
+hf 14a raw --crypto1 -skc 6808A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-68-bd
+hf 14a raw --crypto1 -skc 6908A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-69-a
+hf 14a raw --crypto1 -skc 6908B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-69-b
+hf 14a raw --crypto1 -skc 6908A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-69-bd
+hf 14a raw --crypto1 -skc 6A08A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6a-a
+hf 14a raw --crypto1 -skc 6A08B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6a-b
+hf 14a raw --crypto1 -skc 6A08A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6a-bd
+hf 14a raw --crypto1 -skc 6B08A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6b-a
+hf 14a raw --crypto1 -skc 6B08B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6b-b
+hf 14a raw --crypto1 -skc 6B08A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6b-bd
+hf 14a raw --crypto1 -skc 6C08A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6c-a
+hf 14a raw --crypto1 -skc 6C08B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6c-b
+hf 14a raw --crypto1 -skc 6C08A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6c-bd
+hf 14a raw --crypto1 -skc 6D08A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6d-a
+hf 14a raw --crypto1 -skc 6D08B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6d-b
+hf 14a raw --crypto1 -skc 6D08A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6d-bd
+hf 14a raw --crypto1 -skc 6E08A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6e-a
+hf 14a raw --crypto1 -skc 6E08B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6e-b
+hf 14a raw --crypto1 -skc 6E08A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6e-bd
+hf 14a raw --crypto1 -skc 6F08A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6f-a
+hf 14a raw --crypto1 -skc 6F08B0B1B2B3B4B5
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6f-b
+hf 14a raw --crypto1 -skc 6F08A396EFA4E24F
+hf 14a raw --crypto1 -kc 3008
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-6f-bd
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6008
+trace save -f raw-login-variant-nested-60
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6008
+trace save -f raw-login-variant-nested-from-backdoor-60
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6108
+trace save -f raw-login-variant-nested-61
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6108
+trace save -f raw-login-variant-nested-from-backdoor-61
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6208
+trace save -f raw-login-variant-nested-62
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6208
+trace save -f raw-login-variant-nested-from-backdoor-62
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6308
+trace save -f raw-login-variant-nested-63
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6308
+trace save -f raw-login-variant-nested-from-backdoor-63
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6408
+trace save -f raw-login-variant-nested-64
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6408
+trace save -f raw-login-variant-nested-from-backdoor-64
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6508
+trace save -f raw-login-variant-nested-65
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6508
+trace save -f raw-login-variant-nested-from-backdoor-65
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6608
+trace save -f raw-login-variant-nested-66
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6608
+trace save -f raw-login-variant-nested-from-backdoor-66
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6708
+trace save -f raw-login-variant-nested-67
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6708
+trace save -f raw-login-variant-nested-from-backdoor-67
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6808
+trace save -f raw-login-variant-nested-68
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6808
+trace save -f raw-login-variant-nested-from-backdoor-68
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6908
+trace save -f raw-login-variant-nested-69
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6908
+trace save -f raw-login-variant-nested-from-backdoor-69
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6A08
+trace save -f raw-login-variant-nested-6a
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6A08
+trace save -f raw-login-variant-nested-from-backdoor-6a
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6B08
+trace save -f raw-login-variant-nested-6b
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6B08
+trace save -f raw-login-variant-nested-from-backdoor-6b
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6C08
+trace save -f raw-login-variant-nested-6c
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6C08
+trace save -f raw-login-variant-nested-from-backdoor-6c
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6D08
+trace save -f raw-login-variant-nested-6d
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6D08
+trace save -f raw-login-variant-nested-from-backdoor-6d
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6E08
+trace save -f raw-login-variant-nested-6e
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6E08
+trace save -f raw-login-variant-nested-from-backdoor-6e
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 6F08
+trace save -f raw-login-variant-nested-6f
+hf 14a raw --crypto1 -skc 6404A396EFA4E24F
+hf 14a raw --crypto1 -c 6F08
+trace save -f raw-login-variant-nested-from-backdoor-6f
+hf 14a raw --crypto1 -skc 6008A0A1A2A3A4A5
+hf 14a raw --crypto1 -kc A00B
+hf 14a raw --crypto1 -c FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+trace save -f raw-login-variant-restore
+hf 14a raw --crypto1 -skc 6008FFFFFFFFFFFF
+hf 14a raw --crypto1 -c 300B
+trace save -f raw-login-variant-restored

@@ -20,7 +20,7 @@
 #include "munit.h"
 
 #define TRACE_MAX           65536
-#define SESSION_MAX         4096
+#define SESSION_MAX         8192
 #define SESSION_NAME        96
 #define REPORTED_MAX        25
 #define DUMP_BLOCKS_MAX     256
@@ -201,14 +201,18 @@ static uint8_t classic_memory[DUMP_BLOCKS_MAX * DFC_MFC_BLOCK_LENGTH];
 // session sends it encrypted, and only the sector key recovers it. A wrong key
 // cannot hide here: the reply's parity and the reader's answer both depend on it.
 static void queue_classic_nonce(uint8_t command, uint8_t block, const TraceFrame* reply) {
-    if(reply->length != 4 || (command != 0x60 && command != 0x61)) return;
+    // Only these bits of a login matter to a card with loose opcodes.
+    if(classic.config.behavior.loose_opcodes && (command & 0xF0) == 0x60) command &= 0x65;
+    bool backdoor = classic.config.behavior.has_backdoor_key && (command & 0xFE) == 0x64;
+    if(reply->length != 4 || ((command & 0xFE) != 0x60 && !backdoor)) return;
     const DfcMfcConfig* config = &classic.config;
     uint8_t nonce[4];
     memcpy(nonce, reply->data, sizeof(nonce));
     if(classic.encrypted && block < config->block_count) {
         size_t trailer = block | (block < 128 ? 3u : 15u);
         const uint8_t* key =
-            config->memory + trailer * DFC_MFC_BLOCK_LENGTH + (command == 0x61 ? 10 : 0);
+            backdoor ? config->behavior.backdoor_key :
+                       config->memory + trailer * DFC_MFC_BLOCK_LENGTH + (command & 1 ? 10 : 0);
         DfcCrypto1 cipher;
         dfc_crypto1_init(&cipher, key);
         for(size_t i = 0; i < sizeof(nonce); i++)
@@ -226,6 +230,8 @@ static void queue_classic_nonce(uint8_t command, uint8_t block, const TraceFrame
         dfc_host_set_random_buffer(nonce, sizeof(nonce));
     }
 }
+
+static uint16_t classic_nested[18];
 
 static void start_classic(char* arguments) {
     char type[8], uid[16], atqa[8], sak[4], nonce[32];
@@ -266,9 +272,20 @@ static void start_classic(char* arguments) {
             config.behavior.refuses_with_5 = true;
         else if(strcmp(word, "gen1a") == 0)
             config.behavior.gen1a_backdoor = true;
-        else
+        else if(strcmp(word, "damage-ends-session") == 0)
+            config.behavior.damage_ends_session = true;
+        else if(strcmp(word, "loose-opcodes") == 0)
+            config.behavior.loose_opcodes = true;
+        else if(strcmp(word, "hidden-sectors") == 0)
+            config.hidden_sectors = true;
+        else if(strncmp(word, "backdoor-key=", 13) == 0) {
+            config.behavior.has_backdoor_key = true;
+            munit_assert_size(parse_hex(word + 13, config.behavior.backdoor_key, 6), ==, 6);
+        } else
             munit_errorf("unknown behaviour %s", word);
     }
+    if(config.hidden_sectors) config.block_count += 8;
+    memset(classic_nested, 0, sizeof(classic_nested));
     memset(classic_memory, 0, sizeof(classic_memory));
     munit_assert_true(dfc_mfc_init(&classic, &config));
 }
@@ -298,6 +315,8 @@ static void load_classic_blank(const char* block0) {
 
 static void load_classic_dump(const char* name) {
     size_t length = read_file(CLASSIC_ROOT, name, classic_memory, sizeof(classic_memory));
+    // Hidden sectors come from another file.
+    if(classic.config.hidden_sectors) return;
     // A 1K dump may include the two originality sectors.
     DfcMfcConfig config = classic.config;
     config.block_count = length / DFC_MFC_BLOCK_LENGTH;
@@ -317,10 +336,21 @@ static bool classic_entry(const char* word, char* arguments) {
         munit_assert_size(
             parse_hex(bytes + 1, classic_memory + block * DFC_MFC_BLOCK_LENGTH, 16), ==, 16);
         if(block == 0) memcpy(classic.config.identity.uid, classic_memory, 4);
+    } else if(strcmp(word, "nested") == 0) {
+        char* next = arguments;
+        for(size_t i = 0; *next; i++) {
+            munit_assert_size(i, <, 18);
+            classic_nested[i] = (uint16_t)strtoul(next, &next, 16);
+        }
+        classic.config.nested_seeds = classic_nested;
     } else if(strcmp(word, "expect") == 0) {
         static uint8_t dump[sizeof(classic_memory)];
         size_t length = read_file(CLASSIC_ROOT, arguments, dump, sizeof(dump));
-        munit_assert_size(length, ==, classic.config.block_count * DFC_MFC_BLOCK_LENGTH);
+        munit_assert_size(
+            length,
+            ==,
+            (classic.config.block_count - (classic.config.hidden_sectors ? 8 : 0)) *
+                DFC_MFC_BLOCK_LENGTH);
         munit_assert_memory_equal(length, classic_memory, dump);
     } else {
         return false;

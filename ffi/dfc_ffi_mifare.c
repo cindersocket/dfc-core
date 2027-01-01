@@ -30,13 +30,18 @@ _Static_assert(DFC_FFI_MIFARE_ULTRALIGHT_AES == DfcMifareUltralightAes, "type va
 _Static_assert(DFC_FFI_MIFARE_PLUS == DfcMifarePlus, "type values drifted");
 
 // The largest image: 256 blocks of 16 octets.
-#define IMAGE_MAX 4096
+#define IMAGE_MAX  4096
+// The most sectors: those of a 4K card.
+#define SECTOR_MAX 40
 
 struct DfcFfiMifare {
     DfcMifare card;
     DfcFfiRandomCallback random;
     void* random_context;
     size_t image_length;
+#if DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI
+    uint16_t nested_seeds[SECTOR_MAX];
+#endif
 #if DFC_ENABLE_ULTRALIGHT_FAMILY
     DfcMfuRecord ultralight_record;
 #endif
@@ -59,11 +64,16 @@ static size_t record_length(DfcMifareType type) {
 }
 
 #if DFC_ENABLE_CRYPTO1
-#define CLASSIC_BEHAVIOR                                                            \
+// What genuine silicon does, at level 1 of a Plus as well.
+#define CRYPTO1_BEHAVIOR                                                            \
     (DFC_FFI_MIFARE_WEAK_NONCE | DFC_FFI_MIFARE_STATIC_NONCE |                      \
      DFC_FFI_MIFARE_READABLE_KEY_B_HAS_ACCESS | DFC_FFI_MIFARE_CHALLENGE_PAST_END | \
-     DFC_FFI_MIFARE_SET_MOD_TYPE | DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN |            \
-     DFC_FFI_MIFARE_REFUSES_WITH_5 | DFC_FFI_MIFARE_GEN1A_BACKDOOR)
+     DFC_FFI_MIFARE_SET_MOD_TYPE | DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN)
+// What clones and magic cards add. None is known to pose as a Plus.
+#define CLASSIC_BEHAVIOR                                                                \
+    (CRYPTO1_BEHAVIOR | DFC_FFI_MIFARE_REFUSES_WITH_5 | DFC_FFI_MIFARE_GEN1A_BACKDOOR | \
+     DFC_FFI_MIFARE_DAMAGE_ENDS_SESSION | DFC_FFI_MIFARE_HAS_BACKDOOR_KEY |             \
+     DFC_FFI_MIFARE_HIDDEN_SECTORS | DFC_FFI_MIFARE_LOOSE_OPCODES)
 
 static bool classic_behavior(const DfcFfiMifareOptions* options, DfcMfcBehavior* behavior) {
     uint32_t flags = options->behavior;
@@ -82,12 +92,20 @@ static bool classic_behavior(const DfcFfiMifareOptions* options, DfcMfcBehavior*
         .set_mod_type = flags & DFC_FFI_MIFARE_SET_MOD_TYPE,
         .refuses_with_5 = flags & DFC_FFI_MIFARE_REFUSES_WITH_5,
         .gen1a_backdoor = flags & DFC_FFI_MIFARE_GEN1A_BACKDOOR,
+        .damage_ends_session = flags & DFC_FFI_MIFARE_DAMAGE_ENDS_SESSION,
+        .loose_opcodes = flags & DFC_FFI_MIFARE_LOOSE_OPCODES,
+        .has_backdoor_key = flags & DFC_FFI_MIFARE_HAS_BACKDOOR_KEY,
     };
+    memcpy(behavior->backdoor_key, options->backdoor_key, sizeof(behavior->backdoor_key));
     return true;
 }
 #endif
 
 #if DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI
+static size_t sector_count(size_t blocks) {
+    return blocks <= 128 ? blocks / 4 : 32 + (blocks - 128) / 16;
+}
+
 static bool open_classic(
     DfcFfiMifare* card,
     const DfcFfiMifareOptions* options,
@@ -99,7 +117,19 @@ static bool open_classic(
                                                       DfcMfc4K,
         .memory = card->image,
         .block_count = options->image_length / DFC_MFC_BLOCK_LENGTH,
+        .hidden_sectors = options->behavior & DFC_FFI_MIFARE_HIDDEN_SECTORS,
     };
+    if(options->nested_seed_count) {
+        if(!options->nested_seeds ||
+           options->nested_seed_count != sector_count(config.block_count) ||
+           options->nested_seed_count > SECTOR_MAX)
+            return false;
+        memcpy(
+            card->nested_seeds,
+            options->nested_seeds,
+            options->nested_seed_count * sizeof(card->nested_seeds[0]));
+        config.nested_seeds = card->nested_seeds;
+    }
     return options->image_length % DFC_MFC_BLOCK_LENGTH == 0 &&
            (options->behavior & ~(uint32_t)CLASSIC_BEHAVIOR) == 0 &&
            classic_behavior(options, &config.behavior) &&
@@ -185,10 +215,7 @@ _Static_assert(
     "Plus record layout drifted");
 _Static_assert(DFC_FFI_MIFARE_ATS_MAX == DFC_MFP_ATS_MAX, "ATS length drifted");
 
-// No magic card is known to pose as a Plus.
-#define PLUS_BEHAVIOR                                                                        \
-    ((CLASSIC_BEHAVIOR & ~(DFC_FFI_MIFARE_REFUSES_WITH_5 | DFC_FFI_MIFARE_GEN1A_BACKDOOR)) | \
-     DFC_FFI_MIFARE_HAS_LEVEL2)
+#define PLUS_BEHAVIOR (CRYPTO1_BEHAVIOR | DFC_FFI_MIFARE_HAS_LEVEL2)
 
 static bool open_plus(
     DfcFfiMifare* card,

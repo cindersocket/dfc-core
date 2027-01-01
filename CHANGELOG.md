@@ -10,6 +10,8 @@
   version in `dfc_ffi_mifare.h` with its own ABI number. `dfc_ffi.h` is
   unchanged.
 - Emulate the Gen 1a magic Classic, its backdoor and its flaws included.
+- Emulate the Fudan FM11RF08S: its backdoor key, hidden sectors, fixed nested
+  challenges and loose command decoder.
 - Replay the captured MIFARE sessions against the emulated cards, parity
   included, and add a fuzzer for them (`make -C tests fuzz-mifare`).
 - Update tiny-crypto-c to its v4.0.0 Flipper source package.

@@ -179,8 +179,27 @@ static MunitResult test_bad_options(const MunitParameter params[], void* data) {
             shapes[i].type == DFC_FFI_MIFARE_ULTRALIGHT_C ? 0x360 :
             ultralight                                    ? 0x60 :
             shapes[i].type == DFC_FFI_MIFARE_PLUS         ? 0xBF :
-                                                            0xC3F);
+            options.image_length == 72 * 16               ? 0xFC3F :
+                                                            0xBC3F);
     }
+    // Hidden sectors need the two extra ones, and seeds one for each sector.
+    static uint8_t extended[72 * 16];
+    static const uint16_t seeds[18] = {0x1234};
+    DfcFfiMifare* clone = NULL;
+    memcpy(extended, image, 64 * 16);
+    options = options_for(&shapes[1]);
+    options.image = extended;
+    options.image_length = sizeof(extended);
+    options.behavior = DFC_FFI_MIFARE_HIDDEN_SECTORS | DFC_FFI_MIFARE_HAS_BACKDOOR_KEY;
+    options.nested_seeds = seeds;
+    options.nested_seed_count = 18;
+    munit_assert_int32(dfc_ffi_mifare_create(&options, &clone), ==, DFC_FFI_OK);
+    dfc_ffi_mifare_free(clone);
+    options.nested_seed_count = 16;
+    refused(&options);
+    options.nested_seed_count = 18;
+    options.nested_seeds = NULL;
+    refused(&options);
     options = options_for(&shapes[6]);
     record[56] = 3;
     refused(&options);

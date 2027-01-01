@@ -1,0 +1,1256 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228230504.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[+] executing commands from file: raw-opcode-no-login.commands
+
+[usb|script] pm3 --> hf 14a raw -skc 0004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-00
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-00.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-01
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-01.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-02
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-02.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-03
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-03.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-04
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-04.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-05
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-05.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-06
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-06.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-07
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-07.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-08
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-08.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-09
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-09.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-0a
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-0a.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-0b
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-0b.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-0c
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-0c.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-0d
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-0d.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-0e
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-0e.trace`
+[usb|script] pm3 --> hf 14a raw -skc 0F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-0f
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-0f.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-10
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-10.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-11
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-11.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-12
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-12.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-13
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-13.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-14
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-14.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-15
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-15.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-16
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-16.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-17
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-17.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-18
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-18.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-19
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-19.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-1a
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-1a.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-1b
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-1b.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-1c
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-1c.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-1d
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-1d.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-1e
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-1e.trace`
+[usb|script] pm3 --> hf 14a raw -skc 1F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-1f
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-1f.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-20
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-20.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-21
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-21.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-22
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-22.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-23
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-23.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-24
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-24.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-25
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-25.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-26
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-26.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-27
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-27.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-28
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-28.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-29
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-29.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-2a
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-2a.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-2b
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-2b.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-2c
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-2c.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-2d
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-2d.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-2e
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-2e.trace`
+[usb|script] pm3 --> hf 14a raw -skc 2F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-2f
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-2f.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-30
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-30.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-31
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-31.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-32
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-32.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-33
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-33.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-34
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-34.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-35
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-35.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-36
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-36.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-37
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-37.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-38
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-38.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-39
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-39.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-3a
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-3a.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-3b
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-3b.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-3c
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-3c.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-3d
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-3d.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-3e
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-3e.trace`
+[usb|script] pm3 --> hf 14a raw -skc 3F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-3f
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-3f.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-40
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-40.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-41
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-41.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-42
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-42.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-43
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-43.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-44
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-44.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-45
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-45.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-46
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-46.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-47
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-47.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-48
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-48.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-49
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-49.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-4a
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-4a.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-4b
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-4b.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-4c
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-4c.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-4d
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-4d.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-4e
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-4e.trace`
+[usb|script] pm3 --> hf 14a raw -skc 4F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-4f
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-4f.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5004
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-50
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-50.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5104
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-51
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-51.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5204
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-52
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-52.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5304
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-53
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-53.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5404
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-54
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-54.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5504
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-55
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-55.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5604
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-56
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-56.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5704
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-57
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-57.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5804
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-58
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-58.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5904
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-59
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-59.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5A04
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-5a
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-5a.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5B04
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-5b
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-5b.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5C04
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-5c
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-5c.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5D04
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-5d
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-5d.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5E04
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-5e
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-5e.trace`
+[usb|script] pm3 --> hf 14a raw -skc 5F04
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-5f
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-5f.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6004
+[+] 2F D8 [ E0 F3 ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-60
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-60.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6104
+[+] C1 06 [ 9F DF ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-61
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-61.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6204
+[+] 82 0D [ 3E BF ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-62
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-62.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6304
+[+] 36 F8 [ FC BE ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-63
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-63.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6404
+[+] 6C F0 [ F9 7D ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-64
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-64.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6504
+[+] DF 77 [ 6D EF ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-65
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-65.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6604
+[+] 5F B0 [ C1 E7 ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-66
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-66.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6704
+[+] C1 06 [ 9F DF ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-67
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-67.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6804
+[+] 0B 36 [ F8 FC ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-68
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-68.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6904
+[+] C1 E7 [ F7 5D ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-69
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-69.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6A04
+[+] 83 38 [ 77 A8 ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-6a
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-6a.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6B04
+[+] BE 60 [ 83 CF ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-6b
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-6b.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6C04
+[+] E0 F3 [ FB AE ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-6c
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-6c.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6D04
+[+] 1B 7C [ 7E DF ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-6d
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-6d.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6E04
+[+] 17 6C [ F0 F9 ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-6e
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-6e.trace`
+[usb|script] pm3 --> hf 14a raw -skc 6F04
+[+] B0 C1 [ E7 F7 ]
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-6f
+[+] Saved 116 bytes to binary file `raw-opcode-no-login-6f.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-70
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-70.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-71
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-71.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-72
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-72.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-73
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-73.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-74
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-74.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-75
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-75.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-76
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-76.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-77
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-77.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-78
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-78.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-79
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-79.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-7a
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-7a.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-7b
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-7b.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-7c
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-7c.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-7d
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-7d.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-7e
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-7e.trace`
+[usb|script] pm3 --> hf 14a raw -skc 7F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-7f
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-7f.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-80
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-80.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-81
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-81.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-82
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-82.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-83
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-83.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-84
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-84.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-85
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-85.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-86
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-86.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-87
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-87.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-88
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-88.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-89
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-89.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-8a
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-8a.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-8b
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-8b.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-8c
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-8c.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-8d
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-8d.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-8e
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-8e.trace`
+[usb|script] pm3 --> hf 14a raw -skc 8F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-8f
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-8f.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-90
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-90.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-91
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-91.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-92
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-92.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-93
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-93.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-94
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-94.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-95
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-95.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-96
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-96.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-97
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-97.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-98
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-98.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-99
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-99.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9A04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-9a
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-9a.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9B04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-9b
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-9b.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9C04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-9c
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-9c.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9D04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-9d
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-9d.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9E04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-9e
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-9e.trace`
+[usb|script] pm3 --> hf 14a raw -skc 9F04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-9f
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-9f.trace`
+[usb|script] pm3 --> hf 14a raw -skc A004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-a0
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-a0.trace`
+[usb|script] pm3 --> hf 14a raw -skc A104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-a1
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-a1.trace`
+[usb|script] pm3 --> hf 14a raw -skc A204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-a2
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-a2.trace`
+[usb|script] pm3 --> hf 14a raw -skc A304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-a3
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-a3.trace`
+[usb|script] pm3 --> hf 14a raw -skc A404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-a4
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-a4.trace`
+[usb|script] pm3 --> hf 14a raw -skc A504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-a5
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-a5.trace`
+[usb|script] pm3 --> hf 14a raw -skc A604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-a6
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-a6.trace`
+[usb|script] pm3 --> hf 14a raw -skc A704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-a7
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-a7.trace`
+[usb|script] pm3 --> hf 14a raw -skc A804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-a8
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-a8.trace`
+[usb|script] pm3 --> hf 14a raw -skc A904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-a9
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-a9.trace`
+[usb|script] pm3 --> hf 14a raw -skc AA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-aa
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-aa.trace`
+[usb|script] pm3 --> hf 14a raw -skc AB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ab
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-ab.trace`
+[usb|script] pm3 --> hf 14a raw -skc AC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ac
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-ac.trace`
+[usb|script] pm3 --> hf 14a raw -skc AD04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ad
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-ad.trace`
+[usb|script] pm3 --> hf 14a raw -skc AE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ae
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-ae.trace`
+[usb|script] pm3 --> hf 14a raw -skc AF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-af
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-af.trace`
+[usb|script] pm3 --> hf 14a raw -skc B004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-b0
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-b0.trace`
+[usb|script] pm3 --> hf 14a raw -skc B104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-b1
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-b1.trace`
+[usb|script] pm3 --> hf 14a raw -skc B204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-b2
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-b2.trace`
+[usb|script] pm3 --> hf 14a raw -skc B304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-b3
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-b3.trace`
+[usb|script] pm3 --> hf 14a raw -skc B404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-b4
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-b4.trace`
+[usb|script] pm3 --> hf 14a raw -skc B504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-b5
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-b5.trace`
+[usb|script] pm3 --> hf 14a raw -skc B604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-b6
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-b6.trace`
+[usb|script] pm3 --> hf 14a raw -skc B704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-b7
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-b7.trace`
+[usb|script] pm3 --> hf 14a raw -skc B804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-b8
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-b8.trace`
+[usb|script] pm3 --> hf 14a raw -skc B904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-b9
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-b9.trace`
+[usb|script] pm3 --> hf 14a raw -skc BA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ba
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-ba.trace`
+[usb|script] pm3 --> hf 14a raw -skc BB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-bb
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-bb.trace`
+[usb|script] pm3 --> hf 14a raw -skc BC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-bc
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-bc.trace`
+[usb|script] pm3 --> hf 14a raw -skc BD04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-bd
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-bd.trace`
+[usb|script] pm3 --> hf 14a raw -skc BE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-be
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-be.trace`
+[usb|script] pm3 --> hf 14a raw -skc BF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-bf
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-bf.trace`
+[usb|script] pm3 --> hf 14a raw -skc C004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-c0
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-c0.trace`
+[usb|script] pm3 --> hf 14a raw -skc C104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-c1
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-c1.trace`
+[usb|script] pm3 --> hf 14a raw -skc C204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-c2
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-c2.trace`
+[usb|script] pm3 --> hf 14a raw -skc C304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-c3
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-c3.trace`
+[usb|script] pm3 --> hf 14a raw -skc C404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-c4
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-c4.trace`
+[usb|script] pm3 --> hf 14a raw -skc C504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-c5
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-c5.trace`
+[usb|script] pm3 --> hf 14a raw -skc C604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-c6
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-c6.trace`
+[usb|script] pm3 --> hf 14a raw -skc C704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-c7
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-c7.trace`
+[usb|script] pm3 --> hf 14a raw -skc C804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-c8
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-c8.trace`
+[usb|script] pm3 --> hf 14a raw -skc C904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-c9
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-c9.trace`
+[usb|script] pm3 --> hf 14a raw -skc CA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ca
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-ca.trace`
+[usb|script] pm3 --> hf 14a raw -skc CB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-cb
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-cb.trace`
+[usb|script] pm3 --> hf 14a raw -skc CC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-cc
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-cc.trace`
+[usb|script] pm3 --> hf 14a raw -skc CD04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-cd
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-cd.trace`
+[usb|script] pm3 --> hf 14a raw -skc CE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ce
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-ce.trace`
+[usb|script] pm3 --> hf 14a raw -skc CF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-cf
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-cf.trace`
+[usb|script] pm3 --> hf 14a raw -skc D004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-d0
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-d0.trace`
+[usb|script] pm3 --> hf 14a raw -skc D104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-d1
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-d1.trace`
+[usb|script] pm3 --> hf 14a raw -skc D204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-d2
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-d2.trace`
+[usb|script] pm3 --> hf 14a raw -skc D304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-d3
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-d3.trace`
+[usb|script] pm3 --> hf 14a raw -skc D404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-d4
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-d4.trace`
+[usb|script] pm3 --> hf 14a raw -skc D504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-d5
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-d5.trace`
+[usb|script] pm3 --> hf 14a raw -skc D604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-d6
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-d6.trace`
+[usb|script] pm3 --> hf 14a raw -skc D704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-d7
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-d7.trace`
+[usb|script] pm3 --> hf 14a raw -skc D804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-d8
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-d8.trace`
+[usb|script] pm3 --> hf 14a raw -skc D904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-d9
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-d9.trace`
+[usb|script] pm3 --> hf 14a raw -skc DA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-da
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-da.trace`
+[usb|script] pm3 --> hf 14a raw -skc DB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-db
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-db.trace`
+[usb|script] pm3 --> hf 14a raw -skc DC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-dc
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-dc.trace`
+[usb|script] pm3 --> hf 14a raw -skc DD04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-dd
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-dd.trace`
+[usb|script] pm3 --> hf 14a raw -skc DE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-de
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-de.trace`
+[usb|script] pm3 --> hf 14a raw -skc DF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-df
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-df.trace`
+[usb|script] pm3 --> hf 14a raw -skc E004
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-e0
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-e0.trace`
+[usb|script] pm3 --> hf 14a raw -skc E104
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-e1
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-e1.trace`
+[usb|script] pm3 --> hf 14a raw -skc E204
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-e2
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-e2.trace`
+[usb|script] pm3 --> hf 14a raw -skc E304
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-e3
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-e3.trace`
+[usb|script] pm3 --> hf 14a raw -skc E404
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-e4
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-e4.trace`
+[usb|script] pm3 --> hf 14a raw -skc E504
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-e5
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-e5.trace`
+[usb|script] pm3 --> hf 14a raw -skc E604
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-e6
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-e6.trace`
+[usb|script] pm3 --> hf 14a raw -skc E704
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-e7
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-e7.trace`
+[usb|script] pm3 --> hf 14a raw -skc E804
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-e8
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-e8.trace`
+[usb|script] pm3 --> hf 14a raw -skc E904
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-e9
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-e9.trace`
+[usb|script] pm3 --> hf 14a raw -skc EA04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ea
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-ea.trace`
+[usb|script] pm3 --> hf 14a raw -skc EB04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-eb
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-eb.trace`
+[usb|script] pm3 --> hf 14a raw -skc EC04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ec
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-ec.trace`
+[usb|script] pm3 --> hf 14a raw -skc ED04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ed
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-ed.trace`
+[usb|script] pm3 --> hf 14a raw -skc EE04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ee
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-ee.trace`
+[usb|script] pm3 --> hf 14a raw -skc EF04
+[+] 04 
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ef
+[+] Saved 113 bytes to binary file `raw-opcode-no-login-ef.trace`
+[usb|script] pm3 --> hf 14a raw -skc F004
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-f0
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-f0.trace`
+[usb|script] pm3 --> hf 14a raw -skc F104
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-f1
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-f1.trace`
+[usb|script] pm3 --> hf 14a raw -skc F204
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-f2
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-f2.trace`
+[usb|script] pm3 --> hf 14a raw -skc F304
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-f3
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-f3.trace`
+[usb|script] pm3 --> hf 14a raw -skc F404
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-f4
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-f4.trace`
+[usb|script] pm3 --> hf 14a raw -skc F504
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-f5
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-f5.trace`
+[usb|script] pm3 --> hf 14a raw -skc F604
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-f6
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-f6.trace`
+[usb|script] pm3 --> hf 14a raw -skc F704
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-f7
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-f7.trace`
+[usb|script] pm3 --> hf 14a raw -skc F804
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-f8
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-f8.trace`
+[usb|script] pm3 --> hf 14a raw -skc F904
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-f9
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-f9.trace`
+[usb|script] pm3 --> hf 14a raw -skc FA04
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-fa
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-fa.trace`
+[usb|script] pm3 --> hf 14a raw -skc FB04
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-fb
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-fb.trace`
+[usb|script] pm3 --> hf 14a raw -skc FC04
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-fc
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-fc.trace`
+[usb|script] pm3 --> hf 14a raw -skc FD04
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-fd
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-fd.trace`
+[usb|script] pm3 --> hf 14a raw -skc FE04
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-fe
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-fe.trace`
+[usb|script] pm3 --> hf 14a raw -skc FF04
+[usb|script] pm3 --> hf 14a raw -c 3004
+[usb|script] pm3 --> trace save -f raw-opcode-no-login-ff
+[+] Saved 103 bytes to binary file `raw-opcode-no-login-ff.trace`
