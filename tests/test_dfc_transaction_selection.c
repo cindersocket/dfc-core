@@ -1760,10 +1760,91 @@ static MunitResult
     fixture_close(&fixture);
     return MUNIT_OK;
 }
+
+static void send_ignoring_reply(SelectionFixture* fixture, const uint8_t* command, size_t length) {
+    uint8_t response[64];
+    size_t response_len = 0;
+    (void)dfc_virtual_picc_iso_dep_exchange(
+        fixture->session, command, length, response, sizeof(response), &response_len);
+}
+
+// The timer runs from the selection. Commands do not restart it, and a new selection does.
+static MunitResult
+    test_timer_runs_from_the_selection(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static const uint8_t get_version[] = {0x90, 0x60, 0, 0, 0};
+    const uint8_t select[] = {
+        0x90, DFC_CMD_SELECT_APPLICATION, 0, 0, 3, App0Aid[0], App0Aid[1], App0Aid[2], 0};
+    for(unsigned round = 0; round < 3; round++) {
+        SelectionFixture fixture;
+        fixture_open(&fixture);
+        DfcApplication* app = dfc_credential_get_application(&fixture.credential, 0);
+        app->has_capability_data = true;
+        app->capability_data[DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] =
+            DFC_TRANSACTION_TIMER_SHORT;
+        send_ignoring_reply(&fixture, select, sizeof(select));
+        munit_assert_int(
+            dfc_virtual_picc_advance_time(fixture.session, 999), ==, DfcVirtualPiccStatusOk);
+        munit_assert_true(fixture.session->activated);
+        if(round == 1) send_ignoring_reply(&fixture, get_version, sizeof(get_version));
+        if(round == 2) send_ignoring_reply(&fixture, select, sizeof(select));
+        munit_assert_int(
+            dfc_virtual_picc_advance_time(fixture.session, round == 2 ? 999 : 1),
+            ==,
+            DfcVirtualPiccStatusOk);
+        munit_assert_int(fixture.session->activated, ==, round == 2);
+        fixture_close(&fixture);
+    }
+    return MUNIT_OK;
+}
+
+// An application selected by the field alone waits for a whole command that is no selection.
+static MunitResult
+    test_implicit_timer_ignores_selections(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static const struct {
+        uint8_t length;
+        uint8_t command[8];
+    } cases[] = {
+        {4, {0x00, DFC_ISO7816_INS_SELECT, 0, 0}},
+        {7, {0x00, DFC_ISO7816_INS_SELECT, 4, 0, 2, 0xAB, 0xCD}},
+        // A file that is not there leaves the application selected.
+        {7, {0x00, DFC_ISO7816_INS_SELECT, 2, 0, 2, 0xAB, 0xCD}},
+        {4, {0x90, 0x60, 0, 0}},
+        {2, {0x90, 0x60}},
+    };
+    for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        SelectionFixture fixture;
+        fixture_open(&fixture);
+        arm_implicit_timer(&fixture);
+        send_ignoring_reply(&fixture, cases[i].command, cases[i].length);
+        munit_assert_false(fixture.session->emulator->transaction_timer_started);
+        munit_assert_int(
+            dfc_virtual_picc_advance_time(fixture.session, 5000), ==, DfcVirtualPiccStatusOk);
+        munit_assert_true(fixture.session->activated);
+        fixture_close(&fixture);
+    }
+    return MUNIT_OK;
+}
+
 static char* finish_values[] = {"commit", "abort", "invalid", NULL};
 static MunitParameterEnum finish_params[] = {{"finish", finish_values}, {NULL, NULL}};
 
 static MunitTest tests[] = {
+    {"/timer-runs-from-the-selection",
+     test_timer_runs_from_the_selection,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/implicit-timer-ignores-selections",
+     test_implicit_timer_ignores_selections,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/iso-update-publishes-complete-transaction",
      test_iso_update_publishes_complete_transaction,
      NULL,

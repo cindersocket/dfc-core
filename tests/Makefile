@@ -9,8 +9,7 @@
 #   make test CC=clang SANITIZE=memory         under MSan (clang, Linux only)
 #   make test RELEASE=1 optimised with NDEBUG, as a shipped library is built
 #
-# Executable names do not encode the sanitizer, so run make clean
-# between configurations.
+# Every binary is rebuilt when a header, this file or the flags change.
 #
 CORE  := ../src
 PORT  := ../port
@@ -161,7 +160,7 @@ LARGE_SNAPSHOT_TEST := test_dfc_transaction_snapshot_large
 REDUCED_TESTS := $(REDUCED_PROFILE_TEST) $(REDUCED_READER_TEST) $(REDUCED_FORMAT_TEST) \
 	$(REDUCED_TEARDOWN_TEST) $(LARGE_SNAPSHOT_TEST) test_dfc_ffi test_dfc_ffi_mifare
 
-TESTS += test_dfc_ev2_capabilities test_dfc_static_signature
+TESTS += test_dfc_ev2_capabilities test_dfc_static_signature test_dfc_command_refusals
 
 # MIFARE cards are off by default, so only their own suites turn them on.
 MIFARE_TESTS := test_dfc_gen4 test_dfc_mfc test_dfc_mfp test_dfc_mfu test_dfc_mifare_file test_dfc_mifare_replay test_dfc_type_a
@@ -211,10 +210,25 @@ FUZZ_FLAGS := -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer -g -O1
 	check-secure-messaging-policy check-ffi-export-inventory \
 	check-ffi-layout-registry fuzz fuzz-mifare clean
 
+# Headers and flags count as inputs. Without them a binary from another configuration,
+# or from before a header changed, would pass for a current one.
+BINARIES := $(TESTS) $(REDUCED_TESTS) $(TOOLS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) \
+	$(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) \
+	$(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(CONFORMANCE_RUNNER) \
+	$(CONFORMANCE_COVERAGE_RUNNER) $(CONFORMANCE_FULL_CAPACITY_RUNNER) \
+	$(CONFORMANCE_PROFILE_RUNNERS) $(CONFORMANCE_RUNNER)_full_ev2 \
+	test_dfc_static_signature_ev2 test_dfc_der_no_iso \
+	$(FUZZ_DIR)/fuzz_dfc_codecs $(FUZZ_DIR)/fuzz_dfc_mifare
+HEADERS := $(wildcard *.h munit/*.h $(CORE)/*.h $(CORE)/*.inc $(PORT)/*.h $(HOST)/*.h \
+	../ffi/*.h ../ffi/*.inc ../port/ffi/*.h $(TINY_CRYPTO_DIR)/src/*.h)
+BUILD_FLAGS := $(CC) $(CFLAGS) $(LDFLAGS)
+$(shell printf '%s\n' '$(BUILD_FLAGS)' | cmp -s - .build-flags || printf '%s\n' '$(BUILD_FLAGS)' > .build-flags)
+$(BINARIES): $(HEADERS) Makefile .build-flags
+
 # One pattern rule serves every suite: each links the whole core, so a suite
 # cannot pass by omitting the translation unit it should have exercised.
 $(TESTS): %: %.c dfc_virtual_picc_test_helpers.c $(COMMON)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 # Suites that drive the reader against the virtual card share one fixture.
 $(READER_LINK_TESTS): dfc_reader_test_link.c
@@ -225,10 +239,10 @@ test_dfc_decode_failure_atomicity: CFLAGS += -I../ffi
 
 test_cmac_failures: test_cmac_failures.c $(CORE)/aes_cmac.c $(CORE)/des_cmac.c \
 		$(CORE)/dfc_an10922.c $(CRYPTO_SRC) munit/munit.c
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test_des_chain_failures: test_des_chain_failures.c $(CORE)/dfc_crypto_des_chain.c munit/munit.c
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 FAULT_CORE_SRC := $(filter-out $(CORE)/dfc_crypto.c,$(CORE_SRC))
 
@@ -238,23 +252,23 @@ test_secure_messaging_failures: CFLAGS += -DDFC_CMAC_TEST_BLOCK_HOOKS=1
 test_secure_messaging_failures: test_secure_messaging_failures.c \
 		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(CRYPTO_SRC) \
 		$(HOST)/dfc_bytebuf_host.c munit/munit.c
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test_dfc_auth_backend_failures: CFLAGS += -DDFC_CMAC_TEST_BLOCK_HOOKS=1
 test_dfc_auth_backend_failures: test_dfc_auth_backend_failures.c auth_fault_test_support.c \
 		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(CRYPTO_SRC) \
 		$(HOST)/dfc_bytebuf_host.c munit/munit.c
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test_dfc_sdm_failures: CFLAGS += -DDFC_CMAC_TEST_BLOCK_HOOKS=1
 test_dfc_sdm_failures: test_dfc_sdm_failures.c auth_fault_test_support.c \
 		dfc_virtual_picc_test_helpers.c $(FAULT_CORE_SRC) $(CRYPTO_SRC) \
 		$(HOST)/dfc_bytebuf_host.c munit/munit.c
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test_dfc_ev2_response_atomicity: test_dfc_ev2_response_atomicity.c \
 		$(CORE)/dfc_ev2.c $(CORE)/dfc_ev2_command.c $(CORE)/dfc_emulator_access.c munit/munit.c
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test_dfc_roll_key_set_wipe: test_dfc_roll_key_set_wipe.c $(CORE)/dfc_credential.c \
 		$(CORE)/dfc_base.c $(CORE)/dfc_common.c $(CORE)/aes_cmac.c $(CORE)/dfc_crypto.c \
@@ -271,35 +285,35 @@ test_dfc_ffi_reduced_profile: test_dfc_ffi_reduced_profile.c $(CORE_SRC) \
 	$(CC) $(CFLAGS) -I../ffi -I../port/ffi \
 		-DDFC_BUILD_ROLE=DFC_ROLE_TARGET \
 		-DDFC_BUILD_PROFILE=DFC_PROFILE_MINIMAL_EV1 -DDFC_ENABLE_FFI=1 \
-		-o $@ $^ $(LDFLAGS)
+		-o $@ $(filter %.c,$^) $(LDFLAGS)
 
 # CMake builds this one against the shared library as well.
 test_dfc_ffi: test_dfc_ffi.c $(CORE_SRC) $(FFI_SRC) \
 		../port/ffi/dfc_port_ffi.c ../port/host/dfc_bytebuf_host.c $(CRYPTO_SRC)
 	$(CC) $(CFLAGS) -DDFC_ENABLE_FFI=1 -DDFC_FFI_TEST_SYSTEM_RANDOM=1 -I../ffi -I../port/ffi \
-		-o $@ $^ $(LDFLAGS)
+		-o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test_dfc_ffi_mifare: test_dfc_ffi_mifare.c $(CORE_SRC) $(FFI_SRC) \
 		../port/ffi/dfc_port_ffi.c ../port/host/dfc_bytebuf_host.c $(CRYPTO_SRC) munit/munit.c
 	$(CC) $(CFLAGS) $(MIFARE_FLAGS) -DDFC_ENABLE_FFI=1 -I../ffi -I../port/ffi \
-		-o $@ $^ $(LDFLAGS)
+		-o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test_dfc_reader_reduced_command: test_dfc_reader_reduced_command.c $(COMMON)
-	$(CC) $(CFLAGS) -DDFC_READER_MAX_COMMAND=16 -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -DDFC_READER_MAX_COMMAND=16 -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test_dfc_format_picc_reduced: test_dfc_format_picc.c dfc_virtual_picc_test_helpers.c $(COMMON)
-	$(CC) $(CFLAGS) -DDFC_BUILD_PROFILE=DFC_PROFILE_FULL_EV1 -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -DDFC_BUILD_PROFILE=DFC_PROFILE_FULL_EV1 -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test_dfc_teardown_no_iso: test_dfc_teardown.c dfc_virtual_picc_test_helpers.c $(COMMON)
-	$(CC) $(CFLAGS) -DDFC_ENABLE_ISO7816_AUTH=0 -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -DDFC_ENABLE_ISO7816_AUTH=0 -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test_dfc_transaction_snapshot_large: test_dfc_transaction_snapshot.c \
 		dfc_virtual_picc_test_helpers.c $(COMMON)
 	$(CC) $(CFLAGS) -DDFC_FILE_POOL_SIZE=65536 -DDFC_MAX_FILE_DATA=8192 \
-		-DDFC_EMULATOR_CHAIN_BUFFER_SIZE=2080 -o $@ $^ $(LDFLAGS)
+		-DDFC_EMULATOR_CHAIN_BUFFER_SIZE=2080 -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 $(TOOLS): %: %.c $(COMMON)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test: check-common-runtime check-constant-time-auth check-command-modules check-command-registry check-teardown-wipes check-virtual-picc-staging check-iso-dep-block-numbers check-jni-wipes check-jni-result-buffers check-jni-export-inventory check-virtual-picc-auth-cleanup check-credential-passes check-snapshot-secret-policy check-decoder-registry check-random-failure-registry check-secure-messaging-policy check-ffi-export-inventory check-ffi-layout-registry check-cipher-profile-matrix vectors check-replay-plans check-mifare-vectors vector-parser-regressions vector-profiles $(TESTS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) $(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) $(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(REDUCED_TESTS) $(TOOLS) profile-builds role-builds ffi-role-builds codecs-disabled-link test-ev2-profile test-auth-profile
 	@for t in $(TESTS); do echo "=== $$t ==="; ./$$t || exit 1; done
@@ -318,22 +332,22 @@ check-cipher-profile-matrix:
 	fi
 
 $(CONFORMANCE_RUNNER): test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 # Coverage uses the full feature and capacity profile, including proximity
 # checking and the physical 4 KB boundary captures.
 $(CONFORMANCE_COVERAGE_RUNNER): test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)
 	$(CC) $(CFLAGS) -DDFC_BUILD_PROFILE=DFC_PROFILE_FULL_EV3 \
-		-DDFC_MAX_APPS=254 -DDFC_MAX_FILES=512 -o $@ $^ $(LDFLAGS)
+		-DDFC_MAX_APPS=254 -DDFC_MAX_FILES=512 -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 $(CONFORMANCE_FULL_CAPACITY_RUNNER): test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)
 	$(CC) $(CFLAGS) -DDFC_BUILD_PROFILE=DFC_PROFILE_FULL_EV3 \
 		-DDFC_MAX_APPS=254 -DDFC_MAX_FILES=512 \
-		-o $@ $^ $(LDFLAGS)
+		-o $@ $(filter %.c,$^) $(LDFLAGS)
 
 $(CONFORMANCE_RUNNER)_%: test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)
 	$(CC) $(CFLAGS) -DDFC_BUILD_PROFILE=DFC_PROFILE_$(shell echo $* | tr a-z A-Z) \
-		-o $@ $^ $(LDFLAGS)
+		-o $@ $(filter %.c,$^) $(LDFLAGS)
 
 DFC_EXTENDED_CAPACITY_VECTORS := \
 	vectors/desfire/v7/hardware/hardware_physical_ev2_4k_application_memory_boundary.vec \
@@ -380,6 +394,7 @@ check-mifare-vectors:
 	python3 -B check_ultralight_c_captures.py
 	python3 -B check_ultralight_ev1_captures.py
 	python3 -B check_ultralight_aes_captures.py
+	python3 -B check_ultralight_aes_originality.py
 	python3 -B check_gen4_captures.py
 
 check-replay-plans: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
@@ -459,13 +474,13 @@ check-ffi-layout-registry:
 	python3 test_ffi_generator.py
 
 test_dfc_static_signature_ev2: test_dfc_static_signature.c dfc_virtual_picc_test_helpers.c $(COMMON)
-	$(CC) $(CFLAGS) -DDFC_BUILD_PROFILE=DFC_PROFILE_FULL_EV2 -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -DDFC_BUILD_PROFILE=DFC_PROFILE_FULL_EV2 -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test-ev2-profile: test_dfc_static_signature_ev2
 	./test_dfc_static_signature_ev2
 
 test_dfc_der_no_iso: test_dfc_der.c dfc_virtual_picc_test_helpers.c $(COMMON)
-	$(CC) $(CFLAGS) -DDFC_ENABLE_ISO7816_AUTH=0 -o $@ $^ $(LDFLAGS)
+	$(CC) $(CFLAGS) -DDFC_ENABLE_ISO7816_AUTH=0 -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test-auth-profile: test_dfc_der_no_iso
 	./test_dfc_der_no_iso /dfc_der/model-validation
@@ -490,16 +505,17 @@ coverage-instrumented: $(COVERAGE_TESTS) $(CONFORMANCE_COVERAGE_RUNNER) $(CONFOR
 
 $(FUZZ_DIR)/fuzz_dfc_codecs: fuzz_dfc_codecs.c $(CORE_SRC) $(HOST_SRC) $(CRYPTO_SRC)
 	mkdir -p $(FUZZ_DIR)
-	$(CC) $(CFLAGS) $(MIFARE_FLAGS) $(FUZZ_FLAGS) -o $@ $^ $(LDFLAGS) \
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) $(FUZZ_FLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS) \
 		-fsanitize=fuzzer,address,undefined
 
 $(FUZZ_DIR)/fuzz_dfc_mifare: fuzz_dfc_mifare.c $(CORE_SRC) $(HOST_SRC) $(CRYPTO_SRC)
 	mkdir -p $(FUZZ_DIR)
-	$(CC) $(CFLAGS) $(MIFARE_FLAGS) $(FUZZ_FLAGS) -o $@ $^ $(LDFLAGS) \
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) $(FUZZ_FLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS) \
 		-fsanitize=fuzzer,address,undefined
 
 fuzz-mifare: $(FUZZ_DIR)/fuzz_dfc_mifare
 	mkdir -p $(FUZZ_DIR)/mifare-corpus $(FUZZ_DIR)/artifacts
+	python3 make_mifare_fuzz_corpus.py $(FUZZ_DIR)/mifare-corpus
 	$(FUZZ_DIR)/fuzz_dfc_mifare $(FUZZ_DIR)/mifare-corpus \
 		-max_total_time=$(FUZZ_TIME) -timeout=5 -artifact_prefix=$(FUZZ_DIR)/artifacts/
 
@@ -564,8 +580,8 @@ codecs-disabled-link:
 	done; \
 	$(CC) $(CFLAGS) $$flags -o $(CODECLESS_DIR)/smoke dfc_role_smoke.c \
 		$(CODECLESS_DIR)/*.o $(HOST_SRC) $(CRYPTO_SRC) $(LDFLAGS) || exit 1; \
-	./$(CODECLESS_DIR)/smoke; \
+	./$(CODECLESS_DIR)/smoke || exit 1; \
 	echo "  target, no codecs ok"
 
 clean:
-	rm -rf $(TESTS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) $(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) $(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(REDUCED_TESTS) $(TOOLS) $(CONFORMANCE_RUNNER) $(CONFORMANCE_COVERAGE_RUNNER) $(CONFORMANCE_PROFILE_RUNNERS) $(CONFORMANCE_FULL_CAPACITY_RUNNER) test_dfc_static_signature_ev2 test_dfc_der_no_iso *.dSYM $(ROLE_DIR)
+	rm -rf .build-flags $(TESTS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) $(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) $(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(REDUCED_TESTS) $(TOOLS) $(CONFORMANCE_RUNNER) $(CONFORMANCE_COVERAGE_RUNNER) $(CONFORMANCE_PROFILE_RUNNERS) $(CONFORMANCE_FULL_CAPACITY_RUNNER) test_dfc_static_signature_ev2 test_dfc_der_no_iso *.dSYM $(ROLE_DIR)

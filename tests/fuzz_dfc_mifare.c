@@ -1,11 +1,25 @@
 // libFuzzer target for the MIFARE cards. The input picks a card, fills its memory
-// and then supplies frames. Sanitizers do the checking. The UID must survive.
+// and then supplies frames. Sanitizers do the checking. Afterwards a card with a fixed
+// UID must still be found under it.
 
 #include "dfc_mifare.h"
 #include "dfc_port_host.h"
 
 #include <stdlib.h>
 #include <string.h>
+
+// Straight to the selected state, which an input would rarely find.
+static bool select_card(DfcMifare* card) {
+    static const uint8_t first[] = {0x93, 0x70, 0x88, 4, 1, 2, 0x8F},
+                         second[] = {0x95, 0x70, 3, 4, 5, 6, 4};
+    DfcTypeAFrame request = {.data = {0x52}, .bits = 7}, reply;
+    dfc_mifare_exchange(card, &request, &reply);
+    dfc_type_a_reply(&request, first, sizeof(first), true);
+    dfc_mifare_exchange(card, &request, &reply);
+    dfc_type_a_reply(&request, second, sizeof(second), true);
+    dfc_mifare_exchange(card, &request, &reply);
+    return reply.bits != 0;
+}
 
 typedef struct {
     const uint8_t* data;
@@ -94,8 +108,6 @@ int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     }
     if(!ready) abort();
 
-    static const uint8_t first[] = {0x93, 0x70, 0x88, 4, 1, 2, 0x8F},
-                         second[] = {0x95, 0x70, 3, 4, 5, 6, 4};
     DfcTypeAFrame request, reply;
     while(input.left) {
         uint8_t control = next(&input);
@@ -104,13 +116,7 @@ int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
             continue;
         }
         if(control == 0xFE) {
-            // Straight to the selected state, which an input would rarely find.
-            request = (DfcTypeAFrame){.data = {0x52}, .bits = 7};
-            dfc_mifare_exchange(&card, &request, &reply);
-            dfc_type_a_reply(&request, first, sizeof(first), true);
-            dfc_mifare_exchange(&card, &request, &reply);
-            dfc_type_a_reply(&request, second, sizeof(second), true);
-            dfc_mifare_exchange(&card, &request, &reply);
+            (void)select_card(&card);
             continue;
         }
         uint8_t body[DFC_TYPE_A_FRAME_MAX];
@@ -122,5 +128,8 @@ int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
         dfc_mifare_exchange(&card, &request, &reply);
         if(reply.bits > DFC_TYPE_A_FRAME_MAX * 8) abort();
     }
+    // The Ultralight AES can be told to use random UIDs, and the magic card any other.
+    dfc_mifare_field_off(&card);
+    if(choice % 11 != 6 && choice % 11 != 10 && !select_card(&card)) abort();
     return 0;
 }

@@ -1,5 +1,6 @@
 // SetConfiguration option tests under a legacy PICC-master full-mode session.
 #include "dfc_virtual_picc_test_helpers.h"
+#include "dfc_emulator_i.h"
 
 // Build a wrapped SetConfiguration APDU: 90 5C 00 00 Lc <option> <E(data)> 00.
 // The option byte is plaintext; the data is enciphered under the session key.
@@ -212,7 +213,37 @@ static MunitResult test_set_config_sm_disable_key_type(const MunitParameter para
     return MUNIT_OK;
 }
 
+// A default key that does not decrypt ends the login and changes nothing.
+static MunitResult test_set_config_default_key(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const uint8_t key[DFC_DEFAULT_KEY_LENGTH] = {1, 2, 3, 4, 5};
+    static const uint8_t none[DFC_DEFAULT_KEY_LENGTH] = {0};
+    for(unsigned damaged = 0; damaged < 2; damaged++) {
+        DfcCredential credential;
+        DfcVirtualPiccSession* session;
+        uint8_t sk[DFC_MAX_KEY_LEN];
+        size_t sk_len = 0;
+        setup_picc_session(&credential, &session, DFC_KEY_TYPE_DES_2K3DES | 1, sk, &sk_len);
+        uint8_t response[64];
+        size_t response_len = 0;
+        uint8_t cmd[64];
+        size_t cmd_len = build_set_config(sk, sk_len, 0x01, key, sizeof(key), cmd);
+        if(damaged) cmd[cmd_len - 2] ^= 1;
+        (void)dfc_virtual_picc_iso_dep_exchange(
+            session, cmd, cmd_len, response, sizeof(response), &response_len);
+        munit_assert_size(response_len, ==, 2);
+        munit_assert_uint8(response[1], ==, damaged ? DFC_STATUS_INTEGRITY_ERROR : DFC_STATUS_OK);
+        munit_assert_memory_equal(sizeof(key), credential.picc_default_key, damaged ? none : key);
+        munit_assert_int(
+            dfc_emulator_native_authentication_active(session->emulator), ==, !damaged);
+        dfc_virtual_picc_session_free(session);
+    }
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/default-key", test_set_config_default_key, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/sak", test_set_config_sak, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/atqa", test_set_config_atqa, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/ats-validation", test_set_config_ats_validation, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

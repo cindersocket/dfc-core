@@ -60,8 +60,15 @@ fn main() {
         "cargo:rerun-if-changed={}",
         root.join("CMakeLists.txt").display()
     );
-    for directory in ["src", "ffi", "port"] {
+    println!(
+        "cargo:rerun-if-changed={}",
+        root.join("tiny-crypto-c.rev").display()
+    );
+    for directory in ["src", "ffi", "port", "cmake"] {
         rerun_for_tree(&root.join(directory));
+    }
+    for variable in ["DFC_TINY_CRYPTO_DIR", "DFC_LIB_DIR", "DFC_STATIC"] {
+        println!("cargo:rerun-if-env-changed={variable}");
     }
     let bridge_header = if role == "target" {
         "ffi/dfc_target_ffi.h"

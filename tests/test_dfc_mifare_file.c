@@ -472,6 +472,33 @@ static MunitResult test_small_storage(const MunitParameter params[], void* data)
     return MUNIT_OK;
 }
 
+// A DESFire card is not malformed, only not for this reader. Neither is an older file.
+static MunitResult test_text_for_others(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const char* const heads[] = {
+        "Filetype: DFC Credential\nVersion: 8\nCard Generation: EV3\n",
+        "Filetype: DFC Credential\nVersion: 7\nCard Type: MIFARE Classic 1K\n",
+    };
+    DfcMifareFile decoded;
+    for(size_t i = 0; i < sizeof(heads) / sizeof(heads[0]); i++) {
+        const size_t length = strlen(heads[i]);
+        munit_assert_int(
+            dfc_mifare_text_parse(&decoded, heads[i], length, storage, sizeof(storage), NULL),
+            ==,
+            DfcTextUnsupported);
+        munit_assert_int(
+            dfc_mifare_text_parse(&decoded, heads[i], length, NULL, 0, NULL),
+            ==,
+            DfcTextMalformed);
+    }
+    munit_assert_int(
+        dfc_mifare_text_parse(&decoded, NULL, 0, storage, sizeof(storage), NULL),
+        ==,
+        DfcTextMalformed);
+    return MUNIT_OK;
+}
+
 // A card from a file runs, and what it changes reaches the next save.
 static MunitResult test_open_and_sync(const MunitParameter params[], void* data) {
     (void)params;
@@ -630,6 +657,7 @@ static MunitTest tests[] = {
     {"/only-canonical-binary", test_only_canonical_binary, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/rules", test_rules, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/text-errors", test_text_errors, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/text-for-others", test_text_for_others, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/small-storage", test_small_storage, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/open-and-sync", test_open_and_sync, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL}};

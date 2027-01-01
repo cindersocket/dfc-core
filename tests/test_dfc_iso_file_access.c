@@ -1467,7 +1467,71 @@ static MunitResult
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+// None of the file commands works inside an EV2 session, even on a free file, and the
+// session is over afterwards (hardware_physical_ev3_8k_ev2_session_errors.vec).
+static MunitResult
+    test_iso_file_commands_end_ev2_session(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static const struct {
+        uint8_t type;
+        uint8_t length;
+        uint8_t command[8];
+    } cases[] = {
+        {DFC_FILE_TYPE_STANDARD_DATA, 5, {0, DFC_ISO7816_INS_READ_BINARY, 0, 0, 1}},
+        {DFC_FILE_TYPE_STANDARD_DATA, 6, {0, DFC_ISO7816_INS_UPDATE_BINARY, 0, 0, 1, 0x5A}},
+        {DFC_FILE_TYPE_LINEAR_RECORD, 5, {0, DFC_ISO7816_INS_READ_RECORD, 1, 4, 3}},
+        {DFC_FILE_TYPE_LINEAR_RECORD, 8, {0, DFC_ISO7816_INS_APPEND_RECORD, 0, 0, 3, 7, 8, 9}},
+    };
+    for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        // The first round shows that only the session is in the way.
+        for(unsigned round = 0; round < 2; round++) {
+            DfcCredential credential;
+            DfcVirtualPiccSession* session = prepare_session(&credential, cases[i].type);
+            DfcFile* file = &credential.files[0];
+            file->access_rights = ACCESS_FREE;
+            if(cases[i].type == DFC_FILE_TYPE_LINEAR_RECORD) {
+                file->state.record.max_records = 2;
+                munit_assert_true(dfc_file_resize(&credential, file, 6));
+            }
+            if(round) authenticate_ev2_as(session, 0);
+            uint8_t before[6], response[32];
+            memcpy(before, dfc_file_data(&credential, file), sizeof(before));
+            const uint32_t records = file->state.record.count;
+            size_t response_len;
+            exchange(
+                session,
+                cases[i].command,
+                cases[i].length,
+                response,
+                sizeof(response),
+                &response_len);
+            if(!round) {
+                munit_assert_uint8(response[response_len - 2], ==, 0x90);
+            } else {
+                assert_security_status(response, response_len);
+                munit_assert_false(session->emulator->ev2_session_active);
+                munit_assert_memory_equal(
+                    sizeof(before), dfc_file_data(&credential, file), before);
+                munit_assert_uint32(file->state.record.count, ==, records);
+            }
+            dfc_virtual_picc_session_free(session);
+        }
+    }
+    return MUNIT_OK;
+}
+#endif
+
 static MunitTest tests[] = {
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    {"/iso-file-commands-end-ev2-session",
+     test_iso_file_commands_end_ev2_session,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+#endif
 #if DFC_ENABLE_TRANSACTION_MAC
     {"/transaction-mac-blocks-commands",
      test_transaction_mac_blocks_standard_iso_commands,

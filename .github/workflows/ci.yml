@@ -309,11 +309,12 @@ jobs:
         run: |
           cmake -S . -B build-feature-gate -DCMAKE_BUILD_TYPE=Release \
             -DDFC_ROLE=target -DDFC_PROFILE=full_ev3 -DDFC_CRYPTO=tiny \
-            -DDFC_BUILD_SHARED=OFF -DDFC_BUILD_TESTS=OFF \
+            -DDFC_BUILD_SHARED=OFF -DDFC_BUILD_TESTS=ON \
             -DDFC_TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" \
             -DDFC_FEATURE_DEFINITIONS='${{ matrix.overrides }}' \
             -DDFC_WARNINGS_AS_ERRORS=ON
           cmake --build build-feature-gate --parallel
+          ctest --test-dir build-feature-gate --output-on-failure --no-tests=error
 
   tiny-sbox-modes:
     name: Tiny-Crypto AES ${{ matrix.aes }} / DES ${{ matrix.des }}
@@ -339,7 +340,7 @@ jobs:
             -DDFC_TINY_CRYPTO_DIR="$PWD/dependencies/tiny-crypto-c" \
             -DDFC_TINY_AES_SBOX_MODE=${{ matrix.aes }} \
             -DDFC_TINY_DES_SBOX_MODE=${{ matrix.des }} \
-            -DDFC_BUILD_SHARED=OFF -DDFC_BUILD_TESTS=ON
+            -DDFC_BUILD_SHARED=OFF -DDFC_BUILD_TESTS=ON -DDFC_WARNINGS_AS_ERRORS=ON
           cmake --build build-tiny-sbox --parallel
           ctest --test-dir build-tiny-sbox --output-on-failure
 
@@ -421,7 +422,14 @@ jobs:
         run: cmake --build build --config Release
       - name: Smoke test
         if: matrix.test
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+      - name: Build a program against the installed package
+        if: matrix.test && runner.os != 'Windows'
+        run: |
+          cmake --install build --prefix "$PWD/install" --config Release
+          cmake -S tests/package-consumer -B build-consumer -DCMAKE_PREFIX_PATH="$PWD/install"
+          cmake --build build-consumer --parallel
+          ctest --test-dir build-consumer --output-on-failure --no-tests=error
       - name: Stage
         shell: bash
         run: |
@@ -516,11 +524,13 @@ jobs:
         if: matrix.rid == 'linux-x64'
         shell: bash
         run: |
+          # A filter that matches nothing would pass.
           DFC_EXPECT_LAYOUT_MISMATCH=1 dotnet test \
             bindings/dotnet/tests/Dfc.Tests/Dfc.Tests.csproj -c Release \
             --filter MismatchedNativeLibraryIsRejectedBeforeHandlesOnEveryCall \
             -p:DfcNativeDirectory="$PWD/mismatch" \
-            -p:BaseOutputPath="$PWD/build-dotnet-mismatch/"
+            -p:BaseOutputPath="$PWD/build-dotnet-mismatch/" \
+            -- RunConfiguration.TreatNoTestsAsError=true
   java:
     name: Java JNI
     runs-on: ubuntu-24.04

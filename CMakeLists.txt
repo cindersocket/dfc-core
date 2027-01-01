@@ -280,6 +280,23 @@ endforeach()
 # The TLV reader comes from tiny-crypto-c whichever library does the crypto.
 if(DFC_TINY_CRYPTO_DIR)
     set(tiny_crypto_SOURCE_DIR "${DFC_TINY_CRYPTO_DIR}")
+    # A bundle without its history cannot be checked. A checkout can.
+    if(EXISTS "${DFC_TINY_CRYPTO_DIR}/.git")
+        find_package(Git QUIET)
+    endif()
+    if(GIT_FOUND)
+        execute_process(
+            COMMAND ${GIT_EXECUTABLE} -C "${DFC_TINY_CRYPTO_DIR}" rev-parse HEAD
+            OUTPUT_VARIABLE DFC_TINY_CRYPTO_HEAD
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            ERROR_QUIET)
+        if(DFC_TINY_CRYPTO_HEAD AND
+           NOT DFC_TINY_CRYPTO_HEAD STREQUAL DFC_TINY_CRYPTO_REVISION)
+            message(FATAL_ERROR
+                "DFC_TINY_CRYPTO_DIR is at ${DFC_TINY_CRYPTO_HEAD}, not the revision "
+                "${DFC_TINY_CRYPTO_REVISION} that tiny-crypto-c.rev names")
+        endif()
+    endif()
 else()
     include(FetchContent)
     FetchContent_Declare(tiny_crypto
@@ -414,12 +431,22 @@ target_link_libraries(dfc_core PUBLIC ${DFC_CRYPTO_LIBRARIES})
 
 if(DFC_BUILD_TESTS)
     enable_testing()
+    # Every object goes into this link, so a call into a part that this build leaves out
+    # fails here. A static library would hide it.
+    add_executable(dfc_role_smoke tests/dfc_role_smoke.c $<TARGET_OBJECTS:dfc_objects>
+        port/host/dfc_port_host.c port/host/dfc_bytebuf_host.c)
+    target_include_directories(dfc_role_smoke PRIVATE src port port/host)
+    target_compile_definitions(dfc_role_smoke PRIVATE ${DFC_DEFINITIONS})
+    target_compile_options(dfc_role_smoke PRIVATE ${DFC_WARNINGS})
+    target_link_libraries(dfc_role_smoke PRIVATE ${DFC_CRYPTO_LIBRARIES})
+    add_test(NAME role-smoke COMMAND dfc_role_smoke)
     # This test checks the ciphers through DESFire key diversification.
     if(DFC_FEATURE_DESFIRE)
         add_executable(test_cipher_profile tests/test_cipher_profile.c)
         if(DFC_CRYPTO STREQUAL "tiny")
             target_include_directories(test_cipher_profile PRIVATE ${DFC_CRYPTO_INCLUDES})
         endif()
+        target_compile_options(test_cipher_profile PRIVATE ${DFC_WARNINGS})
         target_link_libraries(test_cipher_profile PRIVATE dfc_core)
         add_test(NAME cipher-profile COMMAND test_cipher_profile)
     endif()
@@ -507,6 +534,7 @@ if(DFC_BUILD_SHARED)
         add_executable(test_dfc_ffi tests/test_dfc_ffi.c)
         target_compile_definitions(test_dfc_ffi PRIVATE DFC_FFI_TEST_SYSTEM_RANDOM=1)
         target_include_directories(test_dfc_ffi PRIVATE port/ffi)
+        target_compile_options(test_dfc_ffi PRIVATE ${DFC_WARNINGS})
         target_link_libraries(test_dfc_ffi PRIVATE dfc)
         add_test(NAME ffi COMMAND test_dfc_ffi)
     endif()

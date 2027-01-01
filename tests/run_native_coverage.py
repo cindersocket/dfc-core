@@ -53,6 +53,9 @@ MINIMUM_PERCENT = {
     "physical": {"lines": 68.0, "branches": 54.0, "functions": 80.0},
 }
 
+# The MIFARE cards have suites of their own, and so a floor of their own.
+MIFARE_CATEGORIES = ("lines", "branches", "functions")
+
 
 def load_contract(path: Path = CONTRACT_PATH) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
@@ -82,6 +85,12 @@ def validate_coverage_history(contract: dict[str, Any]) -> dict[str, dict[str, f
                     raise RuntimeError(
                         f"coverage history lowers {mode} {category}: {value:.1f}% < {floor:.1f}%"
                     )
+        former = (previous or {}).get("mifare")
+        mifare = minimums.get("mifare", {})
+        if former or mifare:
+            for category in MIFARE_CATEGORIES:
+                if mifare.get(category, -1.0) < (former or {}).get(category, 0.0):
+                    raise RuntimeError(f"coverage history lowers mifare {category}")
         previous = minimums
     assert previous is not None
     return previous
@@ -194,7 +203,7 @@ def ratcheted_minimums(
             )
             for category in categories
         }
-        for mode, categories in MINIMUM_PERCENT.items()
+        for mode, categories in configured.items()
     }
 
 
@@ -272,6 +281,29 @@ def coverage_sources(repo_root: Path) -> list[Path]:
         )
     )
     return sorted(set(sources))
+
+
+def mifare_sources(repo_root: Path) -> list[Path]:
+    src = repo_root / "src"
+    found = {path for pattern in ("dfc_mf*.c", "dfc_mifare*.c") for path in src.glob(pattern)}
+    names = ("dfc_gen4.c", "dfc_type_a.c", "dfc_iso_dep_card.c", "dfc_crypto1.c")
+    return sorted(found | {src / name for name in names})
+
+
+def mifare_metrics(output_root: Path, tests: list[Path], sources: list[Path], cov: str) -> Any:
+    """Report the MIFARE sources from the suites that switch them on."""
+    names = {path.stem for path in sources}
+    objects = [
+        path
+        for path in tests
+        if path.name.removeprefix("test_") in names or path.name == "test_dfc_mifare_replay"
+    ]
+    if not objects:
+        raise RuntimeError("no MIFARE suites were given")
+    profile = output_root / "all" / "merged.profdata"
+    command = [*cov_command(cov, "export", objects, profile, sources), "-summary-only"]
+    report = subprocess.run(command, check=True, capture_output=True, text=True)
+    return json.loads(report.stdout)["data"][0]["totals"]
 
 
 def run_logged(command: list[str], cwd: Path, env: dict[str, str], log: Path) -> None:
@@ -560,6 +592,7 @@ def main() -> int:
         )
         for mode in MODES
     }
+    metrics["mifare"] = mifare_metrics(output_root, tests, mifare_sources(repo_root), llvm_cov)
     gaps = capture_gaps(output_root, sources)
     classification_counts = validate_gap_classifications(gaps, contract)
     (output_root / "capture-gaps.json").write_text(
@@ -587,7 +620,7 @@ def main() -> int:
         "gap_classifications": classification_counts,
     }
     (output_root / "metrics.json").write_text(json.dumps(totals, indent=2) + "\n", encoding="utf-8")
-    for mode in MODES:
+    for mode in (*MODES, "mifare"):
         values = metrics[mode]
         print(
             f"{mode:14s} lines={values['lines']['percent']:.2f}% "

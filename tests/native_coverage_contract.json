@@ -2397,6 +2397,18 @@
       "function": "dfc_virtual_picc.c:write_past_the_end",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_emulator_commands_auth.c",
+      "function": "dfc_emulator_commands_auth.c:missing_login_key_status",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_emulator_commands_proximity.c",
+      "function": "dfc_emulator_command_proximity_check",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     }
   ]
 }

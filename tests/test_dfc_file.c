@@ -9,6 +9,7 @@
 #include "dfc_der.h"
 #include "dfc_file.h"
 #include "dfc_text.h"
+#include "dfc_tlv.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -359,7 +360,49 @@ static MunitResult test_other_cards(const MunitParameter params[], void* data) {
 
 #define TEST(name, function) {name, function, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL}
 
+// The largest file allowed, and the first that is not.
+static MunitResult test_size_limits(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static uint8_t big[DFC_DER_MAX_SIZE + 1] = {DFC_DER_CREDENTIAL_TAG, 0x82, 0xFF, 0xFB};
+    munit_assert_size(dfc_der_length(big, sizeof(big)), ==, DFC_DER_MAX_SIZE);
+    big[3]++;
+    munit_assert_size(dfc_der_length(big, sizeof(big)), ==, 0);
+    DfcFileInfo info;
+    munit_assert_int(dfc_file_probe(big, 0, &info), ==, DfcModelCapacity);
+    munit_assert_int(dfc_file_probe(NULL, 1, &info), ==, DfcModelCapacity);
+    return MUNIT_OK;
+}
+
+static MunitResult test_integers(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const struct {
+        uint8_t field[11];
+        bool valid;
+        int64_t value;
+    } cases[] = {
+        {{0x80, 1, 0x80}, true, -128},
+        {{0x80, 8, 0x7F, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}, true, INT64_MAX},
+        {{0x80, 8, 0x80, 0, 0, 0, 0, 0, 0, 0}, true, INT64_MIN},
+        {{0x80, 9, 0x01, 0, 0, 0, 0, 0, 0, 0, 0}, false, 0},
+        {{0x80, 0}, false, 0},
+        {{0x80, 2, 0x00, 0x7F}, false, 0},
+        {{0x80, 2, 0x00, 0x80}, true, 128},
+        {{0x80, 2, 0xFF, 0x80}, false, 0},
+        {{0x80, 2, 0xFF, 0x7F}, true, -129},
+    };
+    for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        int64_t value = 0;
+        munit_assert_int(dfc_tlv_get_int(cases[i].field, &value), ==, cases[i].valid);
+        munit_assert_int64(value, ==, cases[i].value);
+    }
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    TEST("/size-limits", test_size_limits),
+    TEST("/integers", test_integers),
     TEST("/prefixes", test_prefixes),
     TEST("/types", test_types),
     TEST("/text-heads", test_text_heads),

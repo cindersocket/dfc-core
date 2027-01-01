@@ -33,7 +33,8 @@ android {
             cmake {
                 arguments += listOf(
                     "-DDFC_BUILD_JNI=ON", "-DDFC_BUILD_SHARED=OFF", "-DDFC_BUILD_TESTS=OFF",
-                    "-DDFC_ROLE=simulator", "-DDFC_PROFILE=full_ev3", "-DDFC_CRYPTO=tiny"
+                    "-DDFC_ROLE=simulator", "-DDFC_PROFILE=full_ev3", "-DDFC_CRYPTO=tiny",
+                    "-DDFC_WARNINGS_AS_ERRORS=ON"
                 )
                 System.getenv("DFC_TINY_CRYPTO_DIR")?.let {
                     arguments += "-DDFC_TINY_CRYPTO_DIR=$it"
