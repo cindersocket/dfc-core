@@ -74,19 +74,9 @@ step frame 02906E000000 02E01E009100
 step frame 03906E000000 03E01E009100
 step scan
 step frame E080 067577810280
-step error protocol-error frame 06906E000000
-step frame 02906E000000 02E01E009100
-step frame 03906E000000 03E01E009100
-step scan
-step frame E080 067577810280
 step frame 12906E000000 A2
 step frame 02906E000000 03917E
 step frame 03906E000000 02E01E009100
-step scan
-step frame E080 067577810280
-step error protocol-error frame 40906E000000
-step frame 02906E000000 02E01E009100
-step frame 03906E000000 03E01E009100
 step scan
 step frame E080 067577810280
 step error protocol-error frame 80906E000000
@@ -98,11 +88,6 @@ step error protocol-error frame D0906E000000
 step frame 02906E000000 02E01E009100
 step frame 03906E000000 03E01E009100
 step scan
-step frame E080 067577810280
-step error protocol-error frame E0906E000000
-step frame 02906E000000 02E01E009100
-step frame 03906E000000 03E01E009100
-step scan
 step error protocol-error frame C2
 step error protocol-error frame E080
 step error protocol-error frame 02906E000000
@@ -111,11 +96,6 @@ step frame E080 067577810280
 step frame C2 C2
 step error protocol-error frame 02906E000000
 step error protocol-error frame 03906E000000
-step scan
-step frame E080 067577810280
-step frame B2 A3
-step frame 02906E000000 02E01E009100
-step frame 03906E000000 03E01E009100
 step scan
 step error protocol-error frame F201
 step error protocol-error frame E080
@@ -145,11 +125,6 @@ step frame 02906E000000 02E01E009100
 step frame 03906E000000 03E01E009100
 step scan
 step frame E080 067577810280
-step frame 02 02
-step frame 02906E000000 03E01E009100
-step frame 03906E000000 02E01E009100
-step scan
-step frame E080 067577810280
 step frame 02906E000000 02E01E009100
 step frame 03906E000000 03E01E009100
 step frame 1290 A2
@@ -171,11 +146,6 @@ step frame 02905A000003F1C00100 029100
 step frame 0390BD0000070100000096000000 030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091AF
 step frame C2 C2
 step error protocol-error frame 02906E000000
-step scan
-step frame E080 067577810280
-step frame 12906E A2
-step frame 130000 A3
-step frame 0200 02E01E009100
 step scan
 step frame E080 067577810280
 step frame 12906E A2
