@@ -1168,13 +1168,27 @@ typedef struct {
 static const char* g_cuts_path;
 static VectorCut g_cuts[1024];
 static size_t g_cut_count;
-static int g_cut_vector_lines; // Lines the vector had when it was cut, or zero
 static bool g_cut_whole_vector;
 
 static bool same_vector(const char* path, const char* name) {
     size_t length = strlen(path), tail = strlen(name);
     return length > tail && path[length - tail - 1] == '/' &&
            strcmp(path + length - tail, name) == 0;
+}
+
+// CRC-32 of a vector without carriage returns, as scripts/find-cut-points.py takes it.
+static bool vector_checksum(const char* path, uint32_t* checksum) {
+    FILE* file = fopen(path, "rb");
+    if(!file) return false;
+    uint32_t crc = UINT32_MAX;
+    for(int byte = fgetc(file); byte != EOF; byte = fgetc(file)) {
+        const uint8_t octet = (uint8_t)byte;
+        if(octet != '\r') crc = dfc_crc32_extend(crc, &octet, 1);
+    }
+    const bool complete = !ferror(file);
+    fclose(file);
+    *checksum = ~crc;
+    return complete;
 }
 
 static bool parse_cut_line(char* line) {
@@ -1195,21 +1209,34 @@ static bool parse_cut_line(char* line) {
 
 static bool load_cuts(const char* vector_path) {
     g_cut_count = 0;
-    g_cut_vector_lines = 0;
     g_cut_whole_vector = false;
     if(!g_cuts_path) return true;
+    uint32_t actual = 0;
+    if(!vector_checksum(vector_path, &actual)) return false;
     FILE* file = fopen(g_cuts_path, "r");
     if(!file) return false;
     char line[VectorMaximumLineLength];
-    bool mine = false, ok = true;
+    bool mine = false, found = false, ok = true;
     VectorLineResult result = VectorLineOk;
     while(ok && (result = read_vector_line(file, line, sizeof(line))) == VectorLineOk) {
         char name[256];
-        int lines = 0;
-        if(line[0] == '#' || line[0] == '\n') continue;
-        if(sscanf(line, "vector %255s %d", name, &lines) == 2) {
-            mine = same_vector(vector_path, name);
-            if(mine) g_cut_vector_lines = lines;
+        unsigned int checksum = 0;
+        int used = 0;
+        line[strcspn(line, "\r\n")] = 0;
+        if(line[0] == '#' || line[0] == 0) continue;
+        if(strncmp(line, "vector ", 7) == 0) {
+            ok = sscanf(line, "vector %255s %8x%n", name, &checksum, &used) == 2 &&
+                 line[used] == 0;
+            mine = ok && same_vector(vector_path, name);
+            if(mine && (found || checksum != actual)) {
+                fprintf(
+                    stderr,
+                    "  %s: %s, run scripts/find-cut-points.py\n",
+                    vector_path,
+                    found ? "cut twice" : "changed since its cut points were found");
+                ok = false;
+            }
+            found = found || mine;
         } else if(strncmp(line, "cut ", 4) != 0) {
             ok = false;
         } else if(mine) {
@@ -1668,8 +1695,8 @@ static bool run_vector(const char* path) {
     if(line_result == VectorLineTooLong)
         fail(&st, "line exceeds %d bytes", VectorMaximumLineLength - 1);
 
-    if(g_cut_vector_lines != 0 && !st.failed && st.line_no != g_cut_vector_lines)
-        fail(&st, "changed since its cut points were found, see scripts/find-cut-points.py");
+    if(!st.failed && g_cut_count > 0 && g_cuts[g_cut_count - 1].last > st.line_no)
+        fail(&st, "cut points past the end of the vector");
     if(!plan_finish(path, plan_started, st.failed, &credential)) st.failed = true;
     plan_reset();
     if(session) dfc_virtual_picc_session_free(session);

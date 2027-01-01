@@ -10,6 +10,7 @@ have to match the card octet for octet. The C runner always replays the whole ve
 
 builds what it needs in build-cuts/ from tiny-crypto-c (--tiny-crypto), writes
 tests/vectors/desfire/cut-points.txt and regenerates the replay plans. Run it after adding a long vector.
+With --check it writes nothing and fails when the committed plans miss a behavior.
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
+import zlib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from types import ModuleType
@@ -40,9 +42,18 @@ SHORT = 60
 HEADER = """\
 # Parts of the vectors that the replay plans leave out, because other parts or other
 # vectors show the same. Written by scripts/find-cut-points.py, do not edit. The numbers
-# are lines, and the one after a vector's name is its length when the cuts were found.
+# are lines, and a vector's name is followed by the CRC-32 of the file they belong to.
 # The C runner ignores this file and replays everything.
 """
+
+# Activations that are kept although their branches are covered elsewhere. In these the
+# values decide, not the branches: mutation tests of the core found bugs that only they show.
+PINNED = {
+    "v7/hardware/hardware_genuine_ev1_2k_command_lengths.vec": [(623, 625)],
+    "v7/hardware/hardware_genuine_ev1_2k_iso_writes.vec": [(578, 582)],
+    "v7/hardware/hardware_genuine_ev1_2k_protected_transfers.vec": [(4684, 4690), (4738, 4744)],
+    "v7/hardware/hardware_genuine_ev1_2k_values.vec": [(979, 1110)],
+}
 
 Behavior = tuple[str, ...]
 
@@ -205,9 +216,11 @@ def examine(path: Path) -> tuple[Path, int, list[set[Behavior]]]:
     return path, len(player.plan.steps), shown
 
 
-def shorten(path: Path, needed: set[Behavior], shown: list[set[Behavior]]) -> list[int]:
+def shorten(
+    path: Path, needed: set[Behavior], shown: list[set[Behavior]], pinned: set[int]
+) -> list[int]:
     """Drops ever smaller runs of blocks as long as the rest replays and shows what is needed."""
-    if not needed:
+    if not needed and not pinned:
         return []
     player = Player(path)
     keep = list(range(len(player.blocks)))
@@ -218,7 +231,7 @@ def shorten(path: Path, needed: set[Behavior], shown: list[set[Behavior]]) -> li
             start = max(0, end - size)
             rest = keep[:start] + keep[end:]
             left: set[Behavior] = set().union(*(shown[block] for block in rest))
-            if needed <= left:
+            if needed <= left and pinned <= set(rest):
                 actual = player.replay(rest)
                 if actual is not None and needed <= set().union(*actual):
                     keep = rest
@@ -231,8 +244,8 @@ def plan_name(vector: Path) -> str:
     return "-".join(vector.relative_to(VECTORS).with_suffix("").parts) + ".plan"
 
 
-def cut_lines(vector: Path, plan: Path, keep: list[int]) -> list[tuple[int, int]]:
-    """The line ranges of the vector that hold the blocks not kept."""
+def block_lines(vector: Path, plan: Path) -> list[tuple[int, int]]:
+    """The first and last line of each activation of the vector."""
     steps = load_plan_tests().parse_plan(plan).steps
     line_of: list[int] = []
     header = True
@@ -249,12 +262,31 @@ def cut_lines(vector: Path, plan: Path, keep: list[int]) -> list[tuple[int, int]
         line_of.append(number)
     if len(line_of) != len(steps):
         raise SystemExit(f"{vector}: {len(line_of)} steps in its lines, {len(steps)} in its plan")
+    return [(line_of[block[0]], line_of[block[-1]]) for block in split(steps)]
+
+
+def pinned_blocks(vector: Path, plan: Path) -> set[int]:
+    ranges = PINNED.get(vector.relative_to(VECTORS).as_posix(), [])
+    if not ranges:
+        return set()
+    lines = block_lines(vector, plan)
+    found = {
+        index
+        for index, (first, last) in enumerate(lines)
+        if any(first <= end and last >= start for start, end in ranges)
+    }
+    if len(found) < len(ranges):
+        raise SystemExit(f"{vector}: pinned lines hold no activation")
+    return found
+
+
+def cut_lines(vector: Path, plan: Path, keep: list[int]) -> list[tuple[int, int]]:
+    """The line ranges of the vector that hold the blocks not kept."""
     cuts: list[tuple[int, int]] = []
     kept = set(keep)
-    for index, block in enumerate(split(steps)):
+    for index, (first, last) in enumerate(block_lines(vector, plan)):
         if index in kept:
             continue
-        first, last = line_of[block[0]], line_of[block[-1]]
         if cuts and index - 1 not in kept:
             cuts[-1] = (cuts[-1][0], last)
         else:
@@ -268,11 +300,25 @@ def export(*options: str) -> None:
     )
 
 
+def check(pool: ProcessPoolExecutor, seen: set[Behavior]) -> int:
+    """Whether the committed plans still show every behavior of the whole ones."""
+    left: set[Behavior] = set()
+    for _, _, shown in pool.map(examine, sorted((TESTS / "replay-plans").glob("*.plan"))):
+        left = left.union(*shown)
+    missing = sorted(seen - left)
+    for behavior_ in missing[:10]:
+        print("no replay plan shows", *behavior_)
+    print(f"{len(seen)} behaviors, {len(missing)} missing from the replay plans")
+    return 1 if missing else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     default = os.environ.get("TINY_CRYPTO_DIR", str(ROOT / "third_party" / "tiny-crypto-c"))
     parser.add_argument("--tiny-crypto", type=Path, default=Path(default))
-    crypto = parser.parse_args().tiny_crypto.resolve()
+    parser.add_argument("--check", action="store_true", help="only check the committed plans")
+    options = parser.parse_args()
+    crypto = options.tiny_crypto.resolve()
     build(crypto)
     os.environ["DFC_LIBRARY_PATH"] = str(LIBRARY)
     backend = ("CRYPTO_BACKEND=tiny", f"TINY_CRYPTO_DIR={crypto}")
@@ -284,12 +330,15 @@ def main() -> int:
     with ProcessPoolExecutor() as pool:
         results = list(pool.map(examine, sorted(whole.glob("*.plan")), chunksize=4))
         results.sort(key=lambda result: (result[1], result[0].name))
+        if options.check:
+            return check(pool, set().union(*(block for result in results for block in result[2])))
         seen: set[Behavior] = set()
         jobs = []
         for path, steps, shown in results:
             own: set[Behavior] = set().union(*shown)
             if steps >= SHORT:
-                jobs.append((path, own - seen, shown))
+                pinned = pinned_blocks(vectors[path.name], path)
+                jobs.append((path, own - seen, shown, pinned))
             seen |= own
         kept = dict(zip([job[0] for job in jobs], pool.map(shorten, *zip(*jobs)), strict=True))
 
@@ -300,7 +349,8 @@ def main() -> int:
         if keep and not ranges:
             continue
         name = vector.relative_to(VECTORS).as_posix()
-        lines.append(f"\nvector {name} {len(vector.read_text().splitlines())}\n")
+        checksum = zlib.crc32(vector.read_bytes().replace(b"\r", b""))
+        lines.append(f"\nvector {name} {checksum:08X}\n")
         text = " ".join(f"{first}-{last}" for first, last in ranges) if keep else "all"
         lines += [f"cut {part}\n" for part in textwrap.wrap(text, 90)]
     CUTS.write_text("".join(lines))

@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 HEADER = """name: parser regression
@@ -53,6 +54,47 @@ def run(runner: Path, directory: Path, name: str, body: str, *, succeeds: bool =
         raise AssertionError(f"{name}: runner did not report {summary!r}")
 
 
+def check_cut_points(runner: Path, directory: Path) -> None:
+    """A wrong cut file fails the export, whatever it would leave out."""
+    vectors = directory / "vectors"
+    vectors.mkdir()
+    vector = vectors / "cut.vec"
+    vector.write_bytes((HEADER + "field-off\nscan\nfield-off\n").encode())
+    checksum = f"{zlib.crc32(vector.read_bytes()):08X}"
+    lines = len(vector.read_text(encoding="utf-8").splitlines())
+    last = f"{lines - 1}-{lines}"
+    cases = {
+        "good": (f"# note\n\nvector cut.vec {checksum}\ncut {last}\n", True),
+        "good-crlf": (f"vector cut.vec {checksum}\r\n\r\ncut {last}\r\n", True),
+        "all": (f"vector cut.vec {checksum}\ncut all\n", True),
+        "other-vector": ("vector other.vec 00000000\ncut all\n", True),
+        "changed": (f"vector cut.vec 00000000\ncut {last}\n", False),
+        "changed-all": ("vector cut.vec 00000000\ncut all\n", False),
+        "past-end": (f"vector cut.vec {checksum}\ncut {lines}-999999\n", False),
+        "backwards": (f"vector cut.vec {checksum}\ncut {lines}-{lines - 1}\n", False),
+        "twice": (f"vector cut.vec {checksum}\ncut {last}\n" * 2, False),
+        "no-checksum": (f"vector cut.vec\ncut {last}\n", False),
+        "junk": (f"vector cut.vec {checksum} junk\ncut {last}\n", False),
+        "unknown-line": ("keep 1-2\n", False),
+    }
+    for name, (text, succeeds) in cases.items():
+        cuts = directory / f"{name}.txt"
+        cuts.write_bytes(text.encode())
+        plans = directory / f"plans-{name}"
+        plans.mkdir()
+        result = subprocess.run(
+            [runner, "--export-plans", plans, "--cuts", cuts, vector],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert_clean_diagnostics(name, result)
+        if (result.returncode == 0) != succeeds:
+            raise AssertionError(f"cut file {name}: exit {result.returncode}\n{result.stderr}")
+        if not succeeds and list(plans.iterdir()):
+            raise AssertionError(f"cut file {name}: a plan was written")
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(f"usage: {sys.argv[0]} <vector-runner>", file=sys.stderr)
@@ -60,6 +102,7 @@ def main() -> int:
     runner = Path(sys.argv[1]).resolve()
     with tempfile.TemporaryDirectory() as temporary:
         directory = Path(temporary)
+        check_cut_points(runner, directory)
         false_program = shutil.which("false")
         if false_program:
             try:

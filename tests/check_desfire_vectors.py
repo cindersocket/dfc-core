@@ -441,6 +441,14 @@ def build_manifest(metadata: list[VectorMetadata]) -> dict[str, object]:
     }
 
 
+def validate_cut_points(paths: list[Path]) -> None:
+    """Every entry of the cut points names a vector there is."""
+    names = {path.relative_to(VECTOR_ROOT).as_posix() for path in paths}
+    for line in (VECTOR_ROOT / "cut-points.txt").read_text(encoding="utf-8").splitlines():
+        if line.startswith("vector ") and line.split()[1] not in names:
+            raise ValueError(f"cut points of a vector that is not there: {line.split()[1]}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write-manifest", action="store_true")
@@ -448,6 +456,7 @@ def main() -> int:
     vocabulary = json.loads(VOCABULARY.read_text(encoding="utf-8"))
     try:
         metadata = validate_catalog(vector_paths(), vocabulary)
+        validate_cut_points(vector_paths())
         expected = build_manifest(metadata)
         if args.write_manifest:
             MANIFEST.write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")
