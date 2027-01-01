@@ -46,13 +46,26 @@ void dfc_emulator_free(DfcEmulator* emulator) {
     dfc_platform_free(emulator);
 }
 
+uint8_t* dfc_emulator_command_chain_alloc(DfcEmulator* emulator, size_t size) {
+    if(size == 0) return NULL;
+    if(size <= sizeof(emulator->pending_chain) && emulator->pending_chain_len == 0 &&
+       emulator->pending_chain_frame == 0) {
+        memset(emulator->pending_chain, 0, size);
+        emulator->command_chain_borrowed = true;
+        return emulator->pending_chain;
+    }
+    emulator->command_chain_borrowed = false;
+    return dfc_platform_alloc(size, DfcAllocCommandChain);
+}
+
 void dfc_emulator_discard_command_chain(DfcEmulator* emulator) {
     if(emulator->command_chain) {
         dfc_secure_wipe(emulator->command_chain, emulator->command_chain_len);
-        dfc_platform_free(emulator->command_chain);
+        if(!emulator->command_chain_borrowed) dfc_platform_free(emulator->command_chain);
     }
     emulator->command_chain = NULL;
     emulator->command_chain_active = false;
+    emulator->command_chain_borrowed = false;
     emulator->command_chain_len = 0;
     emulator->command_chain_expected = 0;
 }

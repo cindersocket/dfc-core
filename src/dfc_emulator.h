@@ -200,6 +200,8 @@ typedef struct {
     // Native command chaining reassembles one logical write before secure
     // messaging and file handlers inspect it.
     bool command_chain_active;
+    // True when command_chain borrows pending_chain instead of heap storage.
+    bool command_chain_borrowed;
     // GetDFNames answers one application per frame; the next one to send.
     bool df_names_pending;
     bool data_written; // set on any successful WriteData this emulation session

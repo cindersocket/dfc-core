@@ -574,6 +574,8 @@ void dfc_emulator_command_emit_payload_with_chaining(
         emulator, tx_buffer, cmd, payload, payload_len, entry, DFC_COMM_PLAIN, false);
 }
 
+static const uint8_t dfc_zero_frame[DFC_EV1_MAX_FRAME_PAYLOAD] = {0};
+
 bool dfc_emulator_command_emit_zero_payload_with_chaining_comm(
     DfcEmulator* emulator,
     DfcByteBuf* tx_buffer,
@@ -590,17 +592,16 @@ bool dfc_emulator_command_emit_zero_payload_with_chaining_comm(
        (cmd == DFC_CMD_READ_DATA_ISO || cmd == DFC_CMD_READ_RECORDS_ISO))
         return false;
 
-    static const uint8_t zero_frame[DFC_EV1_MAX_FRAME_PAYLOAD] = {0};
     dfc_emulator_command_clear_pending_chain(emulator);
     size_t frame = ev1_frame_payload(emulator, 1, false);
-    if(frame == 0 || frame > sizeof(zero_frame) || payload_len <= frame) return false;
+    if(frame == 0 || frame > sizeof(dfc_zero_frame) || payload_len <= frame) return false;
     emulator->pending_chain_frame = frame;
     emulator->pending_chain_last = frame;
     emulator->pending_chain_len = payload_len;
     emulator->pending_chain_offset = frame;
     emulator->pending_chain_zero = true;
     dfc_emulator_command_append_status_payload(
-        tx_buffer, DFC_CMD_ADDITIONAL_FRAME, zero_frame, frame);
+        tx_buffer, DFC_CMD_ADDITIONAL_FRAME, dfc_zero_frame, frame);
     return true;
 }
 
@@ -641,13 +642,12 @@ static void handle_pending_chain_continuation(DfcEmulator* emulator, DfcByteBuf*
     if(dfc_emulator_native_authentication_active(emulator)) emulator->response_secured = true;
     uint8_t status = final_frame ? DFC_STATUS_OK : DFC_CMD_ADDITIONAL_FRAME;
     if(emulator->pending_chain_zero) {
-        static const uint8_t zero_frame[DFC_EV1_MAX_FRAME_PAYLOAD] = {0};
-        if(chunk > sizeof(zero_frame)) {
+        if(chunk > sizeof(dfc_zero_frame)) {
             dfc_emulator_command_clear_pending_chain(emulator);
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
             return;
         }
-        dfc_emulator_command_append_status_payload(tx_buffer, status, zero_frame, chunk);
+        dfc_emulator_command_append_status_payload(tx_buffer, status, dfc_zero_frame, chunk);
     } else {
         dfc_emulator_command_append_status_payload(
             tx_buffer, status, emulator->pending_chain + emulator->pending_chain_offset, chunk);
@@ -1586,32 +1586,47 @@ static void write_received_blocks(
     uint8_t* data,
     size_t length) {
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
-    if(!emulator->ev2_session_active) return;
+    if(!emulator->ev2_session_active || length == 0) return;
     uint8_t iv[DFC_AES_KEY_LENGTH];
-    uint8_t clear[DFC_AES_KEY_LENGTH];
-    bool ok = dfc_ev2_derive_iv(
-        emulator->ev2_session_encryption_key,
-        DfcEv2DirectionCommand,
-        emulator->ev2_command_counter,
-        emulator->ev2_transaction_identifier,
-        iv);
-    if(first > 0) memcpy(iv, enciphered + first - sizeof(iv), sizeof(iv));
-    for(size_t at = first; ok && at < first + length; at += sizeof(clear)) {
-        const size_t left = first + length - at;
+    bool ok = true;
+    if(first > 0) {
+        memcpy(iv, enciphered + first - sizeof(iv), sizeof(iv));
+    } else {
+        ok = dfc_ev2_derive_iv(
+            emulator->ev2_session_encryption_key,
+            DfcEv2DirectionCommand,
+            emulator->ev2_command_counter,
+            emulator->ev2_transaction_identifier,
+            iv);
+    }
+    const size_t full = length - (length % DFC_AES_KEY_LENGTH);
+    if(ok && full > 0) {
+        ok = dfc_worker_aes_cbc_decrypt(
+            emulator->ev2_session_encryption_key,
+            DFC_AES_KEY_LENGTH,
+            iv,
+            full,
+            enciphered + first,
+            data + first);
+        if(ok) dfc_credential_mark_dirty(emulator->credential);
+    }
+    const size_t tail = length - full;
+    if(ok && tail > 0) {
+        uint8_t clear[DFC_AES_KEY_LENGTH];
         ok = dfc_worker_aes_cbc_decrypt(
             emulator->ev2_session_encryption_key,
             DFC_AES_KEY_LENGTH,
             iv,
             sizeof(clear),
-            enciphered + at,
+            enciphered + first + full,
             clear);
-        if(!ok) break;
-        memcpy(data + at, clear, left < sizeof(clear) ? left : sizeof(clear));
-        memcpy(iv, enciphered + at, sizeof(iv));
-        dfc_credential_mark_dirty(emulator->credential);
+        if(ok) {
+            memcpy(data + first + full, clear, tail);
+            dfc_credential_mark_dirty(emulator->credential);
+        }
+        dfc_secure_wipe(clear, sizeof(clear));
     }
     dfc_secure_wipe(iv, sizeof(iv));
-    dfc_secure_wipe(clear, sizeof(clear));
 #else
     (void)emulator;
     (void)enciphered;
@@ -1747,7 +1762,7 @@ DfcEv2RxChainResult dfc_emulator_ev2_reassemble_command_chain(
     }
     if(!emulator->command_chain) {
         emulator->command_chain =
-            dfc_platform_alloc(DFC_EMULATOR_CHAIN_BUFFER_SIZE, DfcAllocCommandChain);
+            dfc_emulator_command_chain_alloc(emulator, DFC_EMULATOR_CHAIN_BUFFER_SIZE);
         if(!emulator->command_chain) {
             // The reader cannot authenticate this plain error response. End the
             // session here as well so both sides recover on the next command.
@@ -1756,7 +1771,7 @@ DfcEv2RxChainResult dfc_emulator_ev2_reassemble_command_chain(
             return DfcEv2RxChainError;
         }
     }
-    memcpy(emulator->command_chain, buffer, buffer_len);
+    if(emulator->command_chain != buffer) memmove(emulator->command_chain, buffer, buffer_len);
     emulator->command_chain_len = buffer_len;
     emulator->command_chain_expected = expected;
     emulator->command_chain_active = true;
@@ -1860,13 +1875,15 @@ static bool begin_or_reject_command_chain(
     if(buffer_len == expected) return false;
     // The chain buffer may still hold borrowed ISO-DEP retry bytes. Retire them
     // (wiped and freed) rather than overwrite the pointer and leak them.
+    // EV1/D40 write handlers use emulator->pending_chain as their decrypt scratchpad,
+    // so this path allocates a separate command-chain buffer instead of borrowing it.
     if(emulator->command_chain) dfc_emulator_discard_command_chain(emulator);
     emulator->command_chain = dfc_platform_alloc(expected, DfcAllocCommandChain);
     if(!emulator->command_chain) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
         return true;
     }
-    memcpy(emulator->command_chain, buffer, buffer_len);
+    if(emulator->command_chain != buffer) memmove(emulator->command_chain, buffer, buffer_len);
     emulator->command_chain_active = true;
     emulator->command_chain_len = buffer_len;
     write_received_data(emulator, 0);
@@ -2080,8 +2097,10 @@ static uint8_t command_status(DfcEmulator* emulator, uint8_t command, size_t dat
         return data_len > EV3_UNKNOWN_COMMAND_LONGEST ? DFC_STATUS_LENGTH_ERROR :
                                                         DFC_STATUS_NO_CHANGES;
     // In a session the data may carry a MAC or be enciphered, and the handlers know by
-    // how much.
+    // how much. On EV2/EV3 every command falls through to dispatch once authenticated, so
+    // skip the linear command-length table scan on the authenticated hot path.
     const bool session = dfc_emulator_command_secure_session_open(emulator);
+    if(generation != DfcGenerationEv1 && session) return DFC_STATUS_OK;
     const DfcCommandLength* found = NULL;
     if(generation != DfcGenerationEv1) {
         found = dfc_ev2_command_length(command);

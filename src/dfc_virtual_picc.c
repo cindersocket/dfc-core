@@ -2502,6 +2502,7 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
     const uint8_t* tx_data = integrity_error;
     size_t tx_len = sizeof(integrity_error);
     uint8_t* owned_command_chain = NULL;
+    bool borrowed_command_chain = false;
     bool reassembled = false;
     release_iso_response(session);
     session->pending_response_len = 0;
@@ -2555,10 +2556,19 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
                 command_len = joined_len;
                 // Detach before dispatch. Command handlers may reset the session,
                 // which discards emulator-owned chain storage.
-                owned_command_chain = session->emulator->command_chain;
-                session->emulator->command_chain = NULL;
-                session->emulator->command_chain_len = 0;
-                clear_command = owned_command_chain;
+                if(session->emulator->command_chain_borrowed) {
+                    borrowed_command_chain = true;
+                    clear_command = session->emulator->command_chain;
+                    session->emulator->command_chain = NULL;
+                    session->emulator->command_chain_len = 0;
+                    session->emulator->command_chain_borrowed = false;
+                    session->emulator->command_chain_active = false;
+                } else {
+                    owned_command_chain = session->emulator->command_chain;
+                    session->emulator->command_chain = NULL;
+                    session->emulator->command_chain_len = 0;
+                    clear_command = owned_command_chain;
+                }
                 clear_capacity = DFC_EMULATOR_CHAIN_BUFFER_SIZE;
                 reassembled = true;
             }
@@ -2732,7 +2742,14 @@ cleanup:
         dfc_secure_wipe(owned_command_chain, DFC_EMULATOR_CHAIN_BUFFER_SIZE);
         dfc_platform_free(owned_command_chain);
     }
+    if(borrowed_command_chain)
+        dfc_secure_wipe(session->emulator->pending_chain, DFC_EMULATOR_CHAIN_BUFFER_SIZE);
     if(reassembled) session->emulator->command_chain_expected = 0;
+    // Only a staged direct-response retry may keep the chain beyond this call;
+    // every other outcome, including a failed reassembled command, retires it.
+    if(!session->emulator->command_chain_active && session->emulator->command_chain &&
+       !direct_response_is_pending(session))
+        dfc_emulator_discard_command_chain(session->emulator);
     // Only a staged direct-response retry may keep the chain beyond this call;
     // every other outcome, including a failed reassembled command, retires it.
     if(!session->emulator->command_chain_active && session->emulator->command_chain &&
@@ -3083,6 +3100,8 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
         uint8_t instruction = command[1];
         if(lc > 0) {
             if((size_t)lc + 1 > native_capacity) {
+                if(!session->emulator->command_chain_active && session->emulator->command_chain)
+                    dfc_emulator_discard_command_chain(session->emulator);
                 if(response_capacity < 2) return DfcVirtualPiccStatusBufferTooSmall;
                 response[0] = 0x91;
                 response[1] = DFC_STATUS_LENGTH_ERROR;
@@ -3192,7 +3211,8 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_exchange(
     // borrows the chain buffer cannot overwrite bytes the framing layer staged
     // there. A direct retry that is still waiting to be replayed is kept.
     if(session && session->emulator && !direct_response_is_pending(session) &&
-       (session->pending_command_len > 0 || iso_dep_response_chain_is_pending(session)))
+       (session->pending_command_len > 0 || iso_dep_response_chain_is_pending(session) ||
+        (!session->emulator->command_chain_active && session->emulator->command_chain != NULL)))
         clear_transport_storage(session);
 #if DFC_ENABLE_SDM
     SdmBoundaryFacts sdm_facts = capture_sdm_boundary_facts(session, command, command_len);

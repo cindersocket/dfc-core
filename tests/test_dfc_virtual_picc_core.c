@@ -605,13 +605,17 @@ static MunitResult test_iso_command_aborts_incoming_native_write_chain(
         DfcVirtualPiccStatusOk);
     munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_CMD_ADDITIONAL_FRAME}));
     munit_assert_size(dfc_host_allocation_count(DfcAllocEmulator), ==, emulator_allocations);
-    munit_assert_size(dfc_host_allocation_count(DfcAllocCommandChain), ==, chain_allocations + 1);
+    munit_assert_size(
+        dfc_host_allocation_count(DfcAllocCommandChain),
+        ==,
+        chain_allocations + (session->emulator->command_chain_borrowed ? 0u : 1u));
     munit_assert_true(session->emulator->command_chain_active);
     // The card has written what it received so far.
     munit_assert_memory_equal(
         DFC_EV1_MAX_WRAPPED_DATA - 7, dfc_file_data(&credential, file), first + 12);
     dfc_credential_copy_model(credential_before, &credential);
 
+    const bool borrowed = session->emulator->command_chain_borrowed;
     VirtualPiccFreeAudit audit = {
         .target = session->emulator->command_chain,
         .length = session->emulator->command_chain_len,
@@ -632,8 +636,14 @@ static MunitResult test_iso_command_aborts_incoming_native_write_chain(
     dfc_host_set_free_observer(observe_virtual_picc_free, &audit);
     assert_iso_abort_and_no_native_continuation(session);
     dfc_host_set_free_observer(NULL, NULL);
-    munit_assert_true(audit.observed);
-    munit_assert_true(audit.zeroed);
+    if(borrowed) {
+        munit_assert_false(audit.observed);
+        for(size_t i = 0; i < command_chain_len; i++)
+            munit_assert_uint8(session->emulator->pending_chain[i], ==, 0);
+    } else {
+        munit_assert_true(audit.observed);
+        munit_assert_true(audit.zeroed);
+    }
     munit_assert_false(session->emulator->command_chain_active);
     munit_assert_null(session->emulator->command_chain);
     munit_assert_memory_equal(sizeof(credential), &credential, credential_before);
@@ -2982,6 +2992,105 @@ static MunitResult
     return MUNIT_OK;
 }
 
+static MunitResult test_long_command_early_buffer_too_small_does_not_block_later_direct_exchanges(
+    const MunitParameter params[],
+    void* user_data) {
+    (void)params;
+    (void)user_data;
+    DfcCredential credential;
+    load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3;
+    DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+    DfcVirtualPiccActivation activation;
+    munit_assert_int(
+        dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+
+    // Wrapped WRITE_DATA_ISO longer than sizeof(session->pending_command) (134 B).
+    uint8_t long_wrapped[146] = {0};
+    long_wrapped[0] = DFC_ISO7816_CLA_WRAPPER;
+    long_wrapped[1] = DFC_CMD_WRITE_DATA_ISO;
+    long_wrapped[4] = 140;
+    long_wrapped[145] = 0x00;
+
+    uint8_t response[64];
+    size_t response_len = 0;
+    const uint8_t get_version[] = {DFC_ISO7816_CLA_WRAPPER, DFC_CMD_GET_VERSION, 0, 0, 0};
+
+#if DFC_ENABLE_PROXIMITY_CHECK
+    // Path 1: failed proximity check causes early rejection + BufferTooSmall.
+    session->emulator->proximity_failed = true;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, long_wrapped, sizeof(long_wrapped), response, 1, &response_len),
+        ==,
+        DfcVirtualPiccStatusBufferTooSmall);
+    session->emulator->proximity_failed = false;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, get_version, sizeof(get_version), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 9);
+    munit_assert_uint8(response[7], ==, 0x91);
+    munit_assert_uint8(response[8], ==, DFC_CMD_ADDITIONAL_FRAME);
+#endif
+
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    // Path 2: unfinished EV2 command chain returns BufferTooSmall without staging retry.
+    munit_assert_int(dfc_virtual_picc_reset_protocol(session), ==, DfcVirtualPiccStatusOk);
+    munit_assert_true(dfc_file_set_data_size(&credential, &credential.files[0], 256));
+    credential.files[0].comm_settings = DFC_COMM_ENCIPHERED;
+    credential.files[0].access_rights = 0x0000;
+    session->emulator->ev2_session_active = true;
+    session->emulator->selected_application = DfcEmulatorSelectedApplicationApp;
+    session->emulator->selected_app_index = 0;
+    // Raw native WRITE_DATA > 134 B: file 0, offset 0, declared write length 200.
+    uint8_t long_native[140] = {0};
+    long_native[0] = DFC_CMD_WRITE_DATA;
+    long_native[1] = credential.files[0].number;
+    long_native[5] = 200;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, long_native, sizeof(long_native), response, 0, &response_len),
+        ==,
+        DfcVirtualPiccStatusBufferTooSmall);
+    munit_assert_true(session->emulator->command_chain_active);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, get_version, sizeof(get_version), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_COMMAND_ABORTED}));
+
+    // Path 3: >134 B wrapped WRITE_DATA_ISO sent while an EV2 chain is active hits
+    // DfcEv2RxChainError + BufferTooSmall without staging retry.
+    munit_assert_int(dfc_virtual_picc_reset_protocol(session), ==, DfcVirtualPiccStatusOk);
+    session->emulator->ev2_session_active = true;
+    session->emulator->selected_application = DfcEmulatorSelectedApplicationApp;
+    session->emulator->selected_app_index = 0;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, long_native, sizeof(long_native), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 1);
+    munit_assert_uint8(response[0], ==, DFC_CMD_ADDITIONAL_FRAME);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, long_wrapped, sizeof(long_wrapped), response, 1, &response_len),
+        ==,
+        DfcVirtualPiccStatusBufferTooSmall);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, get_version, sizeof(get_version), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+#endif
+
+    dfc_virtual_picc_session_free(session);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
     {"/cid-frames-respect-reader-size",
      test_cid_frames_respect_reader_size,
@@ -3200,6 +3309,12 @@ static MunitTest tests[] = {
     {"/s-parameters", test_s_parameters, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/factory-d40-trace-select-auth-read-path",
      test_factory_d40_trace_select_auth_read_path,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/long-command-early-buffer-too-small-does-not-block-later-direct-exchanges",
+     test_long_command_early_buffer_too_small_does_not_block_later_direct_exchanges,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,
