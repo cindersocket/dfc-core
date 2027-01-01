@@ -175,7 +175,16 @@ class FlipperPackageTests(unittest.TestCase):
             exec(compile(helper, "dfc_core.fam", "exec"), namespace)  # noqa: S102
             self.assertEqual(
                 set(manifest["plugins"]),
-                {"desfire", "text", "classic", "ultralight", "ultralight_c", "ultralight_aes", "plus"},
+                {
+                    "loader",
+                    "desfire",
+                    "text",
+                    "classic",
+                    "ultralight",
+                    "ultralight_c",
+                    "ultralight_aes",
+                    "plus",
+                },
             )
             for name, plugin in manifest["plugins"].items():
                 defines, (core, tiny) = namespace["dfc_core_plugin"](app_root, name)
@@ -183,7 +192,8 @@ class FlipperPackageTests(unittest.TestCase):
                 self.assertEqual(core["sources"], plugin["sources"])
                 self.assertEqual(tiny["sources"], plugin["tiny_crypto_sources"])
                 self.assertEqual(
-                    dict(defines).get("DFC_ENABLE_DESFIRE", "1") == "1", name in {"desfire", "text"}
+                    dict(defines).get("DFC_ENABLE_DESFIRE", "1") == "1",
+                    name in {"loader", "desfire", "text"},
                 )
 
     @unittest.skipUnless((TINY / "src/tlv.c").is_file(), "needs tiny-crypto-c 4 or later")
