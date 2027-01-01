@@ -74,4 +74,24 @@ uint32_t dfc_crypto1_successor(uint32_t value, uint32_t count) {
     return swap_octets(value);
 }
 
+void dfc_crypto1_seal(DfcCrypto1* cipher, DfcTypeAFrame* frame) {
+    if(frame->bits == 4) {
+        for(unsigned i = 0; i < 4; i++)
+            frame->data[0] ^= (uint8_t)(dfc_crypto1_bit(cipher, 0, false) << i);
+        return;
+    }
+    size_t length = dfc_type_a_octets(frame);
+    for(size_t i = 0; i < length; i++) {
+        bool parity = dfc_type_a_parity_bit(frame, i);
+        frame->data[i] ^= dfc_crypto1_byte(cipher, 0, false);
+        // The bit that covers the parity is the first of the next octet.
+        dfc_type_a_set_parity_bit(frame, i, parity ^ dfc_crypto1_peek(cipher));
+    }
+}
+
+bool dfc_crypto1_open(DfcCrypto1* cipher, DfcTypeAFrame* frame) {
+    dfc_crypto1_seal(cipher, frame); // Its own inverse
+    return frame->bits == 4 || dfc_type_a_parity_ok(frame);
+}
+
 #endif // DFC_ENABLE_CRYPTO1

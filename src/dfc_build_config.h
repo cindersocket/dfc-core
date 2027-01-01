@@ -230,11 +230,15 @@
 #define DFC_ENABLE_EMULATOR (DFC_BUILD_ROLE != DFC_ROLE_HOST)
 #endif
 #ifndef DFC_ENABLE_READER
-#define DFC_ENABLE_READER (DFC_ENABLE_DESFIRE && DFC_BUILD_ROLE != DFC_ROLE_TARGET)
+#define DFC_ENABLE_READER (DFC_BUILD_ROLE != DFC_ROLE_TARGET)
 #endif
 
-// The DESFire card itself: its commands, sessions and virtual PICC.
+// Either side of every card in the build: being one, and talking to one. For DESFire
+// that is its commands, sessions and virtual PICC, and dfc_reader.h.
 #define DFC_ENABLE_DESFIRE_EMULATOR (DFC_ENABLE_DESFIRE && DFC_ENABLE_EMULATOR)
+#define DFC_ENABLE_DESFIRE_READER   (DFC_ENABLE_DESFIRE && DFC_ENABLE_READER)
+#define DFC_ENABLE_MIFARE_EMULATOR  (DFC_ENABLE_MIFARE && DFC_ENABLE_EMULATOR)
+#define DFC_ENABLE_MIFARE_READER    (DFC_ENABLE_MIFARE && DFC_ENABLE_READER)
 
 // DFC_ENABLE_BINARY_CODEC predates the split between the two directions of the
 // .dfcb codec. Setting it still sets both.
@@ -284,7 +288,7 @@
      DFC_ENABLE_TRANSACTION_MAC || DFC_ENABLE_SDM || DFC_ENABLE_PROXIMITY_CHECK ||          \
      DFC_ENABLE_VIRTUAL_CARD || DFC_ENABLE_KEY_SETS || DFC_ENABLE_DELEGATED_APPLICATIONS || \
      DFC_ENABLE_TRANSACTION_TIMER || DFC_ENABLE_APPLICATION_CAPABILITY_DATA ||              \
-     DFC_ENABLE_STATIC_SIGNATURE || DFC_ENABLE_READER || DFC_ENABLE_FFI)
+     DFC_ENABLE_STATIC_SIGNATURE || DFC_ENABLE_FFI)
 #error "DESFire features require DFC_ENABLE_DESFIRE"
 #endif
 // Session-key derivation and message MACs over AES: DESFire EV2 messaging,
@@ -292,9 +296,6 @@
 #define DFC_ENABLE_AES_SESSION \
     (DFC_ENABLE_EV2_SECURE_MESSAGING || DFC_ENABLE_MIFARE_ULTRALIGHT_AES || DFC_ENABLE_MIFARE_PLUS)
 
-#if DFC_ENABLE_MIFARE && !DFC_ENABLE_EMULATOR
-#error "MIFARE technologies require the emulator"
-#endif
 #if DFC_ENABLE_GENERATION_EV2 && !DFC_ENABLE_GENERATION_EV1
 #error "EV2 requires EV1 generation support"
 #endif

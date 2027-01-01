@@ -15,6 +15,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#define DFC_CHALLENGE_MAX 16
+
 typedef enum {
     DfcCipherDes, // Single DES, 2K3DES or 3K3DES, by key length
     DfcCipherAes,
@@ -65,3 +67,24 @@ bool dfc_challenge_seal_answer(
     uint8_t* random_a,
     size_t challenge_len,
     uint8_t* answer);
+
+// The reader's half, once it has decrypted the card's challenge. Encrypts RndA and the
+// rotated RndB into `token`, twice `challenge_len` octets.
+bool dfc_challenge_seal_token(
+    DfcCipher cipher,
+    const uint8_t* key,
+    size_t key_len,
+    uint8_t* iv,
+    const uint8_t* random_a,
+    const uint8_t* random_b,
+    size_t challenge_len,
+    uint8_t* token);
+// Whether the card's answer proves that it knows the key.
+DfcChallengeResult dfc_challenge_check_answer(
+    DfcCipher cipher,
+    const uint8_t* key,
+    size_t key_len,
+    uint8_t* iv,
+    const uint8_t* random_a,
+    size_t challenge_len,
+    const uint8_t* answer);

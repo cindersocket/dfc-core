@@ -11,7 +11,7 @@
 
 #include "dfc_common.h"
 
-#if DFC_ENABLE_READER
+#if DFC_ENABLE_DESFIRE_READER
 
 #define DFC_RESPONSE_VERSION_LENGTH       28
 #define DFC_RESPONSE_VERSION_UID_LENGTH   7

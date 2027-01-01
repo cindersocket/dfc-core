@@ -164,7 +164,7 @@ REDUCED_TESTS := $(REDUCED_PROFILE_TEST) $(REDUCED_READER_TEST) $(REDUCED_FORMAT
 TESTS += test_dfc_ev2_capabilities test_dfc_static_signature test_dfc_command_refusals
 
 # MIFARE cards are off by default, so only their own suites turn them on.
-MIFARE_TESTS := test_dfc_gen4 test_dfc_mfc test_dfc_mfp test_dfc_mfu test_dfc_mifare_file test_dfc_mifare_replay test_dfc_type_a
+MIFARE_TESTS := test_dfc_gen4 test_dfc_mfc test_dfc_mfp test_dfc_mfu test_dfc_mifare_file test_dfc_mifare_reader test_dfc_mifare_replay test_dfc_type_a
 TESTS += $(MIFARE_TESTS)
 NXP_MIFARE_FLAGS := -DDFC_ENABLE_MIFARE_CLASSIC=1 -DDFC_ENABLE_MIFARE_MINI=1 \
 	-DDFC_ENABLE_MIFARE_ULTRALIGHT=1 -DDFC_ENABLE_MIFARE_ULTRALIGHT_C=1 \
@@ -197,10 +197,15 @@ FFI_ROLE_DIR := role-build/ffi
 FFI_SRC := ../ffi/dfc_ffi.c ../ffi/dfc_ffi_an10922.c ../ffi/dfc_ffi_credential.c \
 	../ffi/dfc_ffi_model.c ../ffi/dfc_ffi_picc.c ../ffi/dfc_ffi_reader.c \
 	../ffi/dfc_ffi_response.c ../ffi/dfc_ffi_sdm.c ../ffi/dfc_ffi_transaction_mac.c \
-	../ffi/dfc_ffi_mifare.c
+	../ffi/dfc_ffi_mifare.c ../ffi/dfc_ffi_mifare_reader.c
 ROLE_FORBIDDEN_target := dfc_text_ dfc_reader_ dfc_command_ dfc_desfire_command_name dfc_iso_dep_control_frame_name
 ROLE_FORBIDDEN_host := dfc_emulator_ dfc_virtual_picc_
 ROLE_FORBIDDEN_simulator :=
+# The same for each MIFARE technology without DESFire.
+ROLE_CARDS := CLASSIC MINI ULTRALIGHT ULTRALIGHT_C ULTRALIGHT_EV1 ULTRALIGHT_AES PLUS GEN4
+ROLE_FORBIDDEN_CARDS_target := dfc_[a-z0-9_]*_reader_ dfc_gen4_build_command
+ROLE_FORBIDDEN_CARDS_host := dfc_mf[cup]_init dfc_mf[cup]_exchange dfc_gen4_init dfc_mifare_exchange \
+	dfc_mifare_file_open dfc_iso_dep_card_ dfc_type_a_receive
 CODECLESS_DIR := role-build/codecs-disabled
 
 FUZZ_DIR  ?= ../build-fuzz
@@ -208,7 +213,7 @@ FUZZ_TIME ?= 300
 FUZZ_FLAGS := -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer -g -O1
 
 .PHONY: test test-backends coverage coverage-instrumented vectors replay-plans check-replay-plans check-mifare-vectors vector-parser-regressions vector-profiles test-ev2-profile test-auth-profile check-cipher-profile-matrix \
-	profile-builds role-builds ffi-role-builds \
+	profile-builds role-builds mifare-role-builds ffi-role-builds \
 	codecs-disabled-link check-constant-time-auth check-command-modules check-command-registry check-teardown-wipes check-virtual-picc-staging check-iso-dep-block-numbers check-jni-wipes check-jni-result-buffers check-jni-export-inventory \
 	check-credential-passes \
 	check-decoder-registry check-random-failure-registry check-snapshot-secret-policy \
@@ -310,7 +315,9 @@ test_dfc_ffi_mifare_nxp: test_dfc_ffi_mifare.c $(CORE_SRC) $(FFI_SRC) \
 
 # The same recordings for a build of NXP's cards alone. It replays those and must turn
 # every other card away.
-test_dfc_mifare_replay_nxp: test_dfc_mifare_replay.c $(COMMON)
+test_dfc_mifare_replay: dfc_mifare_follower.c
+
+test_dfc_mifare_replay_nxp: test_dfc_mifare_replay.c dfc_mifare_follower.c $(COMMON)
 	$(CC) $(CFLAGS) $(NXP_MIFARE_FLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 test_dfc_reader_reduced_command: test_dfc_reader_reduced_command.c $(COMMON)
@@ -330,7 +337,7 @@ test_dfc_transaction_snapshot_large: test_dfc_transaction_snapshot.c \
 $(TOOLS): %: %.c $(COMMON)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
-test: check-common-runtime check-constant-time-auth check-command-modules check-command-registry check-teardown-wipes check-virtual-picc-staging check-iso-dep-block-numbers check-jni-wipes check-jni-result-buffers check-jni-export-inventory check-virtual-picc-auth-cleanup check-credential-passes check-snapshot-secret-policy check-decoder-registry check-random-failure-registry check-secure-messaging-policy check-ffi-export-inventory check-ffi-layout-registry check-cipher-profile-matrix vectors check-replay-plans check-mifare-vectors vector-parser-regressions vector-profiles $(TESTS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) $(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) $(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(REDUCED_TESTS) $(TOOLS) profile-builds role-builds ffi-role-builds codecs-disabled-link test-ev2-profile test-auth-profile
+test: check-common-runtime check-constant-time-auth check-command-modules check-command-registry check-teardown-wipes check-virtual-picc-staging check-iso-dep-block-numbers check-jni-wipes check-jni-result-buffers check-jni-export-inventory check-virtual-picc-auth-cleanup check-credential-passes check-snapshot-secret-policy check-decoder-registry check-random-failure-registry check-secure-messaging-policy check-ffi-export-inventory check-ffi-layout-registry check-cipher-profile-matrix vectors check-replay-plans check-mifare-vectors vector-parser-regressions vector-profiles $(TESTS) $(FAULT_TEST) $(DES_CHAIN_FAULT_TEST) $(SECURE_MESSAGING_FAULT_TEST) $(AUTH_BACKEND_FAULT_TEST) $(EV2_RESPONSE_FAULT_TEST) $(SDM_FAULT_TEST) $(KEY_SET_WIPE_TEST) $(REDUCED_TESTS) $(TOOLS) profile-builds role-builds mifare-role-builds ffi-role-builds codecs-disabled-link test-ev2-profile test-auth-profile
 	@for t in $(TESTS); do echo "=== $$t ==="; ./$$t || exit 1; done
 	./$(FAULT_TEST)
 	./$(DES_CHAIN_FAULT_TEST)
@@ -570,6 +577,28 @@ role-builds:
 		done; \
 		./$$d/smoke || exit 1; \
 		echo "ok ($$(cat $$d/*.o | wc -c | tr -d ' ') object bytes)"; \
+	done; done
+
+# Every object is built anew, by name, so nothing needs to be cleared first.
+mifare-role-builds:
+	@echo "=== build roles of each MIFARE card ==="
+	@for r in $(ROLES); do for c in $(ROLE_CARDS); do \
+		printf "  %-10s %-14s " "$$r" "$$c"; \
+		d=$(ROLE_DIR)/$$r-$$c; mkdir -p $$d; objects=; \
+		flags="-DDFC_BUILD_ROLE=DFC_ROLE_$$(echo $$r | tr a-z A-Z) -DDFC_ENABLE_DESFIRE=0 -DDFC_ENABLE_MIFARE_$$c=1"; \
+		for src in $(CORE_SRC); do \
+			object=$$d/$$(basename $$src .c).o; objects="$$objects $$object"; \
+			$(CC) $(CFLAGS) $$flags -c $$src -o $$object || exit 1; \
+		done; \
+		$(CC) $(CFLAGS) $$flags -o $$d/smoke dfc_role_smoke.c $$objects $(HOST_SRC) $(CRYPTO_SRC) $(LDFLAGS) || exit 1; \
+		case $$r in target) forbidden="$(ROLE_FORBIDDEN_CARDS_target)";; host) forbidden="$(ROLE_FORBIDDEN_CARDS_host)";; *) forbidden="";; esac; \
+		for sym in $$forbidden; do \
+			if nm -g $$objects | grep -E " T _?$$sym" >/dev/null; then \
+				echo "carries $$sym"; exit 1; \
+			fi; \
+		done; \
+		./$$d/smoke || exit 1; \
+		echo "ok ($$(cat $$objects | wc -c | tr -d ' ') object bytes)"; \
 	done; done
 
 ffi-role-builds:

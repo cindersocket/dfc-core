@@ -6,7 +6,7 @@
 #include "dfc_ev2_command.h"
 #include "dfc_ev2_crypto.h"
 
-#if DFC_ENABLE_READER
+#if DFC_ENABLE_DESFIRE_READER
 
 enum {
     KindCommand = 1,
@@ -835,24 +835,25 @@ static DfcReaderStatus step_authenticate_ev2(
             return fail_auth(ex, DfcReaderProtocolError);
         }
         uint8_t token[2 * DFC_EV2_RANDOM_LENGTH];
-        memcpy(token, ex->auth_random_a, DFC_EV2_RANDOM_LENGTH);
-        memcpy(token + DFC_EV2_RANDOM_LENGTH, ex->auth_random_b, DFC_EV2_RANDOM_LENGTH);
-        dfc_rotate_left(token + DFC_EV2_RANDOM_LENGTH, DFC_EV2_RANDOM_LENGTH);
-        uint8_t encrypted[sizeof(token)];
         DfcReaderStatus result;
         memset(iv, 0, sizeof(iv));
-        if(!dfc_worker_aes_cbc_encrypt(
-               ex->auth_key, DFC_AES_KEY_LENGTH, iv, sizeof(token), token, encrypted)) {
+        if(!dfc_challenge_seal_token(
+               DfcCipherAes,
+               ex->auth_key,
+               DFC_AES_KEY_LENGTH,
+               iv,
+               ex->auth_random_a,
+               ex->auth_random_b,
+               DFC_EV2_RANDOM_LENGTH,
+               token)) {
             result = fail_auth(ex, DfcReaderProtocolError);
             goto ev2_challenge_cleanup;
         }
         ex->status = status;
         ex->phase = PhaseAuthConfirmation;
-        result =
-            emit(ex, DFC_CMD_ADDITIONAL_FRAME, encrypted, sizeof(encrypted), out, cap, out_len);
+        result = emit(ex, DFC_CMD_ADDITIONAL_FRAME, token, sizeof(token), out, cap, out_len);
     ev2_challenge_cleanup:
         dfc_secure_wipe(token, sizeof(token));
-        dfc_secure_wipe(encrypted, sizeof(encrypted));
         dfc_secure_wipe(iv, sizeof(iv));
         return result;
     }
@@ -2272,4 +2273,4 @@ DfcReaderStatus dfc_reader_virtual_card_authenticate_apdu(
     return DfcReaderOk;
 }
 
-#endif // DFC_ENABLE_READER
+#endif // DFC_ENABLE_DESFIRE_READER

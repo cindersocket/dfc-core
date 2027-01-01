@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
  * Copyright (c) 2026 CinderSocket
  *
- * Flat interface to the emulated MIFARE cards.
+ * Flat interface to the MIFARE cards: to be one, and further down to talk to one.
  *
  * It is separate from dfc_ffi.h, whose ABI version does not cover it. Every
  * library exports these functions. One built without MIFARE reports no types and
@@ -165,6 +165,123 @@ DFC_FFI_EXPORT int32_t dfc_ffi_mifare_export_record(
     uint8_t* out,
     size_t capacity,
     size_t* length);
+
+// ---------------------------------------------------------------- reader ---
+//
+// Talks to a card through a radio of the caller's. Begin an operation, then pass each
+// answer of the card to the step function, none at first, and send what it returns for as
+// long as that is DFC_FFI_READER_PENDING. Any DfcReaderStatus but that and OK leaves the
+// card unselected: select it again.
+
+typedef struct DfcFfiMifareReader DfcFfiMifareReader;
+
+typedef struct {
+    uint8_t uid[10];
+    uint8_t uid_length; // 4, 7 or 10
+    uint8_t atqa[2]; // In transmission order
+    uint8_t sak;
+} DfcFfiMifareIdentity;
+
+// The longest result: 64 pages of a magic card.
+#define DFC_FFI_MIFARE_READER_DATA_MAX 258
+
+// Every card. SELECT looks for the card whose UID is in `data`, or for any when that is
+// empty. `option` 1 then also wakes halted ones. A card that was in use drops out in
+// silence and answers the next call. The result is the UID.
+#define DFC_FFI_MIFARE_OP_SELECT              0
+#define DFC_FFI_MIFARE_OP_HALT                1
+// `address` is the block, page or key number, `count` how many blocks or pages: 1 for a
+// Classic, 4 for an Ultralight, 1 to 15 for a Plus. `option` 1 leaves a Plus read plain.
+#define DFC_FFI_MIFARE_OP_READ                2
+// `data` is one block, one page, or up to three blocks of a Plus. `option` 1 writes an
+// Ultralight page the way a Classic is written.
+#define DFC_FFI_MIFARE_OP_WRITE               3
+// `random` is a challenge nobody can predict.
+// Classic: 6 octets of key, 4 of random, and in `address` any block of the sector.
+// `option` is 0 for key A, 1 for key B, 4 and 5 for the backdoor key of some Fudan cards.
+// Ultralight C: 16 and 8. Ultralight AES: 16 and 16, and `option` 1 when the card's
+// settings ask for messages with a MAC.
+// Plus: 16 and 16, with the key's number in `address`. `option` 1 opens a session.
+#define DFC_FFI_MIFARE_OP_LOGIN               4
+// Classic values, with `amount`. INCREMENT also counts up an Ultralight's counter.
+#define DFC_FFI_MIFARE_OP_INCREMENT           5
+#define DFC_FFI_MIFARE_OP_DECREMENT           6
+#define DFC_FFI_MIFARE_OP_RESTORE             7
+#define DFC_FFI_MIFARE_OP_TRANSFER            8
+#define DFC_FFI_MIFARE_OP_MODULATION          9 // Classic EV1. `option` 1 is strong
+#define DFC_FFI_MIFARE_OP_UNLOCK              10 // Gen 1a, halted or just powered
+// Ultralight. `count` pages from `address`:
+#define DFC_FFI_MIFARE_OP_FAST_READ           11
+#define DFC_FFI_MIFARE_OP_PASSWORD            12 // Four octets in `key`
+#define DFC_FFI_MIFARE_OP_VERSION             13
+#define DFC_FFI_MIFARE_OP_READ_SIGNATURE      14
+#define DFC_FFI_MIFARE_OP_READ_COUNTER        15
+#define DFC_FFI_MIFARE_OP_CHECK_TEARING       16
+#define DFC_FFI_MIFARE_OP_SELECT_VIRTUAL_CARD 17 // 16 octets and 4 in `data`
+#define DFC_FFI_MIFARE_OP_WRITE_SIGNATURE     18 // Part `address`, four octets
+#define DFC_FFI_MIFARE_OP_LOCK_SIGNATURE      19 // `option` 0 unlocks, 1 locks, 2 for good
+// Plus. ACTIVATE starts ISO-DEP, which level 3 needs. `option` is the frame size the radio
+// can take, 5 for 64 octets and 8 for 256. Without it a Plus is taken to be in level 1,
+// or in level 0 for PERSONALIZE and COMMIT. The result is the ATS.
+#define DFC_FFI_MIFARE_OP_ACTIVATE            20
+#define DFC_FFI_MIFARE_OP_DESELECT            21
+#define DFC_FFI_MIFARE_OP_MESSAGE             22 // Any other message over ISO-DEP
+#define DFC_FFI_MIFARE_OP_PERSONALIZE         23
+#define DFC_FFI_MIFARE_OP_COMMIT              24
+// Ultimate Magic Card: function `address` with `data`, the password in `key`. The
+// function that fixes the settings for good is refused.
+#define DFC_FFI_MIFARE_OP_SETTINGS            25
+
+typedef struct {
+    uint32_t operation;
+    uint32_t address;
+    uint32_t count;
+    uint32_t amount;
+    uint32_t option;
+    const uint8_t* key;
+    size_t key_length;
+    const uint8_t* random;
+    size_t random_length;
+    const uint8_t* data;
+    size_t data_length;
+} DfcFfiMifareOperation;
+
+// Like dfc_ffi_mifare_types, for reading.
+DFC_FFI_EXPORT uint32_t dfc_ffi_mifare_reader_types(void);
+DFC_FFI_EXPORT int32_t dfc_ffi_mifare_reader_new(uint32_t type, DfcFfiMifareReader** out);
+DFC_FFI_EXPORT void dfc_ffi_mifare_reader_free(DfcFfiMifareReader* reader);
+// For a radio that selects cards itself, in place of SELECT.
+DFC_FFI_EXPORT int32_t dfc_ffi_mifare_reader_assume_selected(
+    DfcFfiMifareReader* reader,
+    const DfcFfiMifareIdentity* identity);
+// Copies what it is given. These two return a DfcReaderStatus.
+DFC_FFI_EXPORT int32_t dfc_ffi_mifare_reader_begin(
+    DfcFfiMifareReader* reader,
+    const DfcFfiMifareOperation* operation);
+// Frames as in dfc_ffi_mifare_exchange. `answer_parity` may be NULL when the radio checked
+// it. It then counts as right, encrypted or not.
+DFC_FFI_EXPORT int32_t dfc_ffi_mifare_reader_step(
+    DfcFfiMifareReader* reader,
+    const uint8_t* answer,
+    const uint8_t* answer_parity,
+    size_t answer_bits,
+    uint8_t* request,
+    uint8_t* request_parity,
+    size_t request_capacity,
+    size_t* request_bits);
+// The card that is selected.
+DFC_FFI_EXPORT int32_t
+    dfc_ffi_mifare_reader_identity(const DfcFfiMifareReader* reader, DfcFfiMifareIdentity* out);
+// What the last operation brought. `*length` is always set to the length needed.
+DFC_FFI_EXPORT int32_t dfc_ffi_mifare_reader_result(
+    const DfcFfiMifareReader* reader,
+    uint8_t* out,
+    size_t capacity,
+    size_t* length);
+// Why the card refused: its code or status, or FF for silence.
+DFC_FFI_EXPORT uint8_t dfc_ffi_mifare_reader_refusal(const DfcFfiMifareReader* reader);
+// How many times its usual limit a card asked to have for the next answer. Usually zero.
+DFC_FFI_EXPORT uint32_t dfc_ffi_mifare_reader_extra_time(const DfcFfiMifareReader* reader);
 
 #ifdef __cplusplus
 }

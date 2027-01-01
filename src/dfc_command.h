@@ -17,7 +17,7 @@
 
 #include "dfc_common.h"
 
-#if DFC_ENABLE_READER
+#if DFC_ENABLE_DESFIRE_READER
 
 // Largest data field a single native frame carries: the one-octet Lc bounds it.
 #define DFC_COMMAND_MAX_DATA      255
@@ -309,4 +309,4 @@ DfcCommandStatus dfc_command_authenticate_ev2_non_first(DfcCommand* command, uin
 DfcCommandStatus
     dfc_command_additional_frame(DfcCommand* command, const uint8_t* data, size_t data_len);
 
-#endif // DFC_ENABLE_READER
+#endif // DFC_ENABLE_DESFIRE_READER

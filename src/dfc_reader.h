@@ -32,9 +32,10 @@
 #include <stdint.h>
 
 #include "dfc_command.h"
+#include "dfc_reader_status.h"
 #include "dfc_secure_messaging.h"
 
-#if DFC_ENABLE_READER
+#if DFC_ENABLE_DESFIRE_READER
 
 // Largest response, after reassembling every additional frame, one exchange
 // collects.
@@ -50,24 +51,6 @@
 // instruction octets that start each, as elsewhere in the library.
 #define DFC_READER_AUTH_NONE 0x00
 #define DFC_READER_AUTH_EV2  DFC_CMD_AUTHENTICATE_EV2_FIRST
-
-typedef enum {
-    DfcReaderOk = 0,
-    // A frame is ready to send. Pass the card's answer to the next step.
-    DfcReaderPending,
-    // An argument is out of range, or the operation does not fit the session.
-    DfcReaderInvalid,
-    // The caller-provided output buffer is too small; retry with more space.
-    DfcReaderBufferTooSmall,
-    // The card's answer is malformed or not the answer this step expects.
-    DfcReaderProtocolError,
-    // A MAC, a CRC or a returned challenge did not verify.
-    DfcReaderIntegrityError,
-    // The card answered with an error status; dfc_reader_result_status has it.
-    DfcReaderCardError,
-    // This build does not carry what the operation needs.
-    DfcReaderUnsupported,
-} DfcReaderStatus;
 
 // How frames travel. ISO 7816 wraps each native command as 90 INS 00 00 Lc
 // data 00 and the card answers data 91 status. Native framing sends INS data
@@ -423,4 +406,4 @@ DfcReaderStatus dfc_reader_virtual_card_authenticate_apdu(
     size_t out_cap,
     size_t* out_len);
 
-#endif // DFC_ENABLE_READER
+#endif // DFC_ENABLE_DESFIRE_READER

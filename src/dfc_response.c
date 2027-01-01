@@ -1,6 +1,6 @@
 #include "dfc_response.h"
 
-#if DFC_ENABLE_READER
+#if DFC_ENABLE_DESFIRE_READER
 
 #include <string.h>
 

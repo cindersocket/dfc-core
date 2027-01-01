@@ -124,6 +124,7 @@ set(DFC_CORE_SOURCES
     src/dfc_ev2_command.c
     src/dfc_ev2_crypto.c
     src/dfc_file.c
+    src/dfc_iso_dep_reader.c
     src/dfc_profile.c
     src/dfc_reader.c
     src/dfc_response.c
@@ -172,7 +173,8 @@ if(NOT DFC_FEATURE_DESFIRE)
         src/dfc_base.c
         src/dfc_challenge.c
         src/dfc_crypto.c
-        src/dfc_crypto_disabled.c)
+        src/dfc_crypto_disabled.c
+        src/dfc_iso_dep_reader.c)
 endif()
 
 # MIFARE sources join the build only with a card that needs them.
@@ -186,23 +188,24 @@ dfc_resolve_feature(DFC_ENABLE_MIFARE_PLUS 0 DFC_FEATURE_MIFARE_PLUS)
 dfc_resolve_feature(DFC_ENABLE_MIFARE_GEN4 0 DFC_FEATURE_MIFARE_GEN4)
 set(DFC_NEEDS_TYPE_A OFF)
 if(DFC_FEATURE_MIFARE_PLUS)
-    list(APPEND DFC_CORE_SOURCES src/dfc_iso_dep_card.c src/dfc_mfp.c)
+    list(APPEND DFC_CORE_SOURCES src/dfc_iso_dep_card.c src/dfc_mfp.c src/dfc_mfp_reader.c
+        src/dfc_mfp_session.c)
 endif()
 if(DFC_FEATURE_MIFARE_GEN4)
-    list(APPEND DFC_CORE_SOURCES src/dfc_gen4.c)
+    list(APPEND DFC_CORE_SOURCES src/dfc_gen4.c src/dfc_gen4_reader.c)
 endif()
 if(DFC_FEATURE_MIFARE_CLASSIC OR DFC_FEATURE_MIFARE_MINI OR DFC_FEATURE_MIFARE_PLUS OR
    DFC_FEATURE_MIFARE_GEN4)
-    list(APPEND DFC_CORE_SOURCES src/dfc_crypto1.c src/dfc_mfc.c)
+    list(APPEND DFC_CORE_SOURCES src/dfc_crypto1.c src/dfc_mfc.c src/dfc_mfc_reader.c)
     set(DFC_NEEDS_TYPE_A ON)
 endif()
 if(DFC_FEATURE_MIFARE_ULTRALIGHT OR DFC_FEATURE_MIFARE_ULTRALIGHT_C OR
    DFC_FEATURE_MIFARE_ULTRALIGHT_EV1 OR DFC_FEATURE_MIFARE_ULTRALIGHT_AES)
-    list(APPEND DFC_CORE_SOURCES src/dfc_mfu.c)
+    list(APPEND DFC_CORE_SOURCES src/dfc_mfu.c src/dfc_mfu_reader.c)
     set(DFC_NEEDS_TYPE_A ON)
 endif()
 if(DFC_NEEDS_TYPE_A)
-    list(APPEND DFC_CORE_SOURCES src/dfc_mifare.c src/dfc_type_a.c)
+    list(APPEND DFC_CORE_SOURCES src/dfc_mifare.c src/dfc_type_a.c src/dfc_type_a_reader.c)
 endif()
 dfc_resolve_feature(DFC_ENABLE_MIFARE_FILES ${DFC_NEEDS_TYPE_A} DFC_FEATURE_MIFARE_FILES)
 if(DFC_NEEDS_TYPE_A OR DFC_FEATURE_MIFARE_FILES)
@@ -464,6 +467,7 @@ set(DFC_FFI_IMPLEMENTATION_SOURCES
         ffi/dfc_ffi_an10922.c
         ffi/dfc_ffi_credential.c
         ffi/dfc_ffi_mifare.c
+        ffi/dfc_ffi_mifare_reader.c
         ffi/dfc_ffi_model.c
         ffi/dfc_ffi_picc.c
         ffi/dfc_ffi_reader.c

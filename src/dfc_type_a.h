@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
  * Copyright (c) 2026 CinderSocket
  *
- * ISO/IEC 14443-3 Type A, card side: frames with parity, short replies, and
- * selection up to the point where a card-specific command arrives.
+ * ISO/IEC 14443-3 Type A: frames with parity and short replies, for both ends, and the
+ * card's side of selection up to the point where a card-specific command arrives.
+ * dfc_type_a_reader.h has the reader's.
  */
 #pragma once
 
@@ -27,8 +28,9 @@
 #else
 #define DFC_TYPE_A_FRAME_MAX 18 // Sixteen data octets
 #endif
-#define DFC_TYPE_A_ACK  0x0A
-#define DFC_TYPE_A_WUPA 0x52
+#define DFC_TYPE_A_ACK         0x0A
+#define DFC_TYPE_A_WUPA        0x52
+#define DFC_TYPE_A_CASCADE_TAG 0x88
 
 // Only a magic card takes a UID of ten octets. A file may hold one in any build.
 #if DFC_ENABLE_MIFARE_GEN4 || DFC_ENABLE_MIFARE_FILES
@@ -95,6 +97,10 @@ typedef enum {
 } DfcTypeAOutcome;
 
 bool dfc_type_a_identity_valid(const DfcTypeAIdentity* identity);
+
+// The four octets of the UID that go by at one cascade level, from 0, and their check
+// octet.
+void dfc_type_a_level_octets(const DfcTypeAIdentity* identity, size_t level, uint8_t output[5]);
 
 uint8_t dfc_type_a_odd_parity(uint8_t value);
 bool dfc_type_a_parity_bit(const DfcTypeAFrame* frame, size_t index);

@@ -40,6 +40,24 @@ enum {
     DfcGen4LockBlock0 = 29, // 1 refuses to write block 0 after a login
 };
 
+#define DFC_GEN4_COMMAND 0xCF // The password and one of these follow
+typedef enum {
+    DfcGen4SetShadow = 0x32,
+    DfcGen4SetAts = 0x34,
+    DfcGen4SetAtqaSak = 0x35,
+    DfcGen4SetUidLength = 0x68,
+    DfcGen4SetType = 0x69,
+    DfcGen4SetUltralightMode = 0x6A,
+    DfcGen4SetLastBlock = 0x6B,
+    DfcGen4GetSettings = 0xC6,
+    DfcGen4GetVersion = 0xCC,
+    DfcGen4WriteBlock = 0xCD,
+    DfcGen4ReadBlock = 0xCE,
+    DfcGen4SetBlock0Lock = 0xCF,
+    DfcGen4SetSettings = 0xF0,
+    DfcGen4SetPassword = 0xFE,
+} DfcGen4Function;
+
 // The card keeps every block twice, once to show and once in store. The modes differ in
 // what a write reaches. The settings commands always reach what is shown.
 #define DFC_GEN4_SHADOW_KEEP      0 // Both, as in mode 2

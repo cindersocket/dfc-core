@@ -96,7 +96,7 @@ static inline void dfc_mifare_unit_set_known(DfcMifareFile* file, size_t unit) {
 // Every rule a file must meet.
 DfcModelStatus dfc_mifare_file_validate(const DfcMifareFile* file);
 
-#if DFC_ENABLE_MIFARE
+#if DFC_ENABLE_MIFARE_EMULATOR
 
 // The card type a DfcMifareType has in a file.
 DfcCardType dfc_mifare_card_type(DfcMifareType type);

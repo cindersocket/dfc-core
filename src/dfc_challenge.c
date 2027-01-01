@@ -3,6 +3,8 @@
  */
 #include "dfc_challenge.h"
 
+#include <string.h>
+
 #include "dfc_base.h"
 #include "dfc_crypto.h"
 
@@ -57,4 +59,40 @@ bool dfc_challenge_seal_answer(
     uint8_t* answer) {
     dfc_rotate_left(random_a, challenge_len);
     return dfc_cipher_cbc(cipher, true, key, key_len, iv, random_a, answer, challenge_len);
+}
+
+bool dfc_challenge_seal_token(
+    DfcCipher cipher,
+    const uint8_t* key,
+    size_t key_len,
+    uint8_t* iv,
+    const uint8_t* random_a,
+    const uint8_t* random_b,
+    size_t challenge_len,
+    uint8_t* token) {
+    memcpy(token, random_a, challenge_len);
+    memcpy(token + challenge_len, random_b, challenge_len);
+    dfc_rotate_left(token + challenge_len, challenge_len);
+    bool sealed = dfc_cipher_cbc(cipher, true, key, key_len, iv, token, token, 2 * challenge_len);
+    if(!sealed) dfc_secure_wipe(token, 2 * challenge_len);
+    return sealed;
+}
+
+DfcChallengeResult dfc_challenge_check_answer(
+    DfcCipher cipher,
+    const uint8_t* key,
+    size_t key_len,
+    uint8_t* iv,
+    const uint8_t* random_a,
+    size_t challenge_len,
+    const uint8_t* answer) {
+    uint8_t rotated[DFC_CHALLENGE_MAX];
+    if(challenge_len > sizeof(rotated)) return DfcChallengeCipherFailed;
+    DfcChallengeResult result = DfcChallengeCipherFailed;
+    if(dfc_cipher_cbc(cipher, false, key, key_len, iv, answer, rotated, challenge_len))
+        result = dfc_challenge_rotation_matches(random_a, rotated, challenge_len) ?
+                     DfcChallengeAccepted :
+                     DfcChallengeRejected;
+    dfc_secure_wipe(rotated, sizeof(rotated));
+    return result;
 }

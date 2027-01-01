@@ -151,12 +151,30 @@ These macros override single parts of a role:
 
 | Macro | Part |
 |---|---|
-| `DFC_ENABLE_EMULATOR` | The card emulator and the virtual PICC |
-| `DFC_ENABLE_READER` | The reader session and the command encoder |
+| `DFC_ENABLE_EMULATOR` | The emulated side of every card in the build, and the virtual PICC |
+| `DFC_ENABLE_READER` | The readers of every card in the build, and the DESFire command encoder |
 | `DFC_ENABLE_DER_DECODER` | `dfc_der_decode` and `dfc_der_length` |
 | `DFC_ENABLE_DER_ENCODER` | `dfc_der_encode` and `dfc_der_encoded_size` |
 | `DFC_ENABLE_TEXT_CODEC` | `dfc_text_*` and `dfc_credential_load`. It requires both directions of `.dfcb` |
 | `DFC_ENABLE_BINARY_CODEC` | Both directions of `.dfcb` at once. It is kept for older builds |
+
+Every card technology has both sides, so any of them can be built to be a card, to talk
+to one, or for both:
+
+| Card | Being one | Talking to one |
+|---|---|---|
+| DESFire | `dfc_virtual_picc.h` | `dfc_reader.h` |
+| MIFARE Classic, Mini | `dfc_mfc.h` | `dfc_mfc_reader.h` |
+| MIFARE Ultralight family | `dfc_mfu.h` | `dfc_mfu_reader.h` |
+| MIFARE Plus | `dfc_mfp.h` | `dfc_mfp_reader.h` |
+| Ultimate Magic Card | `dfc_gen4.h` | `dfc_gen4_reader.h`, then as the card it poses as |
+| Selection (ISO/IEC 14443-3) | `dfc_type_a.h` | `dfc_type_a_reader.h` |
+| ISO-DEP (ISO/IEC 14443-4) | part of each card | `dfc_iso_dep_reader.h` |
+
+A reader owns no radio. Begin an operation, then pass each answer of the card to the
+step function and send what it returns, for as long as it returns `DfcReaderPending`. The
+selection and ISO-DEP readers serve front ends that only send and receive frames.
+Others select the card themselves and need neither.
 
 A declaration is visible only when its part is built, so a call into an omitted
 part fails at compile time.

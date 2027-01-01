@@ -8,6 +8,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "dfc_type_a.h"
+
 #define DFC_CRYPTO1_KEY_LENGTH 6
 
 // The 48-bit register, split into its odd and even halves. Every call that
@@ -29,3 +31,9 @@ uint32_t dfc_crypto1_word(DfcCrypto1* cipher, uint32_t input, bool encrypted);
 
 // The generator's value `count` steps after `value`.
 uint32_t dfc_crypto1_successor(uint32_t value, uint32_t count);
+
+// Encrypts a frame of whole octets with its parity, or a reply of four bits. Both ends
+// do the same to what they send.
+void dfc_crypto1_seal(DfcCrypto1* cipher, DfcTypeAFrame* frame);
+// Decrypts one. False when the parity of an octet is wrong. The cipher advances anyway.
+bool dfc_crypto1_open(DfcCrypto1* cipher, DfcTypeAFrame* frame);

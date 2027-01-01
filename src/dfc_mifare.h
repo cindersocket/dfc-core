@@ -73,7 +73,7 @@ static inline uint32_t dfc_mifare_types(void) {
            (uint32_t)DFC_ENABLE_MIFARE_GEN4 << DfcMifareGen4;
 }
 
-#if DFC_ENABLE_MIFARE
+#if DFC_ENABLE_MIFARE_EMULATOR
 
 // Each fails for a card type this build does not offer or a configuration its
 // family refuses. The card must not be used after a failure.
@@ -103,4 +103,4 @@ bool dfc_mifare_select(DfcMifare* card, DfcTypeAIdentity* identity);
 // False once the card halted or dropped out, and waits for the next wake-up.
 bool dfc_mifare_is_selected(const DfcMifare* card);
 
-#endif // DFC_ENABLE_MIFARE
+#endif // DFC_ENABLE_MIFARE_EMULATOR

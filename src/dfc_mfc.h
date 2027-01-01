@@ -11,6 +11,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "dfc_build_config.h"
 #include "dfc_crypto1.h"
@@ -18,6 +19,44 @@
 
 #define DFC_MFC_BLOCK_LENGTH 16
 #define DFC_MFC_EXTRA_BLOCKS 8 // The two sectors past the end of some 1K cards
+
+// Sectors of four blocks, and from this block on of sixteen. The last block of each is its
+// trailer, with both keys and the access bits.
+#define DFC_MFC_LARGE_SECTORS_START 128
+
+static inline uint8_t dfc_mfc_sector_of(uint8_t block) {
+    return block < DFC_MFC_LARGE_SECTORS_START ?
+               block / 4 :
+               (uint8_t)(32 + (block - DFC_MFC_LARGE_SECTORS_START) / 16);
+}
+static inline uint8_t dfc_mfc_trailer_of(uint8_t block) {
+    return block | (block < DFC_MFC_LARGE_SECTORS_START ? 3 : 15);
+}
+
+// A block that holds a value: value || ~value || value, least octet first, then an
+// address octet, ~address, address and ~address.
+static inline bool dfc_mfc_parse_value(const uint8_t data[16], int32_t* value, uint8_t* address) {
+    uint32_t raw = 0;
+    for(unsigned i = 4; i-- != 0;) {
+        if(data[i] != data[8 + i] || data[i] != (uint8_t)~data[4 + i]) return false;
+        raw = raw << 8 | data[i];
+    }
+    if(data[14] != data[12] || data[13] != (uint8_t)~data[12] || data[15] != data[13])
+        return false;
+    memcpy(value, &raw, sizeof(raw));
+    *address = data[12];
+    return true;
+}
+static inline void dfc_mfc_format_value(uint8_t data[16], int32_t value, uint8_t address) {
+    uint32_t raw;
+    memcpy(&raw, &value, sizeof(raw));
+    for(unsigned i = 0; i < 4; i++) {
+        data[i] = data[8 + i] = (uint8_t)(raw >> (8 * i));
+        data[4 + i] = (uint8_t)~data[i];
+    }
+    data[12] = data[14] = address;
+    data[13] = data[15] = (uint8_t)~address;
+}
 
 typedef enum {
     DfcMfcMini,
@@ -175,5 +214,3 @@ bool dfc_mfc_load(const DfcMfc* card, uint8_t block, uint8_t data[DFC_MFC_BLOCK_
 bool dfc_mfc_may_write(const DfcMfc* card, uint8_t block);
 // Whether the access bits of a block's sector agree with their complements.
 bool dfc_mfc_access_is_valid(const DfcMfc* card, uint8_t block);
-uint8_t dfc_mfc_sector_of(uint8_t block);
-uint8_t dfc_mfc_trailer_of(uint8_t block);

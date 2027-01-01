@@ -3,7 +3,7 @@
  */
 #include "dfc_mfc.h"
 
-#if DFC_ENABLE_CRYPTO1
+#if DFC_ENABLE_CRYPTO1 && DFC_ENABLE_EMULATOR
 
 #include <string.h>
 
@@ -38,11 +38,7 @@
 #define ACCESS_OFFSET 6
 #define KEY_B_OFFSET  10
 
-#define HIDDEN_START        0x80
-#define SMALL_SECTORS       32
-#define SMALL_SECTOR_BLOCKS 4
-#define LARGE_SECTOR_BLOCKS 16
-#define LARGE_REGION_START  (SMALL_SECTORS * SMALL_SECTOR_BLOCKS)
+#define HIDDEN_START 0x80
 
 #define MODULATION_OFFSET 11
 #define MODULATION_STRONG 0x20
@@ -172,17 +168,6 @@ static uint8_t locate(const DfcMfc* card, uint8_t block) {
     return (uint8_t)(own + block - HIDDEN_START);
 }
 
-uint8_t dfc_mfc_sector_of(uint8_t block) {
-    return block < LARGE_REGION_START ?
-               block / SMALL_SECTOR_BLOCKS :
-               SMALL_SECTORS + (block - LARGE_REGION_START) / LARGE_SECTOR_BLOCKS;
-}
-
-uint8_t dfc_mfc_trailer_of(uint8_t block) {
-    return block |
-           (block < LARGE_REGION_START ? SMALL_SECTOR_BLOCKS - 1 : LARGE_SECTOR_BLOCKS - 1);
-}
-
 // C1 C2 C3 for a block. A large sector's data blocks share conditions in groups
 // of five. False when the stored bits contradict their complements, which locks
 // the sector.
@@ -192,8 +177,7 @@ static bool access_condition(const DfcMfc* card, uint8_t block, uint8_t* conditi
     if((access[0] & 0x0F) != (c1 ^ 0x0F) || (access[0] >> 4) != (c2 ^ 0x0F) ||
        (access[1] & 0x0F) != (c3 ^ 0x0F))
         return false;
-    unsigned group = block < LARGE_REGION_START ? block % SMALL_SECTOR_BLOCKS :
-                                                  block % LARGE_SECTOR_BLOCKS / 5;
+    unsigned group = block < DFC_MFC_LARGE_SECTORS_START ? block % 4 : block % 16 / 5;
     *condition =
         (uint8_t)(((c1 >> group) & 1) << 2 | ((c2 >> group) & 1) << 1 | ((c3 >> group) & 1));
     return true;
@@ -244,13 +228,7 @@ static void drop_out(DfcMfc* card, DfcTypeAFrame* reply) {
 static void
     send(DfcMfc* card, const uint8_t* data, size_t length, bool crc, DfcTypeAFrame* reply) {
     dfc_type_a_reply(reply, data, length, crc);
-    if(!card->encrypted) return;
-    length = dfc_type_a_octets(reply);
-    for(size_t i = 0; i < length; i++) {
-        bool parity = dfc_type_a_parity_bit(reply, i);
-        reply->data[i] ^= dfc_crypto1_byte(&card->cipher, 0, false);
-        dfc_type_a_set_parity_bit(reply, i, parity ^ dfc_crypto1_peek(&card->cipher));
-    }
+    if(card->encrypted) dfc_crypto1_seal(&card->cipher, reply);
 }
 
 void dfc_mfc_send(DfcMfc* card, const uint8_t* data, size_t length, DfcTypeAFrame* reply) {
@@ -258,11 +236,8 @@ void dfc_mfc_send(DfcMfc* card, const uint8_t* data, size_t length, DfcTypeAFram
 }
 
 static void send_short(DfcMfc* card, uint8_t code, DfcTypeAFrame* reply) {
-    if(card->encrypted) {
-        for(unsigned i = 0; i < 4; i++)
-            code ^= (uint8_t)(dfc_crypto1_bit(&card->cipher, 0, false) << i);
-    }
     dfc_type_a_reply_short(reply, code);
+    if(card->encrypted) dfc_crypto1_seal(&card->cipher, reply);
 }
 
 // A frame arrived damaged, or with a length the card does not expect. `sound` says that
@@ -507,28 +482,6 @@ static uint32_t load_le32(const uint8_t* data) {
            (uint32_t)data[3] << 24;
 }
 
-// value || ~value || value || address || ~address || address || ~address
-static bool parse_value(const uint8_t* data, int32_t* value, uint8_t* address) {
-    uint32_t raw = load_le32(data);
-    if(load_le32(data + 4) != ~raw || load_le32(data + 8) != raw || data[14] != data[12] ||
-       data[13] != (uint8_t)~data[12] || data[15] != data[13])
-        return false;
-    memcpy(value, &raw, sizeof(raw));
-    *address = data[12];
-    return true;
-}
-
-static void store_value(uint8_t* data, int32_t value, uint8_t address) {
-    uint32_t raw;
-    memcpy(&raw, &value, sizeof(raw));
-    for(unsigned i = 0; i < 4; i++) {
-        data[i] = data[8 + i] = (uint8_t)(raw >> (8 * i));
-        data[4 + i] = (uint8_t)~data[i];
-    }
-    data[12] = data[14] = address;
-    data[13] = data[15] = (uint8_t)~address;
-}
-
 static bool can_use_value(const DfcMfc* card, uint8_t command, uint8_t block) {
     uint8_t condition;
     if((block == 0 && !BEHAVES(card, gen4)) || block == dfc_mfc_trailer_of(block) ||
@@ -544,7 +497,7 @@ static bool can_use_value(const DfcMfc* card, uint8_t command, uint8_t block) {
 static void apply_operand(DfcMfc* card, const uint8_t* operand, DfcTypeAFrame* reply) {
     int32_t value;
     uint8_t address;
-    if(!parse_value(block_data(card, card->block), &value, &address)) {
+    if(!dfc_mfc_parse_value(block_data(card, card->block), &value, &address)) {
         refuse(card, reply);
         return;
     }
@@ -667,7 +620,7 @@ static void run_command(DfcMfc* card, uint8_t opcode, uint8_t block, DfcTypeAFra
         case CMD_DECREMENT:
         case CMD_RESTORE:
             if(!can_use_value(card, command, block) ||
-               !parse_value(block_data(card, block), &value, &address))
+               !dfc_mfc_parse_value(block_data(card, block), &value, &address))
                 break;
             card->phase = DfcMfcPhaseOperand;
             card->command = command;
@@ -680,7 +633,8 @@ static void run_command(DfcMfc* card, uint8_t opcode, uint8_t block, DfcTypeAFra
                 drop_out(card, reply);
                 return;
             }
-            store_value(block_data(card, block), card->transfer_value, card->transfer_address);
+            dfc_mfc_format_value(
+                block_data(card, block), card->transfer_value, card->transfer_address);
             card->transfer_valid = BEHAVES(card, fm11rf32n);
             send_short(card, DFC_TYPE_A_ACK, reply);
             return;

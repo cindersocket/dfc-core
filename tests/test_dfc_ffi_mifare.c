@@ -509,7 +509,227 @@ static MunitResult test_files(const MunitParameter params[], void* data) {
     return MUNIT_OK;
 }
 
+// Runs one operation of the reader against the card, all through the flat interface.
+static int32_t
+    run(DfcFfiMifareReader* reader, DfcFfiMifare* card, const DfcFfiMifareOperation* operation) {
+    static uint8_t request[CAPACITY], request_parity[CAPACITY / 8];
+    size_t request_bits = 0, reply_bits = 0;
+    int32_t status = dfc_ffi_mifare_reader_begin(reader, operation);
+    if(status != DFC_FFI_READER_OK) return status;
+    // Another cannot begin meanwhile.
+    munit_assert_int32(dfc_ffi_mifare_reader_begin(reader, operation), ==, DFC_FFI_READER_INVALID);
+    while((status = dfc_ffi_mifare_reader_step(
+               reader,
+               reply,
+               reply_parity,
+               reply_bits,
+               request,
+               request_parity,
+               sizeof(request),
+               &request_bits)) == DFC_FFI_READER_PENDING)
+        munit_assert_int32(
+            dfc_ffi_mifare_exchange(
+                card,
+                request,
+                request_parity,
+                request_bits,
+                reply,
+                reply_parity,
+                sizeof(reply),
+                &reply_bits),
+            ==,
+            DFC_FFI_OK);
+    munit_assert_size(request_bits, ==, 0);
+    return status;
+}
+
+#define RUN(...) run(reader, card, &(DfcFfiMifareOperation){__VA_ARGS__})
+#define OP(name) .operation = DFC_FFI_MIFARE_OP_##name
+
+static void expect_result(const DfcFfiMifareReader* reader, const uint8_t* expected, size_t size) {
+    uint8_t out[DFC_FFI_MIFARE_READER_DATA_MAX];
+    size_t length = 0;
+    munit_assert_int32(
+        dfc_ffi_mifare_reader_result(reader, out, sizeof(out), &length), ==, DFC_FFI_OK);
+    munit_assert_size(length, ==, size);
+    munit_assert_memory_equal(size, out, expected);
+    if(size)
+        munit_assert_int32(
+            dfc_ffi_mifare_reader_result(reader, out, size - 1, &length),
+            ==,
+            DFC_FFI_BUFFER_TOO_SMALL);
+}
+
+static const uint8_t reader_random[16] = {9, 8, 7, 6, 5, 4, 3, 2, 1};
+
+static MunitResult test_reader(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    munit_assert_uint32(dfc_ffi_mifare_reader_types(), ==, dfc_ffi_mifare_types());
+    for(size_t i = 0; i < SHAPES; i++) {
+        const Shape* shape = &shapes[i];
+        DfcFfiMifareOptions options = options_for(shape);
+        DfcFfiMifare* card;
+        DfcFfiMifareReader* reader;
+        DfcFfiMifareIdentity identity;
+        const uint32_t type = shape->type;
+        const bool classic = type <= DFC_FFI_MIFARE_CLASSIC_4K || type == DFC_FFI_MIFARE_GEN4;
+        uint8_t block[16];
+        memset(block, 0x3C, sizeof(block));
+        // A sector anyone with a key may use, and a password of zeros.
+        memset(image + 48, 0xFF, 16);
+        memcpy(image + 48 + 6, "\xFF\x07\x80\x69", 4);
+        if(type == DFC_FFI_MIFARE_ULTRALIGHT_C || type == DFC_FFI_MIFARE_ULTRALIGHT_AES)
+            memset(image, 0, sizeof(image));
+        if(type == DFC_FFI_MIFARE_ULTRALIGHT_C) image[0x2A * 4] = 0x30;
+        if(type == DFC_FFI_MIFARE_ULTRALIGHT_AES) image[0x29 * 4 + 3] = 0x3C;
+        if(type == DFC_FFI_MIFARE_ULTRALIGHT) memset(image + 8, 0, 8);
+        if(type == DFC_FFI_MIFARE_ULTRALIGHT_EV1) {
+            memset(image, 0, sizeof(image));
+            image[(shape->image_length == 80 ? 16 : 37) * 4 + 3] = 0xFF;
+        }
+        if(type == DFC_FFI_MIFARE_PLUS) {
+            image[48 + 5] = 0x0F;
+            memset(record + 2 + 5 * 16, 0x22, 16);
+        }
+        if(type == DFC_FFI_MIFARE_GEN4) {
+            memset(record, 0, DFC_FFI_MIFARE_GEN4_RECORD_LENGTH);
+            record[24] = 0x44;
+            record[26] = 0x08;
+            record[28] = 0xFF;
+            image[4] = image[0] ^ image[1] ^ image[2] ^ image[3];
+        }
+        munit_assert_int32(dfc_ffi_mifare_create(&options, &card), ==, DFC_FFI_OK);
+        munit_assert_int32(dfc_ffi_mifare_reader_new(type, &reader), ==, DFC_FFI_OK);
+        munit_assert_int32(
+            dfc_ffi_mifare_reader_identity(reader, &identity), ==, DFC_FFI_INVALID_ARGUMENT);
+        munit_assert_int32(RUN(OP(READ), .count = 1), ==, DFC_FFI_READER_INVALID);
+        munit_assert_int32(RUN(OP(SELECT)), ==, DFC_FFI_READER_OK);
+        munit_assert_int32(dfc_ffi_mifare_reader_identity(reader, &identity), ==, DFC_FFI_OK);
+        if(type != DFC_FFI_MIFARE_GEN4) {
+            munit_assert_uint8(identity.uid_length, ==, shape->uid_length);
+            munit_assert_memory_equal(identity.uid_length, identity.uid, options.uid);
+        }
+        expect_result(reader, identity.uid, identity.uid_length);
+
+        if(classic) {
+            static const uint8_t key[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+            munit_assert_int32(
+                RUN(OP(LOGIN),
+                    .key = key,
+                    .key_length = 6,
+                    .random = reader_random,
+                    .random_length = 4),
+                ==,
+                DFC_FFI_READER_OK);
+            munit_assert_int32(
+                RUN(OP(WRITE), .address = 1, .data = block, .data_length = 16),
+                ==,
+                DFC_FFI_READER_OK);
+            munit_assert_int32(RUN(OP(READ), .address = 1, .count = 1), ==, DFC_FFI_READER_OK);
+            expect_result(reader, block, 16);
+            // No value in it, so the card refuses and drops out.
+            munit_assert_int32(
+                RUN(OP(INCREMENT), .address = 1, .amount = 1), ==, DFC_FFI_READER_CARD_ERROR);
+            munit_assert_uint8(dfc_ffi_mifare_reader_refusal(reader), !=, 0xFF);
+            munit_assert_int32(
+                RUN(OP(READ), .address = 1, .count = 1), ==, DFC_FFI_READER_INVALID);
+        } else if(type == DFC_FFI_MIFARE_PLUS) {
+            uint8_t key[16];
+            memset(key, 0x22, sizeof(key));
+            munit_assert_int32(RUN(OP(ACTIVATE), .option = 8), ==, DFC_FFI_READER_OK);
+            munit_assert_int32(
+                RUN(OP(LOGIN),
+                    .address = 0x4000,
+                    .option = 1,
+                    .key = key,
+                    .key_length = 16,
+                    .random = reader_random,
+                    .random_length = 16),
+                ==,
+                DFC_FFI_READER_OK);
+            munit_assert_int32(
+                RUN(OP(WRITE), .address = 1, .data = block, .data_length = 16),
+                ==,
+                DFC_FFI_READER_OK);
+            munit_assert_int32(RUN(OP(READ), .address = 1, .count = 1), ==, DFC_FFI_READER_OK);
+            expect_result(reader, block, 16);
+            // Anything else goes as a message. This is a command it does not have.
+            munit_assert_int32(
+                RUN(OP(MESSAGE), .data = block, .data_length = 1), ==, DFC_FFI_READER_OK);
+            munit_assert_int32(RUN(OP(DESELECT)), ==, DFC_FFI_READER_OK);
+        } else {
+            uint8_t key[16] = {0};
+            if(type == DFC_FFI_MIFARE_ULTRALIGHT_C || type == DFC_FFI_MIFARE_ULTRALIGHT_AES)
+                munit_assert_int32(
+                    RUN(OP(LOGIN),
+                        .key = key,
+                        .key_length = 16,
+                        .random = reader_random,
+                        .random_length = type == DFC_FFI_MIFARE_ULTRALIGHT_C ? 8 : 16),
+                    ==,
+                    DFC_FFI_READER_OK);
+            munit_assert_int32(
+                RUN(OP(WRITE), .address = 5, .data = block, .data_length = 4),
+                ==,
+                DFC_FFI_READER_OK);
+            munit_assert_int32(RUN(OP(READ), .address = 5, .count = 4), ==, DFC_FFI_READER_OK);
+            uint8_t pages[16];
+            memcpy(pages, image + 20, sizeof(pages));
+            memcpy(pages, block, 4);
+            expect_result(reader, pages, sizeof(pages));
+            const bool newer = type >= DFC_FFI_MIFARE_ULTRALIGHT_EV1;
+            const int32_t only_newer = newer ? DFC_FFI_READER_OK : DFC_FFI_READER_UNSUPPORTED;
+            munit_assert_int32(RUN(OP(FAST_READ), .address = 5, .count = 2), ==, only_newer);
+            if(newer) expect_result(reader, pages, 8);
+            munit_assert_int32(RUN(OP(VERSION)), ==, only_newer);
+            if(newer) expect_result(reader, record, 8);
+            munit_assert_int32(RUN(OP(RESTORE)), ==, DFC_FFI_READER_UNSUPPORTED);
+        }
+        if(type == DFC_FFI_MIFARE_GEN4) {
+            uint8_t password[4] = {0}, forbidden[1] = {0};
+            dfc_ffi_mifare_field_off(card);
+            munit_assert_int32(RUN(OP(SELECT)), ==, DFC_FFI_READER_OK);
+            munit_assert_int32(
+                RUN(OP(SETTINGS),
+                    .address = 0xF1,
+                    .key = password,
+                    .key_length = 4,
+                    .data = forbidden,
+                    .data_length = 0),
+                ==,
+                DFC_FFI_READER_INVALID);
+            munit_assert_int32(
+                RUN(OP(SETTINGS), .address = 0xCC, .key = password, .key_length = 4),
+                ==,
+                DFC_FFI_READER_OK);
+        } else {
+            munit_assert_int32(RUN(OP(SETTINGS), .address = 0xCC), !=, DFC_FFI_READER_OK);
+        }
+        // A radio that selects cards itself.
+        dfc_ffi_mifare_field_off(card);
+        munit_assert_int32(
+            RUN(OP(SELECT), .data = identity.uid, .data_length = identity.uid_length),
+            ==,
+            DFC_FFI_READER_OK);
+        munit_assert_int32(
+            dfc_ffi_mifare_reader_assume_selected(reader, &identity), ==, DFC_FFI_OK);
+        munit_assert_int32(RUN(OP(HALT)), ==, DFC_FFI_READER_OK);
+        munit_assert_int32(RUN(OP(HALT)), ==, DFC_FFI_READER_INVALID);
+        munit_assert_int32(RUN(OP(SELECT)), ==, DFC_FFI_READER_CARD_ERROR);
+        munit_assert_int32(RUN(OP(SELECT), .option = 1), ==, DFC_FFI_READER_OK);
+        dfc_ffi_mifare_reader_free(reader);
+        dfc_ffi_mifare_free(card);
+    }
+    DfcFfiMifareReader* reader = (DfcFfiMifareReader*)1;
+    munit_assert_int32(dfc_ffi_mifare_reader_new(99, &reader), ==, DFC_FFI_INVALID_ARGUMENT);
+    munit_assert_null(reader);
+    dfc_ffi_mifare_reader_free(NULL);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    TEST("/reader", test_reader),
     {"/files", test_files, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     TEST("/types", test_types),
     TEST("/every-shape", test_every_shape),
