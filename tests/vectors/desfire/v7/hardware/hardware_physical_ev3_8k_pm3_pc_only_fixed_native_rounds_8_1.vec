@@ -1,0 +1,49 @@
+name: EV3 8K Proxmark3 fixed UID native proximity without virtual selection in rounds 1+1+1+1+1+1+1+1
+case-id: hardware-physical-ev3-8k-pm3-pc-only-fixed-native-rounds-8-1
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 042A1F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-pc-mandatory: 1
+
+field-off
+# Proxmark3 reader UID 042A1F32A02290 ATQA 0344 SAK 20 ATS 067577810280
+scan
+exchange native 6A => 0B
+inject-random 216125DCFBD57398
+exchange native F0 => 9001032000
+exchange native F20100 => 21
+exchange native F20101 => 61
+exchange native F20102 => 25
+exchange native F20103 => DC
+exchange native F20104 => FB
+exchange native F20105 => D5
+exchange native F20106 => 73
+exchange native F20107 => 98
+exchange native FD4B709648E9FD1DC9 => 90091ABF3DC7D60495
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 042A1F32A02290 ATQA 0344 SAK 20 ATS 067577810280
+scan
+inject-random A57178C95B9D6B35
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F200000908000102030405060700 => A57178C95B9D6B359190
+exchange native-apdu 90FD0000081E70BCE4406F506100 => B9DD450005CBAFF39190
+inject-random F69EF0CEC5971342F320C2A6858C739B
+inject-random 24760CA7
+exchange native-apdu 9071000002000000 => 5B54B43C6D58EDBD2122EAA743FEA18691AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446400D2E8AF7363BA626662636F7122D3E00 => ED165C08293F5A3E08DD5691B58A0A1034B562C16214E23619B70EAC2FAEA6DE9100
+exchange native-apdu 905100000834DE7D261ED0009800 => C984C0739B554BB8769863DFA1D9CCF435E80562C0732DA09100
+exchange native-apdu 906A00000872D544EAD222F3F400 => B67C6F2A5F93D0E39100

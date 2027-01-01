@@ -1,0 +1,51 @@
+# Full capture retained. Native replay first differs at original line 30: the reader does not accept the card's reply
+replayable: false
+name: EV3 8K Proxmark3 Random ID prefix 80 native proximity without virtual selection in rounds 2+2+2+2
+case-id: hardware-physical-ev3-8k-pm3-pc-only-rid80-native-rounds-4-2
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 042A1F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-pc-mandatory: 1
+picc-format-disabled: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 80A6EC4E ATQA 0304 SAK 20 ATS 067577810280
+inject-random A6EC4E
+scan
+exchange native 6A => 0B
+inject-random 13CD8EE2CE9CC361
+exchange native F0 => 9001032000
+exchange native F2020001 => 13CD
+exchange native F2020203 => 8EE2
+exchange native F2020405 => CE9C
+exchange native F2020607 => C361
+exchange native FD0843FCB7A3E17432 => 90EA5E15ABA12AB493
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 8066255E ATQA 0304 SAK 20 ATS 067577810280
+inject-random 66255E
+scan
+inject-random DD65B31B084B5B0C
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F200000908000102030405060700 => DD65B31B084B5B0C9190
+exchange native-apdu 90FD0000087DECEFAA581B770600 => DE53F72A6D8784519190
+inject-random AF4954B1164CF57ED20129D3AC99CCD4
+inject-random 3B0A5BC5
+exchange native-apdu 9071000002000000 => 96FB7BCBF257CEB6693D3127DBCEFE2191AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446BFC79DA6B70F4300E426894D2675828700 => 21143AC9D8292A0DA641C0A14F234DA1F902B81F052DEA9B75B0F68EB7DC76FA9100
+exchange native-apdu 9051000008874822CAAAF105CA00 => 19D190465A156F29CB2C9E39A7BA0B6F135ABB7DE362D25F9100
+exchange native-apdu 906A0000080711D41CCC2704BE00 => D11CDFF111ABBF5B9100

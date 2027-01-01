@@ -1,0 +1,31 @@
+# Full capture retained. Native replay first differs at original line 19: response mismatch
+replayable: false
+name: EV3 8K Proxmark3 factory UID version and empty directory before proximity only configuration
+case-id: hardware-physical-ev3-8k-pm3-alternate-factory
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: auth-iso
+uid: 042A1F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+exchange native-apdu 9060000000 => 04010133001A0591AF
+exchange native-apdu 90AF000000 => 04010103001A0591AF
+exchange native-apdu 90AF000000 => 042A1F32A02290213752303034259100
+exchange native-apdu 9045000000 => 0F019100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 906E000000 => 0020009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 98F0260C1C4040D5
+exchange native-apdu 901A0000010000 => 37B18E4F72BB346891AF
+exchange native-apdu 90AF0000105AF9394EC4189BF0C7AEF8964CD11B2900 => AFC47D43219BA6499100
+exchange native-apdu 9051000000 => E2E94F086156AE58D87303B4CA5C484A9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
