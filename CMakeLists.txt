@@ -194,7 +194,7 @@ if(DFC_FEATURE_MIFARE_ULTRALIGHT OR DFC_FEATURE_MIFARE_ULTRALIGHT_C OR
     set(DFC_NEEDS_TYPE_A ON)
 endif()
 if(DFC_NEEDS_TYPE_A)
-    list(APPEND DFC_CORE_SOURCES src/dfc_type_a.c)
+    list(APPEND DFC_CORE_SOURCES src/dfc_mifare.c src/dfc_type_a.c)
 endif()
 
 dfc_resolve_feature(DFC_ENABLE_AUTH_D40 ${DFC_FEATURE_DESFIRE} DFC_FEATURE_AUTH_D40)
@@ -411,6 +411,7 @@ set(DFC_FFI_IMPLEMENTATION_SOURCES
         ffi/dfc_ffi.c
         ffi/dfc_ffi_an10922.c
         ffi/dfc_ffi_credential.c
+        ffi/dfc_ffi_mifare.c
         ffi/dfc_ffi_model.c
         ffi/dfc_ffi_picc.c
         ffi/dfc_ffi_reader.c
@@ -473,7 +474,7 @@ if(DFC_BUILD_SHARED)
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-    install(FILES ffi/dfc_ffi.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dfc)
+    install(FILES ffi/dfc_ffi.h ffi/dfc_ffi_mifare.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dfc)
     set(DFC_HAS_INSTALLABLE_FFI ON)
 
     if(DFC_BUILD_TESTS)
@@ -495,7 +496,7 @@ if(DFC_BUILD_STATIC_FFI)
     endif()
     install(TARGETS dfc_ffi_static EXPORT dfc-core-targets
         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-    install(FILES ffi/dfc_ffi.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dfc)
+    install(FILES ffi/dfc_ffi.h ffi/dfc_ffi_mifare.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dfc)
     set(DFC_HAS_INSTALLABLE_FFI ON)
 endif()
 

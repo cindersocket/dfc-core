@@ -1,0 +1,359 @@
+// The flat MIFARE interface, and through it the interface shared by the families.
+// Card behaviour has its own suites. This covers what the wrapper adds.
+#include <string.h>
+
+#include "dfc_ffi_mifare.h"
+#include "dfc_mifare.h"
+#include "munit.h"
+
+#define CAPACITY 256
+
+static uint8_t reply[CAPACITY], reply_parity[CAPACITY / 8];
+
+typedef struct {
+    uint32_t type;
+    size_t image_length, record_length;
+    uint8_t uid_length;
+} Shape;
+
+static const Shape shapes[] = {
+    {DFC_FFI_MIFARE_MINI, 320, 0, 4},
+    {DFC_FFI_MIFARE_CLASSIC_1K, 1024, 0, 4},
+    {DFC_FFI_MIFARE_CLASSIC_1K, 1152, 0, 7},
+    {DFC_FFI_MIFARE_CLASSIC_4K, 4096, 0, 7},
+    {DFC_FFI_MIFARE_ULTRALIGHT, 64, 0, 7},
+    {DFC_FFI_MIFARE_ULTRALIGHT_C, 192, 0, 7},
+    {DFC_FFI_MIFARE_ULTRALIGHT_EV1, 80, DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH, 7},
+    {DFC_FFI_MIFARE_ULTRALIGHT_EV1, 164, DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH, 7},
+    {DFC_FFI_MIFARE_ULTRALIGHT_AES, 240, DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH, 7},
+    {DFC_FFI_MIFARE_PLUS, 2048, DFC_FFI_MIFARE_PLUS_RECORD_LENGTH, 7},
+    {DFC_FFI_MIFARE_PLUS, 4096, DFC_FFI_MIFARE_PLUS_RECORD_LENGTH, 4},
+};
+#define SHAPES (sizeof(shapes) / sizeof(shapes[0]))
+
+static uint8_t image[4096], record[DFC_FFI_MIFARE_PLUS_RECORD_LENGTH];
+
+static DfcFfiMifareOptions options_for(const Shape* shape) {
+    for(size_t i = 0; i < sizeof(image); i++)
+        image[i] = (uint8_t)(i * 31 + i / 256);
+    for(size_t i = 0; i < sizeof(record); i++)
+        record[i] = (uint8_t)(i * 7);
+    if(shape->type == DFC_FFI_MIFARE_PLUS) record[0] = 3;
+    if(shape->record_length == DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH) {
+        record[56] = 1;
+        memset(record + 66, 1, 3);
+    }
+    return (DfcFfiMifareOptions){
+        .type = shape->type,
+        .uid = {0x04, 1, 2, 3, 4, 5, 6},
+        .uid_length = shape->uid_length,
+        .atqa = {0x44, 0x00},
+        .image = image,
+        .image_length = shape->image_length,
+        .record = shape->record_length ? record : NULL,
+        .record_length = shape->record_length,
+    };
+}
+
+static size_t exchange(DfcFfiMifare* card, const uint8_t* data, size_t bits) {
+    DfcTypeAFrame frame;
+    dfc_type_a_reply(&frame, data, bits / 8, false);
+    size_t got = 99;
+    munit_assert_int32(
+        dfc_ffi_mifare_exchange(
+            card, data, frame.parity, bits, reply, reply_parity, CAPACITY, &got),
+        ==,
+        DFC_FFI_OK);
+    return got;
+}
+
+static MunitResult test_types(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    munit_assert_uint32(dfc_ffi_mifare_abi_version(), ==, 1);
+    munit_assert_uint32(dfc_ffi_mifare_types(), ==, 0xFF);
+    munit_assert_size(dfc_ffi_mifare_frame_capacity(), ==, DFC_TYPE_A_FRAME_MAX);
+    return MUNIT_OK;
+}
+
+static MunitResult test_every_shape(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    for(size_t i = 0; i < SHAPES; i++) {
+        DfcFfiMifareOptions options = options_for(&shapes[i]);
+        DfcFfiMifare* card = NULL;
+        munit_assert_int32(dfc_ffi_mifare_create(&options, &card), ==, DFC_FFI_OK);
+        // The image and record come back as they went in, whatever became of ours.
+        static uint8_t given[4096], out[4096];
+        size_t length = 0;
+        memcpy(given, image, sizeof(given));
+        memset(image, 0xEE, sizeof(image));
+        munit_assert_int32(
+            dfc_ffi_mifare_export_image(card, NULL, 0, &length), ==, DFC_FFI_BUFFER_TOO_SMALL);
+        munit_assert_size(length, ==, shapes[i].image_length);
+        munit_assert_int32(
+            dfc_ffi_mifare_export_image(card, out, sizeof(out), &length), ==, DFC_FFI_OK);
+        munit_assert_memory_equal(length, out, given);
+        munit_assert_int32(
+            dfc_ffi_mifare_export_record(card, out, sizeof(out), &length), ==, DFC_FFI_OK);
+        munit_assert_size(length, ==, shapes[i].record_length);
+        munit_assert_memory_equal(length, out, record);
+        if(length) {
+            munit_assert_int32(
+                dfc_ffi_mifare_export_record(card, out, length - 1, &length),
+                ==,
+                DFC_FFI_BUFFER_TOO_SMALL);
+            munit_assert_size(length, ==, shapes[i].record_length);
+        }
+
+        static const uint8_t wake[] = {0x52}, find[] = {0x93, 0x20};
+        munit_assert_size(exchange(card, wake, 7), ==, 16);
+        munit_assert_memory_equal(2, reply, options.atqa);
+        munit_assert_size(exchange(card, find, 16), ==, 40);
+        munit_assert_uint8(reply[0], ==, shapes[i].uid_length == 7 ? 0x88 : 0x04);
+        munit_assert_int32(dfc_ffi_mifare_field_off(card), ==, DFC_FFI_OK);
+        munit_assert_size(exchange(card, find, 16), ==, 0);
+        // Longer than any card reads: heard, and it ends the selection.
+        static const uint8_t endless[1000] = {0x93};
+        munit_assert_size(exchange(card, wake, 7), ==, 16);
+        size_t got = 99;
+        munit_assert_int32(
+            dfc_ffi_mifare_exchange(
+                card, endless, endless, 8000, reply, reply_parity, CAPACITY, &got),
+            ==,
+            DFC_FFI_OK);
+        munit_assert_size(got, ==, 0);
+        munit_assert_size(exchange(card, find, 16), ==, 0);
+        dfc_ffi_mifare_free(card);
+    }
+    return MUNIT_OK;
+}
+
+static void refused(const DfcFfiMifareOptions* options) {
+    DfcFfiMifare* card = (DfcFfiMifare*)1;
+    munit_assert_int32(dfc_ffi_mifare_create(options, &card), ==, DFC_FFI_INVALID_ARGUMENT);
+    munit_assert_null(card);
+}
+
+static MunitResult test_bad_options(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    refused(NULL);
+    DfcFfiMifareOptions options = options_for(&shapes[1]);
+    munit_assert_int32(dfc_ffi_mifare_create(&options, NULL), ==, DFC_FFI_INVALID_ARGUMENT);
+    options.type = 8;
+    refused(&options);
+    options = options_for(&shapes[1]);
+    options.behavior = DFC_FFI_MIFARE_WEAK_NONCE | DFC_FFI_MIFARE_STATIC_NONCE;
+    refused(&options);
+    for(size_t i = 0; i < SHAPES; i++) {
+        options = options_for(&shapes[i]);
+        options.image_length++;
+        refused(&options);
+        options = options_for(&shapes[i]);
+        options.image = NULL;
+        refused(&options);
+        options = options_for(&shapes[i]);
+        options.uid_length = 5;
+        refused(&options);
+        options = options_for(&shapes[i]);
+        options.record_length++;
+        refused(&options);
+        options = options_for(&shapes[i]);
+        options.record = options.record ? NULL : record;
+        refused(&options);
+        // Each bit is good for some cards only.
+        unsigned accepted = 0;
+        for(unsigned bit = 0; bit < 32; bit++) {
+            options = options_for(&shapes[i]);
+            options.behavior = 1u << bit;
+            DfcFfiMifare* card = NULL;
+            if(dfc_ffi_mifare_create(&options, &card) == DFC_FFI_OK) accepted |= 1u << bit;
+            dfc_ffi_mifare_free(card);
+        }
+        bool ultralight = shapes[i].type >= DFC_FFI_MIFARE_ULTRALIGHT &&
+                          shapes[i].type <= DFC_FFI_MIFARE_ULTRALIGHT_AES;
+        munit_assert_uint(
+            accepted,
+            ==,
+            shapes[i].type == DFC_FFI_MIFARE_ULTRALIGHT_C ? 0x360 :
+            ultralight                                    ? 0x60 :
+            shapes[i].type == DFC_FFI_MIFARE_PLUS         ? 0xBF :
+                                                            0x3F);
+    }
+    options = options_for(&shapes[6]);
+    record[56] = 3;
+    refused(&options);
+    options = options_for(&shapes[6]);
+    record[67] = 2;
+    refused(&options);
+    options = options_for(&shapes[9]);
+    record[0] = 2;
+    refused(&options);
+    options = options_for(&shapes[9]);
+    options.ats[0] = 21;
+    refused(&options);
+
+    size_t length = 9;
+    munit_assert_int32(dfc_ffi_mifare_field_off(NULL), ==, DFC_FFI_INVALID_ARGUMENT);
+    munit_assert_int32(
+        dfc_ffi_mifare_export_image(NULL, NULL, 0, &length), ==, DFC_FFI_INVALID_ARGUMENT);
+    munit_assert_size(length, ==, 0);
+    munit_assert_int32(
+        dfc_ffi_mifare_export_record(NULL, NULL, 0, NULL), ==, DFC_FFI_INVALID_ARGUMENT);
+    dfc_ffi_mifare_free(NULL);
+    return MUNIT_OK;
+}
+
+static int32_t draw(void* context, uint8_t* buffer, size_t length) {
+    int* calls = context;
+    if(++*calls == 2) return DFC_FFI_RANDOM_FAILED;
+    memset(buffer, 0xC5, length);
+    return DFC_FFI_OK;
+}
+
+static void select_short(DfcFfiMifare* card) {
+    static const uint8_t wake[] = {0x52};
+    uint8_t select[9] = {0x93, 0x20};
+    dfc_ffi_mifare_field_off(card);
+    munit_assert_size(exchange(card, wake, 7), ==, 16);
+    munit_assert_size(exchange(card, select, 16), ==, 40);
+    select[1] = 0x70;
+    memcpy(select + 2, reply, 5);
+    DfcTypeAFrame frame;
+    dfc_type_a_reply(&frame, select, 7, true);
+    munit_assert_size(exchange(card, frame.data, 72), ==, 24);
+}
+
+static MunitResult test_exchange(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    int calls = 0;
+    DfcFfiMifareOptions options = options_for(&shapes[1]);
+    options.random = draw;
+    options.random_context = &calls;
+    DfcFfiMifare* card = NULL;
+    munit_assert_int32(dfc_ffi_mifare_create(&options, &card), ==, DFC_FFI_OK);
+    DfcTypeAFrame login;
+    static const uint8_t command[] = {0x60, 0x00};
+    dfc_type_a_reply(&login, command, 2, true);
+
+    // The caller's random octets reach the card.
+    select_short(card);
+    munit_assert_size(exchange(card, login.data, 32), ==, 32);
+    static const uint8_t nonce[] = {0xC5, 0xC5, 0xC5, 0xC5};
+    munit_assert_memory_equal(4, reply, nonce);
+    // Its failure is reported, and nothing is sent.
+    select_short(card);
+    size_t got = 99;
+    munit_assert_int32(
+        dfc_ffi_mifare_exchange(
+            card, login.data, login.parity, 32, reply, reply_parity, CAPACITY, &got),
+        ==,
+        DFC_FFI_RANDOM_FAILED);
+    munit_assert_size(got, ==, 0);
+
+    // A short buffer is noticed before the card hears anything.
+    select_short(card);
+    munit_assert_int32(
+        dfc_ffi_mifare_exchange(
+            card, login.data, login.parity, 32, reply, reply_parity, DFC_TYPE_A_FRAME_MAX - 1, &got),
+        ==,
+        DFC_FFI_BUFFER_TOO_SMALL);
+    munit_assert_size(exchange(card, login.data, 32), ==, 32);
+    munit_assert_int32(
+        dfc_ffi_mifare_exchange(
+            card, login.data, login.parity, 0, reply, reply_parity, CAPACITY, &got),
+        ==,
+        DFC_FFI_INVALID_ARGUMENT);
+    munit_assert_int32(
+        dfc_ffi_mifare_exchange(card, login.data, NULL, 32, reply, reply_parity, CAPACITY, &got),
+        ==,
+        DFC_FFI_INVALID_ARGUMENT);
+    munit_assert_int32(
+        dfc_ffi_mifare_exchange(
+            card, login.data, login.parity, 32, reply, reply_parity, CAPACITY, NULL),
+        ==,
+        DFC_FFI_INVALID_ARGUMENT);
+    dfc_ffi_mifare_free(card);
+    return MUNIT_OK;
+}
+
+// A written page shows in the exported image.
+static MunitResult test_write_is_exported(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcFfiMifareOptions options = options_for(&shapes[4]);
+    memset(image, 0, sizeof(image)); // No locks
+    memcpy(image, options.uid, 3);
+    DfcFfiMifare* card = NULL;
+    munit_assert_int32(dfc_ffi_mifare_create(&options, &card), ==, DFC_FFI_OK);
+    static const uint8_t wake[] = {0x52};
+    munit_assert_size(exchange(card, wake, 7), ==, 16);
+    for(uint8_t level = 0x93; level <= 0x95; level += 2) {
+        uint8_t select[7] = {level, 0x20};
+        munit_assert_size(exchange(card, select, 16), ==, 40);
+        select[1] = 0x70;
+        memcpy(select + 2, reply, 5);
+        DfcTypeAFrame frame;
+        dfc_type_a_reply(&frame, select, 7, true);
+        munit_assert_size(exchange(card, frame.data, 72), ==, 24);
+    }
+    static const uint8_t write[] = {0xA2, 0x05, 0xDE, 0xAD, 0xBE, 0xEF};
+    DfcTypeAFrame frame;
+    dfc_type_a_reply(&frame, write, sizeof(write), true);
+    munit_assert_size(exchange(card, frame.data, 64), ==, 4);
+    munit_assert_uint8(reply[0], ==, 0x0A);
+    uint8_t out[64];
+    size_t length;
+    munit_assert_int32(
+        dfc_ffi_mifare_export_image(card, out, sizeof(out), &length), ==, DFC_FFI_OK);
+    munit_assert_memory_equal(4, out + 20, write + 2);
+    dfc_ffi_mifare_free(card);
+    return MUNIT_OK;
+}
+
+// The shared interface refuses what the engine behind it would take.
+static MunitResult test_interface(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static uint8_t memory[2048];
+    static DfcMifare card;
+    DfcMfcConfig config = {
+        .identity = {.uid_length = 4}, .type = DfcMfc2K, .memory = memory, .block_count = 128};
+    munit_assert_false(dfc_mifare_init_classic(&card, &config));
+    config.type = DfcMfc1K;
+    munit_assert_false(dfc_mifare_init_classic(&card, &config));
+    config.block_count = 64;
+    munit_assert_true(dfc_mifare_init_classic(&card, &config));
+    munit_assert_int(card.type, ==, DfcMifareClassic1K);
+    munit_assert_false(dfc_mifare_init_classic(NULL, &config));
+    munit_assert_false(dfc_mifare_init_classic(&card, NULL));
+    munit_assert_false(dfc_mifare_init_ultralight(&card, NULL));
+    munit_assert_false(dfc_mifare_init_plus(&card, NULL));
+    // A card that never opened does nothing.
+    card.type = DfcMifareTypeCount;
+    DfcTypeAFrame wake = {.data = {0x52}, .bits = 7}, answer;
+    dfc_mifare_exchange(&card, &wake, &answer);
+    munit_assert_uint(answer.bits, ==, 0);
+    dfc_mifare_field_off(&card);
+    return MUNIT_OK;
+}
+
+#define TEST(path, function) {path, function, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL}
+
+static MunitTest tests[] = {
+    TEST("/types", test_types),
+    TEST("/every-shape", test_every_shape),
+    TEST("/bad-options", test_bad_options),
+    TEST("/exchange", test_exchange),
+    TEST("/write-is-exported", test_write_is_exported),
+    TEST("/interface", test_interface),
+    {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+};
+
+static const MunitSuite suite = {"/ffi-mifare", tests, NULL, 1, MUNIT_SUITE_OPTION_NONE};
+
+int main(int argc, char* argv[]) {
+    return munit_suite_main(&suite, NULL, argc, argv);
+}
