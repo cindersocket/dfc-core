@@ -9270,6 +9270,118 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_keyset_order_12.vec",
+      "sha256": "e48a9dfe0e066a330d45c4f085635db797ac73b322d21816d02b0c273fa56eca",
+      "size": 26179,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 three key sets initialized in order 1 then 2 with reverse finalization and RF resets",
+        "case-id": "hardware-physical-ev3-8k-pm3-keyset-order-12",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 365
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_keyset_order_21.vec",
+      "sha256": "3428ebc477cccba42226bc0fd8de72bcb5f6ef8354d47893c5f529d606179daf",
+      "size": 26179,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 three key sets initialized in order 2 then 1 with reverse finalization and RF resets",
+        "case-id": "hardware-physical-ev3-8k-pm3-keyset-order-21",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 365
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_keyset_persist_0.vec",
+      "sha256": "9a211f26e576883ae0578ee9ad7e931a0d905569b81a81921a6e9c45559bad28",
+      "size": 6016,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 key set stage 0 after RF reset with version readback and roll",
+        "case-id": "hardware-physical-ev3-8k-pm3-keyset-persist-0",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 82
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_keyset_persist_1.vec",
+      "sha256": "11c1fe7a7531b7094db24f64c295325031270b7820071db447111e0aa828b070",
+      "size": 6524,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 key set stage 1 after RF reset with version readback and roll",
+        "case-id": "hardware-physical-ev3-8k-pm3-keyset-persist-1",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 88
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_keyset_persist_2.vec",
+      "sha256": "d9833db7207cd47100bf1e5019dd9c66fdd34f900ab296ed55c7f1cc5b813876",
+      "size": 6968,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 key set stage 2 after RF reset with version readback and roll",
+        "case-id": "hardware-physical-ev3-8k-pm3-keyset-persist-2",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 94
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_keyset_persist_3.vec",
+      "sha256": "66d245cbea92a972b0b793f92ec314fd7a2e07356802307a8e082823280e9efc",
+      "size": 7394,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 key set stage 3 after RF reset with version readback and roll",
+        "case-id": "hardware-physical-ev3-8k-pm3-keyset-persist-3",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 100
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_keyset_reuse_1.vec",
+      "sha256": "ef6923a59863eb748258c3420739a8a0a454d7bdfe6b1112d9829c91afb8409c",
+      "size": 19962,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 reinitialize and roll key set slot 1 three times across RF resets",
+        "case-id": "hardware-physical-ev3-8k-pm3-keyset-reuse-1",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 275
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pm3_keyset_reuse_2.vec",
+      "sha256": "767492763542ed10ad2c99cbd6c89beabc62352710c56013111492ef3dbc2872",
+      "size": 19962,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K Proxmark3 reinitialize and roll key set slot 2 three times across RF resets",
+        "case-id": "hardware-physical-ev3-8k-pm3-keyset-reuse-2",
+        "source": "Proxmark3 USB ISO-DEP, 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 275
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev3_8k_pm3_last_file_0.vec",
       "sha256": "d11b3105e698a514b91a3423232665ba123ed76b149ebf765f5d2fe1326c2864",
       "size": 7752,
