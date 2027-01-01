@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.3.0 (Unreleased)
 
 - Add card emulation for MIFARE Classic 1K/4K, Mini, Ultralight, Ultralight C,
   Ultralight EV1, Ultralight AES and MIFARE Plus (levels 0, 1 and 3). Each has

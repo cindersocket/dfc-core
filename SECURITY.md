@@ -4,6 +4,7 @@
 
 | Version | Security support |
 | --- | --- |
+| 2.3.x (unreleased) | Development fixes |
 | 2.2.x | Supported |
 | 2.0.x | Supported |
 | 1.2.x | Not supported |
