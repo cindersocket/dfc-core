@@ -210,6 +210,7 @@ class FlipperPackageTests(unittest.TestCase):
                     "loader",
                     "desfire",
                     "desfire_engine",
+                    "desfire_reader",
                     "desfire_codec",
                     "text",
                     "classic",
@@ -230,7 +231,15 @@ class FlipperPackageTests(unittest.TestCase):
                 self.assertEqual(tiny["cflags"], ["-mno-long-calls"])
                 self.assertEqual(
                     dict(defines).get("DFC_ENABLE_DESFIRE", "1") == "1",
-                    name in {"loader", "desfire", "desfire_engine", "desfire_codec", "text"},
+                    name
+                    in {
+                        "loader",
+                        "desfire",
+                        "desfire_engine",
+                        "desfire_reader",
+                        "desfire_codec",
+                        "text",
+                    },
                 )
                 clones = {key for key in dict(defines) if key.endswith(("_CLONES", "_GEN1A"))}
                 self.assertEqual(
@@ -255,7 +264,7 @@ class FlipperPackageTests(unittest.TestCase):
                     self.assertEqual("src/dfc_loopback_line.c" in sources, name == "loader")
                     self.assertEqual(
                         "src/dfc_loopback_card.c" in sources,
-                        name not in {"loader", "text", "desfire_codec"},
+                        name not in {"loader", "text", "desfire_codec", "desfire_reader"},
                     )
             for header in ("dfc_loopback_line.h", "dfc_loopback_card.h"):
                 self.assertTrue((package_root / "src" / header).is_file(), header)
@@ -273,6 +282,55 @@ class FlipperPackageTests(unittest.TestCase):
                 with self.subTest(build=name, cipher=cipher):
                     mode = f"TC_{cipher}_SBOX_MODE"
                     self.assertEqual(defines.get(mode), f"{mode}_FAST")
+            with self.subTest(build=name, wide_ops=True):
+                self.assertEqual(defines.get("TC_AES_WIDE_OPS"), "1")
+
+        reader_defines = dict(tuple(pair) for pair in manifest["plugins"]["desfire_reader"]["cdefines"])
+        self.assertEqual(reader_defines.get("DFC_ENABLE_EMULATOR"), "0")
+        self.assertEqual(reader_defines.get("DFC_ENABLE_READER"), "1")
+
+    @unittest.skipUnless((TINY / "src/tlv.c").is_file(), "needs tiny-crypto-c 4 or later")
+    def test_unity_plugins_compile_and_split_cold_engine_text(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            app_root = Path(temporary) / "app"
+            package_root = app_root / "lib/dfc-core"
+            STAGER.stage(package_root)
+            (app_root / "lib/tiny-crypto-c").symlink_to(TINY)
+            namespace = {"Lib": lambda **kwargs: kwargs}
+            helper = (package_root / "ports/flipper/dfc_core.fam").read_text(encoding="utf-8")
+            exec(compile(helper, "dfc_core.fam", "exec"), namespace)  # noqa: S102
+
+            compiler = os.environ.get("CC", "cc")
+            for name in ("desfire_engine", "desfire_reader", "desfire_codec", "text"):
+                with self.subTest(unity_plugin=name):
+                    defines, (unity_lib, tiny_lib) = namespace["dfc_core_plugin"](
+                        app_root, name, unity=True
+                    )
+                    self.assertEqual(tiny_lib["sources"], ["src/crc.c"])
+                    self.assertEqual(unity_lib["sources"], [f"ports/flipper/unity_{name}.c"])
+                    self.assertIn("-fwhole-program", unity_lib["cflags"])
+                    self.assertIn("-fno-function-sections", unity_lib["cflags"])
+                    unity_path = package_root / unity_lib["sources"][0]
+                    unity_src = unity_path.read_text(encoding="utf-8")
+                    if name == "desfire_engine":
+                        self.assertIn('section(".code2")', unity_src)
+                    options = [
+                        "-std=c11",
+                        "-Wall",
+                        "-Wextra",
+                        "-Werror",
+                        "-Wno-unused-parameter",
+                        "-Wredundant-decls",
+                        f"-I{package_root / 'src'}",
+                        f"-I{package_root / 'port'}",
+                        f"-I{app_root / 'lib/tiny-crypto-c'}",
+                        f"-I{TINY / 'src'}",
+                        *(f"-D{k}={v}" for k, v in defines),
+                    ]
+                    subprocess.run(
+                        [compiler, *options, "-c", str(unity_path), "-o", str(Path(temporary) / f"{name}.o")],
+                        check=True,
+                    )
 
     @unittest.skipUnless((TINY / "src/tlv.c").is_file(), "needs tiny-crypto-c 4 or later")
     def test_each_plugin_is_complete(self) -> None:

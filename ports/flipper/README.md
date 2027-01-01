@@ -37,7 +37,8 @@ libraries of one, tiny-crypto-c included:
 | Name | Cards |
 | --- | --- |
 | `desfire` | DESFire EV1 to EV3 |
-| `desfire_engine` | DESFire emulation and reader, without the `.dfcb` codec |
+| `desfire_engine` | DESFire emulation, without the `.dfcb` codec |
+| `desfire_reader` | DESFire reader, without the card emulator or `.dfcb` codec |
 | `desfire_codec` | DESFire `.dfcb` files: reading, writing and checking, no emulation |
 | `classic` | MIFARE Classic 1K and 4K, and Mini |
 | `ultralight` | MIFARE Ultralight and Ultralight EV1 |
@@ -51,6 +52,15 @@ libraries of one, tiny-crypto-c included:
 ```python
 defines, libraries = getattr(dfc, "dfc_core_plugin")(app_root, "classic")
 ```
+
+Pass `unity=True` for `desfire_engine`, `desfire_reader`, `desfire_codec`, or `text`
+to build a single whole-program translation unit (`-fwhole-program
+-fno-function-sections`). This removes intra-plugin `.fast.rel` relocation overhead at
+load time, and on `desfire_engine` places cold ISO-7816 and virtual-card handlers in
+`.code2` so stock Flipper firmware loads the plugin in two smaller contiguous chunks
+without firmware changes. All Flipper builds enable `TC_AES_WIDE_OPS=1` alongside
+table-driven AES and DES S-boxes, and `.dfc` importers can stream through a small line
+window with `dfc_text_parse_stream` instead of buffering the whole text file in RAM.
 
 Each plugin is complete on its own. Exchange `.dfcb` octets with it and never a model,
 except between `desfire_codec` and `desfire_engine` as below. `dfc_file_probe` tells

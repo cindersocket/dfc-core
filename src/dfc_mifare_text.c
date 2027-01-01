@@ -143,7 +143,7 @@ static bool read_nonce(DfcTextReader* p, const char* key, bool required, uint32_
     return true;
 }
 
-static bool read_behavior(DfcTextReader* p, DfcMifareFile* file) {
+static bool mifare_text_read_behavior(DfcTextReader* p, DfcMifareFile* file) {
     if(!read_behavior_names(p, file)) return false;
     if(file->behavior & DFC_MIFARE_STATIC_NONCE) {
         if(!read_nonce(p, "Static Nonce", true, &file->static_nonce)) return false;
@@ -306,7 +306,7 @@ static bool read_store(DfcTextReader* p, DfcMifareFile* file, Storage* storage) 
 
 static bool read_file(DfcTextReader* p, DfcMifareFile* file, Storage* storage) {
     if(!dfc_text_header(p) || !read_card_type(p, file) || !read_identity(p, file) ||
-       !read_behavior(p, file))
+       !mifare_text_read_behavior(p, file))
         return false;
     size_t sector_keys = 0;
     if(keeps_state(file) && !read_ultralight_state(p, file)) return false;

@@ -361,10 +361,19 @@ static DfcLoopbackStatus exchange(DfcLoopback* lb, ExchangeVerb verb, char* line
     void* card = open_card(lb, &ops);
     if(!card) return DfcLoopbackNoCard;
     const uint8_t* command = (const uint8_t*)line;
-    DfcLoopbackReply reply = {.data = lb->response, .capacity = lb->response_capacity};
     if((verb == VerbFrame && !ops->frame) || (verb == VerbApdu && !ops->apdu) ||
        (verb == VerbNative && !ops->native))
         return DfcLoopbackUnsupported;
+
+    uint8_t* response = lb->response;
+    bool borrowed = false;
+    if(!response && lb->response_capacity) {
+        if(!lb->host->buffer_get || !lb->host->buffer_release) return DfcLoopbackMemory;
+        response = lb->host->buffer_get(lb->context, lb->response_capacity);
+        if(!response) return DfcLoopbackMemory;
+        borrowed = true;
+    }
+    DfcLoopbackReply reply = {.data = response, .capacity = lb->response_capacity};
 
     uint32_t (*clock)(void*) = lb->host->microseconds;
     const uint32_t started = clock ? clock(lb->context) : 0;
@@ -374,7 +383,8 @@ static DfcLoopbackStatus exchange(DfcLoopback* lb, ExchangeVerb verb, char* line
                             ops->native(card, command, length, &reply);
     const uint32_t elapsed = clock ? clock(lb->context) - started : 0;
     if(status == DfcLoopbackOk) put_reply(lb, &reply, elapsed);
-    wipe(lb->response, lb->response_capacity);
+    if(response) wipe(response, lb->response_capacity);
+    if(borrowed) lb->host->buffer_release(lb->context);
     return status;
 }
 
