@@ -54,8 +54,8 @@ Validate vector structure and the SHA-256 manifest with:
 python3 tests/check_desfire_vectors.py
 ```
 
-Every language binding replays the same vectors from generated plans; see
-"Replay plans" in the format document below. After changing a vector, run
+Every language binding replays these vectors from generated plans, shortened by
+`cut-points.txt`; see "Replay plans" in the format document below. After changing a vector, run
 `make -C tests replay-plans` and commit the result.
 
 The format is documented in

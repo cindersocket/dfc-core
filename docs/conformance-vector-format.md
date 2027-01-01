@@ -186,6 +186,26 @@ exports its credential and compares the encoding to `final`. It evaluates the
 assertions are covered by the final comparison, and `emulator.*` and `session.*`
 assertions are checked by the C runner only.
 
+### Cut points
+
+The C runner replays every vector whole, which takes about a second. The bindings,
+and the Android tests on a simulated phone, replay shorter plans.
+`tests/vectors/desfire/cut-points.txt` lists the lines each plan leaves out:
+
+```text
+vector v7/hardware/hardware_genuine_ev1_2k_values.vec 1200   # the vector and its length
+cut 40-310 402-466                                           # lines to leave out
+cut all                                                      # or no plan at all
+```
+
+It is an index beside the vectors, so no capture is changed. A cut always removes whole
+activations. What is left still has to match the card octet for octet, and every
+behavior of the corpus stays in at least one plan. A behavior is the card generation,
+the command, its status and the branches of the core that the step went through.
+
+After adding a long vector, run `scripts/find-cut-points.py`, which finds the cuts and
+regenerates the plans. A vector that changed since then fails the export until it has run.
+
 Two vectors are skipped by every binding, with the reason in the plan:
 `set-model` and `roll-model-key-set` edit the model in place, which no binding
 exposes, and `vecb-ev1-create-file-full-pool` expects the runner's compile-time

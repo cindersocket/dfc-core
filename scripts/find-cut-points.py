@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""Find the parts of the DESFire vectors that the language bindings need not replay.
+
+A vector is split where the card is activated. Every step shows a behavior: the card
+generation, the command, its status and the branches of the core it went through. The cuts
+keep every behavior of the corpus in at least one replay plan, and the shortened plans still
+have to match the card octet for octet. The C runner always replays the whole vectors.
+
+    uv run --no-project --python 3.12 --with pytest scripts/find-cut-points.py
+
+builds what it needs in build-cuts/ from tiny-crypto-c (--tiny-crypto), writes
+tests/vectors/desfire/cut-points.txt and regenerates the replay plans. Run it after adding a long vector.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ctypes
+import hashlib
+import importlib.util
+import os
+import re
+import shutil
+import subprocess
+import sys
+import textwrap
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+TESTS = ROOT / "tests"
+VECTORS = TESTS / "vectors" / "desfire"
+CUTS = VECTORS / "cut-points.txt"
+BUILD = ROOT / "build-cuts"
+LIBRARY = BUILD / "library" / ("libdfc.dylib" if sys.platform == "darwin" else "libdfc.so")
+# Shorter vectors are always replayed whole.
+SHORT = 60
+HEADER = """\
+# Parts of the vectors that the replay plans leave out, because other parts or other
+# vectors show the same. Written by scripts/find-cut-points.py, do not edit. The numbers
+# are lines, and the one after a vector's name is its length when the cuts were found.
+# The C runner ignores this file and replays everything.
+"""
+
+Behavior = tuple[str, ...]
+
+
+def load_plan_tests() -> ModuleType:
+    """The Python binding's own plan reader, so that there is only one."""
+    sys.path.insert(0, str(ROOT / "bindings" / "python" / "src"))
+    path = ROOT / "bindings" / "python" / "tests" / "test_replay_plans.py"
+    spec = importlib.util.spec_from_file_location("test_replay_plans", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def build(tiny_crypto: Path) -> None:
+    BUILD.mkdir(exist_ok=True)
+    edges = BUILD / "edge_coverage.o"
+    compiler = os.environ.get("CC", "clang")
+    subprocess.run(
+        [compiler, "-O2", "-fPIC", "-c", str(TESTS / "edge_coverage.c"), "-o", str(edges)],
+        check=True,
+    )
+    exports = "-Wl,-exported_symbol,_dfc_*" if sys.platform == "darwin" else ""
+    subprocess.run(
+        [
+            "cmake",
+            *("-S", str(ROOT), "-B", str(LIBRARY.parent)),
+            f"-DCMAKE_C_COMPILER={compiler}",
+            "-DCMAKE_BUILD_TYPE=Release",
+            # A program cannot link without the coverage callbacks, so do not try one.
+            "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY",
+            "-DCMAKE_C_FLAGS=-fsanitize-coverage=trace-pc-guard",
+            f"-DCMAKE_SHARED_LINKER_FLAGS={edges} {exports}",
+            *("-DDFC_BUILD_SHARED=ON", "-DDFC_BUILD_TESTS=OFF", "-DDFC_HOST_CAPACITY=ON"),
+            *("-DDFC_PROFILE=full_ev3", "-DDFC_ROLE=simulator", "-DDFC_CRYPTO=tiny"),
+            f"-DDFC_TINY_CRYPTO_DIR={tiny_crypto}",
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    subprocess.run(
+        ["cmake", "--build", str(LIBRARY.parent), "--parallel"],
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+
+
+def split(steps: list[list[str]]) -> list[list[int]]:
+    """Step numbers of each activation. What prepares a scan belongs to it."""
+    blocks: list[list[int]] = [[]]
+    for number, step in enumerate(steps):
+        if step[0] == "scan":
+            before: list[int] = []
+            while blocks[-1] and steps[blocks[-1][-1]][0] in {"random-inject", "field-off"}:
+                before.insert(0, blocks[-1].pop())
+            blocks.append(before)
+        blocks[-1].append(number)
+    return [block for block in blocks if block]
+
+
+def behavior(step: list[str], generation: str, answer: bytes, edges: int) -> Behavior:
+    operation, *values = step
+    command = values[0] if operation in {"exchange", "frame"} else ""
+    if operation == "exchange":
+        # A wrapped command is told by its instruction, an ISO one by its parameters too.
+        command = command[:4] if command.startswith("90") else command[:8]
+    return (generation, operation, command[:8], answer[-2:].hex(), f"{edges:x}")
+
+
+class Player:
+    """Replays chosen steps of one plan on the instrumented core."""
+
+    def __init__(self, path: Path) -> None:
+        self.tests = load_plan_tests()
+        self.plan = self.tests.parse_plan(path)
+        self.blocks = split(self.plan.steps)
+        self.edges = ctypes.CDLL(str(LIBRARY))
+        self.edges.dfc_edges_hash.restype = ctypes.c_uint64
+        found = re.search(r"8001(0[123])8102", self.plan.credential.hex())
+        self.generation = found[1] if found else "?"
+
+    def replay(self, blocks: list[int]) -> list[set[Behavior]] | None:
+        """What each block shows, or None when the card would have answered differently."""
+        queue = bytearray()
+
+        def draw(count: int) -> bytes:
+            if len(queue) < count:
+                raise ValueError("replay random queue exhausted")
+            taken = bytes(queue[:count])
+            del queue[:count]
+            return taken
+
+        shown: list[set[Behavior]] = []
+        core = sys.modules["dfc_core"]
+        credential = core.Credential.decode(self.plan.credential)
+        activation: Any = None
+        with core.VirtualPicc(credential, draw if self.plan.finite_random else None) as picc:
+            for block in blocks:
+                shown.append(set())
+                for number in self.blocks[block]:
+                    step = self.plan.steps[number]
+                    operation, *values = step
+                    answer = b""
+                    self.edges.dfc_edges_reset()
+                    if operation == "scan":
+                        activation = picc.activate()
+                    elif operation == "field-off":
+                        picc.field_off()
+                    elif operation == "clear-dirty":
+                        picc.mark_persisted()
+                    elif operation == "advance-time":
+                        picc.advance_time(int(values[0]))
+                    elif operation == "random-clear":
+                        queue.clear()
+                    elif operation == "random-inject":
+                        queue += self.tests.parse_hex(values[0])
+                    elif operation in {"exchange", "frame"}:
+                        send = picc.exchange if operation == "exchange" else picc.frame_exchange
+                        try:
+                            answer = send(self.tests.parse_hex(values[0]))
+                        except core.DfcError:
+                            return None
+                        if not self.tests.matches(answer, values[1], values[2:]):
+                            return None
+                    elif operation == "error":
+                        payload = self.tests.parse_hex(values[2]) if len(values) > 2 else b""
+                        error = self.tests.attempt(picc, values[1], payload)
+                        wanted = values[0] == "random-source"
+                        if error is None or isinstance(error, core.RandomSourceError) != wanted:
+                            return None
+                    elif not self.holds(picc, activation, *values):
+                        return None
+                    if operation not in {"clear-dirty", "random-clear", "random-inject"}:
+                        edges = self.edges.dfc_edges_hash()
+                        shown[-1].add(behavior(step, self.generation, answer, edges))
+        return shown
+
+    @staticmethod
+    def holds(picc: Any, activation: Any, path: str, wanted: str) -> bool:
+        if path == "credential.dirty":
+            return bool(int(picc.snapshot().dirty) == int(wanted))
+        if path == "activation.uid_len":
+            return len(activation.uid) == int(wanted)
+        if path.startswith("activation."):
+            actual = getattr(activation, path.removeprefix("activation."))
+            value = bytes.fromhex(wanted) if isinstance(actual, bytes) else int(wanted, 0)
+            return bool(actual == value)
+        return True
+
+
+def examine(path: Path) -> tuple[Path, int, list[set[Behavior]]]:
+    player = Player(path)
+    if player.plan.skip is not None:
+        return path, 0, []
+    shown = player.replay(list(range(len(player.blocks))))
+    if shown is None:
+        raise SystemExit(f"{path.name}: does not replay whole")
+    return path, len(player.plan.steps), shown
+
+
+def shorten(path: Path, needed: set[Behavior], shown: list[set[Behavior]]) -> list[int]:
+    """Drops ever smaller runs of blocks as long as the rest replays and shows what is needed."""
+    if not needed:
+        return []
+    player = Player(path)
+    keep = list(range(len(player.blocks)))
+    size = max(1, len(keep) // 2)
+    while size > 0:
+        end = len(keep)
+        while end > 0:
+            start = max(0, end - size)
+            rest = keep[:start] + keep[end:]
+            left: set[Behavior] = set().union(*(shown[block] for block in rest))
+            if needed <= left:
+                actual = player.replay(rest)
+                if actual is not None and needed <= set().union(*actual):
+                    keep = rest
+            end = start
+        size //= 2
+    return keep
+
+
+def plan_name(vector: Path) -> str:
+    return "-".join(vector.relative_to(VECTORS).with_suffix("").parts) + ".plan"
+
+
+def cut_lines(vector: Path, plan: Path, keep: list[int]) -> list[tuple[int, int]]:
+    """The line ranges of the vector that hold the blocks not kept."""
+    steps = load_plan_tests().parse_plan(plan).steps
+    line_of: list[int] = []
+    header = True
+    for number, text in enumerate(vector.read_text().splitlines(), 1):
+        words = text.split()
+        if not words or words[0].startswith("#"):
+            continue
+        if header and words[0].endswith(":"):
+            continue
+        header = False
+        # The runner scans by itself when a command comes before any scan.
+        if steps[len(line_of)][0] == "scan" and words[0] != "scan":
+            line_of.append(number)
+        line_of.append(number)
+    if len(line_of) != len(steps):
+        raise SystemExit(f"{vector}: {len(line_of)} steps in its lines, {len(steps)} in its plan")
+    cuts: list[tuple[int, int]] = []
+    kept = set(keep)
+    for index, block in enumerate(split(steps)):
+        if index in kept:
+            continue
+        first, last = line_of[block[0]], line_of[block[-1]]
+        if cuts and index - 1 not in kept:
+            cuts[-1] = (cuts[-1][0], last)
+        else:
+            cuts.append((first, last))
+    return cuts
+
+
+def export(*options: str) -> None:
+    subprocess.run(
+        ["make", "-C", str(TESTS), "replay-plans", *options], check=True, stdout=subprocess.DEVNULL
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
+    default = os.environ.get("TINY_CRYPTO_DIR", str(ROOT / "third_party" / "tiny-crypto-c"))
+    parser.add_argument("--tiny-crypto", type=Path, default=Path(default))
+    crypto = parser.parse_args().tiny_crypto.resolve()
+    build(crypto)
+    os.environ["DFC_LIBRARY_PATH"] = str(LIBRARY)
+    backend = ("CRYPTO_BACKEND=tiny", f"TINY_CRYPTO_DIR={crypto}")
+    whole = BUILD / "whole-plans"
+    shutil.rmtree(whole, ignore_errors=True)
+    export(*backend, f"PLAN_DIR={whole}", "CUT_POINTS=/dev/null")
+
+    vectors = {plan_name(path): path for path in VECTORS.glob("v[0-9]/**/*.vec")}
+    with ProcessPoolExecutor() as pool:
+        results = list(pool.map(examine, sorted(whole.glob("*.plan")), chunksize=4))
+        results.sort(key=lambda result: (result[1], result[0].name))
+        seen: set[Behavior] = set()
+        jobs = []
+        for path, steps, shown in results:
+            own: set[Behavior] = set().union(*shown)
+            if steps >= SHORT:
+                jobs.append((path, own - seen, shown))
+            seen |= own
+        kept = dict(zip([job[0] for job in jobs], pool.map(shorten, *zip(*jobs)), strict=True))
+
+    lines = [HEADER]
+    for path, keep in sorted(kept.items()):
+        vector = vectors[path.name]
+        ranges = cut_lines(vector, path, keep) if keep else []
+        if keep and not ranges:
+            continue
+        name = vector.relative_to(VECTORS).as_posix()
+        lines.append(f"\nvector {name} {len(vector.read_text().splitlines())}\n")
+        text = " ".join(f"{first}-{last}" for first, last in ranges) if keep else "all"
+        lines += [f"cut {part}\n" for part in textwrap.wrap(text, 90)]
+    CUTS.write_text("".join(lines))
+    export(*backend)
+    plans = sorted((TESTS / "replay-plans").glob("*.plan"))
+    left = sum(path.read_text().count("\nstep ") for path in plans)
+    print(
+        f"{len(seen)} behaviors, {sum(result[1] for result in results)} steps cut to {left} "
+        f"in {len(plans)} plans, digest {hashlib.sha256(CUTS.read_bytes()).hexdigest()[:16]}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

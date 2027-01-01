@@ -13,20 +13,9 @@ step exchange 908D00001701000000100000A0A1A2A3A4A5A6A7A8A9AAABACADAEAF00 9100
 step field-off
 step scan
 step frame E080 0565810280
-step frame 02905A00000312345600 029100
-step frame 02906F000000 030102039100
-step frame 02906F000000 020102039100
-step frame 02906F000000 030102039100
-step field-off
-step scan
-step frame E080 0565810280
 step frame 03905A00000312345600 029100
 step frame 03906F000000 030102039100
 step frame 03906F000000 020102039100
-step field-off
-step scan
-step frame E080 0565810280
-step error protocol-error frame A2
 step field-off
 step scan
 step frame E080 0565810280
@@ -44,21 +33,7 @@ step scan
 step frame E080 0565810280
 step frame 02905A00000312345600 029100
 step frame 03906F000000 030102039100
-step error protocol-error frame A2
-step frame 02906F000000 020102039100
-step field-off
-step scan
-step frame E080 0565810280
-step frame 02905A00000312345600 029100
-step frame 03906F000000 030102039100
 step frame A3 030102039100
-step frame 02906F000000 020102039100
-step field-off
-step scan
-step frame E080 0565810280
-step frame 02905A00000312345600 029100
-step frame 03906F000000 030102039100
-step frame B2 A3
 step frame 02906F000000 020102039100
 step field-off
 step scan
@@ -96,12 +71,6 @@ step field-off
 step scan
 step frame E080 0565810280
 step frame 02905A00000312345600 029100
-step frame C2 C2
-step error protocol-error frame C2
-step field-off
-step scan
-step frame E080 0565810280
-step frame 02905A00000312345600 029100
 step error protocol-error frame F201
 step error protocol-error frame F200
 step field-off
@@ -110,13 +79,6 @@ step frame E080 0565810280
 step frame 02905A00000312345600 029100
 step error protocol-error frame E080
 step frame 02905A00000312345600 039100
-step field-off
-step scan
-step frame E080 0565810280
-step frame 02905A00000312345600 029100
-step frame 12908D0000170100000010 A3
-step frame 120000A0A1A2A3A4A5A6A7 A2
-step frame 02A8A9AAABACADAEAF00 039100
 step field-off
 step scan
 step frame E080 0565810280

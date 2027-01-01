@@ -361,12 +361,13 @@ vectors: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
 # They are committed so no binding job needs this C runner; check-replay-plans fails
 # when a vector changed without `make -C tests replay-plans`.
 PLAN_DIR := replay-plans
+CUT_POINTS := vectors/desfire/cut-points.txt
 
 replay-plans: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
 	rm -rf $(PLAN_DIR)
 	mkdir -p $(PLAN_DIR)
-	./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --export-plans $(PLAN_DIR) $(DFC_FULL_CAPACITY_VECTORS)
-	./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR) $(DFC_COMPILE_CAPACITY_VECTORS)
+	./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --export-plans $(PLAN_DIR) --cuts $(CUT_POINTS) $(DFC_FULL_CAPACITY_VECTORS)
+	./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR) --cuts $(CUT_POINTS) $(DFC_COMPILE_CAPACITY_VECTORS)
 
 check-mifare-vectors:
 	python3 -B check_classic_vectors.py
@@ -378,9 +379,9 @@ check-mifare-vectors:
 
 check-replay-plans: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
 	@rm -rf $(PLAN_DIR).check && mkdir -p $(PLAN_DIR).check
-	@./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --export-plans $(PLAN_DIR).check $(DFC_FULL_CAPACITY_VECTORS) > /dev/null \
+	@./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --export-plans $(PLAN_DIR).check --cuts $(CUT_POINTS) $(DFC_FULL_CAPACITY_VECTORS) > /dev/null \
 		|| { rm -rf $(PLAN_DIR).check; exit 1; }
-	@./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR).check $(DFC_COMPILE_CAPACITY_VECTORS) > /dev/null \
+	@./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR).check --cuts $(CUT_POINTS) $(DFC_COMPILE_CAPACITY_VECTORS) > /dev/null \
 		|| { rm -rf $(PLAN_DIR).check; exit 1; }
 	@diff -r $(PLAN_DIR) $(PLAN_DIR).check > /dev/null \
 		|| { rm -rf $(PLAN_DIR).check; \
