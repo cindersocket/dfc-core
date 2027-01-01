@@ -1,12 +1,12 @@
 # Testing the EV3 8K captures
 
-Run `make -C tests vectors` for normal regression testing. This includes 208
-of the 308 additions below. A captured refusal passes when the implementation
-reproduces it. The other 100 sessions have at least one unresolved difference.
+Run `make -C tests vectors` for normal regression testing. This includes 267
+of the 384 additions below. A captured refusal passes when the implementation
+reproduces it. The other 117 sessions have at least one unresolved difference.
 They retain the measured exchange and are excluded from default replay and
 plan export.
 
-Run all 308 from the repository root without a reader or a card.
+Run all 384 from the repository root without a reader or a card.
 
 ```sh
 make -C tests test_dfc_conformance_vectors_full_capacity
@@ -16,7 +16,7 @@ tests/test_dfc_conformance_vectors_full_capacity --include-nonreplayable \
   tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_*_original_session.vec
 ```
 
-At intake this exits 1 with 208 passes, 100 failures and no skips. Each
+At intake this exits 1 with 267 passes, 117 failures and no skips. Each
 session stops on its first mismatch. For example, isolate a chained backup
 write with the following command.
 
@@ -34,7 +34,7 @@ The number of failing sessions does not count independent defects.
 | EV3 card | Sessions | Passing | Retained |
 | --- | ---: | ---: | ---: |
 | 04BD6F32A02290, [PC/SC](ev3-8k-pcsc-captures.md) | 123 | 101 | 22 |
-| 04668232A02290, Proxmark3 | 136 | 84 | 52 |
+| 04668232A02290, Proxmark3 | 212 | 143 | 69 |
 | 047D689A9A1190, earlier full sessions | 49 | 23 | 26 |
 
 All three cards are EV3. Legacy modes here document compatibility on EV3.
@@ -61,7 +61,7 @@ have no measured status to assert. The raw radio log SHA-256 is
   Replay split it. The E050 case passed.
 * [Proximity round observations](ev3-proximity-delays.csv) use the time
   from reader frame end to tag frame start reported by the Proxmark3.
-  Match the suffix to the pm3 vector. Frame hex includes CRC. Median
+  Match the suffix to the pm3 vector. Frame hex includes CRC. Initial median
   delays were 714.2 microseconds for 19 wrapped rounds and 710.6 for
   15 native rounds. Replay checks bytes only. These observations cannot
   certify timing.
@@ -85,4 +85,41 @@ All eight pass replay. The resumed radio log SHA-256 is
   The resulting version lists were 63 61 62 and 63 62 61 respectively.
 
 Cleanup verified the factory D40 master and an empty application list.
-Alternative irreversible configuration sequences remain open.
+
+## Final configuration sequence on 04668232A02290
+
+The final 76 sessions include 2,232 command exchanges and five explicit
+activation frame exchanges. Of these sessions, 59 pass. Four selection
+sequences and eight proximity-first sequences stop with runner transport
+error 4. The replay reader rejects a reply in five native proximity sessions.
+The fob completed all six native patterns. The [timing file](ev3-proximity-delays.csv)
+adds 95 rounds from 30 traces, with CRC and both frame bodies checked against
+the recordings. Its vector suffix follows `hardware_physical_ev3_8k_pm3_`.
+The final radio log SHA-256 is
+`b28b930e76780bafd3515e2fe3515d32629f46f50a3bb5f97c13a3b6fddb13e3`.
+
+* `ats_restore` records the ATS before and after changing historical bytes.
+  In `ats_across_format`, the custom ATS persisted through format and was
+  restored to 067577810280. Reader comments record activation values that
+  are outside the APDU exchange.
+* `vc_first` enabled mandatory virtual selection while proximity was optional.
+  With the fixed UID, directory access changed from 910B to 9100 after
+  selection alone. `vc_require_pc` then made proximity mandatory.
+* `both_fixed`, `both_rid80` and `final` compare reactivation and backup
+  commit, abort and pending writes in plain, MACed and encrypted modes.
+  The VC-only plain file refused MACed reads with 917E. The separate
+  `vc_only_readback_backup_plain` capture uses plain reads.
+* Random IDs changed from prefix 80 to 08. In the `reverse` sessions,
+  proximity followed by selection left the directory at 910B. Selection
+  followed by proximity allowed the read. Reapplying 00, 08 or 04 did
+  not clear the two requirements.
+* `rid08_format` succeeded before format disable. Both `final_format` and
+  `final_recheck_format` returned 911C and retained application B1C2D3.
+  Authenticated deletion then succeeded.
+
+The final directory was empty. The fob uses Random ID with prefix 08,
+mandatory virtual selection then proximity, and permanent PICC format
+disable. The authenticated UID is 04668232A02290. Key settings are 0F81.
+The AES master, VC configuration, proximity and both selection keys use
+16 zero bytes. The installation identifier is D2760000850100.
+Repeating factory transitions in a different order requires another fob.
