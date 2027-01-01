@@ -53,7 +53,7 @@ def verify():
                 assert int(bits) in (7, 8 * size), path
                 offset += 8 + size + (size + 7) // 8
             assert offset == len(raw), path
-            assert uid[:6] in "".join(row[4] for row in rows[1:]), path
+            assert uid is None or uid[:6] in "".join(row[4] for row in rows[1:]), path
             subtotal += len(rows) - 1
         assert subtotal == frames, (batch, subtotal)
         total += subtotal

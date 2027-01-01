@@ -550,6 +550,7 @@ if __name__ == "__main__":
         "20261225-25": (18, 222, "04FA90CA287A80"),
         "20261225-26": (18, 222, "04C414DA287A80"),
         "20261225-27": (21, 365, "048F4382217A80"),
+        "20261228-28": (217, 3154, "048A2A6AE3C480"),
     }
     count = verify_type_a()
     verify_full_batch_uids()
@@ -581,4 +582,4 @@ if __name__ == "__main__":
     ):
         verify_supplied_key_success(batch, uid)
     verify_key_provenance_indexes()
-    print(f"628 sessions, {count} frames")
+    print(f"{sum(n for n, _, _ in captures.EXPECTED.values())} sessions, {count} frames")
