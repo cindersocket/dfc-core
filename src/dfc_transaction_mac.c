@@ -79,56 +79,6 @@ static bool append_entry(
     return true;
 }
 
-static bool input_has_capacity(
-    size_t input_capacity,
-    size_t input_length,
-    size_t header_length,
-    size_t data_length) {
-    if(input_length > input_capacity) return false;
-    size_t padded_header_length;
-    size_t padded_data_length;
-    if(!padded_length(header_length, &padded_header_length) ||
-       !padded_length(data_length, &padded_data_length) ||
-       padded_header_length > SIZE_MAX - padded_data_length)
-        return false;
-    return padded_header_length + padded_data_length <= input_capacity - input_length;
-}
-
-bool dfc_transaction_mac_input_can_add_data(
-    size_t input_capacity,
-    size_t input_length,
-    size_t data_length) {
-    return input_has_capacity(
-        input_capacity, input_length, TransactionDataHeaderLength, data_length);
-}
-
-bool dfc_transaction_mac_input_can_add_record_update(
-    size_t input_capacity,
-    size_t input_length,
-    size_t data_length) {
-    return input_has_capacity(
-        input_capacity, input_length, TransactionRecordUpdateHeaderLength, data_length);
-}
-
-bool dfc_transaction_mac_input_can_add_value(size_t input_capacity, size_t input_length) {
-    return input_has_capacity(input_capacity, input_length, TransactionValueHeaderLength, 0);
-}
-
-bool dfc_transaction_mac_input_can_add_clear_record(size_t input_capacity, size_t input_length) {
-    return input_has_capacity(input_capacity, input_length, TransactionClearRecordHeaderLength, 0);
-}
-
-bool dfc_transaction_mac_input_can_add_reader_id(
-    size_t input_capacity,
-    size_t input_length,
-    bool authenticated) {
-    return input_has_capacity(
-        input_capacity,
-        input_length,
-        authenticated ? TransactionAuthenticatedReaderIdLength : TransactionReaderIdHeaderLength,
-        0);
-}
-
 static void write_uint24_le(uint8_t output[3], uint32_t value) {
     output[0] = (uint8_t)value;
     output[1] = (uint8_t)(value >> 8);

@@ -48,7 +48,6 @@ bool dfc_emulator_command_is_authenticated_as_master(const DfcEmulator* emulator
 uint8_t dfc_emulator_command_current_key_settings_1(DfcEmulator* emulator);
 uint8_t dfc_emulator_command_current_key_settings_2(DfcEmulator* emulator);
 bool dfc_emulator_command_require_directory_access(DfcEmulator* emulator, DfcByteBuf* tx_buffer);
-uint8_t dfc_emulator_command_access_change_nibble(uint16_t access_rights);
 bool dfc_emulator_command_key_references_exist(
     uint32_t references,
     size_t reference_count,
