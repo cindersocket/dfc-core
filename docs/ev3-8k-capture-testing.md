@@ -1,12 +1,12 @@
 # Testing the EV3 8K captures
 
-Run `make -C tests vectors` for normal regression testing. This includes 431
-of the 657 additions below. A captured refusal passes when the implementation
-reproduces it. The other 226 sessions have at least one unresolved difference.
+Run `make -C tests vectors` for normal regression testing. This includes 501
+of the 785 additions below. A captured refusal passes when the implementation
+reproduces it. The other 284 sessions have at least one unresolved difference.
 They retain the measured exchange and are excluded from default replay and
 plan export.
 
-Run all 657 from the repository root without a reader or a card.
+Run all 785 from the repository root without a reader or a card.
 
 ```sh
 make -C tests test_dfc_conformance_vectors_full_capacity
@@ -16,7 +16,7 @@ tests/test_dfc_conformance_vectors_full_capacity --include-nonreplayable \
   tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_*_original_session.vec
 ```
 
-At intake this exits 1 with 431 passes, 226 failures and no skips. Each
+At intake this exits 1 with 501 passes, 284 failures and no skips. Each
 session stops on its first mismatch. For example, isolate a chained backup
 write with the following command.
 
@@ -38,9 +38,10 @@ The number of failing sessions does not count independent defects.
 | 042A1F32A02290, Proxmark3 | 122 | 76 | 46 |
 | 04BC5E32A02290, Proxmark3 | 91 | 58 | 33 |
 | 040D8832A02290, Proxmark3 | 60 | 30 | 30 |
+| 040C6F32A02290, Proxmark3 | 128 | 70 | 58 |
 | 047D689A9A1190, earlier full sessions | 49 | 23 | 26 |
 
-All six cards are EV3. Legacy modes here document compatibility on EV3.
+All seven cards are EV3. Legacy modes here document compatibility on EV3.
 The December 28 full sessions overlap previously checked-in excerpts.
 They preserve 39,807 exchanges, 1,853 frame exchanges and 626 expected
 errors. One additional archived session already had an identical transcript.
@@ -297,3 +298,69 @@ The final directory was empty with 1,824 bytes free. Format is disabled.
 Virtual selection with installation identifier D2760000850100 must precede
 proximity. Key settings are 0F81. The AES master, configuration, selection
 and proximity test keys use 16 zero bytes.
+
+## Random ID with mandatory virtual selection and optional proximity
+
+The fob with authenticated UID 040C6F32A02290 supplied 128 sessions and
+5,452 exchanges. All match the raw log with SHA-256
+`8684055e7bc9199e58f92c1c0c5d3874aedc36cdd58071ac6e23d6e5621ae033`.
+The [timing file](ev3-proximity-delays.csv) adds 152 rounds from 48 traces.
+Each configuration includes six native and six wrapped proximity checks.
+Both the frame contents and CRCs were verified.
+
+The `ridvc_open08` and `ridvc_open80` cases precede permanent format
+disable. The `ridvc_locked80` and `ridvc_locked08` cases follow it.
+The suffix 08 or 80 gives the first byte of the observed Random ID.
+
+In all four runs, a directory read returned 910B before selection and
+after proximity alone. Authenticated selection allowed the read with
+9100, whether proximity ran before, after or not at all. The order tests
+used one, two, four and eight proximity rounds.
+
+* [Format enabled](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open80_format.vec)
+  returned 9100 and removed the application. After the backup and dual
+  application series, the directory was empty but free memory was 5,248
+  bytes. Another format restored 8,192 bytes.
+* [The permanent transition](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_disable_format.vec)
+  left the committed encrypted backup readable as 12345678. Authenticated
+  format returned 911C and the application remained listed. Deletion worked.
+* [Plain signature reads](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_signature.vec)
+  returned 910B even after selection and proximity. The
+  [protected reads](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_protected_signature.vec)
+  returned the same 56 bytes seen with the factory UID, both with and
+  without proximity.
+
+The original three `ridvc_open08_dual` sessions include a free-memory
+query that replay answers differently because it lacks the allocation
+history. The separately recorded `ridvc_open08_repeat_dual` sessions
+exercise the transactions without that query. All three repeat sessions
+pass replay. The other configurations also measure memory separately.
+
+The physical readbacks preserved committed data in all four runs. The
+backup and two-application cases exercise plain, MACed and encrypted
+transfers, including abort and RF loss.
+
+Of the 58 retained sessions, 20 stop at transport error 4, 19 at the
+replay reader's handling of native replies and 19 at response differences
+in free memory, version or signature reads.
+
+The fob ended with prefix 08, an empty directory and 1,984 bytes free.
+PICC format is permanently disabled. Virtual selection with installation
+identifier D2760000850100 is mandatory and proximity remains optional.
+Key settings are 0F81. The AES master, configuration, selection and
+proximity test keys use 16 zero bytes.
+
+### Replay examples for all 16 starting configurations
+
+Each cell links to one passing physical EV3 8K session. Rows give the
+mandatory checks at activation. Columns give the ID mode and whether
+PICC format is enabled. Some sessions change settings during the run.
+This matrix covers starting configurations, not every operation within
+each configuration.
+
+| Required checks | Fixed, enabled | Fixed, disabled | Random, enabled | Random, disabled |
+| --- | --- | --- | --- | --- |
+| Neither | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_reuse_before_format.vec) | [Enable selection](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_select.vec) | [Backup](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_reuse_random_aes.vec) | [Access rights](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pcsc_rid_rights_ev2.vec) |
+| Proximity | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_fixed_format.vec) | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_noformat_format.vec) | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_format.vec) | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid08_format.vec) |
+| Virtual selection | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_vc_only_format.vec) | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_format.vec) | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_format.vec) | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked08_format.vec) |
+| Both | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_both_fixed_format.vec) | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_format.vec) | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_both_rid80_format.vec) | [Format](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_final_format.vec) |
