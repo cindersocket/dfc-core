@@ -15,6 +15,20 @@
 #include "dfc_challenge.h"
 #include "dfc_crypto.h"
 
+#ifndef DFC_NOINLINE
+#if defined(__GNUC__) || defined(__clang__)
+#define DFC_NOINLINE __attribute__((noinline))
+#elif defined(_MSC_VER)
+#define DFC_NOINLINE __declspec(noinline)
+#else
+#define DFC_NOINLINE
+#endif
+#endif
+
+#ifndef DFC_COLD_TEXT
+#define DFC_COLD_TEXT
+#endif
+
 // DESFire native command bytes used by this app
 #define DFC_CMD_AUTHENTICATE_LEGACY        0x0A
 #define DFC_CMD_AUTHENTICATE_ISO           0x1A

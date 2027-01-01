@@ -1069,7 +1069,7 @@ static bool protect_delegated_ok(
         response_len);
 }
 
-static void handle_create_delegated_application_continuation(
+static DFC_NOINLINE DFC_COLD_TEXT void handle_create_delegated_application_continuation(
     DfcEmulator* emulator,
     const uint8_t* buffer,
     size_t buffer_len,

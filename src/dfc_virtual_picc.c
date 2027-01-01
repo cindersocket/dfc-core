@@ -33,6 +33,22 @@ static const uint8_t* picc_ats(const DfcCredential* credential, size_t* len) {
     return DfcVirtualPiccAts;
 }
 
+typedef struct {
+    uint8_t* data;
+    size_t capacity;
+    size_t* len;
+} PiccOut;
+
+#define PICC_SW(hi, lo) ((uint16_t)(((uint16_t)(uint8_t)(hi) << 8) | (uint8_t)(lo)))
+
+static DFC_NOINLINE DfcVirtualPiccStatus write_sw(const PiccOut* out, uint16_t sw) {
+    if(out->capacity < DFC_ISO7816_STATUS_WORD_LENGTH) return DfcVirtualPiccStatusBufferTooSmall;
+    out->data[0] = (uint8_t)(sw >> 8);
+    out->data[1] = (uint8_t)sw;
+    *out->len = DFC_ISO7816_STATUS_WORD_LENGTH;
+    return DfcVirtualPiccStatusOk;
+}
+
 static bool write_response(
     const uint8_t* data,
     size_t data_len,
@@ -46,18 +62,6 @@ static bool write_response(
     memcpy(response, data, data_len);
     *response_len = data_len;
     return true;
-}
-
-static DfcVirtualPiccStatus write_status_word(
-    uint8_t sw1,
-    uint8_t sw2,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
-    const uint8_t data[] = {sw1, sw2};
-    return write_response(data, sizeof(data), response, response_capacity, response_len) ?
-               DfcVirtualPiccStatusOk :
-               DfcVirtualPiccStatusBufferTooSmall;
 }
 
 static bool direct_response_is_pending(const DfcVirtualPiccSession* session) {
@@ -358,9 +362,9 @@ static bool stage_direct_response(
 }
 
 #if DFC_ENABLE_ISO7816_AUTH
-static DfcVirtualPiccStatus
-    iso_auth_status(uint8_t sw1, uint8_t sw2, uint8_t* response, size_t capacity, size_t* length) {
-    return write_status_word(sw1, sw2, response, capacity, length);
+static DfcVirtualPiccStatus iso_auth_fail(DfcEmulator* emulator, const PiccOut* out, uint16_t sw) {
+    dfc_emulator_clear_iso_authentication(emulator);
+    return write_sw(out, sw);
 }
 
 static void iso_auth_abort_on_unexpected_command(
@@ -473,49 +477,30 @@ static DfcVirtualPiccStatus handle_iso_external_authenticate(
     DfcEmulator* emulator,
     const uint8_t* apdu,
     size_t apdu_len,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
+    const PiccOut* out) {
     if(emulator->iso_auth_phase != 1) {
-        return iso_auth_status(
-            DFC_ISO7816_SW_INSTRUCTION_HI,
-            DFC_ISO7816_SW_INSTRUCTION_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_INSTRUCTION_HI, DFC_ISO7816_SW_INSTRUCTION_LO));
     }
     size_t challenge_len = emulator->iso_auth_challenge_len;
     if(apdu_len < 5 || apdu_len != (size_t)5 + apdu[4]) {
-        dfc_emulator_clear_iso_authentication(emulator);
-        return iso_auth_status(
-            DFC_ISO7816_SW_WRONG_LENGTH_HI,
-            DFC_ISO7816_SW_WRONG_LENGTH_LO,
-            response,
-            response_capacity,
-            response_len);
+        return iso_auth_fail(
+            emulator,
+            out,
+            PICC_SW(DFC_ISO7816_SW_WRONG_LENGTH_HI, DFC_ISO7816_SW_WRONG_LENGTH_LO));
     }
     if(iso_auth_parameters_are_wrong(emulator, apdu[2], apdu[3])) {
-        dfc_emulator_clear_iso_authentication(emulator);
-        return iso_auth_status(
-            DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-            DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-            response,
-            response_capacity,
-            response_len);
+        return iso_auth_fail(
+            emulator,
+            out,
+            PICC_SW(DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
     }
     if(apdu[4] == challenge_len * 2 && ev1_iso_auth_key_is_missing(emulator, apdu[2], apdu[3])) {
-        dfc_emulator_clear_iso_authentication(emulator);
-        return iso_auth_status(
-            DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO, response, response_capacity, response_len);
+        return iso_auth_fail(emulator, out, PICC_SW(DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO));
     }
     if(apdu[4] != challenge_len * 2 || !iso_auth_key(emulator, apdu[2], apdu[3], challenge_len)) {
-        dfc_emulator_clear_iso_authentication(emulator);
-        return iso_auth_status(
-            DFC_ISO7816_SW_SECURITY_HI,
-            DFC_ISO7816_SW_SECURITY_LO,
-            response,
-            response_capacity,
-            response_len);
+        return iso_auth_fail(
+            emulator, out, PICC_SW(DFC_ISO7816_SW_SECURITY_HI, DFC_ISO7816_SW_SECURITY_LO));
     }
 
     uint8_t clear[DFC_ISO7816_AUTH_CHALLENGE_LONG * 2];
@@ -537,13 +522,8 @@ static DfcVirtualPiccStatus handle_iso_external_authenticate(
            clear + challenge_len,
            emulator->pending_authentication.iso_auth_card_first,
            challenge_len)) {
-        dfc_emulator_clear_iso_authentication(emulator);
-        result = iso_auth_status(
-            DFC_ISO7816_SW_SECURITY_HI,
-            DFC_ISO7816_SW_SECURITY_LO,
-            response,
-            response_capacity,
-            response_len);
+        result = iso_auth_fail(
+            emulator, out, PICC_SW(DFC_ISO7816_SW_SECURITY_HI, DFC_ISO7816_SW_SECURITY_LO));
         goto iso_external_cleanup;
     }
     memcpy(emulator->pending_authentication.iso_auth_host_first, clear, challenge_len);
@@ -555,8 +535,7 @@ static DfcVirtualPiccStatus handle_iso_external_authenticate(
         apdu + 5 + challenge_len * 2 - block_len,
         block_len);
     emulator->iso_auth_phase = 2;
-    result = iso_auth_status(
-        DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO, response, response_capacity, response_len);
+    result = write_sw(out, PICC_SW(DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO));
 
 iso_external_cleanup:
     dfc_secure_wipe(clear, sizeof(clear));
@@ -568,66 +547,39 @@ static DfcVirtualPiccStatus handle_iso_internal_authenticate(
     DfcEmulator* emulator,
     const uint8_t* apdu,
     size_t apdu_len,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
+    const PiccOut* out) {
     if(emulator->iso_auth_phase != 2) {
-        return iso_auth_status(
-            DFC_ISO7816_SW_INSTRUCTION_HI,
-            DFC_ISO7816_SW_INSTRUCTION_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_INSTRUCTION_HI, DFC_ISO7816_SW_INSTRUCTION_LO));
     }
     size_t challenge_len = emulator->iso_auth_challenge_len;
     if(apdu_len == challenge_len + 5 && apdu[4] == challenge_len) {
-        dfc_emulator_clear_iso_authentication(emulator);
-        return iso_auth_status(
-            DFC_ISO7816_SW_WRONG_LE_HI,
-            DFC_ISO7816_SW_WRONG_LE_LO,
-            response,
-            response_capacity,
-            response_len);
+        return iso_auth_fail(
+            emulator, out, PICC_SW(DFC_ISO7816_SW_WRONG_LE_HI, DFC_ISO7816_SW_WRONG_LE_LO));
     }
     if(apdu_len != challenge_len + 6 || apdu[4] != challenge_len) {
-        dfc_emulator_clear_iso_authentication(emulator);
-        return iso_auth_status(
-            DFC_ISO7816_SW_WRONG_LENGTH_HI,
-            DFC_ISO7816_SW_WRONG_LENGTH_LO,
-            response,
-            response_capacity,
-            response_len);
+        return iso_auth_fail(
+            emulator,
+            out,
+            PICC_SW(DFC_ISO7816_SW_WRONG_LENGTH_HI, DFC_ISO7816_SW_WRONG_LENGTH_LO));
     }
     if(apdu[apdu_len - 1] != 0 && apdu[apdu_len - 1] != challenge_len * 2) {
-        dfc_emulator_clear_iso_authentication(emulator);
-        return iso_auth_status(
-            DFC_ISO7816_SW_WRONG_LE_HI,
-            DFC_ISO7816_SW_WRONG_LE_LO,
-            response,
-            response_capacity,
-            response_len);
+        return iso_auth_fail(
+            emulator, out, PICC_SW(DFC_ISO7816_SW_WRONG_LE_HI, DFC_ISO7816_SW_WRONG_LE_LO));
     }
     if(apdu[3] != emulator->iso_auth_reference &&
        emulator->credential->card.generation != DfcGenerationEv1) {
-        dfc_emulator_clear_iso_authentication(emulator);
-        return iso_auth_status(
-            DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-            DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-            response,
-            response_capacity,
-            response_len);
+        return iso_auth_fail(
+            emulator,
+            out,
+            PICC_SW(DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
     }
     if(apdu[3] != emulator->iso_auth_reference ||
        !iso_auth_key(emulator, apdu[2], apdu[3], challenge_len)) {
-        dfc_emulator_clear_iso_authentication(emulator);
-        return iso_auth_status(
-            DFC_ISO7816_SW_SECURITY_HI,
-            DFC_ISO7816_SW_SECURITY_LO,
-            response,
-            response_capacity,
-            response_len);
+        return iso_auth_fail(
+            emulator, out, PICC_SW(DFC_ISO7816_SW_SECURITY_HI, DFC_ISO7816_SW_SECURITY_LO));
     }
-    if(response_capacity < challenge_len * 2 + DFC_ISO7816_STATUS_WORD_LENGTH)
+    if(out->capacity < challenge_len * 2 + DFC_ISO7816_STATUS_WORD_LENGTH)
         return DfcVirtualPiccStatusBufferTooSmall;
 
     uint8_t clear[DFC_ISO7816_AUTH_CHALLENGE_LONG * 2] = {0};
@@ -651,7 +603,7 @@ static DfcVirtualPiccStatus handle_iso_internal_authenticate(
            emulator->iso_auth_key_len,
            iv,
            clear,
-           response,
+           out->data,
            challenge_len * 2)) {
         wipe_response = true;
         goto iso_internal_cleanup;
@@ -682,13 +634,13 @@ static DfcVirtualPiccStatus handle_iso_internal_authenticate(
     emulator->auth_key_no = emulator->iso_auth_key_no;
     dfc_emulator_commit_auth_family(emulator, DfcEmulatorAuthFamilyNative);
     dfc_emulator_clear_iso_authentication(emulator);
-    response[challenge_len * 2] = DFC_ISO7816_SW_OK_HI;
-    response[challenge_len * 2 + 1] = DFC_ISO7816_SW_OK_LO;
-    *response_len = challenge_len * 2 + DFC_ISO7816_STATUS_WORD_LENGTH;
+    out->data[challenge_len * 2] = DFC_ISO7816_SW_OK_HI;
+    out->data[challenge_len * 2 + 1] = DFC_ISO7816_SW_OK_LO;
+    *out->len = challenge_len * 2 + DFC_ISO7816_STATUS_WORD_LENGTH;
     result = DfcVirtualPiccStatusOk;
 
 iso_internal_cleanup:
-    if(wipe_response) dfc_secure_wipe(response, challenge_len * 2);
+    if(wipe_response) dfc_secure_wipe(out->data, challenge_len * 2);
     dfc_secure_wipe(clear, sizeof(clear));
     dfc_secure_wipe(iv, sizeof(iv));
     dfc_secure_wipe(session_key, sizeof(session_key));
@@ -696,16 +648,13 @@ iso_internal_cleanup:
     return result;
 }
 
-static DfcVirtualPiccStatus handle_iso_authenticate(
+static DFC_NOINLINE DFC_COLD_TEXT DfcVirtualPiccStatus handle_iso_authenticate(
     DfcVirtualPiccSession* session,
     const uint8_t* apdu,
     size_t apdu_len,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
+    const PiccOut* out) {
     DfcEmulator* emulator = session->emulator;
-    if(response_capacity < DFC_ISO7816_STATUS_WORD_LENGTH)
-        return DfcVirtualPiccStatusBufferTooSmall;
+    if(out->capacity < DFC_ISO7816_STATUS_WORD_LENGTH) return DfcVirtualPiccStatusBufferTooSmall;
     uint8_t ins = apdu[1];
     const bool ev1 = session->credential->card.generation == DfcGenerationEv1;
     const bool wrong_le = ins == DFC_ISO7816_INS_GET_CHALLENGE ?
@@ -717,30 +666,18 @@ static DfcVirtualPiccStatus handle_iso_authenticate(
         // GET CHALLENGE needs an Le. An EV1 also wants the exact one for INTERNAL
         // AUTHENTICATE, and says so from the first GET CHALLENGE of the activation on,
         // logged in or not.
-        dfc_emulator_clear_iso_authentication(emulator);
-        return iso_auth_status(
-            DFC_ISO7816_SW_WRONG_LE_HI,
-            DFC_ISO7816_SW_WRONG_LE_LO,
-            response,
-            response_capacity,
-            response_len);
+        return iso_auth_fail(
+            emulator, out, PICC_SW(DFC_ISO7816_SW_WRONG_LE_HI, DFC_ISO7816_SW_WRONG_LE_LO));
     }
     if(ins == DFC_ISO7816_INS_GET_CHALLENGE) {
-        if(apdu_len != 5)
-            return iso_auth_status(0x67, 0x00, response, response_capacity, response_len);
-        if(apdu[2] != 0 || apdu[3] != 0)
-            return iso_auth_status(0x6A, 0x86, response, response_capacity, response_len);
+        if(apdu_len != 5) return write_sw(out, 0x6700u);
+        if(apdu[2] != 0 || apdu[3] != 0) return write_sw(out, 0x6A86u);
         size_t challenge_len = apdu[4];
         if(challenge_len != DFC_ISO7816_AUTH_CHALLENGE_2TDEA &&
            challenge_len != DFC_ISO7816_AUTH_CHALLENGE_LONG) {
-            return iso_auth_status(
-                DFC_ISO7816_SW_WRONG_LE_HI,
-                DFC_ISO7816_SW_WRONG_LE_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(out, PICC_SW(DFC_ISO7816_SW_WRONG_LE_HI, DFC_ISO7816_SW_WRONG_LE_LO));
         }
-        if(response_capacity < challenge_len + DFC_ISO7816_STATUS_WORD_LENGTH)
+        if(out->capacity < challenge_len + DFC_ISO7816_STATUS_WORD_LENGTH)
             return DfcVirtualPiccStatusBufferTooSmall;
         uint8_t challenge[DFC_ISO7816_AUTH_CHALLENGE_LONG] = {0};
         DfcVirtualPiccStatus result = DfcVirtualPiccStatusProtocolError;
@@ -751,10 +688,10 @@ static DfcVirtualPiccStatus handle_iso_authenticate(
             emulator->iso_auth_challenge_len = (uint8_t)challenge_len;
             emulator->iso_auth_phase = 1;
             session->iso_challenge_given = true;
-            memcpy(response, emulator->pending_authentication.iso_auth_card_first, challenge_len);
-            response[challenge_len] = DFC_ISO7816_SW_OK_HI;
-            response[challenge_len + 1] = DFC_ISO7816_SW_OK_LO;
-            *response_len = challenge_len + DFC_ISO7816_STATUS_WORD_LENGTH;
+            memcpy(out->data, emulator->pending_authentication.iso_auth_card_first, challenge_len);
+            out->data[challenge_len] = DFC_ISO7816_SW_OK_HI;
+            out->data[challenge_len + 1] = DFC_ISO7816_SW_OK_LO;
+            *out->len = challenge_len + DFC_ISO7816_STATUS_WORD_LENGTH;
             result = DfcVirtualPiccStatusOk;
         }
         dfc_secure_wipe(challenge, sizeof(challenge));
@@ -762,10 +699,8 @@ static DfcVirtualPiccStatus handle_iso_authenticate(
     }
 
     if(ins == DFC_ISO7816_INS_EXTERNAL_AUTHENTICATE)
-        return handle_iso_external_authenticate(
-            emulator, apdu, apdu_len, response, response_capacity, response_len);
-    return handle_iso_internal_authenticate(
-        emulator, apdu, apdu_len, response, response_capacity, response_len);
+        return handle_iso_external_authenticate(emulator, apdu, apdu_len, out);
+    return handle_iso_internal_authenticate(emulator, apdu, apdu_len, out);
 }
 #endif
 
@@ -799,36 +734,31 @@ static void forget_selection(DfcEmulator* emulator) {
 // data back. It answers as another virtual card would, with random data, and from then on
 // refuses everything until it is selected by a name it has
 // (hardware_physical_ev2_4k_iso_names.vec).
-static DfcVirtualPiccStatus answer_as_unknown_virtual_card(
-    DfcVirtualPiccSession* session,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
+static DfcVirtualPiccStatus
+    answer_as_unknown_virtual_card(DfcVirtualPiccSession* session, const PiccOut* out) {
     uint8_t made_up_card[DFC_VIRTUAL_CARD_CHALLENGE_LENGTH + DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH];
     const size_t data_len = sizeof(made_up_card);
-    if(response_capacity < 4 + data_len + DFC_ISO7816_STATUS_WORD_LENGTH)
+    if(out->capacity < 4 + data_len + DFC_ISO7816_STATUS_WORD_LENGTH)
         return DfcVirtualPiccStatusBufferTooSmall;
     if(!dfc_random_fill(made_up_card, data_len)) return DfcVirtualPiccStatusProtocolError;
-    memcpy(response + 4, made_up_card, data_len);
-    response[0] = DfcVirtualCardFciTag;
-    response[1] = DfcVirtualCardFciLength;
-    response[2] = DfcVirtualCardDataTag;
-    response[3] = DfcVirtualCardDataLength;
-    response[4 + data_len] = DFC_ISO7816_SW_OK_HI;
-    response[5 + data_len] = DFC_ISO7816_SW_OK_LO;
-    *response_len = 4 + data_len + DFC_ISO7816_STATUS_WORD_LENGTH;
+    memcpy(out->data + 4, made_up_card, data_len);
+    out->data[0] = DfcVirtualCardFciTag;
+    out->data[1] = DfcVirtualCardFciLength;
+    out->data[2] = DfcVirtualCardDataTag;
+    out->data[3] = DfcVirtualCardDataLength;
+    out->data[4 + data_len] = DFC_ISO7816_SW_OK_HI;
+    out->data[5 + data_len] = DFC_ISO7816_SW_OK_LO;
+    *out->len = 4 + data_len + DFC_ISO7816_STATUS_WORD_LENGTH;
     forget_selection(session->emulator);
     session->emulator->virtual_card_hidden = true;
     return DfcVirtualPiccStatusOk;
 }
 
-static DfcVirtualPiccStatus handle_virtual_card_select(
+static DFC_NOINLINE DFC_COLD_TEXT DfcVirtualPiccStatus handle_virtual_card_select(
     DfcVirtualPiccSession* session,
     const uint8_t* command,
     size_t command_len,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
+    const PiccOut* out) {
     DfcCredential* credential = session->credential;
     if(!credential->virtual_card_configured ||
        !credential->virtual_card_authentication_mandatory ||
@@ -839,12 +769,8 @@ static DfcVirtualPiccStatus handle_virtual_card_select(
         // Until it is selected by name it does not look at anything else.
         if(session->emulator->virtual_card_selected)
             return DfcVirtualPiccStatusUnsupportedProtocol;
-        return write_status_word(
-            DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-            DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
     }
 
     size_t identifier_len = command[DfcVirtualCardSelectLengthOffset];
@@ -857,19 +783,15 @@ static DfcVirtualPiccStatus handle_virtual_card_select(
         return DfcVirtualPiccStatusUnsupportedProtocol;
     // The answer is all there is to this selection, so the reader has to ask for it.
     if(command[3] != 0)
-        return write_status_word(
-            DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-            DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
     if(command_len == DfcVirtualCardSelectDataOffset + identifier_len || command[command_len - 1])
-        return write_status_word(0x6C, 0x00, response, response_capacity, response_len);
+        return write_sw(out, 0x6C00u);
 
     const size_t selection_len =
         DFC_VIRTUAL_CARD_CHALLENGE_LENGTH + DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH;
     const size_t fci_len = 4 + selection_len + DFC_ISO7816_STATUS_WORD_LENGTH;
-    if(response_capacity < fci_len) return DfcVirtualPiccStatusBufferTooSmall;
+    if(out->capacity < fci_len) return DfcVirtualPiccStatusBufferTooSmall;
 
     DfcEmulator* emulator = session->emulator;
     uint8_t virtual_card_challenge[DFC_VIRTUAL_CARD_CHALLENGE_LENGTH] = {0};
@@ -904,15 +826,15 @@ static DfcVirtualPiccStatus handle_virtual_card_select(
         goto virtual_card_select_cleanup;
     }
 
-    response[0] = DfcVirtualCardFciTag;
-    response[1] = DfcVirtualCardFciLength;
-    response[2] = DfcVirtualCardDataTag;
-    response[3] = DfcVirtualCardDataLength;
-    memcpy(response + 4, virtual_card_challenge, sizeof(virtual_card_challenge));
-    memcpy(response + 4 + sizeof(virtual_card_challenge), encrypted, sizeof(encrypted));
-    response[4 + selection_len] = DFC_ISO7816_SW_OK_HI;
-    response[5 + selection_len] = DFC_ISO7816_SW_OK_LO;
-    *response_len = fci_len;
+    out->data[0] = DfcVirtualCardFciTag;
+    out->data[1] = DfcVirtualCardFciLength;
+    out->data[2] = DfcVirtualCardDataTag;
+    out->data[3] = DfcVirtualCardDataLength;
+    memcpy(out->data + 4, virtual_card_challenge, sizeof(virtual_card_challenge));
+    memcpy(out->data + 4 + sizeof(virtual_card_challenge), encrypted, sizeof(encrypted));
+    out->data[4 + selection_len] = DFC_ISO7816_SW_OK_HI;
+    out->data[5 + selection_len] = DFC_ISO7816_SW_OK_LO;
+    *out->len = fci_len;
     memcpy(
         emulator->virtual_card_challenge, virtual_card_challenge, sizeof(virtual_card_challenge));
     memcpy(
@@ -932,27 +854,22 @@ virtual_card_select_cleanup:
     return result;
 }
 
-static DfcVirtualPiccStatus handle_virtual_card_external_authenticate(
+static DFC_NOINLINE DFC_COLD_TEXT DfcVirtualPiccStatus handle_virtual_card_external_authenticate(
     DfcVirtualPiccSession* session,
     const uint8_t* command,
     size_t command_len,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
+    const PiccOut* out) {
     DfcEmulator* emulator = session->emulator;
-    if(response_capacity < DFC_ISO7816_STATUS_WORD_LENGTH)
-        return DfcVirtualPiccStatusBufferTooSmall;
+    if(out->capacity < DFC_ISO7816_STATUS_WORD_LENGTH) return DfcVirtualPiccStatusBufferTooSmall;
     if(!emulator->virtual_card_authentication_expected && !emulator->virtual_card_hidden)
-        return write_status_word(
-            DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_HI,
-            DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out,
+            PICC_SW(
+                DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_HI,
+                DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_LO));
     if(command_len != DfcVirtualCardExternalAuthenticateLength) {
         emulator->virtual_card_authentication_expected = false;
-        return write_status_word(
-            DFC_ISO7816_SW_NOT_FOUND_HI, 0x87, response, response_capacity, response_len);
+        return write_sw(out, PICC_SW(DFC_ISO7816_SW_NOT_FOUND_HI, 0x87));
     }
 
     uint8_t input[DFC_VIRTUAL_CARD_CHALLENGE_LENGTH + DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH];
@@ -983,8 +900,7 @@ static DfcVirtualPiccStatus handle_virtual_card_external_authenticate(
             wire_mac, command + DfcVirtualCardExternalAuthenticateDataOffset, DFC_WIRE_MAC_LENGTH);
     emulator->virtual_card_authentication_expected = false;
     emulator->virtual_card_selection_pending = false;
-    result = write_status_word(
-        DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO, response, response_capacity, response_len);
+    result = write_sw(out, PICC_SW(DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO));
 
 virtual_card_auth_cleanup:
     dfc_secure_wipe(input, sizeof(input));
@@ -1483,20 +1399,15 @@ static bool
     return dfc_credential_find_transaction_mac_file(credential, app_index) != NULL;
 }
 
-static DfcVirtualPiccStatus write_iso_conditions_not_satisfied(
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
-    return write_status_word(
-        DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_HI,
-        DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_LO,
-        response,
-        response_capacity,
-        response_len);
+static DfcVirtualPiccStatus write_iso_conditions_not_satisfied(const PiccOut* out) {
+    return write_sw(
+        out,
+        PICC_SW(
+            DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_HI,
+            DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_LO));
 }
 
-static DfcVirtualPiccStatus
-    write_iso_security_status(uint8_t* response, size_t response_capacity, size_t* response_len);
+static DfcVirtualPiccStatus write_iso_security_status(const PiccOut* out);
 
 static bool parse_iso_append_record_data(
     const uint8_t* command,
@@ -1563,23 +1474,20 @@ static DfcFile* iso_current_file(const DfcVirtualPiccSession* session) {
 // Without an application, a genuine EV1 answers a file command by how it got
 // there: 6982 after activation or a native selection, 6A86 once the reader has
 // selected the master file with an ISO command.
-static DfcVirtualPiccStatus write_ev1_no_application(
-    const DfcVirtualPiccSession* session,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
-    if(session->iso_master_file_selected)
-        return write_status_word(0x6A, 0x86, response, response_capacity, response_len);
-    return write_iso_security_status(response, response_capacity, response_len);
+static DfcVirtualPiccStatus
+    write_ev1_no_application(const DfcVirtualPiccSession* session, const PiccOut* out) {
+    return write_sw(
+        out,
+        session->iso_master_file_selected ?
+            0x6A86u :
+            PICC_SW(DFC_ISO7816_SW_SECURITY_HI, DFC_ISO7816_SW_SECURITY_LO));
 }
 
-static DfcVirtualPiccStatus handle_iso_append_record(
+static DFC_NOINLINE DFC_COLD_TEXT DfcVirtualPiccStatus handle_iso_append_record(
     DfcVirtualPiccSession* session,
     const uint8_t* command,
     size_t command_len,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
+    const PiccOut* out) {
     const uint8_t* record_data = NULL;
     size_t record_len = 0;
     const bool ev1 = session->credential->card.generation == DfcGenerationEv1;
@@ -1587,14 +1495,13 @@ static DfcVirtualPiccStatus handle_iso_append_record(
         // Measured on a genuine EV1: rights first, then the command's own shape,
         // then the kind of file; the first and the last are both 6982.
         if(session->emulator->selected_application != DfcEmulatorSelectedApplicationApp)
-            return write_ev1_no_application(session, response, response_capacity, response_len);
+            return write_ev1_no_application(session, out);
         const uint8_t named = command[3] >> 3;
         const bool parameters_valid = command[2] == 0 && (command[3] & 0x07) == 0 && named != 0x1F;
         const DfcFile* target = named == 0    ? iso_current_file(session) :
                                 named == 0x1F ? NULL :
                                                 find_iso_file_by_short_id(session, named);
-        if(!target && named != 0x1F)
-            return write_status_word(0x6A, 0x82, response, response_capacity, response_len);
+        if(!target && named != 0x1F) return write_sw(out, 0x6A82u);
         if(target) {
             const bool takes_records = target->type == DFC_FILE_TYPE_LINEAR_RECORD ||
                                        target->type == DFC_FILE_TYPE_CYCLIC_RECORD;
@@ -1602,40 +1509,30 @@ static DfcVirtualPiccStatus handle_iso_append_record(
             if((target->comm_settings & DFC_COMM_MAC) != DFC_COMM_PLAIN ||
                !dfc_emulator_file_access_allowed(session->emulator, target, DfcFileAccessWrite) ||
                (parameters_valid && !empty && !takes_records))
-                return write_iso_security_status(response, response_capacity, response_len);
+                return write_iso_security_status(out);
         }
     }
     if(!parse_iso_append_record_data(command, command_len, &record_data, &record_len)) {
-        return write_status_word(
-            DFC_ISO7816_SW_WRONG_LENGTH_HI,
-            DFC_ISO7816_SW_WRONG_LENGTH_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_WRONG_LENGTH_HI, DFC_ISO7816_SW_WRONG_LENGTH_LO));
     }
     if(command[2] != 0 || (command[3] & 0x07) != 0 || (command[3] >> 3) == 0x1F) {
-        return write_status_word(
-            DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-            DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
     }
-    if(response_capacity < DFC_ISO7816_STATUS_WORD_LENGTH)
-        return DfcVirtualPiccStatusBufferTooSmall;
+    if(out->capacity < DFC_ISO7816_STATUS_WORD_LENGTH) return DfcVirtualPiccStatusBufferTooSmall;
     if(session->emulator->selected_application != DfcEmulatorSelectedApplicationApp)
-        return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+        return write_iso_conditions_not_satisfied(out);
 
     // Same order as READ BINARY and READ RECORD: refuse first, look up second.
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
-    if(session->emulator->ev2_session_active)
-        return write_iso_security_status(response, response_capacity, response_len);
+    if(session->emulator->ev2_session_active) return write_iso_security_status(out);
 #endif
     if(standard_iso_files_blocked_by_transaction_mac(
            session->credential, session->emulator->selected_app_index)) {
         // What was written before is lost (hardware_physical_ev3_8k_pm3_iso_tmac.vec).
         (void)dfc_emulator_abort_transaction(session->emulator);
-        return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+        return write_iso_conditions_not_satisfied(out);
     }
 
     uint8_t short_id = command[3] >> 3;
@@ -1643,30 +1540,25 @@ static DfcVirtualPiccStatus handle_iso_append_record(
     if(short_id != 0) {
         file = find_iso_file_by_short_id(session, short_id);
         if(!file) {
-            return write_status_word(
-                DFC_ISO7816_SW_NOT_FOUND_HI,
-                DFC_ISO7816_SW_NOT_FOUND_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(
+                out, PICC_SW(DFC_ISO7816_SW_NOT_FOUND_HI, DFC_ISO7816_SW_NOT_FOUND_LO));
         }
     } else {
         file = iso_current_file(session);
     }
     if(!file || file->app_index != session->emulator->selected_app_index ||
        (file->type != DFC_FILE_TYPE_LINEAR_RECORD && file->type != DFC_FILE_TYPE_CYCLIC_RECORD)) {
-        return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+        return write_iso_conditions_not_satisfied(out);
     }
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
-    if(session->emulator->ev2_session_active)
-        return write_iso_security_status(response, response_capacity, response_len);
+    if(session->emulator->ev2_session_active) return write_iso_security_status(out);
 #endif
     if((file->comm_settings & DFC_COMM_MAC) != DFC_COMM_PLAIN ||
        !dfc_emulator_file_access_allowed(session->emulator, file, DfcFileAccessWrite)) {
-        return write_iso_security_status(response, response_capacity, response_len);
+        return write_iso_security_status(out);
     }
     if(record_len > file->state.record.size) {
-        return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+        return write_iso_conditions_not_satisfied(out);
     }
 
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
@@ -1675,7 +1567,7 @@ static DfcVirtualPiccStatus handle_iso_append_record(
         // Refused, and what was pending is taken back
         // (hardware_physical_ev3_8k_pm3_iso_ordinary.vec).
         (void)dfc_emulator_abort_transaction(session->emulator);
-        return write_iso_security_status(response, response_capacity, response_len);
+        return write_iso_security_status(out);
     }
 #endif
 
@@ -1691,25 +1583,17 @@ static DfcVirtualPiccStatus handle_iso_append_record(
     size_t capacity = dfc_emulator_record_usable_capacity(file);
     if(capacity == 0 || (!joins_staged_record && file->type == DFC_FILE_TYPE_LINEAR_RECORD &&
                          file->state.record.count >= capacity)) {
-        return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+        return write_iso_conditions_not_satisfied(out);
     }
     if(file->state.record.size > SIZE_MAX / capacity ||
        capacity * (size_t)file->state.record.size > file->data_len) {
-        return write_status_word(
-            DFC_ISO7816_SW_MEMORY_FAILURE_HI,
-            DFC_ISO7816_SW_MEMORY_FAILURE_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_MEMORY_FAILURE_HI, DFC_ISO7816_SW_MEMORY_FAILURE_LO));
     }
     uint8_t* data = dfc_file_data(session->credential, file);
     if(!data) {
-        return write_status_word(
-            DFC_ISO7816_SW_MEMORY_FAILURE_HI,
-            DFC_ISO7816_SW_MEMORY_FAILURE_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_MEMORY_FAILURE_HI, DFC_ISO7816_SW_MEMORY_FAILURE_LO));
     }
 
     size_t record_index = file->state.record.count;
@@ -1728,8 +1612,7 @@ static DfcVirtualPiccStatus handle_iso_append_record(
     memcpy(data + record_index * file->state.record.size, record_data, record_len);
     file->transaction_pending = true;
     dfc_emulator_publish_transaction(session->emulator);
-    return write_status_word(
-        DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO, response, response_capacity, response_len);
+    return write_sw(out, PICC_SW(DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO));
 }
 
 // Measured on a genuine EV3 (hardware_physical_ev3_2k_iso_write_transaction.vec and
@@ -1763,44 +1646,32 @@ static void end_login_after_failed_iso_file_command(
         dfc_emulator_clear_active_authentication(session->emulator);
 }
 
-static DfcVirtualPiccStatus select_iso_master_file(
-    DfcVirtualPiccSession* session,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
+static DfcVirtualPiccStatus
+    select_iso_master_file(DfcVirtualPiccSession* session, const PiccOut* out) {
     dfc_emulator_select_application(session->emulator, DfcEmulatorSelectedApplicationPicc, 0);
 #if DFC_ENABLE_VIRTUAL_CARD
     forget_selection(session->emulator);
 #endif
     session->iso_file_selected = false;
     session->iso_master_file_selected = true;
-    return write_status_word(
-        DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO, response, response_capacity, response_len);
+    return write_sw(out, PICC_SW(DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO));
 }
 
-static DfcVirtualPiccStatus handle_iso_select(
+static DFC_NOINLINE DFC_COLD_TEXT DfcVirtualPiccStatus handle_iso_select(
     DfcVirtualPiccSession* session,
     const uint8_t* command,
     size_t command_len,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
-    if(response_capacity < DFC_ISO7816_STATUS_WORD_LENGTH)
-        return DfcVirtualPiccStatusBufferTooSmall;
+    const PiccOut* out) {
+    if(out->capacity < DFC_ISO7816_STATUS_WORD_LENGTH) return DfcVirtualPiccStatusBufferTooSmall;
     uint8_t p1 = command[2];
     // Measured: only P2 00 (no data requested) and 0C are accepted; the FCP and
     // FMD options (04, 08) are refused with 6A86.
     if(command[3] != 0x00 && command[3] != 0x0C) {
-        return write_status_word(
-            DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-            DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
     }
     const bool ev1 = session->credential->card.generation == DfcGenerationEv1;
-    if(p1 > (ev1 ? 0x07 : DFC_ISO7816_SELECT_BY_DF_NAME))
-        return write_status_word(0x6A, 0x86, response, response_capacity, response_len);
+    if(p1 > (ev1 ? 0x07 : DFC_ISO7816_SELECT_BY_DF_NAME)) return write_sw(out, 0x6A86u);
     size_t lc = (command_len > 4) ? command[4] : 0;
     size_t data_offset = 5;
     bool extended_length = false;
@@ -1811,12 +1682,8 @@ static DfcVirtualPiccStatus handle_iso_select(
     }
     size_t body_len = command_len >= data_offset ? command_len - data_offset : 0;
     if(extended_length && body_len != lc && body_len != lc + 2) {
-        return write_status_word(
-            DFC_ISO7816_SW_WRONG_LENGTH_HI,
-            DFC_ISO7816_SW_WRONG_LENGTH_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_WRONG_LENGTH_HI, DFC_ISO7816_SW_WRONG_LENGTH_LO));
     }
     const uint8_t* data = (lc > 0 && body_len >= lc) ? &command[data_offset] : NULL;
 
@@ -1832,15 +1699,14 @@ static DfcVirtualPiccStatus handle_iso_select(
                           p1 == DFC_ISO7816_SELECT_BY_DF_NAME ? data != NULL :
                                                                 false;
         if(p1 == DFC_ISO7816_SELECT_BY_DF_NAME && lc == 0 && command_len > 5)
-            return write_status_word(0x67, 0x00, response, response_capacity, response_len);
-        if(!consistent)
-            return write_status_word(0x6A, 0x87, response, response_capacity, response_len);
+            return write_sw(out, 0x6700u);
+        if(!consistent) return write_sw(out, 0x6A87u);
         if(lc == 0) {
             // The parent of an application is the master file, which has none.
             if(p1 == DFC_ISO7816_SELECT_PARENT &&
                session->emulator->selected_application != DfcEmulatorSelectedApplicationApp)
-                return write_status_word(0x6A, 0x82, response, response_capacity, response_len);
-            return select_iso_master_file(session, response, response_capacity, response_len);
+                return write_sw(out, 0x6A82u);
+            return select_iso_master_file(session, out);
         }
     }
 
@@ -1863,18 +1729,13 @@ static DfcVirtualPiccStatus handle_iso_select(
                 dfc_emulator_select_application(
                     session->emulator, DfcEmulatorSelectedApplicationApp, i);
                 session->iso_file_selected = false;
-                return write_status_word(
-                    DFC_ISO7816_SW_OK_HI,
-                    DFC_ISO7816_SW_OK_LO,
-                    response,
-                    response_capacity,
-                    response_len);
+                return write_sw(out, PICC_SW(DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO));
             }
         }
 
         if(!(ev1 && in_application) && lc == sizeof(DFC_ISO_AID) &&
            memcmp(data, DFC_ISO_AID, lc) == 0) {
-            return select_iso_master_file(session, response, response_capacity, response_len);
+            return select_iso_master_file(session, out);
         }
     }
 
@@ -1882,7 +1743,7 @@ static DfcVirtualPiccStatus handle_iso_select(
        lc == DFC_ISO7816_STATUS_WORD_LENGTH) {
         uint16_t file_id = (uint16_t)(((uint16_t)data[0] << 8) | data[1]);
         if(file_id == DFC_ISO7816_MASTER_FILE_ID && p1 == DFC_ISO7816_SELECT_BY_FILE_ID) {
-            return select_iso_master_file(session, response, response_capacity, response_len);
+            return select_iso_master_file(session, out);
         }
         for(size_t i = 0; applications_visible && i < session->credential->num_apps; i++) {
             DfcApplication* app = &session->credential->apps[i];
@@ -1895,12 +1756,7 @@ static DfcVirtualPiccStatus handle_iso_select(
                 dfc_emulator_select_application(
                     session->emulator, DfcEmulatorSelectedApplicationApp, i);
                 session->iso_file_selected = false;
-                return write_status_word(
-                    DFC_ISO7816_SW_OK_HI,
-                    DFC_ISO7816_SW_OK_LO,
-                    response,
-                    response_capacity,
-                    response_len);
+                return write_sw(out, PICC_SW(DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO));
             }
         }
     }
@@ -1915,12 +1771,7 @@ static DfcVirtualPiccStatus handle_iso_select(
                file->iso_file_id == file_id) {
                 session->iso_file_selected = true;
                 session->iso_file_index = i;
-                return write_status_word(
-                    DFC_ISO7816_SW_OK_HI,
-                    DFC_ISO7816_SW_OK_LO,
-                    response,
-                    response_capacity,
-                    response_len);
+                return write_sw(out, PICC_SW(DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO));
             }
         }
     }
@@ -1932,8 +1783,7 @@ static DfcVirtualPiccStatus handle_iso_select(
         if((session->credential->card.generation == DfcGenerationEv2 ||
             dfc_emulator_waits_for_selection(session->emulator)) &&
            command[3] == 0 && body_len > lc)
-            return answer_as_unknown_virtual_card(
-                session, response, response_capacity, response_len);
+            return answer_as_unknown_virtual_card(session, out);
 #endif
         // An EV3 falls back to the card level.
         dfc_emulator_select_application(session->emulator, DfcEmulatorSelectedApplicationPicc, 0);
@@ -1941,22 +1791,11 @@ static DfcVirtualPiccStatus handle_iso_select(
     } else if(!ev1) {
         dfc_emulator_reset_session(session->emulator);
     }
-    return write_status_word(
-        DFC_ISO7816_SW_NOT_FOUND_HI,
-        DFC_ISO7816_SW_NOT_FOUND_LO,
-        response,
-        response_capacity,
-        response_len);
+    return write_sw(out, PICC_SW(DFC_ISO7816_SW_NOT_FOUND_HI, DFC_ISO7816_SW_NOT_FOUND_LO));
 }
 
-static DfcVirtualPiccStatus
-    write_iso_security_status(uint8_t* response, size_t response_capacity, size_t* response_len) {
-    return write_status_word(
-        DFC_ISO7816_SW_SECURITY_HI,
-        DFC_ISO7816_SW_SECURITY_LO,
-        response,
-        response_capacity,
-        response_len);
+static DfcVirtualPiccStatus write_iso_security_status(const PiccOut* out) {
+    return write_sw(out, PICC_SW(DFC_ISO7816_SW_SECURITY_HI, DFC_ISO7816_SW_SECURITY_LO));
 }
 
 static bool
@@ -2022,53 +1861,44 @@ static DfcVirtualPiccStatus write_iso_file_read_response(
     uint8_t comm,
     const uint8_t* data,
     size_t data_len,
-    uint8_t status_hi,
-    uint8_t status_lo,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
+    uint16_t status_word,
+    const PiccOut* out) {
     if(data_len && !data) {
-        return write_status_word(
-            DFC_ISO7816_SW_NO_DIAGNOSTIC_HI,
-            DFC_ISO7816_SW_NO_DIAGNOSTIC_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_NO_DIAGNOSTIC_HI, DFC_ISO7816_SW_NO_DIAGNOSTIC_LO));
     }
+    uint8_t status_hi = (uint8_t)(status_word >> 8);
+    uint8_t status_lo = (uint8_t)status_word;
     size_t mac_len = comm == DFC_COMM_MAC ? iso_file_mac_len(session->emulator->secure_messaging) :
                                             0;
     size_t payload_len = data_len;
     if(comm == DFC_COMM_MAC) {
-        if(data_len) memcpy(response, data, data_len);
+        if(data_len) memcpy(out->data, data, data_len);
         // The response MAC authenticates SW2, including warning statuses.
         payload_len = session->emulator->secure_messaging->cipher == DFC_CMD_AUTHENTICATE_LEGACY ?
                           dfc_secure_messaging_generate_d40_response_mac(
                               session->emulator->secure_messaging,
                               data,
                               data_len,
-                              response,
-                              response_capacity - DFC_ISO7816_STATUS_WORD_LENGTH) :
+                              out->data,
+                              out->capacity - DFC_ISO7816_STATUS_WORD_LENGTH) :
                           dfc_secure_messaging_generate_ev1_response_in_place(
                               session->emulator->secure_messaging,
                               status_lo,
-                              response,
+                              out->data,
                               data_len,
-                              response_capacity - DFC_ISO7816_STATUS_WORD_LENGTH);
+                              out->capacity - DFC_ISO7816_STATUS_WORD_LENGTH);
         if(payload_len != data_len + mac_len) {
             dfc_emulator_reset_session(session->emulator);
-            return write_status_word(
-                DFC_ISO7816_SW_NO_DIAGNOSTIC_HI,
-                DFC_ISO7816_SW_NO_DIAGNOSTIC_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(
+                out, PICC_SW(DFC_ISO7816_SW_NO_DIAGNOSTIC_HI, DFC_ISO7816_SW_NO_DIAGNOSTIC_LO));
         }
     } else if(data_len) {
-        memcpy(response, data, data_len);
+        memcpy(out->data, data, data_len);
     }
-    response[payload_len] = status_hi;
-    response[payload_len + 1] = status_lo;
-    *response_len = payload_len + DFC_ISO7816_STATUS_WORD_LENGTH;
+    out->data[payload_len] = status_hi;
+    out->data[payload_len + 1] = status_lo;
+    *out->len = payload_len + DFC_ISO7816_STATUS_WORD_LENGTH;
     return DfcVirtualPiccStatusOk;
 }
 
@@ -2128,49 +1958,40 @@ static bool ev1_refuses_iso_file_command(
 }
 
 // 6985, but 6700 on an EV2 (hardware_physical_ev2_4k_iso_read_end.vec and _iso_writes.vec).
-static DfcVirtualPiccStatus write_past_the_end(
-    const DfcVirtualPiccSession* session,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
+static DfcVirtualPiccStatus
+    write_past_the_end(const DfcVirtualPiccSession* session, const PiccOut* out) {
     const bool ev2 = session->credential->card.generation == DfcGenerationEv2;
-    return write_status_word(
-        ev2 ? DFC_ISO7816_SW_WRONG_LENGTH_HI : DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_HI,
-        ev2 ? DFC_ISO7816_SW_WRONG_LENGTH_LO : DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_LO,
-        response,
-        response_capacity,
-        response_len);
+    return write_sw(
+        out,
+        ev2 ? PICC_SW(DFC_ISO7816_SW_WRONG_LENGTH_HI, DFC_ISO7816_SW_WRONG_LENGTH_LO) :
+              PICC_SW(
+                  DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_HI,
+                  DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_LO));
 }
 
-static DfcVirtualPiccStatus handle_iso_file_command(
+static DFC_NOINLINE DFC_COLD_TEXT DfcVirtualPiccStatus handle_iso_file_command(
     DfcVirtualPiccSession* session,
     const uint8_t* command,
     size_t command_len,
-    uint8_t* response,
-    size_t response_capacity,
-    size_t* response_len) {
+    const PiccOut* out) {
     // Refusals that do not depend on which file is named come first. A refused
     // caller then learns nothing about which short identifiers exist, and the
     // current file does not move.
     if(session->emulator->selected_application == DfcEmulatorSelectedApplicationApp &&
        standard_iso_files_blocked_by_transaction_mac(
            session->credential, session->emulator->selected_app_index)) {
-        return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+        return write_iso_conditions_not_satisfied(out);
     }
     const bool ev1 = session->credential->card.generation == DfcGenerationEv1;
     if(ev1 && session->emulator->selected_application != DfcEmulatorSelectedApplicationApp)
-        return write_ev1_no_application(session, response, response_capacity, response_len);
+        return write_ev1_no_application(session, out);
     // The later cards check these lengths before they look for the file
     // (hardware_physical_ev2_4k_iso_writes.vec, hardware_physical_ev3_8k_iso_commands.vec).
     if(!ev1 && command[1] != DFC_ISO7816_INS_READ_BINARY &&
        (command_len < 5 || (command[1] == DFC_ISO7816_INS_UPDATE_BINARY &&
                             (command[4] == 0 || command_len != (size_t)5 + command[4]))))
-        return write_status_word(
-            DFC_ISO7816_SW_WRONG_LENGTH_HI,
-            DFC_ISO7816_SW_WRONG_LENGTH_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_WRONG_LENGTH_HI, DFC_ISO7816_SW_WRONG_LENGTH_LO));
     // A short file identifier names the file in P1 (READ/UPDATE BINARY, bit 8
     // set) or P2 (READ RECORD, bits 8-4). All ones is reserved, zero means the
     // current file, and a hit selects the file before anything else is
@@ -2190,50 +2011,38 @@ static DfcVirtualPiccStatus handle_iso_file_command(
     if(command_len >= 4 && !record_command && (command[2] & 0x80) && (command[2] & 0x60))
         short_id = 0x1F;
     if(short_id == 0x1F) {
-        return write_status_word(
-            DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-            DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            out, PICC_SW(DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
     }
     if(names_file) {
         if(!find_iso_file_by_short_id(session, short_id)) {
-            return write_status_word(
-                DFC_ISO7816_SW_NOT_FOUND_HI,
-                DFC_ISO7816_SW_NOT_FOUND_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(
+                out, PICC_SW(DFC_ISO7816_SW_NOT_FOUND_HI, DFC_ISO7816_SW_NOT_FOUND_LO));
         }
     }
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     // Only a file that is not there comes before this.
-    if(session->emulator->ev2_session_active)
-        return write_iso_security_status(response, response_capacity, response_len);
+    if(session->emulator->ev2_session_active) return write_iso_security_status(out);
 #endif
     DfcFile* file = iso_current_file(session);
     if(!file) {
-        if(ev1) return write_status_word(0x6A, 0x82, response, response_capacity, response_len);
-        return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+        if(ev1) return write_sw(out, 0x6A82u);
+        return write_iso_conditions_not_satisfied(out);
     }
     if(standard_iso_files_blocked_by_transaction_mac(session->credential, file->app_index))
-        return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+        return write_iso_conditions_not_satisfied(out);
     if(ev1) {
         uint8_t high = 0, low = 0;
         if(ev1_refuses_iso_file_command(session, file, command, command_len, &high, &low))
-            return write_status_word(high, low, response, response_capacity, response_len);
+            return write_sw(out, PICC_SW(high, low));
     }
     if(!ev1 && record_command) {
         // Checked before the file type (hardware_physical_ev3_8k_iso_commands.vec).
         const uint8_t mode = command[3] & 0x07;
         if((mode != 4 && mode != 5) || command[2] == 0xFF)
-            return write_status_word(
-                DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-                DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(
+                out,
+                PICC_SW(DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
     }
     uint8_t* data = dfc_file_data(session->credential, file);
     // What a READ sees. A write that is still waiting for CommitTransaction must
@@ -2251,8 +2060,7 @@ static DfcVirtualPiccStatus handle_iso_file_command(
         bool created_in_transaction = false;
         read_view = dfc_emulator_transaction_snapshot_committed_data(
             session->emulator, file_index, &created_in_transaction);
-        if(created_in_transaction)
-            return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+        if(created_in_transaction) return write_iso_conditions_not_satisfied(out);
         if(file->type == DFC_FILE_TYPE_LINEAR_RECORD || file->type == DFC_FILE_TYPE_CYCLIC_RECORD)
             committed_record_count = dfc_emulator_transaction_snapshot_committed_record_count(
                 session->emulator, file_index);
@@ -2261,28 +2069,19 @@ static DfcVirtualPiccStatus handle_iso_file_command(
     if(command[1] == DFC_ISO7816_INS_READ_BINARY &&
        (file->type == DFC_FILE_TYPE_STANDARD_DATA || file->type == DFC_FILE_TYPE_BACKUP_DATA)) {
         uint8_t comm = DFC_COMM_PLAIN;
-        if(!iso_file_read_comm(session, file, &comm))
-            return write_iso_security_status(response, response_capacity, response_len);
+        if(!iso_file_read_comm(session, file, &comm)) return write_iso_security_status(out);
         size_t le;
         if(command_len < 5) {
-            return write_status_word(
-                DFC_ISO7816_SW_WRONG_LE_HI,
-                DFC_ISO7816_SW_WRONG_LE_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(out, PICC_SW(DFC_ISO7816_SW_WRONG_LE_HI, DFC_ISO7816_SW_WRONG_LE_LO));
         } else if(command_len == 5) {
             le = command[4];
         } else if(command_len == 7 && command[4] == 0) {
             le = ((size_t)command[5] << 8) | command[6];
             if(le == 0) le = 65536;
         } else {
-            return write_status_word(
-                DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-                DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(
+                out,
+                PICC_SW(DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
         }
         size_t offset = iso_file_offset(command);
         // An offset at or past the end, with or without an explicit Le.
@@ -2291,42 +2090,33 @@ static DfcVirtualPiccStatus handle_iso_file_command(
             // The next read is a new one and counts.
             dfc_emulator_retire_sdm_read_cache(session->emulator);
 #endif
-            return write_past_the_end(session, response, response_capacity, response_len);
+            return write_past_the_end(session, out);
         }
         size_t available = file->data_len - offset;
         if(ev1) {
             // Measured: a read may ask for too much only from the start of the
             // file. The short Le 00 means 256 octets and always fits.
-            if(offset > 0 && le > available)
-                return write_iso_conditions_not_satisfied(
-                    response, response_capacity, response_len);
+            if(offset > 0 && le > available) return write_iso_conditions_not_satisfied(out);
         }
         if(command_len == 5 && le == 0) available = DFC_MIN(available, (size_t)256);
         size_t requested;
         if(!iso_file_read_length(session, comm, le, available, &requested)) {
-            return write_status_word(
-                DFC_ISO7816_SW_WRONG_LE_HI,
-                DFC_ISO7816_SW_WRONG_LE_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(out, PICC_SW(DFC_ISO7816_SW_WRONG_LE_HI, DFC_ISO7816_SW_WRONG_LE_LO));
         }
-        if(!iso_file_read_fits(session, comm, requested, response_capacity))
+        if(!iso_file_read_fits(session, comm, requested, out->capacity))
             return DfcVirtualPiccStatusBufferTooSmall;
 #if DFC_ENABLE_SDM
         if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled)) {
             if(dfc_emulator_sdm_reads_are_used_up(session->emulator, file))
-                return write_iso_security_status(response, response_capacity, response_len);
+                return write_iso_security_status(out);
             DfcSdmRenderStatus render_status = dfc_emulator_render_sdm_read_status(
                 session->emulator, file, DfcSdmReadFamilyIso7816);
             if(render_status == DfcSdmRenderNoResources) return DfcVirtualPiccStatusProtocolError;
             if(render_status != DfcSdmRenderOk) {
-                return write_status_word(
-                    DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-                    DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-                    response,
-                    response_capacity,
-                    response_len);
+                return write_sw(
+                    out,
+                    PICC_SW(
+                        DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
             }
             read_view = session->emulator->sdm_read_cache;
         }
@@ -2336,52 +2126,40 @@ static DfcVirtualPiccStatus handle_iso_file_command(
             comm,
             read_view ? read_view + offset : NULL,
             requested,
-            DFC_ISO7816_SW_OK_HI,
-            DFC_ISO7816_SW_OK_LO,
-            response,
-            response_capacity,
-            response_len);
+            PICC_SW(DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO),
+            out);
     }
 
     if(command[1] == DFC_ISO7816_INS_UPDATE_BINARY && command_len >= 5 &&
        (file->type == DFC_FILE_TYPE_STANDARD_DATA || file->type == DFC_FILE_TYPE_BACKUP_DATA)) {
         if(!dfc_emulator_file_access_allowed(session->emulator, file, DfcFileAccessWrite) ||
            (file->comm_settings & DFC_COMM_MAC) != DFC_COMM_PLAIN) {
-            return write_iso_security_status(response, response_capacity, response_len);
+            return write_iso_security_status(out);
         }
         size_t offset = iso_file_offset(command);
         size_t write_len = command[4];
         if(offset > file->data_len || write_len > file->data_len - offset)
-            return write_past_the_end(session, response, response_capacity, response_len);
-        if(response_capacity < DFC_ISO7816_STATUS_WORD_LENGTH)
+            return write_past_the_end(session, out);
+        if(out->capacity < DFC_ISO7816_STATUS_WORD_LENGTH)
             return DfcVirtualPiccStatusBufferTooSmall;
         if(write_len > 0 && !data) {
-            return write_status_word(
-                DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-                DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(
+                out,
+                PICC_SW(DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
         }
         if(write_len > 0) memcpy(data + offset, command + 5, write_len);
         dfc_emulator_publish_transaction(session->emulator);
-        return write_status_word(
-            DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO, response, response_capacity, response_len);
+        return write_sw(out, PICC_SW(DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO));
     }
 
     if(command[1] == DFC_ISO7816_INS_READ_RECORD &&
        (file->type == DFC_FILE_TYPE_LINEAR_RECORD || file->type == DFC_FILE_TYPE_CYCLIC_RECORD)) {
         uint8_t comm = DFC_COMM_PLAIN;
-        if(!iso_file_read_comm(session, file, &comm))
-            return write_iso_security_status(response, response_capacity, response_len);
+        if(!iso_file_read_comm(session, file, &comm)) return write_iso_security_status(out);
         if(!dfc_emulator_records_are_stored(file)) {
             // The stored bytes do not cover the declared records: never index them.
-            return write_status_word(
-                DFC_ISO7816_SW_MEMORY_FAILURE_HI,
-                DFC_ISO7816_SW_MEMORY_FAILURE_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(
+                out, PICC_SW(DFC_ISO7816_SW_MEMORY_FAILURE_HI, DFC_ISO7816_SW_MEMORY_FAILURE_LO));
         }
         // P2 bits 2-0 pick one record (100b) or P1 through the last (101b);
         // any other value is rejected (measured).
@@ -2389,12 +2167,9 @@ static DfcVirtualPiccStatus handle_iso_file_command(
         if(ev1 && command_len == 7 && command[4] == 0) {
             // The two extended forms tried: a Le of 5 octets and the open one.
             const bool open = command[5] == 0 && command[6] == 0;
-            return write_status_word(
-                open ? DFC_ISO7816_SW_WRONG_LE_HI : DFC_ISO7816_SW_WRONG_LENGTH_HI,
-                0,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(
+                out,
+                PICC_SW(open ? DFC_ISO7816_SW_WRONG_LE_HI : DFC_ISO7816_SW_WRONG_LENGTH_HI, 0));
         }
         size_t asked = command[4];
         if(!ev1 && command_len == 7 && asked == 0)
@@ -2402,12 +2177,9 @@ static DfcVirtualPiccStatus handle_iso_file_command(
         else if(command_len != 5)
             read_mode = 0;
         if(read_mode != 4 && read_mode != 5) {
-            return write_status_word(
-                DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-                DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(
+                out,
+                PICC_SW(DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
         }
         const size_t record_count = committed_record_count;
         const size_t record_size = file->state.record.size;
@@ -2418,7 +2190,7 @@ static DfcVirtualPiccStatus handle_iso_file_command(
         if(first_number == 0) first_number = cyclic ? 1 : record_count;
         // Measured: an absent record, or any record of an empty file, is 6985.
         if(record_count == 0 || (!ev1 && first_number > record_count)) {
-            return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+            return write_iso_conditions_not_satisfied(out);
         }
         // Reading "through the last" always returns the oldest of the records first.
         size_t records = 1;
@@ -2432,15 +2204,10 @@ static DfcVirtualPiccStatus handle_iso_file_command(
             // when all records are asked for.
             size_t wanted = (read_mode == 5 ? command[2] : 1u) * record_size;
             if(command[4] != 0 && command[4] < wanted)
-                return write_status_word(
-                    DFC_ISO7816_SW_WRONG_LE_HI,
-                    DFC_ISO7816_SW_WRONG_LE_LO,
-                    response,
-                    response_capacity,
-                    response_len);
+                return write_sw(
+                    out, PICC_SW(DFC_ISO7816_SW_WRONG_LE_HI, DFC_ISO7816_SW_WRONG_LE_LO));
             if(command[2] >= record_count && !(read_mode == 5 && command[2] == record_count))
-                return write_iso_conditions_not_satisfied(
-                    response, response_capacity, response_len);
+                return write_iso_conditions_not_satisfied(out);
             records = read_mode == 5 ? (command[2] ? command[2] : record_count) : 1;
             ev1_index = record_count - (read_mode == 5 ? records : (size_t)command[2] + 1);
         }
@@ -2448,14 +2215,9 @@ static DfcVirtualPiccStatus handle_iso_file_command(
         size_t requested;
         const size_t le = ev1 && read_mode == 5 && command[2] == 0 ? 0 : asked;
         if(!iso_file_read_length(session, comm, le, total, &requested)) {
-            return write_status_word(
-                DFC_ISO7816_SW_WRONG_LE_HI,
-                DFC_ISO7816_SW_WRONG_LE_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(out, PICC_SW(DFC_ISO7816_SW_WRONG_LE_HI, DFC_ISO7816_SW_WRONG_LE_LO));
         }
-        if(!iso_file_read_fits(session, comm, requested, response_capacity))
+        if(!iso_file_read_fits(session, comm, requested, out->capacity))
             return DfcVirtualPiccStatusBufferTooSmall;
         const uint8_t* source = NULL;
         if(read_view) {
@@ -2469,16 +2231,13 @@ static DfcVirtualPiccStatus handle_iso_file_command(
             comm,
             source,
             requested,
-            DFC_ISO7816_SW_OK_HI,
-            DFC_ISO7816_SW_OK_LO,
-            response,
-            response_capacity,
-            response_len);
+            PICC_SW(DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO),
+            out);
     }
 
     // The command exists but not for this kind of file: READ BINARY on a
     // record file, READ RECORD on a data file (measured: 6985).
-    return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+    return write_iso_conditions_not_satisfied(out);
 }
 
 static DfcVirtualPiccStatus handle_native_exchange_inner(
@@ -2496,7 +2255,7 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
     uint8_t* clear_command = command_scratch;
     size_t clear_capacity = command_scratch_capacity;
     size_t clear_command_len = 0;
-    DfcByteBuf* tx = NULL;
+    DfcByteBuf* tx = session->emulator->tx_buffer;
     DfcVirtualPiccStatus status = DfcVirtualPiccStatusProtocolError;
     const uint8_t integrity_error[] = {DFC_STATUS_INTEGRITY_ERROR};
     const uint8_t* tx_data = integrity_error;
@@ -2510,13 +2269,12 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
     session->pending_response_prefix_len = 0;
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     {
-        DfcByteBuf* rejection_tx = session->emulator->tx_buffer;
-        if(rejection_tx) {
-            dfc_bytebuf_reset(rejection_tx);
+        if(tx) {
+            dfc_bytebuf_reset(tx);
             if(command_len > 0 &&
-               dfc_emulator_reject_while_locked(session->emulator, command[0], rejection_tx)) {
-                const uint8_t* rejected = dfc_bytebuf_get_data(rejection_tx);
-                size_t rejected_len = dfc_bytebuf_get_size_bytes(rejection_tx);
+               dfc_emulator_reject_while_locked(session->emulator, command[0], tx)) {
+                const uint8_t* rejected = dfc_bytebuf_get_data(tx);
+                size_t rejected_len = dfc_bytebuf_get_size_bytes(tx);
                 status =
                     (iso_wrapped ?
                          dfc_wrap_native_response_as_iso7816(
@@ -2533,16 +2291,15 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
     // enciphered WriteData/WriteRecord/UpdateRecord under an EV2 session) before
     // the envelope verifies its MAC and decrypts over the whole secured command.
     {
-        DfcByteBuf* chain_tx = session->emulator->tx_buffer;
-        if(chain_tx) {
-            dfc_bytebuf_reset(chain_tx);
+        if(tx) {
+            dfc_bytebuf_reset(tx);
             const uint8_t* joined = NULL;
             size_t joined_len = 0;
             DfcEv2RxChainResult rc = dfc_emulator_ev2_reassemble_command_chain(
-                session->emulator, command, command_len, chain_tx, &joined, &joined_len);
+                session->emulator, command, command_len, tx, &joined, &joined_len);
             if(rc == DfcEv2RxChainPending || rc == DfcEv2RxChainError) {
-                const uint8_t* cd = dfc_bytebuf_get_data(chain_tx);
-                size_t cl = dfc_bytebuf_get_size_bytes(chain_tx);
+                const uint8_t* cd = dfc_bytebuf_get_data(tx);
+                size_t cl = dfc_bytebuf_get_size_bytes(tx);
                 status = (iso_wrapped ?
                               dfc_wrap_native_response_as_iso7816(
                                   cd, cl, 0, response, response_capacity, response_len) :
@@ -2587,7 +2344,6 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
         if(session->emulator->command_chain_len < command_len)
             session->emulator->command_chain_len = command_len;
     }
-    tx = session->emulator->tx_buffer;
     if(!tx) goto cleanup;
     dfc_bytebuf_reset(tx);
     bool handled = true;
@@ -2750,11 +2506,6 @@ cleanup:
     if(!session->emulator->command_chain_active && session->emulator->command_chain &&
        !direct_response_is_pending(session))
         dfc_emulator_discard_command_chain(session->emulator);
-    // Only a staged direct-response retry may keep the chain beyond this call;
-    // every other outcome, including a failed reassembled command, retires it.
-    if(!session->emulator->command_chain_active && session->emulator->command_chain &&
-       !direct_response_is_pending(session))
-        dfc_emulator_discard_command_chain(session->emulator);
     if(tx) {
         bool retain_tx_response =
             (!session->pending_response_staged && session->pending_response_len > 0) ||
@@ -2821,6 +2572,7 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
         return DfcVirtualPiccStatusProtocolError;
     if(!session->activated) return DfcVirtualPiccStatusNoCard;
     *response_len = 0;
+    const PiccOut out = {response, response_capacity, response_len};
 
     // ISO wrapper assembly and native secure-command preparation happen in
     // sequence. One operation-local buffer serves both phases and is wiped by
@@ -2846,10 +2598,7 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
                               session->credential->card.generation != DfcGenerationEv1;
     iso_auth_abort_on_unexpected_command(session->emulator, command, command_len);
     if(breaks_login) {
-        response[0] = 0x91;
-        response[1] = DFC_STATUS_COMMAND_ABORTED;
-        *response_len = DFC_ISO7816_STATUS_WORD_LENGTH;
-        return DfcVirtualPiccStatusOk;
+        return write_sw(&out, PICC_SW(0x91, DFC_STATUS_COMMAND_ABORTED));
     }
 #endif
 
@@ -2862,12 +2611,8 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
         if(session->framing == PiccFramingOpen && !apdu_class &&
            command_len > EV1_MAX_WRAPPED_COMMAND)
             // Too long to look at, and it decides nothing.
-            return write_status_word(
-                DFC_ISO7816_SW_WRONG_LENGTH_HI,
-                DFC_ISO7816_SW_WRONG_LENGTH_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(
+                &out, PICC_SW(DFC_ISO7816_SW_WRONG_LENGTH_HI, DFC_ISO7816_SW_WRONG_LENGTH_LO));
         if(session->framing == PiccFramingOpen)
             session->framing = apdu_class ? PiccFramingApdu : PiccFramingNative;
         if(session->framing == PiccFramingNative) {
@@ -2892,24 +2637,20 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
                 (((size_t)command[5] << 8) | command[6]) + 7 != command_len;
             if(dfc_emulator_abort_pending_native_work(session->emulator))
                 dfc_emulator_reset_session(session->emulator);
-            return write_status_word(
-                command_len < 4 || extended_length_is_wrong ? DFC_ISO7816_SW_WRONG_LENGTH_HI :
-                                                              DFC_ISO7816_SW_CLA_NOT_SUPPORTED_HI,
-                0,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(
+                &out,
+                PICC_SW(
+                    command_len < 4 || extended_length_is_wrong ?
+                        DFC_ISO7816_SW_WRONG_LENGTH_HI :
+                        DFC_ISO7816_SW_CLA_NOT_SUPPORTED_HI,
+                    0));
         }
     }
 
     if(command_len > 0 && command_len < 4 && command[0] == DFC_ISO7816_CLA_STANDARD) {
         // Measured: an ISO APDU without a full header is 6700.
-        return write_status_word(
-            DFC_ISO7816_SW_WRONG_LENGTH_HI,
-            DFC_ISO7816_SW_WRONG_LENGTH_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            &out, PICC_SW(DFC_ISO7816_SW_WRONG_LENGTH_HI, DFC_ISO7816_SW_WRONG_LENGTH_LO));
     }
 
 #if DFC_ENABLE_TRANSACTION_TIMER
@@ -2942,8 +2683,8 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
 #endif
         if(command[1] == DFC_ISO7816_INS_SELECT) {
 #if DFC_ENABLE_VIRTUAL_CARD
-            DfcVirtualPiccStatus virtual_card_status = handle_virtual_card_select(
-                session, command, command_len, response, response_capacity, response_len);
+            DfcVirtualPiccStatus virtual_card_status =
+                handle_virtual_card_select(session, command, command_len, &out);
             if(virtual_card_status != DfcVirtualPiccStatusUnsupportedProtocol)
                 return virtual_card_status;
 #endif
@@ -2953,18 +2694,12 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
            (session->emulator->virtual_card_authentication_expected ||
             session->emulator->virtual_card_hidden ||
             session->credential->virtual_card_authentication_mandatory))
-            return handle_virtual_card_external_authenticate(
-                session, command, command_len, response, response_capacity, response_len);
+            return handle_virtual_card_external_authenticate(session, command, command_len, &out);
 #endif
         if(response_capacity < DFC_ISO7816_STATUS_WORD_LENGTH)
             return DfcVirtualPiccStatusBufferTooSmall;
         if(dfc_emulator_abort_pending_native_work(session->emulator)) {
-            return write_status_word(
-                DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_HI,
-                DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_iso_conditions_not_satisfied(&out);
         }
 #if DFC_ENABLE_VIRTUAL_CARD
         // Not selecting is answered elsewhere. This is for the proximity check
@@ -2973,24 +2708,22 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
         if(session->credential->card.generation == DfcGenerationEv3 &&
            dfc_emulator_waits_for_reader(session->emulator) &&
            !dfc_emulator_waits_for_selection(session->emulator))
-            return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+            return write_iso_conditions_not_satisfied(&out);
 #endif
         if(command[1] == DFC_ISO7816_INS_SELECT) {
-            return handle_iso_select(
-                session, command, command_len, response, response_capacity, response_len);
+            return handle_iso_select(session, command, command_len, &out);
         }
 #if DFC_ENABLE_ISO7816_AUTH
         if(command[1] == DFC_ISO7816_INS_GET_CHALLENGE ||
            command[1] == DFC_ISO7816_INS_EXTERNAL_AUTHENTICATE ||
            command[1] == DFC_ISO7816_INS_INTERNAL_AUTHENTICATE) {
-            return handle_iso_authenticate(
-                session, command, command_len, response, response_capacity, response_len);
+            return handle_iso_authenticate(session, command, command_len, &out);
         }
 #endif
 
         if(command[1] == DFC_ISO7816_INS_APPEND_RECORD) {
-            DfcVirtualPiccStatus append_status = handle_iso_append_record(
-                session, command, command_len, response, response_capacity, response_len);
+            DfcVirtualPiccStatus append_status =
+                handle_iso_append_record(session, command, command_len, &out);
             end_login_after_failed_iso_file_command(
                 session, append_status, response, response_len);
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
@@ -3003,8 +2736,8 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
         if(command[1] == DFC_ISO7816_INS_READ_BINARY ||
            command[1] == DFC_ISO7816_INS_UPDATE_BINARY ||
            command[1] == DFC_ISO7816_INS_READ_RECORD) {
-            DfcVirtualPiccStatus file_status = handle_iso_file_command(
-                session, command, command_len, response, response_capacity, response_len);
+            DfcVirtualPiccStatus file_status =
+                handle_iso_file_command(session, command, command_len, &out);
             end_login_after_failed_iso_file_command(session, file_status, response, response_len);
             // A failing READ RECORD or UPDATE BINARY discards the open transaction.
             if(command[1] == DFC_ISO7816_INS_READ_RECORD ||
@@ -3014,23 +2747,16 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
             return file_status;
         }
 
-        return write_status_word(
-            DFC_ISO7816_SW_INS_NOT_SUPPORTED_HI,
-            DFC_ISO7816_SW_INS_NOT_SUPPORTED_LO,
-            response,
-            response_capacity,
-            response_len);
+        return write_sw(
+            &out,
+            PICC_SW(DFC_ISO7816_SW_INS_NOT_SUPPORTED_HI, DFC_ISO7816_SW_INS_NOT_SUPPORTED_LO));
     }
 
     if(command_len >= 1 && command_len < 5 && command[0] == DFC_ISO7816_CLA_WRAPPER) {
         // Measured: a wrapped APDU without a full header is a native length error.
         if(dfc_emulator_abort_pending_native_work(session->emulator))
             dfc_emulator_reset_session(session->emulator);
-        if(response_capacity < 2) return DfcVirtualPiccStatusBufferTooSmall;
-        response[0] = 0x91;
-        response[1] = DFC_STATUS_LENGTH_ERROR;
-        *response_len = 2;
-        return DfcVirtualPiccStatusOk;
+        return write_sw(&out, PICC_SW(0x91, DFC_STATUS_LENGTH_ERROR));
     }
     if(command_len >= 5 && command[0] == DFC_ISO7816_CLA_WRAPPER) {
         uint8_t lc = command[4];
@@ -3064,21 +2790,14 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
 #endif
             if(dfc_emulator_abort_pending_native_work(session->emulator) || ends_login)
                 dfc_emulator_reset_session(session->emulator);
-            if(response_capacity < 2) return DfcVirtualPiccStatusBufferTooSmall;
-            response[0] = 0x91;
-            response[1] = DFC_STATUS_LENGTH_ERROR;
-            *response_len = 2;
-            return DfcVirtualPiccStatusOk;
+            return write_sw(&out, PICC_SW(0x91, DFC_STATUS_LENGTH_ERROR));
         }
         if(command[2] != 0 || command[3] != 0) {
             if(dfc_emulator_abort_pending_native_work(session->emulator))
                 dfc_emulator_reset_session(session->emulator);
-            return write_status_word(
-                DFC_ISO7816_SW_WRONG_PARAMETERS_HI,
-                DFC_ISO7816_SW_WRONG_PARAMETERS_LO,
-                response,
-                response_capacity,
-                response_len);
+            return write_sw(
+                &out,
+                PICC_SW(DFC_ISO7816_SW_WRONG_PARAMETERS_HI, DFC_ISO7816_SW_WRONG_PARAMETERS_LO));
         }
         uint8_t* native_command = command_scratch;
         size_t native_capacity = sizeof(command_scratch);
@@ -3102,11 +2821,7 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
             if((size_t)lc + 1 > native_capacity) {
                 if(!session->emulator->command_chain_active && session->emulator->command_chain)
                     dfc_emulator_discard_command_chain(session->emulator);
-                if(response_capacity < 2) return DfcVirtualPiccStatusBufferTooSmall;
-                response[0] = 0x91;
-                response[1] = DFC_STATUS_LENGTH_ERROR;
-                *response_len = 2;
-                return DfcVirtualPiccStatusOk;
+                return write_sw(&out, PICC_SW(0x91, DFC_STATUS_LENGTH_ERROR));
             }
             memmove(native_command + 1, command + 5, lc);
         }

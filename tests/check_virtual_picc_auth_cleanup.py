@@ -2,42 +2,57 @@
 """Keep virtual-PICC authentication secrets on one cleanup path."""
 
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).parents[1]
 
 
-def function(source: str, signature: str, next_signature: str) -> str:
-    start = source.index(signature)
-    return source[start : source.index(next_signature, start)]
+def find_definition(source: str, name: str, start: int = 0) -> int:
+    pattern = re.compile(
+        r"^(?:static\s+)?(?:[A-Za-z_][A-Za-z0-9_*\s]*?)\b"
+        + re.escape(name)
+        + r"\(",
+        re.MULTILINE,
+    )
+    match = pattern.search(source, start)
+    if match is None:
+        raise ValueError(f"definition for {name} not found")
+    return match.start()
+
+
+def function(source: str, name: str, next_name: str) -> str:
+    start = find_definition(source, name)
+    end = find_definition(source, next_name, start + 1)
+    return source[start:end]
 
 
 def require_cleanup(
     source: str,
-    signature: str,
-    next_signature: str,
+    name: str,
+    next_name: str,
     first_secret: str,
     label: str,
     wipes: tuple[str, ...],
 ) -> None:
-    body = function(source, signature, next_signature)
+    body = function(source, name, next_name)
     secret_region = body[body.index(first_secret) :]
     if secret_region.count(label) != 1:
-        raise SystemExit(f"{signature} must have one {label} label")
+        raise SystemExit(f"{name} must have one {label} label")
     before, cleanup = secret_region.split(label, 1)
     if "return" in before:
-        raise SystemExit(f"{signature} returns before secret cleanup")
+        raise SystemExit(f"{name} returns before secret cleanup")
     if cleanup.count("return result;") != 1:
-        raise SystemExit(f"{signature} must return once after secret cleanup")
+        raise SystemExit(f"{name} must return once after secret cleanup")
     for wipe in wipes:
         if wipe not in cleanup:
-            raise SystemExit(f"{signature} cleanup is missing {wipe}")
+            raise SystemExit(f"{name} cleanup is missing {wipe}")
 
 
 def check(source: str) -> None:
     require_cleanup(
         source,
-        "static DfcVirtualPiccStatus handle_iso_external_authenticate(",
-        "static DfcVirtualPiccStatus handle_iso_internal_authenticate(",
+        "handle_iso_external_authenticate",
+        "handle_iso_internal_authenticate",
         "uint8_t clear[",
         "iso_external_cleanup:",
         (
@@ -47,8 +62,8 @@ def check(source: str) -> None:
     )
     require_cleanup(
         source,
-        "static DfcVirtualPiccStatus handle_iso_internal_authenticate(",
-        "static DfcVirtualPiccStatus handle_iso_authenticate(",
+        "handle_iso_internal_authenticate",
+        "handle_iso_authenticate",
         "uint8_t clear[",
         "iso_internal_cleanup:",
         (
@@ -60,8 +75,8 @@ def check(source: str) -> None:
     )
     require_cleanup(
         source,
-        "static DfcVirtualPiccStatus handle_virtual_card_select(",
-        "static DfcVirtualPiccStatus handle_virtual_card_external_authenticate(",
+        "handle_virtual_card_select",
+        "handle_virtual_card_external_authenticate",
         "uint8_t virtual_card_challenge[",
         "virtual_card_select_cleanup:",
         (
@@ -73,8 +88,8 @@ def check(source: str) -> None:
     )
     require_cleanup(
         source,
-        "static DfcVirtualPiccStatus handle_virtual_card_external_authenticate(",
-        "DfcVirtualPiccSession* dfc_virtual_picc_session_alloc(",
+        "handle_virtual_card_external_authenticate",
+        "dfc_virtual_picc_session_alloc",
         "uint8_t input[",
         "virtual_card_auth_cleanup:",
         (
