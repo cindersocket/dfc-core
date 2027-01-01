@@ -204,71 +204,98 @@ static size_t round_up_card_block(size_t value, size_t block) {
 static size_t card_nonvolatile_capacity_bytes(const DfcCard* card) {
     size_t capacity = card_file_capacity_bytes(card);
     // An empty EV1 2K reports 2304 octets. The other EV1 sizes are not measured.
+    // An empty EV3 reports 2560, 5120 or 8192 octets.
     if(card->generation == DfcGenerationEv1 && capacity == DfcStorage2KByteCount)
         capacity += capacity / 8;
-    if(card->generation == DfcGenerationEv3 && card->storage != DfcStorage4KByteCount &&
-       capacity <= SIZE_MAX - capacity / 4)
+    if(card->generation == DfcGenerationEv3 && capacity == DfcStorage2KByteCount)
         capacity += capacity / 4;
     return capacity;
 }
 
 /*
- * EV1 memory use, measured on a genuine 2K card. Everything is counted in
- * blocks of 32 octets: a directory block for every four applications, one block
- * for every two files of an application, 48 octets beside an application's keys
- * and a further block when it has an ISO file id. A backup file holds its data
- * twice, and a record file has one block of its own.
+ * Memory use of an EV1 and an EV3, measured on a genuine EV1 2K and on EV3 cards
+ * of 2K, 4K and 8K. Everything is counted in blocks of 32 octets: a directory
+ * block for every four applications of an EV1 and for each one of an EV3, one
+ * block for every two files of an application, a further one when it has ISO file
+ * ids, and its keys. An EV1 keeps 48 octets beside them. An EV3 keeps four octets
+ * for each key and twenty more in blocks of their own. A backup file holds its
+ * data twice, and a record file has one block of its own.
  */
-#define EV1_BLOCK                    32u
+#define MEMORY_BLOCK                 32u
 #define EV1_APPLICATIONS_PER_BLOCK   4u
-#define EV1_FILES_PER_BLOCK          2u
+#define FILES_PER_BLOCK              2u
 #define EV1_APPLICATION_HEADER_BYTES 48u
-#define EV1_SHORTEST_KEY_BYTES       16u
+#define EV3_APPLICATION_HEADER_BYTES 20u
+#define EV3_KEY_HEADER_BYTES         4u
+#define SHORTEST_KEY_BYTES           16u
 
-static size_t ev1_application_bytes(const DfcApplication* app) {
-    // An AES key is stored with its version; a DES key carries it in the parity bits.
-    size_t key = app->key_len + ((app->key_settings_2 & DFC_KEY_TYPE_MASK) == DFC_KEY_TYPE_AES);
-    if(key < EV1_SHORTEST_KEY_BYTES) key = EV1_SHORTEST_KEY_BYTES;
-    return round_up_card_block(EV1_APPLICATION_HEADER_BYTES + key * app->num_keys, EV1_BLOCK) +
-           ((app->key_settings_2 & DFC_KS2_ISO_FILE_IDS) != 0 ? EV1_BLOCK : 0);
+static bool counts_blocks(const DfcCredential* credential) {
+    return credential->card.generation != DfcGenerationEv2;
 }
 
-static size_t ev1_file_bytes(const DfcFile* file) {
+static size_t block_application_bytes(uint8_t generation, const DfcApplication* app) {
+    size_t names = (app->key_settings_2 & DFC_KS2_ISO_FILE_IDS) != 0 ? MEMORY_BLOCK : 0;
+    size_t key = app->key_len < SHORTEST_KEY_BYTES ? SHORTEST_KEY_BYTES : app->key_len;
+    size_t keys = app->num_keys;
+    if(generation == DfcGenerationEv1) {
+        // An AES key is stored with its version; a DES key carries it in the parity bits.
+        key += (app->key_settings_2 & DFC_KEY_TYPE_MASK) == DFC_KEY_TYPE_AES;
+        return names +
+               round_up_card_block(EV1_APPLICATION_HEADER_BYTES + key * keys, MEMORY_BLOCK);
+    }
+#if DFC_ENABLE_KEY_SETS
+    if(app->num_key_sets > 1) {
+        keys *= app->num_key_sets;
+        key = app->key_storage_len;
+    }
+#endif
+    return names + round_up_card_block(key * keys, MEMORY_BLOCK) +
+           round_up_card_block(
+               EV3_APPLICATION_HEADER_BYTES + EV3_KEY_HEADER_BYTES * keys, MEMORY_BLOCK);
+}
+
+static size_t block_file_bytes(const DfcFile* file) {
     uint32_t size = 0;
     switch(file->type) {
     case DFC_FILE_TYPE_STANDARD_DATA:
     case DFC_FILE_TYPE_BACKUP_DATA:
         if(!dfc_file_get_declared_size(file, &size)) return SIZE_MAX;
-        return round_up_card_block(size, EV1_BLOCK) *
+        return round_up_card_block(size, MEMORY_BLOCK) *
                (file->type == DFC_FILE_TYPE_BACKUP_DATA ? 2u : 1u);
     case DFC_FILE_TYPE_LINEAR_RECORD:
     case DFC_FILE_TYPE_CYCLIC_RECORD:
-        return EV1_BLOCK +
+        return MEMORY_BLOCK +
                round_up_card_block(
-                   (size_t)file->state.record.size * file->state.record.max_records, EV1_BLOCK);
+                   (size_t)file->state.record.size * file->state.record.max_records, MEMORY_BLOCK);
     default:
-        return EV1_BLOCK;
+        return MEMORY_BLOCK;
     }
 }
 
-static size_t ev1_blocks(size_t count, size_t per_block) {
-    return (count + per_block - 1) / per_block * EV1_BLOCK;
+static size_t whole_blocks(size_t count, size_t per_block) {
+    return (count + per_block - 1) / per_block * MEMORY_BLOCK;
 }
 
-static size_t ev1_memory_use(const DfcCredential* credential) {
-    size_t used = ev1_blocks(credential->num_apps, EV1_APPLICATIONS_PER_BLOCK);
+static size_t application_directory_bytes(const DfcCredential* credential, size_t slots) {
+    bool ev1 = credential->card.generation == DfcGenerationEv1;
+    return whole_blocks(slots, ev1 ? EV1_APPLICATIONS_PER_BLOCK : 1);
+}
+
+static size_t block_memory_use(const DfcCredential* credential) {
+    size_t used = application_directory_bytes(credential, credential->num_apps);
     for(size_t i = 0; i < credential->num_apps; i++) {
-        used += ev1_application_bytes(&credential->apps[i]) +
-                ev1_blocks(dfc_credential_count_files_in_app(credential, i), EV1_FILES_PER_BLOCK);
+        used += block_application_bytes(credential->card.generation, &credential->apps[i]) +
+                whole_blocks(dfc_credential_count_files_in_app(credential, i), FILES_PER_BLOCK);
     }
     for(size_t i = 0; i < credential->num_files; i++) {
-        size_t bytes = ev1_file_bytes(&credential->files[i]);
+        size_t bytes = block_file_bytes(&credential->files[i]);
         if(bytes > SIZE_MAX - used) return SIZE_MAX;
         used += bytes;
     }
     return used;
 }
 
+// The rest is an EV2 4K, whose captures settle less.
 static size_t application_allocation_bytes(const DfcApplication* app) {
     size_t stored_key_count = app->num_keys;
     size_t stored_key_length = app->key_len;
@@ -285,7 +312,7 @@ static size_t application_allocation_bytes(const DfcApplication* app) {
     return keys == SIZE_MAX || keys > SIZE_MAX - 64u ? SIZE_MAX : 64u + keys;
 }
 
-static size_t file_allocation_bytes(const DfcFile* file, uint8_t generation) {
+static size_t file_allocation_bytes(const DfcFile* file) {
     size_t payload = 0;
     if(dfc_file_type_is_data(file->type)) {
         uint32_t declared_size = 0;
@@ -303,12 +330,12 @@ static size_t file_allocation_bytes(const DfcFile* file, uint8_t generation) {
         payload = DFC_TRANSACTION_MAC_FILE_LENGTH;
 #endif
     }
-    payload = round_up_card_block(payload, generation == DfcGenerationEv2 ? 16 : 32);
+    payload = round_up_card_block(payload, 16);
     return payload == SIZE_MAX || payload > SIZE_MAX - 32u ? SIZE_MAX : 32u + payload;
 }
 
 static size_t current_nonvolatile_memory_use(const DfcCredential* credential) {
-    if(credential->card.generation == DfcGenerationEv1) return ev1_memory_use(credential);
+    if(counts_blocks(credential)) return block_memory_use(credential);
     size_t used = 0;
     for(size_t i = 0; i < credential->num_apps; i++) {
         size_t allocation = application_allocation_bytes(&credential->apps[i]);
@@ -316,8 +343,7 @@ static size_t current_nonvolatile_memory_use(const DfcCredential* credential) {
         used += allocation;
     }
     for(size_t i = 0; i < credential->num_files; i++) {
-        size_t allocation =
-            file_allocation_bytes(&credential->files[i], credential->card.generation);
+        size_t allocation = file_allocation_bytes(&credential->files[i]);
         if(allocation == SIZE_MAX || used > SIZE_MAX - allocation) return SIZE_MAX;
         used += allocation;
     }
@@ -331,9 +357,9 @@ static void update_nonvolatile_memory_high_water(DfcEmulator* emulator) {
         emulator->credential->card.nonvolatile_memory_high_water = bounded;
 }
 
-// What an EV1 spends on one more file, and the file slots it then has. The slot
+// What an EV1 or EV3 spends on one more file, and the file slots it then has. The slot
 // of a deleted file is used again, its data is not.
-static size_t ev1_new_file_bytes(
+static size_t new_file_bytes(
     const DfcCredential* credential,
     size_t app_index,
     const DfcFile* file,
@@ -342,26 +368,26 @@ static size_t ev1_new_file_bytes(
     size_t had = credential->apps[app_index].file_slots;
     if(had < files_before) had = files_before;
     *slots = had > files_before ? had : files_before + 1;
-    size_t bytes = ev1_file_bytes(file);
-    size_t header = ev1_blocks(*slots, EV1_FILES_PER_BLOCK) - ev1_blocks(had, EV1_FILES_PER_BLOCK);
+    size_t bytes = block_file_bytes(file);
+    size_t header = whole_blocks(*slots, FILES_PER_BLOCK) - whole_blocks(had, FILES_PER_BLOCK);
     return bytes > SIZE_MAX - header ? SIZE_MAX : bytes + header;
 }
 
-static size_t ev1_application_slots(const DfcCredential* credential, size_t applications) {
+static size_t application_slots_needed(const DfcCredential* credential, size_t applications) {
     return credential->card.application_slots > applications ? credential->card.application_slots :
                                                                applications;
 }
 
 // The same for one more application: a deleted one leaves its place in the directory.
-static size_t
-    ev1_new_application_bytes(const DfcCredential* credential, const DfcApplication* app) {
-    const size_t had = ev1_application_slots(credential, credential->num_apps);
-    const size_t slots = ev1_application_slots(credential, credential->num_apps + 1);
-    return ev1_application_bytes(app) + ev1_blocks(slots, EV1_APPLICATIONS_PER_BLOCK) -
-           ev1_blocks(had, EV1_APPLICATIONS_PER_BLOCK);
+static size_t new_application_bytes(const DfcCredential* credential, const DfcApplication* app) {
+    const size_t had = application_slots_needed(credential, credential->num_apps);
+    const size_t slots = application_slots_needed(credential, credential->num_apps + 1);
+    return block_application_bytes(credential->card.generation, app) +
+           application_directory_bytes(credential, slots) -
+           application_directory_bytes(credential, had);
 }
 
-static void charge_ev1_memory(DfcEmulator* emulator, size_t used_before, size_t bytes) {
+static void charge_memory(DfcEmulator* emulator, size_t used_before, size_t bytes) {
     emulator->credential->card.nonvolatile_memory_high_water = (uint32_t)(used_before + bytes);
 }
 
@@ -373,8 +399,8 @@ static bool has_nonvolatile_memory_capacity(DfcEmulator* emulator, size_t alloca
 }
 
 static bool has_card_file_capacity(const DfcCredential* credential, size_t allocation) {
-    // EV1 counts blocks alone, see new_file_allocation_is_available().
-    if(credential->card.generation == DfcGenerationEv1) return true;
+    // Counting blocks is enough, see new_file_allocation_is_available().
+    if(counts_blocks(credential)) return true;
     size_t capacity = card_file_capacity_bytes(&credential->card);
     size_t used = allocated_file_bytes(credential);
     return used <= capacity && allocation <= capacity - used;
@@ -1240,7 +1266,7 @@ static void create_application(
     if(has_iso_file_id) {
         key_settings_2 = (uint8_t)(key_settings_2 | DFC_KS2_ISO_FILE_IDS);
     }
-    size_t ev1_bytes = 0;
+    size_t new_bytes = 0;
     {
         DfcApplication candidate = {0};
         candidate.num_keys = (uint8_t)key_count;
@@ -1252,12 +1278,17 @@ static void create_application(
             candidate.key_storage_len = max_key_size;
         }
 #endif
-        size_t allocation = application_allocation_bytes(&candidate);
-        if(credential->card.generation == DfcGenerationEv1)
-            allocation = ev1_bytes = ev1_new_application_bytes(credential, &candidate);
+        const uint8_t generation = credential->card.generation;
+        const bool blocks = counts_blocks(credential);
+        size_t allocation = blocks ? block_application_bytes(generation, &candidate) :
+                                     application_allocation_bytes(&candidate);
         size_t additional = allocation;
+        if(blocks && replacement_index == SIZE_MAX)
+            additional = new_bytes = new_application_bytes(credential, &candidate);
         if(replacement_index != SIZE_MAX) {
-            size_t replaced = application_allocation_bytes(&credential->apps[replacement_index]);
+            const DfcApplication* old = &credential->apps[replacement_index];
+            size_t replaced = blocks ? block_application_bytes(generation, old) :
+                                       application_allocation_bytes(old);
             if(replaced == SIZE_MAX) allocation = SIZE_MAX;
             additional = allocation > replaced ? allocation - replaced : 0;
         }
@@ -1343,8 +1374,8 @@ static void create_application(
         memcpy(app->iso_aid, df_name, df_name_len);
         app->iso_aid_len = (uint8_t)df_name_len;
     }
-    if(ev1_bytes != 0)
-        charge_ev1_memory(emulator, used_before, ev1_bytes);
+    if(new_bytes != 0)
+        charge_memory(emulator, used_before, new_bytes);
     else
         update_nonvolatile_memory_high_water(emulator);
     dfc_credential_mark_dirty(credential);
@@ -1471,7 +1502,7 @@ void dfc_emulator_command_delete_application(
 
     update_nonvolatile_memory_high_water(emulator);
     credential->card.application_slots =
-        (uint8_t)ev1_application_slots(credential, credential->num_apps);
+        (uint8_t)application_slots_needed(credential, credential->num_apps);
     dfc_credential_delete_application_at(credential, app_index);
     dfc_credential_mark_dirty(credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
@@ -1538,13 +1569,13 @@ static bool new_file_allocation_is_available(
     DfcByteBuf* tx_buffer) {
     const DfcCredential* credential = emulator->credential;
     size_t allocation;
-    if(credential->card.generation == DfcGenerationEv1) {
+    if(counts_blocks(credential)) {
         size_t slots;
         size_t files = dfc_credential_count_files_in_app(credential, emulator->selected_app_index);
         allocation =
-            ev1_new_file_bytes(credential, emulator->selected_app_index, candidate, files, &slots);
+            new_file_bytes(credential, emulator->selected_app_index, candidate, files, &slots);
     } else {
-        allocation = file_allocation_bytes(candidate, credential->card.generation);
+        allocation = file_allocation_bytes(candidate);
     }
     if(allocation == SIZE_MAX || !has_nonvolatile_memory_capacity(emulator, allocation)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
@@ -1562,14 +1593,14 @@ static void publish_created_file(DfcEmulator* emulator, DfcFile* file, DfcByteBu
         return;
     }
     dfc_emulator_transaction_snapshot_note_persistent_change(emulator);
-    if(credential->card.generation == DfcGenerationEv1) {
+    if(counts_blocks(credential)) {
         // The capacity check has already brought the stored count up to date.
         size_t app_index = emulator->selected_app_index;
         size_t slots;
         size_t files = dfc_credential_count_files_in_app(credential, app_index);
-        size_t bytes = ev1_new_file_bytes(credential, app_index, file, files - 1, &slots);
+        size_t bytes = new_file_bytes(credential, app_index, file, files - 1, &slots);
         credential->apps[app_index].file_slots = (uint8_t)slots;
-        charge_ev1_memory(emulator, credential->card.nonvolatile_memory_high_water, bytes);
+        charge_memory(emulator, credential->card.nonvolatile_memory_high_water, bytes);
     } else {
         update_nonvolatile_memory_high_water(emulator);
     }

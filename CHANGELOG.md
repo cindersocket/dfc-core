@@ -16,6 +16,8 @@
   checks, its creation, login, key and value rules, its ISO commands, its framing
   and its ISO-DEP blocks, with about 35,500 captured exchanges replayed. An EV1 now
   needs the final `Le` of a wrapped command, as EV2 and EV3 already did.
+- Count the memory of a DESFire EV3 as genuine 2K, 4K and 8K cards do: FreeMem and the
+  point where a card is full now match.
 - Take all three SetConfiguration options of an EV1. The key that new applications
   start with is saved as `PICC Default Key`, an optional field of version 8.
 - Take the ISO login with the card's own key on every EV1, as a genuine one does
