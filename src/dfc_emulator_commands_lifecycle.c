@@ -1823,6 +1823,20 @@ static void publish_created_file(DfcEmulator* emulator, DfcFile* file, DfcByteBu
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
 }
 
+// Whether a new file of the selected application may take this ISO file ID.
+static uint8_t new_iso_file_id_status(
+    const DfcEmulator* emulator,
+    const DfcApplication* app,
+    uint16_t iso_file_id) {
+    // Only an application with key settings 2 bit 5 has file identifiers.
+    if(!app || (app->key_settings_2 & DFC_KS2_ISO_FILE_IDS) == 0 ||
+       !dfc_credential_can_hold_iso_file_id(emulator->credential, iso_file_id))
+        return DFC_STATUS_PARAMETER_ERROR;
+    if(file_iso_id_in_use(emulator->credential, emulator->selected_app_index, iso_file_id))
+        return DFC_STATUS_DUPLICATE_ERROR;
+    return DFC_STATUS_OK;
+}
+
 // A new file's communication mode and access rights may be stored only if the mode is one the
 // card knows and every right is free, denied or names a key the application has. Measured for
 // all 256 pairs of rights on a genuine EV1 (hardware_genuine_ev1_2k_create_file_rights.vec).
@@ -1886,18 +1900,10 @@ void dfc_emulator_command_create_std_data_file(
     size_t settings_offset = has_iso_file_id ? 4 : 2;
     uint16_t iso_file_id = 0;
     if(has_iso_file_id) {
-        if(!app || (app->key_settings_2 & DFC_KS2_ISO_FILE_IDS) == 0) {
-            // ISO FID only when KS2 bit 5 enabled for the application.
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-            return;
-        }
         iso_file_id = (uint16_t)(apdu[2] | ((uint16_t)apdu[3] << 8));
-        if(!dfc_credential_can_hold_iso_file_id(credential, iso_file_id)) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-            return;
-        }
-        if(file_iso_id_in_use(credential, emulator->selected_app_index, iso_file_id)) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_DUPLICATE_ERROR);
+        const uint8_t id_status = new_iso_file_id_status(emulator, app, iso_file_id);
+        if(id_status != DFC_STATUS_OK) {
+            dfc_bytebuf_append_byte(tx_buffer, id_status);
             return;
         }
     }
@@ -1996,17 +2002,10 @@ void dfc_emulator_command_create_record_file(
 
     uint16_t iso_file_id = 0;
     if(has_iso_file_id) {
-        if(!app || (app->key_settings_2 & DFC_KS2_ISO_FILE_IDS) == 0) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-            return;
-        }
         iso_file_id = (uint16_t)(apdu[2] | ((uint16_t)apdu[3] << 8));
-        if(!dfc_credential_can_hold_iso_file_id(credential, iso_file_id)) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-            return;
-        }
-        if(file_iso_id_in_use(credential, emulator->selected_app_index, iso_file_id)) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_DUPLICATE_ERROR);
+        const uint8_t id_status = new_iso_file_id_status(emulator, app, iso_file_id);
+        if(id_status != DFC_STATUS_OK) {
+            dfc_bytebuf_append_byte(tx_buffer, id_status);
             return;
         }
     }

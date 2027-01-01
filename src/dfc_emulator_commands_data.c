@@ -147,8 +147,6 @@ static DfcSdmRenderStatus render_sdm_read(DfcEmulator* emulator, DfcFile* file, 
         if(!file_read_key) goto cleanup;
     }
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagUidOffset)) {
-        size_t encoded_uid_len = emulator->credential->uid_len * DFC_SDM_HEX_EXPANSION;
-        if(!sdm_range_fits(file, file->state.data.sdm.uid_offset, encoded_uid_len)) goto cleanup;
         uint8_t uid[DFC_DESFIRE_UID_MAX_LENGTH] = {0};
         if(!emulator->credential->picc_random_id)
             memcpy(uid, emulator->credential->uid, emulator->credential->uid_len);
@@ -157,7 +155,6 @@ static DfcSdmRenderStatus render_sdm_read(DfcEmulator* emulator, DfcFile* file, 
         dfc_secure_wipe(uid, sizeof(uid));
     }
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterOffset)) {
-        if(!sdm_range_fits(file, file->state.data.sdm.counter_offset, 6)) goto cleanup;
         uint8_t counter_bytes[] = {
             (uint8_t)(counter >> 16), (uint8_t)(counter >> 8), (uint8_t)counter};
         sdm_write_ascii_hex(
@@ -167,8 +164,6 @@ static DfcSdmRenderStatus render_sdm_read(DfcEmulator* emulator, DfcFile* file, 
 
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagPiccDataOffset)) {
         size_t clear_len = picc_clear_len;
-        size_t encoded_len = clear_len * DFC_SDM_HEX_EXPANSION;
-        if(!sdm_range_fits(file, file->state.data.sdm.picc_data_offset, encoded_len)) goto cleanup;
         picc_clear[0] = (uint8_t)((picc_uid_len ? DFC_SDM_PICC_UID_TAG_MASK : 0) |
                                   (counted ? DFC_SDM_COUNTER_MIRROR_MASK : 0) | picc_uid_len);
         memcpy(
@@ -191,17 +186,6 @@ static DfcSdmRenderStatus render_sdm_read(DfcEmulator* emulator, DfcFile* file, 
             output + file->state.data.sdm.picc_data_offset, picc_encrypted, clear_len);
     }
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEncryptedFile)) {
-        if(file->state.data.sdm.encrypted_file_length == 0 ||
-           file->state.data.sdm.encrypted_file_length %
-                   (DFC_AES_KEY_LENGTH * DFC_SDM_HEX_EXPANSION) !=
-               0 ||
-           !sdm_range_fits(
-               file,
-               file->state.data.sdm.encrypted_file_offset,
-               file->state.data.sdm.encrypted_file_length) ||
-           file->state.data.sdm.encrypted_file_length / DFC_SDM_HEX_EXPANSION >
-               sizeof(emulator->pending_chain))
-            goto cleanup;
         if(!sdm_derive_key(
                file_read_key,
                DFC_SDM_ENCRYPTION_LABEL_HIGH,
@@ -241,11 +225,6 @@ static DfcSdmRenderStatus render_sdm_read(DfcEmulator* emulator, DfcFile* file, 
                file,
                counter,
                session_mac_key) ||
-           file->state.data.sdm.mac_offset < file->state.data.sdm.mac_input_offset ||
-           !sdm_range_fits(
-               file,
-               file->state.data.sdm.mac_offset,
-               DFC_WIRE_MAC_LENGTH * DFC_SDM_HEX_EXPANSION) ||
            !aes_cmac(
                session_mac_key,
                DFC_AES_KEY_LENGTH,
