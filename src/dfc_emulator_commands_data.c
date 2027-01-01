@@ -282,6 +282,8 @@ DfcSdmRenderStatus dfc_emulator_render_sdm_read_status(
         dfc_platform_free(rendered);
         return status;
     }
+    if(file->state.data.sdm_read_counter != saved_counter)
+        dfc_credential_mark_dirty(emulator->credential);
     dfc_emulator_retire_sdm_read_cache(emulator);
     emulator->sdm_read_cache = rendered;
     emulator->sdm_read_cache_len = length;
@@ -657,7 +659,8 @@ void dfc_emulator_command_write_data(
     }
     if(file->type == DFC_FILE_TYPE_BACKUP_DATA) file->transaction_pending = true;
     emulator->data_written = true;
-    dfc_credential_mark_dirty(emulator->credential);
+    // A backup file is marked when the transaction is committed.
+    if(file->type != DFC_FILE_TYPE_BACKUP_DATA) dfc_credential_mark_dirty(emulator->credential);
 
     dfc_secure_wipe(emulator->pending_chain, scratch_len);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);

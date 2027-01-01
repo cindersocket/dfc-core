@@ -358,7 +358,8 @@ bool dfc_emulator_abort_transaction_snapshot(DfcEmulator* emulator) {
         }
         file->transaction_pending = false;
     }
-    emulator->credential->dirty = emulator->transaction_snapshot_dirty;
+    // Pending writes set no flag, so what was set meanwhile stays.
+    if(emulator->transaction_snapshot_dirty) dfc_credential_mark_dirty(emulator->credential);
     transaction_snapshot_clear_state(emulator);
     return true;
 }

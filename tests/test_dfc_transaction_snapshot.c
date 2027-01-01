@@ -1106,7 +1106,30 @@ static MunitParameterEnum immediate_write_params[] = {
     {"position", position_values},
     {NULL, NULL}};
 
+// Settings change at once, so an abort after them must leave the card marked as changed.
+static MunitResult test_settings_change_survives_abort(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    SnapshotFixture fixture;
+    fixture_open(&fixture);
+    begin_transaction(&fixture);
+    const uint8_t change[] = {
+        0x90, DFC_CMD_CHANGE_FILE_SETTINGS, 0, 0, 4, 1, DFC_COMM_PLAIN, 0xE0, 0xEE, 0};
+    exchange_status(fixture.session, change, sizeof(change), DFC_STATUS_OK);
+    finish_transaction(&fixture, false);
+    munit_assert_uint16(fixture.credential.files[0].access_rights, ==, 0xEEE0);
+    munit_assert_true(fixture.credential.dirty);
+    fixture_close(&fixture);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/settings-change-survives-abort",
+     test_settings_change_survives_abort,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/create-publish-matrix", test_create_publish_matrix, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/journal-capacity-and-lazy-capture",
      test_journal_capacity_and_lazy_capture,
