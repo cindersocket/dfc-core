@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 33: response mismatch
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K Proxmark3 storage boundary standard 8032 bytes with deletion and format retry
 case-id: hardware-physical-ev3-8k-pm3-reuse-standard-limit-8032

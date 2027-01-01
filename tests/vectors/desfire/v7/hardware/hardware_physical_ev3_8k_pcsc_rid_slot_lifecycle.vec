@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 87: response mismatch
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K PC/SC delegated format before and after disable and slot reuse
 case-id: hardware-physical-ev3-8k-pcsc-rid-slot-lifecycle

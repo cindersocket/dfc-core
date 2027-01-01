@@ -13,11 +13,11 @@ If the card turns out to be faulty, the whole batch is thrown away: delete the
 files listed below, and anything in the emulator that was changed *only* because
 of them (listed under "What it changed") is put back or re-measured.
 
-The append-only gate (`scripts/check-physical-vectors-append-only.py`) lets a
-provisional capture be **deleted**. It still rejects editing or renaming one, and a
-genuine capture cannot be turned provisional afterwards (adding the header is an
-edit). `tests/check_desfire_vectors.py` requires a provisional vector to be
-`origin: physical-card` and to name its batch.
+Physical captures are treated as append-only by default, with accuracy as the
+higher rule: provisional batches can be retired cleanly if a card proves faulty,
+and inaccurate setup lines or stale comments should be corrected in review rather
+than left misleading. `tests/check_desfire_vectors.py` requires a provisional
+vector to be `origin: physical-card` and to name its batch.
 
 To list a batch:
 

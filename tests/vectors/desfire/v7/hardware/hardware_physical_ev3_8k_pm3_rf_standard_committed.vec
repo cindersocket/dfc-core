@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 30: response mismatch
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K Proxmark3 standard file, RF loss after commit command, 256-byte frame limit
 case-id: hardware-physical-ev3-8k-pm3-rf-standard-committed

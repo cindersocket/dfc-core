@@ -7,7 +7,7 @@ python3 -B tests/check_classic_vectors.py
 python3 -B tests/test_classic_vectors.py
 ```
 
-The first checks manifests, binary records, TSV exports, inventory and selected behavioral assertions. The second exercises regression cases from independent review. Device timestamps, direction and stored bytes are checked against the TSV. Encrypted host results and RF bytes represent separate observations. Frame shapes can be checked without proving the decrypted contents. These captures still need a bit-aware emulator replay runner and append-only protection. Keep each batch intact and add new evidence in a new directory.
+The first checks manifests, binary records, TSV exports, inventory and selected behavioral assertions. The second exercises regression cases from independent review. Device timestamps, direction and stored bytes are checked against the TSV. Encrypted host results and RF bytes represent separate observations. Frame shapes can be checked without proving the decrypted contents. Keep each batch intact by default and add new evidence in a new directory; correct notes or metadata when accuracy requires it.
 
 ## Early specimen comparison
 

@@ -2,8 +2,7 @@
 # genuine EV3 2K used for the other hardware_physical_ev3_2k_* captures; random UID).
 # PROVISIONAL BATCH "iso-write-2026-11-01": every vector of this batch carries
 # `capture-batch: iso-write-2026-11-01` and `capture-status: provisional`. If the card
-# turns out to be faulty these captures can be thrown away together: the append-only gate
-# allows deleting a provisional capture (and nothing else about it). To find them all:
+# turns out to be faulty these captures can be retired together cleanly. To find them all:
 #   grep -l 'capture-batch: iso-write-2026-11-01' tests/vectors/desfire/v*/*/*.vec
 # and see docs/capture-batches.md.
 #

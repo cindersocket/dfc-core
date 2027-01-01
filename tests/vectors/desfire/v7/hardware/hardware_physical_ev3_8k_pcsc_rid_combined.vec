@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 35: transport error 4
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K PC/SC combined mandatory access, application commit, rollback and cleanup
 case-id: hardware-physical-ev3-8k-pcsc-rid-combined

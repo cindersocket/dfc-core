@@ -1,4 +1,4 @@
-# First replay difference before these two lines at 64: response mismatch
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 # Complete session from the 2026-12-28 archive, including exchanges outside the replay excerpt.
 # The first steps turn the card key into an AES key. Every key is zero.

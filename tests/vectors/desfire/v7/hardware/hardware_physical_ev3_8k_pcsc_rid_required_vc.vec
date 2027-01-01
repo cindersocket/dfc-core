@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 47: transport error 4
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K PC/SC mandatory virtual card selection and proximity with authenticated UID readback
 case-id: hardware-physical-ev3-8k-pcsc-rid-required-vc

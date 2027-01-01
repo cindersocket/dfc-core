@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 27: the reader does not accept the card's reply
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K Proxmark3 fixed UID native proximity without virtual selection in rounds 7+1
 case-id: hardware-physical-ev3-8k-pm3-pc-only-fixed-native-rounds-2-7

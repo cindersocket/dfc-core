@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 45: response mismatch
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 name: EV3 8K Proxmark3 fixed lock vc two application backup value and records after commit abort and field loss mac
 case-id: hardware-physical-ev3-8k-pm3-fixed-lock-vc-dual-mac

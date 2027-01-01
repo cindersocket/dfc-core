@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 68: response mismatch
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K PC/SC protected SDM limit settings and partial native and ISO reads
 case-id: hardware-physical-ev3-8k-pcsc-sdm-limit

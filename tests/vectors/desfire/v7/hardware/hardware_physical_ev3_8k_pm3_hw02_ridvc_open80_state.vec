@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 52: response mismatch
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 name: EV3 8K Proxmark3 hardware 040102 hw02 ridvc open80 Random ID directory and remaining memory after cleanup
 case-id: hardware-physical-ev3-8k-pm3-hw02-ridvc-open80-state

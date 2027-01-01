@@ -1,4 +1,4 @@
-# First replay difference before these two lines at 363: response mismatch
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 # Complete session from the 2026-12-28 archive, including exchanges outside the replay excerpt.
 # Options that can be put back. PM3 names the activation data; SAK and ATQA are as it prints them.

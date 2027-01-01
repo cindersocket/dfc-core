@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 56: response mismatch
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 # Delegated slots 0 through 3 start vacant at version 1 with quotas 8, 16, 32 and 64.
 name: EV3 8K PC/SC delegated standard and backup file capacity boundaries

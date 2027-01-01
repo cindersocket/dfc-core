@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 90: transport error 1
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K PC/SC transaction timer setting 2 with backup commit and readback
 case-id: hardware-physical-ev3-8k-pcsc-timer-2

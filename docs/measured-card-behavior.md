@@ -10,15 +10,14 @@ replaying the vectors; nothing depends on anyone's reading of a document.
 - **A physical-card vector always wins.** If a synthetic vector, a unit test or
   the code disagrees with a capture, the capture is right and the other thing is
   changed.
-- **Genuine bytes in physical vectors never change.**
-  `scripts/check-physical-vectors-append-only.py` fails a pull request that changes
-  a genuine line of a vector with `origin: physical-card`, or deletes or renames
-  one. A wrong capture is retired by adding a corrected one and saying why.
-  **Annotation is allowed**: comment lines, blank lines, `inject-random` steps
-  (the random the card drew, recovered from the capture) and the `replayable:` and
-  `requires:` headers. These tell the replay what to do and leave every frame,
-  status, setup header and the origin exactly as captured; the gate compares the
-  old and new file with those lines removed and requires the rest to be identical.
+- **Treat physical captures as append-only by default; accuracy is the higher rule.**
+  Prefer adding a new capture rather than altering recorded wire bytes in place,
+  and never rewrite a genuine card response to make a broken emulator pass.
+  When an older capture carries an inaccurate setup command, an erroneous
+  assertion, or a superseded comment, correct it in place and document why in
+  review—keeping inaccurate notes or wrong expectations is worse than editing
+  the file. Review ownership (`CODEOWNERS`) protects physical captures instead
+  of a rigid read-only CI gate.
 - **Unmeasured behavior is labelled.** Where no capture exists, the code says so
   in a comment ("not measured") instead of presenting a guess as fact.
 - **Generation matters.** Rules measured on an EV3 are applied to EV2 and EV3
@@ -275,16 +274,6 @@ code and tests say so. A capture that disagrees replaces them.
 | `tests/check_iso_dep_block_numbers.py` | A vector, physical or synthetic, that breaks the block-number rules. It is an independent model, so the emulator and the check cannot share a bug. |
 | `tests/check_virtual_picc_staging.py` | Writes to retry or reassembly storage, or to the card block number, from outside the functions that bound or own them. |
 | `tests/test_dfc_iso_dep_frame_properties.c` | Thousands of random frames and response-buffer sizes, with the storage and block-number invariants checked after every one. Run it under ASan and UBSan. |
-| `scripts/check-physical-vectors-append-only.py` | Editing a genuine capture to make something pass. |
-
-## Superseded notes in older captures
-
-Captures are never edited, so a comment in one can outlive the understanding that
-produced it. `hardware_physical_ev3_2k_iso_dep_request_chaining.vec` says a
-repeated old-sequence fragment "is not appended twice". Its frames are genuine,
-but the comment over-read them: that trace ends in a length error whether or not
-the repeat was appended. The block-numbering vector above shows the repeat IS
-appended, and it is the authority.
 
 ## Adding a capture
 

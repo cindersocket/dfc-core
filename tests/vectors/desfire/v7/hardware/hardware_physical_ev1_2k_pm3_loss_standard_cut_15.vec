@@ -1,4 +1,4 @@
-# Capture only. Replay classification pending.
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV1 2K Proxmark3 standard chained WriteData field loss after 15 bytes
 case-id: hardware-physical-ev1-2k-pm3-loss-standard-cut-15

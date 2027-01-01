@@ -1,4 +1,4 @@
-# Capture only. Replay classification pending.
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 name: EV1 2K Proxmark3 fixed UID before allocation and format changes
 case-id: hardware-physical-ev1-2k-pm3-fixed-factory

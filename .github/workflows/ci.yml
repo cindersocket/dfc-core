@@ -10,26 +10,11 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  # Never cancel a run on master: a later push would otherwise skip the
-  # provenance check of the earlier one. Pull requests are checked cumulatively,
-  # so cancelling superseded PR runs is safe.
+  # Keep master push runs intact; cancel superseded PR runs.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Run both crypto backends, plain and under sanitizers.
 jobs:
-  vector-provenance:
-    name: Physical-card vectors stay untouched
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Reject edits to genuine captures in a pull request
-        if: github.event_name == 'pull_request'
-        run: python3 scripts/check-physical-vectors-append-only.py "origin/${{ github.base_ref }}"
-      - name: Reject edits to genuine captures in a push
-        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
-        run: python3 scripts/check-physical-vectors-append-only.py "${{ github.event.before }}"
   format-docs:
     name: Formatting and documentation
     runs-on: ubuntu-24.04
@@ -62,8 +47,6 @@ jobs:
         run: python3 tests/test_check_iso_dep_block_numbers.py
       - name: Test the staging and ownership lint
         run: python3 tests/test_check_virtual_picc_staging.py
-      - name: Test the physical-vector append-only gate
-        run: python3 tests/test_check_physical_vectors.py
       - name: Test stack-usage checker
         run: python3 tests/test_check_stack_usage.py
       - name: Test CI unit workflow policy

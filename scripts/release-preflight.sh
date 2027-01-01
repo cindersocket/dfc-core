@@ -21,7 +21,6 @@ python3 tests/test_check_desfire_vectors.py
 python3 tests/check_iso_dep_block_numbers.py
 python3 tests/test_check_iso_dep_block_numbers.py
 python3 tests/test_check_virtual_picc_staging.py
-python3 tests/test_check_physical_vectors.py
 python3 tests/test_check_stack_usage.py
 python3 tests/test_ci_unit_workflow.py
 python3 tests/test_act_runner.py

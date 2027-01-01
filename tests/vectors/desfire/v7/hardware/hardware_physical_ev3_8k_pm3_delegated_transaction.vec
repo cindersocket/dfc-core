@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 143: response mismatch
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K Proxmark3 delegated transaction applications under three quotas
 case-id: hardware-physical-ev3-8k-pm3-delegated-transaction

@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 41: response mismatch
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 name: EV3 8K Proxmark3 Random ID prefix 80 directory before and after mandatory proximity
 case-id: hardware-physical-ev3-8k-pm3-pc-only-rid80-directory

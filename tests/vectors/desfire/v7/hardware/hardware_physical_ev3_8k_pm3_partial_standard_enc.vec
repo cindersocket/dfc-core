@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 35: response mismatch
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K Proxmark3 standard enc native write interrupted after one, two or three chunks, alternate readback
 case-id: hardware-physical-ev3-8k-pm3-partial-standard-enc

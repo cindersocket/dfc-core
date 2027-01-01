@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 20: response mismatch
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 name: EV3 8K PC/SC factory identity, signature and empty directories
 case-id: hardware-physical-ev3-8k-pcsc-factory

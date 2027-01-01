@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 52: response mismatch
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 name: EV3 8K Proxmark3 prefix 08 single key application capacity by family and final plain and authenticated directory
 case-id: hardware-physical-ev3-8k-pm3-pc-first08-final-directory

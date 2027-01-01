@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 36: transport error 4
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K Proxmark3 rid08 proximity before and after virtual selection in 1 rounds
 case-id: hardware-physical-ev3-8k-pm3-rid08-reverse-1

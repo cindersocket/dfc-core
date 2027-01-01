@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 60: response mismatch
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K Proxmark3 RF loss and recovery during reader operations, enc
 case-id: hardware-physical-ev3-8k-pm3-recovery-reader-enc

@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 64: response mismatch
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K Proxmark3 hardware 040102 linear alternate commands, bounds and settings readback
 case-id: hardware-physical-ev3-8k-pm3-hw02-pcsc-linear-bounds

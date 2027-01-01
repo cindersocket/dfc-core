@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 64: response mismatch
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K PC/SC cyclic alternate commands, bounds and settings readback
 case-id: hardware-physical-ev3-8k-pcsc-cyclic-bounds

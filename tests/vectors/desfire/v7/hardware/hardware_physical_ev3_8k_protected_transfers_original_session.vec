@@ -1,4 +1,4 @@
-# First replay difference before these two lines at 1191: response mismatch
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 # Complete session from the 2026-12-28 archive, including exchanges outside the replay excerpt.
 # Good, damaged and unprotected commands. Every key is zero.

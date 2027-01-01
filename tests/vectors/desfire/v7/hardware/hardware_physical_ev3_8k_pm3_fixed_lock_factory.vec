@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 21: response mismatch
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 name: EV3 8K Proxmark3 initial version and identity before fixed UID format restriction
 case-id: hardware-physical-ev3-8k-pm3-fixed-lock-factory

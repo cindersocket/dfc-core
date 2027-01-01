@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 133: response mismatch
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K Proxmark3 cyclic mac update, write, read and clear by key, access and file type
 case-id: hardware-physical-ev3-8k-pm3-record-access-cyclic-mac

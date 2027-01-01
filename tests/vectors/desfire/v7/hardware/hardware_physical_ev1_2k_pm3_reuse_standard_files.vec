@@ -1,4 +1,4 @@
-# Capture only. Replay classification pending.
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV1 2K Proxmark3 standard middle deletion and space reuse across files
 case-id: hardware-physical-ev1-2k-pm3-reuse-standard-files

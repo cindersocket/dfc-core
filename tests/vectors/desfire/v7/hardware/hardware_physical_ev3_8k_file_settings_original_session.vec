@@ -1,4 +1,4 @@
-# First replay difference before these two lines at 2972: response mismatch
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 # Complete session from the 2026-12-28 archive, including exchanges outside the replay excerpt.
 name: physical EV3 8K, changing file settings with every right and kind of session (original session)

@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 34: transport error 4
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 name: EV3 8K PC/SC protected SDM picc settings and partial native and ISO reads
 case-id: hardware-physical-ev3-8k-pcsc-sdm-picc

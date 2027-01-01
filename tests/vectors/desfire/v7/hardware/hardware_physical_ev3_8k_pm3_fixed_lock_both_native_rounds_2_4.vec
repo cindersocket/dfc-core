@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 37: the reader does not accept the card's reply
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K Proxmark3 fixed lock both native proximity after mandatory ISO selection in rounds 4+4
 case-id: hardware-physical-ev3-8k-pm3-fixed-lock-both-native-rounds-2-4

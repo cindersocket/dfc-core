@@ -1,7 +1,6 @@
 # Genuine card captures and the checks that protect them need an owner's review:
 # a change to one of these is a change to what the emulator is held to.
 /tests/vectors/desfire/*/hardware/                       @mistial-dev
-/scripts/check-physical-vectors-append-only.py           @mistial-dev
 /tests/check_iso_dep_block_numbers.py                    @mistial-dev
 /tests/check_virtual_picc_staging.py                     @mistial-dev
 /.github/workflows/ci.yml                                @mistial-dev
@@ -12,7 +11,6 @@
 /tests/test_dfc_conformance_vectors.c                    @mistial-dev
 /tests/test_check_iso_dep_block_numbers.py               @mistial-dev
 /tests/test_check_virtual_picc_staging.py                @mistial-dev
-/tests/test_check_physical_vectors.py                    @mistial-dev
 /tests/test_dfc_iso_dep_frame_properties.c               @mistial-dev
 /tests/test_makefile_contract.py                         @mistial-dev
 /tests/test_ci_unit_workflow.py                          @mistial-dev

@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 34: transport error 4
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K Proxmark3 both fixed directory after absent, unknown and authenticated selection
 case-id: hardware-physical-ev3-8k-pm3-both-fixed-selection

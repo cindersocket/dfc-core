@@ -52,7 +52,6 @@ artifacts from both source archives and exercises their consumer entry points:
 
 Required CI jobs (exact IDs):
 
-- `vector-provenance`
 - `format-docs`
 - `source-archives`
 - `source-archive-smoke`

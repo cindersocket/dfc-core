@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 43: response mismatch
+# Physical capture replayed with --include-nonreplayable.
 replayable: false
 name: EV3 8K Proxmark3 mandatory proximity storage exhaustion and format recovery for standard
 case-id: hardware-physical-ev3-8k-pm3-format-enabled-recover-standard

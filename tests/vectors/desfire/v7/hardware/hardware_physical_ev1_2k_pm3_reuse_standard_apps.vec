@@ -1,4 +1,4 @@
-# Capture only. Replay classification pending.
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 name: EV1 2K Proxmark3 standard middle deletion and space reuse across apps
 case-id: hardware-physical-ev1-2k-pm3-reuse-standard-apps

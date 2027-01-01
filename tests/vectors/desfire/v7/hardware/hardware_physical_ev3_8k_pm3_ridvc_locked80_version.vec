@@ -1,4 +1,4 @@
-# Full capture retained. Native replay first differs at original line 43: response mismatch
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
 replayable: false
 name: EV3 8K Proxmark3 ridvc locked80 version before selection after selection and after proximity
 case-id: hardware-physical-ev3-8k-pm3-ridvc-locked80-version
