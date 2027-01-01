@@ -1,0 +1,44 @@
+# Every key is zero unless changed in the file.
+name: physical EV2 4K, key set parameters, filling, finalising and rolling
+case-id: hardware-physical-ev2-4k-ev2-key-sets
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29
+requires: ev2-secure-messaging,auth-aes,backup-files,record-files
+uid: 04425D2A861690
+picc-generation: EV2
+picc-storage: 4096
+picc-hardware-version: 04010112001805
+picc-software-version: 04010102011805
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# An excerpt: 2 of the 95 activations of this capture, the ones that show something the
+# others do not. A step that the emulator is known to answer differently is left out. The
+# octets are the card's own.
+
+scan
+inject-random 2EA193ED8DCDB2DA
+exchange native-apdu 900A0000010000 => 2B02A1A001E7E2DD91AF
+exchange native-apdu 90AF0000103B967D9CCC8442934EEAF314F87B52D300 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA000006F1C0010F920100 => 917E
+exchange native-apdu 905A000003F1C00100 => 91A0
+exchange native-apdu 9045000000 => 0F019100
+exchange native-apdu 90640000010000 => 009100
+exchange native-apdu 9064000002400000 => 919E
+exchange native-apdu 9064000002400100 => 919E
+exchange native-apdu 9064000002408000 => 919E
+exchange native-apdu 906E000000 => 0014009100
+scan
+inject-random 9D351822E08A0AB2
+exchange native-apdu 900A0000010000 => 7AA3F9DEED5A260691AF
+exchange native-apdu 90AF0000103B967D9CCC844293B710655007FBD20800 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA00000AF1C0010F92010002100000 => 9100
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 9045000000 => 0F82000210009100
+exchange native-apdu 90640000010000 => 009100
+exchange native-apdu 9064000002400000 => 009100
+exchange native-apdu 9064000002400100 => 009100
+exchange native-apdu 9064000002408000 => 00009100
+exchange native-apdu 906E000000 => 6013009100

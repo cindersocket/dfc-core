@@ -1,0 +1,32 @@
+# UPDATE BINARY and APPEND RECORD on every type of file, then with a native transaction open.
+name: physical EV2 4K, ISO writes and an open native transaction
+case-id: hardware-physical-ev2-4k-iso-writes
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29
+requires: ev1,backup-files,record-files
+uid: 04425D2A861690
+picc-generation: EV2
+picc-storage: 4096
+picc-hardware-version: 04010112001805
+picc-software-version: 04010102011805
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# An excerpt: 1 of the 188 activations of this capture, the ones that show something the
+# others do not. A step that the emulator is known to answer differently is left out. The
+# octets are the card's own.
+
+scan
+inject-random 019DB08ECC2773F3
+exchange native-apdu 900A0000010000 => 81FB1DF2510F521191AF
+exchange native-apdu 90AF0000103B967D9CCC8442934633C482088437EF00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA00000D0100010F211234A0000000010100 => 9100
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD0000090101E100EEEE20000000 => 9100
+exchange native-apdu 90CB0000090202E100EEEE20000000 => 9100
+exchange native-apdu 90C100000C0303E100EEEE08000005000000 => 9100
+exchange native-apdu 90C000000C0404E100EEEE08000004000000 => 9100
+exchange native-apdu 90CC0000110500EEEE00000000E8030000640000000100 => 9100
+exchange native-apdu 90CD0000090606E100000020000000 => 9100
