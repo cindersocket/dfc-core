@@ -718,6 +718,7 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
 
     size_t length = dfc_type_a_octets(request);
     uint8_t plain[DFC_TYPE_A_FRAME_MAX];
+    plain[0] = 0; // A frame of less than eight bits has no octet
     bool intact = length != 0;
     size_t sound = 0; // Octets before the first with wrong parity
     for(size_t i = 0; i < length; i++) {
