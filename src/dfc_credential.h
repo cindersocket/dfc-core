@@ -426,7 +426,7 @@ size_t dfc_credential_key_length(uint8_t key_settings_2);
 // Octets a key occupies in the pool. Fixed by key type: an 8-octet DES key is
 // held as 16, so a slot is always 16 or 24 wide.
 size_t dfc_credential_stored_key_length(size_t key_len);
-bool dfc_credential_uid_is_detectable(DfcCredential* dfc_credential);
+bool dfc_credential_uid_is_detectable(const DfcCredential* dfc_credential);
 
 // Whether a stored user ATS can actually be answered with. An ATS states its own
 // length in its first octet, so one whose first octet disagrees with the stored

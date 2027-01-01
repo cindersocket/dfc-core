@@ -10,10 +10,11 @@
   Versions 4 through 7 still load.
 - Load and save those files through the flat MIFARE interface, and recognise any
   credential file with `dfc_ffi_mifare_probe_file`.
-- Add `dfc_mifare_select` for radios that select a card in hardware.
+- Add `dfc_mifare_select` for radios that select a card in hardware, and
+  `parity_unknown` for those that do not report parity.
 - Describe a self-contained plugin for each kind of card in the Flipper package.
 - Add the three cipher sources and the command registry that the Flipper package
-  left out.
+  left out, and drop a second declaration that its compiler flags refuse.
 - Store MIFARE Classic, Mini, Ultralight and Plus cards in `.dfc` and `.dfcb`
   files. `DFC_ENABLE_MIFARE_FILES` builds the format, with any MIFARE card or alone.
 - Compile `tlv.c` of tiny-crypto-c with either crypto backend. An mbedTLS build

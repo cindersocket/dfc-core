@@ -33,6 +33,9 @@ typedef struct {
     // One bit for each whole octet, first octet in the most significant bit.
     // The values are those on air, so an encrypted frame carries encrypted parity.
     uint8_t parity[(DFC_TYPE_A_FRAME_MAX + 7) / 8];
+    // Set for a request whose parity the radio did not report. It then counts as
+    // right, encrypted or not.
+    bool parity_unknown;
     // Data bits, parity excluded. Zero means the card stays silent.
     uint16_t bits;
 } DfcTypeAFrame;
