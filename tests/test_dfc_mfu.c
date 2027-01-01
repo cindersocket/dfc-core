@@ -589,6 +589,24 @@ static MunitResult test_c_clone(const MunitParameter params[], void* data) {
     return MUNIT_OK;
 }
 
+// Batch 20261228-29: a card that refuses unknown commands also refuses a login
+// started over, but any other command there meets silence.
+static MunitResult test_c_login_restart(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Bench bench;
+    for(int refuses = 0; refuses < 2; refuses++) {
+        bench_init(&bench, DfcMfuC, 48);
+        bench.card.config.behavior.refuses_unknown_commands = refuses;
+        munit_assert_int(fresh(&bench, "1A00"), ==, DATA);
+        munit_assert_int(send(&bench, "1A00"), ==, refuses ? 0 : NO_REPLY);
+        munit_assert_int(send(&bench, "3000"), ==, NO_REPLY);
+        munit_assert_int(fresh(&bench, "1A00"), ==, DATA);
+        munit_assert_int(send(&bench, "3000"), ==, NO_REPLY);
+    }
+    return MUNIT_OK;
+}
+
 // The key pages hold a key from its last octet, as the datasheet's example does.
 static MunitResult test_aes_keys(const MunitParameter params[], void* data) {
     (void)params;
@@ -867,6 +885,7 @@ static MunitTest tests[] = {
     TEST("/aes-protection", test_aes_protection),
     TEST("/aes-signature", test_aes_signature),
     TEST("/c-clone", test_c_clone),
+    TEST("/c-login-restart", test_c_login_restart),
     TEST("/aes-failure-limit", test_aes_failure_limit),
     TEST("/aes-random-id", test_aes_random_id),
     TEST("/random-failure", test_ultralight_random_failure_is_silent),

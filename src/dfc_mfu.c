@@ -788,6 +788,13 @@ void dfc_mfu_exchange(DfcMfu* card, const DfcTypeAFrame* request, DfcTypeAFrame*
     }
 #if HAS_LOGIN
     if(card->phase == DfcMfuPhaseLogin) {
+        // Captured on an Ultralight C that refuses unknown commands: it refuses a
+        // login started over as well, while any other command meets silence.
+        if(is_c(card) && card->config.behavior.refuses_unknown_commands &&
+           request->data[0] == CMD_AUTHENTICATE && check_frame(request, 2) == FrameIntact) {
+            refuse(card, NAK_ARGUMENT, reply);
+            return;
+        }
         if(!admit(card, check_frame(request, 1 + 2 * challenge_length(card)), reply)) return;
         if(request->data[0] == CMD_CONTINUE)
             finish_login(card, request->data + 1, reply);
