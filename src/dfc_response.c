@@ -297,7 +297,7 @@ DfcResponseDecodeStatus dfc_response_decode_full_file_settings(
     // The part every layout has goes through the plain decoder.
     uint8_t body[ValueSettingsLength];
     memcpy(body, response, length);
-    body[1] &= (uint8_t) ~(DFC_SDM_ENABLED_MASK | DFC_FILE_OPTION_ADDITIONAL_RIGHTS);
+    body[1] &= (uint8_t)~(DFC_SDM_ENABLED_MASK | DFC_FILE_OPTION_ADDITIONAL_RIGHTS);
     if(type == DFC_FILE_TYPE_TRANSACTION_MAC) {
         decoded.file.type = type;
         decoded.file.communication_mode = body[1];

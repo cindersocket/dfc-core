@@ -38,6 +38,10 @@ REGISTRY = {
     ): "test_random_generation_failures_report_memory_error",
     (
         "src/dfc_emulator_commands_auth.c",
+        "challenge",
+    ): "test_originality_login_random_failure",
+    (
+        "src/dfc_emulator_commands_auth.c",
         "secrets.random_b",
     ): "test_random_generation_failures_report_memory_error",
     (

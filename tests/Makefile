@@ -431,7 +431,7 @@ DFC_PROFILE_VECTORS := $(filter-out $(DFC_EV2_PHYSICAL_VECTORS) $(DFC_FEATURE_GA
 
 # What the client side (dfc_vector_reader.c) must at least have followed in the vectors:
 # commands, those in a session, logins, SDM messages, transaction MACs, altered replies refused.
-READER_MINIMUM := 94000,29000,19500,75,100,7200
+READER_MINIMUM := 110000,30500,19900,100,102,7300
 # The state of used cards, and the lines where our card is known to answer otherwise.
 REPLAY_NOTES := vectors/desfire/replay-notes.txt
 vectors: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
@@ -449,8 +449,8 @@ CUT_POINTS := vectors/desfire/cut-points.txt
 replay-plans: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
 	rm -rf $(PLAN_DIR)
 	mkdir -p $(PLAN_DIR)
-	./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --export-plans $(PLAN_DIR) --cuts $(CUT_POINTS) $(DFC_FULL_CAPACITY_VECTORS)
-	./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR) --cuts $(CUT_POINTS) $(DFC_COMPILE_CAPACITY_VECTORS)
+	./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --export-plans $(PLAN_DIR) --cuts $(CUT_POINTS) --notes $(REPLAY_NOTES) $(DFC_FULL_CAPACITY_VECTORS)
+	./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR) --cuts $(CUT_POINTS) --notes $(REPLAY_NOTES) $(DFC_COMPILE_CAPACITY_VECTORS)
 
 check-mifare-vectors:
 	python3 -B check_classic_vectors.py
@@ -464,9 +464,9 @@ check-mifare-vectors:
 
 check-replay-plans: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
 	@rm -rf $(PLAN_DIR).check && mkdir -p $(PLAN_DIR).check
-	@./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --export-plans $(PLAN_DIR).check --cuts $(CUT_POINTS) $(DFC_FULL_CAPACITY_VECTORS) > /dev/null \
+	@./$(CONFORMANCE_FULL_CAPACITY_RUNNER) --export-plans $(PLAN_DIR).check --cuts $(CUT_POINTS) --notes $(REPLAY_NOTES) $(DFC_FULL_CAPACITY_VECTORS) > /dev/null \
 		|| { rm -rf $(PLAN_DIR).check; exit 1; }
-	@./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR).check --cuts $(CUT_POINTS) $(DFC_COMPILE_CAPACITY_VECTORS) > /dev/null \
+	@./$(CONFORMANCE_RUNNER) --export-plans $(PLAN_DIR).check --cuts $(CUT_POINTS) --notes $(REPLAY_NOTES) $(DFC_COMPILE_CAPACITY_VECTORS) > /dev/null \
 		|| { rm -rf $(PLAN_DIR).check; exit 1; }
 	@diff -r $(PLAN_DIR) $(PLAN_DIR).check > /dev/null \
 		|| { rm -rf $(PLAN_DIR).check; \

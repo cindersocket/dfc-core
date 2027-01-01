@@ -158,7 +158,7 @@ Frame boundaries and response chaining are part of the expected evidence.
 ## Replay plans
 
 The language bindings do not parse vectors. `make -C tests replay-plans` runs the
-C runner with `--export-plans`, which writes one plan per replayable vector to
+C runner with `--export-plans`, which writes one plan per vector that is not cut away to
 `tests/replay-plans/`, named `<version>-<directory>-<vector>.plan`. A plan is
 recorded while the C engine passes the vector, so it carries what the engine did
 rather than a second reading of the headers. Plans are committed, and
@@ -192,11 +192,18 @@ exports its credential and compares the encoding to `final`. It evaluates the
 assertions are covered by the final comparison, and `emulator.*` and `session.*`
 assertions are checked by the C runner only.
 
+The runner also reads the comment lines `# Proxmark3 reader UID ...` that stand before a
+scan. The UID must be the one that our card shows, or for a random UID begin with the same
+octet. The first of them tells which kind of random UID the card used from the start. Before
+a proximity check the runner reads on to the recorded rounds, which are the card's random.
+
 ### Replay notes
 
 Many recordings begin with a card that has been used, so the file alone does not tell its
-state. They are marked `replayable: false`, and only `make -C tests vectors` replays them,
-with `tests/vectors/desfire/replay-notes.txt` beside them. No recording is changed for it.
+state. They are marked `replayable: false`, and `make -C tests vectors` replays them with
+`tests/vectors/desfire/replay-notes.txt` beside them. No recording is changed for it. The
+replay plans are made with the notes too, so the bindings replay these recordings as well: a
+plan holds the noted state, random and answers, and ends where a `stops` line says.
 
 ```text
 state <vector> <header>: <value>          # a header that the recording lacks
@@ -204,10 +211,12 @@ before <vector> <command>                 # sent before the first step, answered
 random <vector> <line> <hex>              # the random number that this step uses
 answers <vector> <line> <hex> <reason>    # our answer, where it is known to be another one
 stops <vector> <line> <reason>            # the replay cannot go on from here
+stops <vector> <line> resume <line> <reason>  # it goes on with this later scan
 ```
 
 An `answers` line fails unless our card gives exactly that answer, and the replay goes on
-after it. A `stops` line fails when the replay gets further or not as far. A new difference
+after it. A `stops` line fails when the replay gets further or not as far. With `resume` the
+lines in between are left out, and several such lines may name one vector, in order. A new difference
 is therefore always seen, and so is one that has gone. Both need a reason.
 
 Four headers serve this purpose: `picc-production-data` (the seven octets that end

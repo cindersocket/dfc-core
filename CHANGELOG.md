@@ -10,13 +10,19 @@
   proximity checks, SDM settings and ISO commands beside a Transaction MAC file.
 - Replay every DESFire recording in `make -C tests vectors`, also those of used cards. What
   a recording leaves out, and where the emulated card is known to differ, is in
-  `tests/vectors/desfire/replay-notes.txt`.
+  `tests/vectors/desfire/replay-notes.txt`. The bindings replay the recordings of used
+  cards too, and the random UID of every activation is compared with the recorded one.
 - Check what the MIFARE readers accept: they have to return the data the card holds and
   refuse every recorded answer once a bit of it was changed.
 - Keep the last seven octets of GetVersion (batch and date) with a card, as
   `Card Production Data` in text and field `89` in binary, and in every binding.
 - Keep an EV2 session in the client after deleting an application at card level, as the
   card does.
+- Let the DESFire client use everything the emulated card can do: ISO 7816 file commands in
+  a session, the ISO login that leaves the algorithm to the card, ChangeKey under EV2, SDM
+  settings, DF names, file counters, files of a second selected application and deleting
+  delegated applications. The ISO-DEP reader takes a card number and asks for speeds. ISO
+  commands and deleting delegated applications are in every binding, the rest is C only.
 - Expose a card's production data in Java and as a Rust accessor, and add `random_fill`
   and `fixed_time_equal` to Rust.
 - Save that a card requires a proximity check when it has no virtual card. The setting was

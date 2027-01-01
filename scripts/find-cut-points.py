@@ -240,6 +240,36 @@ def shorten(
     return keep
 
 
+IMPLIED = {
+    "scan": "scan",
+    "random-inject": "inject-random",
+    "random-clear": "random-source",
+}
+
+
+def stops() -> dict[str, list[tuple[int, int]]]:
+    """By vector name, the first line that a plan leaves out and the one it goes on with."""
+    found: dict[str, list[tuple[int, int]]] = {}
+    for line in (VECTORS / "replay-notes.txt").read_text().splitlines():
+        match = re.match(r"stops \S*?([^/\s]+) (\d+) (?:resume (\d+))?", line)
+        if match:
+            end = int(match[3]) if match[3] else sys.maxsize
+            found.setdefault(match[1], []).append((int(match[2]), end))
+    return found
+
+
+STOPS = stops()
+
+
+def added(step: list[str], words: list[str]) -> bool:
+    """Whether the runner put this step before the one of the line."""
+    if step[0] in IMPLIED:
+        return words[0] != IMPLIED[step[0]]
+    if step[0] != "frame" or words[0] != "frame-exchange":
+        return False
+    return step[1] != "".join(words[1 : words.index("=>")]).upper()
+
+
 def plan_name(vector: Path) -> str:
     return "-".join(vector.relative_to(VECTORS).with_suffix("").parts) + ".plan"
 
@@ -256,8 +286,12 @@ def block_lines(vector: Path, plan: Path) -> list[tuple[int, int]]:
         if header and words[0].endswith(":"):
             continue
         header = False
-        # The runner scans by itself when a command comes before any scan.
-        if steps[len(line_of)][0] == "scan" and words[0] != "scan":
+        # The replay notes leave these lines out.
+        if any(first <= number < end for first, end in STOPS.get(vector.name, [])):
+            continue
+        # The runner scans and opens the block layer by itself where a recording does not,
+        # and injects what the notes or the recorded answer say about the random.
+        while added(steps[len(line_of)], words):
             line_of.append(number)
         line_of.append(number)
     if len(line_of) != len(steps):

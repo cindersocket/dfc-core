@@ -52,4 +52,8 @@ size_t vector_reader_implied_random(
     size_t reply_length,
     uint8_t* random);
 
+// What the recorded rounds of the next proximity check show of the card's random, if that is
+// not all of it. Call before the command that prepares the check.
+void vector_reader_expect_rounds(const uint8_t* octets, size_t length);
+
 VectorReaderTotals vector_reader_totals(void);
