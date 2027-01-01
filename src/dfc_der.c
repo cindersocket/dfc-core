@@ -721,7 +721,9 @@ static bool model_key_slice_is_valid(const DfcCredential* c, const DfcApplicatio
 }
 
 static bool model_pools_are_valid(const DfcCredential* c) {
-    if(c->key_pool_used > DFC_KEY_POOL_SIZE || c->file_pool_used > DFC_FILE_POOL_SIZE
+    const size_t num_apps = c->num_apps;
+    if(num_apps > DFC_MAX_APPS || c->key_pool_used > DFC_KEY_POOL_SIZE ||
+       c->file_pool_used > DFC_FILE_POOL_SIZE
 #if DFC_ENABLE_KEY_SETS
        || c->key_set_metadata_pool_used > DFC_KEY_SET_METADATA_POOL_SIZE
 #endif
@@ -730,7 +732,7 @@ static bool model_pools_are_valid(const DfcCredential* c) {
     }
     if(!model_key_slice_is_valid(c, NULL)) return false;
     size_t key_total = c->picc_key_pool_len;
-    for(size_t i = 0; i < c->num_apps; i++) {
+    for(size_t i = 0; i < num_apps; i++) {
         const DfcApplication* app = &c->apps[i];
         if(!model_key_slice_is_valid(c, app)) return false;
         if(key_total > SIZE_MAX - app->key_pool_len) return false;
@@ -751,7 +753,7 @@ static bool model_pools_are_valid(const DfcCredential* c) {
 
 #if DFC_ENABLE_KEY_SETS
     size_t metadata_total = 0;
-    for(size_t i = 0; i < c->num_apps; i++) {
+    for(size_t i = 0; i < num_apps; i++) {
         const DfcApplication* app = &c->apps[i];
         if(app->num_key_sets < DFC_KEY_SET_MINIMUM_COUNT) {
             if(app->key_set_metadata_offset != DFC_KEY_SET_METADATA_POOL_NONE ||
