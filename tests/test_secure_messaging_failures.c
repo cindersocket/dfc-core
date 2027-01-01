@@ -383,7 +383,7 @@ static void fault_link_open(
     app->has_auth_commands = true;
     app->auth_commands = dfc_credential_default_auth_commands(key_type | 1, DfcGenerationEv1);
     munit_assert_size(app->key_len, ==, key_len);
-    memcpy(dfc_credential_key(&link->credential, app, 0), key, key_len);
+    munit_assert_true(dfc_credential_set_key(&link->credential, app, 0, key, key_len));
 
     DfcFile* file = dfc_credential_create_file(&link->credential, 0, 1);
     munit_assert_not_null(file);
@@ -2515,7 +2515,7 @@ static MunitResult
     fault_link_authenticate_ev2_dam(&link);
 
     size_t app_count_before = link.credential.num_apps;
-    size_t key_pool_used_before = link.credential.key_pool_used;
+    size_t key_pool_used_before = dfc_credential_key_pool_used(&link.credential);
     bool dirty_before = link.credential.dirty;
     memcpy(key_pool_before, link.credential.key_pool, sizeof(key_pool_before));
     uint16_t counter_before = link.picc->emulator->ev2_command_counter;
@@ -2556,7 +2556,7 @@ static MunitResult
         ==,
         DfcReaderCardError);
     munit_assert_size(link.credential.num_apps, ==, app_count_before);
-    munit_assert_size(link.credential.key_pool_used, ==, key_pool_used_before);
+    munit_assert_size(dfc_credential_key_pool_used(&link.credential), ==, key_pool_used_before);
     munit_assert_memory_equal(sizeof(key_pool_before), link.credential.key_pool, key_pool_before);
     munit_assert_int(link.credential.dirty, ==, dirty_before);
     munit_assert_uint16(link.picc->emulator->ev2_command_counter, ==, counter_before);

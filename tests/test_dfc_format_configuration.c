@@ -353,7 +353,8 @@ static void open_authenticated_picc(Link* link, DfcGeneration generation) {
     link->credential.picc_auth_commands =
         dfc_credential_default_auth_commands(link->credential.picc_key_settings_2, generation);
     munit_assert_true(dfc_credential_keys_resize(&link->credential, NULL, 1, sizeof(AES_KEY_0)));
-    memcpy(dfc_credential_key(&link->credential, NULL, 0), AES_KEY_0, sizeof(AES_KEY_0));
+    munit_assert_true(
+        dfc_credential_set_key(&link->credential, NULL, 0, AES_KEY_0, sizeof(AES_KEY_0)));
     munit_assert_int(
         authenticate(link, DFC_CMD_AUTHENTICATE_AES, 0, AES_KEY_0, sizeof(AES_KEY_0)),
         ==,
@@ -575,7 +576,7 @@ static void
     link.credential.picc_auth_commands = dfc_credential_default_auth_commands(
         link.credential.picc_key_settings_2, link.credential.card.generation);
     munit_assert_true(dfc_credential_keys_resize(&link.credential, NULL, 1, key_len));
-    memcpy(dfc_credential_key(&link.credential, NULL, 0), key, key_len);
+    munit_assert_true(dfc_credential_set_key(&link.credential, NULL, 0, key, key_len));
 
     munit_assert_int(authenticate(&link, cipher, 0, key, key_len), ==, DfcReaderOk);
     munit_assert_uint8(
@@ -617,8 +618,10 @@ static MunitResult
     link.credential.picc_auth_commands = dfc_credential_default_auth_commands(
         link.credential.picc_key_settings_2, link.credential.card.generation);
     munit_assert_true(dfc_credential_keys_resize(&link.credential, NULL, 2, sizeof(AES_KEY_0)));
-    memcpy(dfc_credential_key(&link.credential, NULL, 0), AES_KEY_0, sizeof(AES_KEY_0));
-    memcpy(dfc_credential_key(&link.credential, NULL, 1), AES_KEY_1, sizeof(AES_KEY_1));
+    munit_assert_true(
+        dfc_credential_set_key(&link.credential, NULL, 0, AES_KEY_0, sizeof(AES_KEY_0)));
+    munit_assert_true(
+        dfc_credential_set_key(&link.credential, NULL, 1, AES_KEY_1, sizeof(AES_KEY_1)));
 
     DfcCredential before = link.credential;
     munit_assert_uint8(
@@ -749,7 +752,8 @@ static void open_authenticated_picc_ev2(Link* link) {
             link->credential.picc_key_settings_2, DfcGenerationEv3) |
         DFC_AUTH_COMMAND_EV2_FIRST | DFC_AUTH_COMMAND_EV2_NON_FIRST | DFC_AUTH_COMMAND_ISO7816;
     munit_assert_true(dfc_credential_keys_resize(&link->credential, NULL, 1, sizeof(AES_KEY_0)));
-    memcpy(dfc_credential_key(&link->credential, NULL, 0), AES_KEY_0, sizeof(AES_KEY_0));
+    munit_assert_true(
+        dfc_credential_set_key(&link->credential, NULL, 0, AES_KEY_0, sizeof(AES_KEY_0)));
     munit_assert_int(authenticate_ev2(link, true, 0, AES_KEY_0), ==, DfcReaderOk);
     munit_assert_true(link->session.selected_application_is_picc);
 }
@@ -964,7 +968,7 @@ static MunitResult test_ev1_options(const MunitParameter params[], void* user_da
     munit_assert_not_null(app);
     dfc_credential_apply_default_key(&link.credential, app);
     munit_assert_memory_equal(
-        DFC_AES_KEY_LENGTH, dfc_credential_key(&link.credential, app, 1), key);
+        DFC_AES_KEY_LENGTH, dfc_credential_key_const(&link.credential, app, 1), key);
     munit_assert_uint8(app->key_versions[1], ==, key[DFC_MAX_KEY_LEN]);
 
     munit_assert_uint8(send_configuration(&link, 0x03, DFC_COMM_ENCIPHERED), ==, DFC_STATUS_OK);

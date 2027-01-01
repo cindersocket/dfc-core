@@ -864,10 +864,10 @@ static DfcDerStatus decode_key_sets(DfcCredential* c, DfcApplication* app, DfcTl
             if(!value) return DfcDerMalformed;
             DfcTlvSlice value_body = dfc_tlv_body(value);
             if(value_body.len != required) return DfcDerMalformed;
-            uint8_t* dst = dfc_credential_key_in_set(c, app, index, slot);
             uint8_t* version = dfc_credential_key_version_in_set(c, app, index, slot);
-            if(!dst || !version) return DfcDerCapacity;
-            memcpy(dst, value_body.p, value_body.len);
+            if(!version ||
+               !dfc_credential_set_key_in_set(c, app, index, slot, value_body.p, value_body.len))
+                return DfcDerCapacity;
             if(!dfc_tlv_get_octets(dfc_tlv_find(&kf, KEY_VERSION), 1, version))
                 return DfcDerMalformed;
             slot++;
@@ -1061,9 +1061,8 @@ static DfcDerStatus decode_keys(
         if(!value) return DfcDerMalformed;
         DfcTlvSlice value_body = dfc_tlv_body(value);
         if(value_body.len != key_len) return DfcDerMalformed;
-        uint8_t* dst = dfc_credential_key(credential, app, n);
-        if(!dst) return DfcDerCapacity;
-        memcpy(dst, value_body.p, value_body.len);
+        if(!dfc_credential_set_key(credential, app, n, value_body.p, value_body.len))
+            return DfcDerCapacity;
         if(!dfc_tlv_get_octets(dfc_tlv_find(&f, KEY_VERSION), 1, &versions[n]))
             return DfcDerMalformed;
         n++;

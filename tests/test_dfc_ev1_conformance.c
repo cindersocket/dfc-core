@@ -1204,10 +1204,11 @@ static void assert_sdm_mac_covers_final_rendered_bytes(bool encrypted_range_over
     DfcApplication* app = &credential.apps[0];
     app->key_settings_2 = DFC_KEY_TYPE_AES | 1;
     munit_assert_true(dfc_credential_keys_resize(&credential, app, 1, DFC_AES_KEY_LENGTH));
-    uint8_t* file_read_key = dfc_credential_key(&credential, app, 0);
-    munit_assert_not_null(file_read_key);
+    uint8_t file_read_key[DFC_AES_KEY_LENGTH];
     for(size_t i = 0; i < DFC_AES_KEY_LENGTH; i++)
         file_read_key[i] = (uint8_t)(0x10 + i);
+    munit_assert_true(
+        dfc_credential_set_key(&credential, app, 0, file_read_key, sizeof(file_read_key)));
 
     DfcFile* file = dfc_credential_find_file_in_app(&credential, 0, 1);
     munit_assert_not_null(file);

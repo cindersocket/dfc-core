@@ -17,12 +17,12 @@ typedef uint32_t DfcFilePoolSize;
 #define DFC_FILE_POOL_NONE UINT32_MAX
 #endif
 
-#if DFC_KEY_POOL_SIZE <= UINT16_MAX
-typedef uint16_t DfcKeyPoolSize;
-#define DFC_KEY_POOL_NONE UINT16_MAX
+#if (DFC_KEY_POOL_SIZE / 16u) <= UINT8_MAX
+typedef uint8_t DfcKeyRef;
+#define DFC_KEY_REF_MAX UINT8_MAX
 #else
-typedef uint32_t DfcKeyPoolSize;
-#define DFC_KEY_POOL_NONE UINT32_MAX
+typedef uint16_t DfcKeyRef;
+#define DFC_KEY_REF_MAX UINT16_MAX
 #endif
 
 #if DFC_MAX_FILES <= UINT8_MAX
@@ -214,14 +214,13 @@ static inline void dfc_file_sdm_flag_set(DfcFile* file, DfcSdmFlag flag, bool va
 #endif
 
 typedef struct {
-    DfcKeyPoolSize key_offset;
-    DfcKeyPoolSize key_pool_len;
+    // Interned references into DfcCredential.key_pool for slots 0..num_keys-1.
+    // 0 represents an all-zero factory key (occupying 0 bytes in key_pool);
+    // 1..N index unique non-zero keys in the 16-byte (low) or 24-byte (high)
+    // zone of key_pool. Identical keys share one pool entry via copy-on-write.
+    // Versions stay inline: one octet per slot is not worth pooling.
+    DfcKeyRef key_refs[DFC_MAX_KEYS];
     uint8_t iso_aid_len;
-    // Slice into DfcCredential.key_pool holding num_keys keys, each one stored
-    // key length wide. DFC_KEY_POOL_NONE when nothing is reserved. The slice
-    // length is held rather than recomputed, so a caller that edits key_len in
-    // place cannot make the bookkeeping disagree with the pool. Versions stay
-    // inline: one octet per slot is not worth pooling.
     uint8_t num_keys;
     uint8_t key_len;
     // Most files the application has held while loaded. EV1 and EV3 reuse the slots
@@ -304,10 +303,9 @@ typedef struct {
 typedef struct {
     uint8_t uid_len;
     // PICC keys, slot 0 first. Slot 0 is the master key; later generations
-    // define further slots, so this is a list rather than one key. The material
-    // lives in key_pool, addressed the same way an application's does.
-    DfcKeyPoolSize picc_key_offset;
-    DfcKeyPoolSize picc_key_pool_len;
+    // define further slots, so this is a list rather than one key. Interned
+    // references into key_pool, addressed the same way an application's are.
+    DfcKeyRef picc_key_refs[DFC_MAX_KEYS];
     uint8_t picc_num_keys;
     uint8_t picc_key_len;
     uint8_t picc_ats_len;
@@ -318,7 +316,10 @@ typedef struct {
     uint8_t num_apps;
     DfcFileCount num_files;
     DfcFilePoolSize file_pool_used;
-    DfcKeyPoolSize key_pool_used;
+    // Dual-ended interned key pool counts: 16-byte unique keys grow up from
+    // key_pool[0]; 24-byte unique keys grow down from key_pool[DFC_KEY_POOL_SIZE].
+    DfcKeyRef key_pool_16_count;
+    DfcKeyRef key_pool_24_count;
 
     DfcApplication apps[DFC_MAX_APPS];
     DfcFile files[DFC_MAX_FILES];
@@ -514,19 +515,27 @@ size_t dfc_credential_count_files_in_app(const DfcCredential* credential, size_t
 void dfc_credential_reset_application(DfcApplication* application);
 bool dfc_credential_has_default_key(const DfcCredential* credential);
 // Gives every key of an application the default key and its version.
-void dfc_credential_apply_default_key(DfcCredential* credential, DfcApplication* application);
+// Returns false if the key pool cannot accommodate a new non-zero default key.
+bool dfc_credential_apply_default_key(DfcCredential* credential, DfcApplication* application);
 // Whether a card of this generation can hold the ISO identifier. An EV1 takes the ones
 // that newer cards reserve (measured).
 bool dfc_credential_can_hold_iso_file_id(const DfcCredential* credential, uint16_t value);
-uint8_t* dfc_credential_key(DfcCredential* credential, DfcApplication* application, size_t slot);
 const uint8_t* dfc_credential_key_const(
     const DfcCredential* credential,
     const DfcApplication* application,
     size_t slot);
-// Allocate or resize the record's pool slice to hold `num_keys` keys of
+// Store key material in `slot` via copy-on-write interning. All-zero keys use
+// 0 bytes of key_pool; identical keys share one unique entry. Returns false
+// without modifying the credential if the key pool is full or arguments are invalid.
+bool dfc_credential_set_key(
+    DfcCredential* credential,
+    DfcApplication* application,
+    size_t slot,
+    const uint8_t* key,
+    size_t key_len);
+// Allocate or resize the record's key list to hold `num_keys` keys of
 // `key_len` (zero-filled). Records num_keys and key_len on the target on
-// success. Returns false if the pool is exhausted or num_keys exceeds
-// DFC_MAX_KEYS.
+// success. Returns false if num_keys exceeds DFC_MAX_KEYS or key_len is invalid.
 bool dfc_credential_keys_resize(
     DfcCredential* credential,
     DfcApplication* application,
@@ -540,16 +549,18 @@ bool dfc_credential_key_sets_resize(
     size_t num_keys,
     size_t active_key_len,
     size_t max_key_size);
-uint8_t* dfc_credential_key_in_set(
-    DfcCredential* credential,
-    DfcApplication* application,
-    size_t key_set_number,
-    size_t slot);
 const uint8_t* dfc_credential_key_in_set_const(
     const DfcCredential* credential,
     const DfcApplication* application,
     size_t key_set_number,
     size_t slot);
+bool dfc_credential_set_key_in_set(
+    DfcCredential* credential,
+    DfcApplication* application,
+    size_t key_set_number,
+    size_t slot,
+    const uint8_t* key,
+    size_t key_len);
 // Metadata pointers are invalidated when an application's key sets are resized
 // or released, or when another application's metadata is compacted.
 uint8_t* dfc_credential_key_version_in_set(
@@ -593,6 +604,7 @@ bool dfc_credential_roll_key_set(
     size_t key_set_number);
 #endif
 void dfc_credential_keys_release(DfcCredential* credential, DfcApplication* application);
+size_t dfc_credential_key_pool_used(const DfcCredential* credential);
 size_t dfc_credential_key_pool_free(const DfcCredential* credential);
 
 // Shared-pool helpers for standard/backup data files.

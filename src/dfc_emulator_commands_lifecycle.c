@@ -1558,8 +1558,15 @@ static void create_application(
     app->auth_commands =
         dfc_credential_default_auth_commands(key_settings_2, credential->card.generation) |
         (DFC_ENABLE_ISO7816_AUTH ? DFC_AUTH_COMMAND_ISO7816 : 0);
-    if(dfc_credential_has_default_key(credential))
-        dfc_credential_apply_default_key(credential, app);
+    if(dfc_credential_has_default_key(credential) &&
+       !dfc_credential_apply_default_key(credential, app)) {
+        if(replacement_index == SIZE_MAX) {
+            size_t app_index = dfc_credential_application_index(credential, app);
+            dfc_credential_delete_application_at(credential, app_index);
+        }
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
+        return;
+    }
     app->delete_with_app_master = delete_with_app_master;
 #if DFC_ENABLE_APPLICATION_CAPABILITY_DATA
     app->has_capability_data = has_application_capabilities;

@@ -142,10 +142,15 @@ static bool
             p, DfcTextCapacity, 0, "%s: %u keys do not fit", key, (unsigned)count);
     }
     for(size_t i = 0; i < count; i++) {
-        uint8_t* dst = dfc_credential_key(credential_of(p), app, i);
-        if(!dst) return dfc_text_fail_class(p, DfcTextCapacity, 0, "%s: no room for keys", prefix);
+        uint8_t key_buf[DFC_MAX_KEY_LEN] = {0};
         snprintf(key, sizeof(key), "%s Key %02X", prefix, (unsigned)i);
-        if(!dfc_text_req_hex(p, key, dst, want)) return false;
+        bool ok = dfc_text_req_hex(p, key, key_buf, want);
+        if(ok && !dfc_credential_set_key(credential_of(p), app, i, key_buf, want)) {
+            dfc_secure_wipe(key_buf, sizeof(key_buf));
+            return dfc_text_fail_class(p, DfcTextCapacity, 0, "%s: no room for keys", prefix);
+        }
+        dfc_secure_wipe(key_buf, sizeof(key_buf));
+        if(!ok) return false;
         snprintf(key, sizeof(key), "%s Key %02X Version", prefix, (unsigned)i);
         if(!dfc_text_req_hex(p, key, &versions[i], 1)) return false;
     }
@@ -574,14 +579,22 @@ static bool parse_key_sets(DfcTextReader* p, const char* prefix, DfcApplication*
         snprintf(key, sizeof(key), "%s Key Count", name);
         if(!dfc_text_req_uint(p, key, 0, key_count, &set_keys)) return false;
         for(size_t slot = 0; slot < set_keys; slot++) {
-            uint8_t* value = dfc_credential_key_in_set(credential_of(p), app, set, slot);
             uint8_t* version = dfc_credential_key_version_in_set(credential_of(p), app, set, slot);
-            if(!value || !version) {
+            if(!version) {
                 return dfc_text_fail_class(
                     p, DfcTextCapacity, 0, "%s: key does not fit this build", name);
             }
+            uint8_t key_buf[DFC_MAX_KEY_LEN] = {0};
             snprintf(key, sizeof(key), "%s Key %02X", name, (unsigned)slot);
-            if(!dfc_text_req_hex(p, key, value, dfc_text_required)) return false;
+            bool ok = dfc_text_req_hex(p, key, key_buf, dfc_text_required);
+            if(ok && !dfc_credential_set_key_in_set(
+                         credential_of(p), app, set, slot, key_buf, dfc_text_required)) {
+                dfc_secure_wipe(key_buf, sizeof(key_buf));
+                return dfc_text_fail_class(
+                    p, DfcTextCapacity, 0, "%s: key does not fit this build", name);
+            }
+            dfc_secure_wipe(key_buf, sizeof(key_buf));
+            if(!ok) return false;
             snprintf(key, sizeof(key), "%s Key %02X Version", name, (unsigned)slot);
             if(!dfc_text_req_hex(p, key, version, 1)) return false;
         }

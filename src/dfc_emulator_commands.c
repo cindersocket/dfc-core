@@ -105,7 +105,7 @@ const uint8_t* dfc_emulator_command_auth_key(
         }
         if(key_len == 0 || key_len > factory_cap) return NULL;
         *out_key_len = key_len;
-        const uint8_t* key = dfc_credential_key(emulator->credential, auth_app, key_slot);
+        const uint8_t* key = dfc_credential_key_const(emulator->credential, auth_app, key_slot);
         if(key) return key;
         memset(factory, 0, key_len);
         return factory;
@@ -1249,8 +1249,11 @@ static void handle_create_delegated_application_continuation(
     const uint8_t* initial_key = initial_key_data + DFC_DELEGATED_RANDOM_PREFIX_LENGTH;
     uint8_t initial_version = initial_key_data[DFC_DELEGATED_ENCRYPTED_KEY_LENGTH - 1];
     for(size_t key_number = 0; key_number < app->num_keys; key_number++) {
-        uint8_t* key = dfc_credential_key(emulator->credential, app, key_number);
-        if(key) memcpy(key, initial_key, app->key_len);
+        if(!dfc_credential_set_key(
+               emulator->credential, app, key_number, initial_key, app->key_len)) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
+            goto cleanup;
+        }
         app->key_versions[key_number] = initial_version;
     }
     app->delegated = true;

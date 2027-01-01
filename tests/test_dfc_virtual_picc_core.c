@@ -775,7 +775,9 @@ static MunitResult test_iso_command_aborts_ev2_first_and_non_first(
         credential.picc_key_settings_2 = DFC_KEY_TYPE_AES | 1;
         credential.picc_has_auth_commands = false;
         munit_assert_true(dfc_credential_keys_resize(&credential, NULL, 1, DFC_AES_KEY_LENGTH));
-        memset(dfc_credential_key(&credential, NULL, 0), 0x11, DFC_AES_KEY_LENGTH);
+        uint8_t aes_key[DFC_AES_KEY_LENGTH];
+        memset(aes_key, 0x11, sizeof(aes_key));
+        munit_assert_true(dfc_credential_set_key(&credential, NULL, 0, aes_key, sizeof(aes_key)));
 
         DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
         munit_assert_not_null(session);
@@ -2708,7 +2710,7 @@ static void load_factory_d40_credential(DfcCredential* credential) {
          0x20},
     };
     for(size_t i = 0; i < 4; i++) {
-        memcpy(dfc_credential_key(credential, app, i), keys[i], app->key_len);
+        munit_assert_true(dfc_credential_set_key(credential, app, i, keys[i], app->key_len));
     }
 
     DfcFile* file = dfc_credential_create_file(credential, 0, 0x0F);

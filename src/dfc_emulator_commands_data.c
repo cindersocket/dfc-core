@@ -135,15 +135,15 @@ static DfcSdmRenderStatus render_sdm_read(DfcEmulator* emulator, DfcFile* file, 
        counter > file->state.data.sdm.counter_limit)
         goto cleanup;
     DfcApplication* app = dfc_emulator_current_app(emulator);
-    uint8_t* file_read_key = NULL;
+    const uint8_t* file_read_key = NULL;
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEncryptedFile) ||
        (dfc_file_sdm_flag_is_set(file, DfcSdmFlagMacInputOffset) &&
         dfc_file_sdm_flag_is_set(file, DfcSdmFlagMacOffset))) {
         uint8_t file_read_key_number =
             (uint8_t)((file->state.data.sdm.access_rights >> DFC_SDM_FILE_READ_SHIFT) &
                       DFC_SDM_ACCESS_MASK);
-        file_read_key = app ? dfc_credential_key(emulator->credential, app, file_read_key_number) :
-                              NULL;
+        file_read_key =
+            app ? dfc_credential_key_const(emulator->credential, app, file_read_key_number) : NULL;
         if(!file_read_key) goto cleanup;
     }
     if(dfc_file_sdm_flag_is_set(file, DfcSdmFlagUidOffset)) {
@@ -176,8 +176,8 @@ static DfcSdmRenderStatus render_sdm_read(DfcEmulator* emulator, DfcFile* file, 
             picc_clear[3 + picc_uid_len] = (uint8_t)(counter >> 16);
         }
         uint8_t meta_key_number = (uint8_t)(file->state.data.sdm.access_rights >> 12);
-        uint8_t* meta_key = app ? dfc_credential_key(emulator->credential, app, meta_key_number) :
-                                  NULL;
+        const uint8_t* meta_key =
+            app ? dfc_credential_key_const(emulator->credential, app, meta_key_number) : NULL;
         if(!meta_key) goto cleanup;
         if(!dfc_worker_aes_cbc_encrypt(
                meta_key, DFC_AES_KEY_LENGTH, picc_iv, clear_len, picc_clear, picc_encrypted))

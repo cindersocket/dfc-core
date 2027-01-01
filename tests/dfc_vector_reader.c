@@ -671,7 +671,7 @@ static bool follow_iso_login(DfcEmulator* emulator, const uint8_t* wire, size_t 
         return false;
     const uint8_t algorithm = wire[2], reference = wire[3];
     DfcApplication* application = dfc_emulator_current_app(emulator);
-    const uint8_t* key = dfc_credential_key(
+    const uint8_t* key = dfc_credential_key_const(
         emulator->credential, application, reference & DFC_ISO7816_AUTH_KEY_NUMBER_MASK);
     // With algorithm 00 the card goes by the application's kind of key.
     const bool context = algorithm == DFC_ISO7816_AUTH_ALGORITHM_CONTEXT && application;

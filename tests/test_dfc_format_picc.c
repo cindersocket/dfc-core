@@ -148,7 +148,7 @@ static MunitResult
     authenticate_legacy(&fixture, 0, zero_key);
     uint8_t settings_1 = fixture.credential.picc_key_settings_1;
     uint8_t settings_2 = fixture.credential.picc_key_settings_2;
-    size_t key_len = fixture.credential.picc_key_pool_len;
+    size_t key_len = dfc_credential_stored_key_length(fixture.credential.picc_key_len);
     uint8_t keys[DFC_MAX_KEY_LEN];
     munit_assert_size(key_len, <=, sizeof(keys));
     memcpy(keys, dfc_credential_key_const(&fixture.credential, NULL, 0), key_len);
@@ -164,7 +164,8 @@ static MunitResult
     }
     munit_assert_uint8(fixture.credential.picc_key_settings_1, ==, settings_1);
     munit_assert_uint8(fixture.credential.picc_key_settings_2, ==, settings_2);
-    munit_assert_size(fixture.credential.picc_key_pool_len, ==, key_len);
+    munit_assert_size(
+        dfc_credential_stored_key_length(fixture.credential.picc_key_len), ==, key_len);
     munit_assert_memory_equal(
         key_len, keys, dfc_credential_key_const(&fixture.credential, NULL, 0));
     munit_assert_true(fixture.credential.dirty);

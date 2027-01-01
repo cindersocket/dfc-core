@@ -188,12 +188,51 @@ static DfcApplication* change_key_target_app(DfcEmulator* emulator, uint8_t enco
                NULL;
 }
 
-static uint8_t* change_key_target(DfcEmulator* emulator, uint8_t encoded_key_no) {
+static const uint8_t* change_key_target(DfcEmulator* emulator, uint8_t encoded_key_no) {
     uint8_t key_no = encoded_key_no & 0x3Fu;
     DfcApplication* app = change_key_target_app(emulator, encoded_key_no);
     return emulator->selected_application == DfcEmulatorSelectedApplicationApp ?
-               dfc_credential_key(emulator->credential, app, key_no) :
+               dfc_credential_key_const(emulator->credential, app, key_no) :
                emulator_key(emulator, key_no);
+}
+
+static bool change_key_store(
+    DfcEmulator* emulator,
+    uint8_t encoded_key_no,
+    const uint8_t* new_key,
+    size_t new_key_len) {
+    uint8_t key_no = encoded_key_no & 0x3Fu;
+    bool in_app = emulator->selected_application == DfcEmulatorSelectedApplicationApp;
+    DfcApplication* app = in_app ? change_key_target_app(emulator, encoded_key_no) : NULL;
+    if(in_app && !app) return false;
+    return dfc_credential_set_key(
+        emulator->credential, app, in_app ? key_no : 0, new_key, new_key_len);
+}
+
+static bool change_picc_master_key_atomic(
+    DfcEmulator* emulator,
+    const uint8_t* new_key,
+    size_t new_key_len) {
+    DfcCredential* credential = emulator->credential;
+    size_t current_len = emulator_key_len(emulator);
+    if(new_key_len == current_len)
+        return dfc_credential_set_key(credential, NULL, 0, new_key, new_key_len);
+    uint8_t saved_key[DFC_MAX_KEY_LEN] = {0};
+    const uint8_t* prev = dfc_credential_key_const(credential, NULL, 0);
+    if(prev) memcpy(saved_key, prev, current_len);
+    size_t num_keys = emulator_num_keys(emulator);
+    if(!dfc_credential_keys_resize(credential, NULL, num_keys, new_key_len)) {
+        dfc_secure_wipe(saved_key, sizeof(saved_key));
+        return false;
+    }
+    if(!dfc_credential_set_key(credential, NULL, 0, new_key, new_key_len)) {
+        (void)dfc_credential_keys_resize(credential, NULL, num_keys, current_len);
+        (void)dfc_credential_set_key(credential, NULL, 0, saved_key, current_len);
+        dfc_secure_wipe(saved_key, sizeof(saved_key));
+        return false;
+    }
+    dfc_secure_wipe(saved_key, sizeof(saved_key));
+    return true;
 }
 
 static uint8_t* change_key_target_version(DfcEmulator* emulator, uint8_t encoded_key_no) {
@@ -315,7 +354,7 @@ static void dfc_emulator_command_change_key_d40(
         key_len = requested_len;
     }
     if(emulator->credential->card.generation == DfcGenerationEv1) {
-        size_t needed = (key_len + 4 + 7) / 8 * 8;
+        size_t needed = (key_len + 11u) & ~(size_t)7u;
         uint8_t status = ev1_change_key_length_status(encrypted_len, needed, key_len);
         if(status != DFC_STATUS_OK) {
             dfc_bytebuf_append_byte(tx_buffer, status);
@@ -326,33 +365,30 @@ static void dfc_emulator_command_change_key_d40(
     // (hardware_genuine_ev1_2k_picc_master_key.vec).
     const bool with_version = picc_master && requested_type == DFC_KEY_TYPE_AES;
     const size_t covered_len = key_len + (with_version ? 1 : 0);
-    uint8_t clear[DFC_MAX_KEY_LEN + 8];
-    if((encrypted_len % 8) != 0 || encrypted_len < covered_len + 2 ||
-       encrypted_len > sizeof(clear)) {
+    struct {
+        uint8_t clear[DFC_MAX_KEY_LEN + 8];
+        uint8_t new_key[DFC_MAX_KEY_LEN];
+    } s = {0};
+    if((encrypted_len & 7u) != 0 || encrypted_len < covered_len + 2 ||
+       encrypted_len > sizeof(s.clear)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
 
-    memset(clear, 0, sizeof(clear));
+    uint8_t status = DFC_STATUS_INTEGRITY_ERROR;
     if(!d40_receive_plain(
            emulator->secure_messaging->session_key,
            emulator->secure_messaging->session_key_len,
            encrypted,
            encrypted_len,
-           clear)) {
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-        return;
+           s.clear)) {
+        goto cleanup;
     }
 
-    uint16_t expected_crc = crc16_iso14443(clear, covered_len);
+    uint16_t expected_crc = crc16_iso14443(s.clear, covered_len);
     uint16_t actual_crc =
-        (uint16_t)((uint16_t)clear[covered_len] | ((uint16_t)clear[covered_len + 1] << 8));
-    if(expected_crc != actual_crc) {
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-        return;
-    }
+        (uint16_t)((uint16_t)s.clear[covered_len] | ((uint16_t)s.clear[covered_len + 1] << 8));
+    if(expected_crc != actual_crc) goto cleanup;
 
     bool different = key_no != (emulator->auth_key_no & 0x3Fu) ||
                      change_key_targets_secondary_app(emulator, encoded_key_no) !=
@@ -360,76 +396,55 @@ static void dfc_emulator_command_change_key_d40(
     if(different) {
         size_t crc2_offset = key_len + 2;
         if(encrypted_len < key_len + 4) {
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
-            return;
+            status = DFC_STATUS_LENGTH_ERROR;
+            goto cleanup;
         }
-
-        uint8_t new_key[DFC_MAX_KEY_LEN] = {0};
-        uint8_t* old_key = change_key_target(emulator, encoded_key_no);
+        const uint8_t* old_key = change_key_target(emulator, encoded_key_no);
         if(!old_key) {
-            dfc_secure_wipe(new_key, sizeof(new_key));
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_NO_SUCH_KEY);
-            return;
+            status = DFC_STATUS_NO_SUCH_KEY;
+            goto cleanup;
         }
         for(size_t i = 0; i < key_len; i++) {
-            new_key[i] = clear[i] ^ old_key[i];
+            s.new_key[i] = s.clear[i] ^ old_key[i];
         }
-
-        uint16_t expected_new_crc = crc16_iso14443(new_key, key_len);
+        uint16_t expected_new_crc = crc16_iso14443(s.new_key, key_len);
         uint16_t actual_new_crc =
-            (uint16_t)((uint16_t)clear[crc2_offset] | ((uint16_t)clear[crc2_offset + 1] << 8));
-        if(expected_new_crc != actual_new_crc) {
-            dfc_secure_wipe(new_key, sizeof(new_key));
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-            return;
+            (uint16_t)((uint16_t)s.clear[crc2_offset] | ((uint16_t)s.clear[crc2_offset + 1] << 8));
+        if(expected_new_crc != actual_new_crc ||
+           !change_key_d40_padding_valid(s.clear, key_len + 4, encrypted_len)) {
+            goto cleanup;
         }
-        if(!change_key_d40_padding_valid(clear, key_len + 4, encrypted_len)) {
-            dfc_secure_wipe(new_key, sizeof(new_key));
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-            return;
+        if(!change_key_store(emulator, encoded_key_no, s.new_key, key_len)) {
+            status = DFC_STATUS_OUT_OF_EEPROM;
+            goto cleanup;
         }
-
-        memcpy(old_key, new_key, key_len);
         uint8_t* version = change_key_target_version(emulator, encoded_key_no);
-        if(version) *version = des_key_version(new_key);
+        if(version) *version = des_key_version(s.new_key);
         mark_key_change_dirty(emulator);
-        dfc_secure_wipe(new_key, sizeof(new_key));
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
-        return;
+        status = DFC_STATUS_OK;
+        goto cleanup;
     }
 
-    if(!change_key_d40_padding_valid(clear, covered_len + 2, encrypted_len)) {
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-        return;
+    if(!change_key_d40_padding_valid(s.clear, covered_len + 2, encrypted_len)) goto cleanup;
+    if(!change_key_target(emulator, encoded_key_no)) {
+        status = DFC_STATUS_NO_SUCH_KEY;
+        goto cleanup;
     }
-
-    if(picc_master && key_len != change_key_target_length(emulator, encoded_key_no) &&
-       !dfc_credential_keys_resize(
-           emulator->credential, NULL, emulator_num_keys(emulator), key_len)) {
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
-        return;
-    }
-    uint8_t* target = change_key_target(emulator, encoded_key_no);
-    if(!target) {
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_NO_SUCH_KEY);
-        return;
+    if(picc_master ? !change_picc_master_key_atomic(emulator, s.clear, key_len) :
+                     !change_key_store(emulator, encoded_key_no, s.clear, key_len)) {
+        status = DFC_STATUS_OUT_OF_EEPROM;
+        goto cleanup;
     }
     dfc_emulator_retire_authentication(emulator);
-    memcpy(target, clear, key_len);
     uint8_t* version = change_key_target_version(emulator, encoded_key_no);
-    if(version) *version = with_version ? clear[key_len] : des_key_version(clear);
+    if(version) *version = with_version ? s.clear[key_len] : des_key_version(s.clear);
     if(picc_master) commit_picc_master_key_type(emulator, requested_type);
     mark_key_change_dirty(emulator);
-    dfc_secure_wipe(clear, sizeof(clear));
-    dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
+    status = DFC_STATUS_OK;
+
+cleanup:
+    dfc_secure_wipe(&s, sizeof(s));
+    dfc_bytebuf_append_byte(tx_buffer, status);
 }
 
 static void dfc_emulator_command_change_key_ev1(
@@ -471,155 +486,106 @@ static void dfc_emulator_command_change_key_ev1(
     size_t content = key_len + version_len + 4 + (different ? 4 : 0);
 
     if(emulator->credential->card.generation == DfcGenerationEv1) {
-        size_t needed = (content + block - 1) / block * block;
+        size_t needed = (content + block - 1u) & ~(block - 1u);
         uint8_t status = ev1_change_key_length_status(encrypted_len, needed, key_len);
         if(status != DFC_STATUS_OK) {
             dfc_bytebuf_append_byte(tx_buffer, status);
             return;
         }
     }
-    uint8_t clear[48] = {0};
-    if(encrypted_len < content || encrypted_len > sizeof(clear) || (encrypted_len % block) != 0) {
+    struct {
+        uint8_t clear[48];
+        uint8_t candidate_iv[sizeof(sm->iv)];
+        uint8_t crc_input[2 + DFC_MAX_KEY_LEN + 1];
+        uint8_t new_key[DFC_MAX_KEY_LEN];
+    } s = {0};
+    if(encrypted_len < content || encrypted_len > sizeof(s.clear) ||
+       (encrypted_len & (block - 1u)) != 0) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
 
-    memset(clear, 0, sizeof(clear));
-    uint8_t candidate_iv[sizeof(sm->iv)];
-    memcpy(candidate_iv, sm->iv, sizeof(candidate_iv));
+    uint8_t status = DFC_STATUS_INTEGRITY_ERROR;
+    memcpy(s.candidate_iv, sm->iv, sizeof(s.candidate_iv));
     // Decrypt with the current session IV; CBC mutates IV to the last CT block,
     // which is the EV1 next-IV for ChangeKey (encrypted-plain command).
-    bool decrypted = dfc_cipher_cbc(
-        dfc_cipher_for_authentication(sm->cipher),
-        false,
-        sm->session_key,
-        sm->session_key_len,
-        candidate_iv,
-        encrypted,
-        clear,
-        encrypted_len);
-    if(!decrypted) {
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_secure_wipe(candidate_iv, sizeof(candidate_iv));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-        return;
+    if(!dfc_cipher_cbc(
+           dfc_cipher_for_authentication(sm->cipher),
+           false,
+           sm->session_key,
+           sm->session_key_len,
+           s.candidate_iv,
+           encrypted,
+           s.clear,
+           encrypted_len)) {
+        goto cleanup;
     }
 
     size_t cursor = key_len;
-    uint8_t new_version = 0;
-    if(aes_key) {
-        new_version = clear[cursor++];
-    }
+    uint8_t new_version = aes_key ? s.clear[cursor++] : 0;
 
-    uint8_t crc_input[2 + DFC_MAX_KEY_LEN + 1];
-    crc_input[0] = DFC_CMD_CHANGE_KEY;
-    crc_input[1] = encoded_key_no;
-    memcpy(crc_input + 2, clear, cursor);
-    uint32_t expected_crc = crc32_dfc(crc_input, 2 + cursor);
-    uint32_t actual_crc = (uint32_t)clear[cursor] | ((uint32_t)clear[cursor + 1] << 8) |
-                          ((uint32_t)clear[cursor + 2] << 16) |
-                          ((uint32_t)clear[cursor + 3] << 24);
-    if(expected_crc != actual_crc) {
-        dfc_secure_wipe(crc_input, sizeof(crc_input));
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_secure_wipe(candidate_iv, sizeof(candidate_iv));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-        return;
-    }
+    s.crc_input[0] = DFC_CMD_CHANGE_KEY;
+    s.crc_input[1] = encoded_key_no;
+    memcpy(s.crc_input + 2, s.clear, cursor);
+    uint32_t expected_crc = crc32_dfc(s.crc_input, 2 + cursor);
+    uint32_t actual_crc = (uint32_t)s.clear[cursor] | ((uint32_t)s.clear[cursor + 1] << 8) |
+                          ((uint32_t)s.clear[cursor + 2] << 16) |
+                          ((uint32_t)s.clear[cursor + 3] << 24);
+    if(expected_crc != actual_crc) goto cleanup;
     cursor += 4;
 
-    uint8_t new_key[DFC_MAX_KEY_LEN];
-    uint8_t* old_key = change_key_target(emulator, encoded_key_no);
+    const uint8_t* old_key = change_key_target(emulator, encoded_key_no);
     if(!old_key) {
-        dfc_secure_wipe(new_key, sizeof(new_key));
-        dfc_secure_wipe(crc_input, sizeof(crc_input));
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_secure_wipe(candidate_iv, sizeof(candidate_iv));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_NO_SUCH_KEY);
-        return;
+        status = DFC_STATUS_NO_SUCH_KEY;
+        goto cleanup;
     }
     if(different) {
         if(key_len != current_key_len) {
-            dfc_secure_wipe(new_key, sizeof(new_key));
-            dfc_secure_wipe(crc_input, sizeof(crc_input));
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_secure_wipe(candidate_iv, sizeof(candidate_iv));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-            return;
+            status = DFC_STATUS_PARAMETER_ERROR;
+            goto cleanup;
         }
         for(size_t i = 0; i < key_len; i++) {
-            new_key[i] = clear[i] ^ old_key[i];
+            s.new_key[i] = s.clear[i] ^ old_key[i];
         }
-        uint32_t expected_new_crc = crc32_dfc(new_key, key_len);
-        uint32_t actual_new_crc = (uint32_t)clear[cursor] | ((uint32_t)clear[cursor + 1] << 8) |
-                                  ((uint32_t)clear[cursor + 2] << 16) |
-                                  ((uint32_t)clear[cursor + 3] << 24);
-        if(expected_new_crc != actual_new_crc) {
-            dfc_secure_wipe(new_key, sizeof(new_key));
-            dfc_secure_wipe(crc_input, sizeof(crc_input));
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_secure_wipe(candidate_iv, sizeof(candidate_iv));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-            return;
-        }
+        uint32_t expected_new_crc = crc32_dfc(s.new_key, key_len);
+        uint32_t actual_new_crc =
+            (uint32_t)s.clear[cursor] | ((uint32_t)s.clear[cursor + 1] << 8) |
+            ((uint32_t)s.clear[cursor + 2] << 16) | ((uint32_t)s.clear[cursor + 3] << 24);
+        if(expected_new_crc != actual_new_crc) goto cleanup;
         cursor += 4;
     } else {
-        memcpy(new_key, clear, key_len);
+        memcpy(s.new_key, s.clear, key_len);
     }
 
     for(size_t i = cursor; i < encrypted_len; i++) {
-        if(clear[i] != 0x00) {
-            dfc_secure_wipe(new_key, sizeof(new_key));
-            dfc_secure_wipe(crc_input, sizeof(crc_input));
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_secure_wipe(candidate_iv, sizeof(candidate_iv));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-            return;
-        }
+        if(s.clear[i] != 0x00) goto cleanup;
     }
 
-    if(picc_master_type_change && key_len != current_key_len &&
-       !dfc_credential_keys_resize(
-           emulator->credential, NULL, emulator_num_keys(emulator), key_len)) {
-        dfc_secure_wipe(new_key, sizeof(new_key));
-        dfc_secure_wipe(crc_input, sizeof(crc_input));
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_secure_wipe(candidate_iv, sizeof(candidate_iv));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_MEMORY_ERROR);
-        return;
+    if(!change_key_target(emulator, encoded_key_no)) {
+        status = DFC_STATUS_MEMORY_ERROR;
+        goto cleanup;
     }
-    old_key = change_key_target(emulator, encoded_key_no);
-    if(!old_key) {
-        dfc_secure_wipe(new_key, sizeof(new_key));
-        dfc_secure_wipe(crc_input, sizeof(crc_input));
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_secure_wipe(candidate_iv, sizeof(candidate_iv));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_MEMORY_ERROR);
-        return;
+    if(picc_master_type_change ? !change_picc_master_key_atomic(emulator, s.new_key, key_len) :
+                                 !change_key_store(emulator, encoded_key_no, s.new_key, key_len)) {
+        status = DFC_STATUS_MEMORY_ERROR;
+        goto cleanup;
     }
 
     if(different) {
-        memcpy(sm->iv, candidate_iv, sizeof(sm->iv));
+        memcpy(sm->iv, s.candidate_iv, sizeof(sm->iv));
     } else {
         dfc_emulator_retire_authentication(emulator);
     }
-    dfc_secure_wipe(candidate_iv, sizeof(candidate_iv));
-    memcpy(old_key, new_key, key_len);
-    if(aes_key) {
-        uint8_t* version = change_key_target_version(emulator, encoded_key_no);
-        if(version) *version = new_version;
-    } else {
-        uint8_t* version = change_key_target_version(emulator, encoded_key_no);
-        if(version) *version = des_key_version(new_key);
-    }
+    uint8_t* version = change_key_target_version(emulator, encoded_key_no);
+    if(version) *version = aes_key ? new_version : des_key_version(s.new_key);
     if(picc_master_type_change) commit_picc_master_key_type(emulator, requested_type);
     mark_key_change_dirty(emulator);
-    dfc_secure_wipe(new_key, sizeof(new_key));
-    dfc_secure_wipe(crc_input, sizeof(crc_input));
-    dfc_secure_wipe(clear, sizeof(clear));
+    status = DFC_STATUS_OK;
 
-    dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
-    if(different) {
+cleanup:
+    dfc_secure_wipe(&s, sizeof(s));
+    dfc_bytebuf_append_byte(tx_buffer, status);
+    if(status == DFC_STATUS_OK && different) {
         // Keep session; response CMAC uses IV left from CBC (last cryptogram block).
         dfc_emulator_command_apply_ev1_response_secure_messaging(
             emulator, DFC_CMD_CHANGE_KEY, tx_buffer);
@@ -702,11 +668,15 @@ static void handle_change_key_ev2_standard(
 
     const uint8_t* encrypted = apdu + 2;
     size_t encrypted_len = apdu_len - 2;
-    uint8_t clear[2 * DFC_AES_KEY_LENGTH];
-    if(encrypted_len != sizeof(clear)) {
+    struct {
+        uint8_t clear[2 * DFC_AES_KEY_LENGTH];
+        uint8_t new_key[DFC_MAX_KEY_LEN];
+    } s = {0};
+    if(encrypted_len != sizeof(s.clear)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
+    uint8_t status = DFC_STATUS_INTEGRITY_ERROR;
     size_t clear_len = 0;
     if(!dfc_ev2_decrypt_data(
            emulator->ev2_session_encryption_key,
@@ -715,12 +685,10 @@ static void handle_change_key_ev2_standard(
            emulator->ev2_transaction_identifier,
            encrypted,
            encrypted_len,
-           clear,
+           s.clear,
            &clear_len,
            false)) {
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-        return;
+        goto cleanup;
     }
 
     bool picc_master = emulator->selected_application == DfcEmulatorSelectedApplicationPicc &&
@@ -731,9 +699,8 @@ static void handle_change_key_ev2_standard(
                                emulator->credential->picc_key_settings_2 & DFC_KEY_TYPE_MASK;
     uint8_t requested_type = picc_master ? encoded_key_no & DFC_KEY_TYPE_MASK : current_type;
     if(picc_master && requested_type == DFC_KEY_TYPE_MASK) {
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-        return;
+        status = DFC_STATUS_PARAMETER_ERROR;
+        goto cleanup;
     }
     size_t key_len =
         picc_master ?
@@ -747,73 +714,61 @@ static void handle_change_key_ev2_standard(
     bool different = key_no != emulator->ev2_authenticated_key_no;
     size_t expected_len = key_len + version_len + (different ? 4 : 0);
     if(clear_len != expected_len) {
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
-        return;
+        status = DFC_STATUS_LENGTH_ERROR;
+        goto cleanup;
     }
 
-    uint8_t new_version = aes_key ? clear[key_len] : 0;
-    uint8_t new_key[DFC_MAX_KEY_LEN] = {0};
-    uint8_t* old_key = card_key ? card_key : emulator_key(emulator, key_no);
+    uint8_t new_version = aes_key ? s.clear[key_len] : 0;
+    const uint8_t* old_key = card_key ? card_key : emulator_key(emulator, key_no);
     if(!old_key) {
-        dfc_secure_wipe(new_key, sizeof(new_key));
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_NO_SUCH_KEY);
-        return;
+        status = DFC_STATUS_NO_SUCH_KEY;
+        goto cleanup;
     }
     if(different) {
         for(size_t i = 0; i < key_len; i++) {
-            new_key[i] = clear[i] ^ old_key[i];
+            s.new_key[i] = s.clear[i] ^ old_key[i];
         }
         size_t crc_offset = key_len + version_len;
-        uint32_t expected_new_crc = crc32_dfc(new_key, key_len);
+        uint32_t expected_new_crc = crc32_dfc(s.new_key, key_len);
         uint32_t actual_new_crc =
-            (uint32_t)clear[crc_offset] | ((uint32_t)clear[crc_offset + 1] << 8) |
-            ((uint32_t)clear[crc_offset + 2] << 16) | ((uint32_t)clear[crc_offset + 3] << 24);
-        if(expected_new_crc != actual_new_crc) {
-            dfc_secure_wipe(new_key, sizeof(new_key));
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-            return;
-        }
+            (uint32_t)s.clear[crc_offset] | ((uint32_t)s.clear[crc_offset + 1] << 8) |
+            ((uint32_t)s.clear[crc_offset + 2] << 16) | ((uint32_t)s.clear[crc_offset + 3] << 24);
+        if(expected_new_crc != actual_new_crc) goto cleanup;
     } else {
-        memcpy(new_key, clear, key_len);
+        memcpy(s.new_key, s.clear, key_len);
     }
 
-    if(picc_master &&
-       !dfc_credential_keys_resize(
-           emulator->credential, NULL, emulator->credential->picc_num_keys, key_len)) {
-        dfc_secure_wipe(new_key, sizeof(new_key));
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
-        return;
-    }
     if(card_key) {
-        (void)dfc_credential_set_card_key(emulator->credential, key_no, new_key, new_version);
+        (void)dfc_credential_set_card_key(emulator->credential, key_no, s.new_key, new_version);
     } else {
-        old_key = emulator_key(emulator, key_no);
-        if(!old_key) {
-            dfc_secure_wipe(new_key, sizeof(new_key));
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
-            return;
+        bool stored_ok = picc_master ?
+                             change_picc_master_key_atomic(emulator, s.new_key, key_len) :
+                             dfc_credential_set_key(
+                                 emulator->credential,
+                                 emulator_current_app(emulator),
+                                 emulator_current_app(emulator) ? key_no : 0,
+                                 s.new_key,
+                                 key_len);
+        if(!stored_ok) {
+            status = DFC_STATUS_OUT_OF_EEPROM;
+            goto cleanup;
         }
-        memcpy(old_key, new_key, key_len);
         if(picc_master) commit_picc_master_key_type(emulator, requested_type);
-        if(!aes_key) new_version = des_key_version(new_key);
+        if(!aes_key) new_version = des_key_version(s.new_key);
         *emulator_key_version(emulator, key_no) = new_version;
     }
     dfc_credential_mark_dirty(emulator->credential);
-    dfc_secure_wipe(new_key, sizeof(new_key));
-    dfc_secure_wipe(clear, sizeof(clear));
-
-    dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
+    status = DFC_STATUS_OK;
     if(!different) {
         // Changing the authenticated key terminates the session; plain response.
         dfc_emulator_reset_session(emulator);
         emulator->ev2_response_plain = true;
     }
     // A different key keeps the session; the envelope MACs the response.
+
+cleanup:
+    dfc_secure_wipe(&s, sizeof(s));
+    dfc_bytebuf_append_byte(tx_buffer, status);
 }
 #endif // DFC_ENABLE_EV2_SECURE_MESSAGING
 
@@ -1108,21 +1063,28 @@ void dfc_emulator_command_initialize_key_set(
     size_t source_length = dfc_key_set_type_length(*active_type);
     size_t target_length = dfc_key_set_type_length(target_type);
     size_t copy_length = source_length < target_length ? source_length : target_length;
+    uint8_t copied[DFC_MAX_KEY_LEN] = {0};
     for(size_t slot = 0; slot < app->num_keys; slot++) {
-        uint8_t* target =
-            dfc_credential_key_in_set(emulator->credential, app, key_set_number, slot);
         const uint8_t* source =
             dfc_credential_key_in_set_const(emulator->credential, app, 0, slot);
         uint8_t* target_version =
             dfc_credential_key_version_in_set(emulator->credential, app, key_set_number, slot);
-        if(!target || !source || !target_version) {
+        if(!source || !target_version) {
+            dfc_secure_wipe(copied, sizeof(copied));
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
             return;
         }
-        memset(target, 0, storage_length);
-        memcpy(target, source, copy_length);
+        memset(copied, 0, sizeof(copied));
+        memcpy(copied, source, copy_length);
+        if(!dfc_credential_set_key_in_set(
+               emulator->credential, app, key_set_number, slot, copied, storage_length)) {
+            dfc_secure_wipe(copied, sizeof(copied));
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
+            return;
+        }
         *target_version = app->key_versions[slot];
     }
+    dfc_secure_wipe(copied, sizeof(copied));
     *target_set_type = target_type;
     *target_set_version = DFC_KEY_SET_INITIAL_VERSION;
     if(!dfc_credential_key_set_set_initialized(emulator->credential, app, key_set_number, true)) {
@@ -1298,8 +1260,8 @@ void dfc_emulator_command_change_key_ev2(
         return;
     }
 
-    uint8_t* stored_key =
-        dfc_credential_key_in_set(emulator->credential, app, key_set_number, key_number);
+    const uint8_t* stored_key =
+        dfc_credential_key_in_set_const(emulator->credential, app, key_set_number, key_number);
     uint8_t* stored_version =
         dfc_credential_key_version_in_set(emulator->credential, app, key_set_number, key_number);
     if(!stored_key || !stored_version) {
@@ -1324,8 +1286,13 @@ void dfc_emulator_command_change_key_ev2(
         }
     }
 
+    if(!dfc_credential_set_key_in_set(
+           emulator->credential, app, key_set_number, key_number, new_key, sizeof(new_key))) {
+        dfc_secure_wipe(new_key, sizeof(new_key));
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
+        return;
+    }
     if(changes_authenticated_key) dfc_emulator_retire_authentication(emulator);
-    memcpy(stored_key, new_key, sizeof(new_key));
     *stored_version = clear_key[DFC_AES_KEY_LENGTH];
     mark_key_change_dirty(emulator);
     dfc_secure_wipe(new_key, sizeof(new_key));
@@ -1449,7 +1416,7 @@ static void set_default_key(
         const uint8_t cipher = emulator->secure_messaging->cipher;
         const size_t block = dfc_block_size_for_cipher(cipher);
         const size_t content = DFC_DEFAULT_KEY_LENGTH + dfc_secure_messaging_crc_length(cipher);
-        const size_t needed = (content + block - 1) / block * block;
+        const size_t needed = (content + block - 1u) & ~(block - 1u);
         const size_t wrapped_len = buffer_len - DFC_SET_CONFIGURATION_DATA_OFFSET;
         if(wrapped_len != needed) {
             dfc_bytebuf_append_byte(
@@ -1524,54 +1491,64 @@ void dfc_emulator_command_set_configuration(
     uint8_t option = buffer_len > DFC_SET_CONFIGURATION_OPTION_OFFSET ?
                          buffer[DFC_SET_CONFIGURATION_OPTION_OFFSET] :
                          0;
+    if(option == DFC_CONFIGURATION_DEFAULT_KEY) {
+        set_default_key(emulator, buffer, buffer_len, tx_buffer);
+        return;
+    }
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(option == DFC_CONFIGURATION_DF_NAME) {
+        set_df_name(emulator, buffer, buffer_len, tx_buffer);
+        return;
+    }
+#endif
+    uint8_t clear[32] = {0};
+    uint8_t status = DFC_STATUS_PARAMETER_ERROR;
     if(option == DFC_CONFIGURATION_CARD_OR_APPLICATION) {
         if(!dfc_emulator_command_is_authenticated_as_master(emulator)) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
-            return;
+            status = DFC_STATUS_AUTHENTICATION_ERR;
+            goto cleanup;
         }
-        uint8_t clear[DFC_SM_MAX_CIPHER_BLOCK_SIZE] = {0};
         const uint8_t* configuration_data = NULL;
         size_t clear_len = open_configuration(
-            emulator, buffer, buffer_len, 1, clear, sizeof(clear), &configuration_data);
+            emulator,
+            buffer,
+            buffer_len,
+            1,
+            clear,
+            DFC_SM_MAX_CIPHER_BLOCK_SIZE,
+            &configuration_data);
         if(clear_len == SIZE_MAX) {
-            dfc_secure_wipe(clear, sizeof(clear));
             dfc_emulator_reset_session(emulator);
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-            return;
+            status = DFC_STATUS_INTEGRITY_ERROR;
+            goto cleanup;
         }
         if(clear_len != 1) {
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
-            return;
+            status = DFC_STATUS_LENGTH_ERROR;
+            goto cleanup;
         }
         uint8_t configuration = configuration_data[0];
-        dfc_secure_wipe(clear, sizeof(clear));
         if(emulator->selected_application == DfcEmulatorSelectedApplicationPicc) {
-            uint8_t reserved = emulator->credential->card.generation == DfcGenerationEv1 ?
-                                   DFC_CONFIGURATION_EV1_PICC_RESERVED_MASK :
-                                   DFC_CONFIGURATION_PICC_RESERVED_MASK;
-            if((configuration & reserved) != 0 ||
+            if((configuration & DFC_CONFIGURATION_PICC_RESERVED_MASK) != 0 ||
                ((configuration & DFC_CONFIGURATION_LEGACY_RANDOM_ID) != 0 &&
                 (emulator->credential->card.generation != DfcGenerationEv3 ||
                  (configuration & DFC_CONFIGURATION_RANDOM_ID) == 0))) {
-                dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-                return;
+                goto cleanup;
             }
             if((configuration & DFC_CONFIGURATION_PROXIMITY_MANDATORY) != 0) {
 #if !(DFC_ENABLE_PROXIMITY_CHECK && DFC_ENABLE_VIRTUAL_CARD)
-                dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
-                return;
+                status = DFC_STATUS_PERMISSION_DENIED;
+                goto cleanup;
 #endif
             }
             if((configuration & DFC_CONFIGURATION_AUTHENTICATION_MANDATORY) != 0) {
 #if DFC_ENABLE_VIRTUAL_CARD
                 if(!emulator->credential->virtual_card_configured) {
-                    dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
-                    return;
+                    status = DFC_STATUS_PERMISSION_DENIED;
+                    goto cleanup;
                 }
 #else
-                dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
-                return;
+                status = DFC_STATUS_PERMISSION_DENIED;
+                goto cleanup;
 #endif
             }
             bool changed = false;
@@ -1602,115 +1579,64 @@ void dfc_emulator_command_set_configuration(
             }
 #endif
             if(changed) dfc_credential_mark_dirty(emulator->credential);
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
-            return;
+            status = DFC_STATUS_OK;
+            goto cleanup;
         }
-        if(emulator->selected_application != DfcEmulatorSelectedApplicationApp) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
-            return;
-        }
+        status = DFC_STATUS_PERMISSION_DENIED;
+        if(emulator->selected_application != DfcEmulatorSelectedApplicationApp) goto cleanup;
         DfcApplication* app = dfc_emulator_current_app(emulator);
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
         // Whatever is asked for (hardware_physical_ev3_8k_pm3_config_scope_aes.vec).
-        if(!app || !app->delegated) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
-            return;
-        }
+        if(!app || !app->delegated) goto cleanup;
         if((configuration & DFC_CONFIGURATION_APPLICATION_RESERVED_MASK) != 0) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-            return;
+            status = DFC_STATUS_PARAMETER_ERROR;
+            goto cleanup;
         }
         if((configuration & DFC_CONFIGURATION_DISABLE_FORMAT) != 0) {
             app->delegated_format_disabled = true;
             dfc_credential_mark_dirty(emulator->credential);
         }
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
+        status = DFC_STATUS_OK;
 #else
         DFC_UNUSED(app);
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
 #endif
-        return;
+        goto cleanup;
     }
-    if(option == DFC_CONFIGURATION_DEFAULT_KEY) {
-        set_default_key(emulator, buffer, buffer_len, tx_buffer);
-        return;
-    }
-    // Option 0x02: set the user ATS (what the card answers to RATS). The EV1 card
-    // capture hardware_physical_ev1_8k_user_ats_boundaries.vec accepts nonempty
-    // values through 20 bytes without validating the internal length byte.
+    // Option 0x02: set the user ATS (what the card answers to RATS).
     if(option == DFC_CONFIGURATION_USER_ATS) {
-        if(!dfc_emulator_command_is_authenticated_as_master(emulator)) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
-            return;
+        if(!dfc_emulator_command_is_authenticated_as_master(emulator) ||
+           emulator->selected_application != DfcEmulatorSelectedApplicationPicc) {
+            status = DFC_STATUS_AUTHENTICATION_ERR;
+            goto cleanup;
         }
-        if(emulator->selected_application != DfcEmulatorSelectedApplicationPicc) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
-            return;
-        }
-        uint8_t clear[32] = {0};
         const uint8_t* ats_data = NULL;
         size_t clear_len = open_configuration(
             emulator, buffer, buffer_len, SIZE_MAX, clear, sizeof(clear), &ats_data);
         if(clear_len == SIZE_MAX) {
-            dfc_secure_wipe(clear, sizeof(clear));
             dfc_emulator_reset_session(emulator);
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-            return;
+            status = DFC_STATUS_INTEGRITY_ERROR;
+            goto cleanup;
         }
-        if(clear_len == 0) {
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(
-                tx_buffer,
-                emulator->credential->card.generation == DfcGenerationEv1 ?
-                    DFC_STATUS_PARAMETER_ERROR :
-                    DFC_STATUS_LENGTH_ERROR);
-            return;
-        }
-        if(clear_len > DFC_PICC_ATS_MAX) {
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(
-                tx_buffer,
-                emulator->credential->card.generation == DfcGenerationEv1 ?
-                    DFC_STATUS_PARAMETER_ERROR :
-                    DFC_STATUS_LENGTH_ERROR);
-            return;
+        if(clear_len == 0 || clear_len > DFC_PICC_ATS_MAX) {
+            status = DFC_STATUS_LENGTH_ERROR;
+            goto cleanup;
         }
         size_t ats_len = ats_data[0]; // DESFire ATS length byte includes itself
-        if((emulator->credential->card.generation == DfcGenerationEv1 && ats_len == 0) ||
-           (emulator->credential->card.generation != DfcGenerationEv1 &&
-            (clear_len < 2 || ats_len != clear_len || (ats_data[1] & 0x0Fu) > 8))) {
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-            return;
-        }
-        if(ats_len <= clear_len) {
-            memcpy(emulator->credential->picc_ats, ats_data, ats_len);
-            emulator->credential->picc_ats_len = (uint8_t)ats_len;
-            dfc_credential_mark_dirty(emulator->credential);
-        }
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
-        return;
+        if(clear_len < 2 || ats_len != clear_len || (ats_data[1] & 0x0Fu) > 8) goto cleanup;
+        memcpy(emulator->credential->picc_ats, ats_data, ats_len);
+        emulator->credential->picc_ats_len = (uint8_t)ats_len;
+        dfc_credential_mark_dirty(emulator->credential);
+        status = DFC_STATUS_OK;
+        goto cleanup;
     }
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     // Option 0x04: Secure Messaging Configuration (NXP Cmd.SetConfiguration,
-    // supported from DESFire EV2). The multi-application enrollment terminal issues this under
-    // an EV2 session, once the card is personalised to EV2/AES, to disable the
-    // legacy D40/EV1 secure-messaging families. The decrypted payload observed on
-    // a live multi-application reader is `00 03` = reserved lead byte then the disable bitmask
-    // (bit0 D40, bit1 EV1, bit2 EV2 chained write; 0x03 = disable D40 + EV1). It
-    // is stored in picc_sm_disable, which already gates
-    // dfc_emulator_accepts_auth_cipher and round-trips through both codecs; the
-    // valid-bit mask mirrors dfc_der.c's PICC SM-disable validation. Without this
-    // case the option falls through to PARAMETER_ERROR and finalize_native_command
-    // tears down the EV2 session, aborting enrollment. Verified against a live
-    // capture (clr[4] 5C 04 00 03) and reproduced in the host closed-loop test.
+    // supported from DESFire EV2).
     if(option == DFC_CONFIGURATION_SECURE_MESSAGING) {
         if(!dfc_emulator_command_is_authenticated_as_master(emulator)) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
-            return;
+            status = DFC_STATUS_AUTHENTICATION_ERR;
+            goto cleanup;
         }
-        uint8_t clear[32] = {0};
         const uint8_t* sm_data = NULL;
         size_t scratch_len = 0;
         size_t clear_len = dfc_emulator_command_unwrap_write_payload(
@@ -1725,23 +1651,18 @@ void dfc_emulator_command_set_configuration(
             &sm_data,
             &scratch_len);
         if(clear_len == SIZE_MAX) {
-            dfc_secure_wipe(clear, sizeof(clear));
             dfc_emulator_reset_session(emulator);
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-            return;
+            status = DFC_STATUS_INTEGRITY_ERROR;
+            goto cleanup;
         }
         if(clear_len != 2) {
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
-            return;
+            status = DFC_STATUS_LENGTH_ERROR;
+            goto cleanup;
         }
         uint8_t reserved = sm_data[0];
         uint8_t mask = sm_data[1];
-        if(reserved != 0x00 || (mask & (uint8_t)(UINT8_MAX ^ DFC_SM_DISABLE_VALID_MASK)) != 0) {
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-            return;
-        }
+        if(reserved != 0x00 || (mask & (uint8_t)(UINT8_MAX ^ DFC_SM_DISABLE_VALID_MASK)) != 0)
+            goto cleanup;
         DfcApplication* app = dfc_emulator_current_app(emulator);
         uint8_t key_settings_2 = app ? app->key_settings_2 :
                                        emulator->credential->picc_key_settings_2;
@@ -1755,9 +1676,8 @@ void dfc_emulator_command_set_configuration(
             (key_type == DFC_KEY_TYPE_DES_2K3DES && master_key_len == DFC_AES_KEY_LENGTH);
         if((d40_and_ev1_disabled && key_type != DFC_KEY_TYPE_AES) ||
            (ev1_disabled && !supports_ev1_disable)) {
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
-            return;
+            status = DFC_STATUS_PERMISSION_DENIED;
+            goto cleanup;
         }
         uint8_t* stored_mask = app ? &app->sm_disable : &emulator->credential->picc_sm_disable;
         bool* has_stored_mask = app ? &app->has_sm_disable :
@@ -1768,24 +1688,17 @@ void dfc_emulator_command_set_configuration(
             *has_stored_mask = true;
             dfc_credential_mark_dirty(emulator->credential);
         }
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
-        return;
+        status = DFC_STATUS_OK;
+        goto cleanup;
     }
-    // Option 0x03 stores user-defined SAK1 and SAK2. The emulated 7-byte-UID
-    // card answers with SAK2, with the UID-complete bit cleared.
-    // Option 0x0C stores a user-defined little-endian ATQA. Its cascade bits
-    // are forced to match the configured UID length.
+    // Option 0x03 stores user-defined SAK1 and SAK2.
+    // Option 0x0C stores a user-defined little-endian ATQA.
     if(option == 0x03 || option == 0x0C) {
-        if(emulator->selected_application != DfcEmulatorSelectedApplicationPicc) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
-            return;
+        if(emulator->selected_application != DfcEmulatorSelectedApplicationPicc ||
+           !dfc_emulator_command_is_authenticated_as_master(emulator)) {
+            status = DFC_STATUS_AUTHENTICATION_ERR;
+            goto cleanup;
         }
-        if(!dfc_emulator_command_is_authenticated_as_master(emulator)) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
-            return;
-        }
-        uint8_t clear[32] = {0};
         const uint8_t* data = NULL;
         size_t scratch_len = 0;
         size_t clear_len = dfc_emulator_command_unwrap_write_payload(
@@ -1800,29 +1713,22 @@ void dfc_emulator_command_set_configuration(
             &data,
             &scratch_len);
         if(clear_len == SIZE_MAX) {
-            dfc_secure_wipe(clear, sizeof(clear));
             dfc_emulator_reset_session(emulator);
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-            return;
+            status = DFC_STATUS_INTEGRITY_ERROR;
+            goto cleanup;
         }
         // An EV2 has no option 0x0C (hardware_physical_ev2_4k_activation_options.vec).
-        if(option == 0x0C && emulator->credential->card.generation == DfcGenerationEv2) {
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-            return;
-        }
+        if(option == 0x0C && emulator->credential->card.generation == DfcGenerationEv2)
+            goto cleanup;
         if(clear_len > 2) {
             const bool ev2_session = emulator->ev2_session_active;
-            dfc_secure_wipe(clear, sizeof(clear));
             dfc_emulator_reset_session(emulator);
-            dfc_bytebuf_append_byte(
-                tx_buffer, ev2_session ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_INTEGRITY_ERROR);
-            return;
+            status = ev2_session ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_INTEGRITY_ERROR;
+            goto cleanup;
         }
         if(clear_len == 0 || (clear_len == 1 && emulator->ev2_session_active)) {
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
-            return;
+            status = DFC_STATUS_LENGTH_ERROR;
+            goto cleanup;
         }
         if(option == 0x03) {
             emulator->credential->picc_sak =
@@ -1837,59 +1743,49 @@ void dfc_emulator_command_set_configuration(
             emulator->credential->picc_has_atqa = true;
         }
         dfc_credential_mark_dirty(emulator->credential);
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
-        return;
-    }
-#endif
-#if DFC_ENABLE_EV2_SECURE_MESSAGING
-    if(option == DFC_CONFIGURATION_DF_NAME) {
-        set_df_name(emulator, buffer, buffer_len, tx_buffer);
-        return;
+        status = DFC_STATUS_OK;
+        goto cleanup;
     }
 #endif
 #if DFC_ENABLE_TRANSACTION_TIMER
-    if(option != DFC_CONFIGURATION_APPLICATION_CAPABILITIES) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-        return;
+    if(option == DFC_CONFIGURATION_APPLICATION_CAPABILITIES) {
+        if(!emulator->ev2_session_active ||
+           emulator->ev2_authenticated_key_no != DFC_MASTER_KEY_NUMBER) {
+            status = DFC_STATUS_AUTHENTICATION_ERR;
+            goto cleanup;
+        }
+        // At the card level the length does not matter
+        // (hardware_physical_ev3_8k_activation_options.vec).
+        DfcApplication* app = dfc_emulator_current_app(emulator);
+        if(!app) {
+            status = DFC_STATUS_AUTHENTICATION_ERR;
+            goto cleanup;
+        }
+        if(buffer_len != DFC_SET_CONFIGURATION_CAPABILITY_COMMAND_LENGTH) {
+            status = DFC_STATUS_LENGTH_ERROR;
+            goto cleanup;
+        }
+        if(!app->has_capability_data) {
+            status = DFC_STATUS_PERMISSION_DENIED;
+            goto cleanup;
+        }
+        // The card refused timer FF (hardware_physical_ev3_8k_session_timer.vec).
+        if(buffer[DFC_SET_CONFIGURATION_DATA_OFFSET + DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] >
+           DFC_TRANSACTION_TIMER_LONG)
+            goto cleanup;
+        memcpy(
+            app->capability_data,
+            buffer + DFC_SET_CONFIGURATION_DATA_OFFSET,
+            DFC_APPLICATION_CAPABILITY_DATA_LENGTH);
+        app->has_capability_data = true;
+        dfc_credential_mark_dirty(emulator->credential);
+        status = DFC_STATUS_OK;
     }
-    if(!emulator->ev2_session_active ||
-       emulator->ev2_authenticated_key_no != DFC_MASTER_KEY_NUMBER) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
-        return;
-    }
-    // At the card level the length does not matter
-    // (hardware_physical_ev3_8k_activation_options.vec).
-    DfcApplication* app = dfc_emulator_current_app(emulator);
-    if(!app) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
-        return;
-    }
-    if(buffer_len != DFC_SET_CONFIGURATION_CAPABILITY_COMMAND_LENGTH) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
-        return;
-    }
-    if(!app->has_capability_data) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
-        return;
-    }
-    // The card refused timer FF (hardware_physical_ev3_8k_session_timer.vec). The values
-    // that name a time end at 3.
-    if(buffer[DFC_SET_CONFIGURATION_DATA_OFFSET + DFC_TRANSACTION_TIMER_CAPABILITY_OFFSET] >
-       DFC_TRANSACTION_TIMER_LONG) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-        return;
-    }
-    memcpy(
-        app->capability_data,
-        buffer + DFC_SET_CONFIGURATION_DATA_OFFSET,
-        DFC_APPLICATION_CAPABILITY_DATA_LENGTH);
-    app->has_capability_data = true;
-    dfc_credential_mark_dirty(emulator->credential);
-    dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
-#else
-    dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
 #endif
+
+cleanup:
+    dfc_secure_wipe(clear, sizeof(clear));
+    dfc_bytebuf_append_byte(tx_buffer, status);
 }
 
 #endif // DFC_ENABLE_DESFIRE_EMULATOR

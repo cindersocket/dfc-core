@@ -611,7 +611,8 @@ static MunitResult test_walk(const MunitParameter params[], void* data) {
             c->picc_has_auth_commands = true;
             c->picc_auth_commands = DFC_AUTH_COMMAND_AES | DFC_AUTH_COMMAND_EV2_FIRST;
             munit_assert_true(dfc_credential_keys_resize(c, NULL, 1, DFC_AES_KEY_LENGTH));
-            memset(dfc_credential_key(c, NULL, 0), 0, DFC_AES_KEY_LENGTH);
+            const uint8_t zero16[DFC_AES_KEY_LENGTH] = {0};
+            munit_assert_true(dfc_credential_set_key(c, NULL, 0, zero16, sizeof(zero16)));
 #if DFC_ENABLE_PROXIMITY_CHECK
             c->picc_has_proximity_key = true;
             memcpy(c->picc_proximity_key, NEW_KEY, sizeof(c->picc_proximity_key));

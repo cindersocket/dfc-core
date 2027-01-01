@@ -417,7 +417,7 @@ static bool iso_auth_key(
                              dfc_credential_picc_auth_commands(credential);
     uint8_t disabled = dfc_emulator_effective_sm_disable(emulator);
     if(!(commands & DFC_AUTH_COMMAND_ISO7816) || (disabled & DFC_SM_DISABLE_EV1)) return false;
-    const uint8_t* key = dfc_credential_key(credential, app, key_no);
+    const uint8_t* key = dfc_credential_key_const(credential, app, key_no);
     if(key)
         memcpy(emulator->pending_authentication.iso_auth_key, key, key_len);
     else

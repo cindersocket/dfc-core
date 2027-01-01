@@ -897,9 +897,7 @@ int32_t dfc_ffi_credential_set_key(
         }
 #endif
         if(slot >= num_keys || key->len != key_len) return DFC_FFI_INVALID_ARGUMENT;
-        uint8_t* dst = dfc_credential_key(c, app, slot);
-        if(!dst) return DfcDerCapacity;
-        memcpy(dst, key->value, key_len);
+        if(!dfc_credential_set_key(c, app, slot, key->value, key_len)) return DfcDerCapacity;
         if(app) {
             app->key_versions[slot] = key->version;
         } else {
@@ -916,10 +914,9 @@ int32_t dfc_ffi_credential_set_key(
     size_t key_len = dfc_key_set_type_length(*type);
     if(key_len == 0) return DFC_FFI_INVALID_ARGUMENT;
     if(key->len != key_len) return DFC_FFI_INVALID_ARGUMENT;
-    uint8_t* dst = dfc_credential_key_in_set(c, app, key_set, slot);
     uint8_t* version = dfc_credential_key_version_in_set(c, app, key_set, slot);
-    if(!dst || !version) return DfcDerCapacity;
-    memcpy(dst, key->value, key_len);
+    if(!version || !dfc_credential_set_key_in_set(c, app, key_set, slot, key->value, key_len))
+        return DfcDerCapacity;
     *version = key->version;
     return DfcDerOk;
 #else

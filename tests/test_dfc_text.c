@@ -590,9 +590,10 @@ static MunitResult test_mixed_key_set_round_trip(const MunitParameter params[], 
     *dfc_credential_key_set_type(&src, app, 2) = DFC_KEY_SET_TYPE_AES;
     for(size_t set = 0; set < 3; set++) {
         munit_assert_true(dfc_credential_key_set_set_initialized(&src, app, set, true));
-        uint8_t* key = dfc_credential_key_in_set(&src, app, set, 0);
-        munit_assert_not_null(key);
-        memset(key, (int)(0x40 + set), set == 1 ? 24 : 16);
+        uint8_t key[DFC_MAX_KEY_LEN];
+        size_t len_k = set == 1 ? 24 : 16;
+        memset(key, (int)(0x40 + set), len_k);
+        munit_assert_true(dfc_credential_set_key_in_set(&src, app, set, 0, key, len_k));
     }
 
     static char text[DFC_TEXT_MAX_SIZE];

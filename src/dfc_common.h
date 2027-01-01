@@ -408,13 +408,12 @@ uint8_t dfc_key_type_for_set_type(uint8_t type);
 #define DFC_KEY_POOL_SIZE 4096
 #endif
 #if DFC_ENABLE_KEY_SETS
-// A key-set application's metadata is at most 7/32 of the key storage it
-// already reserves (one key, two sets is the worst ratio). Keeping that bound
-// in a separate pool preserves every credential that fits in key_pool without
-// charging every application for sixteen sets.
+// Sparse metadata pool for applications that use multiple key sets: per-set
+// versions, per-set types, initialized bitmask, and extra-set key versions and
+// key references. Sized from DFC_KEY_POOL_SIZE with room for a full 16-set
+// application even when most keys are factory zeros.
 #ifndef DFC_KEY_SET_METADATA_POOL_SIZE
-#define DFC_KEY_SET_METADATA_POOL_SIZE \
-    ((DFC_KEY_POOL_SIZE / 32u) * 7u + (((DFC_KEY_POOL_SIZE % 32u) * 7u + 31u) / 32u))
+#define DFC_KEY_SET_METADATA_POOL_SIZE ((DFC_KEY_POOL_SIZE / 16u) * 5u + 64u)
 #endif
 #define DFC_KEY_SET_METADATA_POOL_NONE UINT16_MAX
 #if DFC_KEY_SET_METADATA_POOL_SIZE >= UINT16_MAX

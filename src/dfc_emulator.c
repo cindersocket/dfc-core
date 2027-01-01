@@ -531,10 +531,10 @@ size_t dfc_emulator_num_keys(DfcEmulator* emulator) {
     return app->num_keys ? app->num_keys : 1;
 }
 
-uint8_t* dfc_emulator_key(DfcEmulator* emulator, uint8_t key_no) {
+const uint8_t* dfc_emulator_key(DfcEmulator* emulator, uint8_t key_no) {
     DfcApplication* app = dfc_emulator_current_app(emulator);
     // dfc_emulator_num_keys reports 1 at PICC level, so only slot 0 is reachable.
-    return dfc_credential_key(emulator->credential, app, app ? key_no : 0);
+    return dfc_credential_key_const(emulator->credential, app, app ? key_no : 0);
 }
 
 uint8_t* dfc_emulator_key_version(DfcEmulator* emulator, uint8_t key_no) {

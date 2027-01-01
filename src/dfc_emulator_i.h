@@ -21,7 +21,7 @@ static inline bool dfc_emulator_native_authentication_active(const DfcEmulator* 
 }
 size_t dfc_emulator_key_len(DfcEmulator* emulator);
 size_t dfc_emulator_num_keys(DfcEmulator* emulator);
-uint8_t* dfc_emulator_key(DfcEmulator* emulator, uint8_t key_no);
+const uint8_t* dfc_emulator_key(DfcEmulator* emulator, uint8_t key_no);
 typedef enum {
     DfcFileAccessRead,
     DfcFileAccessWrite,

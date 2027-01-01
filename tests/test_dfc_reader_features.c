@@ -377,7 +377,8 @@ static MunitResult test_change_key_under_ev2(const MunitParameter params[], void
     link_open(&link, DfcGenerationEv3, DfcReaderFramingIso7816);
     link.credential.picc_key_settings_2 = DFC_KEY_TYPE_AES | 1;
     link.credential.picc_key_len = DFC_AES_KEY_LENGTH;
-    memcpy(dfc_credential_key(&link.credential, NULL, 0), AES_KEY_0, DFC_AES_KEY_LENGTH);
+    munit_assert_true(
+        dfc_credential_set_key(&link.credential, NULL, 0, AES_KEY_0, DFC_AES_KEY_LENGTH));
     link.credential.picc_auth_commands =
         dfc_credential_default_auth_commands(DFC_KEY_TYPE_AES, DfcGenerationEv3);
     munit_assert_int(authenticate_ev2(&link, true, 0, AES_KEY_0), ==, DfcReaderOk);
@@ -495,7 +496,7 @@ static MunitResult test_df_names(const MunitParameter params[], void* data) {
             c->picc_has_auth_commands = true;
             c->picc_auth_commands = DFC_AUTH_COMMAND_AES;
             munit_assert_true(dfc_credential_keys_resize(c, NULL, 1, DFC_AES_KEY_LENGTH));
-            memcpy(dfc_credential_key(c, NULL, 0), AES_KEY_0, DFC_AES_KEY_LENGTH);
+            munit_assert_true(dfc_credential_set_key(c, NULL, 0, AES_KEY_0, DFC_AES_KEY_LENGTH));
             munit_assert_int(
                 authenticate(&link, DFC_CMD_AUTHENTICATE_AES, 0, AES_KEY_0, 16), ==, DfcReaderOk);
         }

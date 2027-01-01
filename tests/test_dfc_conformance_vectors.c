@@ -609,9 +609,8 @@ static void apply_header(DfcCredential* c, const char* key, const char* value) {
         dfc_credential_keys_resize(c, NULL, c->picc_num_keys ? c->picc_num_keys : 1, len);
     } else if(strcmp(key, "picc-key") == 0) {
         n = parse_hex(value, buf, NULL, sizeof(buf));
-        uint8_t* dst = dfc_credential_key(c, NULL, 0);
         size_t room = dfc_credential_stored_key_length(c->picc_key_len);
-        if(n > 0 && dst && (size_t)n <= room) memcpy(dst, buf, (size_t)n);
+        if(n > 0 && (size_t)n <= room) (void)dfc_credential_set_key(c, NULL, 0, buf, (size_t)n);
     } else if(strcmp(key, "picc-auth-mode") == 0) {
         uint8_t cmd = 0;
         if(dfc_authentication_mode_from_string(value, &cmd)) c->picc_auth_command = cmd;

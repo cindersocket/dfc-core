@@ -910,18 +910,6 @@
     },
     {
       "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:key_offset_of",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:set_key_offset",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
-      "file": "dfc_credential.c",
       "function": "test_dfc_roll_key_set_wipe.c:set_num_keys",
       "category": "profile-only",
       "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
@@ -933,28 +921,10 @@
       "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:key_pool_len_of",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:set_key_pool_len",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
       "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:pending_command_data",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:dfc_greatest_common_divisor",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
     },
     {
       "file": "dfc_virtual_picc.c",

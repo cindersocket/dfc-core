@@ -32,7 +32,7 @@ void load_standard_credential(DfcCredential* credential) {
         0xE8,
         0xD9,
         0xFB};
-    memcpy(dfc_credential_key(credential, app, 1), key1, sizeof(key1));
+    (void)dfc_credential_set_key(credential, app, 1, key1, sizeof(key1));
 
     DfcFile* file = dfc_credential_create_file(credential, 0, 0x0F);
     munit_assert_not_null(file);

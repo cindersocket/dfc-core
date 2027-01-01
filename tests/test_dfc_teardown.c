@@ -105,7 +105,7 @@ static void reader_auth_audit_open(
     app->has_auth_commands = true;
     app->auth_commands = DFC_AUTH_COMMAND_ALL;
     munit_assert_size(app->key_len, ==, key_len);
-    memcpy(dfc_credential_key(&audit->credential, app, 0), key, key_len);
+    munit_assert_true(dfc_credential_set_key(&audit->credential, app, 0, key, key_len));
     audit->picc = dfc_virtual_picc_session_alloc(&audit->credential);
     munit_assert_not_null(audit->picc);
     DfcVirtualPiccActivation activation;
