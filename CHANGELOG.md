@@ -2,6 +2,8 @@
 
 ## 2.3.0 (Unreleased)
 
+- Accept a value file with an unused limited credit amount in `dfc_ffi_credential_add_file`.
+  Every debit leaves one, and such a card could not be built again.
 - Let an application load the DESFire `.dfcb` codec and the engine one at a time. The
   Flipper package has a `desfire_codec` and a `desfire_engine` plugin beside `desfire`,
   and `dfc_model_accept` refuses a model from a build with another layout.

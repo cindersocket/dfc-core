@@ -740,8 +740,7 @@ int32_t dfc_ffi_credential_add_file(
             !dfc_transaction_mac_access_rights_are_valid(f->access_rights, key_count) :
             !dfc_access_rights_are_valid(f->access_rights, key_count)) ||
        (f->type == DFC_FILE_TYPE_VALUE &&
-        (f->limited_credit > 3 || f->limited_credit_value < 0 ||
-         ((f->limited_credit & 1) == 0 && f->limited_credit_value != 0)))) {
+        (f->limited_credit > 3 || f->limited_credit_value < 0))) {
         return DfcDerMalformed;
     }
     for(size_t rights = 0; rights < f->additional_access_rights_count; rights++) {

@@ -184,15 +184,17 @@ public sealed class CredentialCodecTests
         Assert.That(decoded.Picc.RandomIdLegacy, Is.True);
     }
 
-    [Test]
-    public void LimitedCreditValue_RoundTripsThroughNativeLayout()
+    // A debit records an amount also in a file that allows no limited credit.
+    [TestCase(0)]
+    [TestCase(1)]
+    public void LimitedCreditValue_RoundTripsThroughNativeLayout(byte options)
     {
         var source = Fixtures.Credential();
         var application = source.Applications[0];
         var files = application.Files.ToArray();
         files[3] = files[3] with
         {
-            Contents = new DfcFileContents.Value(0, 1000, 100, 1, 37),
+            Contents = new DfcFileContents.Value(0, 1000, 100, options, 37),
         };
         source = source with { Applications = [application with { Files = files }, .. source.Applications.Skip(1)] };
 
@@ -204,14 +206,14 @@ public sealed class CredentialCodecTests
     }
 
     [Test]
-    public void LimitedCreditValue_IsRejectedWhenSupportIsDisabled()
+    public void LimitedCreditValue_IsRejectedWhenNegative()
     {
         var source = Fixtures.Credential();
         var application = source.Applications[0];
         var files = application.Files.ToArray();
         files[3] = files[3] with
         {
-            Contents = new DfcFileContents.Value(0, 1000, 100, 0, 37),
+            Contents = new DfcFileContents.Value(0, 1000, 100, 1, -1),
         };
         source = source with { Applications = [application with { Files = files }, .. source.Applications.Skip(1)] };
 
