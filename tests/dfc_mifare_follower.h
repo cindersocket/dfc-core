@@ -16,6 +16,8 @@ typedef struct {
     unsigned finished; // Operations that succeeded
     unsigned refused; // Operations the card refused, by code or by silence
     unsigned puzzled; // Answers the reader could not accept
+    unsigned compared; // Data it returned, all as the card holds or sent it
+    unsigned altered; // Answers that it refused once a bit of them was changed
 } DfcFollowed;
 
 typedef struct {

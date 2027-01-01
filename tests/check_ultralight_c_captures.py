@@ -561,7 +561,14 @@ if __name__ == "__main__":
     }
     captures.EXACT_BITS = {"20261228-37", "20261229-38", "20261229-39", "20261229-40"}
     count = verify_type_a()
-    for batch in ("20261228-28", "20261228-29", "20261228-37", "20261229-38", "20261229-39", "20261229-40"):
+    for batch in (
+        "20261228-28",
+        "20261228-29",
+        "20261228-37",
+        "20261229-38",
+        "20261229-39",
+        "20261229-40",
+    ):
         captures.verify_order(batch)
     verify_full_batch_uids()
     verify_destructive_transitions()

@@ -309,15 +309,108 @@ void dfc_follower_request(const DfcTypeAFrame* request) {
         lose();
 }
 
-static void finish(DfcReaderStatus status) {
+// What the finished operation gives its caller.
+static void compare_data(const DfcTypeAFrame* answer) {
+    if(operation == OperationClassic && classic.command[0] == 0x30) {
+        const uint8_t block = classic.command[1];
+        const DfcMfcConfig* config = &classic_card()->config;
+        // Fudan keeps its extra sector elsewhere, and in a shadow mode the Ultimate Magic
+        // Card shows other data than it was given.
+        if(block >= config->block_count || followed.gen4) return;
+        const uint8_t* held_data = config->memory + block * DFC_MFC_BLOCK_LENGTH;
+        // The card hides the keys of a trailer.
+        const bool trailer = block == dfc_mfc_trailer_of(block);
+        munit_assert_memory_equal(
+            trailer ? 4 : DFC_MFC_BLOCK_LENGTH,
+            classic.data + (trailer ? 6 : 0),
+            held_data + (trailer ? 6 : 0));
+        totals.compared++;
+    } else if(operation == OperationUltralight && ultralight.data) {
+        const size_t sent = answer->bits / 8u;
+        munit_assert_size(ultralight.length, >, 0);
+        munit_assert_size(ultralight.length + 2, <=, sent);
+        munit_assert_memory_equal(ultralight.length, ultralight.data, answer->data);
+        totals.compared++;
+    }
+}
+
+// A code of the card reaches the caller, and so does silence. A Classic in a session
+// enciphers its code.
+static void compare_refusal(const DfcTypeAFrame* answer) {
+    if(operation != OperationUltralight) return;
+    munit_assert_uint8(
+        ultralight.refusal, ==, answer->bits == 4 ? answer->data[0] & 0x0F : DFC_READER_SILENCE);
+}
+
+// Whether something other than the CRC proves an answer: a MAC, or the end of a login.
+static bool answer_is_proven(const DfcTypeAFrame* answer) {
+    if(operation != OperationUltralight || answer->bits < 32) return false;
+#if DFC_ENABLE_MIFARE_ULTRALIGHT_AES
+    if(ultralight.messaging) return true;
+#endif
+    return ultralight.message[0] == 0x1A;
+}
+
+static DfcTypeAFrame alter(const DfcTypeAFrame* answer, bool right_crc, size_t* bit) {
+    static size_t rotation;
+    DfcTypeAFrame altered = *answer;
+    *bit = rotation++ * 7u % (answer->bits - (right_crc ? 16 : 0));
+    const size_t octet = *bit / 8;
+    altered.data[octet] ^= (uint8_t)(1u << (*bit % 8));
+    if(answer->bits >= 8)
+        dfc_type_a_set_parity_bit(&altered, octet, !dfc_type_a_parity_bit(answer, octet));
+    if(right_crc) {
+        uint8_t octets[DFC_TYPE_A_FRAME_MAX];
+        const size_t length = altered.bits / 8u - 2;
+        memcpy(octets, altered.data, length);
+        dfc_type_a_reply(&altered, octets, length, true);
+    }
+    return altered;
+}
+
+// The same answer with one bit changed must not pass for the end of the operation. The
+// parity is put right, and the CRC on request, so that only what is left gives it away.
+static void refuse_altered(const DfcTypeAFrame* answer, bool right_crc) {
+    if(answer->bits == 0) return;
+    const DfcTypeAReader selecting_before = selecting;
+    const DfcMfcReader classic_before = classic;
+    const DfcMfuReader ultralight_before = ultralight;
+    const DfcTypeAFrame next_before = next;
+    size_t bit;
+    const DfcTypeAFrame altered = alter(answer, right_crc, &bit);
+    const DfcReaderStatus status = step(&altered);
+    if(status == DfcReaderOk)
+        munit_errorf(
+            "operation %d %02X accepts %u bits with bit %zu changed",
+            operation,
+            operation == OperationClassic ? classic.command[0] : ultralight.message[0],
+            answer->bits,
+            bit);
+    // What a card draws at random can be anything. Later checks give it away.
+    if(status != DfcReaderPending) totals.altered++;
+    selecting = selecting_before;
+    classic = classic_before;
+    ultralight = ultralight_before;
+    next = next_before;
+}
+
+static DfcReaderStatus take_answer(const DfcTypeAFrame* answer) {
+    refuse_altered(answer, false);
+    if(answer_is_proven(answer)) refuse_altered(answer, true);
+    return step(answer);
+}
+
+static void finish(DfcReaderStatus status, const DfcTypeAFrame* answer) {
     if(status == DfcReaderOk) {
         totals.finished++;
+        compare_data(answer);
         if(operation == OperationSelect) {
             const DfcTypeAIdentity* identity = &selecting.identity;
             munit_assert_size(identity->uid_length, >=, 4);
         }
     } else if(status == DfcReaderCardError) {
         totals.refused++;
+        compare_refusal(answer);
         in_session = false;
     } else {
         totals.puzzled++;
@@ -331,8 +424,15 @@ void dfc_follower_answer(const DfcTypeAFrame* answer) {
 #if DFC_ENABLE_MIFARE_GEN4
     if(operation == OperationSettings) {
         const uint8_t* data;
-        size_t length;
-        finish(dfc_gen4_read_answer(answer, function, &data, &length));
+        size_t length, bit;
+        if(answer->bits >= 24) {
+            // Two octets are all that most functions answer, and only 9000 is a success.
+            const DfcTypeAFrame altered = alter(answer, answer->bits == 32, &bit);
+            munit_assert_int(
+                dfc_gen4_read_answer(&altered, function, &data, &length), !=, DfcReaderOk);
+            totals.altered++;
+        }
+        finish(dfc_gen4_read_answer(answer, function, &data, &length), answer);
         return;
     }
 #endif
@@ -340,9 +440,9 @@ void dfc_follower_answer(const DfcTypeAFrame* answer) {
         // See on copies whether another request follows.
         DfcMfcReader classic_before = classic;
         DfcMfuReader ultralight_before = ultralight;
-        DfcReaderStatus status = step(answer);
+        DfcReaderStatus status = take_answer(answer);
         if(status != DfcReaderPending) {
-            finish(status);
+            finish(status, answer);
             return;
         }
         classic = classic_before;
@@ -351,6 +451,6 @@ void dfc_follower_answer(const DfcTypeAFrame* answer) {
         holding = true;
         return;
     }
-    DfcReaderStatus status = step(answer);
-    if(status != DfcReaderPending) finish(status);
+    DfcReaderStatus status = take_answer(answer);
+    if(status != DfcReaderPending) finish(status, answer);
 }

@@ -2619,6 +2619,9 @@ card c 04C464FAE4B380 4400 00 ignores-unknown refuses-signature full-counter-tak
 page 00 04C4642CFAE4B3802D48000000000000020000100006011011FF000000000000
 page 2A 3000000000000000
 run 20261229-40/0-uid
+except 20261229-40/diagnostic/2-uid 6 the recorder lost the reply
+except 20261229-40/diagnostic/3-sig 6 the recorder lost the reply
+except 20261229-40/diagnostic/10-uid 2 the recorder lost the reply
 run 20261229-40/0-version
 run 20261229-40/0-config
 run 20261229-40/0-fast
@@ -2842,7 +2845,7 @@ run 20261229-40/counter-masked-f1-read
 run 20261229-40/counter-direct-02
 run 20261229-40/counter-direct-02-read
 run 20261229-40/counter-masked-f2
-run 20261229-40/counter-masked-f2-read
+except 20261229-40/counter-masked-f2-read 12 the recorder lost the reply
 run 20261229-40/counter-masked-f2-read-retry1
 run 20261229-40/counter-direct-03
 run 20261229-40/counter-direct-03-read
@@ -3095,7 +3098,7 @@ run 20261229-40/boundary-1e-read
 run 20261229-40/boundary-1e-compat
 run 20261229-40/boundary-1e-after
 run 20261229-40/boundary-1f
-run 20261229-40/boundary-1f-read
+except 20261229-40/boundary-1f-read 12 the recorder lost the reply
 run 20261229-40/boundary-1f-read-retry1
 run 20261229-40/boundary-1f-compat
 run 20261229-40/boundary-1f-after
