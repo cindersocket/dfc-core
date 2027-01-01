@@ -1,0 +1,23 @@
+name: EV2 4K originality read before personalization
+case-id: hardware-physical-ev2-4k-04456e-originality
+origin: physical-card
+source: Proxmark3 ISO-DEP capture 2026-12-29
+capture-batch: ev2-4k-20261229-08
+capture-status: provisional
+feature-version: 7
+replayable: true
+uid: 04456E02861690
+picc-generation: EV2
+picc-storage: 4096
+picc-hardware-version: 04010112001805
+picc-software-version: 04010102011805
+picc-static-signature: 361AA48E0FA8D647F82F9C7EA990DA2FB9C3E38B5741EEA887E0F08E4BF4EA1C31E6DCFB74BA9BA750CB13A8926288349FEF74444808518F
+picc-ats: 067577810280
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+exchange native-apdu 903C0000010000 => 361AA48E0FA8D647F82F9C7EA990DA2FB9C3E38B5741EEA887E0F08E4BF4EA1C31E6DCFB74BA9BA750CB13A8926288349FEF74444808518F9190
+field-off

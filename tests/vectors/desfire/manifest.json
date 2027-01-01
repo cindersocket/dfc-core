@@ -5406,6 +5406,118 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_capacity_cb.vec",
+      "sha256": "f6b3c087dad6b819a61274d8e84efad5eeb05322d0cb6ba6391a039c587dbb9e",
+      "size": 1895,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K adjacent file sizes CB",
+        "case-id": "hardware-physical-ev2-4k-04456e-capacity-cb",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 26
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_capacity_cd.vec",
+      "sha256": "6e7586c98791bc799859329c81e9e237b81ad23cc82c8724cfaea2cea3cd9335",
+      "size": 1735,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K adjacent file sizes CD",
+        "case-id": "hardware-physical-ev2-4k-04456e-capacity-cd",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 22
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_full.vec",
+      "sha256": "3fe66c1df5eb3050d03d5e1ca0e6312c86ee0174efb54ae76733c6ff31d1ba25",
+      "size": 195389,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K allocation, transactions, chaining and NFC text updates",
+        "case-id": "hardware-physical-ev2-4k-04456e-full",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 3007
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_identity.vec",
+      "sha256": "a8d67e086b39c9ed3c91dd92aba27763d73129ccd4be428a947be5f7be134dbe",
+      "size": 830,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K hardware and software version",
+        "case-id": "hardware-physical-ev2-4k-04456e-identity",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 5
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_ndef_limit.vec",
+      "sha256": "81f241fb287ac808f54f121432f11ca2004474350c64a2c4a7669c6804ef0a1a",
+      "size": 20363,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K NFC text publication and end-of-file reads",
+        "case-id": "hardware-physical-ev2-4k-04456e-ndef-limit",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 207
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_originality.vec",
+      "sha256": "48285760c7b30d79e8da40d9383714ecc837109dceb45890b9255b979197fdcc",
+      "size": 823,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K originality read before personalization",
+        "case-id": "hardware-physical-ev2-4k-04456e-originality",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 3
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_paired_empty.vec",
+      "sha256": "c226f1baee97b6818685ab87ea920773b72501b057122cf99d7e376c272bfd21",
+      "size": 1901,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K backup commit with empty record state",
+        "case-id": "hardware-physical-ev2-4k-04456e-paired-empty",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 23
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_paired_one.vec",
+      "sha256": "5f2d13ae2e59f1b9c2fed6db7edab6243684446e80b0f994f159bf8484451635",
+      "size": 2025,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K backup commit with one record state",
+        "case-id": "hardware-physical-ev2-4k-04456e-paired-one",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 25
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev2_4k_activation_options.vec",
       "sha256": "9a83673cd57e1ebb381df0fb0d1f987b3a83b95cc51ab8c8de3ab4ff8ac663d2",
       "size": 1945,
