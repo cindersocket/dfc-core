@@ -65,6 +65,7 @@ Required CI jobs (exact IDs):
 - `unit`
 - `native`
 - `dotnet-macos-arm64`
+- `native-32-bit`
 - `mismatch-native`
 - `dotnet`
 - `java`

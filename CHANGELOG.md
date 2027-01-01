@@ -12,6 +12,8 @@
   a recording leaves out, and where the emulated card is known to differ, is in
   `tests/vectors/desfire/replay-notes.txt`. The bindings replay the recordings of used
   cards too, and the random UID of every activation is compared with the recorded one.
+- Measure coverage with the recordings of used cards as well, and raise the floors. Replay
+  every DESFire recording on a 32-bit build in CI.
 - Check what the MIFARE readers accept: they have to return the data the card holds and
   refuse every recorded answer once a bit of it was changed.
 - Keep the last seven octets of GetVersion (batch and date) with a card, as

@@ -243,8 +243,6 @@ def vector_paths(manifest: Path, origin: str | None) -> list[Path]:
     selected = []
     for item in payload["files"]:
         metadata = item["metadata"]
-        if not metadata["replayable"]:
-            continue
         if origin is not None and metadata["origin"] != origin:
             continue
         selected.append(root / item["path"])
@@ -365,7 +363,13 @@ def run_mode(
     full_capacity_vectors = [path for path in vectors if path not in compile_capacity_vectors]
     if full_capacity_vectors:
         run_logged(
-            [str(runner), *(str(path) for path in full_capacity_vectors)],
+            # The notes let recordings of used cards replay too.
+            [
+                str(runner),
+                "--include-nonreplayable",
+                *("--notes", "vectors/desfire/replay-notes.txt"),
+                *(str(path) for path in full_capacity_vectors),
+            ],
             tests_dir,
             env,
             log,

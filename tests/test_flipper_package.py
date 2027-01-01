@@ -295,7 +295,13 @@ class FlipperPackageTests(unittest.TestCase):
     def test_codec_and_engine_libraries_exchange_a_card(self) -> None:
         plans = sorted(str(path) for path in (ROOT / "tests/replay-plans").glob("*.plan"))
         # Room for every recording, the largest cards included.
-        capacities = {"DFC_MAX_APPS": "254", "DFC_MAX_FILES": "512"}
+        capacities = {
+            "DFC_MAX_APPS": "254",
+            "DFC_MAX_FILES": "512",
+            "DFC_FILE_POOL_SIZE": "65536",
+            "DFC_MAX_FILE_DATA": "8192",
+            "DFC_KEY_POOL_SIZE": "16384",
+        }
         with tempfile.TemporaryDirectory() as temporary:
             work = Path(temporary)
             package = work / "package"
@@ -329,7 +335,7 @@ class FlipperPackageTests(unittest.TestCase):
             replayed = run(codec, engines["engine"], *plans)
             skipped = sum("\nskip " in Path(plan).read_text() for plan in plans)
             self.assertEqual(replayed, len(plans) - skipped)
-            self.assertGreater(replayed, 900)
+            self.assertGreater(replayed, 1300)
             run(codec, engines["loopback"], plans[0])
             run("--refused", codec, engines["smaller"], plans[0])
 

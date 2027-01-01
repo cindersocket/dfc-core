@@ -15,7 +15,7 @@ CORE  := ../src
 PORT  := ../port
 HOST  := ../port/host
 
-CFLAGS  += -std=c11 -Wall -Wextra -I$(CORE) -I$(PORT) -I$(HOST) -Imunit
+CFLAGS  += -std=c11 -Wall -Wextra -Wredundant-decls -I$(CORE) -I$(PORT) -I$(HOST) -Imunit
 WERROR ?= 1
 ifneq ($(filter 1 yes true,$(WERROR)),)
 CFLAGS += -Werror
@@ -392,7 +392,9 @@ $(CONFORMANCE_RUNNER): test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)
 # checking and the physical 4 KB boundary captures.
 $(CONFORMANCE_COVERAGE_RUNNER): test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)
 	$(CC) $(CFLAGS) -DDFC_BUILD_PROFILE=DFC_PROFILE_FULL_EV3 \
-		-DDFC_MAX_APPS=254 -DDFC_MAX_FILES=512 -o $@ $(filter %.c,$^) $(LDFLAGS)
+		-DDFC_MAX_APPS=254 -DDFC_MAX_FILES=512 \
+		-DDFC_FILE_POOL_SIZE=65536 -DDFC_MAX_FILE_DATA=8192 \
+		-DDFC_KEY_POOL_SIZE=16384 -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 # The limits of the host library (DFC_HOST_* in CMakeLists.txt): recordings fill an 8K card.
 $(CONFORMANCE_FULL_CAPACITY_RUNNER): test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)

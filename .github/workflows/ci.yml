@@ -490,6 +490,21 @@ jobs:
       - name: Require the macOS ARM64 .NET success marker
         run: test -f dotnet-macos-arm64-success/passed
 
+  native-32-bit:
+    name: Recordings on a 32-bit build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-tiny-crypto
+      - name: Install the 32-bit C library
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-multilib
+      # The Flipper and other targets have 32-bit pointers and sizes.
+      - name: Replay every DESFire recording
+        run: make -C tests -j4 vectors CC="gcc -m32" CRYPTO_BACKEND=tiny
+
   mismatch-native:
     name: Mismatched native layout fixture
     runs-on: ubuntu-24.04
