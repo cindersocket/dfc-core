@@ -144,8 +144,9 @@ public final class DfcCredentialModelTest {
                 new DfcAuthenticationPolicy(commands, DfcAuthenticationPolicy.ISO_7816),
                 List.of(new DfcKey(run(0, 16), 1)))
             .files(List.of(DfcFile
-                    .builder(0, DfcFile.Type.STANDARD_DATA, 0, 0xeeee,
+                    .builder(0, DfcFile.Type.STANDARD_DATA, 0x80, 0xeeee,
                         new DfcFileContents.Data(4, new byte[] {0x11, 0x22, 0x33, 0x44}, true))
+                    .additionalAccessRights(List.of(0x0fff, 0xf0ff))
                     .build()))
             .randomId(true)
             .formatDisabled(true)
@@ -459,7 +460,7 @@ public final class DfcCredentialModelTest {
     byte[] content = Arrays.copyOf(plain, plain.length + extension.length);
     System.arraycopy(extension, 0, content, plain.length, extension.length);
     check(plain[0] == 0x60 && (plain[1] & 0xff) < 0x80 - extension.length, "short root length");
-    content[1] += extension.length;
+    content[1] = (byte) ((content[1] & 0xff) + extension.length);
     try (DfcCredential credential = DfcCredentialCodec.decode(content)) {
       DfcCredentialModel model = credential.model();
       check(!model.equals(example("v8-minimal.dfc")), "an extension makes a model differ");

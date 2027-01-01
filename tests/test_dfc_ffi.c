@@ -297,11 +297,14 @@ static void check_application_creation_rollback(void) {
             check_rejected_application_is_atomic(credential, &rejected, model_capacity_status);
         } else {
             // With key interning, factory-zero keys use 0 B of key_pool; fill the
-            // application table to prove adding past DFC_MAX_APPS fails atomically,
-            // and fill unique keys separately below to test key_pool exhaustion.
+            // application table with compact 1-key apps so the encoded credential stays
+            // within DFC_DER_MAX_SIZE even on full-capacity host builds (254 apps).
             while(credential->model.num_apps < DFC_MAX_APPS) {
                 DfcFfiApplication filler =
                     capacity_test_application((uint8_t)(credential->model.num_apps + 1u), false);
+                filler.num_keys = 1;
+                filler.key_len = 24;
+                filler.key_settings_2 = (uint8_t)(DFC_KEY_TYPE_3K3DES | 1u);
                 uint32_t index = UINT32_MAX;
                 CHECK(
                     dfc_ffi_credential_add_application(credential, &filler, &index) == DFC_FFI_OK);

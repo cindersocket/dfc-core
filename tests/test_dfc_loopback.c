@@ -145,9 +145,16 @@ static const char* send(Host* host, const uint8_t* file, size_t length) {
     assert_starts(host, line, "OK");
     for(size_t offset = 0; offset < length; offset += 128) {
         size_t chunk = length - offset < 128 ? length - offset : 128;
-        int used = snprintf(line, sizeof(line), "data %zu ", offset);
-        for(size_t i = 0; i < chunk; i++)
-            used += snprintf(line + used, sizeof(line) - (size_t)used, "%02X", file[offset + i]);
+        int written = snprintf(line, sizeof(line), "data %zu ", offset);
+        munit_assert_int(written, >, 0);
+        munit_assert_size((size_t)written, <, sizeof(line));
+        size_t used = (size_t)written;
+        for(size_t i = 0; i < chunk; i++) {
+            int hex_written = snprintf(line + used, sizeof(line) - used, "%02X", file[offset + i]);
+            munit_assert_int(hex_written, ==, 2);
+            munit_assert_size((size_t)hex_written, <, sizeof(line) - used);
+            used += (size_t)hex_written;
+        }
         const char* answer = run(host, line);
         if(offset + chunk == length) return answer;
         munit_assert_memory_equal(7, answer, "OK got=");

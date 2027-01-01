@@ -909,7 +909,8 @@ static size_t file_settings_length(
         uint8_t fields = sdm_fields_present(
             body[options + DFC_SDM_OPTIONS_OFFSET], (uint16_t)(rights[0] | (rights[1] << 8)));
         // A key the application does not have asks for no enciphered PICC data.
-        if((rights[1] >> 4) >= key_count) fields &= (uint8_t)~(1u << DfcSdmFieldPiccDataOffset);
+        if((rights[1] >> 4) >= key_count)
+            fields &= (uint8_t)(0xFFu ^ (1u << DfcSdmFieldPiccDataOffset));
         for(; fields != 0; fields >>= 1)
             if((fields & 1u) != 0) length += DFC_SDM_OFFSET_LENGTH;
     }

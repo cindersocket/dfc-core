@@ -39,6 +39,7 @@ REQUIRED_FILES = (
     "tests/package-consumer/android/app/build.gradle.kts",
     "tests/java/DfcTestSupport.java",
     "tests/java/DfcJniSmokeTest.java",
+    "tests/java/DfcReaderSessionCases.java",
     "tests/java/DfcSecretLifetimeTest.java",
 )
 
@@ -261,7 +262,6 @@ def smoke_python(root: Path, tiny: Path) -> None:
 
 
 def smoke_java(root: Path, tiny: Path) -> None:
-    del tiny
     build = root / ".release-build/java"
     run(
         [
@@ -277,6 +277,7 @@ def smoke_java(root: Path, tiny: Path) -> None:
             "-DDFC_ROLE=simulator",
             "-DDFC_PROFILE=full_ev3",
             "-DDFC_CRYPTO=mbedtls",
+            f"-DDFC_TINY_CRYPTO_DIR={tiny}",
         ],
         root,
     )
@@ -295,6 +296,7 @@ def smoke_java(root: Path, tiny: Path) -> None:
             *(str(path) for path in java_sources),
             "tests/java/DfcTestSupport.java",
             "tests/java/DfcJniSmokeTest.java",
+            "tests/java/DfcReaderSessionCases.java",
             "tests/java/DfcSecretLifetimeTest.java",
         ],
         root,

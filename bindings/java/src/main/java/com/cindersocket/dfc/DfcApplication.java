@@ -3,7 +3,6 @@
 package com.cindersocket.dfc;
 
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
 
@@ -266,11 +265,21 @@ public final class DfcApplication {
   public int hashCode() {
     return DfcModelWriter.hash(this::write);
   }
+  private static String hex(byte[] bytes) {
+    char[] digits = "0123456789abcdef".toCharArray();
+    char[] out = new char[bytes.length * 2];
+    for (int i = 0; i < bytes.length; i++) {
+      int value = bytes[i] & 0xff;
+      out[i * 2] = digits[value >>> 4];
+      out[i * 2 + 1] = digits[value & 0x0f];
+    }
+    return new String(out);
+  }
+
   @Override
   public String toString() {
     return "DfcApplication["
-        + "aid=" + HexFormat.of().formatHex(aid) + ", keys=" + keys.size() + ", files=" + files
-        + "]";
+        + "aid=" + hex(aid) + ", keys=" + keys.size() + ", files=" + files + "]";
   }
 
   /** Changes one value at a time. {@link #build} checks them. */

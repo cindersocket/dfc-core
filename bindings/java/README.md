@@ -144,7 +144,8 @@ mkdir -p build-jni/java
 javac --release 17 -d build-jni/java \
   bindings/java/src/main/java/com/cindersocket/dfc/*.java \
   tests/java/DfcTestSupport.java \
-  tests/java/DfcJniSmokeTest.java tests/java/DfcJniReplayRandomTest.java \
+  tests/java/DfcJniSmokeTest.java tests/java/DfcReaderSessionCases.java \
+  tests/java/DfcJniReplayRandomTest.java \
   tests/java/DfcSecretLifetimeTest.java \
   tests/java/DfcAdvancedApiTest.java \
   examples/java/DfcTransceiveExample.java

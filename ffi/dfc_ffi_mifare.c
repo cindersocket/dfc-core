@@ -330,7 +330,8 @@ int32_t dfc_ffi_mifare_write_text(
     DfcMifareFile file = current_file(card);
     DfcModelStatus status = dfc_mifare_text_write(&file, out, capacity, length);
     // Counting sets the length and never fails for want of room.
-    return status == DfcModelCapacity ? out ? DFC_FFI_BUFFER_TOO_SMALL : DFC_FFI_OK : status;
+    return status == DfcModelCapacity ? (out ? DFC_FFI_BUFFER_TOO_SMALL : DFC_FFI_OK) :
+                                        (int32_t)status;
 #else
     return DFC_FFI_UNSUPPORTED;
 #endif

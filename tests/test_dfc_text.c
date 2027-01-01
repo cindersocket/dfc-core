@@ -666,11 +666,14 @@ static MunitResult test_too_many_files(const MunitParameter params[], void* data
         munit_assert_not_null(counts);
         size_t length = (size_t)(counts - MINIMAL);
         memcpy(text, MINIMAL, length);
-        length += (size_t)snprintf(text + length, sizeof(text) - length, "Application Count: 2\n");
+        int written = snprintf(text + length, sizeof(text) - length, "Application Count: 2\n");
+        munit_assert_int(written, >, 0);
+        munit_assert_size((size_t)written, <, sizeof(text) - length);
+        length += (size_t)written;
         const size_t files[] = {
             DFC_EV1_MAX_FILES_PER_APP, DFC_MAX_FILES % DFC_EV1_MAX_FILES_PER_APP + extra};
         for(size_t app = 0; app < 2; app++) {
-            length += (size_t)snprintf(
+            written = snprintf(
                 text + length,
                 sizeof(text) - length,
                 "Application %02zX AID: %02zX 00 00\n"
@@ -691,8 +694,11 @@ static MunitResult test_too_many_files(const MunitParameter params[], void* data
                 app,
                 app,
                 files[app]);
-            for(size_t file = 0; file < files[app]; file++)
-                length += (size_t)snprintf(
+            munit_assert_int(written, >, 0);
+            munit_assert_size((size_t)written, <, sizeof(text) - length);
+            length += (size_t)written;
+            for(size_t file = 0; file < files[app]; file++) {
+                written = snprintf(
                     text + length,
                     sizeof(text) - length,
                     "Application %02zX File %02zX Number: %02zX\n"
@@ -717,6 +723,10 @@ static MunitResult test_too_many_files(const MunitParameter params[], void* data
                     file,
                     app,
                     file);
+                munit_assert_int(written, >, 0);
+                munit_assert_size((size_t)written, <, sizeof(text) - length);
+                length += (size_t)written;
+            }
         }
         DfcTextError detail = {0};
         DfcTextStatus status = dfc_text_parse(&credential, text, length, &detail);

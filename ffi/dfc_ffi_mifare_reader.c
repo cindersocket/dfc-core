@@ -525,9 +525,11 @@ static DfcReaderStatus
     case RunsLink: {
         bool activating = !reader->link.active;
         status = step_link(reader, answer, request);
+#if DFC_TYPE_A_FRAME_MAX - 3 < UINT8_MAX
         // A card may take longer frames than this build has room for.
         if(activating && reader->link.max_inf > DFC_TYPE_A_FRAME_MAX - 3)
             reader->link.max_inf = DFC_TYPE_A_FRAME_MAX - 3;
+#endif
         if(status == DfcReaderOk && activating)
             keep(
                 reader,
