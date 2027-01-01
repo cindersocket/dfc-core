@@ -1,0 +1,61 @@
+# Full capture retained. Native replay first differs at original line 39: the reader does not accept the card's reply
+replayable: false
+name: EV3 8K Proxmark3 prefix 08 native proximity after mandatory ISO selection in rounds 7+1
+case-id: hardware-physical-ev3-8k-pm3-pc-first08-native-rounds-2-7
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 042A1F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 042A1F32A02290
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+vc-pc-mandatory: 1
+picc-format-disabled: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 08D06139 ATQA 0304 SAK 20 ATS 067577810280
+inject-random D06139
+scan
+inject-random 633814111E1134F5916FBCFEAA3DDD59
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520633814111E1134F5916FBCFEAA3DDD599880409800AF4A7C836FAC893166465D9000
+exchange iso-apdu 0082000008C70F4299E69EA825 => 9000
+inject-random D626075761586C02
+exchange native F0 => 9001032000
+exchange native F20700010203040506 => D626075761586C
+exchange native F20107 => 02
+exchange native FD73D84116A758E49F => 9027379D8CEC84E78E
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 08A2C5C3 ATQA 0304 SAK 20 ATS 067577810280
+inject-random A2C5C3
+scan
+inject-random 88743C5A15E4A82A02C6F3E8F8F7C0EA
+exchange iso-apdu 00A4040007D276000085010000 => 6F22852088743C5A15E4A82A02C6F3E8F8F7C0EA9D9A80F78500E74A774C7B1FACD229BD9000
+exchange iso-apdu 0082000008C9CB2AB52A7AEDAC => 9000
+inject-random 54D9C5CCE5BCB990
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F200000908000102030405060700 => 54D9C5CCE5BCB9909190
+exchange native-apdu 90FD0000088FEDF17EA88EC59900 => 4DF28FC1BD7B45439190
+inject-random 624AD27700F6F739358E44736EDB4137
+inject-random 855E115A
+exchange native-apdu 9071000002000000 => 224EB0053FB75008FD3CDEB5712F03C491AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446EE31AA7A7B67DFE1D0B29E77AEA958A200 => 4EE634009E4A5AE055D8C519174E373241BFB33DFB89808C7930B8CFA472A1B79100
+exchange native-apdu 9051000008E4D82C7EA46DC10800 => 76DBE794F80DDB880913AA9D13F61C3992663DE7565B04179100
+exchange native-apdu 906A000008ABFB5F7344773C8100 => 94BBD77B7D7A3A9E9100
