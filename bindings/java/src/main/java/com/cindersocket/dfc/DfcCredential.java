@@ -81,6 +81,15 @@ public final class DfcCredential implements AutoCloseable {
   public DfcCardRuntimePolicy cardRuntimePolicy() throws DfcException {
     return DfcCardRuntimePolicy.decode(DfcNative.credentialCardRuntimePolicy(state.requireOpen()));
   }
+  /**
+   * Returns the seven octets that end GetVersion: batch, week and year.
+   *
+   * @return a copy of them, or an empty array when the credential records none
+   * @throws DfcException if native decoding fails
+   */
+  public byte[] productionData() throws DfcException {
+    return DfcNative.credentialProductionData(state.requireOpen());
+  }
   /** Clears the canonical key-bearing bytes owned by this object. */
   @Override
   public void close() {

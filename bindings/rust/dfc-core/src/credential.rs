@@ -195,6 +195,13 @@ impl Credential {
         Ok(self.card()?.ev2_nonfirst_resets_command_counter != 0)
     }
 
+    /// Returns the seven bytes that end GetVersion (batch, week and year), when the
+    /// credential records them.
+    pub fn production_data(&self) -> Result<Option<[u8; 7]>, Error> {
+        let card = self.card()?;
+        Ok((card.has_production_data != 0).then_some(card.production_data))
+    }
+
     /// Returns a secret-bearing copy of PICC-level settings.
     ///
     /// The returned wrapper wipes its native storage on drop.
@@ -475,5 +482,22 @@ mod lifetime_tests {
         let decoded = Credential::decode(&encoded).expect("decode");
         assert_eq!(decoded.nonvolatile_memory_high_water(), Ok(1536));
         assert_eq!(decoded.ev2_nonfirst_resets_command_counter(), Ok(true));
+    }
+
+    #[test]
+    fn production_data_round_trips() {
+        let plain = include_str!("../tests/fixtures/v8-maximal.dfc");
+        let without = Credential::parse_text(plain).expect("maximal");
+        assert_eq!(without.production_data(), Ok(None));
+
+        let line = "Card Production Data: A1 B2 C3 D4 E5 32 26\n";
+        let at = plain.find("\nPICC ").expect("PICC section") + 1;
+        let source = [&plain[..at], line, &plain[at..]].concat();
+        let expected = Ok(Some([0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0x32, 0x26]));
+        let credential = Credential::parse_text(&source).expect("production data");
+        assert_eq!(credential.production_data(), expected);
+        let decoded = Credential::decode(&credential.encode().expect("encode")).expect("decode");
+        assert_eq!(decoded.production_data(), expected);
+        assert!(decoded.write_text().expect("text").contains(line));
     }
 }

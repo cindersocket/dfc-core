@@ -554,7 +554,7 @@ public sealed unsafe class DfcVirtualPicc : IDfcApduExchange, IDisposable
     }
 
     [UnmanagedCallersOnly]
-    private static int RandomTrampoline(nint context, byte* buffer, nuint length)
+    internal static int RandomTrampoline(nint context, byte* buffer, nuint length)
     {
         var destination = new Span<byte>(buffer, (int)length);
         try

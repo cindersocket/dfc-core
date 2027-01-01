@@ -7,7 +7,7 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 readme = "../README.md"
-exclude = ["tests/generated_bindings.rs", "tests/replay_plans.rs"]
+exclude = ["tests/generated_bindings.rs", "tests/replay_plans.rs", "tests/mifare.rs"]
 
 [features]
 default = ["bundled", "role-simulator", "profile-full-ev3"]
@@ -21,6 +21,7 @@ profile-full-ev1 = ["dfc-core-sys/profile-full-ev1"]
 profile-full-ev2 = ["dfc-core-sys/profile-full-ev2"]
 profile-full-ev3 = ["dfc-core-sys/profile-full-ev3"]
 profile-minimal-ev3 = ["dfc-core-sys/profile-minimal-ev3"]
+mifare = ["dfc-core-sys/mifare"]
 layout-mismatch-test = []
 
 [dependencies]
@@ -28,6 +29,11 @@ dfc-core-sys = { path = "../../..", version = "2.3.0", default-features = false 
 
 [dev-dependencies]
 bindgen = "=0.73.2"
+
+[[test]]
+name = "mifare"
+path = "tests/mifare.rs"
+required-features = ["mifare"]
 
 [[test]]
 name = "layout_mismatch"

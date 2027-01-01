@@ -150,6 +150,14 @@ initialization fails clearly if any shared field or binding-visible numeric
 constant differs.
 
 
+## MIFARE cards
+
+`DfcMifareReader` talks to a Classic, Mini, Ultralight, Plus or Ultimate Magic
+Card through a transport of yours, and `DfcMifareCard` is one in process. The
+MIFARE cards are off by default, so the published artifacts carry none. Configure
+the native build with `-DDFC_FEATURE_DEFINITIONS="$(bash scripts/mifare-definitions.sh)"`
+to have them; `DfcMifare.cardTypes()` says what a library carries.
+
 ## Conformance vectors
 
 The DESFire conformance vectors replay through this binding's virtual card: compile `tests/java/DfcReplayPlanTest.java` with the binding and run it with `-Djava.library.path=build-jni`, passing `tests/replay-plans`. It reports how many vectors it replayed and skipped. See [Replay plans](../../docs/conformance-vector-format.md#replay-plans).

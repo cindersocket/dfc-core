@@ -218,3 +218,25 @@ JNIEXPORT jlongArray JNICALL Java_com_cindersocket_dfc_DfcNative_credentialCardR
     dfc_ffi_secure_zero(&card, sizeof(card));
     return result;
 }
+
+JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_credentialProductionData(
+    JNIEnv* env,
+    jclass type,
+    jbyteArray content) {
+    (void)type;
+    DfcFfiCredential* credential = NULL;
+    if(!load_credential(env, content, &credential)) return NULL;
+    DfcFfiCard card = {0};
+    int32_t status = dfc_ffi_credential_get_card(credential, &card);
+    dfc_ffi_credential_free(credential);
+    jbyteArray result = NULL;
+    if(status == DFC_FFI_OK)
+        result = make_array(
+            env,
+            card.production_data,
+            card.has_production_data ? sizeof(card.production_data) : 0u);
+    else
+        throw_dfc(env, status, 0, 0, "could not read the production data");
+    dfc_ffi_secure_zero(&card, sizeof(card));
+    return result;
+}

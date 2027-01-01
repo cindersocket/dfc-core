@@ -213,7 +213,7 @@ class UnitWorkflowTests(unittest.TestCase):
         )
         workflow = workflow_text()
         release = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
-        self.assertEqual(workflow.count("uses: ./.github/actions/setup-tiny-crypto"), 12)
+        self.assertEqual(workflow.count("uses: ./.github/actions/setup-tiny-crypto"), 13)
         self.assertIn("  feature-gates:\n", workflow)
         self.assertIn("  tiny-sbox-modes:\n", workflow)
         self.assertEqual(release.count("uses: ./.github/actions/setup-tiny-crypto"), 1)

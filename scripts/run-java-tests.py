@@ -41,6 +41,8 @@ SPECIAL_INVOCATIONS = {
         Invocation(),
         Invocation("mismatch", ("native",)),
     ),
+    "DfcMifareTest": (Invocation("native"),),
+    "DfcProductionDataTest": (Invocation("native"),),
     "DfcReaderHeaderBoundsTest": (Invocation("native", ("examples/credentials/v8-minimal.dfc",)),),
     "DfcReplayPlanTest": (Invocation("native", ("tests/replay-plans",)),),
 }

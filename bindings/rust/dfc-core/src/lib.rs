@@ -19,6 +19,8 @@ mod crypto;
 #[cfg(not(feature = "role-target"))]
 mod layout;
 #[cfg(not(feature = "role-target"))]
+mod mifare;
+#[cfg(not(feature = "role-target"))]
 mod reader;
 #[cfg(not(feature = "role-target"))]
 mod responses;
@@ -42,7 +44,13 @@ pub use credential::{
     Credential, CredentialFile, CredentialKey, CredentialOptionalFields, CredentialPiccSettings,
 };
 #[cfg(not(feature = "role-target"))]
-pub use crypto::{DiversificationAlgorithm, diversify_key};
+pub use crypto::{DiversificationAlgorithm, diversify_key, fixed_time_equal, random_fill};
+#[cfg(not(feature = "role-target"))]
+pub use mifare::{
+    CredentialFileInfo, MifareCard, MifareCardOptions, MifareError, MifareFrame, MifareIdentity,
+    MifareOp, MifareOperation, MifareReader, MifareRunError, MifareType, behavior,
+    mifare_reader_types, mifare_types, probe_credential_file,
+};
 #[cfg(not(feature = "role-target"))]
 pub use reader::{
     AuthenticationMode, Command, CommunicationMode, Framing, Reader, ReaderCard, ReaderError,

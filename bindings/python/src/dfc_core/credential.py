@@ -374,6 +374,7 @@ class Credential:
                     bytes(card.static_signature) if card.has_static_signature else None,
                     card.nonvolatile_memory_high_water,
                     bool(card.ev2_nonfirst_resets_command_counter),
+                    bytes(card.production_data) if card.has_production_data else None,
                 ),
                 picc_model,
                 tuple(applications),

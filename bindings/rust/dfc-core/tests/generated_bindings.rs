@@ -4,7 +4,8 @@ use std::{fs, path::Path};
 fn checked_in_bindings_match_the_complete_c_header() {
     let crate_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     let repo = crate_dir.join("../../..");
-    let header = repo.join("ffi/dfc_ffi.h");
+    // The MIFARE header includes dfc_ffi.h, so this covers both.
+    let header = repo.join("ffi/dfc_ffi_mifare.h");
     let checked_in = repo.join("bindings/rust/dfc-core-sys/src/bindings.rs");
 
     let generated = bindgen::Builder::default()

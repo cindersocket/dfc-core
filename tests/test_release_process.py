@@ -270,10 +270,11 @@ class ReleaseProcessTests(unittest.TestCase):
         self.assertNotIn("../../../../tests/", sources)
 
         manifest = (ROOT / "bindings/rust/dfc-core/Cargo.toml").read_text(encoding="utf-8")
-        # Both tests read files outside the package (the generated bindings, the committed
-        # replay plans), so neither may ship in the published crate.
+        # These tests read files outside the package (the generated bindings, the committed
+        # replay plans, the example credentials), so none may ship in the published crate.
         self.assertIn(
-            'exclude = ["tests/generated_bindings.rs", "tests/replay_plans.rs"]', manifest
+            'exclude = ["tests/generated_bindings.rs", "tests/replay_plans.rs", "tests/mifare.rs"]',
+            manifest,
         )
 
     def test_rust_sys_package_contains_native_dependency_revision(self) -> None:

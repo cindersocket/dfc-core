@@ -152,6 +152,14 @@ See [`examples/python/verify_backend.py`](https://github.com/cindersocket/dfc-co
 for captured SDM verification plus an actual virtual-card transaction, decoded
 file settings, commit response parsing, and receipt verification.
 
+## MIFARE cards
+
+`MifareReader` talks to a Classic, Mini, Ultralight, Plus or Ultimate Magic Card
+through a transport of yours, and `MifareCard` is such a card in process. The
+MIFARE cards are off by default, so the wheel carries none. Build a library that
+has them with `bash scripts/build-mifare-library.sh` and point `DFC_LIBRARY_PATH` at
+it; `mifare_types()` says what a library carries.
+
 ## Verify the binding
 
 With `DFC_LIBRARY_PATH` set to the shared library:

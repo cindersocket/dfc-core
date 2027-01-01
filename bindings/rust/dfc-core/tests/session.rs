@@ -272,3 +272,32 @@ fn delegated_application_is_created_on_the_card() {
     assert_eq!(created.delegated_slot_number, 1);
     assert_eq!(created.delegated_quota_limit, 64);
 }
+
+#[test]
+fn card_refuses_an_unauthenticated_write_and_a_wrong_key() {
+    let mut reader = application_reader(&unrestricted());
+    let create = Command {
+        instruction: 0xcd,
+        data: vec![DATA_FILE, 3, 0, 0, 8, 0, 0],
+    };
+    send(&mut reader, &create, CommunicationMode::Plain).expect("create file");
+    let read = Command::read_data(DATA_FILE, 0, 8).expect("command");
+    assert!(matches!(
+        send(&mut reader, &read, CommunicationMode::Plain),
+        Err(ReaderError::Card(0xae))
+    ));
+    assert!(matches!(
+        reader.authenticate_ev2(true, 0, &KEY_1, &RANDOM, &[]),
+        Err(ReaderError::Card(0xae))
+    ));
+    assert_eq!(authentication(&reader), AuthenticationMode::None);
+    reader
+        .authenticate_ev2(true, 0, &KEY_0, &RANDOM, &[])
+        .expect("authentication");
+    assert_eq!(
+        send(&mut reader, &read, CommunicationMode::Enciphered)
+            .expect("read")
+            .data,
+        [0; 8]
+    );
+}
