@@ -13,6 +13,10 @@ ROOT = Path(__file__).resolve().parent.parent
 MIFARE_TECHNOLOGIES = (
     "CLASSIC",
     "MINI",
+    "ULTRALIGHT",
+    "ULTRALIGHT_C",
+    "ULTRALIGHT_EV1",
+    "ULTRALIGHT_AES",
 )
 
 

@@ -2559,6 +2559,18 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
+      "file": "dfc_aes_session.c",
+      "function": "dfc_aes_counter_mac",
+      "category": "capture-derived",
+      "rationale": "Checked against physical Ultralight AES captures by test_dfc_mifare_replay, which this DESFire gate does not count."
+    },
+    {
+      "file": "dfc_aes_session.c",
+      "function": "dfc_aes_session.c:mac_segments",
+      "category": "capture-derived",
+      "rationale": "Checked against physical Ultralight AES captures by test_dfc_mifare_replay, which this DESFire gate does not count."
+    },
+    {
       "file": "dfc_challenge.c",
       "function": "dfc_challenge_open_token",
       "category": "capture-derived",

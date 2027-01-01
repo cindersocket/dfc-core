@@ -15,6 +15,11 @@ REGISTRY = {
     ): "test_random_failures_are_atomic",
     ("src/dfc_virtual_picc.c", "random_uid_tail"): "test_random_failures_are_atomic",
     ("src/dfc_mfc.c", "random"): "test_random_failure_sends_no_challenge",
+    ("src/dfc_mfu.c", "card->random_b"): "test_ultralight_random_failure_is_silent",
+    (
+        "src/dfc_mfu.c",
+        "card->random_id.uid + 1",
+    ): "test_ultralight_random_failure_is_silent",
     (
         "src/dfc_emulator_commands_proximity.c",
         "proximity_random",

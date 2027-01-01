@@ -14,6 +14,9 @@
 #if DFC_ENABLE_CRYPTO1
 #include "dfc_mfc.h"
 #endif
+#if DFC_ENABLE_ULTRALIGHT_FAMILY
+#include "dfc_mfu.h"
+#endif
 #if DFC_ENABLE_READER
 #include "dfc_reader.h"
 #endif
@@ -25,6 +28,10 @@ static const DfcRoleEntry entries[] = {
 #if DFC_ENABLE_CRYPTO1
     (DfcRoleEntry)dfc_mfc_init,
     (DfcRoleEntry)dfc_mfc_exchange,
+#endif
+#if DFC_ENABLE_ULTRALIGHT_FAMILY
+    (DfcRoleEntry)dfc_mfu_init,
+    (DfcRoleEntry)dfc_mfu_exchange,
 #endif
 #if DFC_ENABLE_DESFIRE
     (DfcRoleEntry)dfc_credential_alloc,
