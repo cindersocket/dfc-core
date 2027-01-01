@@ -2,7 +2,8 @@ use crate::{Error, ensure_abi, output, status};
 use core::{marker::PhantomData, mem::MaybeUninit, ptr::NonNull};
 use dfc_core_sys as sys;
 
-const INITIAL_OUTPUT_CAPACITY: usize = 64;
+// Room for most commands; the longest ones, of 60 octets, make it grow once.
+const INITIAL_OUTPUT_CAPACITY: usize = 32;
 const SELECT_APPLICATION_INSTRUCTION: u8 = 0x5a;
 const MAX_FILE_NUMBER: u8 = 31;
 const MAX_U24: u32 = 0x00ff_ffff;

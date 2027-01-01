@@ -403,7 +403,12 @@ def test_reader_authenticate_reaches_the_native_begin_function() -> None:
             assert picc.snapshot().authentication is PiccAuthenticationMode.ISO
 
 
-def test_reader_preserves_card_status_after_growing_command_buffer() -> None:
+def test_reader_preserves_card_status_after_growing_command_buffer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # No command is longer than the usual buffer, so start with a smaller one.
+    monkeypatch.setattr(reader_module, "INITIAL_OUTPUT_CAPACITY", 16)
+
     class RejectingTransport:
         def __init__(self) -> None:
             self.command = b""
@@ -417,7 +422,8 @@ def test_reader_preserves_card_status_after_growing_command_buffer() -> None:
         reader.exchange(Command(0x3D, bytes(200)))
 
     assert caught.value.card_status == 0x1C
-    assert len(transport.command) == reader_module.INITIAL_OUTPUT_CAPACITY + 1
+    # The longest wrapped command a card takes: 54 octets of data in 60.
+    assert len(transport.command) == 60
 
 
 @pytest.mark.parametrize(

@@ -16,6 +16,9 @@
   checks, its creation, login, key and value rules and its framing, with about
   13,000 captured exchanges replayed. An EV1 now needs the final `Le` of a wrapped
   command, as EV2 and EV3 already did.
+- Let the reader work with a genuine EV1: it refuses wrapped commands with more than
+  54 octets of data, and INTERNAL AUTHENTICATE without the exact `Le`. The reader
+  sent both.
 - Describe a self-contained plugin for each kind of card in the Flipper package.
 - Add the three cipher sources and the command registry that the Flipper package
   left out, and drop a second declaration that its compiler flags refuse.
