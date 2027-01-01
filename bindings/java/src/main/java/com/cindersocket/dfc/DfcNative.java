@@ -82,6 +82,11 @@ final class DfcNative {
   static native void readerCreateDelegatedApplication(long handle, int framing, byte[] header,
       byte[] damEncryptionKey, byte[] damMacKey, byte[] randomPrefix, byte[] initialKey,
       int initialVersion) throws DfcException;
+  static native void readerIsoExchange(long handle, byte[] apdu, int communication)
+      throws DfcException;
+  static native int readerStatusWord(long handle);
+  static native byte[] readerDeleteDelegatedData(long handle, byte[] aid, byte[] damMacKey)
+      throws DfcException;
   static native byte[] readerStep(long handle, byte[] answer) throws DfcException;
   static native byte[] readerResult(long handle) throws DfcException;
   static native int readerStatus(long handle);

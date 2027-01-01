@@ -428,6 +428,14 @@ internal static unsafe partial class Native
         int headerLen);
 
     [LibraryImport(Library)]
+    internal static partial int dfc_ffi_reader_iso_exchange_begin(
+        nint exchange,
+        nint session,
+        byte* apdu,
+        nuint apduLen,
+        byte commMode);
+
+    [LibraryImport(Library)]
     internal static partial int dfc_ffi_reader_write_data_begin(
         nint exchange,
         nint session,
@@ -488,6 +496,9 @@ internal static unsafe partial class Native
     internal static partial byte dfc_ffi_reader_result_status(nint exchange);
 
     [LibraryImport(Library)]
+    internal static partial uint dfc_ffi_reader_result_status_word(nint exchange);
+
+    [LibraryImport(Library)]
     internal static partial int dfc_ffi_reader_result_data(
         nint exchange,
         byte* output,
@@ -515,6 +526,15 @@ internal static unsafe partial class Native
         byte* newKey,
         byte* currentKey,
         byte newVersion,
+        byte* output,
+        nuint outCap,
+        nuint* outLen);
+
+    [LibraryImport(Library)]
+    internal static partial int dfc_ffi_reader_delete_delegated_application_data(
+        nint session,
+        byte* aid,
+        byte* damMacKey,
         byte* output,
         nuint outCap,
         nuint* outLen);

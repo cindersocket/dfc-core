@@ -687,6 +687,75 @@ JNIEXPORT jint JNICALL
     return result;
 }
 
+JNIEXPORT void JNICALL Java_com_cindersocket_dfc_DfcNative_readerIsoExchange(
+    JNIEnv* env,
+    jclass type,
+    jlong handle,
+    jbyteArray apdu,
+    jint communication) {
+    (void)type;
+    JniReader* wrapper = reader_handle(env, handle);
+    if(wrapper == NULL) return;
+    uint8_t comm = 0;
+    uint8_t bytes[JNI_READER_FRAME_MAX];
+    size_t length = 0;
+    if(!jint_to_u8(env, communication, "communication mode out of range", &comm) ||
+       !copy_bounded_array(env, apdu, bytes, sizeof(bytes), &length, "APDU is too large")) {
+        jni_handle_release(handle, JniHandleReader);
+        return;
+    }
+    reader_clear_pending(wrapper);
+    int32_t status = dfc_ffi_reader_iso_exchange_begin(
+        wrapper->exchange, wrapper->session, bytes, length, comm);
+    dfc_ffi_secure_zero(bytes, sizeof(bytes));
+    if(status != DFC_FFI_OK) throw_dfc(env, status, 0, 0, "could not begin ISO 7816 exchange");
+    jni_handle_release(handle, JniHandleReader);
+}
+
+JNIEXPORT jint JNICALL
+    Java_com_cindersocket_dfc_DfcNative_readerStatusWord(JNIEnv* env, jclass type, jlong handle) {
+    (void)type;
+    JniReader* wrapper = reader_handle(env, handle);
+    if(wrapper == NULL) return 0;
+    jint result = (jint)dfc_ffi_reader_result_status_word(wrapper->exchange);
+    jni_handle_release(handle, JniHandleReader);
+    return result;
+}
+
+JNIEXPORT jbyteArray JNICALL Java_com_cindersocket_dfc_DfcNative_readerDeleteDelegatedData(
+    JNIEnv* env,
+    jclass type,
+    jlong handle,
+    jbyteArray aid,
+    jbyteArray dam_mac_key) {
+    (void)type;
+    JniReader* wrapper = reader_handle(env, handle);
+    if(wrapper == NULL) return NULL;
+    uint8_t aid_bytes[3];
+    uint8_t key[DFC_AES_KEY_LENGTH];
+    uint8_t data[JNI_CHANGE_KEY_DATA_MAX];
+    size_t aid_len = 0, key_len = 0, data_len = 0;
+    jbyteArray result = NULL;
+    if(!copy_bounded_array(env, aid, aid_bytes, sizeof(aid_bytes), &aid_len, "AID is too large") ||
+       !copy_bounded_array(env, dam_mac_key, key, sizeof(key), &key_len, "DAM key is too large"))
+        goto cleanup;
+    if(aid_len != sizeof(aid_bytes) || key_len != sizeof(key)) {
+        throw_dfc(env, DFC_FFI_INVALID_ARGUMENT, 0, 0, "AID or DAM key has the wrong length");
+        goto cleanup;
+    }
+    int32_t status = dfc_ffi_reader_delete_delegated_application_data(
+        wrapper->session, aid_bytes, key, data, sizeof(data), &data_len);
+    if(status != DFC_FFI_OK)
+        throw_dfc(env, status, 0, 0, "could not build DeleteApplication data");
+    else
+        result = make_array(env, data, data_len);
+cleanup:
+    dfc_ffi_secure_zero(key, sizeof(key));
+    dfc_ffi_secure_zero(data, sizeof(data));
+    jni_handle_release(handle, JniHandleReader);
+    return result;
+}
+
 JNIEXPORT jbyteArray JNICALL
     Java_com_cindersocket_dfc_DfcNative_readerState(JNIEnv* env, jclass type, jlong handle) {
     (void)type;

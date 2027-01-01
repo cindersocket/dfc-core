@@ -43,4 +43,22 @@ public sealed class ReaderCardTests
 
         Assert.Throws<ArgumentOutOfRangeException>(() => reader.SetCard((DfcReaderCard)0x80));
     }
+
+    [Test]
+    public async Task IsoExchange_ReportsTheStatusWord()
+    {
+        using var picc = Fixtures.Picc(Fixtures.Credential());
+        using var reader = new DfcReader(picc);
+        var card = Convert.FromHexString("00A4040C07D2760000850100");
+
+        Fixtures.Ok(await reader.IsoExchangeAsync(card));
+        Assert.That(await reader.GetStatusWordAsync(), Is.EqualTo(0x9000));
+
+        var missing = await reader.IsoExchangeAsync(Convert.FromHexString("00A4040C021234"));
+        Assert.That(missing.IsFailure, Is.True);
+        Assert.That(await reader.GetStatusWordAsync(), Is.EqualTo(0x6A82));
+
+        var data = await reader.DeleteDelegatedApplicationDataAsync(new byte[3], new byte[16]);
+        Assert.That(data.IsFailure, Is.True);
+    }
 }

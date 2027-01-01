@@ -582,6 +582,46 @@ public final class DfcReader implements AutoCloseable {
       throw new IllegalStateException("reader transport callback is active");
     return state.require();
   }
+  /**
+   * Exchanges one ISO 7816 SELECT, READ BINARY, UPDATE BINARY, READ RECORD or APPEND RECORD
+   * APDU, sent as given.
+   * @param apdu the whole command APDU, class 00
+   * @param communication MAC when a legacy login reads a MACed file
+   * @return response data and the second status byte
+   * @throws DfcException if the card refuses the command or its answer does not verify
+   * @throws IOException if the transport exchange fails
+   */
+  public synchronized DfcResponse isoExchange(byte[] apdu, Communication communication)
+      throws DfcException, IOException {
+    Objects.requireNonNull(apdu, "apdu");
+    Objects.requireNonNull(communication, "communication");
+    long handle = open();
+    DfcNative.readerIsoExchange(handle, apdu, communication.nativeValue);
+    return complete(handle);
+  }
+  /**
+   * The status word of the last ISO 7816 exchange or login.
+   * @return SW1 SW2, or zero
+   */
+  public synchronized int statusWord() {
+    return DfcNative.readerStatusWord(open());
+  }
+  /**
+   * Builds the DeleteApplication data for a delegated application under the DAM
+   * authentication login.
+   * @param aid application identifier in card order
+   * @param damMacKey 16-byte DAM MAC key
+   * @return the AID followed by its MAC
+   * @throws DfcException if no EV2 session is active
+   */
+  public synchronized byte[] deleteDelegatedApplicationData(byte[] aid, byte[] damMacKey)
+      throws DfcException {
+    Objects.requireNonNull(aid, "aid");
+    Objects.requireNonNull(damMacKey, "damMacKey");
+    if (aid.length != 3 || damMacKey.length != AES_KEY_LENGTH)
+      throw new IllegalArgumentException("AID or DAM MAC key length");
+    return DfcNative.readerDeleteDelegatedData(open(), aid, damMacKey);
+  }
   private byte[] transmit(byte[] command) throws IOException {
     inTransport = true;
     try {

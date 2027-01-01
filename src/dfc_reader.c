@@ -13,6 +13,7 @@ enum {
     KindAuthenticate,
     KindAuthenticateEv2,
     KindAuthenticateIso7816,
+    KindIso,
 };
 
 enum {
@@ -400,9 +401,14 @@ DfcReaderStatus dfc_reader_authenticate_iso7816_begin(
     if((key_reference &
         (uint8_t)~(DFC_ISO7816_AUTH_APP_REFERENCE | DFC_ISO7816_AUTH_KEY_NUMBER_MASK)) != 0)
         return DfcReaderInvalid;
-    bool aes = algorithm == DFC_ISO7816_AUTH_ALGORITHM_AES;
-    bool tdea3 = algorithm == DFC_ISO7816_AUTH_ALGORITHM_3TDEA;
-    bool tdea2 = algorithm == DFC_ISO7816_AUTH_ALGORITHM_2TDEA;
+    // Algorithm 00 leaves it to the card's key. The lengths then tell which it is.
+    const bool context = algorithm == DFC_ISO7816_AUTH_ALGORITHM_CONTEXT;
+    const bool long_challenge = random_len == DFC_ISO7816_AUTH_CHALLENGE_LONG;
+    bool aes = algorithm == DFC_ISO7816_AUTH_ALGORITHM_AES ||
+               (context && key_len == DFC_AES_KEY_LENGTH && long_challenge);
+    bool tdea3 = algorithm == DFC_ISO7816_AUTH_ALGORITHM_3TDEA ||
+                 (context && key_len == DFC_MAX_KEY_LEN);
+    bool tdea2 = algorithm == DFC_ISO7816_AUTH_ALGORITHM_2TDEA || (context && !aes && !tdea3);
     if((aes && (key_len != DFC_AES_KEY_LENGTH || random_len != DFC_ISO7816_AUTH_CHALLENGE_LONG)) ||
        (tdea3 && (key_len != DFC_MAX_KEY_LEN || random_len != DFC_ISO7816_AUTH_CHALLENGE_LONG)) ||
        (tdea2 &&
@@ -559,6 +565,7 @@ static DfcReaderStatus step_authenticate_iso7816(
         return fail_auth(ex, DfcReaderProtocolError);
     uint8_t status = response[response_len - 1];
     if(response[response_len - 2] != DFC_ISO7816_SW_OK_HI || status != DFC_ISO7816_SW_OK_LO) {
+        ex->status_high = response[response_len - 2];
         ex->status = status;
         return fail_auth(ex, DfcReaderCardError);
     }
@@ -593,6 +600,7 @@ static DfcReaderStatus step_authenticate_iso7816(
             goto iso_external_cleanup;
         }
         memcpy(ex->auth_iv, apdu + IsoApduHeaderLength + challenge * 2 - block, block);
+        ex->status_high = DFC_ISO7816_SW_OK_HI;
         ex->status = status;
         ex->phase = PhaseAuthExternal;
         result = emit_iso_auth_apdu(apdu, apdu_len, out, cap, out_len);
@@ -617,6 +625,7 @@ static DfcReaderStatus step_authenticate_iso7816(
         memcpy(apdu + IsoApduHeaderLength, ex->auth_random_second, challenge);
         // The exact length: an EV1 refuses Le 00 here.
         apdu[IsoApduHeaderLength + challenge] = (uint8_t)(challenge * 2);
+        ex->status_high = DFC_ISO7816_SW_OK_HI;
         ex->status = status;
         ex->phase = PhaseAuthConfirmation;
         DfcReaderStatus result = emit_iso_auth_apdu(apdu, apdu_len, out, cap, out_len);
@@ -626,6 +635,7 @@ static DfcReaderStatus step_authenticate_iso7816(
     if(ex->phase != PhaseAuthConfirmation) return fail_auth(ex, DfcReaderInvalid);
     if(!iso_auth_answer_ok(response, response_len, challenge * 2))
         return fail_auth(ex, DfcReaderProtocolError);
+    ex->status_high = DFC_ISO7816_SW_OK_HI;
     ex->status = status;
     uint8_t clear[DFC_ISO7816_AUTH_CHALLENGE_LONG * 2];
     uint8_t iv[DFC_AES_KEY_LENGTH] = {0};
@@ -1162,7 +1172,8 @@ static DfcReaderStatus
     uint8_t ins = command->ins;
     size_t protected_header = SIZE_MAX;
     if(ins == DFC_CMD_CHANGE_KEY_SETTINGS) protected_header = 0;
-    if(ins == DFC_CMD_CHANGE_FILE_SETTINGS)
+    // Settings that anyone may change are sent as they are.
+    if(ins == DFC_CMD_CHANGE_FILE_SETTINGS && ex->comm_mode != DFC_COMM_PLAIN)
         protected_header = DfcEv2ChangeFileSettingsHeaderLength;
     if(ins == DFC_CMD_CREATE_TRANSACTION_MAC_FILE)
         protected_header = DfcEv2CreateTransactionMacHeaderLength;
@@ -1215,7 +1226,8 @@ static DfcReaderStatus
         return prepare_wrapped_file_write(ex, command, DFC_COMM_ENCIPHERED, 0);
     }
 
-    if(ins == DFC_CMD_CHANGE_FILE_SETTINGS || ins == DFC_CMD_CREATE_TRANSACTION_MAC_FILE) {
+    if((ins == DFC_CMD_CHANGE_FILE_SETTINGS && ex->comm_mode != DFC_COMM_PLAIN) ||
+       ins == DFC_CMD_CREATE_TRANSACTION_MAC_FILE) {
         if(ex->comm_mode != DFC_COMM_ENCIPHERED) return DfcReaderInvalid;
         size_t protected_header = ins == DFC_CMD_CHANGE_FILE_SETTINGS ?
                                       DfcEv2ChangeFileSettingsHeaderLength :
@@ -1267,6 +1279,10 @@ static DfcReaderStatus
 
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
 // EV2: instructions whose data field is encrypted whatever the file says.
+enum {
+    ChangeKeyNumberLength = 1,
+};
+
 static size_t ev2_always_encrypted_header(uint8_t ins) {
     DfcEv2CommandMetadata metadata = dfc_ev2_command_metadata(ins);
     if(dfc_ev2_command_has(&metadata, DfcEv2CommandFile) ||
@@ -1302,7 +1318,10 @@ static DfcReaderStatus
                                                                           DfcReaderInvalid;
     }
 
-    size_t encrypted_header = ev2_always_encrypted_header(ins);
+    // ChangeKey keeps the key number clear. The shared table leaves it out, since
+    // the card's side treats it apart.
+    size_t encrypted_header = ins == DFC_CMD_CHANGE_KEY ? ChangeKeyNumberLength :
+                                                          ev2_always_encrypted_header(ins);
     if(encrypted_header == SIZE_MAX && ex->comm_mode == DFC_COMM_ENCIPHERED) {
         encrypted_header = header_len;
     }
@@ -1615,6 +1634,142 @@ static DfcReaderStatus finish_command(DfcReaderExchange* ex, DfcReaderStatus sta
     return status;
 }
 
+// ------------------------------------------------------------ ISO 7816 ---
+
+#if DFC_ENABLE_ISO7816
+static DfcReaderStatus verify_ev1_frame(DfcReaderExchange* ex, size_t frame_start, uint8_t status);
+
+enum {
+    IsoHeaderLength = 4,
+    IsoStatusLength = 2,
+};
+
+static bool iso_reads(uint8_t ins) {
+    return ins == DFC_ISO7816_INS_READ_BINARY || ins == DFC_ISO7816_INS_READ_RECORD;
+}
+
+// Whether a SELECT that succeeded leaves the card level, an application, or (by
+// keeping the login) only another file of the application it was in.
+static void iso_selected(DfcReaderExchange* ex) {
+    DfcReaderSession* session = ex->session;
+    const uint8_t p1 = ex->frame[2];
+    const size_t lc = ex->frame_len > IsoHeaderLength ? ex->frame[IsoHeaderLength] : 0;
+    const uint8_t* data = ex->frame + IsoHeaderLength + 1;
+    const bool named = lc > 0 && ex->frame_len >= IsoHeaderLength + 1 + lc;
+    const bool master_file = named && lc == 2 && data[0] == 0x3F && data[1] == 0x00;
+    if(p1 == DFC_ISO7816_SELECT_BY_DF_NAME) {
+        const bool card = named && lc == sizeof(DFC_ISO_AID) && !memcmp(data, DFC_ISO_AID, lc);
+        dfc_reader_session_clear(session);
+        session->selected_application_is_picc = card;
+        return;
+    }
+    const bool to_card = p1 == DFC_ISO7816_SELECT_PARENT || lc == 0 ||
+                         (p1 == DFC_ISO7816_SELECT_BY_FILE_ID && master_file);
+    // Inside an application an identifier names a file of it.
+    if(!to_card && !session->selected_application_is_picc) return;
+    dfc_reader_session_clear(session);
+    session->selected_application_is_picc = to_card;
+}
+
+static DfcReaderStatus fail_iso(DfcReaderExchange* ex, DfcReaderStatus status) {
+    dfc_reader_session_clear(ex->session);
+    return finish_command(ex, status);
+}
+
+static DfcReaderStatus step_iso(
+    DfcReaderExchange* ex,
+    const uint8_t* response,
+    size_t response_len,
+    uint8_t* out,
+    size_t cap,
+    size_t* out_len) {
+    DfcReaderSession* session = ex->session;
+    if(ex->phase == PhaseStart) {
+        if(cap < ex->frame_len) return DfcReaderBufferTooSmall;
+        memcpy(out, ex->frame, ex->frame_len);
+        *out_len = ex->frame_len;
+        ex->phase = PhaseResponse;
+        // An EV2 session does not outlive an ISO command, whatever that answers.
+        if(session->auth_mode == DFC_READER_AUTH_EV2) dfc_reader_session_clear(session);
+        return DfcReaderPending;
+    }
+    if(response_len < IsoStatusLength) return fail_iso(ex, DfcReaderProtocolError);
+    const size_t length = response_len - IsoStatusLength;
+    ex->status_high = response[length];
+    ex->status = response[length + 1];
+    const bool ok = ex->status_high == DFC_ISO7816_SW_OK_HI && ex->status == DFC_ISO7816_SW_OK_LO;
+    if(!ok) {
+        // Only an EV1 keeps its login when it refuses a file command, and it keeps
+        // it through a SELECT that finds nothing.
+        if(!session->card.keeps_session_after_delete) {
+            if(ex->ins == DFC_ISO7816_INS_SELECT) {
+                const bool by_name = ex->frame[2] == DFC_ISO7816_SELECT_BY_DF_NAME;
+                const bool was_picc = session->selected_application_is_picc;
+                dfc_reader_session_clear(session);
+                // A name it does not have leaves an EV2 or EV3 at the card level.
+                session->selected_application_is_picc = by_name || was_picc;
+            } else {
+                dfc_reader_session_clear(session);
+            }
+        }
+        return finish_command(ex, length ? DfcReaderProtocolError : DfcReaderCardError);
+    }
+    // The answer takes the storage of the command, which SELECT still reads.
+    if(ex->ins == DFC_ISO7816_INS_SELECT) iso_selected(ex);
+    dfc_secure_wipe(ex->frame, sizeof(ex->frame));
+    ex->frame_len = 0;
+    if(!append_data(ex, response, length)) return fail_iso(ex, DfcReaderProtocolError);
+    if(!iso_reads(ex->ins)) return finish_command(ex, DfcReaderOk);
+    if(session_is_ev1(session)) {
+        const DfcReaderStatus checked = verify_ev1_frame(ex, 0, ex->status);
+        return finish_command(ex, checked);
+    }
+    if(session->auth_mode == DFC_CMD_AUTHENTICATE_LEGACY && ex->comm_mode == DFC_COMM_MAC) {
+        size_t clear_len = 0;
+        if(ex->data_len > DFC_SM_MAX_CRYPTO_SIZE ||
+           !dfc_secure_messaging_unwrap_d40_response_mac(
+               &session->sm, ex->data, ex->data_len, ex->data, sizeof(ex->data), &clear_len))
+            return fail_iso(ex, DfcReaderIntegrityError);
+        ex->data_len = clear_len;
+    }
+    return finish_command(ex, DfcReaderOk);
+}
+#endif
+
+DfcReaderStatus dfc_reader_iso_exchange_begin(
+    DfcReaderExchange* exchange,
+    DfcReaderSession* session,
+    const uint8_t* apdu,
+    size_t apdu_len,
+    const DfcReaderOptions* options) {
+#if DFC_ENABLE_ISO7816
+    if(!exchange || !session || !apdu || apdu_len < IsoHeaderLength ||
+       apdu_len > DFC_READER_MAX_COMMAND || apdu[0] != DFC_ISO7816_CLA_STANDARD)
+        return DfcReaderInvalid;
+    const uint8_t ins = apdu[1];
+    if(ins != DFC_ISO7816_INS_SELECT && ins != DFC_ISO7816_INS_READ_BINARY &&
+       ins != DFC_ISO7816_INS_UPDATE_BINARY && ins != DFC_ISO7816_INS_READ_RECORD &&
+       ins != DFC_ISO7816_INS_APPEND_RECORD)
+        return DfcReaderInvalid;
+    const uint8_t comm_mode = options ? options->comm_mode : DFC_COMM_PLAIN;
+    if(comm_mode != DFC_COMM_PLAIN && comm_mode != DFC_COMM_MAC) return DfcReaderInvalid;
+    begin_common(exchange, session, DfcReaderFramingIso7816, false);
+    exchange->kind = KindIso;
+    exchange->ins = ins;
+    exchange->comm_mode = comm_mode;
+    memcpy(exchange->frame, apdu, apdu_len);
+    exchange->frame_len = apdu_len;
+    return DfcReaderOk;
+#else
+    DFC_UNUSED(exchange);
+    DFC_UNUSED(session);
+    DFC_UNUSED(apdu);
+    DFC_UNUSED(apdu_len);
+    DFC_UNUSED(options);
+    return DfcReaderUnsupported;
+#endif
+}
+
 static DfcReaderStatus card_error(DfcReaderExchange* ex) {
     DfcReaderSession* session = ex->session;
     bool malformed = ex->data_len != 0;
@@ -1876,6 +2031,8 @@ static DfcReaderStatus step_command(
         return finish_command(ex, DfcReaderProtocolError);
     }
     if(status == DFC_CMD_ADDITIONAL_FRAME) {
+        if(ex->ins == DFC_CMD_GET_DF_NAMES && ex->df_name_frames < sizeof(ex->df_name_lengths))
+            ex->df_name_lengths[ex->df_name_frames++] = (uint8_t)data_len;
         return emit(ex, DFC_CMD_ADDITIONAL_FRAME, NULL, 0, out, cap, out_len);
     }
     return finish_answer(ex);
@@ -1902,6 +2059,10 @@ DfcReaderStatus dfc_reader_step(
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     case KindAuthenticateEv2:
         return step_authenticate_ev2(exchange, response, response_len, out, out_cap, out_len);
+#endif
+#if DFC_ENABLE_ISO7816
+    case KindIso:
+        return step_iso(exchange, response, response_len, out, out_cap, out_len);
 #endif
     case KindCommand: {
         if(exchange->phase == PhaseResponse && response && exchange->stream.kind != StreamNone &&
@@ -1946,6 +2107,30 @@ const uint8_t* dfc_reader_result_data(const DfcReaderExchange* exchange, size_t*
     }
     if(len) *len = exchange->data_len;
     return exchange->data;
+}
+
+uint16_t dfc_reader_result_status_word(const DfcReaderExchange* exchange) {
+    if(!exchange || !exchange->status_high) return 0;
+    return (uint16_t)((uint16_t)exchange->status_high << 8 | exchange->status);
+}
+
+DfcReaderStatus dfc_reader_result_df_name(
+    const DfcReaderExchange* exchange,
+    size_t index,
+    const uint8_t** record,
+    size_t* record_len) {
+    if(!exchange || !record || !record_len || exchange->phase != PhaseDone ||
+       exchange->ins != DFC_CMD_GET_DF_NAMES || index > exchange->df_name_frames)
+        return DfcReaderInvalid;
+    size_t offset = 0;
+    for(size_t i = 0; i < index; i++)
+        offset += exchange->df_name_lengths[i];
+    // The last frame is what the MAC leaves.
+    if(offset >= exchange->data_len) return DfcReaderInvalid;
+    *record = exchange->data + offset;
+    *record_len = index < exchange->df_name_frames ? exchange->df_name_lengths[index] :
+                                                     exchange->data_len - offset;
+    return DfcReaderOk;
 }
 
 // ------------------------------------------------------ key cryptograms ---
@@ -2016,6 +2201,25 @@ DfcReaderStatus dfc_reader_change_key_cryptogram(
         goto cleanup;
     }
 
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    // Under EV2 the exchange enciphers the data itself, and there is no checksum
+    // over the command.
+    if(session->auth_mode == DFC_READER_AUTH_EV2) {
+        if(aes_key) clear[cursor++] = new_version;
+        if(different) {
+            dfc_write_uint32_le(clear + cursor, dfc_crc32(stored, key_len));
+            cursor += 4;
+        }
+        *out_len = cursor;
+        if(out && cursor > out_cap) {
+            status = DfcReaderBufferTooSmall;
+            goto cleanup;
+        }
+        if(out) memcpy(out, clear, cursor);
+        status = DfcReaderOk;
+        goto cleanup;
+    }
+#endif
     if(!session_is_ev1(session)) goto cleanup;
     if(aes_key) clear[cursor++] = new_version;
     uint8_t crc_head[2] = {DFC_CMD_CHANGE_KEY, key_no};
@@ -2179,6 +2383,25 @@ cleanup:
     dfc_secure_wipe(mac, sizeof(mac));
     if(result != DfcReaderOk) dfc_secure_wipe(exchange, sizeof(*exchange));
     return result;
+}
+
+DfcReaderStatus dfc_reader_delete_delegated_application_command(
+    const DfcReaderSession* session,
+    const uint8_t aid[3],
+    const uint8_t dam_mac_key[DFC_AES_KEY_LENGTH],
+    DfcCommand* command) {
+    if(!session || !aid || !dam_mac_key || !command || session->auth_mode != DFC_READER_AUTH_EV2)
+        return DfcReaderInvalid;
+    if(dfc_command_delete_application(command, aid) != DfcCommandOk) return DfcReaderInvalid;
+    uint8_t dam_input[1 + 3] = {DFC_CMD_DELETE_APPLICATION};
+    memcpy(dam_input + 1, command->data, command->data_len);
+    if(!dfc_aes_wire_mac(
+           dam_mac_key, dam_input, sizeof(dam_input), command->data + command->data_len)) {
+        dfc_secure_wipe(command, sizeof(*command));
+        return DfcReaderIntegrityError;
+    }
+    command->data_len += DFC_WIRE_MAC_LENGTH;
+    return DfcReaderOk;
 }
 #endif
 
