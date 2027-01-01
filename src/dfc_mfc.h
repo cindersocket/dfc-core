@@ -118,6 +118,9 @@ typedef struct {
     // login without that bit was for the same sector. One inside a session is exempt.
     // A value stays in its buffer after a transfer.
     bool fm11rf32n;
+    // The SAK of the first cascade level of a seven-octet UID is the card's own with the
+    // cascade bit set, 0C for 08, as a Gen 3 magic card sends it. NXP cards send 04.
+    bool sak_in_cascade;
     // Logins 64 and 65 take `backdoor_key` for any block. That session reads the
     // whole card, whatever the access bits say, and changes nothing.
     bool has_backdoor_key;

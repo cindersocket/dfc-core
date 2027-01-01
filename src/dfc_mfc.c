@@ -111,6 +111,7 @@ size_t dfc_mfc_block_count(DfcMfcType type) {
     X(refuses_in_clear, DFC_ENABLE_MIFARE_CLASSIC_CLONES)     \
     X(loose_opcodes, DFC_ENABLE_MIFARE_CLASSIC_CLONES)        \
     X(fm11rf32n, DFC_ENABLE_MIFARE_CLASSIC_CLONES)            \
+    X(sak_in_cascade, DFC_ENABLE_MIFARE_CLASSIC_CLONES)       \
     X(has_backdoor_key, DFC_ENABLE_MIFARE_CLASSIC_CLONES)
 #define DECLARE_BUILT(flag, built) Built_##flag = (built),
 enum {
@@ -129,6 +130,13 @@ static bool is_built(const DfcMfcConfig* config) {
             (!config->hidden_sectors && !config->nested_seeds));
 }
 
+// What the selection needs to know of the card. A loss of field clears it.
+static void configure_selection(DfcMfc* card) {
+    card->selection.skips_split_bit = BEHAVES(card, silent_on_damage);
+    card->selection.counts_sent_bits = BEHAVES(card, refuses_in_clear);
+    card->selection.sak_in_cascade = BEHAVES(card, sak_in_cascade);
+}
+
 bool dfc_mfc_init(DfcMfc* card, const DfcMfcConfig* config) {
     if(!card) return false;
     memset(card, 0, sizeof(*card));
@@ -142,6 +150,7 @@ bool dfc_mfc_init(DfcMfc* card, const DfcMfcConfig* config) {
        (config->hidden_sectors && !originality))
         return false;
     card->config = *config;
+    configure_selection(card);
     return true;
 }
 
@@ -205,8 +214,7 @@ void dfc_mfc_field_off(DfcMfc* card) {
     card->backdoor = DfcMfcBackdoorClosed;
     card->marked_sector = 0;
     dfc_type_a_reset(&card->selection);
-    card->selection.skips_split_bit = BEHAVES(card, silent_on_damage);
-    card->selection.counts_sent_bits = BEHAVES(card, refuses_in_clear);
+    configure_selection(card);
 }
 
 static void drop_out(DfcMfc* card, DfcTypeAFrame* reply) {

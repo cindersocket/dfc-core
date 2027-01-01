@@ -38,6 +38,9 @@
   `SilentOnDamage` for the FM11RF08S, `RefusesInClear` for another Fudan 1K, and
   `Fm11rf32n` for Fudan's 4K. A card with static challenges now has its fixed challenge for
   a nested login too.
+- Add `SakInCascade` for a Gen 3 magic card, whose first cascade level of a seven-byte UID
+  answers SAK 0C where NXP cards send 04. A Classic card now also follows its selection
+  marks before the field is first lost.
 - Advance credential writers to version 8, with a card type any loader can read
   through `dfc_file_probe` and optional extension fields that survive a save.
   Versions 4 through 7 still load.

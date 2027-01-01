@@ -382,6 +382,7 @@ BEHAVIORS = {
     "loose-opcodes": 0x8000,
     "refuses-in-clear": 0x10000,
     "fm11rf32n": 0x20000,
+    "sak-in-cascade": 0x40000,
     "originality-sectors": 0,
 }
 

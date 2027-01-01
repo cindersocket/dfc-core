@@ -79,6 +79,7 @@ Text joins the names with `, ` in the order of their bits.
 | `8000` | `LooseOpcodes` | Classic |
 | `10000` | `RefusesInClear` | Classic, not with `SilentOnDamage` |
 | `20000` | `Fm11rf32n` | Classic, only with `SilentOnDamage` and `LooseOpcodes` |
+| `40000` | `SakInCascade` | Classic |
 
 "Classic" includes Mini. `src/dfc_mfc.h`, `src/dfc_mfu.h` and `src/dfc_mfp.h` say
 what each one does. A flag or name that a reader does not know is unsupported.

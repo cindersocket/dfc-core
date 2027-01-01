@@ -50,6 +50,7 @@ extern "C" {
 #define DFC_FFI_MIFARE_LOOSE_OPCODES             0x8000
 #define DFC_FFI_MIFARE_REFUSES_IN_CLEAR          0x10000 // Not with SILENT_ON_DAMAGE
 #define DFC_FFI_MIFARE_FM11RF32N                 0x20000 // With LOOSE_OPCODES and SILENT_ON_DAMAGE
+#define DFC_FFI_MIFARE_SAK_IN_CASCADE            0x40000 // SAK 0C, not 04, at the first level
 // Classic family and Ultralight family:
 #define DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN      0x0020
 // Plus:

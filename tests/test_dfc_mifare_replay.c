@@ -427,6 +427,8 @@ static bool start_classic(char* arguments) {
             config.behavior.loose_opcodes = true;
         else if(strcmp(word, "fm11rf32n") == 0)
             config.behavior.fm11rf32n = true;
+        else if(strcmp(word, "sak-in-cascade") == 0)
+            config.behavior.sak_in_cascade = true;
         else if(strcmp(word, "originality-sectors") == 0)
             config.block_count += 8;
         else if(strcmp(word, "hidden-sectors") == 0)
@@ -564,6 +566,7 @@ static void classic_through_files(void) {
             (behavior->loose_opcodes ? DFC_MIFARE_LOOSE_OPCODES : 0) |
             (behavior->refuses_in_clear ? DFC_MIFARE_REFUSES_IN_CLEAR : 0) |
             (behavior->fm11rf32n ? DFC_MIFARE_FM11RF32N : 0) |
+            (behavior->sak_in_cascade ? DFC_MIFARE_SAK_IN_CASCADE : 0) |
             (behavior->has_backdoor_key ? DFC_MIFARE_HAS_BACKDOOR_KEY : 0) |
             (config->hidden_sectors ? DFC_MIFARE_HIDDEN_SECTORS : 0),
         .static_nonce = behavior->static_nonce,
@@ -599,11 +602,11 @@ static const Family classic_family = {
     .exchange = exchange_classic,
     .field_off = classic_field_off,
     .followed = {.classic = &classic},
-    .sessions = 5097,
-    .replies = 52859,
+    .sessions = 5130,
+    .replies = 53062,
     .nxp_sessions = 1288,
     .nxp_replies = 21477,
-    .requests = 55532,
+    .requests = 55698,
     .nxp_requests = 24684,
     .puzzling = 1, // A wrong check octet after the UID
 };
@@ -805,7 +808,7 @@ static bool is_refusal(const TraceFrame* captured, const DfcTypeAFrame* reply) {
 
 static const Family ultralight_families[] = {
     ULTRALIGHT_FAMILY("ultralight", 19, 108, 0, 19, 108, 106, 106),
-    ULTRALIGHT_FAMILY("ultralight-c", 1920, 34053, 1, 1513, 31385, 34810, 32085),
+    ULTRALIGHT_FAMILY("ultralight-c", 2397, 37024, 1, 1990, 34356, 37735, 35010),
     ULTRALIGHT_FAMILY("ultralight-ev1", 95, 566, 0, 63, 374, 570, 378),
     ULTRALIGHT_FAMILY("ultralight-aes", 1292, 32501, 0, 1292, 32501, 37823, 37823),
 };

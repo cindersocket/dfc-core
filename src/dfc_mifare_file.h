@@ -45,7 +45,8 @@
 #define DFC_MIFARE_LOOSE_OPCODES             0x8000u
 #define DFC_MIFARE_REFUSES_IN_CLEAR          0x10000u
 #define DFC_MIFARE_FM11RF32N                 0x20000u // With the two marks it builds on
-#define DFC_MIFARE_BEHAVIOR_COUNT            18
+#define DFC_MIFARE_SAK_IN_CASCADE            0x40000u
+#define DFC_MIFARE_BEHAVIOR_COUNT            19
 
 typedef struct {
     uint8_t card_type; // DfcCardType
