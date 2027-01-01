@@ -18,6 +18,8 @@
   needs the final `Le` of a wrapped command, as EV2 and EV3 already did.
 - Count the memory of a DESFire EV3 as genuine 2K, 4K and 8K cards do: FreeMem and the
   point where a card is full now match.
+- Give an empty DESFire EV1 8K its 7,936 octets, and refuse to delete another application
+  from inside one, as a genuine card does.
 - Take all three SetConfiguration options of an EV1. The key that new applications
   start with is saved as `PICC Default Key`, an optional field of version 8.
 - Take the ISO login with the card's own key on every EV1, as a genuine one does

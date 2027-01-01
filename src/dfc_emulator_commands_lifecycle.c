@@ -203,10 +203,12 @@ static size_t round_up_card_block(size_t value, size_t block) {
 
 static size_t card_nonvolatile_capacity_bytes(const DfcCard* card) {
     size_t capacity = card_file_capacity_bytes(card);
-    // An empty EV1 2K reports 2304 octets. The other EV1 sizes are not measured.
+    // An empty EV1 2K reports 2304 octets and an empty 8K 7936. The 4K is not measured.
     // An empty EV3 reports 2560, 5120 or 8192 octets.
     if(card->generation == DfcGenerationEv1 && capacity == DfcStorage2KByteCount)
         capacity += capacity / 8;
+    if(card->generation == DfcGenerationEv1 && capacity == DfcStorage8KByteCount)
+        capacity -= capacity / 32;
     if(card->generation == DfcGenerationEv3 && capacity == DfcStorage2KByteCount)
         capacity += capacity / 4;
     return capacity;
@@ -1424,6 +1426,10 @@ void dfc_emulator_command_delete_application(
     size_t apdu_len,
     DfcByteBuf* tx_buffer) {
     DfcCredential* credential = emulator->credential;
+    if(credential->card.generation == DfcGenerationEv1 && read_uint24_le(apdu + 1) == 0) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return;
+    }
     // Measured: at PICC level an unauthenticated delete answers an
     // authentication error whether or not the application exists.
     if(emulator->selected_application == DfcEmulatorSelectedApplicationPicc &&
@@ -1431,19 +1437,18 @@ void dfc_emulator_command_delete_application(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
         return;
     }
-    if(credential->card.generation == DfcGenerationEv1 && read_uint24_le(apdu + 1) == 0) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
-        return;
-    }
-    // Unless the card lets applications delete themselves, an EV1 refuses everything
-    // from inside one, logged in or not (hardware_genuine_ev1_2k_format_disabled.vec).
+    DfcApplication* app = dfc_credential_find_application_desfire_order(credential, apdu + 1);
+    // From inside an application an EV1 refuses to delete any other, known or not, and
+    // that one as well unless the card lets applications delete themselves. It does so
+    // logged in or not (hardware_genuine_ev1_2k_format_disabled.vec and
+    // hardware_physical_ev1_8k_application_deletion.vec).
     if(credential->card.generation == DfcGenerationEv1 &&
        emulator->selected_application == DfcEmulatorSelectedApplicationApp &&
-       (credential->picc_key_settings_1 & DFC_KS1_FREE_CREATE_DELETE) == 0) {
+       ((credential->picc_key_settings_1 & DFC_KS1_FREE_CREATE_DELETE) == 0 ||
+        app != &credential->apps[emulator->selected_app_index])) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
         return;
     }
-    DfcApplication* app = dfc_credential_find_application_desfire_order(credential, apdu + 1);
     if(!app) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_APPLICATION_NOT_FOUND);
         return;

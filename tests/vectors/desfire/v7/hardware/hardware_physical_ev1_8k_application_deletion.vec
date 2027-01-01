@@ -1,0 +1,248 @@
+# What is left of the login after DeleteApplication. Every key is zero.
+name: physical EV1 8K, applications deleted in each kind of session
+case-id: hardware-physical-ev1-8k-application-deletion
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV1 8K, 2026-12-29
+requires: ev1,auth-iso,auth-aes
+uid: 044708821D6A80
+picc-generation: EV1
+picc-storage: 8192
+picc-hardware-version: 04010101001A05
+picc-software-version: 04010101041A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# An excerpt: the 19 of 35 activations of this capture that show something the
+# vectors before it do not. The octets are the card's own.
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+inject-random 32CE70A62341BC12
+exchange native-apdu 900A0000010000 => 93168E6ACF777ACF91AF
+exchange native-apdu 90AF0000103B967D9CCC844293BE533A13B05AF03D00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA0000050100010F0200 => 9100
+exchange native-apdu 90CA0000050100020F4200 => 9100
+exchange native-apdu 90CA0000050100030F8200 => 9100
+exchange native-apdu 90DA00000301000100 => 9100
+exchange native-apdu 906A000000 => 0100020100039100
+exchange native-apdu 906E000000 => C01D009100
+exchange native-apdu 90DA00000301000900 => 91A0
+exchange native-apdu 906A000000 => 0100020100039100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+inject-random AFB693F860398807
+exchange native-apdu 900A0000010000 => D3A491A6A28D05C391AF
+exchange native-apdu 90AF0000103B967D9CCC8442939509A9AA47B2E83E00 => 094B7AE52022CA5D9100
+exchange native-apdu 90DA00000301000200 => 9100
+exchange native-apdu 90DA00000301000300 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 906E000000 => C01D009100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+inject-random 726658231AFF3651
+exchange native-apdu 901A0000010000 => 32640BFB3542F8FC91AF
+exchange native-apdu 90AF0000105E5AE3C198C6D31FA3896A547DB65BB500 => 2268CC522182947F9100
+exchange native-apdu 90CA0000050100010F0200 => C244B40220F7137D9100
+exchange native-apdu 90CA0000050100020F4200 => 4016779646535EBC9100
+exchange native-apdu 90CA0000050100030F8200 => 1A670A61CDF54F179100
+exchange native-apdu 90DA00000301000100 => 1DAA5A2DD8BFA9989100
+exchange native-apdu 906A000000 => 010002010003CABA9AE64C11D7C09100
+exchange native-apdu 906E000000 => A01C00965BA9C1B767E7E29100
+exchange native-apdu 90DA00000301000900 => 91A0
+exchange native-apdu 906A000000 => 0100020100039100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+inject-random D6D1956C81144623
+exchange native-apdu 901A0000010000 => 07FD4BE916E793E691AF
+exchange native-apdu 90AF000010C002D47A120D8D859F6EF32B76DCC7A900 => A69F9482E48B586B9100
+exchange native-apdu 90DA00000301000200 => 7D703237DDDE2BD59100
+exchange native-apdu 90DA00000301000300 => 0FCF36E5AA8290BB9100
+exchange native-apdu 906A000000 => FE0050872EF821DD9100
+exchange native-apdu 906E000000 => A01C002F87F35B2761D1619100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+inject-random BAA6B9804018D07E
+exchange native-apdu 900A0000010000 => F701FFB5596DD6B691AF
+exchange native-apdu 90AF0000103B967D9CCC844293F20A669CF0E2C2C300 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA0000050100010F0200 => 9100
+exchange native-apdu 905A00000301000100 => 9100
+inject-random 3F807F5DE780E97D
+exchange native-apdu 900A0000010000 => 5DBD11478549D55591AF
+exchange native-apdu 90AF0000103B967D9CCC8442939E6B4B539892ABAD00 => 094B7AE52022CA5D9100
+exchange native-apdu 90DA00000301000100 => 9100
+exchange native-apdu 9045000000 => 0F019100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+exchange native-apdu 90FC000000 => 91AE
+exchange native-apdu 90FC0000010000 => 917E
+exchange native-apdu 905A00000301000100 => 91A0
+exchange native-apdu 90FC000000 => 91AE
+exchange native-apdu 90FC0000010000 => 917E
+inject-random 05D5AB838F8457A7
+exchange native-apdu 900A0000010000 => A3F74A137457108E91AF
+exchange native-apdu 90AF0000103B967D9CCC84429369097962FC36945900 => 094B7AE52022CA5D9100
+exchange native-apdu 90FC0000010000 => 917E
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+inject-random 56B7D6CA69BDFD1D
+exchange native-apdu 900A0000010000 => D31B6E8876E9002791AF
+exchange native-apdu 90AF0000103B967D9CCC844293BE347C0EA849A41400 => 094B7AE52022CA5D9100
+exchange native-apdu 90C4000019805BA53E5F4AE921E159AD767F9D8F619DC9243EEBFEE5F7C700 => 9100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+inject-random 88F8FFBD0168A5830239641534D0EC4B
+exchange native-apdu 90AA0000010000 => E1E8BC496873061F8CEEFE4D925091BA91AF
+exchange native-apdu 90AF000020476BF2402EDD58618919B7BAFB2A7800CFF21BEFA675BB1D022653A44988805900 => 3EAA88CD9FA12F8A369CA7A3B005DD009100
+exchange native-apdu 90CA0000050100010F0200 => 621A6DDED13E78A89100
+exchange native-apdu 90CA0000050100020F4200 => D397ED18ADF9F6799100
+exchange native-apdu 90CA0000050100030F8200 => 0DABAA53A933C9EE9100
+exchange native-apdu 90DA00000301000100 => 1CAF1A1FC7B636999100
+exchange native-apdu 906A000000 => 010002010003EF957881577D22AC9100
+exchange native-apdu 906E000000 => 201B00ACA1C08174E0C66F9100
+exchange native-apdu 90DA00000301000900 => 91A0
+exchange native-apdu 906A000000 => 0100020100039100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+inject-random 99CF02793583DA3795D7AA18D1ABE679
+exchange native-apdu 90AA0000010000 => 0F4470884F543424986FB123A96AFC2591AF
+exchange native-apdu 90AF0000205F1D81846BBAA470EBA19987ABA290CB8E32B2B94089AA41762E99C30D11AC3B00 => 0B55746A898889AC8B24C6B7C8BE163A9100
+exchange native-apdu 90DA00000301000200 => 14FFE17B1E8004719100
+exchange native-apdu 90DA00000301000300 => CC53A628DAA4E0279100
+exchange native-apdu 906A000000 => 02484733B06B4AC49100
+exchange native-apdu 906E000000 => 201B00261EC2767A3A6A619100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+inject-random 348CDE8434228B845AA282AFB3A5F0D5
+exchange native-apdu 90AA0000010000 => C6E879F0545E6B102490155CD7AFA79A91AF
+exchange native-apdu 90AF00002022F381601835F413847FBF0A34DC9EA2B1B73888360D6DF8C936216DCE8D111400 => D2507F28C1E9FAE8BF951B70B84DC1799100
+exchange native-apdu 90C40000210008F2E5BD5E612089CF5805E70E98C2E2494EAC3E2DB30DBBB25B831D197682EF00 => 9100
+
+# Deletions from within an application, and the directory slots they leave
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+inject-random EFE9233DA525D726
+exchange native-apdu 900A0000010000 => 0B4123635E3081A291AF
+exchange native-apdu 90AF0000103B967D9CCC8442938452F6EE69564C6B00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA0000050100010F0200 => 9100
+exchange native-apdu 90CA0000050100020F4200 => 9100
+exchange native-apdu 906E000000 => 601A009100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90DA00000301000200 => 919D
+exchange native-apdu 9045000000 => 0F029100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90DA00000301000900 => 919D
+exchange native-apdu 9045000000 => 0F029100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+exchange native-apdu 905A00000301000100 => 9100
+inject-random F93B92FDEC802621
+exchange native-apdu 900A0000010000 => 36A325F33C8635E091AF
+exchange native-apdu 90AF0000103B967D9CCC8442932A980B133A17001D00 => 094B7AE52022CA5D9100
+exchange native-apdu 90DA00000301000100 => 9100
+exchange native-apdu 9045000000 => 0F019100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+exchange native-apdu 905A00000301000100 => 91A0
+inject-random 38C6809A813EC24D
+exchange native-apdu 900A0000010000 => 9C522068ADDAFE0191AF
+exchange native-apdu 90AF0000103B967D9CCC844293489189D1A699911000 => 094B7AE52022CA5D9100
+exchange native-apdu 90DA00000301000200 => 9100
+exchange native-apdu 9045000000 => 0F019100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+exchange native-apdu 905A00000301000100 => 91A0
+exchange native-apdu 900A0000010100 => 9140
+exchange native-apdu 90DA00000300000000 => 919E
+exchange native-apdu 9045000000 => 0F019100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+exchange native-apdu 905A00000301000100 => 91A0
+inject-random E901DF43770A36CE
+exchange native-apdu 901A0000010000 => D7D56B3DC03A944891AF
+exchange native-apdu 90AF000010C6BC3C62B9EE5654C16D5E15F131637200 => 469E21D4A3B18FD59100
+exchange native-apdu 90DA00000301000100 => 91A0
+exchange native-apdu 9045000000 => 0F019100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+exchange native-apdu 905A00000301000100 => 91A0
+exchange native-apdu 901A0000010100 => 9140
+exchange native-apdu 90DA00000300000000 => 919E
+exchange native-apdu 9045000000 => 0F019100
+
+scan
+assert activation.uid_len = 7
+assert activation.uid = 044708821D6A80
+inject-random 3635BF49A2A5D1F0
+exchange native-apdu 900A0000010000 => CC44CB2827356E0A91AF
+exchange native-apdu 90AF0000103B967D9CCC844293ABFFEB02F794B56800 => 094B7AE52022CA5D9100
+exchange native-apdu 90DA00000301000100 => 91A0
+exchange native-apdu 90DA00000301000200 => 91A0
+exchange native-apdu 906E000000 => 601A009100
+exchange native-apdu 90CA0000050100010F0100 => 9100
+exchange native-apdu 90CA0000050100020F0100 => 9100
+exchange native-apdu 90CA0000050100030F0100 => 9100
+exchange native-apdu 90CA0000050100040F0100 => 9100
+exchange native-apdu 90CA0000050100050F0100 => 9100
+exchange native-apdu 906E000000 => 0019009100
+exchange native-apdu 90DA00000301000100 => 9100
+exchange native-apdu 90DA00000301000200 => 9100
+exchange native-apdu 90DA00000301000300 => 9100
+exchange native-apdu 90DA00000301000400 => 9100
+exchange native-apdu 90DA00000301000500 => 9100
+exchange native-apdu 906E000000 => 0019009100
+exchange native-apdu 90CA0000050100010F0100 => 9100
+exchange native-apdu 906E000000 => C018009100
+exchange native-apdu 90CA0000050100020F0100 => 9100
+exchange native-apdu 906E000000 => 8018009100
+exchange native-apdu 90CA0000050100030F0100 => 9100
+exchange native-apdu 906E000000 => 4018009100
+exchange native-apdu 90CA0000050100040F0100 => 9100
+exchange native-apdu 906E000000 => 0018009100
+exchange native-apdu 90CA0000050100050F0100 => 9100
+exchange native-apdu 906E000000 => C017009100
+exchange native-apdu 90DA00000301000100 => 9100
+exchange native-apdu 90DA00000301000200 => 9100
+exchange native-apdu 90DA00000301000300 => 9100
+exchange native-apdu 90DA00000301000400 => 9100
+exchange native-apdu 90DA00000301000500 => 9100
+exchange native-apdu 906A000000 => 9100
