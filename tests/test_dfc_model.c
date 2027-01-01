@@ -546,6 +546,12 @@ static MunitResult test_invalid_mutations(const MunitParameter params[], void* d
     bad.key_pool_24_count = 1u;
     assert_model_rejected(&bad);
 
+    // Orphaned non-zero pool entry with zero live references must be rejected
+    // whether or not key sets are compiled in.
+    dfc_credential_copy_model(&bad, &source);
+    bad.key_pool_24_count = 1u;
+    assert_model_rejected(&bad);
+
 #if DFC_ENABLE_KEY_SETS
     dfc_credential_copy_model(&bad, &source);
     DfcApplication* app = &bad.apps[0];

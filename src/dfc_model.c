@@ -105,7 +105,14 @@ static bool model_key_refs_are_valid(
     if(app && num_sets >= DFC_KEY_SET_MINIMUM_COUNT) {
         for(size_t set = 1; set < num_sets; set++) {
             for(size_t slot = 0; slot < count; slot++) {
-                if(!dfc_credential_key_in_set_const(c, app, set, slot)) return false;
+                const uint8_t* key = dfc_credential_key_in_set_const(c, app, set, slot);
+                if(!key) return false;
+                if(key >= c->key_pool && key < c->key_pool + DFC_KEY_POOL_SIZE) {
+                    if(zone24)
+                        (*ref_count_24)++;
+                    else
+                        (*ref_count_16)++;
+                }
             }
         }
     }
@@ -133,14 +140,7 @@ static bool model_pools_are_valid(const DfcCredential* c) {
     for(size_t i = 0; i < num_apps; i++) {
         if(!model_key_refs_are_valid(c, &c->apps[i], &ref_count_16, &ref_count_24)) return false;
     }
-    // Check that non-zero counts do not exist without at least one active reference
-    // when key sets are absent (extra key-set refs are checked via key_in_set_const).
-#if !DFC_ENABLE_KEY_SETS
     if((c16 > 0 && ref_count_16 == 0) || (c24 > 0 && ref_count_24 == 0)) return false;
-#else
-    DFC_UNUSED(ref_count_16);
-    DFC_UNUSED(ref_count_24);
-#endif
 
 #if DFC_ENABLE_KEY_SETS
     size_t metadata_total = 0;

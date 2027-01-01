@@ -35,6 +35,7 @@ typedef uint32_t DfcFileCount;
 
 _Static_assert(DFC_FILE_POOL_SIZE <= UINT32_MAX, "file pool offsets must fit uint32_t");
 _Static_assert(DFC_KEY_POOL_SIZE <= UINT32_MAX, "key pool offsets must fit uint32_t");
+_Static_assert((DFC_KEY_POOL_SIZE / 16u) <= DFC_KEY_REF_MAX, "key ref range must cover key_pool");
 _Static_assert(DFC_MAX_APPS < UINT8_MAX, "file owner index must leave room for the PICC");
 _Static_assert(DFC_MAX_FILES <= UINT32_MAX, "file count must fit uint32_t");
 _Static_assert(DFC_MAX_KEYS <= UINT8_MAX, "application key counts must fit uint8_t");
@@ -514,6 +515,14 @@ size_t dfc_credential_count_files_in_app(const DfcCredential* credential, size_t
 // with no pool slice, and is what callers use in place of a bare memset.
 void dfc_credential_reset_application(DfcApplication* application);
 bool dfc_credential_has_default_key(const DfcCredential* credential);
+// True if applying `credential->picc_default_key` to a new or replaced
+// application with `stored_key_len` (16 or 24) will fit in key_pool without
+// failing. When `replaced` is non-NULL, space uniquely owned by `replaced`
+// that would be reclaimed on release is accounted for.
+bool dfc_credential_can_apply_default_key(
+    const DfcCredential* credential,
+    const DfcApplication* replaced,
+    size_t stored_key_len);
 // Gives every key of an application the default key and its version.
 // Returns false if the key pool cannot accommodate a new non-zero default key.
 bool dfc_credential_apply_default_key(DfcCredential* credential, DfcApplication* application);

@@ -526,6 +526,31 @@ static MunitResult test_copy_and_clear_metadata_pool(const MunitParameter params
 }
 #endif
 
+static MunitResult
+    test_replace_application_does_not_inherit_old_keys(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static DfcCredential c;
+    dfc_credential_clear(&c);
+    const uint8_t aid[3] = {0x11, 0x22, 0x33};
+    DfcApplication* app =
+        dfc_credential_create_application_desfire_order(&c, aid, 0x0F, DFC_KEY_TYPE_AES | 2);
+    munit_assert_not_null(app);
+    uint8_t secret[16];
+    memset(secret, 0xAB, sizeof(secret));
+    munit_assert_true(dfc_credential_set_key(&c, app, 0, secret, sizeof(secret)));
+    munit_assert_size(dfc_credential_key_pool_used(&c), ==, 16);
+
+    DfcApplication* replaced = dfc_credential_replace_application_desfire_order(
+        &c, 0, aid, 0x0F, DFC_KEY_TYPE_AES | 2, false, 0, 0);
+    munit_assert_not_null(replaced);
+    const uint8_t zeros[16] = {0};
+    munit_assert_memory_equal(16, dfc_credential_key_const(&c, replaced, 0), zeros);
+    munit_assert_memory_equal(16, dfc_credential_key_const(&c, replaced, 1), zeros);
+    munit_assert_size(dfc_credential_key_pool_used(&c), ==, 0);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
     {"/resize-allocate-and-release",
      test_resize_allocate_and_release,
@@ -535,6 +560,12 @@ static MunitTest tests[] = {
      NULL},
     {"/factory-and-shared-key-deduplication",
      test_factory_and_shared_key_deduplication,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/replace-application-does-not-inherit-old-keys",
+     test_replace_application_does_not_inherit_old_keys,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,
