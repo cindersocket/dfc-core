@@ -397,9 +397,8 @@ static MunitResult test_bad_cryptograms_remain_authentication_errors(
     return MUNIT_OK;
 }
 
-static MunitResult test_malformed_continuations_remain_authentication_errors(
-    const MunitParameter params[],
-    void* user_data) {
+static MunitResult
+    test_malformed_continuations_are_length_errors(const MunitParameter params[], void* user_data) {
     (void)params;
     (void)user_data;
 
@@ -420,10 +419,7 @@ static MunitResult test_malformed_continuations_remain_authentication_errors(
         uint8_t response[64];
         size_t response_len = 0;
         exchange(&fixture, continuation, continuation_len, response, &response_len);
-        assert_status(
-            response,
-            response_len,
-            auth_case->ev2 ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_AUTHENTICATION_ERR);
+        assert_status(response, response_len, DFC_STATUS_LENGTH_ERROR);
         assert_authentication_retired(fixture.session->emulator);
         assert_transaction_outcome(auth_case, &fixture);
         auth_fixture_close(&fixture);
@@ -540,8 +536,8 @@ static MunitTest tests[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
-    {"/malformed-continuations-remain-authentication-errors",
-     test_malformed_continuations_remain_authentication_errors,
+    {"/malformed-continuations-are-length-errors",
+     test_malformed_continuations_are_length_errors,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

@@ -195,6 +195,8 @@ typedef struct {
     // once, as a whole, before it is split.
     bool response_secured;
     bool first_frame_logged;
+    // The reader sends bare native commands. Their answers have one status octet, not two.
+    bool native_frames;
 
 #if DFC_ENABLE_TRANSACTION_TIMER
     bool transaction_timer_enabled;

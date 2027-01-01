@@ -229,11 +229,13 @@ void dfc_emulator_command_get_value(
     // batch): GetValue works with any one of the Read, Write or Read&Write rights. When none
     // is satisfied, the answer is "authenticate" (AE) if a key could still satisfy one of
     // them, and "denied" (9D) when none can.
-    // On an EV1 bit 1 of the value file's options lets anyone read the value, and
-    // unprotected (hardware_genuine_ev1_2k_protected_transfers.vec). An EV3 has no such
-    // bypass (hardware_physical_ev3_2k_value_record_transaction_boundaries.vec).
-    const bool free_value = emulator->credential->card.generation == DfcGenerationEv1 &&
-                            (file->state.value.limited_credit & DFC_VALUE_OPTION_FREE_READ) != 0;
+    // Bit 1 of the value file's options lets anyone read the value, and unprotected
+    // (hardware_genuine_ev1_2k_protected_transfers.vec). An EV3 whose file denies all three
+    // rights still refuses (hardware_physical_ev3_2k_value_record_transaction_boundaries.vec).
+    const bool free_value =
+        (file->state.value.limited_credit & DFC_VALUE_OPTION_FREE_READ) != 0 &&
+        (emulator->credential->card.generation == DfcGenerationEv1 ||
+         value_refusal_status(file, true, true, true) == DFC_STATUS_AUTHENTICATION_ERR);
     if(!free_value && !(dfc_emulator_command_file_allows_read(file, emulator) ||
                         dfc_emulator_command_file_allows_write(file, emulator) ||
                         dfc_emulator_command_file_allows_read_write(file, emulator))) {
@@ -342,10 +344,9 @@ void dfc_emulator_command_value_delta(
     size_t body_len = apdu_len - 1;
     int32_t amount = 0;
 
-    // Measured on a genuine EV1 (hardware_genuine_ev1_2k_protected_transfers.vec): the
-    // length is compared with the one the protection asks for before anything else.
-    if(emulator->credential->card.generation == DfcGenerationEv1 &&
-       dfc_emulator_native_authentication_active(emulator)) {
+    // The length is compared with the one the protection asks for before anything else
+    // (hardware_genuine_ev1_2k_protected_transfers.vec and its EV2 and EV3 twins).
+    if(dfc_emulator_native_authentication_active(emulator)) {
         const uint8_t cipher = emulator->secure_messaging->cipher;
         const uint8_t comm = dfc_emulator_file_effective_comm_settings_for_rights(
             emulator, file, debit, !plain_credit, true, file->comm_settings);
@@ -486,17 +487,21 @@ void dfc_emulator_command_value_delta(
         amount = dfc_emulator_command_read_int32_le(body + 1);
     }
 
-    if(amount < 0) {
+    // An EV1 looks at the amount first, the later cards at the option.
+    const bool option_missing = limited_credit && (file->state.value.limited_credit &
+                                                   DFC_VALUE_OPTION_LIMITED_CREDIT) == 0;
+    const bool ev1_card = emulator->credential->card.generation == DfcGenerationEv1;
+    if(amount < 0 && (ev1_card || !option_missing)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return;
+    }
+    if(option_missing) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
         return;
     }
 
     int32_t delta = debit ? -amount : amount;
     if(limited_credit) {
-        if((file->state.value.limited_credit & 0x01u) == 0) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
-            return;
-        }
         int32_t available = file->state.value.limited_credit_pending > 0 ?
                                 file->state.value.limited_credit_pending :
                             file->state.value.limited_credit_pending ==

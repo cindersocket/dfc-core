@@ -262,12 +262,13 @@ static MunitResult test_ev2_value_commands_follow_the_authorising_right(
     };
     for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
         const uint8_t command[] = {cases[i].command, 1, 5, 0, 0, 0};
+        const size_t command_len = cases[i].command == DFC_CMD_GET_VALUE ? 2 : sizeof(command);
         for(uint8_t key = 0; key < 2; key++) {
             setup_ev2_file(&emulator, &credential, DFC_COMM_ENCIPHERED, 0x1EFE, key);
             const bool expect_protected = key == 1 ? cases[i].protected_for_key1 :
                                                      cases[i].protected_for_key0;
             const DfcEv2CommandSecurity security = dfc_ev2_prepare_command(
-                &emulator, command, sizeof(command), clear, sizeof(clear), &clear_len);
+                &emulator, command, command_len, clear, sizeof(clear), &clear_len);
             munit_assert_true((security == DfcEv2CommandPlainCounted) == !expect_protected);
         }
     }
@@ -297,7 +298,7 @@ static MunitResult
     munit_assert_int(
         dfc_ev2_prepare_command(&emulator, read, sizeof(read), clear, sizeof(clear), &clear_len),
         ==,
-        DfcEv2CommandInvalid);
+        DfcEv2CommandWrongLength);
     return MUNIT_OK;
 }
 
@@ -308,7 +309,7 @@ static MunitResult
 
     DfcEmulator emulator;
     DfcCredential credential;
-    const uint8_t update[] = {DFC_CMD_UPDATE_RECORD, 1};
+    const uint8_t update[] = {DFC_CMD_UPDATE_RECORD, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     uint8_t clear[sizeof(update)];
     size_t clear_len = 0;
 

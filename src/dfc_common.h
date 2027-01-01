@@ -280,6 +280,7 @@ static inline void dfc_write_uint32_le(uint8_t output[4], uint32_t value) {
 // (hardware_genuine_ev1_2k_long_commands.vec).
 #define DFC_EV1_MAX_WRAPPED_DATA         54
 // Value file option: GetValue needs no right (EV1 only).
+#define DFC_VALUE_OPTION_LIMITED_CREDIT  0x01
 #define DFC_VALUE_OPTION_FREE_READ       0x02
 #define DFC_EV3_MAX_RESPONSE_PAYLOAD     58
 #define DFC_EV3_ISO_FIDS_PER_FRAME       27
@@ -336,6 +337,8 @@ uint8_t dfc_key_type_for_set_type(uint8_t type);
 #define DFC_COMM_MAC                      0x01
 #define DFC_COMM_ENCIPHERED               0x03
 #define DFC_COMM_MODE_MASK                0x03
+// Stored and reported as given, and used like plain.
+#define DFC_COMM_PLAIN_ALTERNATE          0x02
 // File option bit 7: the file settings are followed by a count of additional access rights.
 #define DFC_FILE_OPTION_ADDITIONAL_RIGHTS 0x80
 // Of a Transaction MAC file on an EV3.

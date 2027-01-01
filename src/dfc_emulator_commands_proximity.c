@@ -148,9 +148,9 @@ void dfc_emulator_command_verify_proximity_check(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PROXIMITY_KEY_DISABLED);
         return;
     }
-    // A malformed verification frame retires the proximity exchange.
+    // Verifying before every octet was exchanged ends the exchange.
     if(emulator->proximity_offset != DFC_PROXIMITY_RANDOM_LENGTH) {
-        proximity_abort(emulator, tx_buffer, DFC_STATUS_NO_CHANGES);
+        proximity_abort(emulator, tx_buffer, DFC_STATUS_PROXIMITY_KEY_DISABLED);
         return;
     }
 

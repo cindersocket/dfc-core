@@ -1289,6 +1289,9 @@ static MunitResult
 }
 
 static void set_sdm_settings_sentinels(DfcVirtualPiccSession* session, DfcFile* file) {
+    // Only a file with an ISO file id may have SDM.
+    file->has_iso_file_id = true;
+    file->iso_file_id = 0x0001;
     file->comm_settings = DFC_SDM_ENABLED_MASK | DFC_COMM_PLAIN;
     file->access_rights = 0xEEEE;
     dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
@@ -1720,6 +1723,8 @@ static MunitResult test_change_file_settings_preserves_sdm_read_counter(
     assert_status(session, select, sizeof(select), DFC_STATUS_OK);
     DfcFile* file = dfc_credential_find_file_in_app(&credential, 0, 1);
     munit_assert_not_null(file);
+    file->has_iso_file_id = true;
+    file->iso_file_id = 0x0001;
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled));
 
     const uint8_t change[] = {

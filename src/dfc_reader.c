@@ -940,7 +940,7 @@ static bool is_file_read(uint8_t ins) {
 }
 
 static bool response_is_always_full(uint8_t ins) {
-    return ins == DFC_CMD_GET_CARD_UID;
+    return ins == DFC_CMD_GET_CARD_UID || ins == DFC_CMD_READ_SIGNATURE;
 }
 
 static bool command_requires_response_data(const DfcCommand* command) {
@@ -1157,7 +1157,7 @@ static DfcReaderStatus
         return prepare_wrapped_file_write(ex, command, ex->comm_mode, header_len);
     }
     if(is_file_read(ins) && ex->comm_mode == DFC_COMM_MAC) ex->response_plan = PlanD40Mac;
-    if(response_is_always_full(ins) ||
+    if(ins == DFC_CMD_GET_CARD_UID ||
        (is_file_read(ins) && ex->comm_mode == DFC_COMM_ENCIPHERED)) {
         ex->response_plan = PlanD40Decrypt;
     }
@@ -1603,10 +1603,11 @@ static DfcReaderStatus finish_answer(DfcReaderExchange* ex) {
     uint8_t status = ex->status;
 
     // A special success carries no EV1 MAC, but an EV2 card still MACs it and
-    // counts the command.
+    // counts the command. The signature is enciphered in both.
     bool ev2_plan = ex->response_plan == PlanEv2Plain || ex->response_plan == PlanEv2Mac ||
                     ex->response_plan == PlanEv2MacDecrypt;
-    if(ex->special_success && !ev2_plan) return finish_command(ex, DfcReaderOk);
+    if(ex->special_success && !ev2_plan && ex->response_plan != PlanEv1Decrypt)
+        return finish_command(ex, DfcReaderOk);
     if(status != DFC_STATUS_OK && !ex->special_success) return card_error(ex);
     if(ex->invalidates_session) {
         dfc_reader_session_clear(session);

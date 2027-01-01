@@ -41,6 +41,23 @@ static void clear_pending_authentication_state(DfcEmulator* emulator) {
     dfc_emulator_clear_pending_authentication_storage(emulator);
 }
 
+// What a login with a key that does not exist answers. EV2 and EV3 read bit 6 of the key
+// number as malformed and bit 7 as the second application, which has to be selected
+// (hardware_physical_ev3_8k_login_errors.vec).
+static uint8_t missing_login_key_status(const DfcEmulator* emulator, uint8_t key_no) {
+    const uint8_t generation = emulator->credential->card.generation;
+    if(generation == DfcGenerationEv1) return DFC_STATUS_NO_SUCH_KEY;
+    if(emulator->selected_application != DfcEmulatorSelectedApplicationApp)
+        // An EV3 has these two and refuses them (hardware_physical_ev3_8k_ev2_picc_level.vec).
+        return generation == DfcGenerationEv3 && (key_no == 0x18 || key_no == 0x19) ?
+                   DFC_STATUS_PERMISSION_DENIED :
+                   DFC_STATUS_NO_SUCH_KEY;
+    if((key_no & 0x40u) != 0) return DFC_STATUS_PARAMETER_ERROR;
+    if((key_no & 0x80u) != 0 && !emulator->selected_secondary_application)
+        return DFC_STATUS_PERMISSION_DENIED;
+    return DFC_STATUS_NO_SUCH_KEY;
+}
+
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
 typedef struct {
     uint8_t factory[DFC_MAX_KEY_LEN];
@@ -96,7 +113,8 @@ bool dfc_emulator_command_authenticate_ev2_start(
     }
 #endif
     if(!dfc_emulator_command_is_available_authentication_key(emulator, key_no)) {
-        reject_authentication_start(emulator, tx_buffer, DFC_STATUS_NO_SUCH_KEY);
+        reject_authentication_start(
+            emulator, tx_buffer, missing_login_key_status(emulator, key_no));
         return true;
     }
     bool accepts_cipher = emulator_accepts_auth_cipher(
@@ -414,7 +432,8 @@ void dfc_emulator_command_authenticate_step1(
     }
     if(!dfc_emulator_command_is_available_authentication_key(emulator, key_no)) {
         DFC_LOG_W(TAG, "Authenticate: key_no %u beyond the key count", key_no);
-        reject_authentication_start(emulator, tx_buffer, DFC_STATUS_NO_SUCH_KEY);
+        reject_authentication_start(
+            emulator, tx_buffer, missing_login_key_status(emulator, key_no));
         return;
     }
     bool accepts_cipher = emulator_accepts_auth_cipher(emulator, cipher);
@@ -512,11 +531,7 @@ void dfc_emulator_command_authenticate_step2(
 
     if(apdu_len != 1 + challenge_len * 2) {
         DFC_LOG_W(TAG, "Authenticate step 2: unexpected frame");
-        dfc_bytebuf_append_byte(
-            tx_buffer,
-            emulator->credential->card.generation == DfcGenerationEv1 ?
-                DFC_STATUS_LENGTH_ERROR :
-                DFC_STATUS_AUTHENTICATION_ERR);
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         fail_pending_authentication(emulator);
         goto auth_step2_cleanup;
     }

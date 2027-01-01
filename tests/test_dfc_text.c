@@ -16,11 +16,7 @@ static void log_detail(const DfcTextError* detail) {
 
 static void assert_written_current(const char* output) {
     munit_assert_not_null(strstr(output, "Version: 8\n"));
-    const bool ev1 = strstr(output, "Card Generation: EV1\n") != NULL;
-    munit_assert_not_null(strstr(
-        output,
-        ev1 ? "PICC Authentication Commands: D40, ISO, ISO7816\n" :
-              "PICC Authentication Commands: D40, ISO\n"));
+    munit_assert_not_null(strstr(output, "PICC Authentication Commands: D40, ISO, ISO7816\n"));
     munit_assert_not_null(strstr(output, "Application 00 Authentication Commands: AES"));
     static DfcCredential decoded;
     static char again[DFC_TEXT_MAX_SIZE];

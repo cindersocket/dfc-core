@@ -28,6 +28,19 @@
   APPEND RECORD committing what is pending, and cyclic records read oldest first.
 - Follow them in what ChangeFileSettings, ChangeKey, CreateApplication and SetConfiguration
   check, and in which order. The default key and the change of an ISO name are new.
+- Replay about 12,700 exchanges of those two cards, picked from 60,000 so that each code path
+  they reach is kept. A few hundred captured answers are still given differently; those steps
+  are left out.
+- Encipher the originality signature inside a session, as the cards do, and let the reader
+  decipher it. The emulator sent it in the clear, which a reader could not verify.
+- Send GetVersion and GetDFNames in an EV2 session with one MAC over all frames. A MAC on the
+  first frame broke the session.
+- Accept Secure Dynamic Messaging settings only on an EV3 and only for a file with an ISO
+  file id, as the cards do.
+- Keep what an EV2 or EV3 received of a chained write that the reader broke off, take an empty
+  continuation frame, and fill native frames with 59 octets of data.
+- Follow both cards in how value commands, key versions, proximity checks and logins with a
+  missing key fail, and in which errors end a session or a transaction.
 - Correct the selection of virtual cards, in the emulator and the reader: the card sends its
   challenge in the clear, and the proof is made from that. A card that insists on the
   selection or on a proximity check now refuses everything else before it.
@@ -40,7 +53,10 @@
   from inside one, as a genuine card does.
 - Keep the optional fields of a credential, such as the default key of an EV1, when .NET
   saves it. It dropped them silently. `dfc_ffi_credential_get_optional_fields` and its
-  counterpart carry them, which raises the interface version to 10.
+  counterpart carry them, which raises the interface version to 10. They include the
+  versions of the card-level keys and the virtual card configuration key.
+- Leave the mandatory proximity check and login off in the `v8-maximal` example, so that
+  the example programs can read the card.
 - Take all three SetConfiguration options of an EV1. The key that new applications
   start with is saved as `PICC Default Key`, an optional field of version 8.
 - Take the ISO login with the card's own key on every EV1, as a genuine one does

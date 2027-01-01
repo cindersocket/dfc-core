@@ -594,11 +594,23 @@ static MunitResult
         credential.picc_static_signature[index] = (uint8_t)(0x40 + index);
 
     const uint8_t read_signature[] = {0x90, DFC_CMD_READ_SIGNATURE, 0, 0, 1, 0, 0};
-    uint8_t signature[DFC_STATIC_SIGNATURE_LENGTH];
+    // The signature is enciphered (hardware_physical_ev3_8k_ev2_signature.vec).
+    uint8_t wrapped[64];
     expect_plain_special_response(
-        session, oracle, read_signature, sizeof(read_signature), signature, sizeof(signature));
-    munit_assert_int(
-        memcmp(signature, credential.picc_static_signature, sizeof(signature)), ==, 0);
+        session, oracle, read_signature, sizeof(read_signature), wrapped, sizeof(wrapped));
+    uint8_t signature[sizeof(wrapped)];
+    size_t signature_len = 0;
+    munit_assert_true(dfc_secure_messaging_unwrap(
+        oracle,
+        DFC_COMM_ENCIPHERED,
+        DFC_STATUS_SPECIAL_SUCCESS,
+        wrapped,
+        sizeof(wrapped),
+        signature,
+        sizeof(signature),
+        &signature_len));
+    munit_assert_size(signature_len, ==, DFC_STATIC_SIGNATURE_LENGTH);
+    munit_assert_memory_equal(signature_len, signature, credential.picc_static_signature);
     const uint8_t get_key_version[] = {0x90, DFC_CMD_GET_KEY_VERSION, 0, 0, 1, 0, 0};
     uint8_t expected_version[] = {app->key_versions[0]};
     expect_protected_response(

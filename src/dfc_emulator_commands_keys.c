@@ -74,6 +74,13 @@ void dfc_emulator_command_get_key_version(
             return;
         }
         uint8_t key_set_selector = apdu[2];
+        if(app->num_key_sets <= 1 && (key_no & DFC_KEY_SET_SECOND_APPLICATION_MASK) == 0 &&
+           (key_set_selector & DFC_KEY_SET_RETRIEVAL_MASK) == 0 &&
+           (key_set_selector & DFC_KEY_SET_NUMBER_MASK) != 0) {
+            // hardware_physical_ev2_4k_ev2_key_sets.vec
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_NO_SUCH_KEY);
+            return;
+        }
         if(app->num_key_sets <= 1 && ((key_set_selector & DFC_KEY_SET_RETRIEVAL_MASK) != 0 ||
                                       (key_set_selector & DFC_KEY_SET_NUMBER_MASK) != 0)) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
@@ -647,7 +654,7 @@ static uint8_t* change_key_card_key(DfcEmulator* emulator, uint8_t key_no) {
 
 // The master key changes the keys that open a session of their own, the virtual card
 // configuration key itself and the keys behind it
-// (hardware_physical_ev2_4k_ev2_picc_keys.vec).
+// (hardware_physical_ev3_8k_ev2_picc_keys.vec).
 static bool can_change_card_key(const DfcEmulator* emulator, uint8_t key_no) {
     const uint8_t login = emulator->ev2_authenticated_key_no;
     if(login == 0) return key_no <= DFC_VC_CONFIGURATION_KEY_NUMBER;
@@ -793,7 +800,7 @@ static void handle_change_key_ev2_standard(
 #endif // DFC_ENABLE_EV2_SECURE_MESSAGING
 
 // The later cards look at the length before the login, the key number and the right to
-// change it (hardware_physical_ev2_4k_key_changes.vec, hardware_physical_ev3_8k_key_changes.vec).
+// change it (hardware_physical_ev3_8k_key_changes.vec).
 // EV2 secure messaging checks its own lengths.
 static bool change_key_length_is_plausible(
     DfcEmulator* emulator,
@@ -1571,7 +1578,8 @@ void dfc_emulator_command_set_configuration(
                                    DFC_CONFIGURATION_PICC_RESERVED_MASK;
             if((configuration & reserved) != 0 ||
                ((configuration & DFC_CONFIGURATION_LEGACY_RANDOM_ID) != 0 &&
-                (configuration & DFC_CONFIGURATION_RANDOM_ID) == 0)) {
+                (emulator->credential->card.generation != DfcGenerationEv3 ||
+                 (configuration & DFC_CONFIGURATION_RANDOM_ID) == 0))) {
                 dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
                 return;
             }
@@ -1819,9 +1827,11 @@ void dfc_emulator_command_set_configuration(
             return;
         }
         if(clear_len > 2) {
+            const bool ev2_session = emulator->ev2_session_active;
             dfc_secure_wipe(clear, sizeof(clear));
             dfc_emulator_reset_session(emulator);
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
+            dfc_bytebuf_append_byte(
+                tx_buffer, ev2_session ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_INTEGRITY_ERROR);
             return;
         }
         if(clear_len == 0 || (clear_len == 1 && emulator->ev2_session_active)) {
@@ -1867,10 +1877,18 @@ void dfc_emulator_command_set_configuration(
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
             return;
         }
+        // An EV2 has no such option (hardware_physical_ev2_4k_activation_options.vec).
+        if(emulator->credential->card.generation == DfcGenerationEv2) {
+            dfc_secure_wipe(clear, sizeof(clear));
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+            return;
+        }
         if(clear_len > 2) {
+            const bool ev2_session = emulator->ev2_session_active;
             dfc_secure_wipe(clear, sizeof(clear));
             dfc_emulator_reset_session(emulator);
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
+            dfc_bytebuf_append_byte(
+                tx_buffer, ev2_session ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_INTEGRITY_ERROR);
             return;
         }
         if(clear_len == 0 || (clear_len == 1 && emulator->ev2_session_active)) {
