@@ -1,6 +1,6 @@
 # Classic physical capture inventory
 
-Classic 1K, compatible 1K, and Mini specimens, 1,552 hardware sessions and 20,109 recorded frames. Run both commands from dfc-core.
+Classic 1K, compatible 1K, and Mini specimens, 9,433 hardware sessions and 180,598 recorded frames. Run both commands from dfc-core.
 
 ```sh
 python3 -B tests/check_classic_vectors.py
@@ -56,6 +56,10 @@ Batch [20261229-43](hardware/20261229-43/README.md) is a genuine NXP EV1 given e
 [Batch 20261229-44](hardware/20261229-44/README.md) records two-level selection, prefix matching and wake-up on a seven-byte UID tag identified by the operator as Magic Gen3. The genuine EV1 4K gap remains open.
 
 [Batch 20261229-45](hardware/20261229-45/README.md) covers all 47 user blocks of a four-byte UID Classic-compatible tag, cross-sector value transfers, signed limits and permanent access conditions. The manufacturer is unconfirmed.
+
+[Batch 20261231-46](hardware/20261231-46/README.md) destructively characterizes a five-sector Magic Gen3 Mini. It covers every block under both keys, attacks, writes, values, all access conditions, MAD/NDEF recovery, every opcode and authentication/read address, incomplete-write mutation, Gen3 UID/block writes and freeze, and five distinct final sector states.
+
+[Batch 20261231-47](hardware/20261231-47/README.md) repeats that characterization on the seven-byte UID Gen3 Mini from batch 44. It reproduces incomplete-write mutations, shows that Gen3 full-block writes normalize manufacturer bytes, and captures a seven-byte Gen3 block write resetting sectors 1–4 to factory state before final freeze and terminal reconfiguration.
 
 ## Replay against the emulator
 

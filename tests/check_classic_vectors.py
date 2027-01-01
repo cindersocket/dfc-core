@@ -56,6 +56,8 @@ def inventory(root):
         (192, 35176),
         (33, 433),
         (1167, 16437),
+        (1579, 19221),
+        (1557, 25936),
     ]
     folders = {root / f"20261224-{i:02}" for i in range(1, 19)}
     folders.add(root / "20261225-19")
@@ -82,6 +84,8 @@ def inventory(root):
     folders.add(root / "20261229-43")
     folders.add(root / "20261229-44")
     folders.add(root / "20261229-45")
+    folders.add(root / "20261231-46")
+    folders.add(root / "20261231-47")
     require({d for d in root.iterdir() if d.is_dir()} == folders, "batch inventory")
     for folder, expected in zip(sorted(folders), counts):
         traces = sorted(folder.glob("*.trace"))
@@ -794,6 +798,44 @@ def backdoor_key_batches():
             require((second / f"raw-opcode-{state}-{opcode:02x}.trace").exists(), (state, opcode))
 
 
+def magic_gen3_mini_batch():
+    folder = ROOT / "20261231-46"
+    captures = list(complete_batch(folder))
+    require((len(captures), sum(len(rows) for _, rows in captures)) == (1579, 19221), "Mini Gen3 inventory")
+    baseline = (folder / "baseline-1.bin").read_bytes()
+    require(len(baseline) == 20 * 16, "Mini baseline size")
+    for name in ("baseline-2", "reversible-restored", "acl-restored", "pre-destructive-restored"):
+        require((folder / f"{name}.bin").read_bytes() == baseline, name)
+    after = (folder / "post-exhaustive.bin").read_bytes()
+    require(after[:16] == baseline[:16], "exhaustive manufacturer block")
+    require(after[16:32] == bytes.fromhex("FFFFFFFFFFFF00000000000000000000"), "short write block 1")
+    require(after[32:48] == bytes.fromhex("FFFFFFFFFFFF00000000000000000000"), "short write block 2")
+    require(after[48:] == baseline[48:], "exhaustive mutation scope")
+    notes = (folder / "README.md").read_text()
+    for marker in ("C0DEC0DE", "Gen3 freeze completed", "raw invalid access bytes"):
+        require(marker in notes, (folder, marker))
+
+    folder = ROOT / "20261231-47"
+    captures = list(complete_batch(folder))
+    require((len(captures), sum(len(rows) for _, rows in captures)) == (1557, 25936), "seven-byte Mini Gen3 inventory")
+    baseline = (folder / "baseline47-1.bin").read_bytes()
+    require(len(baseline) == 20 * 16, "seven-byte Mini baseline size")
+    for name in ("baseline47-2", "reversible47-restored", "acl47-restored", "pre47-destructive-restored"):
+        require((folder / f"{name}.bin").read_bytes() == baseline, name)
+    after = (folder / "post47-exhaustive.bin").read_bytes()
+    require(after[:8] == baseline[:8], "seven-byte exhaustive UID")
+    require(after[8:10] == bytes.fromhex("4400"), "seven-byte Gen3 normalization")
+    require(after[10:16] == baseline[10:16], "seven-byte manufacturer tail")
+    require(after[16:32] == bytes.fromhex("FFFFFFFFFFFF00000000000000000000"), "seven-byte short write block 1")
+    require(after[32:48] == bytes.fromhex("FFFFFFFFFFFF00000000000000000000"), "seven-byte short write block 2")
+    require(after[48:] == baseline[48:], "seven-byte exhaustive mutation scope")
+    reset = (folder / "post47-final-gen3-reset.bin").read_bytes()
+    require(reset[64:] == baseline[64:], "seven-byte Gen3 sector reset")
+    notes = (folder / "README.md").read_text()
+    for marker in ("C0DEC0DE112233", "Gen3 reset behavior", "raw invalid ACL"):
+        require(marker in notes, (folder, marker))
+
+
 def static_nonce_factory_snapshot():
     folder = ROOT / "20261225-33"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
@@ -960,4 +1002,5 @@ if __name__ == "__main__":
     static_nonce_factory_snapshot()
     gen1a_backdoor_batch()
     backdoor_key_batches()
+    magic_gen3_mini_batch()
     print(f"{sessions} hardware sessions, {frames} frames")
