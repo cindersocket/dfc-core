@@ -5283,3 +5283,39 @@ run 20261229-43/nested-repeated-b
 run 20261229-43/login-challenges-b
 run 20261229-43/nested-wrong
 run 20261229-43/sectors-crossed
+
+# User-identified Magic Gen3. Selection only, no nonce or memory observed.
+card 1k 041219C3CC9802 4400 08 random
+run 20261229-44/request
+run 20261229-44/wake
+run 20261229-44/halt-wake
+run 20261229-44/halt-request-wake
+run 20261229-44/active-request
+run 20261229-44/active-wake
+run 20261229-44/level-1-prefix-1
+run 20261229-44/level-1-other-1
+run 20261229-44/level-1-prefix-2
+run 20261229-44/level-1-other-2
+run 20261229-44/level-1-prefix-3
+run 20261229-44/level-1-other-3
+run 20261229-44/level-1-prefix-4
+run 20261229-44/level-1-other-4
+run 20261229-44/level-1-known
+run 20261229-44/level-1-repeat
+run 20261229-44/level-2-prefix-1
+run 20261229-44/level-2-other-1
+run 20261229-44/level-2-prefix-2
+run 20261229-44/level-2-other-2
+run 20261229-44/level-2-prefix-3
+run 20261229-44/level-2-other-3
+run 20261229-44/level-2-prefix-4
+run 20261229-44/level-2-other-4
+run 20261229-44/level-2-known
+run 20261229-44/level-2-repeat
+run 20261229-44/reselect
+run 20261229-44/direct-request
+run 20261229-44/direct-request-after-halt
+run 20261229-44/direct-wake
+run 20261229-44/direct-wake-after-halt
+run 20261229-44/other-select-1
+run 20261229-44/other-select-2
