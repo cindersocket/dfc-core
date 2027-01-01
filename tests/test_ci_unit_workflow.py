@@ -115,8 +115,11 @@ class UnitWorkflowTests(unittest.TestCase):
         self.assertIn("test -f dotnet-macos-arm64-success/passed", gate)
         self.assertNotIn("needs.native.result", gate)
 
-        self.assertIn("dotnet test bindings/dotnet/Dfc.sln -c Release", script)
-        self.assertIn("FullyQualifiedName~ReplayPlanTests", script)
+        self.assertIn(
+            'dotnet test bindings/dotnet/Dfc.sln -c Release --logger "console;verbosity=detailed"',
+            script,
+        )
+        self.assertNotIn("FullyQualifiedName~ReplayPlanTests", script)
         self.assertIn("examples/credentials/v8-minimal.dfcb", script)
         self.assertNotIn("dotnet test bindings/dotnet/Dfc.sln", workflow)
 

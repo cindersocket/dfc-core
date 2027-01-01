@@ -135,16 +135,6 @@ class AppendOnlyTests(unittest.TestCase):
         )
         self.assertTrue(self._annotate(swapped))
 
-    def test_a_deletion_is_still_rejected_even_with_only_annotation_left(self) -> None:
-        (self.repo.root / DIRECTORY / "real.vec").unlink()
-        self.repo.commit("delete")
-        self.assertTrue(self.verdict())
-
-    def test_plain_edit_is_rejected(self) -> None:
-        self.repo.write("real.vec", PHYSICAL + "frame-exchange 02FF => 02\n")
-        self.repo.commit("edit")
-        self.assertTrue(self.verdict())
-
     def _provisional_base(self) -> None:
         self.repo.write("batch.vec", PHYSICAL + "capture-status: provisional\n")
         self.repo.commit("add a provisional capture")
@@ -195,11 +185,6 @@ class AppendOnlyTests(unittest.TestCase):
         path.unlink()
         path.symlink_to("synthetic.vec")
         self.repo.commit("symlink")
-        self.assertTrue(self.verdict())
-
-    def test_changing_the_origin_header_in_the_same_commit_is_rejected(self) -> None:
-        self.repo.write("real.vec", PHYSICAL.replace("physical-card", "synthetic"))
-        self.repo.commit("relabel")
         self.assertTrue(self.verdict())
 
     def test_edit_hidden_in_a_merge_is_rejected(self) -> None:

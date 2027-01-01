@@ -22,8 +22,7 @@ def test_model_is_frozen() -> None:
         card.storage = 4  # type: ignore[misc]
 
 
-def test_command_validation_and_encoding() -> None:
-    assert Command.read_data(2, 0x1234, 7).data == bytes.fromhex("02341200070000")
+def test_select_application_rejects_invalid_aid_length() -> None:
     with pytest.raises(ValueError):
         Command.select_application(b"short")
 

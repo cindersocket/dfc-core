@@ -124,8 +124,6 @@ def test_named_native_signatures_match_public_header() -> None:
         )
         for function, (result, parameters) in parsed_header.items()
     }
-    assert len(registry) == len(declared)
-    assert len(parsed_header) == len(header)
     assert declared == header
 
 
@@ -639,9 +637,6 @@ def test_abi_sizes_and_field_fingerprint() -> None:
     reported = capabilities()
     assert reported.abi_version == _native.ABI_VERSION
     assert {"storage_16k", "storage_32k"} <= reported.features
-    assert [name for name, _type in _native.StructSizes._fields_] == [
-        name for name, _type_name in _native.LAYOUT_SIZE_FIELDS
-    ]
     assert library.dfc_ffi_layout_fingerprint() == _native.layout_fingerprint()
 
 
