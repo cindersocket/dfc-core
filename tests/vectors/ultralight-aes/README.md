@@ -22,6 +22,8 @@ frames.
 
 [Batch 20261229-04](hardware/20261229-04/README.md) records 1,126 sessions on 0454A3F2F02190, including field resets, all user-page protection boundaries and a data-key-first lock sequence.
 
+[Batch 20261229-05](hardware/20261229-05/README.md) continues the same card for 240 sessions covering writes after configuration lock, UID key rotation, counter exhaustion and signature locking.
+
 [Replay order](replay/sessions.txt) drives the emulated card through these recordings. The [Ultralight README](../ultralight/README.md#replay) explains the entries.
 
 The [capture plan](../../../docs/ultralight-aes-capture-plan.md) tracks client
