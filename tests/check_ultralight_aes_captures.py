@@ -9,13 +9,14 @@ captures.EXPECTED = {
     "20261228-01": (1090, 19518, None),
     "20261229-02": (1949, 30218, None),
     "20261229-03": (339, 5496, None),
+    "20261229-04": (1126, 16731, None),
     "20261228-38": (194, 52927, "048997F2F02190"),
 }
-captures.EXACT_BITS = {"20261228-38", "20261229-02", "20261229-03"}
+captures.EXACT_BITS = {"20261228-38", "20261229-02", "20261229-03", "20261229-04"}
 
 if __name__ == "__main__":
     frames = captures.verify()
-    for batch in ("20261228-01", "20261228-38", "20261229-02", "20261229-03"):
+    for batch in ("20261228-01", "20261228-38", "20261229-02", "20261229-03", "20261229-04"):
         captures.verify_order(batch)
     captures.verify_damaged_frames("20261228-38", 107)
     print(f"{sum(n for n, _, _ in captures.EXPECTED.values())} sessions, {frames} frames")
