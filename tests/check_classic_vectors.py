@@ -9,6 +9,7 @@ from check_classic_boundary import verify as check_boundary
 from check_classic_captures import ROOT, check_frames
 from check_classic_captures import verify as check_initial
 from check_classic_limits import verify as check_limits
+from check_ultralight_ev1_captures import trace_frames
 
 
 def inventory(root):
@@ -49,6 +50,7 @@ def inventory(root):
         (266, 3531),
         (738, 8976),
         (2367, 26539),
+        (76, 8117),
     ]
     folders = {root / f"20261224-{i:02}" for i in range(1, 19)}
     folders.add(root / "20261225-19")
@@ -69,6 +71,7 @@ def inventory(root):
     folders.add(root / "20261228-34")
     folders.add(root / "20261228-35")
     folders.add(root / "20261228-36")
+    folders.add(root / "20261228-39")
     require({d for d in root.iterdir() if d.is_dir()} == folders, "batch inventory")
     for folder, expected in zip(sorted(folders), counts):
         traces = sorted(folder.glob("*.trace"))
@@ -688,8 +691,11 @@ def third_nxp_onity_snapshot():
     )
 
 
-def complete_batch(folder):
-    """Checks every file's digest and yields the rows of each decoded trace."""
+def complete_batch(folder, exact_bits=False):
+    """Checks every file's digest and yields the rows of each decoded trace.
+
+    With `exact_bits`, some frames were sent with parity of the reader's choosing.
+    """
     listed = dict(
         reversed(line.split("  ", 1)) for line in (folder / "SHA256SUMS").read_text().splitlines()
     )
@@ -703,6 +709,14 @@ def complete_batch(folder):
         with path.with_suffix(".tsv").open(newline="") as stream:
             rows = list(csv.reader(stream, delimiter="\t"))[1:]
         raw, offset = path.read_bytes(), 0
+        if exact_bits:
+            decoded = [
+                [str(start), str(start + duration), source, str(bits), data.hex().upper()]
+                for start, duration, source, data, _, bits in trace_frames(raw)
+            ]
+            require(rows == decoded, path)
+            yield path, rows
+            continue
         for start, end, source, bits, data in rows:
             first, duration, flags = struct.unpack_from("<IHH", raw, offset)
             size = flags & 0x7FFF
@@ -754,6 +768,11 @@ def gen1a_backdoor_batch():
 
 def backdoor_key_batches():
     """The FM11RF08S: the second batch must leave the card as the first did."""
+    third = ROOT / "20261228-39"
+    with (third / "inventory.csv").open(newline="") as stream:
+        listed = {row["session"]: int(row["frames"]) for row in csv.DictReader(stream)}
+    found = {path.stem: len(rows) for path, rows in complete_batch(third, exact_bits=True)}
+    require(listed == found, "damaged frame inventory")
     first, second = ROOT / "20261228-35", ROOT / "20261228-36"
     for folder in (first, second):
         for path, rows in complete_batch(folder):

@@ -68,6 +68,8 @@ typedef struct {
     bool overlooks_crc;
     // The card stays silent when anticollision stops inside its check octet.
     bool keeps_check_whole;
+    // The parity after a split octet leaves out the last bit the reader sent.
+    bool skips_split_bit;
 } DfcTypeASelection;
 
 typedef enum {

@@ -155,6 +155,10 @@ static bool answer_level(
     if(((data[length] ^ uid[known]) & ((1u << split) - 1)) != 0) return false;
     if(selection->keeps_check_whole && known == sizeof(uid) - 1 && split != 0) return false;
     dfc_type_a_reply(reply, uid + known, sizeof(uid) - known, false);
+    if(selection->skips_split_bit && split != 0) {
+        uint8_t covered = reply->data[0] & (uint8_t)~(1u << (split - 1));
+        dfc_type_a_set_parity_bit(reply, 0, dfc_type_a_odd_parity(covered));
+    }
     reply->data[0] >>= split;
     reply->bits -= (uint16_t)split;
     return true;

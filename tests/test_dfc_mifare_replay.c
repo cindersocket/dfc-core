@@ -130,21 +130,23 @@ static bool stored_bit(const uint8_t* data, size_t index) {
 // parity as they went: a run of nine-bit groups. The same goes for the reply.
 static bool is_packed(const TraceFrame* request) {
     size_t bits = air_bits(request);
-    return bits % 9 == 0 && bits != 9 * request->length;
+    return request->length == (bits + 7) / 8 && request->length != (bits - bits / 9 + 7) / 8;
 }
 
-// The request as the card received it.
+// The request as the card received it. An octet whose parity bit was never sent
+// is not a whole one, so it goes in a bit short.
 static DfcTypeAFrame request_on_air(const TraceFrame* frame) {
     DfcTypeAFrame sent = {0};
     size_t bits = air_bits(frame);
     if(is_packed(frame)) {
-        munit_assert_size(frame->length, ==, (bits + 7) / 8);
-        for(size_t i = 0; i < bits / 9; i++) {
-            for(size_t j = 0; j < 8; j++)
-                sent.data[i] |= (uint8_t)(stored_bit(frame->data, 9 * i + j) << j);
-            dfc_type_a_set_parity_bit(&sent, i, stored_bit(frame->data, 9 * i + 8));
+        for(size_t i = 0; i < bits; i++) {
+            bool bit = stored_bit(frame->data, i);
+            if(i % 9 == 8)
+                dfc_type_a_set_parity_bit(&sent, i / 9, bit);
+            else
+                sent.data[i / 9] |= (uint8_t)(bit << (i % 9));
         }
-        sent.bits = (uint16_t)(bits / 9 * 8);
+        sent.bits = (uint16_t)(bits - bits / 9 - (bits % 9 == 8 && bits > 8));
         return sent;
     }
     memcpy(sent.data, frame->data, frame->length);
