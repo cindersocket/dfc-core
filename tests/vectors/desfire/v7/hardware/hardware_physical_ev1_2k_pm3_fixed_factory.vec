@@ -1,0 +1,30 @@
+# Capture only. Replay classification pending.
+replayable: false
+name: EV1 2K Proxmark3 fixed UID before allocation and format changes
+case-id: hardware-physical-ev1-2k-pm3-fixed-factory
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: ev1,auth-iso
+uid: 045193CA677680
+picc-generation: EV1
+picc-storage: 2048
+picc-hardware-version: 04010101001605
+picc-software-version: 04010101041605
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+# Proxmark3 activation UID 045193CA677680
+exchange native-apdu 9060000000 => 0401010100160591AF
+exchange native-apdu 90AF000000 => 0401010104160591AF
+exchange native-apdu 90AF000000 => 045193CA677680B90C224D9039229100
+exchange native-apdu 9045000000 => 0F019100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 906E000000 => 0009009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 073DF0478C84C605
+exchange native-apdu 901A0000010000 => 8C1918DDA600138691AF
+exchange native-apdu 90AF0000100561EDD974D46F96EF52B5A577BBE24B00 => B4250B7A58EB6F329100
+exchange native-apdu 9051000000 => C51879E5015FE417CE3181200568AF1D9100
