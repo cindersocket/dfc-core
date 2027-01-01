@@ -123,6 +123,7 @@ class FlipperPackageTests(unittest.TestCase):
                 "des.c",
                 "des_mac.c",
                 "des_modes.c",
+                "tlv.c",
             ]
             command = [
                 compiler,

@@ -156,8 +156,6 @@ def core_sources(root: Path = ROOT) -> list[str]:
     if match is None:
         raise ValueError("CMake DFC_CORE_SOURCES block is missing")
     sources = re.findall(r"src/[A-Za-z0-9_]+\.c", match.group(1))
-    for append in re.findall(r"list\(APPEND DFC_CORE_SOURCES\s+([^)]*)\)", cmake, re.DOTALL):
-        sources.extend(re.findall(r"src/[A-Za-z0-9_]+\.c", append))
     if len(sources) != len(set(sources)) or not sources:
         raise ValueError("CMake DFC_CORE_SOURCES contains duplicates or is empty")
     if any(not (root / source).is_file() for source in sources):
