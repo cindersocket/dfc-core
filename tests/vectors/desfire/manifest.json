@@ -5462,6 +5462,286 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_combine_c0.vec",
+      "sha256": "d9708538995a45cd3a34b66f1ad7f190c1590087af95aa409e7b384339e78d84",
+      "size": 3371,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file transactions combine-c0",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-combine-c0",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 43
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_combine_c1.vec",
+      "sha256": "1924b40a99ab47c4c10b0df4986d8d2afa9fa239ef54ae1324e6ab4fc93370dd",
+      "size": 3371,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file transactions combine-c1",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-combine-c1",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 43
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_fragment_cb_holes.vec",
+      "sha256": "cdd5fb9303ab1a5ce31b4329f8ea183468c0fb948f42b3ed3008858d1ba96f7a",
+      "size": 6063,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file lifecycle fragment-cb-holes",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-fragment-cb-holes",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 107
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_fragment_cb_tail.vec",
+      "sha256": "57edd633c6f77dfa14cce3b255f5dc41321d2ae9de928bdbc6bceb178e3fb50e",
+      "size": 6058,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file lifecycle fragment-cb-tail",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-fragment-cb-tail",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 107
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_fragment_cd_holes.vec",
+      "sha256": "42c919183653c9a542eea43aa2abe568702f9414fdcbe71d5e429426e66f5f76",
+      "size": 5819,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file lifecycle fragment-cd-holes",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-fragment-cd-holes",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 102
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_fragment_cd_tail.vec",
+      "sha256": "69037814de5218a1c13bb1588760969af02fff8b38158ef44f56ba566f27c6f9",
+      "size": 5814,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file lifecycle fragment-cd-tail",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-fragment-cd-tail",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 102
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec",
+      "sha256": "c7d1623463d32693761131e011730ca3557a91d5698a1bb869c60ea93dde54ef",
+      "size": 197947,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K value operations, records and exhausted storage",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-full",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 3793
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_iso_c0.vec",
+      "sha256": "5da329d40ea9a5bd2557d43d9f499605f59d1b85c67d1e9be221bf451dcabe35",
+      "size": 15799,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file lifecycle iso-c0",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-iso-c0",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 367
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_iso_c1.vec",
+      "sha256": "329f0625c7340e227a020732cefc46d0cfa0b1a992f8326427d488ec196e0d3c",
+      "size": 16149,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file lifecycle iso-c1",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-iso-c1",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 367
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_lower.vec",
+      "sha256": "122b48dafcd5300ad17da895cfd7e46138779ab7af8e9fd1e8a8c41cc40582d5",
+      "size": 4993,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file transactions lower",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-lower",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 80
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_roll_c0.vec",
+      "sha256": "d184fff83cb0a347a1a7f91778ce069e016208cc0165dcce7c846fd98f6c59db",
+      "size": 11293,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file lifecycle roll-c0",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-roll-c0",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 195
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_roll_c1.vec",
+      "sha256": "2f562593677bef0566ac32d27d10c45da4aacff78ff126b85ea58e626f47d4c7",
+      "size": 11725,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file lifecycle roll-c1",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-roll-c1",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 195
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_signed.vec",
+      "sha256": "701f88575d549767a081886f1c1e3dc845e6a63c13d9e11f324b4d2ebeac1d43",
+      "size": 4995,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file transactions signed",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-signed",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 80
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec",
+      "sha256": "f90483fe7007c7b3cb4ea96a0e31ab6daecfc163c6cc55395543664e1da0eb7b",
+      "size": 37440,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K format disabled through zero free space and Random ID",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-terminal",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 686
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_transfer.vec",
+      "sha256": "d9440531d1aabe08dd3b9acedbb36c0a89979770b149435a8c6c4971bd3094d3",
+      "size": 15723,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file lifecycle transfer",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-transfer",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 272
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_upper.vec",
+      "sha256": "468f48e46413387388dc1f12a7b3b17e2d904b48a46ac383cb8b795032f85e1b",
+      "size": 4993,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file transactions upper",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-upper",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 80
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_value_0.vec",
+      "sha256": "f0b3f70a495bb90366d1748391034f7b82d4bf6a171565065b3ca9f20bd2b472",
+      "size": 4873,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file transactions value-0",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-value-0",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 74
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_value_1.vec",
+      "sha256": "8223eefd5864f7b167998eaeb8cb138fe7fe8a42c4be8ddf5a0cf31d69122615",
+      "size": 4873,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file transactions value-1",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-value-1",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 74
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_value_2.vec",
+      "sha256": "bbb370a3630108ac9f7e1f22171855a5db90fcc3a59b33424aba6fdcad54fdcf",
+      "size": 4873,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file transactions value-2",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-value-2",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 74
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev2_4k_04456e_more_value_3.vec",
+      "sha256": "7f080a8d538b1a07d93aede91e9970f66e5779750440d46869cee7fb73e5c463",
+      "size": 4873,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV2 4K file transactions value-3",
+        "case-id": "hardware-physical-ev2-4k-04456e-more-value-3",
+        "source": "Proxmark3 ISO-DEP capture 2026-12-29",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 74
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev2_4k_04456e_ndef_limit.vec",
       "sha256": "81f241fb287ac808f54f121432f11ca2004474350c64a2c4a7669c6804ef0a1a",
       "size": 20363,

@@ -1,0 +1,125 @@
+name: EV2 4K file lifecycle fragment-cd-tail
+case-id: hardware-physical-ev2-4k-04456e-more-fragment-cd-tail
+origin: physical-card
+source: Proxmark3 ISO-DEP capture 2026-12-29
+capture-batch: ev2-4k-20261229-09
+capture-status: provisional
+feature-version: 7
+replayable: false
+uid: 04456E02861690
+picc-generation: EV2
+picc-storage: 4096
+picc-hardware-version: 04010112001805
+picc-software-version: 04010102011805
+picc-static-signature: 361AA48E0FA8D647F82F9C7EA990DA2FB9C3E38B5741EEA887E0F08E4BF4EA1C31E6DCFB74BA9BA750CB13A8926288349FEF74444808518F
+picc-ats: 067577810280
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# fragment-cd-tail-start
+scan
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 90CA0000055608010F8200 => 9100
+exchange native-apdu 905A00000356080100 => 9100
+exchange native-apdu 90CD0000070000EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => A012009100
+exchange native-apdu 903D00000B000000000400001010101000 => 9100
+exchange native-apdu 90CD0000070100EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => C011009100
+exchange native-apdu 903D00000B010000000400001111111100 => 9100
+exchange native-apdu 90CD0000070200EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => C010009100
+exchange native-apdu 903D00000B020000000400001212121200 => 9100
+exchange native-apdu 90CD0000070300EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => E00F009100
+exchange native-apdu 903D00000B030000000400001313131300 => 9100
+exchange native-apdu 90CD0000070400EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => E00E009100
+exchange native-apdu 903D00000B040000000400001414141400 => 9100
+exchange native-apdu 90CD0000070500EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => 000E009100
+exchange native-apdu 903D00000B050000000400001515151500 => 9100
+exchange native-apdu 90CD0000070600EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => 000D009100
+exchange native-apdu 903D00000B060000000400001616161600 => 9100
+exchange native-apdu 90CD0000070700EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => 200C009100
+exchange native-apdu 903D00000B070000000400001717171700 => 9100
+exchange native-apdu 90CD0000070800EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => 200B009100
+exchange native-apdu 903D00000B080000000400001818181800 => 9100
+exchange native-apdu 90CD0000070900EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => 400A009100
+exchange native-apdu 903D00000B090000000400001919191900 => 9100
+exchange native-apdu 90CD0000070A00EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => 4009009100
+exchange native-apdu 903D00000B0A0000000400001A1A1A1A00 => 9100
+exchange native-apdu 90CD0000070B00EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => 6008009100
+exchange native-apdu 903D00000B0B0000000400001B1B1B1B00 => 9100
+exchange native-apdu 90CD0000070C00EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => 6007009100
+exchange native-apdu 903D00000B0C0000000400001C1C1C1C00 => 9100
+exchange native-apdu 90CD0000070D00EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => 8006009100
+exchange native-apdu 903D00000B0D0000000400001D1D1D1D00 => 9100
+exchange native-apdu 90CD0000070E00EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => 8005009100
+exchange native-apdu 903D00000B0E0000000400001E1E1E1E00 => 9100
+exchange native-apdu 90CD0000070F00EEEEE0000000 => 9100
+exchange native-apdu 906E000000 => A004009100
+exchange native-apdu 903D00000B0F0000000400001F1F1F1F00 => 9100
+exchange native-apdu 906F000000 => 000102030405060708090A0B0C0D0E0F9100
+field-off
+# fragment-cd-tail-delete
+scan
+exchange native-apdu 905A00000356080100 => 9100
+exchange native-apdu 90DF0000010F00 => 9100
+exchange native-apdu 906E000000 => A004009100
+exchange native-apdu 90DF0000010E00 => 9100
+exchange native-apdu 906E000000 => A004009100
+exchange native-apdu 90DF0000010D00 => 9100
+exchange native-apdu 906E000000 => A004009100
+exchange native-apdu 90DF0000010C00 => 9100
+exchange native-apdu 906E000000 => A004009100
+exchange native-apdu 90DF0000010B00 => 9100
+exchange native-apdu 906E000000 => A004009100
+exchange native-apdu 90DF0000010A00 => 9100
+exchange native-apdu 906E000000 => A004009100
+exchange native-apdu 90DF0000010900 => 9100
+exchange native-apdu 906E000000 => A004009100
+exchange native-apdu 90DF0000010800 => 9100
+exchange native-apdu 906E000000 => A004009100
+exchange native-apdu 906F000000 => 00010203040506079100
+field-off
+# fragment-cd-tail-reuse
+scan
+exchange native-apdu 905A00000356080100 => 9100
+exchange native-apdu 906E000000 => A004009100
+exchange native-apdu 90CD0000071F00EEEE00080000 => 910E
+exchange native-apdu 906E000000 => A004009100
+exchange native-apdu 90CD0000071F00EEEE00060000 => 910E
+exchange native-apdu 906E000000 => A004009100
+exchange native-apdu 90CD0000071F00EEEE00040000 => 9100
+exchange native-apdu 906E000000 => A000009100
+exchange native-apdu 90BD0000071F00000008000000 => 00000000000000009100
+exchange native-apdu 90CD0000070800EEEEE0000000 => 910E
+exchange native-apdu 906E000000 => A000009100
+exchange native-apdu 90CD0000070900EEEEE0000000 => 910E
+exchange native-apdu 906E000000 => A000009100
+exchange native-apdu 90CD0000070A00EEEEE0000000 => 910E
+exchange native-apdu 906E000000 => A000009100
+exchange native-apdu 90CD0000070B00EEEEE0000000 => 910E
+exchange native-apdu 906E000000 => A000009100
+exchange native-apdu 90CD0000070C00EEEEE0000000 => 910E
+exchange native-apdu 906E000000 => A000009100
+exchange native-apdu 90CD0000070D00EEEEE0000000 => 910E
+exchange native-apdu 906E000000 => A000009100
+exchange native-apdu 90CD0000070E00EEEEE0000000 => 910E
+exchange native-apdu 906E000000 => A000009100
+exchange native-apdu 90CD0000070F00EEEEE0000000 => 910E
+exchange native-apdu 906E000000 => A000009100
+exchange native-apdu 906F000000 => 00010203040506071F9100
+field-off
