@@ -2,7 +2,7 @@
 //
 // Executes a canonical DESFire vector file against the engine.
 //
-// Usage: test_dfc_conformance_vectors <vector-file> [<vector-file> ...]
+// Usage: test_dfc_conformance_vectors [--include-nonreplayable] <vector-file> ...
 //        test_dfc_conformance_vectors --export-plans <directory> [--cuts <file>] <vector-file> ...
 //
 // --export-plans also writes one language-neutral replay plan per replayable
@@ -1021,7 +1021,7 @@ static bool assert_path(
 
 // Reads feature requirements and replayability before running a vector.
 // Returns 1 to run, 0 to skip, and -1 for malformed input.
-static int vector_is_runnable(const char* path) {
+static int vector_is_runnable(const char* path, bool include_nonreplayable) {
     FILE* f = fopen(path, "r");
     if(!f) return true;
     char line[VectorMaximumLineLength];
@@ -1033,7 +1033,7 @@ static int vector_is_runnable(const char* path) {
             cursor++;
         if(*cursor == '#' || *cursor == '\n' || *cursor == '\r') continue;
         if(strncmp(cursor, "replayable:", 11) == 0) {
-            if(strstr(cursor + 11, "false") != NULL) runnable = false;
+            if(!include_nonreplayable && strstr(cursor + 11, "false") != NULL) runnable = false;
             continue;
         }
         if(strncmp(cursor, "requires:", 9) != 0) {
@@ -1798,7 +1798,10 @@ int main(int argc, char** argv) {
         return compile_vector(argv[2], argv[3]) ? 0 : 1;
     }
     int first_vector = 1;
-    if(argc >= 3 && strcmp(argv[1], "--export-plans") == 0) {
+    bool include_nonreplayable = argc > 1 && strcmp(argv[1], "--include-nonreplayable") == 0;
+    if(include_nonreplayable) {
+        first_vector++;
+    } else if(argc >= 3 && strcmp(argv[1], "--export-plans") == 0) {
         g_plan_directory = argv[2];
         first_vector = 3;
         if(argc >= 5 && strcmp(argv[3], "--cuts") == 0) {
@@ -1827,7 +1830,8 @@ int main(int argc, char** argv) {
     if(argc <= first_vector) {
         fprintf(
             stderr,
-            "usage: %s [--export-plans <directory> [--cuts <file>]] [--reader-minimum <n,n,n,n,n,n>] "
+            "usage: %s [--include-nonreplayable | --export-plans <directory> [--cuts <file>]] "
+            "[--reader-minimum <n,n,n,n,n,n>] "
             "<vector-file> [...]\n",
             argv[0]);
         return 2;
@@ -1836,7 +1840,7 @@ int main(int argc, char** argv) {
     int skipped = 0;
     printf("conformance vectors:\n");
     for(int i = first_vector; i < argc; i++) {
-        int runnable = vector_is_runnable(argv[i]);
+        int runnable = vector_is_runnable(argv[i], include_nonreplayable);
         if(runnable < 0) {
             failed++;
             continue;
