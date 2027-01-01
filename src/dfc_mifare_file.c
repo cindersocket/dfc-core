@@ -24,7 +24,7 @@
 #define ULTRALIGHT_C_BEHAVIOR \
     (ULTRALIGHT_BEHAVIOR | DFC_MIFARE_REFUSES_READ_SIGNATURE | DFC_MIFARE_FULL_COUNTER_TAKES_ZERO)
 
-#define EXTRA_SECTOR_BLOCKS 72 // A 1K card with two sectors after its own
+#define EXTRA_SECTOR_BLOCKS (64 + DFC_MFC_EXTRA_BLOCKS)
 
 typedef struct {
     uint8_t card_type;
@@ -38,10 +38,13 @@ static const Shape* shape_of(uint8_t card_type) {
         {DfcCardMini, 16, {20, 0}, CLASSIC_BEHAVIOR},
         {DfcCardClassic1K, 16, {64, EXTRA_SECTOR_BLOCKS}, CLASSIC_BEHAVIOR},
         {DfcCardClassic4K, 16, {256, 0}, CLASSIC_BEHAVIOR},
-        {DfcCardUltralight, 4, {16, 0}, ULTRALIGHT_BEHAVIOR},
-        {DfcCardUltralightC, 4, {48, 0}, ULTRALIGHT_C_BEHAVIOR},
-        {DfcCardUltralightEv1, 4, {20, 41}, ULTRALIGHT_BEHAVIOR},
-        {DfcCardUltralightAes, 4, {60, 0}, ULTRALIGHT_BEHAVIOR},
+        {DfcCardUltralight, 4, {DFC_MFU_PAGES_ORIGINAL, 0}, ULTRALIGHT_BEHAVIOR},
+        {DfcCardUltralightC, 4, {DFC_MFU_PAGES_C, 0}, ULTRALIGHT_C_BEHAVIOR},
+        {DfcCardUltralightEv1,
+         4,
+         {DFC_MFU_PAGES_EV1_SMALL, DFC_MFU_PAGES_EV1_LARGE},
+         ULTRALIGHT_BEHAVIOR},
+        {DfcCardUltralightAes, 4, {DFC_MFU_PAGES_AES, 0}, ULTRALIGHT_BEHAVIOR},
         {DfcCardPlus, 16, {128, 256}, CRYPTO1_BEHAVIOR | DFC_MIFARE_HAS_LEVEL2},
     };
     for(size_t i = 0; i < sizeof(shapes) / sizeof(shapes[0]); i++) {
@@ -75,8 +78,10 @@ size_t dfc_mifare_classic_sectors(size_t blocks) {
     return blocks <= 128 ? blocks / 4 : 32 + (blocks - 128) / 16;
 }
 
-static size_t signature_length(uint8_t card_type) {
-    return card_type == DfcCardUltralightEv1 ? 32 : card_type == DfcCardUltralightAes ? 48 : 0;
+size_t dfc_mifare_signature_length(uint8_t card_type) {
+    return card_type == DfcCardUltralightEv1 ? DFC_MFU_SIGNATURE_EV1 :
+           card_type == DfcCardUltralightAes ? DFC_MFU_SIGNATURE_AES :
+                                               0;
 }
 
 static bool crypto1_is_valid(const DfcMifareFile* file) {
@@ -98,7 +103,7 @@ static bool ultralight_is_valid(const DfcMifareFile* file) {
     const DfcMfuRecord* record = &file->ultralight;
     bool ev1 = file->card_type == DfcCardUltralightEv1;
     bool aes = file->card_type == DfcCardUltralightAes;
-    size_t signature = signature_length(file->card_type);
+    size_t signature = dfc_mifare_signature_length(file->card_type);
     if(!all_zero(record->signature + signature, sizeof(record->signature) - signature))
         return false;
     if(!ev1 && !aes && !all_zero(record->version, sizeof(record->version))) return false;
@@ -130,7 +135,7 @@ static bool known_is_valid(const DfcMifareFile* file, size_t unit_length) {
     if(!file->partial) return all_zero(file->known, sizeof(file->known));
     size_t missing = 0;
     for(size_t i = 0; i < DFC_MIFARE_UNITS_MAX; i++) {
-        bool known = file->known[i / 8] & 0x80 >> i % 8;
+        bool known = dfc_mifare_unit_is_known(file, i);
         if(i >= units) {
             if(known) return false;
         } else if(!known) {
@@ -297,9 +302,8 @@ void dfc_mifare_file_sync(DfcMifareFile* file, const DfcMifare* card) {
     size_t units = file->memory_length / length;
     size_t missing = 0;
     for(size_t i = 0; i < units; i++) {
-        uint8_t bit = (uint8_t)(0x80 >> i % 8);
-        if(!all_zero(file->memory + i * length, length)) file->known[i / 8] |= bit;
-        if(!(file->known[i / 8] & bit)) missing++;
+        if(!all_zero(file->memory + i * length, length)) dfc_mifare_unit_set_known(file, i);
+        if(!dfc_mifare_unit_is_known(file, i)) missing++;
     }
     if(missing == 0) {
         file->partial = false;
@@ -312,9 +316,9 @@ void dfc_mifare_file_sync(DfcMifareFile* file, const DfcMifare* card) {
 bool dfc_mifare_ultralight_state_load(
     DfcMfuRecord* record,
     const uint8_t data[DFC_MIFARE_ULTRALIGHT_STATE_LENGTH]) {
-    memcpy(record->version, data, 8);
-    record->signature_lock = data[8];
-    data += 9;
+    memcpy(record->version, data, DFC_MFU_VERSION_LENGTH);
+    data += DFC_MFU_VERSION_LENGTH;
+    record->signature_lock = *data++;
     for(size_t i = 0; i < DFC_MFU_COUNTERS; i++, data += 3)
         record->counters[i] = (uint32_t)data[0] | (uint32_t)data[1] << 8 | (uint32_t)data[2] << 16;
     for(size_t i = 0; i < DFC_MFU_COUNTERS; i++, data++) {
@@ -329,9 +333,9 @@ bool dfc_mifare_ultralight_state_load(
 void dfc_mifare_ultralight_state_store(
     const DfcMfuRecord* record,
     uint8_t data[DFC_MIFARE_ULTRALIGHT_STATE_LENGTH]) {
-    memcpy(data, record->version, 8);
-    data[8] = record->signature_lock;
-    data += 9;
+    memcpy(data, record->version, DFC_MFU_VERSION_LENGTH);
+    data += DFC_MFU_VERSION_LENGTH;
+    *data++ = record->signature_lock;
     for(size_t i = 0; i < DFC_MFU_COUNTERS; i++, data += 3) {
         data[0] = (uint8_t)record->counters[i];
         data[1] = (uint8_t)(record->counters[i] >> 8);
@@ -392,7 +396,7 @@ static void write_card(DfcTlvWriter* w, const void* context) {
     dfc_tlv_put(w, TAG_UID, identity->uid, identity->uid_length);
     dfc_tlv_put_int(w, TAG_PROVENANCE, file->uid_provenance);
     if(!all_zero(signature, sizeof(file->ultralight.signature)))
-        dfc_tlv_put(w, TAG_SIGNATURE, signature, signature_length(file->card_type));
+        dfc_tlv_put(w, TAG_SIGNATURE, signature, dfc_mifare_signature_length(file->card_type));
     dfc_tlv_put(w, TAG_ATQA, identity->atqa, sizeof(identity->atqa));
     if(file->card_type != DfcCardPlus) dfc_tlv_put(w, TAG_SAK, &identity->sak, 1);
     if(file->behavior) dfc_tlv_put_int(w, TAG_BEHAVIOR, file->behavior);
@@ -406,7 +410,7 @@ static void write_card(DfcTlvWriter* w, const void* context) {
     if(file->ats[0]) dfc_tlv_put(w, TAG_ATS, file->ats, file->ats[0]);
     dfc_tlv_put(w, TAG_MEMORY, file->memory, file->memory_length);
     if(file->partial) dfc_tlv_put(w, TAG_KNOWN, file->known, known_length(file));
-    if(signature_length(file->card_type)) {
+    if(dfc_mifare_signature_length(file->card_type)) {
         uint8_t state[DFC_MIFARE_ULTRALIGHT_STATE_LENGTH];
         dfc_mifare_ultralight_state_store(&file->ultralight, state);
         dfc_tlv_put(w, TAG_ULTRALIGHT_STATE, state, sizeof(state));
@@ -549,7 +553,7 @@ static bool read_card(DfcTlvSlice card, uint8_t* data, DfcMifareFile* file) {
        present == (file->card_type == DfcCardPlus))
         return false;
 
-    size_t signature = signature_length(file->card_type);
+    size_t signature = dfc_mifare_signature_length(file->card_type);
     if(!optional_octets(&fields, TAG_SIGNATURE, file->ultralight.signature, signature, &present) ||
        (present && all_zero(file->ultralight.signature, signature)))
         return false;

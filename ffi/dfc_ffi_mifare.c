@@ -63,9 +63,8 @@ _Static_assert(
     sizeof(DfcMfpRecord) == DFC_FFI_MIFARE_PLUS_RECORD_LENGTH,
     "Plus record layout drifted");
 // The signature sits after the version here, and in a field of its own in a file.
-#define SIGNATURE_LENGTH sizeof(((DfcMfuRecord*)0)->signature)
 _Static_assert(
-    DFC_MIFARE_ULTRALIGHT_STATE_LENGTH + SIGNATURE_LENGTH ==
+    DFC_MIFARE_ULTRALIGHT_STATE_LENGTH + DFC_MFU_SIGNATURE_AES ==
         DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH,
     "Ultralight record layout drifted");
 
@@ -92,18 +91,24 @@ static size_t record_length(DfcMifareType type) {
 
 static bool load_ultralight_record(DfcMfuRecord* record, const uint8_t* data) {
     uint8_t state[DFC_MIFARE_ULTRALIGHT_STATE_LENGTH];
-    memcpy(state, data, 8);
-    memcpy(record->signature, data + 8, SIGNATURE_LENGTH);
-    memcpy(state + 8, data + 8 + SIGNATURE_LENGTH, sizeof(state) - 8);
+    memcpy(state, data, DFC_MFU_VERSION_LENGTH);
+    memcpy(record->signature, data + DFC_MFU_VERSION_LENGTH, DFC_MFU_SIGNATURE_AES);
+    memcpy(
+        state + DFC_MFU_VERSION_LENGTH,
+        data + DFC_MFU_VERSION_LENGTH + DFC_MFU_SIGNATURE_AES,
+        sizeof(state) - DFC_MFU_VERSION_LENGTH);
     return dfc_mifare_ultralight_state_load(record, state);
 }
 
 static void store_ultralight_record(const DfcMfuRecord* record, uint8_t* data) {
     uint8_t state[DFC_MIFARE_ULTRALIGHT_STATE_LENGTH];
     dfc_mifare_ultralight_state_store(record, state);
-    memcpy(data, state, 8);
-    memcpy(data + 8, record->signature, SIGNATURE_LENGTH);
-    memcpy(data + 8 + SIGNATURE_LENGTH, state + 8, sizeof(state) - 8);
+    memcpy(data, state, DFC_MFU_VERSION_LENGTH);
+    memcpy(data + DFC_MFU_VERSION_LENGTH, record->signature, DFC_MFU_SIGNATURE_AES);
+    memcpy(
+        data + DFC_MFU_VERSION_LENGTH + DFC_MFU_SIGNATURE_AES,
+        state + DFC_MFU_VERSION_LENGTH,
+        sizeof(state) - DFC_MFU_VERSION_LENGTH);
 }
 
 // `file` describes the card in terms of the caller's options, whose image and

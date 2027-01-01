@@ -426,7 +426,7 @@ static void read_signature(DfcMfu* card, const uint8_t* command, DfcTypeAFrame* 
         answer(
             card,
             hides_identity(card) ? hidden : record_of(card)->signature,
-            is_ev1(card) ? 32 : 48,
+            is_ev1(card) ? DFC_MFU_SIGNATURE_EV1 : DFC_MFU_SIGNATURE_AES,
             reply);
 }
 
@@ -821,19 +821,19 @@ static bool pages_suit(DfcMfuType type, size_t count) {
     switch(type) {
 #if DFC_ENABLE_MIFARE_ULTRALIGHT
     case DfcMfuOriginal:
-        return count == 16;
+        return count == DFC_MFU_PAGES_ORIGINAL;
 #endif
 #if DFC_ENABLE_MIFARE_ULTRALIGHT_C
     case DfcMfuC:
-        return count == 48;
+        return count == DFC_MFU_PAGES_C;
 #endif
 #if DFC_ENABLE_MIFARE_ULTRALIGHT_EV1
     case DfcMfuEv1:
-        return count == 20 || count == 41;
+        return count == DFC_MFU_PAGES_EV1_SMALL || count == DFC_MFU_PAGES_EV1_LARGE;
 #endif
 #if DFC_ENABLE_MIFARE_ULTRALIGHT_AES
     case DfcMfuAes:
-        return count == 60;
+        return count == DFC_MFU_PAGES_AES;
 #endif
     default:
         return false;

@@ -17,6 +17,7 @@
 #include "dfc_type_a.h"
 
 #define DFC_MFC_BLOCK_LENGTH 16
+#define DFC_MFC_EXTRA_BLOCKS 8 // The two sectors past the end of some 1K cards
 
 typedef enum {
     DfcMfcMini,

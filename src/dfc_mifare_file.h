@@ -74,6 +74,15 @@ typedef struct {
 // of this kind.
 size_t dfc_mifare_unit_length(uint8_t card_type);
 size_t dfc_mifare_classic_sectors(size_t blocks);
+// Octets of the originality signature a file holds, or zero.
+size_t dfc_mifare_signature_length(uint8_t card_type);
+
+static inline bool dfc_mifare_unit_is_known(const DfcMifareFile* file, size_t unit) {
+    return file->known[unit / 8] & 0x80 >> unit % 8;
+}
+static inline void dfc_mifare_unit_set_known(DfcMifareFile* file, size_t unit) {
+    file->known[unit / 8] |= (uint8_t)(0x80 >> unit % 8);
+}
 
 // Every rule a file must meet.
 DfcModelStatus dfc_mifare_file_validate(const DfcMifareFile* file);
