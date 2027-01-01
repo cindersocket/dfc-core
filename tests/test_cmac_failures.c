@@ -1,6 +1,7 @@
 #include "munit.h"
 
 #include "aes_cmac.h"
+#include "cmac_internal.h"
 #include "des_cmac.h"
 #include "dfc_an10922.h"
 #include "dfc_crypto_internal.h"
@@ -73,6 +74,110 @@ void dfc_crypto_des_block_clear(DfcCryptoDesBlock* block) {
     memset(block, 0, sizeof(*block));
 }
 
+#if defined(DFC_CRYPTO_BACKEND_TINY) && DFC_CRYPTO_BACKEND_TINY
+// Tiny-Crypto computes the whole CMAC, so no block cipher call can be made to
+// fail here. These are the failures its adapter can meet.
+static MunitResult test_aes_failure_positions(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static const size_t key_lengths[] = {16};
+    static const size_t bad_key_lengths[] = {0, 15, 17, 33};
+    uint8_t key[33] = {0};
+    uint8_t message[32] = {0};
+    uint8_t iv[16] = {0};
+    uint8_t output[16];
+    const uint8_t zero[16] = {0};
+    // The second segment is refused only after the first has been accepted.
+    const DfcCryptoSegment broken[] = {
+        {.data = message, .length = 16},
+        {.data = NULL, .length = 16},
+    };
+    const DfcCryptoSegment unmarked = {.data = message, .length = sizeof(message)};
+
+    for(size_t i = 0; i < sizeof(bad_key_lengths) / sizeof(bad_key_lengths[0]); i++) {
+        memset(output, 0xA5, sizeof(output));
+        munit_assert_false(aes_cmac(key, bad_key_lengths[i], message, sizeof(message), output));
+        munit_assert_memory_equal(sizeof(output), output, zero);
+    }
+    for(size_t i = 0; i < sizeof(key_lengths) / sizeof(key_lengths[0]); i++) {
+        size_t key_len = key_lengths[i];
+        // Control: the refusals below are not caused by the key or the message.
+        memset(output, 0xA5, sizeof(output));
+        munit_assert_true(aes_cmac(key, key_len, message, sizeof(message), output));
+        munit_assert_memory_not_equal(sizeof(output), output, zero);
+
+        memset(output, 0xA5, sizeof(output));
+        munit_assert_false(aes_cmac_with_iv(key, key_len, message, sizeof(message), NULL, output));
+        munit_assert_memory_equal(sizeof(output), output, zero);
+
+        memset(output, 0xA5, sizeof(output));
+        munit_assert_false(aes_cmac_segments_with_iv(key, key_len, broken, 2, iv, output));
+        munit_assert_memory_equal(sizeof(output), output, zero);
+
+        // Input declared already padded must end in a padding marker.
+        DfcAesCmacContext context;
+        munit_assert_true(dfc_aes_cmac_context_init(&context, key, key_len));
+        memset(output, 0xA5, sizeof(output));
+        munit_assert_false(dfc_aes_cmac_context_compute(
+            &context, &unmarked, 1, iv, DfcCmacFinalPrePadded, output));
+        munit_assert_memory_equal(sizeof(output), output, zero);
+        dfc_aes_cmac_context_clear(&context);
+        munit_assert_false(context.initialized);
+    }
+    return MUNIT_OK;
+}
+
+static MunitResult test_des_failure_positions(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static const size_t key_lengths[] = {8, 16, 24};
+    static const size_t bad_key_lengths[] = {0, 7, 9, 25};
+    uint8_t key[33] = {0};
+    uint8_t message[16] = {0};
+    uint8_t iv[8] = {0};
+    uint8_t output[8];
+    const uint8_t zero[8] = {0};
+    // The second segment is refused only after the first has been accepted.
+    const DfcCryptoSegment broken[] = {
+        {.data = message, .length = 8},
+        {.data = NULL, .length = 8},
+    };
+    const DfcCryptoSegment unmarked = {.data = message, .length = sizeof(message)};
+
+    for(size_t i = 0; i < sizeof(bad_key_lengths) / sizeof(bad_key_lengths[0]); i++) {
+        memset(output, 0xA5, sizeof(output));
+        munit_assert_false(des_cmac(key, bad_key_lengths[i], message, sizeof(message), output));
+        munit_assert_memory_equal(sizeof(output), output, zero);
+    }
+    for(size_t i = 0; i < sizeof(key_lengths) / sizeof(key_lengths[0]); i++) {
+        size_t key_len = key_lengths[i];
+        // Control: the refusals below are not caused by the key or the message.
+        memset(output, 0xA5, sizeof(output));
+        munit_assert_true(des_cmac(key, key_len, message, sizeof(message), output));
+        munit_assert_memory_not_equal(sizeof(output), output, zero);
+
+        memset(output, 0xA5, sizeof(output));
+        munit_assert_false(des_cmac_with_iv(key, key_len, message, sizeof(message), NULL, output));
+        munit_assert_memory_equal(sizeof(output), output, zero);
+
+        memset(output, 0xA5, sizeof(output));
+        munit_assert_false(des_cmac_segments_with_iv(key, key_len, broken, 2, iv, output));
+        munit_assert_memory_equal(sizeof(output), output, zero);
+
+        // Input declared already padded must end in a padding marker.
+        DfcDesCmacContext context;
+        munit_assert_true(dfc_des_cmac_context_init(&context, key, key_len));
+        memset(output, 0xA5, sizeof(output));
+        munit_assert_false(dfc_des_cmac_context_compute(
+            &context, &unmarked, 1, iv, DfcCmacFinalPrePadded, output));
+        munit_assert_memory_equal(sizeof(output), output, zero);
+        dfc_des_cmac_context_clear(&context);
+        munit_assert_false(context.initialized);
+    }
+    return MUNIT_OK;
+}
+
+#else
 static MunitResult test_aes_failure_positions(const MunitParameter params[], void* user_data) {
     (void)params;
     (void)user_data;
@@ -108,6 +213,7 @@ static MunitResult test_des_failure_positions(const MunitParameter params[], voi
     }
     return MUNIT_OK;
 }
+#endif
 
 static MunitResult test_an10922_failure_positions(const MunitParameter params[], void* user_data) {
     (void)params;
