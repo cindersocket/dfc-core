@@ -181,7 +181,9 @@ static bool prepare_pending_command(
         if(!session->pending_command_dynamic) return false;
         memmove(session->pending_command_dynamic, command, command_len);
     }
-    session->pending_command_prepared_len = command_len;
+    _Static_assert(
+        DFC_EMULATOR_CHAIN_BUFFER_SIZE <= UINT16_MAX, "chain buffer size must fit uint16_t");
+    session->pending_command_prepared_len = (uint16_t)command_len;
     return true;
 }
 
@@ -2589,7 +2591,11 @@ static DfcVirtualPiccStatus handle_native_exchange(
     // BufferTooSmall is retryable only after a complete response was staged.
     // Early refusals and incomplete native chains must not retain speculative
     // retry storage or make an unrelated direct command look like a replay.
-    if(status != DfcVirtualPiccStatusBufferTooSmall || !direct_response_is_pending(session))
+    // Only discard storage that this direct call prepared: ISO-DEP frame
+    // exchange prepares its own outer frame retry before calling here with
+    // retry_command == NULL.
+    if(retry_command &&
+       (status != DfcVirtualPiccStatusBufferTooSmall || !direct_response_is_pending(session)))
         discard_prepared_pending_command(session);
     // The current file is remembered as a position in the credential's file array,
     // and DeleteFile compacts that array, so any change to the file set ends it too.
@@ -2623,15 +2629,8 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
 
     if(direct_response_is_pending(session)) {
         if(!allow_direct_retry) return DfcVirtualPiccStatusProtocolError;
-        const uint8_t* pending_command = pending_command_data(session);
-        if(pending_command && command_len == session->pending_command_len &&
-           memcmp(command, pending_command, command_len) == 0)
-            return replay_direct_response(
-                session, command, command_len, response, response_capacity, response_len);
-        // A direct exchange is a new operation unless it exactly repeats the
-        // command whose response did not fit. Retire an unread response before
-        // accepting the new command so stale retry state cannot pin the API.
-        clear_transport_storage(session);
+        return replay_direct_response(
+            session, command, command_len, response, response_capacity, response_len);
     }
 
 #if DFC_ENABLE_ISO7816_AUTH
@@ -3236,9 +3235,10 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
                 clear_transport_storage(session);
                 return DfcVirtualPiccStatusProtocolError;
             }
-        } else if(status == DfcVirtualPiccStatusOk) {
+        } else {
             discard_prepared_pending_command(session);
-            session->expected_pcd_sequence = sequence ^ DFC_ISO_DEP_SEQUENCE_BIT;
+            if(status == DfcVirtualPiccStatusOk)
+                session->expected_pcd_sequence = sequence ^ DFC_ISO_DEP_SEQUENCE_BIT;
         }
         return status;
     }

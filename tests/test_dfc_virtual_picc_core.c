@@ -2266,6 +2266,56 @@ static MunitResult
         munit_assert_null(session->emulator->command_chain);
         dfc_virtual_picc_session_free(session);
     }
+
+    // Wrapped native frames over the inline retry threshold also prepare dynamic
+    // retry storage before calling virtual_picc_iso_dep_exchange(..., false).
+    // handle_native_exchange must not discard the outer frame layer's storage.
+    {
+        const size_t frame_len = sizeof(((DfcVirtualPiccSession*)0)->pending_command) + 16;
+        DfcCredential credential;
+        load_standard_credential(&credential);
+        credential.card.generation = DfcGenerationEv3;
+        announce_largest_frames(&credential);
+        DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+        munit_assert_not_null(session);
+        uint8_t response[8];
+        size_t response_len = 0;
+        activate_iso_dep(session, 0, response, sizeof(response), &response_len);
+
+        uint8_t frame[DFC_EMULATOR_CHAIN_BUFFER_SIZE + 1] = {0};
+        frame[0] = 0x02;
+        frame[1] = DFC_ISO7816_CLA_WRAPPER;
+        frame[2] =
+            DFC_CMD_WRITE_DATA; // Allowed in large ISO-DEP storage; enters handle_native_exchange
+        frame[3] = 0x00;
+        frame[4] = 0x00;
+        frame[5] = (uint8_t)(frame_len - 7);
+        for(size_t i = 6; i < frame_len - 1; i++)
+            frame[i] = (uint8_t)i;
+        frame[frame_len - 1] = 0x00;
+
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_frame_exchange(
+                session, frame, frame_len, response, 1, &response_len),
+            ==,
+            DfcVirtualPiccStatusBufferTooSmall);
+        munit_assert_size(response_len, ==, 0);
+        munit_assert_size(session->pending_command_len, ==, frame_len);
+        munit_assert_not_null(session->pending_command_dynamic);
+        munit_assert_memory_equal(frame_len, session->pending_command_dynamic, frame);
+
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_frame_exchange(
+                session, frame, frame_len, response, sizeof(response), &response_len),
+            ==,
+            DfcVirtualPiccStatusOk);
+        munit_assert_size(response_len, ==, 3);
+        munit_assert_uint8(response[0], ==, 0x02);
+        munit_assert_uint8(response[1], ==, 0x91);
+        munit_assert_size(session->pending_command_len, ==, 0);
+        munit_assert_null(session->pending_command_dynamic);
+        dfc_virtual_picc_session_free(session);
+    }
     return MUNIT_OK;
 }
 
@@ -2334,6 +2384,15 @@ static MunitResult test_direct_retry_dynamic_storage_is_prepared_before_state_tr
         ==,
         DfcVirtualPiccStatusBufferTooSmall);
     munit_assert_size(file->state.record.count, ==, 0);
+
+    command[sizeof(command) - 1] ^= 1;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, command, sizeof(command), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusProtocolError);
+    munit_assert_size(session->pending_command_len, ==, sizeof(command));
+    munit_assert_not_null(session->pending_command_dynamic);
 
     command[sizeof(command) - 1] ^= 1;
     dfc_host_set_free_observer(observe_virtual_picc_free, &dynamic_audit);

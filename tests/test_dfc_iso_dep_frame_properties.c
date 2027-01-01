@@ -223,7 +223,7 @@ static void assert_storage_invariants(const Fixture* fixture) {
                 "dirty retry tail at %zu: pending=%zu prepared=%zu dynamic=%p chain=%p chain_len=%zu",
                 i,
                 session->pending_command_len,
-                session->pending_command_prepared_len,
+                (size_t)session->pending_command_prepared_len,
                 (void*)session->pending_command_dynamic,
                 (void*)emulator->command_chain,
                 emulator->command_chain_len);
