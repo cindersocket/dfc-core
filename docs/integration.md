@@ -47,7 +47,7 @@ For mbedTLS 3.x, compile with:
 Link `libmbedcrypto`, or compile the target's mbedTLS AES and DES sources.
 mbedTLS 4 removed DES, so DFC requires mbedTLS 3.x.
 
-For tiny-crypto-c 3.0.0, compile `src/common.c`, `src/block_modes.c`,
+For tiny-crypto-c 4.0.0, compile `src/common.c`, `src/block_modes.c`,
 `src/mac_core.c`, `src/an10922.c`, `src/crc.c`, `src/aes.c`, `src/aes_modes.c`,
 `src/des.c`, and `src/des_modes.c` and use:
 

@@ -11,6 +11,7 @@
   unchanged.
 - Replay the captured MIFARE sessions against the emulated cards, parity
   included, and add a fuzzer for them (`make -C tests fuzz-mifare`).
+- Update tiny-crypto-c to its v4.0.0 Flipper source package.
 - Share the three-pass login, AES session MAC, ISO-DEP block helpers and basic
   utilities between DESFire and the MIFARE cards. DESFire behavior is unchanged.
 
