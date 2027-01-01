@@ -1,0 +1,36 @@
+[=] Session log <home>/.proxmark3/logs/log_20270101000234.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf rdbl --blk 19 -a -k 474747474747 -v; trace save -f /tmp/dfc-mini-20261231-47/E503-final-sector4-trailer
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf rdbl --blk 19 -a -k 474747474747 -v
+
+[=]   # | sector 04 / 0x04                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]  19 | 00 00 00 00 00 00 BF 0D 24 69 4C 4C 4C 4C 4C 4C | ........$iLLLLLL
+
+[=] ------------------------ Sector trailer decoder ------------------------
+[=]  Key A........ 000000000000
+[=]  ACR.......... BF0D24
+[=]  User / gpb... 69
+[=]  Key B........ 4C4C4C4C4C4C
+[=] 
+[=]   # | access rights
+[=] ----+-------------------------------------------------------------------
+[=]  16 | read AB; write AB; increment AB; decrement transfer restore AB
+[=]  17 | read AB; decrement transfer restore AB
+[=]  18 | read AB
+[=]  19 | read A by A; read ACCESS by A; read/write B by A
+[=] 
+[=] OBS!
+[=] Key B is readable, it SHALL NOT be able to authenticate on original MFC
+[=] ------------------------------------------------------------------------
+
+
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/E503-final-sector4-trailer
+[+] Saved 244 bytes to binary file `/tmp/dfc-mini-20261231-47/E503-final-sector4-trailer.trace`

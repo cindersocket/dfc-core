@@ -1,0 +1,15 @@
+[=] Session log <home>/.proxmark3/logs/log_20270101000138.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf rdbl --blk 19 -a -k 474747474747 -v; trace save -f /tmp/dfc-mini-20261231-47/D603-final-sector4-trailer
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf rdbl --blk 19 -a -k 474747474747 -v
+[#] Auth error
+
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/D603-final-sector4-trailer
+[+] Saved 176 bytes to binary file `/tmp/dfc-mini-20261231-47/D603-final-sector4-trailer.trace`

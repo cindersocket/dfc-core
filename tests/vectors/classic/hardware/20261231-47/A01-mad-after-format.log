@@ -1,0 +1,53 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231235624.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf mad -v; trace save -f /tmp/dfc-mini-20261231-47/A01-mad-after-format
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf mad -v
+[=] Authentication ( ok )
+
+[=] --- MIFARE App Directory Information ----------------
+[+] Loaded file `<home>/Projects/proxmark3/client/resources/mad.json` 1959 records ( ok )
+
+[=] ------------ MAD v1 details -------------
+[+] GPB....... 0xC1
+[+] Version... 1
+[+] CRC8...... 0x14 ( ok )
+[+] Multi application card
+[+] Card publisher sector 0x01
+
+[=] ---------------- Listing ----------------
+[=]  00 MAD v1
+[=]  01 [E103] NFC applications [NXP Semiconductors]
+[+]      MAD................. 0xE103
+[+]      Application......... NFC applications
+[+]      Company............. NXP Semiconductors
+[+]      Service provider.... Philips SC
+[+]      System integrator... Philips SC
+[=]  02 [E103] continuation
+[=]  03 [E103] continuation
+[=]  04 [E103] continuation
+[=]  05 [E103] continuation
+[=]  06 [E103] continuation
+[=]  07 [E103] continuation
+[=]  08 [E103] continuation
+[=]  09 [E103] continuation
+[=]  10 [E103] continuation
+[=]  11 [E103] continuation
+[=]  12 [E103] continuation
+[=]  13 [E103] continuation
+[=]  14 [E103] continuation
+[=]  15 [E103] continuation
+
+[=] ------------ MAD v1 sector raw -------------
+[=] [0] 04 12 19 C3 CC 98 02 00 64 8E 85 94 41 10 38 07 
+[=] [1] 14 01 03 E1 03 E1 03 E1 03 E1 03 E1 03 E1 03 E1 
+[=] [2] 03 E1 03 E1 03 E1 03 E1 03 E1 03 E1 03 E1 03 E1 
+[=] [3] 00 00 00 00 00 00 78 77 88 C1 00 00 00 00 00 00 
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/A01-mad-after-format
+[+] Saved 370 bytes to binary file `/tmp/dfc-mini-20261231-47/A01-mad-after-format.trace`

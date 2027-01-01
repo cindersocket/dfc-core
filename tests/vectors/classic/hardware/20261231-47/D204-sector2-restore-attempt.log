@@ -1,0 +1,19 @@
+[=] Session log <home>/.proxmark3/logs/log_20270101000121.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf wrbl --blk 11 -b -k 2C2C2C2C2C2C --force -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF; trace save -f /tmp/dfc-mini-20261231-47/D204-sector2-restore-attempt
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf wrbl --blk 11 -b -k 2C2C2C2C2C2C --force -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[=] Sector trailer (ST) write detected
+[+] ST checks ( ok )
+[=] Writing block no 11, key type:B - 2C2C2C2C2C2C
+[=] data: FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/D204-sector2-restore-attempt
+[+] Saved 264 bytes to binary file `/tmp/dfc-mini-20261231-47/D204-sector2-restore-attempt.trace`

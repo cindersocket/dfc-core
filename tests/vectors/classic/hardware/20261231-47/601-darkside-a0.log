@@ -1,0 +1,19 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231235210.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf darkside --blk 0; trace save -f /tmp/dfc-mini-20261231-47/601-darkside-a0
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf darkside --blk 0
+[=] Expected execution time is about 25 seconds on average
+[=] Press pm3 button to abort
+
+[=] Running darkside ..
+[-] Card is not vulnerable to Darkside attack (its random number generator seems to be based on the wellknown
+[-] generating polynomial with 16 effective bits only, but shows unexpected behaviour.
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/601-darkside-a0
+[+] Saved 4334 bytes to binary file `/tmp/dfc-mini-20261231-47/601-darkside-a0.trace`

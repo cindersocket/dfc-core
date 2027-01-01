@@ -1,0 +1,15 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231235213.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf nested --mini --blk 0 -a -k FFFFFFFFFFFF --tblk 4 --ta; trace save -f /tmp/dfc-mini-20261231-47/602-nested-a0-to-a4
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf nested --mini --blk 0 -a -k FFFFFFFFFFFF --tblk 4 --ta
+[-] Tag isn't vulnerable to Nested Attack (PRNG is not predictable).
+
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/602-nested-a0-to-a4
+[+] Saved 4386 bytes to binary file `/tmp/dfc-mini-20261231-47/602-nested-a0-to-a4.trace`

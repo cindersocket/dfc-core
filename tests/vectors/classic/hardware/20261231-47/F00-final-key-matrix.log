@@ -1,0 +1,9 @@
+[33m[-][0m Can't open logfile <home>/.proxmark3/logs/log_20270101000306.txt, logging disabled!
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf chk --mini -k FFFFFFFFFFFF -k 101112131415 -k 161718191A1B -k 171717171717 -k 1C1C1C1C1C1C -k 272727272727 -k 2C2C2C2C2C2C -k 373737373737 -k 3C3C3C3C3C3C -k 474747474747 -k 4C4C4C4C4C4C
+
+[+] Using UART port /dev/tty.usbmodem101
+
+[!] ERROR: invalid serial port /dev/tty.usbmodem101
+
+[?] Hint: Try the shell script ``./pm3 --list` to get a list of possible serial ports
