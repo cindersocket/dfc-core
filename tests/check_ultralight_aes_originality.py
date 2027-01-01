@@ -1,8 +1,8 @@
 """Offline reference check for Ultralight AES UID/signature pairs using OpenSSL."""
 
 import json
-from pathlib import Path
 import subprocess
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).parent / "vectors/ultralight-aes"
@@ -29,9 +29,24 @@ def verify(folder, point, uid, signature):
     (folder / "uid").write_bytes(bytes.fromhex(uid))
     (folder / "signature").write_bytes(signature_der(signature))
     result = subprocess.run(
-        ["openssl", "pkeyutl", "-verify", "-pubin", "-keyform", "DER",
-         "-inkey", "point", "-in", "uid", "-sigfile", "signature"],
-        cwd=folder, capture_output=True, text=True,
+        [
+            "openssl",
+            "pkeyutl",
+            "-verify",
+            "-pubin",
+            "-keyform",
+            "DER",
+            "-inkey",
+            "point",
+            "-in",
+            "uid",
+            "-sigfile",
+            "signature",
+        ],
+        check=False,
+        cwd=folder,
+        capture_output=True,
+        text=True,
     )
     if result.returncode == 0:
         return True
@@ -50,8 +65,11 @@ def main():
             assert rows[-1].split()[-1][:-4] == case["signature"]
             assert case["uid"] in (ROOT / origin).with_name("README.md").read_text()
         elif origin.endswith(".json"):
-            example = next(x for x in json.loads((ROOT / origin).read_text())["vectors"]
-                           if x["id"] == "aes-originality-signature")
+            example = next(
+                x
+                for x in json.loads((ROOT / origin).read_text())["vectors"]
+                if x["id"] == "aes-originality-signature"
+            )
             assert all(case[k] == example[k] for k in ("uid", "signature"))
         else:
             assert origin == "operator-pm3-info"
