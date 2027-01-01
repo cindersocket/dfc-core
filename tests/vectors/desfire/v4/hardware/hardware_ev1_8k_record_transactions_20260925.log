@@ -1,0 +1,123 @@
+capture-log-schema: 1
+device: genuine DESFire EV1 8K
+uid: 04304622216A80
+
+operation: record-auth-transaction-probe: create-application
+intent: record-auth-transaction-probe
+command: 90CA000005D1F0CA0F8200
+response: 9100
+observed-state: application CAF0D1 exists
+
+operation: record-auth-transaction-probe: create-linear-record-file
+intent: record-auth-transaction-probe
+command: 90C100000A0100111104000003000000
+response: 9100
+observed-state: create-linear-record-file applied to 01
+
+operation: record-auth-transaction-probe: create-linear-record-file
+intent: record-auth-transaction-probe
+command: 90C100000A0200111104000003000000
+response: 9100
+observed-state: create-linear-record-file applied to 02
+
+operation: record-auth-transaction-probe: create-cyclic-record-file
+intent: record-auth-transaction-probe
+command: 90C000000A0300111104000001000000
+response: 919E
+observed-state: unchanged; the card refused with 919E
+
+operation: record-auth-transaction-probe: write-record
+intent: record-auth-transaction-probe
+command: 903B00000801000000010000A100
+response: 43BE3805F79E34A39100
+observed-state: write-record applied to 01
+
+operation: record-auth-transaction-probe: write-record
+intent: record-auth-transaction-probe
+command: 903B00000801010000010000B200
+response: 578B5FDD0F60F0FB9100
+observed-state: write-record applied to 01
+
+operation: record-auth-transaction-probe: commit-transaction
+intent: record-auth-transaction-probe
+command: 90C7000000
+response: D9A306E04346F6D19100
+observed-state: commit-transaction applied
+
+operation: record-auth-transaction-probe: write-record
+intent: record-auth-transaction-probe
+command: 903B00000801000000010000C300
+response: A1CBEC5A7F67C45F9100
+observed-state: write-record applied to 01
+
+operation: record-auth-transaction-probe: commit-transaction
+intent: record-auth-transaction-probe
+command: 90C7000000
+response: 9ADF8A28205528D09100
+observed-state: commit-transaction applied
+
+operation: record-auth-transaction-probe: clear-record-file
+intent: record-auth-transaction-probe
+command: 90EB0000010100
+response: EA15D76AE30C48699100
+observed-state: clear-record-file applied to 01
+
+operation: record-auth-transaction-probe: write-record
+intent: record-auth-transaction-probe
+command: 903B00000801000000010000D400
+response: 919D
+observed-state: unchanged; the card refused with 919D
+
+operation: record-auth-transaction-probe: abort-transaction
+intent: record-auth-transaction-probe
+command: 90A7000000
+response: 910C
+observed-state: unchanged; the card refused with 910C
+
+operation: record-auth-transaction-probe: write-record
+intent: record-auth-transaction-probe
+command: 903B00000803000000010000E500
+response: 91F0
+observed-state: unchanged; the card refused with 91F0
+
+operation: record-auth-transaction-probe: commit-transaction
+intent: record-auth-transaction-probe
+command: 90C7000000
+response: 910C
+observed-state: unchanged; the card refused with 910C
+
+operation: record-auth-transaction-probe: write-record
+intent: record-auth-transaction-probe
+command: 903B000008010000000100002100
+response: 25FE21C214C9A8809100
+observed-state: write-record applied to 01
+
+operation: record-auth-transaction-probe: commit-transaction
+intent: record-auth-transaction-probe
+command: 90C7000000
+response: 3919FE0E23C46D049100
+observed-state: commit-transaction applied
+
+operation: record-auth-transaction-probe: write-record
+intent: record-auth-transaction-probe
+command: 903B000008010000000100003100
+response: 91BE
+observed-state: unchanged; the card refused with 91BE
+
+operation: record-auth-transaction-probe: commit-transaction
+intent: record-auth-transaction-probe
+command: 90C7000000
+response: 910C
+observed-state: unchanged; the card refused with 910C
+
+operation: record-auth-transaction-probe: update-record
+intent: record-auth-transaction-probe
+command: 90DB00000B010000000000000100005500
+response: 911C
+observed-state: unchanged; the card refused with 911C
+
+operation: record-auth-transaction-probe: delete-application
+intent: record-auth-transaction-probe
+command: 90DA000003D1F0CA00
+response: 9100
+observed-state: application CAF0D1 deleted

@@ -1,0 +1,355 @@
+{
+  "provenance": {
+    "source": "physical-card-pcsc",
+    "reader": "ACS ACR1552 1S CL Reader PICC",
+    "captureTool": "capture_read_boundaries.py",
+    "uidHex": "04304622216A80",
+    "capturedUtc": "2026-09-16T07:55:42.543634+00:00",
+    "key": "all-zero 16-byte test key",
+    "fileNumber": 15,
+    "fileSize": 160,
+    "communicationMode": "MACed"
+  },
+  "sessions": [
+    {
+      "mode": "D40",
+      "readerRandomHex": "A0A1A2A3A4A5A6A7",
+      "authentication": [
+        {
+          "commandHex": "900A0000010100",
+          "responseHex": "54626CFA71C65F8F91AF"
+        },
+        {
+          "commandHex": "90AF00001005EEC31F1E6A0CC36C492F59335D266E00",
+          "responseHex": "26ACED3C771EF9A09100"
+        }
+      ],
+      "reads": [
+        {
+          "length": 7,
+          "dataHex": "030A11181F262D",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000007000000",
+              "responseHex": "030A11181F262D3BD4CAD69100"
+            }
+          ]
+        },
+        {
+          "length": 8,
+          "dataHex": "030A11181F262D34",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000008000000",
+              "responseHex": "030A11181F262D346429DAA99100"
+            }
+          ]
+        },
+        {
+          "length": 9,
+          "dataHex": "030A11181F262D343B",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000009000000",
+              "responseHex": "030A11181F262D343BE5FB19A39100"
+            }
+          ]
+        },
+        {
+          "length": 15,
+          "dataHex": "030A11181F262D343B424950575E65",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F0000000F000000",
+              "responseHex": "030A11181F262D343B424950575E65721D132A9100"
+            }
+          ]
+        },
+        {
+          "length": 16,
+          "dataHex": "030A11181F262D343B424950575E656C",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000010000000",
+              "responseHex": "030A11181F262D343B424950575E656C23FB42329100"
+            }
+          ]
+        },
+        {
+          "length": 17,
+          "dataHex": "030A11181F262D343B424950575E656C73",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000011000000",
+              "responseHex": "030A11181F262D343B424950575E656C7315C002A99100"
+            }
+          ]
+        },
+        {
+          "length": 55,
+          "dataHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000037000000",
+              "responseHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767DFEA2FA9A9100"
+            }
+          ]
+        },
+        {
+          "length": 56,
+          "dataHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D84",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000038000000",
+              "responseHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D8491AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "40833DCD9100"
+            }
+          ]
+        },
+        {
+          "length": 57,
+          "dataHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D848B",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000039000000",
+              "responseHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D8491AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "8B559D90699100"
+            }
+          ]
+        },
+        {
+          "length": 128,
+          "dataHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D848B9299A0A7AEB5BCC3CAD1D8DFE6EDF4FB020910171E252C333A41484F565D646B727980878E959CA3AAB1B8BFC6CDD4DBE2E9F0F7FE050C131A21282F363D444B525960676E757C",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000080000000",
+              "responseHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D8491AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "8B9299A0A7AEB5BCC3CAD1D8DFE6EDF4FB020910171E252C333A41484F565D646B727980878E959CA3AAB1B8BFC6CDD4DBE2E9F0F7FE050C91AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "131A21282F363D444B525960676E757CDE16CAD49100"
+            }
+          ]
+        },
+        {
+          "length": 160,
+          "dataHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D848B9299A0A7AEB5BCC3CAD1D8DFE6EDF4FB020910171E252C333A41484F565D646B727980878E959CA3AAB1B8BFC6CDD4DBE2E9F0F7FE050C131A21282F363D444B525960676E757C838A91989FA6ADB4BBC2C9D0D7DEE5ECF3FA01080F161D242B323940474E555C",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F000000A0000000",
+              "responseHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D8491AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "8B9299A0A7AEB5BCC3CAD1D8DFE6EDF4FB020910171E252C333A41484F565D646B727980878E959CA3AAB1B8BFC6CDD4DBE2E9F0F7FE050C91AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "131A21282F363D444B525960676E757C838A91989FA6ADB4BBC2C9D0D7DEE5ECF3FA01080F161D242B323940474E555CFFB4A2E49100"
+            }
+          ]
+        },
+        {
+          "length": 0,
+          "dataHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D848B9299A0A7AEB5BCC3CAD1D8DFE6EDF4FB020910171E252C333A41484F565D646B727980878E959CA3AAB1B8BFC6CDD4DBE2E9F0F7FE050C131A21282F363D444B525960676E757C838A91989FA6ADB4BBC2C9D0D7DEE5ECF3FA01080F161D242B323940474E555C",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000000000000",
+              "responseHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D8491AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "8B9299A0A7AEB5BCC3CAD1D8DFE6EDF4FB020910171E252C333A41484F565D646B727980878E959CA3AAB1B8BFC6CDD4DBE2E9F0F7FE050C91AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "131A21282F363D444B525960676E757C838A91989FA6ADB4BBC2C9D0D7DEE5ECF3FA01080F161D242B323940474E555CFFB4A2E49100"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "Iso",
+      "readerRandomHex": "A0A1A2A3A4A5A6A7",
+      "authentication": [
+        {
+          "commandHex": "901A0000010100",
+          "responseHex": "202B118CC1DA198291AF"
+        },
+        {
+          "commandHex": "90AF00001031E56F0635AA5B4A8340596164C973E900",
+          "responseHex": "BF5D73760A9A26789100"
+        }
+      ],
+      "reads": [
+        {
+          "length": 7,
+          "dataHex": "030A11181F262D",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000007000000",
+              "responseHex": "030A11181F262D21EAE7F120EEC87E9100"
+            }
+          ]
+        },
+        {
+          "length": 8,
+          "dataHex": "030A11181F262D34",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000008000000",
+              "responseHex": "030A11181F262D346F199085C75E011D9100"
+            }
+          ]
+        },
+        {
+          "length": 9,
+          "dataHex": "030A11181F262D343B",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000009000000",
+              "responseHex": "030A11181F262D343BF16D2352E9C1614E9100"
+            }
+          ]
+        },
+        {
+          "length": 15,
+          "dataHex": "030A11181F262D343B424950575E65",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F0000000F000000",
+              "responseHex": "030A11181F262D343B424950575E65E886D11E253A194E9100"
+            }
+          ]
+        },
+        {
+          "length": 16,
+          "dataHex": "030A11181F262D343B424950575E656C",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000010000000",
+              "responseHex": "030A11181F262D343B424950575E656C0584E3B0DF70CC1D9100"
+            }
+          ]
+        },
+        {
+          "length": 17,
+          "dataHex": "030A11181F262D343B424950575E656C73",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000011000000",
+              "responseHex": "030A11181F262D343B424950575E656C73617390559A7797159100"
+            }
+          ]
+        },
+        {
+          "length": 55,
+          "dataHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000037000000",
+              "responseHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D91AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "156153A86149C4C39100"
+            }
+          ]
+        },
+        {
+          "length": 56,
+          "dataHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D84",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000038000000",
+              "responseHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D8491AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "A9C2594922136D869100"
+            }
+          ]
+        },
+        {
+          "length": 57,
+          "dataHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D848B",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000039000000",
+              "responseHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D8491AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "8B68F221B3739A92389100"
+            }
+          ]
+        },
+        {
+          "length": 128,
+          "dataHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D848B9299A0A7AEB5BCC3CAD1D8DFE6EDF4FB020910171E252C333A41484F565D646B727980878E959CA3AAB1B8BFC6CDD4DBE2E9F0F7FE050C131A21282F363D444B525960676E757C",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000080000000",
+              "responseHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D8491AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "8B9299A0A7AEB5BCC3CAD1D8DFE6EDF4FB020910171E252C333A41484F565D646B727980878E959CA3AAB1B8BFC6CDD4DBE2E9F0F7FE050C91AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "131A21282F363D444B525960676E757CF750BE6A6783A6FB9100"
+            }
+          ]
+        },
+        {
+          "length": 160,
+          "dataHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D848B9299A0A7AEB5BCC3CAD1D8DFE6EDF4FB020910171E252C333A41484F565D646B727980878E959CA3AAB1B8BFC6CDD4DBE2E9F0F7FE050C131A21282F363D444B525960676E757C838A91989FA6ADB4BBC2C9D0D7DEE5ECF3FA01080F161D242B323940474E555C",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F000000A0000000",
+              "responseHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D8491AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "8B9299A0A7AEB5BCC3CAD1D8DFE6EDF4FB020910171E252C333A41484F565D646B727980878E959CA3AAB1B8BFC6CDD4DBE2E9F0F7FE050C91AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "131A21282F363D444B525960676E757C838A91989FA6ADB4BBC2C9D0D7DEE5ECF3FA01080F161D242B323940474E555CFBF6E974E5A6021D9100"
+            }
+          ]
+        },
+        {
+          "length": 0,
+          "dataHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D848B9299A0A7AEB5BCC3CAD1D8DFE6EDF4FB020910171E252C333A41484F565D646B727980878E959CA3AAB1B8BFC6CDD4DBE2E9F0F7FE050C131A21282F363D444B525960676E757C838A91989FA6ADB4BBC2C9D0D7DEE5ECF3FA01080F161D242B323940474E555C",
+          "frames": [
+            {
+              "commandHex": "90BD0000070F00000000000000",
+              "responseHex": "030A11181F262D343B424950575E656C737A81888F969DA4ABB2B9C0C7CED5DCE3EAF1F8FF060D141B222930373E454C535A61686F767D8491AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "8B9299A0A7AEB5BCC3CAD1D8DFE6EDF4FB020910171E252C333A41484F565D646B727980878E959CA3AAB1B8BFC6CDD4DBE2E9F0F7FE050C91AF"
+            },
+            {
+              "commandHex": "90AF000000",
+              "responseHex": "131A21282F363D444B525960676E757C838A91989FA6ADB4BBC2C9D0D7DEE5ECF3FA01080F161D242B323940474E555C5E15CE06821E04679100"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

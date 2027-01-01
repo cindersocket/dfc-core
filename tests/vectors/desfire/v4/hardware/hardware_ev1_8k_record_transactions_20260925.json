@@ -1,0 +1,109 @@
+{
+  "observed": {
+    "abort_clear": {
+      "mac": null,
+      "status": 12
+    },
+    "cleanup_delete_application": 0,
+    "clear": {
+      "mac": true,
+      "status": 0
+    },
+    "commit_after_interim_read": {
+      "mac": true,
+      "status": 0
+    },
+    "commit_one_record_cyclic": {
+      "mac": null,
+      "status": 12
+    },
+    "commit_two_writes": {
+      "mac": true,
+      "status": 0
+    },
+    "create_application": 0,
+    "create_file_1": 0,
+    "create_file_2": 0,
+    "create_file_3": 158,
+    "fill_commit_21": {
+      "mac": true,
+      "status": 0
+    },
+    "fill_commit_31": {
+      "mac": null,
+      "status": 12
+    },
+    "fill_write_21": {
+      "mac": true,
+      "status": 0
+    },
+    "fill_write_31": {
+      "mac": null,
+      "status": 190
+    },
+    "read_after_clear_before_commit": {
+      "data": "A1B20000C3000000",
+      "mac": true,
+      "status": 0
+    },
+    "read_after_commit": {
+      "data": "A1B20000",
+      "mac": true,
+      "status": 0
+    },
+    "read_after_second_commit": {
+      "data": "A1B20000C3000000",
+      "mac": true,
+      "status": 0
+    },
+    "read_before_commit": {
+      "data": "A1B20000",
+      "mac": true,
+      "status": 0
+    },
+    "read_empty": {
+      "data": null,
+      "mac": null,
+      "status": 190
+    },
+    "read_equal_count": {
+      "data": null,
+      "mac": null,
+      "status": 190
+    },
+    "read_one_record_cyclic": {
+      "data": null,
+      "mac": null,
+      "status": 240
+    },
+    "update_full_linear": 28,
+    "write_after_clear": {
+      "mac": null,
+      "status": 157
+    },
+    "write_first": {
+      "mac": true,
+      "status": 0
+    },
+    "write_one_record_cyclic": {
+      "mac": null,
+      "status": 240
+    },
+    "write_pending": {
+      "mac": true,
+      "status": 0
+    },
+    "write_second_same_transaction": {
+      "mac": true,
+      "status": 0
+    }
+  },
+  "provenance": {
+    "capturedUtc": "2026-09-25T06:59:42.648158+00:00",
+    "card": "EV1 8K",
+    "reader": "ACS ACR1552 1S CL Reader PICC",
+    "source": "physical-card-pcsc",
+    "tool": "dfc_card_auth_probe.py",
+    "uid": "04304622216A80"
+  }
+}
