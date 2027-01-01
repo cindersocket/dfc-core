@@ -43,7 +43,7 @@ Application 00 Key Set Maximum Key Size: 16
 Application 00 Key Set Settings: 01
 Application 00 Key Set Count: 2
 Application 00 Key Set 00 Version: 01
-Application 00 Key Set 00 Type: 3K3DES
+Application 00 Key Set 00 Type: ISO
 Application 00 Key Set 00 Initialized: 1
 Application 00 Key Set 00 Key Count: 2
 Application 00 Key Set 00 Key 00: 70 71 72 73 74 75 76 77 78 79 7A 7B 7C 7D 7E 7F
