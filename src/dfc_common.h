@@ -154,6 +154,7 @@ static inline bool dfc_command_uses_iso_dep_response_chaining(uint8_t command) {
 #define DFC_ISO7816_SW_WRONG_PARAMETERS_LO    0x86
 #define DFC_ISO7816_SW_INS_NOT_SUPPORTED_HI   0x6D
 #define DFC_ISO7816_SW_INS_NOT_SUPPORTED_LO   0x00
+#define DFC_ISO7816_SW_CLA_NOT_SUPPORTED_HI   0x6E
 #define DFC_ISO7816_SW_MEMORY_FAILURE_HI      0x65
 #define DFC_ISO7816_SW_MEMORY_FAILURE_LO      0x81
 // DESFire ISO7816 DF name, used to select the PICC/master file via standard

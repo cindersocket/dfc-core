@@ -26,11 +26,19 @@
 # safe and is captured is the refusal for a key number the application does not
 # have.
 
+# NOT REPLAYED since 2026-12-28. Three commands below are written without their
+# final Le octet: the CreateApplication and CreateStdDataFile that rebuild the
+# structure, and the GetKeyVersion with key 04. A genuine EV1 answers 917E to such
+# a command on the RF interface (hardware_genuine_ev1_2k_wrapped_apdu_errors.vec),
+# as a genuine EV3 does, so the octet was lost in writing them down or added by
+# the PC/SC reader. ev1_issued-credential-surface.vec replays the same steps with it.
+
 name: genuine EV1 4K, issued credential read-only surface
 case-id: hardware-genuine-ev1-4k-issued
 origin: physical-card
 source: captured hardware trace
 feature-version: 5
+replayable: false
 uid: 045704EA916F80
 picc-storage: 8192
 picc-key-settings-1: 0F

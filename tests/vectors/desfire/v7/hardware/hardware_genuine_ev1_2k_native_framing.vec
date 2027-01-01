@@ -1,0 +1,2391 @@
+name: physical EV1 2K, unwrapped commands, chained frames and changes of dialect
+case-id: hardware-genuine-ev1-2k-native-framing
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV1 2K, 2026-12-28
+requires: ev1,backup-files,record-files
+uid: 046D47CA677680
+picc-generation: EV1
+picc-storage: 2048
+picc-software-version: 04010101041605
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+inject-random C4F866198C3DD441
+exchange native-apdu 900A0000010000 => 8D9DB3FF39BA703A91AF
+exchange native-apdu 90AF0000103B967D9CCC844293EF35F253CB9D997300 => 094B7AE52022CA5D9100
+exchange native-apdu 90FC000000 => 9100
+scan
+exchange native-apdu 90CA000005F1C0010F0200 => 9100
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90CD0000070100EEEE78000000 => 9100
+exchange native-apdu 90CB0000070200EEEE78000000 => 9100
+scan
+exchange native 00 => 6700
+scan
+exchange native 01 => 1C
+scan
+exchange native 02 => 1C
+scan
+exchange native 03 => 1C
+scan
+exchange native 04 => 1C
+scan
+exchange native 05 => 1C
+scan
+exchange native 06 => 1C
+scan
+exchange native 07 => 1C
+scan
+exchange native 08 => 1C
+scan
+exchange native 09 => 1C
+scan
+exchange native 0A => 7E
+scan
+exchange native 0B => 1C
+scan
+exchange native 0C => 7E
+scan
+exchange native 0D => 1C
+scan
+exchange native 0E => 1C
+scan
+exchange native 0F => 1C
+scan
+exchange native 10 => 1C
+scan
+exchange native 11 => 1C
+scan
+exchange native 12 => 1C
+scan
+exchange native 13 => 1C
+scan
+exchange native 14 => 1C
+scan
+exchange native 15 => 1C
+scan
+exchange native 16 => 1C
+scan
+exchange native 17 => 1C
+scan
+exchange native 18 => 1C
+scan
+exchange native 19 => 1C
+scan
+exchange native 1A => 7E
+scan
+exchange native 1B => 1C
+scan
+exchange native 1C => 7E
+scan
+exchange native 1D => 1C
+scan
+exchange native 1E => 1C
+scan
+exchange native 1F => 1C
+scan
+exchange native 20 => 1C
+scan
+exchange native 21 => 1C
+scan
+exchange native 22 => 1C
+scan
+exchange native 23 => 1C
+scan
+exchange native 24 => 1C
+scan
+exchange native 25 => 1C
+scan
+exchange native 26 => 1C
+scan
+exchange native 27 => 1C
+scan
+exchange native 28 => 1C
+scan
+exchange native 29 => 1C
+scan
+exchange native 2A => 1C
+scan
+exchange native 2B => 1C
+scan
+exchange native 2C => 1C
+scan
+exchange native 2D => 1C
+scan
+exchange native 2E => 1C
+scan
+exchange native 2F => 1C
+scan
+exchange native 30 => 1C
+scan
+exchange native 31 => 1C
+scan
+exchange native 32 => 1C
+scan
+exchange native 33 => 1C
+scan
+exchange native 34 => 1C
+scan
+exchange native 35 => 1C
+scan
+exchange native 36 => 1C
+scan
+exchange native 37 => 1C
+scan
+exchange native 38 => 1C
+scan
+exchange native 39 => 1C
+scan
+exchange native 3A => 1C
+scan
+exchange native 3B => 7E
+scan
+exchange native 3C => 1C
+scan
+exchange native 3D => 7E
+scan
+exchange native 3E => 1C
+scan
+exchange native 3F => 1C
+scan
+exchange native 40 => 1C
+scan
+exchange native 41 => 1C
+scan
+exchange native 42 => 1C
+scan
+exchange native 43 => 1C
+scan
+exchange native 44 => 1C
+scan
+exchange native 45 => 000F01
+scan
+exchange native 46 => 1C
+scan
+exchange native 47 => 1C
+scan
+exchange native 48 => 1C
+scan
+exchange native 49 => 1C
+scan
+exchange native 4A => 1C
+scan
+exchange native 4B => 1C
+scan
+exchange native 4C => 1C
+scan
+exchange native 4D => 1C
+scan
+exchange native 4E => 1C
+scan
+exchange native 4F => 1C
+scan
+exchange native 50 => 1C
+scan
+exchange native 51 => AE
+scan
+exchange native 52 => 1C
+scan
+exchange native 53 => 1C
+scan
+exchange native 54 => 7E
+scan
+exchange native 55 => 1C
+scan
+exchange native 56 => 1C
+scan
+exchange native 57 => 1C
+scan
+exchange native 58 => 1C
+scan
+exchange native 59 => 1C
+scan
+exchange native 5A => 7E
+scan
+exchange native 5B => 1C
+scan
+exchange native 5C => AE
+scan
+exchange native 5D => 1C
+scan
+exchange native 5E => 1C
+scan
+exchange native 5F => 7E
+scan
+exchange native 60 => AF04010101001605
+scan
+exchange native 61 => 9D
+scan
+exchange native 62 => 1C
+scan
+exchange native 63 => 1C
+scan
+exchange native 64 => 7E
+scan
+exchange native 65 => 1C
+scan
+exchange native 66 => 1C
+scan
+exchange native 67 => 1C
+scan
+exchange native 68 => 1C
+scan
+exchange native 69 => 1C
+scan
+exchange native 6A => 00F1C001
+scan
+exchange native 6B => 1C
+scan
+exchange native 6C => 7E
+scan
+exchange native 6D => 00
+scan
+exchange native 6E => 00E00600
+scan
+exchange native 6F => 9D
+scan
+exchange native 70 => 1C
+scan
+exchange native 71 => 1C
+scan
+exchange native 72 => 1C
+scan
+exchange native 73 => 1C
+scan
+exchange native 74 => 1C
+scan
+exchange native 75 => 1C
+scan
+exchange native 76 => 1C
+scan
+exchange native 77 => 1C
+scan
+exchange native 78 => 1C
+scan
+exchange native 79 => 1C
+scan
+exchange native 7A => 1C
+scan
+exchange native 7B => 1C
+scan
+exchange native 7C => 1C
+scan
+exchange native 7D => 1C
+scan
+exchange native 7E => 1C
+scan
+exchange native 7F => 1C
+scan
+exchange native 80 => 1C
+scan
+exchange native 81 => 1C
+scan
+exchange native 82 => 1C
+scan
+exchange native 83 => 1C
+scan
+exchange native 84 => 1C
+scan
+exchange native 85 => 1C
+scan
+exchange native 86 => 1C
+scan
+exchange native 87 => 1C
+scan
+exchange native 88 => 1C
+scan
+exchange native 89 => 1C
+scan
+exchange native 8A => 1C
+scan
+exchange native 8B => 1C
+scan
+exchange native 8C => 1C
+scan
+exchange native 8D => 1C
+scan
+exchange native 8E => 1C
+scan
+exchange native 8F => 1C
+scan
+exchange native 90 => 917E
+scan
+exchange native 91 => 1C
+scan
+exchange native 92 => 1C
+scan
+exchange native 93 => 1C
+scan
+exchange native 94 => 1C
+scan
+exchange native 95 => 1C
+scan
+exchange native 96 => 1C
+scan
+exchange native 97 => 1C
+scan
+exchange native 98 => 1C
+scan
+exchange native 99 => 1C
+scan
+exchange native 9A => 1C
+scan
+exchange native 9B => 1C
+scan
+exchange native 9C => 1C
+scan
+exchange native 9D => 1C
+scan
+exchange native 9E => 1C
+scan
+exchange native 9F => 1C
+scan
+exchange native A0 => 1C
+scan
+exchange native A1 => 1C
+scan
+exchange native A2 => 1C
+scan
+exchange native A3 => 1C
+scan
+exchange native A4 => 1C
+scan
+exchange native A5 => 1C
+scan
+exchange native A6 => 1C
+scan
+exchange native A7 => 9D
+scan
+exchange native A8 => 1C
+scan
+exchange native A9 => 1C
+scan
+exchange native AA => 7E
+scan
+exchange native AB => 1C
+scan
+exchange native AC => 1C
+scan
+exchange native AD => 1C
+scan
+exchange native AE => 1C
+scan
+exchange native AF => 1C
+scan
+exchange native B0 => 1C
+scan
+exchange native B1 => 1C
+scan
+exchange native B2 => 1C
+scan
+exchange native B3 => 1C
+scan
+exchange native B4 => 1C
+scan
+exchange native B5 => 1C
+scan
+exchange native B6 => 1C
+scan
+exchange native B7 => 1C
+scan
+exchange native B8 => 1C
+scan
+exchange native B9 => 1C
+scan
+exchange native BA => 1C
+scan
+exchange native BB => 7E
+scan
+exchange native BC => 1C
+scan
+exchange native BD => 7E
+scan
+exchange native BE => 1C
+scan
+exchange native BF => 1C
+scan
+exchange native C0 => 7E
+scan
+exchange native C1 => 7E
+scan
+exchange native C2 => 1C
+scan
+exchange native C3 => 1C
+scan
+exchange native C4 => 7E
+scan
+exchange native C5 => 1C
+scan
+exchange native C6 => 1C
+scan
+exchange native C7 => 9D
+scan
+exchange native C8 => 1C
+scan
+exchange native C9 => 1C
+scan
+exchange native CA => 7E
+scan
+exchange native CB => 7E
+scan
+exchange native CC => 7E
+scan
+exchange native CD => 7E
+scan
+exchange native CE => 1C
+scan
+exchange native CF => 1C
+scan
+exchange native D0 => 1C
+scan
+exchange native D1 => 1C
+scan
+exchange native D2 => 1C
+scan
+exchange native D3 => 1C
+scan
+exchange native D4 => 1C
+scan
+exchange native D5 => 1C
+scan
+exchange native D6 => 1C
+scan
+exchange native D7 => 1C
+scan
+exchange native D8 => 1C
+scan
+exchange native D9 => 1C
+scan
+exchange native DA => 7E
+scan
+exchange native DB => 1C
+scan
+exchange native DC => 7E
+scan
+exchange native DD => 1C
+scan
+exchange native DE => 1C
+scan
+exchange native DF => 7E
+scan
+exchange native E0 => 1C
+scan
+exchange native E1 => 1C
+scan
+exchange native E2 => 1C
+scan
+exchange native E3 => 1C
+scan
+exchange native E4 => 1C
+scan
+exchange native E5 => 1C
+scan
+exchange native E6 => 1C
+scan
+exchange native E7 => 1C
+scan
+exchange native E8 => 1C
+scan
+exchange native E9 => 1C
+scan
+exchange native EA => 1C
+scan
+exchange native EB => 7E
+scan
+exchange native EC => 1C
+scan
+exchange native ED => 1C
+scan
+exchange native EE => 1C
+scan
+exchange native EF => 1C
+scan
+exchange native F0 => 1C
+scan
+exchange native F1 => 1C
+scan
+exchange native F2 => 1C
+scan
+exchange native F3 => 1C
+scan
+exchange native F4 => 1C
+scan
+exchange native F5 => 7E
+scan
+exchange native F6 => 1C
+scan
+exchange native F7 => 1C
+scan
+exchange native F8 => 1C
+scan
+exchange native F9 => 1C
+scan
+exchange native FA => 1C
+scan
+exchange native FB => 1C
+scan
+exchange native FC => AE
+scan
+exchange native FD => 1C
+scan
+exchange native FE => 1C
+scan
+exchange native FF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 00 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 02 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 03 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 04 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 05 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 06 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 07 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 08 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 09 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0A => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 0B => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0C => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 0D => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0E => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0F => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 10 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 11 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 12 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 13 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 14 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 15 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 16 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 17 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 18 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 19 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1A => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 1B => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1C => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 1D => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1E => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1F => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 20 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 21 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 22 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 23 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 24 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 25 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 26 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 27 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 28 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 29 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2A => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2B => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2C => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2D => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2E => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2F => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 30 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 31 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 32 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 33 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 34 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 35 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 36 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 37 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 38 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 39 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3A => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3B => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 3C => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 3E => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3F => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 40 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 41 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 42 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 43 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 44 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 45 => 000F02
+scan
+exchange native 5AF1C001 => 00
+exchange native 46 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 47 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 48 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 49 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4A => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4B => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4C => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4D => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4E => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4F => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 50 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 51 => AE
+scan
+exchange native 5AF1C001 => 00
+exchange native 52 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 53 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 54 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 55 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 56 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 57 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 58 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 59 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5A => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 5B => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5C => AE
+scan
+exchange native 5AF1C001 => 00
+exchange native 5D => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5E => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5F => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 60 => AF04010101001605
+scan
+exchange native 5AF1C001 => 00
+exchange native 61 => F0
+scan
+exchange native 5AF1C001 => 00
+exchange native 62 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 63 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 64 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 65 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 66 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 67 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 68 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 69 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 6A => 9D
+scan
+exchange native 5AF1C001 => 00
+exchange native 6B => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 6C => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 6D => 9D
+scan
+exchange native 5AF1C001 => 00
+exchange native 6E => 00E00600
+scan
+exchange native 5AF1C001 => 00
+exchange native 6F => 000102
+scan
+exchange native 5AF1C001 => 00
+exchange native 70 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 71 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 72 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 73 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 74 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 75 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 76 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 77 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 78 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 79 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7A => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7B => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7C => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7D => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7E => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7F => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 80 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 81 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 82 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 83 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 84 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 85 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 86 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 87 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 88 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 89 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8A => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8B => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8C => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8D => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8E => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8F => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 90 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 91 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 92 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 93 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 94 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 95 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 96 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 97 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 98 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 99 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9A => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9B => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9C => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9D => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9E => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9F => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A0 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A1 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A2 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A3 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A4 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A5 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A6 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A7 => 0C
+scan
+exchange native 5AF1C001 => 00
+exchange native A8 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A9 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native AA => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native AB => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native AC => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native AD => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native AE => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B0 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B1 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B2 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B3 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B4 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B5 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B6 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B7 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B8 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B9 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native BA => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native BB => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native BC => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native BD => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native BE => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native BF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native C0 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native C1 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native C2 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native C3 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native C4 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native C5 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native C6 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native C7 => 0C
+scan
+exchange native 5AF1C001 => 00
+exchange native C8 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native C9 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native CA => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native CB => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native CC => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native CD => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native CE => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native CF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D0 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D1 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D2 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D3 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D4 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D5 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D6 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D7 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D8 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D9 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native DA => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native DB => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native DC => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native DD => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native DE => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native DF => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native E0 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E1 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E2 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E3 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E4 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E5 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E6 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E7 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E8 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E9 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native EA => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native EB => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native EC => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native ED => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native EE => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native EF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F0 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F1 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F2 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F3 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F4 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F5 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native F6 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F7 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F8 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F9 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native FA => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native FB => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native FC => AE
+scan
+exchange native 5AF1C001 => 00
+exchange native FD => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native FE => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native FF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0901 => 1C
+scan
+exchange native 5AF1C001 => 00
+inject-random 05B15DBD388712C0
+exchange native 0A01 => AFB769083A0D7C559F
+scan
+exchange native 5AF1C001 => 00
+exchange native 0B01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0C01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 0D01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0E01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 0F01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1901 => 1C
+scan
+exchange native 5AF1C001 => 00
+inject-random 646DCFA7F3D282F5
+exchange native 1A01 => AF201D25CB3A960800
+scan
+exchange native 5AF1C001 => 00
+exchange native 1B01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1C01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 1D01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1E01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 1F01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2A01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2B01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2C01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2D01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2E01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 2F01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3A01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3B01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 3C01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 3E01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3F01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4501 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 4601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4A01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4B01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4C01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4D01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4E01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 4F01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5101 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 5201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5401 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 5501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5A01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 5B01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5C01 => AE
+scan
+exchange native 5AF1C001 => 00
+exchange native 5D01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5E01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 5F01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 6001 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 6101 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 6201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 6301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 6401 => 0000
+scan
+exchange native 5AF1C001 => 00
+exchange native 6501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 6601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 6701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 6801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 6901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 6A01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 6B01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 6C01 => 9D
+scan
+exchange native 5AF1C001 => 00
+exchange native 6D01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 6E01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 6F01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 7001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7A01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7B01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7C01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7D01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7E01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 7F01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8A01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8B01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8C01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8D01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8E01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 8F01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9A01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9B01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9C01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9D01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9E01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 9F01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A701 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native A801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native A901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native AA01 => AE
+scan
+exchange native 5AF1C001 => 00
+exchange native AB01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native AC01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native AD01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native AE01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native AF01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B701 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native B801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native B901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native BA01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native BB01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native BC01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native BD01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native BE01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native BF01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native C001 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native C101 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native C201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native C301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native C401 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native C501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native C601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native C701 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native C801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native C901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native CA01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native CB01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native CC01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native CD01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native CE01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native CF01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native D901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native DA01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native DB01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native DC01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native DD01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native DE01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native DF01 => 00
+scan
+exchange native 5AF1C001 => 00
+exchange native E001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E501 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native E901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native EA01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native EB01 => F0
+scan
+exchange native 5AF1C001 => 00
+exchange native EC01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native ED01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native EE01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native EF01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F001 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F101 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F201 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F301 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F401 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F501 => F0
+scan
+exchange native 5AF1C001 => 00
+exchange native F601 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F701 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F801 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native F901 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native FA01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native FB01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native FC01 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native FD01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native FE01 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native FF01 => 1C
+scan
+exchange native 60 => AF04010101001605
+exchange native AF => AF04010101041605
+exchange native AF => 00046D47CA677680??????????????
+exchange native AF => 1C
+exchange native 60 => AF04010101001605
+exchange native AF => AF04010101041605
+exchange native 60 => CA
+exchange native AF => 1C
+exchange native 6E => 00E00600
+exchange native AF => 1C
+scan
+exchange native 60 => AF04010101001605
+exchange native AF00 => 7E
+exchange native AF => 1C
+scan
+exchange native 60 => AF04010101001605
+exchange native-apdu 9060000000 => CA
+exchange native 60 => AF04010101001605
+exchange native-apdu 90AF000000 => CA
+exchange native AF => 1C
+scan
+exchange native 6E => 00E00600
+exchange native-apdu 9060000000 => 1C
+exchange native 60 => AF04010101001605
+exchange native-apdu 90AF000000 => CA
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native-apdu 9060000000 => 1C
+exchange native 60 => AF04010101001605
+exchange native-apdu 90AF000000 => CA
+exchange native AF => 1C
+scan
+exchange native 99 => 1C
+exchange native-apdu 9060000000 => 1C
+exchange native 60 => AF04010101001605
+exchange native-apdu 90AF000000 => CA
+exchange native AF => 1C
+scan
+exchange native-apdu 9060000000 => 0401010100160591AF
+exchange native 60 => 6700
+exchange native 6E => 6700
+exchange native-apdu 906E000000 => E006009100
+exchange native 6E => 6700
+scan
+exchange native-apdu 906E000000 => E006009100
+exchange native 60 => 6700
+exchange native 6E => 6700
+exchange native-apdu 906E000000 => E006009100
+exchange native 6E => 6700
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native 60 => 6700
+exchange native 6E => 6700
+exchange native-apdu 906E000000 => E006009100
+exchange native 6E => 6700
+scan
+exchange native-apdu 9099000000 => 911C
+exchange native 60 => 6700
+exchange native 6E => 6700
+exchange native-apdu 906E000000 => E006009100
+exchange native 6E => 6700
+scan
+exchange iso-apdu 00A4040007D276000085010000 => 9000
+exchange native 60 => 6700
+exchange native 6E => 6700
+exchange native-apdu 906E000000 => E006009100
+exchange native 6E => 6700
+scan
+inject-random 69BAA6263D60B5C4
+exchange iso-apdu 0084000008 => 69BAA6263D60B5C49000
+exchange native 60 => 6700
+exchange native 6E => 6700
+exchange native-apdu 906E000000 => E006009100
+exchange native 6E => 6700
+scan
+exchange iso-apdu 00B0000000 => 6982
+exchange native 60 => 6700
+exchange native 6E => 6700
+exchange native-apdu 906E000000 => E006009100
+exchange native 6E => 6700
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D01000000780000 => F0
+exchange native AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A => 1C
+exchange native C7 => 0C
+exchange native BD01000000000000 => F0
+exchange native AF => 1C
+exchange native AF => 1C
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D0100000078000000 => F0
+exchange native AF0102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B => 1C
+exchange native C7 => 0C
+exchange native BD01000000000000 => F0
+exchange native AF => 1C
+exchange native AF => 1C
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D01000000780000000102030405060708090A0B0C0D0E0F10111213 => F0
+exchange native AF1415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F3031323334 => 1C
+exchange native C7 => 0C
+exchange native BD01000000000000 => F0
+exchange native AF => 1C
+exchange native AF => 1C
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D01000000780000000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132 => F0
+exchange native AF333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D => 1C
+exchange native C7 => 0C
+exchange native BD01000000000000 => F0
+exchange native AF => 1C
+exchange native AF => 1C
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D01000000780000000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F30313233 => F0
+exchange native AF3435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E => 1C
+exchange native C7 => 0C
+exchange native BD01000000000000 => F0
+exchange native AF => 1C
+exchange native AF => 1C
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D01000000780000000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F3031323334 => 7E
+exchange native AF35363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F => 1C
+exchange native C7 => 0C
+exchange native BD01000000000000 => F0
+exchange native AF => 1C
+exchange native AF => 1C
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D01000000780000EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE => F0
+exchange native 60 => AF04010101001605
+exchange native AFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD => 7E
+exchange native C7 => 0C
+exchange native BD01000000000000 => F0
+exchange native 6E => 00E00600
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D01000000780000EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE => F0
+exchange native AF => 1C
+exchange native AFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD => 1C
+exchange native C7 => 0C
+exchange native BD01000000000000 => F0
+exchange native 6E => 00E00600
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D01000000780000EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE => F0
+exchange native C7 => 0C
+exchange native AFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD => 1C
+exchange native C7 => 0C
+exchange native BD01000000000000 => F0
+exchange native 6E => 00E00600
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D01000000780000EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE => F0
+exchange native 5AF1C001 => 00
+exchange native AFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD => 1C
+exchange native C7 => 0C
+exchange native BD01000000000000 => F0
+exchange native 6E => 00E00600
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D01000000780000EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE => F0
+exchange native BD01000000010000 => F0
+exchange native AFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD => 1C
+exchange native C7 => 0C
+exchange native BD01000000000000 => F0
+exchange native 6E => 00E00600
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D01000000780000EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE => F0
+exchange native A7 => 0C
+exchange native AFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD => 1C
+exchange native C7 => 0C
+exchange native BD01000000000000 => F0
+exchange native 6E => 00E00600
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D010000007800009999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 => F0
+exchange native AF9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 => 1C
+exchange native AF9999999999999999999999999999999999999999 => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D010000007800009999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 => F0
+scan
+exchange native 5AF1C001 => 00
+exchange native BD01000000200000 => F0
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D02000000780000 => AF
+exchange native AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A => AF
+exchange native AF3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475 => AF
+exchange native AF7677 => 00
+exchange native C7 => 00
+exchange native BD02000000000000 => AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A
+exchange native AF => AF3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475
+exchange native AF => 007677
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D0200000078000000 => AF
+exchange native AF0102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B => AF
+exchange native AF3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F70717273747576 => AF
+exchange native AF77 => 00
+exchange native C7 => 00
+exchange native BD02000000000000 => AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A
+exchange native AF => AF3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475
+exchange native AF => 007677
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D02000000780000000102030405060708090A0B0C0D0E0F10111213 => AF
+exchange native AF1415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F3031323334 => AF
+exchange native AF35363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455 => AF
+exchange native AF565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F70717273747576 => AF
+exchange native AF77 => 00
+exchange native C7 => 00
+exchange native BD02000000000000 => AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A
+exchange native AF => AF3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475
+exchange native AF => 007677
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D02000000780000000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132 => AF
+exchange native AF333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D => AF
+exchange native AF6E6F7071727374757677 => 00
+exchange native C7 => 00
+exchange native BD02000000000000 => AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A
+exchange native AF => AF3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475
+exchange native AF => 007677
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D02000000780000000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F30313233 => AF
+exchange native AF3435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E => AF
+exchange native AF6F7071727374757677 => 00
+exchange native C7 => 00
+exchange native BD02000000000000 => AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A
+exchange native AF => AF3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475
+exchange native AF => 007677
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D02000000780000000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F3031323334 => 7E
+exchange native AF35363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F => 1C
+exchange native C7 => 0C
+exchange native BD02000000000000 => AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A
+exchange native AF => AF3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475
+exchange native AF => 007677
+exchange native AF => 1C
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D02000000780000EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE => AF
+exchange native 60 => CA
+exchange native AFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD => 1C
+exchange native C7 => 0C
+exchange native BD02000000000000 => AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A
+exchange native 6E => CA
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D02000000780000EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE => AF
+exchange native AF => AF
+exchange native AFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD => AF
+exchange native C7 => CA
+exchange native BD02000000000000 => AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A
+exchange native 6E => CA
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D02000000780000EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE => AF
+exchange native C7 => CA
+exchange native AFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD => 1C
+exchange native C7 => 0C
+exchange native BD02000000000000 => AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A
+exchange native 6E => CA
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D02000000780000EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE => AF
+exchange native 5AF1C001 => CA
+exchange native AFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD => 1C
+exchange native C7 => 0C
+exchange native BD02000000000000 => AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A
+exchange native 6E => CA
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D02000000780000EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE => AF
+exchange native BD02000000010000 => CA
+exchange native AFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD => 1C
+exchange native C7 => 0C
+exchange native BD02000000000000 => AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A
+exchange native 6E => CA
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D02000000780000EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE => AF
+exchange native A7 => CA
+exchange native AFDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD => 1C
+exchange native C7 => 0C
+exchange native BD02000000000000 => AF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A
+exchange native 6E => CA
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D020000007800009999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 => AF
+exchange native AF9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 => AF
+exchange native AF9999999999999999999999999999999999999999 => 7E
+scan
+exchange native 5AF1C001 => 00
+exchange native 3D020000007800009999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999 => AF
+scan
+exchange native 5AF1C001 => 00
+exchange native BD02000000200000 => 00000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F

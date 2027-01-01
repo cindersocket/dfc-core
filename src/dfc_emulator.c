@@ -579,8 +579,7 @@ void dfc_emulator_publish_transaction(DfcEmulator* emulator) {
                                             file->state.value.pending_value :
                                             (int32_t)((int64_t)file->state.value.current +
                                                       file->state.value.pending_delta);
-            if(file->state.value.limited_credit_pending ==
-               DFC_LIMITED_CREDIT_TRANSACTION_CONSUMED) {
+            if(file->state.value.limited_credit_pending < 0) {
                 file->state.value.limited_credit_value = 0;
             } else if(file->state.value.limited_credit_pending > 0) {
                 file->state.value.limited_credit_value = file->state.value.limited_credit_pending;

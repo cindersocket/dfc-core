@@ -16,7 +16,7 @@
       "id": "desfire:v5-regression-corpus",
       "evidence": [
         "emulator/hardware_genuine_ev1_4k.vec",
-        "emulator/hardware_genuine_ev1_4k_issued.vec"
+        "emulator/ev1_issued-credential-surface.vec"
       ]
     }
   ],

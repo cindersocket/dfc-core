@@ -209,6 +209,30 @@ static bool can_change_key(DfcEmulator* emulator, uint8_t target_key_no) {
     return can_change_key_as(emulator, target_key_no, emulator->auth_key_no);
 }
 
+// What a refused ChangeKey answers. Measured on a genuine EV1
+// (hardware_genuine_ev1_2k_key_changes.vec): a key that no login may change is
+// PERMISSION_DENIED, and one that another login could change is
+// AUTHENTICATION_ERROR. Later generations keep PERMISSION_DENIED for both.
+static uint8_t change_key_refusal(DfcEmulator* emulator, uint8_t target_key_no) {
+    if(emulator->credential->card.generation != DfcGenerationEv1)
+        return DFC_STATUS_PERMISSION_DENIED;
+    uint8_t ks1 = dfc_emulator_command_current_key_settings_1(emulator);
+    bool never = (target_key_no & 0x3Fu) == 0 ?
+                     (ks1 & DFC_KS1_MASTER_KEY_CHANGEABLE) == 0 :
+                     (ks1 >> DFC_KS1_CHANGE_KEY_ACCESS_SHIFT) == DFC_CHANGE_KEY_ACCESS_FROZEN;
+    return never ? DFC_STATUS_PERMISSION_DENIED : DFC_STATUS_AUTHENTICATION_ERR;
+}
+
+// An EV1 takes exactly the cryptogram that the new key needs, with no spare
+// padding block, and calls anything else a length error. The one exception it
+// showed: 24 octets for a 24-octet key pass the length check and then fail the
+// CRC. Same vector as above.
+static uint8_t ev1_change_key_length_status(size_t encrypted_len, size_t needed, size_t key_len) {
+    if(encrypted_len == needed) return DFC_STATUS_OK;
+    return key_len == DFC_MAX_KEY_LEN && encrypted_len == key_len ? DFC_STATUS_INTEGRITY_ERROR :
+                                                                    DFC_STATUS_LENGTH_ERROR;
+}
+
 static bool
     change_key_d40_padding_valid(const uint8_t* clear, size_t content_len, size_t clear_len) {
     if(content_len > clear_len) return false;
@@ -244,6 +268,14 @@ static void dfc_emulator_command_change_key_d40(
                (uint8_t)((emulator->credential->picc_key_settings_2 & ~DFC_KEY_TYPE_MASK) |
                          requested_type)) != key_len) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+            return;
+        }
+    }
+    if(emulator->credential->card.generation == DfcGenerationEv1) {
+        size_t needed = (key_len + 4 + 7) / 8 * 8;
+        uint8_t status = ev1_change_key_length_status(encrypted_len, needed, key_len);
+        if(status != DFC_STATUS_OK) {
+            dfc_bytebuf_append_byte(tx_buffer, status);
             return;
         }
     }
@@ -383,6 +415,14 @@ static void dfc_emulator_command_change_key_ev1(
                          change_key_targets_secondary_app(emulator, emulator->auth_key_no);
     size_t content = key_len + version_len + 4 + (different ? 4 : 0);
 
+    if(emulator->credential->card.generation == DfcGenerationEv1) {
+        size_t needed = (content + block - 1) / block * block;
+        uint8_t status = ev1_change_key_length_status(encrypted_len, needed, key_len);
+        if(status != DFC_STATUS_OK) {
+            dfc_bytebuf_append_byte(tx_buffer, status);
+            return;
+        }
+    }
     uint8_t clear[48] = {0};
     if(encrypted_len < content || encrypted_len > sizeof(clear) || (encrypted_len % block) != 0) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
@@ -760,7 +800,7 @@ void dfc_emulator_command_change_key(
         }
     }
     if(!can_change_key(emulator, apdu[1])) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+        dfc_bytebuf_append_byte(tx_buffer, change_key_refusal(emulator, apdu[1]));
         return;
     }
 

@@ -12,6 +12,10 @@
   credential file with `dfc_ffi_mifare_probe_file`.
 - Add `dfc_mifare_select` for radios that select a card in hardware, and
   `parity_unknown` for those that do not report parity.
+- Follow a genuine DESFire EV1 2K in its memory accounting, the order of its
+  checks, its creation, login, key and value rules and its framing, with about
+  13,000 captured exchanges replayed. An EV1 now needs the final `Le` of a wrapped
+  command, as EV2 and EV3 already did.
 - Describe a self-contained plugin for each kind of card in the Flipper package.
 - Add the three cipher sources and the command registry that the Flipper package
   left out, and drop a second declaration that its compiler flags refuse.

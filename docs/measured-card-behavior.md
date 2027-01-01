@@ -22,9 +22,8 @@ replaying the vectors; nothing depends on anyone's reading of a document.
 - **Unmeasured behavior is labelled.** Where no capture exists, the code says so
   in a comment ("not measured") instead of presenting a guess as fact.
 - **Generation matters.** Rules measured on an EV3 are applied to EV2 and EV3
-  only when an EV1 capture does not contradict them. For example a wrapped native
-  APDU must end in an `Le` byte on EV2 and EV3, but a genuine EV1 capture shows
-  the card accepting it without one, so EV1 keeps the lenient parse.
+  only when an EV1 capture does not contradict them. The rules an EV1 has for
+  itself are in "What an EV1 does differently".
 
 ## ISO-DEP block layer
 
@@ -162,6 +161,25 @@ CreateValueFile, each with an unusual communication byte, then GetFileSettings.
 - Bit 2 (a reserved bit) is refused with `9E` on every type.
 - The SDM flag (bit 6) is refused with `9E` on a backup, record or value file. On a standard
   data file it is refused with `9D` unless the file has an ISO file id, and accepted with one.
+
+## What an EV1 does differently
+
+Vectors: `tests/vectors/desfire/v7/hardware/hardware_genuine_ev1_2k_*.vec`, about
+13,000 exchanges with one genuine DESFire EV1 2K.
+
+- **Memory:** a 2K card has 2304 octets, counted in blocks of 32. FreeMem, the
+  size of each structure and the slots that deleted files leave behind are in
+  `hardware_genuine_ev1_2k_free_memory.vec`.
+- **Order of checks:** an unknown command is `1C` whatever its length. A known one
+  is checked for length (`7E`) before its parameters (`9E`).
+- **Framing:** the first command after activation decides between native and
+  wrapped commands, and the other kind is refused until the next activation. A
+  wrapped command must end in `Le` 00 (`91 7E`), and `P1` or `P2` other than zero
+  is `6A 86`. An older capture of an EV1 4K has three commands without `Le` that
+  succeed. They were written down from a PC/SC reader, so that vector is no
+  longer replayed; `ev1_issued-credential-surface.vec` has the complete commands.
+- **Debit by zero** counts as a debit: committing it clears the limited credit.
+- **No EV2 commands:** creating a Transaction MAC file is `1C`.
 
 ## Rules that are not measured
 

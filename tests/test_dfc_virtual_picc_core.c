@@ -2101,6 +2101,7 @@ static MunitResult test_iso_file_capacity_and_request_classification(
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3; // READ RECORD differs on an EV1
     DfcFile* file = &credential.files[0];
     file->type = DFC_FILE_TYPE_LINEAR_RECORD;
     file->state.record.size = 3;

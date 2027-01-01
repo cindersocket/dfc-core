@@ -16,6 +16,8 @@ typedef struct {
 
 static void fixture_init(FormatFixture* fixture) {
     load_standard_credential(&fixture->credential);
+    // The answers here are those of an EV3.
+    fixture->credential.card.generation = DfcGenerationEv3;
     fixture->session = dfc_virtual_picc_session_alloc(&fixture->credential);
     munit_assert_not_null(fixture->session);
     DfcVirtualPiccActivation activation;

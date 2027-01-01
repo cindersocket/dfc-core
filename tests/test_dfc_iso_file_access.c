@@ -31,6 +31,8 @@ static const uint8_t SessionKey[16] = {
 
 static DfcVirtualPiccSession* prepare_session(DfcCredential* credential, uint8_t file_type) {
     load_standard_credential(credential);
+    // The rules here were measured on an EV3.
+    credential->card.generation = DfcGenerationEv3;
     DfcFile* file = &credential->files[0];
     file->type = file_type;
     file->has_iso_file_id = true;
