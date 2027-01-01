@@ -17,6 +17,9 @@
 #if DFC_ENABLE_ULTRALIGHT_FAMILY
 #include "dfc_mfu.h"
 #endif
+#if DFC_ENABLE_MIFARE_PLUS
+#include "dfc_mfp.h"
+#endif
 #if DFC_ENABLE_READER
 #include "dfc_reader.h"
 #endif
@@ -32,6 +35,10 @@ static const DfcRoleEntry entries[] = {
 #if DFC_ENABLE_ULTRALIGHT_FAMILY
     (DfcRoleEntry)dfc_mfu_init,
     (DfcRoleEntry)dfc_mfu_exchange,
+#endif
+#if DFC_ENABLE_MIFARE_PLUS
+    (DfcRoleEntry)dfc_mfp_init,
+    (DfcRoleEntry)dfc_mfp_exchange,
 #endif
 #if DFC_ENABLE_DESFIRE
     (DfcRoleEntry)dfc_credential_alloc,

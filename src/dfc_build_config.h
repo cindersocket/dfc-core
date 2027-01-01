@@ -42,8 +42,14 @@
 #ifndef DFC_ENABLE_MIFARE_ULTRALIGHT_AES
 #define DFC_ENABLE_MIFARE_ULTRALIGHT_AES 0
 #endif
-// Shared by the cards above. None of it is built when they are all off.
-#define DFC_ENABLE_CRYPTO1 (DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI)
+// The original MIFARE Plus: S, X and SE.
+#ifndef DFC_ENABLE_MIFARE_PLUS
+#define DFC_ENABLE_MIFARE_PLUS 0
+#endif
+// Shared by the cards above. None of it is built when they are all off. Plus
+// brings the Classic engine for its level 1.
+#define DFC_ENABLE_CRYPTO1 \
+    (DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI || DFC_ENABLE_MIFARE_PLUS)
 #define DFC_ENABLE_ULTRALIGHT_FAMILY                                   \
     (DFC_ENABLE_MIFARE_ULTRALIGHT || DFC_ENABLE_MIFARE_ULTRALIGHT_C || \
      DFC_ENABLE_MIFARE_ULTRALIGHT_EV1 || DFC_ENABLE_MIFARE_ULTRALIGHT_AES)
@@ -156,7 +162,7 @@
     (DFC_ENABLE_AUTH_AES || DFC_ENABLE_ISO7816_AUTH || DFC_ENABLE_EV2_SECURE_MESSAGING ||      \
      DFC_ENABLE_SDM || DFC_ENABLE_PROXIMITY_CHECK || DFC_ENABLE_VIRTUAL_CARD ||                \
      DFC_ENABLE_TRANSACTION_MAC || DFC_ENABLE_KEY_SETS || DFC_ENABLE_DELEGATED_APPLICATIONS || \
-     DFC_ENABLE_MIFARE_ULTRALIGHT_AES)
+     DFC_ENABLE_MIFARE_ULTRALIGHT_AES || DFC_ENABLE_MIFARE_PLUS)
 #define DFC_ENABLE_DES_CRYPTO                                                 \
     (DFC_ENABLE_AUTH_D40 || DFC_ENABLE_AUTH_ISO || DFC_ENABLE_ISO7816_AUTH || \
      DFC_ENABLE_MIFARE_ULTRALIGHT_C)
@@ -238,10 +244,10 @@
      DFC_ENABLE_FFI)
 #error "DESFire features require DFC_ENABLE_DESFIRE"
 #endif
-// Session-key derivation and message MACs over AES: DESFire EV2 messaging
-// and MIFARE Ultralight AES.
+// Session-key derivation and message MACs over AES: DESFire EV2 messaging,
+// MIFARE Ultralight AES and MIFARE Plus.
 #define DFC_ENABLE_AES_SESSION \
-    (DFC_ENABLE_EV2_SECURE_MESSAGING || DFC_ENABLE_MIFARE_ULTRALIGHT_AES)
+    (DFC_ENABLE_EV2_SECURE_MESSAGING || DFC_ENABLE_MIFARE_ULTRALIGHT_AES || DFC_ENABLE_MIFARE_PLUS)
 
 #if DFC_ENABLE_MIFARE && !DFC_ENABLE_EMULATOR
 #error "MIFARE technologies require the emulator"
