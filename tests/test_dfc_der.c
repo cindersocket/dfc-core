@@ -392,6 +392,38 @@ static MunitResult
     return MUNIT_OK;
 }
 
+static MunitResult
+    test_additional_access_rights_require_v7(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcCredential src;
+    memset(&src, 0, sizeof(src));
+    build_basic(&src);
+    src.card.generation = DfcGenerationEv2;
+    DfcFile* file = add_data_file(&src, 0x01, 32, NULL, 0, false);
+    file->comm_settings = DFC_FILE_OPTION_ADDITIONAL_RIGHTS;
+    file->access_rights = 0x0FF0;
+    file->additional_access_rights_count = 1;
+    file->additional_access_rights[0] = 0x0FFF;
+
+    uint8_t encoded[DFC_DER_MAX_SIZE];
+    size_t encoded_len = 0;
+    munit_assert_int(dfc_der_encode(&src, encoded, sizeof(encoded), &encoded_len), ==, DfcDerOk);
+
+    for(uint8_t version = DFC_MIN_READ_FORMAT_VERSION; version < 7; version++) {
+        uint8_t legacy[DFC_DER_MAX_SIZE];
+        memcpy(legacy, encoded, encoded_len);
+        set_encoded_version(legacy, encoded_len, version);
+        DfcCredential decoded;
+        memset(&decoded, 0xA5, sizeof(decoded));
+        munit_assert_int(dfc_der_decode(&decoded, legacy, encoded_len), ==, DfcDerMalformed);
+        DfcCredential empty;
+        dfc_credential_clear(&empty);
+        munit_assert_memory_equal(sizeof(decoded), &decoded, &empty);
+    }
+    return MUNIT_OK;
+}
+
 static MunitResult test_version_override_round_trip(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -1046,6 +1078,12 @@ static MunitTest tests[] = {
      NULL},
     {"/additional-access-rights-round-trip",
      test_additional_access_rights_round_trip,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/additional-access-rights-require-v7",
+     test_additional_access_rights_require_v7,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,
