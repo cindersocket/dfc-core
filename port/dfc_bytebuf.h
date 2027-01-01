@@ -54,6 +54,7 @@ void dfc_bytebuf_append_bytes(DfcByteBuf* b, const uint8_t* data, size_t len) {
         if(b) b->overflowed = true;
         return;
     }
+    if(len == 0) return;
     memcpy(b->data + b->size_bytes, data, len);
     b->size_bytes += len;
 }

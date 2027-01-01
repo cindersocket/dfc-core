@@ -803,6 +803,8 @@ static MunitResult test_parse_stream_matches_buffered(const MunitParameter param
             &streamed, read_text_stream_chunk, &src, window, sizeof(window), &detail),
         ==,
         DfcTextOk);
+    for(size_t i = 0; i < sizeof(window); i++)
+        munit_assert_uint8((uint8_t)window[i], ==, 0);
     munit_assert_memory_equal(sizeof(buffered), &streamed, &buffered);
     // PICC factory zero key takes 0 bytes; two identical app keys share one 16 B slot.
     munit_assert_size(dfc_credential_key_pool_used(&streamed), ==, 16);
@@ -825,6 +827,8 @@ static MunitResult test_parse_stream_matches_buffered(const MunitParameter param
             &detail),
         ==,
         DfcTextMalformed);
+    for(size_t i = 0; i < sizeof(tiny_window); i++)
+        munit_assert_uint8((uint8_t)tiny_window[i], ==, 0);
     munit_assert_size(dfc_credential_key_pool_used(&streamed), ==, 0);
     return MUNIT_OK;
 }

@@ -1178,6 +1178,7 @@ DfcTextStatus dfc_text_parse_stream(
     }
     if(!credential || !source || !window || window_capacity == 0) {
         if(credential) dfc_credential_clear(credential);
+        if(window && window_capacity > 0) dfc_secure_wipe(window, window_capacity);
         return DfcTextMalformed;
     }
     DfcTextReader reader;
@@ -1188,6 +1189,7 @@ DfcTextStatus dfc_text_parse_stream(
     reader.window = window;
     reader.window_capacity = window_capacity;
     DfcTextStatus status = parse_credential_reader(&reader, credential, detail);
+    dfc_secure_wipe(window, window_capacity);
     if(status != DfcTextOk) dfc_credential_clear(credential);
     return status;
 }
