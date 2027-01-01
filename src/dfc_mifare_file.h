@@ -39,12 +39,13 @@
 #define DFC_MIFARE_FULL_COUNTER_TAKES_ZERO   0x0200u
 #define DFC_MIFARE_REFUSES_WITH_5            0x0400u
 #define DFC_MIFARE_GEN1A_BACKDOOR            0x0800u
-#define DFC_MIFARE_DAMAGE_ENDS_SESSION       0x1000u
+#define DFC_MIFARE_SILENT_ON_DAMAGE          0x1000u
 #define DFC_MIFARE_HAS_BACKDOOR_KEY          0x2000u
 #define DFC_MIFARE_HIDDEN_SECTORS            0x4000u
 #define DFC_MIFARE_LOOSE_OPCODES             0x8000u
-#define DFC_MIFARE_REFUSES_DAMAGE            0x10000u
-#define DFC_MIFARE_BEHAVIOR_COUNT            17
+#define DFC_MIFARE_REFUSES_IN_CLEAR          0x10000u
+#define DFC_MIFARE_FM11RF32N                 0x20000u // With the two marks it builds on
+#define DFC_MIFARE_BEHAVIOR_COUNT            18
 
 typedef struct {
     uint8_t card_type; // DfcCardType

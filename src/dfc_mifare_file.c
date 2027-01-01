@@ -16,10 +16,10 @@
     (DFC_MIFARE_WEAK_NONCE | DFC_MIFARE_STATIC_NONCE | DFC_MIFARE_READABLE_KEY_B_HAS_ACCESS | \
      DFC_MIFARE_CHALLENGE_PAST_END | DFC_MIFARE_SET_MOD_TYPE | DFC_MIFARE_REFUSES_FAILED_LOGIN)
 // What clones and magic cards add. None is known to pose as a Plus.
-#define CLASSIC_BEHAVIOR                                                                        \
-    (CRYPTO1_BEHAVIOR | DFC_MIFARE_REFUSES_WITH_5 | DFC_MIFARE_GEN1A_BACKDOOR |                 \
-     DFC_MIFARE_DAMAGE_ENDS_SESSION | DFC_MIFARE_HAS_BACKDOOR_KEY | DFC_MIFARE_HIDDEN_SECTORS | \
-     DFC_MIFARE_LOOSE_OPCODES | DFC_MIFARE_REFUSES_DAMAGE)
+#define CLASSIC_BEHAVIOR                                                                     \
+    (CRYPTO1_BEHAVIOR | DFC_MIFARE_REFUSES_WITH_5 | DFC_MIFARE_GEN1A_BACKDOOR |              \
+     DFC_MIFARE_SILENT_ON_DAMAGE | DFC_MIFARE_HAS_BACKDOOR_KEY | DFC_MIFARE_HIDDEN_SECTORS | \
+     DFC_MIFARE_LOOSE_OPCODES | DFC_MIFARE_REFUSES_IN_CLEAR | DFC_MIFARE_FM11RF32N)
 #define ULTRALIGHT_BEHAVIOR DFC_MIFARE_REFUSES_FAILED_LOGIN
 #define ULTRALIGHT_C_BEHAVIOR                                    \
     (ULTRALIGHT_BEHAVIOR | DFC_MIFARE_IGNORES_UNKNOWN_COMMANDS | \
@@ -91,8 +91,10 @@ static bool crypto1_is_valid(const DfcMifareFile* file) {
     bool fixed = behavior & DFC_MIFARE_STATIC_NONCE;
     size_t blocks = file->memory_length / DFC_MFC_BLOCK_LENGTH;
     if((behavior & DFC_MIFARE_WEAK_NONCE) && fixed) return false;
-    if((behavior & DFC_MIFARE_DAMAGE_ENDS_SESSION) && (behavior & DFC_MIFARE_REFUSES_DAMAGE))
+    if((behavior & DFC_MIFARE_SILENT_ON_DAMAGE) && (behavior & DFC_MIFARE_REFUSES_IN_CLEAR))
         return false;
+    const uint32_t fudan = DFC_MIFARE_LOOSE_OPCODES | DFC_MIFARE_SILENT_ON_DAMAGE;
+    if((behavior & DFC_MIFARE_FM11RF32N) && (behavior & fudan) != fudan) return false;
     if(!fixed && (file->static_nonce || file->static_nonce_b)) return false;
     if((behavior & DFC_MIFARE_HIDDEN_SECTORS) && blocks != EXTRA_SECTOR_BLOCKS) return false;
     if(!(behavior & DFC_MIFARE_HAS_BACKDOOR_KEY) &&
@@ -223,9 +225,10 @@ static DfcMfcBehavior classic_behavior(const DfcMifareFile* file) {
         .set_mod_type = flags & DFC_MIFARE_SET_MOD_TYPE,
         .refuses_with_5 = flags & DFC_MIFARE_REFUSES_WITH_5,
         .gen1a_backdoor = flags & DFC_MIFARE_GEN1A_BACKDOOR,
-        .damage_ends_session = flags & DFC_MIFARE_DAMAGE_ENDS_SESSION,
+        .silent_on_damage = flags & DFC_MIFARE_SILENT_ON_DAMAGE,
         .loose_opcodes = flags & DFC_MIFARE_LOOSE_OPCODES,
-        .refuses_damage = flags & DFC_MIFARE_REFUSES_DAMAGE,
+        .refuses_in_clear = flags & DFC_MIFARE_REFUSES_IN_CLEAR,
+        .fm11rf32n = flags & DFC_MIFARE_FM11RF32N,
         .has_backdoor_key = flags & DFC_MIFARE_HAS_BACKDOOR_KEY,
     };
     memcpy(behavior.backdoor_key, file->backdoor_key, sizeof(behavior.backdoor_key));

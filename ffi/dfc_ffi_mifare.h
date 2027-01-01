@@ -38,11 +38,12 @@ extern "C" {
 #define DFC_FFI_MIFARE_SET_MOD_TYPE              0x0010
 #define DFC_FFI_MIFARE_REFUSES_WITH_5            0x0400 // Where NXP cards send 4
 #define DFC_FFI_MIFARE_GEN1A_BACKDOOR            0x0800 // A magic card
-#define DFC_FFI_MIFARE_DAMAGE_ENDS_SESSION       0x1000 // The four Fudan FM11RF08S marks
+#define DFC_FFI_MIFARE_SILENT_ON_DAMAGE          0x1000 // The four Fudan FM11RF08S marks
 #define DFC_FFI_MIFARE_HAS_BACKDOOR_KEY          0x2000 // See `backdoor_key`
 #define DFC_FFI_MIFARE_HIDDEN_SECTORS            0x4000 // Blocks 64 to 71 are addressed 128 to 135
 #define DFC_FFI_MIFARE_LOOSE_OPCODES             0x8000
-#define DFC_FFI_MIFARE_REFUSES_DAMAGE            0x10000 // Not with DAMAGE_ENDS_SESSION
+#define DFC_FFI_MIFARE_REFUSES_IN_CLEAR          0x10000 // Not with SILENT_ON_DAMAGE
+#define DFC_FFI_MIFARE_FM11RF32N                 0x20000 // With LOOSE_OPCODES and SILENT_ON_DAMAGE
 // Classic family and Ultralight family:
 #define DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN      0x0020
 // Plus:

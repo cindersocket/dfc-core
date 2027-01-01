@@ -1108,7 +1108,7 @@ run 20261224-15/value-105
 run 20261224-15/restore-zero
 run 20261224-15/final-zero
 
-card 1k D117B1B4 0400 08 weak key-b-reads
+card 1k D117B1B4 0400 08 weak key-b-reads silent-on-damage
 blank D117B1B4C30804000000000000000000
 run 20261224-16/data
 run 20261224-16/key-b
@@ -1678,7 +1678,7 @@ expect 20261228-34/final-magic.bin
 
 # An FM11RF08S: a backdoor key that reads everything, two hidden sectors, and a
 # fixed challenge for each nested login. The dumps leave the hidden keys out.
-card 1k 5477CD08 0400 08 weak key-b-reads damage-ends-session loose-opcodes hidden-sectors backdoor-key=A396EFA4E24F
+card 1k 5477CD08 0400 08 weak key-b-reads silent-on-damage loose-opcodes hidden-sectors backdoor-key=A396EFA4E24F
 dump 20261228-35/baseline-auth.bin
 block 64 A55A3CC33CF000000000000000040888
 block 65 00000000000000000000000000000000
@@ -4876,7 +4876,7 @@ run 20261228-39/state-session-end
 
 # Another Fudan chip with the challenges of the Gen 1a card above. It refuses what
 # arrives damaged. Its first nested login always gets the same challenge.
-card 1k 8C6B2D07 0400 08 static=009080A2/01200145 key-b-reads refuses-with-5 refuses-damage
+card 1k 8C6B2D07 0400 08 static=009080A2/01200145 key-b-reads refuses-with-5 refuses-in-clear
 blank 8C6B2D07CD0804006263646566676869
 run 20261229-41/anticollision-bits-0
 run 20261229-41/anticollision-bits-1
@@ -4934,3 +4934,334 @@ run 20261229-41/permanent-t2-apply
 run 20261229-41/permanent-t2-a
 run 20261229-41/permanent-t2-b
 run 20261229-41/permanent-t2-trailer-b
+
+# Fudan's FM11RF32N, with 4K and the extra rules that its flag names.
+card 4k 19BD1C4A 0200 18 weak key-b-reads backdoor-key=518B3354E760 loose-opcodes silent-on-damage refuses-failed-login fm11rf32n
+blank 19BD1C4AF21802004644533730563031
+run 20261229-42/large-boundary-a
+run 20261229-42/large-boundary-b
+run 20261229-42/large-boundary-backdoor-a
+run 20261229-42/large-boundary-backdoor-b
+run 20261229-42/large-write
+run 20261229-42/large-value
+run 20261229-42/large-value-across
+run 20261229-42/large-restore-4
+run 20261229-42/large-restore-128
+run 20261229-42/large-restore-142
+run 20261229-42/large-restore-144
+run 20261229-42/large-access-012-set
+run 20261229-42/large-access-012-a
+run 20261229-42/large-access-012-b
+run 20261229-42/large-access-012-restore
+run 20261229-42/large-access-345-set
+run 20261229-42/large-access-345-a
+run 20261229-42/large-access-345-b
+run 20261229-42/large-access-345-restore
+run 20261229-42/large-access-670-set
+run 20261229-42/large-access-670-a
+run 20261229-42/large-access-670-b
+run 20261229-42/large-access-670-restore
+run 20261229-42/large-access-123-set
+run 20261229-42/large-access-123-a
+run 20261229-42/large-access-123-b
+run 20261229-42/large-access-123-restore
+run 20261229-42/large-access-456-set
+run 20261229-42/large-access-456-a
+run 20261229-42/large-access-456-b
+run 20261229-42/large-access-456-restore
+run 20261229-42/large-access-701-set
+run 20261229-42/large-access-701-a
+run 20261229-42/large-access-701-b
+run 20261229-42/large-access-701-restore
+run 20261229-42/large-clear
+run 20261229-42/idle-damaged-login
+run 20261229-42/idle-damaged-loginb
+run 20261229-42/malformed-from-halt
+run 20261229-42/damaged-login
+run 20261229-42/login-codes-key-0
+run 20261229-42/nested-codes-key-0
+run 20261229-42/login-codes-key-3
+run 20261229-42/nested-codes-key-3
+run 20261229-42/value-positive
+run 20261229-42/value-zero
+run 20261229-42/value-negative
+run 20261229-42/value-smallest
+run 20261229-42/value-order
+run 20261229-42/memory-restore-4
+run 20261229-42/memory-restore-5
+run 20261229-42/access-t1-d1-value
+run 20261229-42/access-t1-d1-apply
+run 20261229-42/access-t1-d1-a
+run 20261229-42/access-t1-d5-apply
+run 20261229-42/access-t1-d5-restore
+run 20261229-42/access-t1-d6-apply
+run 20261229-42/access-t1-d6-a
+run 20261229-42/access-t3-d0-set
+run 20261229-42/access-t3-d0-apply
+run 20261229-42/access-t3-d0-a
+run 20261229-42/access-t3-d0-b
+run 20261229-42/access-t5-d0-open
+run 20261229-42/access-t5-d6-value
+run 20261229-42/access-t5-d6-apply
+run 20261229-42/access-t5-d6-a
+run 20261229-42/access-t5-d6-open
+run 20261229-42/access-t5-d6-restore
+run 20261229-42/access-t5-d6-clear
+run 20261229-42/permanent-t0-value
+run 20261229-42/permanent-t0-apply
+run 20261229-42/permanent-t0-a
+run 20261229-42/permanent-t2-value
+run 20261229-42/permanent-t2-apply
+run 20261229-42/permanent-t2-a
+run 20261229-42/permanent-t4-value
+run 20261229-42/permanent-t4-apply
+run 20261229-42/permanent-t4-a
+run 20261229-42/permanent-t6-value
+run 20261229-42/permanent-t6-apply
+run 20261229-42/permanent-t6-a
+run 20261229-42/permanent-t7-value
+run 20261229-42/permanent-t7-apply
+run 20261229-42/permanent-t7-a
+run 20261229-42/invalid-access-apply
+run 20261229-42/permanent-large-value
+run 20261229-42/permanent-large-apply
+run 20261229-42/permanent-large-a
+run 20261229-42/permanent-large-b
+run 20261229-42/invalid-large-apply
+run 20261229-42/codes-key-1
+run 20261229-42/codes-key-33
+run 20261229-42/codes-62-f
+run 20261229-42/codes-62-a
+run 20261229-42/codes-63-f
+run 20261229-42/codes-63-a
+run 20261229-42/codes-6a-f
+run 20261229-42/codes-6a-a
+run 20261229-42/codes-62-write
+run 20261229-42/codes-restore-01
+run 20261229-42/codes-restore-1
+run 20261229-42/codes-restore-33
+run 20261229-42/codes-sectors-60
+run 20261229-42/codes-sectors-6b
+run 20261229-42/codes-order
+run 20261229-42/codes-after-ordinary
+run 20261229-42/codes-after-ordinary-b
+run 20261229-42/codes-after-code-68
+run 20261229-42/codes-after-code-62
+run 20261229-42/codes-after-backdoor
+run 20261229-42/codes-after-wrong-key
+run 20261229-42/codes-after-challenge
+run 20261229-42/codes-refused-commands
+run 20261229-42/codes-nested
+run 20261229-42/codes-kept
+run 20261229-42/codes-kept-after-power
+
+# A genuine NXP Classic EV1, which needs no flag. Sectors 0 and 1 are as found, with
+# keys that the client's dictionary knows. Sectors 16 and 17 are the originality ones.
+card 1k 7AF4070F 0400 08 random set-mod-type originality-sectors
+blank 7AF4070F86880400C823002000000021
+block 0 7AF4070F86880400C823002000000021
+block 1 1B014D48000000000000000000000000
+block 2 00000000000000000000000000000000
+block 3 A0A1A2A3A4A5787788C189ECA97F8C2A
+block 4 00000000000000000000000000000000
+block 5 020000000000000000000000068A0349
+block 6 00000000000000000000000000000000
+block 7 484944204953787788AA204752454154
+block 64 00000000000000000000000000000000
+block 67 5C8FF9990DA270F0F869D01AFEEB890A
+block 68 48314D413737112321E39A0000000000
+block 69 1F97585C04BBD04CFF5377A7AE2FA877
+block 70 CFE82890FDE9DAA2CD3FFE124954C03D
+block 71 75CCB59C9BED70F0F8694B791BEA7BCC
+run 20261229-43/as-found
+run 20261229-43/factory-0
+run 20261229-43/factory-1
+run 20261229-43/erase-1
+run 20261229-43/erase-2
+run 20261229-43/erase-4
+run 20261229-43/erase-5
+run 20261229-43/erase-6
+run 20261229-43/ready-commands-00
+run 20261229-43/ready-commands-01
+run 20261229-43/ready-from-halt
+run 20261229-43/ready-after-uid-commands-00
+run 20261229-43/ready-after-uid-commands-01
+run 20261229-43/ready-after-uid-from-halt
+run 20261229-43/select-damaged-00
+run 20261229-43/select-damaged-01
+run 20261229-43/select-damaged-02
+run 20261229-43/anticollision-bits-0
+run 20261229-43/anticollision-bits-1
+run 20261229-43/anticollision-bits-2
+run 20261229-43/anticollision-bits-3
+run 20261229-43/anticollision-other-bits
+run 20261229-43/anticollision-odd-lengths
+run 20261229-43/wake-idle
+run 20261229-43/wake-halted
+run 20261229-43/idle-damaged-login
+run 20261229-43/idle-lengths-login-00
+run 20261229-43/idle-lengths-login-01
+run 20261229-43/idle-damaged-loginb
+run 20261229-43/idle-lengths-loginb-00
+run 20261229-43/idle-lengths-loginb-01
+run 20261229-43/idle-damaged-read
+run 20261229-43/idle-lengths-read-00
+run 20261229-43/idle-lengths-read-01
+run 20261229-43/idle-damaged-write
+run 20261229-43/idle-lengths-write-00
+run 20261229-43/idle-lengths-write-01
+run 20261229-43/idle-damaged-hlta
+run 20261229-43/idle-lengths-hlta-00
+run 20261229-43/idle-lengths-hlta-01
+run 20261229-43/malformed-00
+run 20261229-43/malformed-01
+run 20261229-43/malformed-02
+run 20261229-43/malformed-from-halt
+run 20261229-43/login-damaged-parity
+run 20261229-43/login-wrong
+run 20261229-43/login-short
+run 20261229-43/login-wrong-parity-00
+run 20261229-43/login-wrong-parity-40
+run 20261229-43/login-wrong-parity-80
+run 20261229-43/login-wrong-parity-c0
+run 20261229-43/login-interrupted-00
+run 20261229-43/login-interrupted-01
+run 20261229-43/login-block-00
+run 20261229-43/login-block-3f
+run 20261229-43/login-block-40
+run 20261229-43/login-block-7f
+run 20261229-43/login-block-80
+run 20261229-43/login-block-ff
+run 20261229-43/damaged-read
+run 20261229-43/damaged-read-b
+run 20261229-43/damaged-login
+run 20261229-43/damaged-write
+run 20261229-43/damaged-halt
+run 20261229-43/damaged-increment
+run 20261229-43/damaged-transfer
+run 20261229-43/damaged-unknown
+run 20261229-43/lengths-read-00
+run 20261229-43/lengths-read-01
+run 20261229-43/lengths-read-02
+run 20261229-43/lengths-halt-00
+run 20261229-43/partial-read
+run 20261229-43/plain-in-session
+run 20261229-43/damaged-data-00
+run 20261229-43/lengths-data-00
+run 20261229-43/lengths-data-01
+run 20261229-43/data-replaced
+run 20261229-43/value-prepare
+run 20261229-43/value-operand-damaged
+run 20261229-43/value-operand-lengths
+run 20261229-43/value-operand-replaced
+run 20261229-43/restore-first
+run 20261229-43/restore-second
+run 20261229-43/hidden-16-a
+run 20261229-43/hidden-16-b
+run 20261229-43/hidden-17-a
+run 20261229-43/hidden-17-b
+run 20261229-43/hidden-other-keys
+run 20261229-43/hidden-from-session
+run 20261229-43/opcodes-idle-00
+run 20261229-43/opcodes-idle-10
+run 20261229-43/opcodes-idle-20
+run 20261229-43/opcodes-idle-30
+run 20261229-43/opcodes-idle-40
+run 20261229-43/opcodes-idle-50
+run 20261229-43/opcodes-idle-60
+run 20261229-43/opcodes-idle-70
+run 20261229-43/opcodes-idle-80
+run 20261229-43/opcodes-idle-90
+run 20261229-43/opcodes-idle-a0
+run 20261229-43/opcodes-idle-b0
+run 20261229-43/opcodes-idle-c0
+run 20261229-43/opcodes-idle-d0
+run 20261229-43/opcodes-idle-e0
+run 20261229-43/opcodes-idle-f0
+run 20261229-43/opcodes-key-a-00
+run 20261229-43/opcodes-key-a-10
+run 20261229-43/opcodes-key-a-20
+run 20261229-43/opcodes-key-a-30
+run 20261229-43/opcodes-key-a-40
+run 20261229-43/opcodes-key-a-50
+run 20261229-43/opcodes-key-a-60
+run 20261229-43/opcodes-key-a-70
+run 20261229-43/opcodes-key-a-80
+run 20261229-43/opcodes-key-a-90
+run 20261229-43/opcodes-key-a-a0
+run 20261229-43/opcodes-key-a-b0
+run 20261229-43/opcodes-key-a-c0
+run 20261229-43/opcodes-key-a-d0
+run 20261229-43/opcodes-key-a-e0
+run 20261229-43/opcodes-key-a-f0
+run 20261229-43/opcodes-key-b-00
+run 20261229-43/opcodes-key-b-10
+run 20261229-43/opcodes-key-b-20
+run 20261229-43/opcodes-key-b-30
+run 20261229-43/opcodes-key-b-40
+run 20261229-43/opcodes-key-b-50
+run 20261229-43/opcodes-key-b-60
+run 20261229-43/opcodes-key-b-70
+run 20261229-43/opcodes-key-b-80
+run 20261229-43/opcodes-key-b-90
+run 20261229-43/opcodes-key-b-a0
+run 20261229-43/opcodes-key-b-b0
+run 20261229-43/opcodes-key-b-c0
+run 20261229-43/opcodes-key-b-d0
+run 20261229-43/opcodes-key-b-e0
+run 20261229-43/opcodes-key-b-f0
+run 20261229-43/login-codes-key-0
+run 20261229-43/nested-codes-key-0
+run 20261229-43/login-codes-key-1
+run 20261229-43/nested-codes-key-1
+run 20261229-43/login-codes-key-2
+run 20261229-43/nested-codes-key-2
+run 20261229-43/login-codes-key-3
+run 20261229-43/nested-codes-key-3
+run 20261229-43/login-blocks-00
+run 20261229-43/read-blocks-00
+run 20261229-43/login-blocks-20
+run 20261229-43/read-blocks-20
+run 20261229-43/login-blocks-40
+run 20261229-43/read-blocks-40
+run 20261229-43/login-blocks-60
+run 20261229-43/read-blocks-60
+run 20261229-43/login-blocks-80
+run 20261229-43/read-blocks-80
+run 20261229-43/login-blocks-a0
+run 20261229-43/read-blocks-a0
+run 20261229-43/login-blocks-c0
+run 20261229-43/read-blocks-c0
+run 20261229-43/login-blocks-e0
+run 20261229-43/read-blocks-e0
+run 20261229-43/nested-sectors-a
+run 20261229-43/nested-repeated-a
+run 20261229-43/login-challenges-a
+run 20261229-43/write-read
+run 20261229-43/value-positive
+run 20261229-43/value-zero
+run 20261229-43/value-negative
+run 20261229-43/value-largest
+run 20261229-43/value-smallest
+run 20261229-43/value-malformed
+run 20261229-43/value-order
+run 20261229-43/memory-restore-4
+run 20261229-43/memory-restore-5
+run 20261229-43/memory-restore-6
+run 20261229-43/sums-c1-0
+run 20261229-43/sums-c1-1
+run 20261229-43/sums-c1-2
+run 20261229-43/sums-c1-3
+run 20261229-43/sums-c1-4
+run 20261229-43/sums-c0-0
+run 20261229-43/sums-c0-1
+run 20261229-43/sums-c0-2
+run 20261229-43/sums-c0-3
+run 20261229-43/sums-c0-4
+run 20261229-43/sums-restore-4
+run 20261229-43/sums-restore-5
+run 20261229-43/nested-sectors-b
+run 20261229-43/nested-repeated-b
+run 20261229-43/login-challenges-b
+run 20261229-43/nested-wrong
+run 20261229-43/sectors-crossed

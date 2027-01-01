@@ -55,6 +55,8 @@ typedef struct {
     void (*prepare)(const TraceFrame* request, const TraceFrame* expected);
     void (*exchange)(const DfcTypeAFrame* request, DfcTypeAFrame* reply);
     void (*field_off)(void);
+    // What the session list comes to, so that a list cannot lose entries unnoticed.
+    unsigned sessions, replies, skipped;
 } Family;
 
 typedef struct {
@@ -226,8 +228,9 @@ static bool is_wake_up(const TraceFrame* frame) {
     return air_bits(frame) == 7 && (frame->data[0] == 0x26 || frame->data[0] == 0x52);
 }
 
-// Replays the frames before `end`, or all of them.
-static void replay_session(Replay* replay, const char* name, size_t end) {
+// Replays a recording. `odd` lists the frames, in order, whose answer nothing could
+// reproduce. The card still gets those, and each must still differ.
+static void replay_session(Replay* replay, const char* name, const char* odd) {
     static uint8_t trace[TRACE_MAX];
     const Family* family = replay->family;
     size_t length = read_trace(family->root, name, trace, sizeof(trace));
@@ -240,7 +243,7 @@ static void replay_session(Replay* replay, const char* name, size_t end) {
     TraceFrame request, next;
     bool more = next_frame(trace, length, &offset, &request);
     munit_assert_true(more);
-    while(more && index < end) {
+    while(more) {
         munit_assert_false(request.from_card);
         munit_assert_size(request.length, <=, DFC_TYPE_A_FRAME_MAX);
         more = next_frame(trace, length, &offset, &next);
@@ -257,7 +260,12 @@ static void replay_session(Replay* replay, const char* name, size_t end) {
         dfc_host_clear_random_buffer();
         if(expected) family->prepare(&request, expected);
         family->exchange(&sent, &reply);
-        if(!reply_matches(&request, &sent, &reply, expected)) {
+        bool matches = reply_matches(&request, &sent, &reply, expected);
+        if(odd && strtoul(odd, NULL, 10) == index) {
+            if(matches) munit_errorf("%s frame %zu matches after all", name, index);
+            odd = strchr(odd, ',');
+            if(odd) odd++;
+        } else if(!matches) {
             if(replay->failed++ < REPORTED_MAX) {
                 printf("%s frame %zu:", name, index);
                 print_octets("sent", request.data, request.length);
@@ -269,7 +277,7 @@ static void replay_session(Replay* replay, const char* name, size_t end) {
             return;
         }
         if(expected) {
-            replay->replies++;
+            replay->replies += matches;
             bool deaf = family->is_deaf_after && family->is_deaf_after(expected, &reply);
             hears_from = deaf ? expected->start + expected->duration + family->deaf_ticks : 0;
             index++;
@@ -278,6 +286,7 @@ static void replay_session(Replay* replay, const char* name, size_t end) {
         index++;
         request = next;
     }
+    if(odd) munit_errorf("%s has no frame %s to answer", name, odd);
     replay->replayed++;
 }
 
@@ -385,12 +394,16 @@ static void start_classic(char* arguments) {
             config.behavior.refuses_with_5 = true;
         else if(strcmp(word, "gen1a") == 0)
             config.behavior.gen1a_backdoor = true;
-        else if(strcmp(word, "damage-ends-session") == 0)
-            config.behavior.damage_ends_session = true;
-        else if(strcmp(word, "refuses-damage") == 0)
-            config.behavior.refuses_damage = true;
+        else if(strcmp(word, "silent-on-damage") == 0)
+            config.behavior.silent_on_damage = true;
+        else if(strcmp(word, "refuses-in-clear") == 0)
+            config.behavior.refuses_in_clear = true;
         else if(strcmp(word, "loose-opcodes") == 0)
             config.behavior.loose_opcodes = true;
+        else if(strcmp(word, "fm11rf32n") == 0)
+            config.behavior.fm11rf32n = true;
+        else if(strcmp(word, "originality-sectors") == 0)
+            config.block_count += 8;
         else if(strcmp(word, "hidden-sectors") == 0)
             config.hidden_sectors = true;
         else if(strncmp(word, "backdoor-key=", 13) == 0) {
@@ -512,9 +525,10 @@ static void classic_through_files(void) {
             (behavior->set_mod_type ? DFC_MIFARE_SET_MOD_TYPE : 0) |
             (behavior->refuses_with_5 ? DFC_MIFARE_REFUSES_WITH_5 : 0) |
             (behavior->gen1a_backdoor ? DFC_MIFARE_GEN1A_BACKDOOR : 0) |
-            (behavior->damage_ends_session ? DFC_MIFARE_DAMAGE_ENDS_SESSION : 0) |
+            (behavior->silent_on_damage ? DFC_MIFARE_SILENT_ON_DAMAGE : 0) |
             (behavior->loose_opcodes ? DFC_MIFARE_LOOSE_OPCODES : 0) |
-            (behavior->refuses_damage ? DFC_MIFARE_REFUSES_DAMAGE : 0) |
+            (behavior->refuses_in_clear ? DFC_MIFARE_REFUSES_IN_CLEAR : 0) |
+            (behavior->fm11rf32n ? DFC_MIFARE_FM11RF32N : 0) |
             (behavior->has_backdoor_key ? DFC_MIFARE_HAS_BACKDOOR_KEY : 0) |
             (config->hidden_sectors ? DFC_MIFARE_HIDDEN_SECTORS : 0),
         .static_nonce = behavior->static_nonce,
@@ -549,6 +563,8 @@ static const Family classic_family = {
     .prepare = prepare_classic,
     .exchange = exchange_classic,
     .field_off = classic_field_off,
+    .sessions = 5097,
+    .replies = 52859,
 };
 
 static DfcMfu ultralight;
@@ -704,24 +720,27 @@ static bool is_refusal(const TraceFrame* captured, const DfcTypeAFrame* reply) {
     return air_bits(captured) == 4 && reply->bits == 4 && captured->data[0] != DFC_TYPE_A_ACK;
 }
 
-#define ULTRALIGHT_FAMILY(directory)       \
-    {                                      \
-        .root = "vectors/" directory "/",  \
-        .is_deaf_after = is_refusal,       \
-        .deaf_ticks = DEAF_TICKS,          \
-        .start_card = start_ultralight,    \
-        .entry = ultralight_entry,         \
-        .begin = begin_ultralight,         \
-        .prepare = prepare_ultralight,     \
-        .exchange = exchange_ultralight,   \
-        .field_off = ultralight_field_off, \
+#define ULTRALIGHT_FAMILY(directory, session_count, reply_count, skip_count) \
+    {                                                                        \
+        .root = "vectors/" directory "/",                                    \
+        .is_deaf_after = is_refusal,                                         \
+        .deaf_ticks = DEAF_TICKS,                                            \
+        .start_card = start_ultralight,                                      \
+        .entry = ultralight_entry,                                           \
+        .begin = begin_ultralight,                                           \
+        .prepare = prepare_ultralight,                                       \
+        .exchange = exchange_ultralight,                                     \
+        .field_off = ultralight_field_off,                                   \
+        .sessions = session_count,                                           \
+        .replies = reply_count,                                              \
+        .skipped = skip_count,                                               \
     }
 
 static const Family ultralight_families[] = {
-    ULTRALIGHT_FAMILY("ultralight"),
-    ULTRALIGHT_FAMILY("ultralight-c"),
-    ULTRALIGHT_FAMILY("ultralight-ev1"),
-    ULTRALIGHT_FAMILY("ultralight-aes"),
+    ULTRALIGHT_FAMILY("ultralight", 19, 108, 0),
+    ULTRALIGHT_FAMILY("ultralight-c", 1920, 34053, 1),
+    ULTRALIGHT_FAMILY("ultralight-ev1", 95, 566, 0),
+    ULTRALIGHT_FAMILY("ultralight-aes", 1292, 32501, 0),
 };
 
 #define GEN4_ROOT "vectors/gen4/"
@@ -812,6 +831,8 @@ static const Family gen4_family = {
     .prepare = prepare_gen4,
     .exchange = exchange_gen4,
     .field_off = gen4_field_off,
+    .sessions = 322,
+    .replies = 17168,
 };
 
 static void list_session(const char* name) {
@@ -880,15 +901,17 @@ static MunitResult replay_family(const Family* family) {
         munit_assert_true(replay.ready);
         if(strcmp(line, "run") == 0) {
             list_session(arguments);
-            replay_session(&replay, arguments, SIZE_MAX);
-        } else if(strcmp(line, "until") == 0) {
-            // The session up to a frame that nothing could reproduce, and why.
-            char* end = strchr(arguments, ' ');
-            munit_assert_not_null(end);
-            *end++ = '\0';
-            munit_assert_not_null(strchr(end, ' '));
+            replay_session(&replay, arguments, NULL);
+        } else if(strcmp(line, "except") == 0) {
+            // All of the session but the frames named, and why.
+            char* odd = strchr(arguments, ' ');
+            munit_assert_not_null(odd);
+            *odd++ = '\0';
+            char* reason = strchr(odd, ' ');
+            munit_assert_not_null(reason);
+            *reason = '\0';
             list_session(arguments);
-            replay_session(&replay, arguments, strtoul(end, NULL, 10));
+            replay_session(&replay, arguments, odd);
         } else if(strcmp(line, "prefix") == 0) {
             check_prefix(family->root, arguments);
             contained++;
@@ -914,6 +937,9 @@ static MunitResult replay_family(const Family* family) {
         replay.failed,
         replay.skipped);
     munit_assert_uint(replay.failed, ==, 0);
+    munit_assert_uint(replay.replayed, ==, family->sessions);
+    munit_assert_uint(replay.replies, ==, family->replies);
+    munit_assert_uint(replay.skipped, ==, family->skipped);
     snprintf(path, sizeof(path), "%shardware", family->root);
     munit_assert_size(listed_count, >, 0);
     munit_assert_size(listed_count, ==, count_captures(path));

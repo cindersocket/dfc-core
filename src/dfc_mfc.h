@@ -32,7 +32,11 @@ typedef enum {
     DfcMfcNonceStatic, // `static_nonce` every time
 } DfcMfcNonce;
 
-// Where silicon differs. Zero is the behaviour of NXP Classic EV1.
+// Where silicon differs. Zero is the behaviour of NXP Classic EV1, as recorded in batch
+// 20261229-43. That card refuses a damaged frame of the right length with 5, or with 1
+// while a value waits for its transfer or operand, and one of any other length in
+// silence. Either ends the session. It ignores the top bit of a value operand, and
+// takes a decrement of a negative value by zero for an overflow.
 typedef struct {
     DfcMfcNonce nonce;
     // For a login with Key A. The first login inside a session gets a challenge 160 steps
@@ -54,27 +58,30 @@ typedef struct {
     // The Gen 1a magic card: a seven-bit 40 and then 43, sent before selection,
     // open every block to plain reads and writes. Writing block 0 changes the UID.
     bool gen1a_backdoor;
-    // A damaged frame ends the session. Only a bad CRC on a command, or damage to
-    // written data, gets an answer first. NXP cards refuse the frame and carry on.
-    // The card also overlooks the parity of a login answer, and leaves a bit out of
-    // the parity after a split anticollision octet.
-    bool damage_ends_session;
-    // A damaged frame of the right length is refused and ends the session. One of any
-    // other length does so in silence. A login that is damaged, or for a block that does
-    // not exist, is refused in the clear. HALT takes any second octet, and the parity
-    // after a split anticollision octet covers only the bits the card sends.
-    bool refuses_damage;
+    // Wrong parity in a command itself, any damage to a login, and a login past the end
+    // of memory all end the session in silence. The card also overlooks the parity of a
+    // login answer, and leaves a bit out of the parity after a split anticollision octet.
+    bool silent_on_damage;
+    // A login that is damaged, or for a block that does not exist, is refused in the
+    // clear even inside a session, and damaged data with 1. The parity after a split
+    // anticollision octet covers only the bits the card sends.
+    bool refuses_in_clear;
     // The first digit of an opcode selects the command, once its block is known to
     // exist. So 31 reads, 5F halts, and every F0 to FF goes unanswered.
     bool loose_opcodes;
+    // The Fudan FM11RF32N, a 4K card, on top of loose opcodes and silence on
+    // damage. It refuses a login with a damaged CRC like any command. A login code with
+    // bit 1 set, such as 62, opens a sector that refuses every command if the latest
+    // login without that bit was for the same sector. One inside a session is exempt.
+    // A value stays in its buffer after a transfer.
+    bool fm11rf32n;
     // Logins 64 and 65 take `backdoor_key` for any block. That session reads the
     // whole card, whatever the access bits say, and changes nothing.
     bool has_backdoor_key;
     uint8_t backdoor_key[DFC_CRYPTO1_KEY_LENGTH];
     // The Gen 4 magic card, which dfc_gen4.h drives. Damage ends the session in
     // silence, save for the last parity bit of a command, which it overlooks. Of a login
-    // answer it checks nothing but the parity, so one wrong key in 256 gets in. A
-    // transfer empties the buffer.
+    // answer it checks nothing but the parity, so one wrong key in 256 gets in.
     // Block 0 is like any other. `last_block` is the last that takes a
     // login, and `block0_locked` keeps block 0 from being written.
     bool gen4;
@@ -125,6 +132,9 @@ typedef struct {
     bool key_b;
     bool key_backdoor; // Logged in with the backdoor key
     uint8_t sector;
+    // For an FM11RF32N, the sector of the latest login without bit 1, plus one.
+    uint8_t marked_sector;
+    bool sector_refuses;
     uint8_t command;
     uint8_t block;
     // The transfer buffer, which survives a login to another sector.
