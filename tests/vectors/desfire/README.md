@@ -12,6 +12,10 @@ The vectors are organized by credential format version and by provenance:
 - `emulator/` contains complete replay scenarios, including scenarios derived
   from hardware captures.
 
+- `format/` contains credential files from an independent implementation: valid ones in
+  both encodings, and under `reject/` broken ones, each with an `.expect` file that gives
+  the rule it breaks. `tests/test_dfc_format_fixtures.c` loads them all.
+
 Run every replayable vector with:
 
 ```sh

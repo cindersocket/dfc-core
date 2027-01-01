@@ -128,7 +128,7 @@ TESTS := test_dfc_crypto test_cmac test_dfc_an10922 test_dfc_shared_session test
 	test_dfc_file_pool test_dfc_key_pool test_dfc_der test_dfc_file test_dfc_profile test_dfc_text \
 	test_dfc_model \
 	test_dfc_teardown \
-	test_dfc_examples \
+	test_dfc_examples test_dfc_format_fixtures \
 	test_dfc_blank_card test_dfc_picc_config test_dfc_format_picc \
 	test_dfc_format_configuration test_dfc_d40_capture \
 	test_dfc_command test_dfc_reader test_dfc_iso_chained_records \
