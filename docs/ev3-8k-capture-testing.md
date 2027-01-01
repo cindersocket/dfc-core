@@ -1,12 +1,12 @@
 # Testing the EV3 8K captures
 
-Run `make -C tests vectors` for normal regression testing. This includes 343
-of the 506 additions below. A captured refusal passes when the implementation
-reproduces it. The other 163 sessions have at least one unresolved difference.
+Run `make -C tests vectors` for normal regression testing. This includes 401
+of the 597 additions below. A captured refusal passes when the implementation
+reproduces it. The other 196 sessions have at least one unresolved difference.
 They retain the measured exchange and are excluded from default replay and
 plan export.
 
-Run all 506 from the repository root without a reader or a card.
+Run all 597 from the repository root without a reader or a card.
 
 ```sh
 make -C tests test_dfc_conformance_vectors_full_capacity
@@ -16,7 +16,7 @@ tests/test_dfc_conformance_vectors_full_capacity --include-nonreplayable \
   tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_*_original_session.vec
 ```
 
-At intake this exits 1 with 343 passes, 163 failures and no skips. Each
+At intake this exits 1 with 401 passes, 196 failures and no skips. Each
 session stops on its first mismatch. For example, isolate a chained backup
 write with the following command.
 
@@ -36,9 +36,10 @@ The number of failing sessions does not count independent defects.
 | 04BD6F32A02290, [PC/SC](ev3-8k-pcsc-captures.md) | 123 | 101 | 22 |
 | 04668232A02290, Proxmark3 | 212 | 143 | 69 |
 | 042A1F32A02290, Proxmark3 | 122 | 76 | 46 |
+| 04BC5E32A02290, Proxmark3 | 91 | 58 | 33 |
 | 047D689A9A1190, earlier full sessions | 49 | 23 | 26 |
 
-All four cards are EV3. Legacy modes here document compatibility on EV3.
+All five cards are EV3. Legacy modes here document compatibility on EV3.
 The December 28 full sessions overlap previously checked-in excerpts.
 They preserve 39,807 exchanges, 1,853 frame exchanges and 626 expected
 errors. One additional archived session already had an identical transcript.
@@ -191,3 +192,65 @@ The fob now requires virtual selection followed by proximity. Random ID
 uses prefix 08. The authenticated UID is 042A1F32A02290 and key settings
 are 0F81. The AES master, configuration, proximity and both selection keys
 use 16 zero bytes. The installation identifier is D2760000850100.
+
+## Storage recovery and proximity with format enabled on 04BC5E32A02290
+
+All 6,373 exchanges in these 91 sessions match the raw log. Its SHA-256 is
+`a97ce6081bf1b02550b59424b9bcf8c685b37e920db8fc2d62aa0fd1e95eceda`.
+The [timing file](ev3-proximity-delays.csv) adds 76 rounds from 24 native
+and wrapped traces with both Random ID prefixes. Of the 33 retained
+sessions, 23 have response mismatches and ten stop at the replay reader's
+handling of native replies.
+
+### Allocation and recovery
+
+After each independent PICC format, a single application with settings
+0F83 left 8,064 bytes available. The largest accepted allocations below
+were each followed or preceded by a refusal at the next size. These
+limits apply to the tested layout on this fob.
+
+| File | Last success | First 910E |
+| --- | ---: | ---: |
+| Standard | 8,032 bytes | 8,033 bytes |
+| Backup | 4,000 bytes | 4,001 bytes |
+| Linear and cyclic, 64 bytes per record | 125 records | 126 records |
+| Linear and cyclic, eight records | 1,000 bytes each | 1,001 bytes each |
+
+The `reuse_` sessions compare deleting the file first with deleting the
+application directly. Neither sequence restored the free space reported
+before allocation. Field loss preserved the lower reading. PICC format
+restored 8,192 bytes in all ten cases. In `reuse_app_limit_0f01`, a cleanup
+attempt targeted the previously deleted application and returned 91A0.
+After reactivation the directory identified the remaining application.
+Deletion succeeded and PICC format restored the full capacity.
+
+With 32 bytes left after deletion, creating an application returned 910E.
+At 64 bytes, settings 0F01, 0F41 and 0F81 succeeded. Settings 0F83 first
+succeeded at 96 bytes among the tested sizes. The
+[standard](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_recover_standard.vec)
+and [backup](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_recover_backup.vec)
+sessions repeated the 32-byte condition with proximity required.
+Formatting allowed the same creation request to succeed.
+
+### Random ID and mandatory proximity
+
+* Random ID was enabled before mandatory proximity. Both survived PICC
+  format. The `format_enabled_rid08` and `format_enabled_rid80` sessions
+  cover backup and dual application transactions in plain, MACed and
+  encrypted modes. Readback checked commit, abort and RF loss.
+* ISO file tests cover ordinary applications and two transaction MAC
+  configurations. ISO selection before proximity returned 6985.
+* Deleting a delegated application preserved its slot version. Creating
+  again with the same version returned 919D. PICC format cleared the slot
+  and let version zero succeed again for quotas 8, 32 and 96. With local
+  format disabled, the application's format returned 919D and file 01
+  remained. PICC format still removed the application.
+* Plain signature reads after proximity returned 910B. The
+  [protected signature comparison](../tests/vectors/desfire/v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_signature_compare.vec)
+  reproduced the 56 factory bytes twice with selector 00. Selector 01
+  returned 910C between those reads.
+
+Final authenticated checks found an empty directory, 8,192 bytes free and
+key settings 0F81. Format remains available. Random ID uses prefix 08 and
+proximity is mandatory. Virtual selection is optional. The AES master,
+proximity, configuration and delegated test keys use 16 zero bytes.

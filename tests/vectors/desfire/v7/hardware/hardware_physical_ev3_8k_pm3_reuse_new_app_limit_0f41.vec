@@ -1,0 +1,229 @@
+# Full capture retained. Native replay first differs at original line 40: response mismatch
+replayable: false
+name: EV3 8K Proxmark3 application allocation after deletion with key settings 0F41 and 32 through 160 free bytes
+case-id: hardware-physical-ev3-8k-pm3-reuse-new-app-limit-0f41
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: auth-iso
+uid: 04BC5E32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+field-off
+# Proxmark3 reader UID 04BC5E32A02290 ATQA 0344 SAK 20 ATS 067577810280
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random F5743AFB366FCC68
+exchange native-apdu 901A0000010000 => AD231B8F8B8DCE2F91AF
+exchange native-apdu 90AF00001063401FCA8897647EB99A2DD20865A3E700 => 11B15BA6DF02723A9100
+exchange native-apdu 9051000000 => 9B3B6AA479873D10725EB483FF94619F9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 0020009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random B4A84085F4D8F246
+exchange native-apdu 901A0000010000 => 9CA9E0956C023D7D91AF
+exchange native-apdu 90AF0000104EC490146476B2418C01A11B21C470EF00 => 55483EC95FC3FDD89100
+exchange native-apdu 90FC000000 => 5628B9DE18A45CDD9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F8300 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 801F009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CD0000070100EEEE401F0000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 30F24D16D50A8DC4
+exchange native-apdu 901A0000010000 => E636D0C1DBB8D55B91AF
+exchange native-apdu 90AF0000104253F68752B8CAC5C1264BACB2EB471700 => E830676BA077DB869100
+exchange native-apdu 90DA000003B1C2D300 => F1DF278F18C3EAA09100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 2000009100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 2000009100
+exchange native-apdu 90CA000005B4C5D60F4100 => 910E
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 2000009100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F4100 => 910E
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 2000009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random D1422124C8ED53B5
+exchange native-apdu 901A0000010000 => DDB57FD905C4A08591AF
+exchange native-apdu 90AF0000106404F327A7D57EFC5E25171F038606DB00 => F8A214F75ADB689E9100
+exchange native-apdu 90FC000000 => D436A9D44FF0412A9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F8300 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 801F009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CD0000070100EEEE201F0000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random E8AECB07D06DD1E3
+exchange native-apdu 901A0000010000 => 6964291CE3E090B291AF
+exchange native-apdu 90AF000010F199BCD36C975658265C72D93F88217300 => A20BFEE0CB3A61239100
+exchange native-apdu 90DA000003B1C2D300 => 389D1FC063D81F219100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 4000009100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 4000009100
+exchange native-apdu 90CA000005B4C5D60F4100 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 0000009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 831C6F43A826C4A4
+exchange native-apdu 901A0000010000 => 4B6A8D6F68A65C3491AF
+exchange native-apdu 90AF00001073B3E43E95E935DBA87C8C0838EEE18D00 => 5BEE1A8E07FFC8259100
+exchange native-apdu 90DA000003B4C5D600 => BF65C836BD9649D19100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 0000009100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F4100 => 910E
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 0000009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 1888C621169541F7
+exchange native-apdu 901A0000010000 => EF865BFA46D9951D91AF
+exchange native-apdu 90AF00001026DC4B7E6B78812283CC1E445B22167E00 => BA686806149033839100
+exchange native-apdu 90FC000000 => AF85F3C46F46F7D19100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F8300 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 801F009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CD0000070100EEEE001F0000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random BFADEC99F35A19AF
+exchange native-apdu 901A0000010000 => BBCE7C4DB1C4A79E91AF
+exchange native-apdu 90AF000010279BA179B7C9A8CF1A90EEF2FB32103C00 => 8406D729A41440F39100
+exchange native-apdu 90DA000003B1C2D300 => 6D71F7B7FBFB25349100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 6000009100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 6000009100
+exchange native-apdu 90CA000005B4C5D60F4100 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 2000009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 1DB5133E41FE1EB6
+exchange native-apdu 901A0000010000 => BCA3646A5AB257DD91AF
+exchange native-apdu 90AF000010450A76CB0A60E4AD90B74DC5401D356000 => 73DC967BD9DD479C9100
+exchange native-apdu 90DA000003B4C5D600 => 6CB93DA6C797B2699100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 2000009100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F4100 => 910E
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 2000009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 0D8FE0212CF7E868
+exchange native-apdu 901A0000010000 => B5FCC1E1C2BC0AFD91AF
+exchange native-apdu 90AF00001047FCA19BBE36FECB8157FDD37E1B3E8D00 => 28F6726B8F3E08E29100
+exchange native-apdu 90FC000000 => 85393BC56BD3CC699100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F8300 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 801F009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CD0000070100EEEEE01E0000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 73C10BF58853BEC4
+exchange native-apdu 901A0000010000 => E07243AC77327BB391AF
+exchange native-apdu 90AF00001006BD93B2D980E4FB887A3F8583F0883900 => 5CBDC1E63516D8B19100
+exchange native-apdu 90DA000003B1C2D300 => A1DA0D013E1637609100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 8000009100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 8000009100
+exchange native-apdu 90CA000005B4C5D60F4100 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 4000009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 48134D1118187950
+exchange native-apdu 901A0000010000 => 983C459925DFA75591AF
+exchange native-apdu 90AF000010E969E59FE9FE27676169025F97704DDD00 => 6E7311A916BBE2E29100
+exchange native-apdu 90DA000003B4C5D600 => FDBC347776A628E29100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 4000009100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F4100 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 0000009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 308129C7E3422418
+exchange native-apdu 901A0000010000 => C9DB664AC7E2A80291AF
+exchange native-apdu 90AF0000108595E1EC72BF0BA8912011D48D5D538600 => 0131D94ABE4FE5649100
+exchange native-apdu 90FC000000 => 43EF9043D15F9A439100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F8300 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 801F009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CD0000070100EEEEC01E0000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random EABB5165F3C27A35
+exchange native-apdu 901A0000010000 => 3943ADABD390379C91AF
+exchange native-apdu 90AF000010FDC4FC24BDCAED3A3FEA1D0177017F9300 => B5F9BF1CEA82DA999100
+exchange native-apdu 90DA000003B1C2D300 => 7D3D500F4E52BA419100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => A000009100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => A000009100
+exchange native-apdu 90CA000005B4C5D60F4100 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 6000009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 8E5AB9E36795592B
+exchange native-apdu 901A0000010000 => 27C76583B6682D6E91AF
+exchange native-apdu 90AF000010944D559C7C09EA23EDA27EE167E0DDD100 => 017B58C0C5AFAC149100
+exchange native-apdu 90DA000003B4C5D600 => 3B5E4D48BF72405E9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 6000009100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F4100 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 2000009100
+field-off
+# Proxmark3 reader UID 04BC5E32A02290 ATQA 0344 SAK 20 ATS 067577810280
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 1C7A037CB0CA77AC
+exchange native-apdu 901A0000010000 => 814B95CB2180B5B291AF
+exchange native-apdu 90AF000010BA6772C9EC5D387FE06507178227016C00 => D8D09928A1189D4A9100
+exchange native-apdu 9051000000 => 8FD5950E7A135F6D011D8707E13B18569100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 2000009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 7F447E9CA1808DE8
+exchange native-apdu 901A0000010000 => B003A4B8D165E40691AF
+exchange native-apdu 90AF00001045CD275BB34D51E258C31A29C2B6B31200 => CED4B1AAC83D790A9100
+exchange native-apdu 90FC000000 => BEA85AC9EEAB595E9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+field-off
+# Proxmark3 reader UID 04BC5E32A02290 ATQA 0344 SAK 20 ATS 067577810280
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random DA1453D07201052F
+exchange native-apdu 901A0000010000 => FDA439DB5D4E469A91AF
+exchange native-apdu 90AF000010BCD63D5F46C747FFDB4DA2B4FBB98A7200 => 3EC0D4DC1BACE2D09100
+exchange native-apdu 9051000000 => DB53C0022E04377483D5A6E678CDC61D9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 0020009100
