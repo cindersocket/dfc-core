@@ -1034,8 +1034,11 @@ static bool virtual_picc_anticollision(
     if(credential->picc_random_id) {
         // A fresh identifier per activation. The stored UID stays where it is and
         // is reachable only through GetCardUID under an authenticated session.
-        activation->uid[0] = credential->picc_random_id_legacy ? DFC_LEGACY_RANDOM_UID_FIRST_BYTE :
-                                                                 DFC_RANDOM_UID_FIRST_BYTE;
+        // An EV1 knows only the first octet that newer cards call the legacy one
+        // (hardware_genuine_ev1_2k_random_uid.vec).
+        const bool legacy = credential->picc_random_id_legacy ||
+                            credential->card.generation == DfcGenerationEv1;
+        activation->uid[0] = legacy ? DFC_LEGACY_RANDOM_UID_FIRST_BYTE : DFC_RANDOM_UID_FIRST_BYTE;
         memcpy(activation->uid + 1, random_uid_tail, sizeof(random_uid_tail));
         activation->uid_len = DFC_RANDOM_UID_LEN;
     } else {

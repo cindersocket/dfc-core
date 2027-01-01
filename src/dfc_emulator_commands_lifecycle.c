@@ -347,10 +347,18 @@ static size_t ev1_new_file_bytes(
     return bytes > SIZE_MAX - header ? SIZE_MAX : bytes + header;
 }
 
-static size_t ev1_new_application_bytes(const DfcApplication* app, size_t applications_before) {
-    return ev1_application_bytes(app) +
-           ev1_blocks(applications_before + 1, EV1_APPLICATIONS_PER_BLOCK) -
-           ev1_blocks(applications_before, EV1_APPLICATIONS_PER_BLOCK);
+static size_t ev1_application_slots(const DfcCredential* credential, size_t applications) {
+    return credential->card.application_slots > applications ? credential->card.application_slots :
+                                                               applications;
+}
+
+// The same for one more application: a deleted one leaves its place in the directory.
+static size_t
+    ev1_new_application_bytes(const DfcCredential* credential, const DfcApplication* app) {
+    const size_t had = ev1_application_slots(credential, credential->num_apps);
+    const size_t slots = ev1_application_slots(credential, credential->num_apps + 1);
+    return ev1_application_bytes(app) + ev1_blocks(slots, EV1_APPLICATIONS_PER_BLOCK) -
+           ev1_blocks(had, EV1_APPLICATIONS_PER_BLOCK);
 }
 
 static void charge_ev1_memory(DfcEmulator* emulator, size_t used_before, size_t bytes) {
@@ -566,6 +574,7 @@ void dfc_emulator_command_format_picc(
     (void)dfc_emulator_abort_transaction(emulator);
     dfc_credential_format_picc(emulator->credential);
     emulator->credential->card.nonvolatile_memory_high_water = 0;
+    emulator->credential->card.application_slots = 0;
     dfc_credential_mark_dirty(emulator->credential);
     emulator->selected_application = DfcEmulatorSelectedApplicationPicc;
     emulator->selected_app_index = 0;
@@ -1245,7 +1254,7 @@ static void create_application(
 #endif
         size_t allocation = application_allocation_bytes(&candidate);
         if(credential->card.generation == DfcGenerationEv1)
-            allocation = ev1_bytes = ev1_new_application_bytes(&candidate, credential->num_apps);
+            allocation = ev1_bytes = ev1_new_application_bytes(credential, &candidate);
         size_t additional = allocation;
         if(replacement_index != SIZE_MAX) {
             size_t replaced = application_allocation_bytes(&credential->apps[replacement_index]);
@@ -1395,6 +1404,14 @@ void dfc_emulator_command_delete_application(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
     }
+    // Unless the card lets applications delete themselves, an EV1 refuses everything
+    // from inside one, logged in or not (hardware_genuine_ev1_2k_format_disabled.vec).
+    if(credential->card.generation == DfcGenerationEv1 &&
+       emulator->selected_application == DfcEmulatorSelectedApplicationApp &&
+       (credential->picc_key_settings_1 & DFC_KS1_FREE_CREATE_DELETE) == 0) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+        return;
+    }
     DfcApplication* app = dfc_credential_find_application_desfire_order(credential, apdu + 1);
     if(!app) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_APPLICATION_NOT_FOUND);
@@ -1453,9 +1470,14 @@ void dfc_emulator_command_delete_application(
     }
 
     update_nonvolatile_memory_high_water(emulator);
+    credential->card.application_slots =
+        (uint8_t)ev1_application_slots(credential, credential->num_apps);
     dfc_credential_delete_application_at(credential, app_index);
     dfc_credential_mark_dirty(credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
+    // An EV1 keeps the login with its own key, and only an application that deletes
+    // itself takes its session along (hardware_genuine_ev1_2k_format_disabled.vec).
+    if(credential->card.generation == DfcGenerationEv1 && !deleting_selected_app) return;
     // A PICC-master delete authenticates success before retiring the session.
     // Deleting the currently selected application retires its key with the
     // application and returns the success status without response protection.

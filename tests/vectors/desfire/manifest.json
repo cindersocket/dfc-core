@@ -1221,8 +1221,8 @@
     },
     {
       "path": "v4/emulator/picc_random_id_activation.vec",
-      "sha256": "60fb0e79ce3e0f662650c5e4948a74218be96d4b4a1d093d1a5c5ecdfd09c731",
-      "size": 1592,
+      "sha256": "b0aa7941ba9e9523b88cfbbec4b7a412bee01746384ab565a132aaae917ae9a5",
+      "size": 1715,
       "role": "emulator-vector",
       "metadata": {
         "name": "picc config: random id activation",
@@ -3894,6 +3894,20 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_genuine_ev1_2k_format_disabled.vec",
+      "sha256": "73b0dee4233790c1e1774057ce9fc47aba344e423bf1f3de357ac80752d8e4bb",
+      "size": 27535,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV1 2K, formatting disabled, applications deleted",
+        "case-id": "hardware-genuine-ev1-2k-format-disabled",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV1 2K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 633
+      }
+    },
+    {
       "path": "v7/hardware/hardware_genuine_ev1_2k_free_memory.vec",
       "sha256": "74087fc8d6e3c057d3236fef1d237dd82250998d814b2a216a14d3e159b28cb2",
       "size": 79785,
@@ -4143,6 +4157,20 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 4908
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_genuine_ev1_2k_random_uid.vec",
+      "sha256": "eb52409bf6bac71e60922f9e9fc9baab060983be14c0dd159c79a0ca328f66f1",
+      "size": 15173,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV1 2K, random UID",
+        "case-id": "hardware-genuine-ev1-2k-random-uid",
+        "source": "Proxmark3 RDV4 RF capture, genuine DESFire EV1 2K, 2026-12-28",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 316
       }
     },
     {

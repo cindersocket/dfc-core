@@ -8,6 +8,9 @@
 #
 # inject-random pins the three generated octets, which is what makes a
 # random identifier a literal byte string here.
+#
+# The first octet was 08 until a genuine EV1 was measured, which presents 80
+# (hardware_genuine_ev1_2k_random_uid.vec).
 
 name: picc config: random id activation
 case-id: picc-random-id-activation
@@ -22,7 +25,7 @@ picc-random-id: 1
 
 inject-random AABBCC
 scan
-assert   activation.uid           = 08AABBCC
+assert   activation.uid           = 80AABBCC
 assert   activation.uid_len       = 4
 # The stored UID is untouched by any of this.
 assert   credential.uid           = 04A1B2C3D4E5F6
@@ -39,4 +42,4 @@ status   9051000000                         => AE
 field-off
 inject-random 112233
 scan
-assert   activation.uid           = 08112233
+assert   activation.uid           = 80112233

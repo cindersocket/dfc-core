@@ -1655,6 +1655,11 @@ static const struct {
 #define EV1_UNKNOWN_COMMAND_WITH_LENGTH 0xB7
 
 static uint8_t ev1_command_status(DfcEmulator* emulator, uint8_t command, size_t data_len) {
+    // Once disabled, formatting is gone for everyone, in an application too
+    // (hardware_genuine_ev1_2k_format_disabled.vec).
+    if(command == DFC_CMD_FORMAT_PICC && data_len == 0 &&
+       emulator->credential->picc_format_disabled)
+        return DFC_STATUS_ILLEGAL_COMMAND_CODE;
     // These two need a login before anything else about them counts.
     if((command == DFC_CMD_SET_CONFIGURATION ||
         (command == DFC_CMD_FORMAT_PICC && data_len == 0)) &&
