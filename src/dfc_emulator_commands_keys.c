@@ -1747,59 +1747,9 @@ void dfc_emulator_command_set_configuration(
     }
     // Option 0x03 stores user-defined SAK1 and SAK2. The emulated 7-byte-UID
     // card answers with SAK2, with the UID-complete bit cleared.
-    if(option == 0x03) {
-        if(emulator->selected_application != DfcEmulatorSelectedApplicationPicc) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
-            return;
-        }
-        if(!dfc_emulator_command_is_authenticated_as_master(emulator)) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
-            return;
-        }
-        uint8_t clear[32] = {0};
-        const uint8_t* sak_data = NULL;
-        size_t scratch_len = 0;
-        size_t clear_len = dfc_emulator_command_unwrap_write_payload(
-            emulator,
-            buffer,
-            buffer_len,
-            1,
-            DFC_COMM_ENCIPHERED,
-            SIZE_MAX,
-            clear,
-            sizeof(clear),
-            &sak_data,
-            &scratch_len);
-        if(clear_len == SIZE_MAX) {
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_emulator_reset_session(emulator);
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
-            return;
-        }
-        if(clear_len > 2) {
-            const bool ev2_session = emulator->ev2_session_active;
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_emulator_reset_session(emulator);
-            dfc_bytebuf_append_byte(
-                tx_buffer, ev2_session ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_INTEGRITY_ERROR);
-            return;
-        }
-        if(clear_len == 0 || (clear_len == 1 && emulator->ev2_session_active)) {
-            dfc_secure_wipe(clear, sizeof(clear));
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
-            return;
-        }
-        emulator->credential->picc_sak =
-            (uint8_t)(sak_data[clear_len - 1] & ~0x04u); // SAK2, b3 -> 0
-        emulator->credential->picc_has_sak = true;
-        dfc_credential_mark_dirty(emulator->credential);
-        dfc_secure_wipe(clear, sizeof(clear));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
-        return;
-    }
     // Option 0x0C stores a user-defined little-endian ATQA. Its cascade bits
     // are forced to match the configured UID length.
-    if(option == 0x0C) {
+    if(option == 0x03 || option == 0x0C) {
         if(emulator->selected_application != DfcEmulatorSelectedApplicationPicc) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
             return;
@@ -1809,7 +1759,7 @@ void dfc_emulator_command_set_configuration(
             return;
         }
         uint8_t clear[32] = {0};
-        const uint8_t* atqa_data = NULL;
+        const uint8_t* data = NULL;
         size_t scratch_len = 0;
         size_t clear_len = dfc_emulator_command_unwrap_write_payload(
             emulator,
@@ -1820,7 +1770,7 @@ void dfc_emulator_command_set_configuration(
             SIZE_MAX,
             clear,
             sizeof(clear),
-            &atqa_data,
+            &data,
             &scratch_len);
         if(clear_len == SIZE_MAX) {
             dfc_secure_wipe(clear, sizeof(clear));
@@ -1828,8 +1778,8 @@ void dfc_emulator_command_set_configuration(
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
             return;
         }
-        // An EV2 has no such option (hardware_physical_ev2_4k_activation_options.vec).
-        if(emulator->credential->card.generation == DfcGenerationEv2) {
+        // An EV2 has no option 0x0C (hardware_physical_ev2_4k_activation_options.vec).
+        if(option == 0x0C && emulator->credential->card.generation == DfcGenerationEv2) {
             dfc_secure_wipe(clear, sizeof(clear));
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
@@ -1847,12 +1797,18 @@ void dfc_emulator_command_set_configuration(
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
             return;
         }
-        uint8_t uid_bits = emulator->credential->uid_len >= 10 ?
-                               0x80 :
-                               (emulator->credential->uid_len >= 7 ? 0x40 : 0x00);
-        emulator->credential->picc_atqa[0] = (uint8_t)((atqa_data[0] & 0x3Fu) | uid_bits);
-        emulator->credential->picc_atqa[1] = clear_len == 2 ? atqa_data[1] : 0x03;
-        emulator->credential->picc_has_atqa = true;
+        if(option == 0x03) {
+            emulator->credential->picc_sak =
+                (uint8_t)(data[clear_len - 1] & ~0x04u); // SAK2, b3 -> 0
+            emulator->credential->picc_has_sak = true;
+        } else {
+            uint8_t uid_bits = emulator->credential->uid_len >= 10 ?
+                                   0x80 :
+                                   (emulator->credential->uid_len >= 7 ? 0x40 : 0x00);
+            emulator->credential->picc_atqa[0] = (uint8_t)((data[0] & 0x3Fu) | uid_bits);
+            emulator->credential->picc_atqa[1] = clear_len == 2 ? data[1] : 0x03;
+            emulator->credential->picc_has_atqa = true;
+        }
         dfc_credential_mark_dirty(emulator->credential);
         dfc_secure_wipe(clear, sizeof(clear));
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
