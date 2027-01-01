@@ -1,0 +1,75 @@
+# Full capture retained. Native replay first differs at original line 43: transport error 4
+replayable: false
+name: EV3 8K Proxmark3 hardware 040102 hw02 ridvc locked80 proximity before and after virtual selection in 8 rounds
+case-id: hardware-physical-ev3-8k-pm3-hw02-ridvc-locked80-reverse-8
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 047F4C9A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 047F4C9A9A1190
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+picc-format-disabled: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 80D042BA ATQA 0304 SAK 20 ATS 067577810280
+inject-random D042BA
+scan
+inject-random A13EAC00F248257D
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F2000002010000 => A19190
+exchange native-apdu 90F2000002010100 => 3E9190
+exchange native-apdu 90F2000002010200 => AC9190
+exchange native-apdu 90F2000002010300 => 009190
+exchange native-apdu 90F2000002010400 => F29190
+exchange native-apdu 90F2000002010500 => 489190
+exchange native-apdu 90F2000002010600 => 259190
+exchange native-apdu 90F2000002010700 => 7D9190
+exchange native-apdu 90FD000008B58865C2DD6012A000 => C28C4E2BA7BF985A9190
+exchange native-apdu 906A000000 => 910B
+inject-random CDF08E1D6A21F7ECF0F092B0D27C48E5
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520CDF08E1D6A21F7ECF0F092B0D27C48E56108D09221C5AD946B3FCBAF105A3ABB9000
+exchange iso-apdu 0082000008B6B20265EDA810AD => 9000
+exchange native-apdu 906A000000 => 9100
+field-off
+# Proxmark3 reader UID 803B0675 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 3B0675
+scan
+inject-random 2525FC9BD4A7F9781A2EF295D85E9E82
+exchange iso-apdu 00A4040007D276000085010000 => 6F2285202525FC9BD4A7F9781A2EF295D85E9E825F89016E8E2D9D3A8449A30C0E43C5B09000
+exchange iso-apdu 00820000082DD7DA29A76CD1D2 => 9000
+exchange native-apdu 906A000000 => 9100
+inject-random D65DF0AF14251334
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F2000002010000 => D69190
+exchange native-apdu 90F2000002010100 => 5D9190
+exchange native-apdu 90F2000002010200 => F09190
+exchange native-apdu 90F2000002010300 => AF9190
+exchange native-apdu 90F2000002010400 => 149190
+exchange native-apdu 90F2000002010500 => 259190
+exchange native-apdu 90F2000002010600 => 139190
+exchange native-apdu 90F2000002010700 => 349190
+exchange native-apdu 90FD000008E91CD377265B78EC00 => 0295EDA28AB678A69190
+inject-random 19627A8558F6CF93EB850B32064AE9EA
+inject-random 68AAFC31
+exchange native-apdu 9071000002000000 => 46B2273137CA13F6651E0018F937C86191AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446B13687EF69F251948D0FD3EE1DA6B02100 => 8B4F77F9B17784F8C00994D7128E609B77844190A71005C7A0A031B4EF753EFA9100
+exchange native-apdu 90510000086655E8317C1A054A00 => A38759DDFF8D15AF7E231AB787993228032912237256ADE69100
+exchange native-apdu 906A000008FE833A56F82CE47600 => 8901BF3674935DC29100

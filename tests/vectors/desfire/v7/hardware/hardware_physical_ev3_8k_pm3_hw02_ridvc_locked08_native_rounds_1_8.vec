@@ -1,0 +1,55 @@
+# Full capture retained. Native replay first differs at original line 38: the reader does not accept the card's reply
+replayable: false
+name: EV3 8K Proxmark3 hardware 040102 hw02 ridvc locked08 native proximity after mandatory ISO selection in rounds 8
+case-id: hardware-physical-ev3-8k-pm3-hw02-ridvc-locked08-native-rounds-1-8
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,ev2-secure-messaging,auth-aes
+uid: 047F4C9A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 047F4C9A9A1190
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+picc-format-disabled: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 080E0CD3 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 0E0CD3
+scan
+inject-random D1F222129C2576484613642640AD586E
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520D1F222129C2576484613642640AD586E1F3DFB03BE26FF8B2C103D055D7A4C699000
+exchange iso-apdu 00820000085B8277B0BA426DE1 => 9000
+inject-random E7C62907B4482B78
+exchange native F0 => 9001032000
+exchange native F2080001020304050607 => E7C62907B4482B78
+exchange native FD08794D97F546D3EE => 90FEBD77B6AF1E1246
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 084F6211 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 4F6211
+scan
+inject-random 8B9F5023564BC766C8AE9777332C4C87
+exchange iso-apdu 00A4040007D276000085010000 => 6F2285208B9F5023564BC766C8AE9777332C4C8740A594CBB2ECE18CADA3C2FF08C07D1E9000
+exchange iso-apdu 0082000008E2100054C86D1656 => 9000
+inject-random 4DAA3BB686DFAA7E088BC86D92D19ABD
+inject-random 835045CB
+exchange native-apdu 9071000002000000 => 76449C812A3216445A1E75B4A54609AC91AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F47344686F9D46AFD4A634CEB7FA4F0C016BABF00 => A861849128E24C40F82E94D59A82B26BCEE9E31DF4C3F90A0A857EAAED2714C39100
+exchange native-apdu 90510000081E59B97A471FFEE800 => 1970DD059129D345527C6230B96A4EB4A7E4D194337BCC179100
+exchange native-apdu 906A000008A698EEA1F1EAF0E100 => 81F113663E00978D9100
