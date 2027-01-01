@@ -20,6 +20,7 @@ with neither are refused.
 | `DFC_ENABLE_MIFARE_ULTRALIGHT_EV1` | Ultralight EV1, 48 and 128 bytes | |
 | `DFC_ENABLE_MIFARE_ULTRALIGHT_AES` | Ultralight AES | AES |
 | `DFC_ENABLE_MIFARE_PLUS` | Plus S, X and SE, 2K and 4K | Crypto1, AES |
+| `DFC_ENABLE_MIFARE_GEN4` | Ultimate Magic Card (Gen 4 GTU) | Crypto1, DES |
 
 The MIFARE switches are off by default. Any combination with at least one card
 builds, and no switch turns on another card. `src/dfc_build_config.h` derives the
@@ -32,9 +33,10 @@ CI job `feature-gates` builds each card alone and all of them together.
 | --- | --- | --- |
 | Public interface | `src/dfc_mifare.[ch]`, `ffi/dfc_ffi_mifare.[ch]` | All MIFARE cards |
 | Type A frames, anticollision, halt | `src/dfc_type_a.[ch]` | All MIFARE cards |
-| Classic engine | `src/dfc_mfc.[ch]`, `src/dfc_crypto1.[ch]` | Classic, Mini, Plus level 1 |
+| Classic engine | `src/dfc_mfc.[ch]`, `src/dfc_crypto1.[ch]` | Classic, Mini, Plus level 1, Ultimate Magic Card |
 | Ultralight engine | `src/dfc_mfu.[ch]` | All four Ultralight cards |
 | Plus | `src/dfc_mfp.[ch]`, `src/dfc_iso_dep_card.[ch]` | Plus |
+| Ultimate Magic Card | `src/dfc_gen4.[ch]` | That card. It runs its Classic logins on the Classic engine |
 | Three-pass login | `src/dfc_challenge.[ch]` | DESFire, Ultralight C and AES, Plus |
 | AES session key and MAC | `src/dfc_aes_session.[ch]` | DESFire EV2, Ultralight AES, Plus |
 | CRC, wipe, compare, random | `src/dfc_base.[ch]` | Everything |

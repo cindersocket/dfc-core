@@ -36,6 +36,10 @@ static const DfcRoleEntry entries[] = {
     (DfcRoleEntry)dfc_mfu_init,
     (DfcRoleEntry)dfc_mfu_exchange,
 #endif
+#if DFC_ENABLE_MIFARE_GEN4
+    (DfcRoleEntry)dfc_gen4_init,
+    (DfcRoleEntry)dfc_gen4_exchange,
+#endif
 #if DFC_ENABLE_MIFARE_PLUS
     (DfcRoleEntry)dfc_mfp_init,
     (DfcRoleEntry)dfc_mfp_exchange,

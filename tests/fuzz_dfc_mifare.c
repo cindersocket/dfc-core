@@ -23,10 +23,12 @@ int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     static uint8_t memory[256 * DFC_MFC_BLOCK_LENGTH];
     static DfcMfuRecord ultralight;
     static DfcMfpRecord plus;
+    static uint8_t store[DFC_GEN4_MEMORY_LENGTH], settings[DFC_GEN4_SETTINGS_LENGTH];
     Input input = {data, size};
     memset(memory, 0, sizeof(memory));
     memset(&ultralight, 0, sizeof(ultralight));
     memset(&plus, 0, sizeof(plus));
+    memset(settings, 0, sizeof(settings));
     dfc_host_clear_random_buffer();
 
     uint8_t choice = next(&input), seed = next(&input);
@@ -37,16 +39,16 @@ int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     DfcTypeAIdentity identity = {.uid = {4, 1, 2, 3, 4, 5, 6}, .uid_length = 7};
     bool ready = false;
     static const size_t pages[] = {16, 48, 20, 60};
-    switch(choice % 10) {
+    switch(choice % 11) {
     case 0:
     case 1:
     case 2: {
         DfcMfcConfig config = {
             .identity = identity,
-            .type = (DfcMfcType)(choice % 10),
+            .type = (DfcMfcType)(choice % 11),
             .behavior.refuses_failed_login = seed & 2,
             .memory = memory,
-            .block_count = dfc_mfc_block_count((DfcMfcType)(choice % 10)),
+            .block_count = dfc_mfc_block_count((DfcMfcType)(choice % 11)),
         };
         ready = dfc_mifare_init_classic(&card, &config);
         break;
@@ -57,17 +59,30 @@ int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
     case 6: {
         DfcMfuConfig config = {
             .identity = identity,
-            .type = (DfcMfuType)(choice % 10 - 3),
+            .type = (DfcMfuType)(choice % 11 - 3),
             .behavior.ignores_unknown_commands = seed & 2,
             .memory = memory,
-            .page_count = pages[choice % 10 - 3],
+            .page_count = pages[choice % 11 - 3],
             .record = &ultralight,
         };
         ready = dfc_mifare_init_ultralight(&card, &config);
         break;
     }
+    case 10: {
+        DfcGen4Config config = {
+            .memory = memory, .settings = settings, .store = seed & 2 ? store : NULL};
+        settings[DfcGen4UidLength] = 1;
+        settings[DfcGen4Ultralight] = seed >> 2 & 1;
+        settings[DfcGen4UltralightMode] = seed >> 3 & 3;
+        settings[DfcGen4LastBlock] = 0xFF;
+        memcpy(memory, identity.uid, sizeof(identity.uid));
+        memcpy(memory + 16, identity.uid + 3, 4);
+        memcpy(store, memory, sizeof(store));
+        ready = dfc_mifare_init_gen4(&card, &config);
+        break;
+    }
     default: {
-        plus.level = choice % 10 == 9 ? 3 : (uint8_t)(choice % 10 - 7);
+        plus.level = choice % 11 == 9 ? 3 : (uint8_t)(choice % 11 - 7);
         DfcMfpConfig config = {
             .identity = identity,
             .memory = memory,

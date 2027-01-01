@@ -64,6 +64,15 @@ typedef struct {
     // whole card, whatever the access bits say, and changes nothing.
     bool has_backdoor_key;
     uint8_t backdoor_key[DFC_CRYPTO1_KEY_LENGTH];
+    // The Gen 4 magic card, which dfc_gen4.h drives. Damage ends the session in
+    // silence, save for the last parity bit of a command, which it overlooks. Of a login
+    // answer it checks nothing but the parity, so one wrong key in 256 gets in. A
+    // transfer empties the buffer.
+    // Block 0 is like any other. `last_block` is the last that takes a
+    // login, and `block0_locked` keeps block 0 from being written.
+    bool gen4;
+    uint8_t last_block;
+    bool block0_locked;
 } DfcMfcBehavior;
 
 typedef struct {
@@ -129,6 +138,12 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
 // Loss of field. Committed memory stays.
 void dfc_mfc_field_off(DfcMfc* card);
 
+// Ends a login and leaves the card selected.
+void dfc_mfc_forget_session(DfcMfc* card);
+
+// Sends data with its CRC, encrypted when a login is under way.
+void dfc_mfc_send(DfcMfc* card, const uint8_t* data, size_t length, DfcTypeAFrame* reply);
+
 // The access rules alone, for a card that applies them under another login. The
 // card's `key_b` says which key is in use. `block` must exist.
 //
@@ -136,5 +151,7 @@ void dfc_mfc_field_off(DfcMfc* card);
 // False when the key may not read the block, and `data` is then unspecified.
 bool dfc_mfc_load(const DfcMfc* card, uint8_t block, uint8_t data[DFC_MFC_BLOCK_LENGTH]);
 bool dfc_mfc_may_write(const DfcMfc* card, uint8_t block);
+// Whether the access bits of a block's sector agree with their complements.
+bool dfc_mfc_access_is_valid(const DfcMfc* card, uint8_t block);
 uint8_t dfc_mfc_sector_of(uint8_t block);
 uint8_t dfc_mfc_trailer_of(uint8_t block);

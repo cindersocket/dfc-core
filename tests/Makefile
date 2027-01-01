@@ -164,12 +164,12 @@ REDUCED_TESTS := $(REDUCED_PROFILE_TEST) $(REDUCED_READER_TEST) $(REDUCED_FORMAT
 TESTS += test_dfc_ev2_capabilities test_dfc_static_signature
 
 # MIFARE cards are off by default, so only their own suites turn them on.
-MIFARE_TESTS := test_dfc_mfc test_dfc_mfp test_dfc_mfu test_dfc_mifare_file test_dfc_mifare_replay
+MIFARE_TESTS := test_dfc_gen4 test_dfc_mfc test_dfc_mfp test_dfc_mfu test_dfc_mifare_file test_dfc_mifare_replay
 TESTS += $(MIFARE_TESTS)
 MIFARE_FLAGS := -DDFC_ENABLE_MIFARE_CLASSIC=1 -DDFC_ENABLE_MIFARE_MINI=1 \
 	-DDFC_ENABLE_MIFARE_ULTRALIGHT=1 -DDFC_ENABLE_MIFARE_ULTRALIGHT_C=1 \
 	-DDFC_ENABLE_MIFARE_ULTRALIGHT_EV1=1 -DDFC_ENABLE_MIFARE_ULTRALIGHT_AES=1 \
-	-DDFC_ENABLE_MIFARE_PLUS=1
+	-DDFC_ENABLE_MIFARE_PLUS=1 -DDFC_ENABLE_MIFARE_GEN4=1
 $(MIFARE_TESTS): CFLAGS += $(MIFARE_FLAGS)
 
 # Keep alternate build profiles out of one merged profile. Compiling the same
@@ -380,6 +380,7 @@ check-mifare-vectors:
 	python3 -B check_ultralight_c_captures.py
 	python3 -B check_ultralight_ev1_captures.py
 	python3 -B check_ultralight_aes_captures.py
+	python3 -B check_gen4_captures.py
 
 check-replay-plans: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)
 	@rm -rf $(PLAN_DIR).check && mkdir -p $(PLAN_DIR).check

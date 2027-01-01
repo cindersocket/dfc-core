@@ -2,7 +2,7 @@
  * Copyright (c) 2026 CinderSocket
  *
  * A MIFARE card as a credential file holds it: Classic, Mini, the Ultralight
- * family and Plus. docs/credential-schema-v8.md lists the fields.
+ * family, Plus and the Ultimate Magic Card. docs/credential-schema-v8.md lists the fields.
  *
  * Reading a file needs none of the cards in the build. Starting one does.
  */
@@ -14,6 +14,7 @@
 
 #include "dfc_build_config.h"
 #include "dfc_file.h"
+#include "dfc_gen4.h"
 #include "dfc_mfp.h"
 #include "dfc_mfu.h"
 #include "dfc_mifare.h"
@@ -21,8 +22,8 @@
 #define DFC_MIFARE_SECTORS_MAX 40
 #define DFC_MIFARE_UNITS_MAX   256 // Blocks or pages
 #define DFC_MIFARE_MEMORY_MAX  4096
-// Holds the memory, record and extensions of any card.
-#define DFC_MIFARE_STORAGE_MAX (sizeof(DfcMfpRecord) + DFC_MIFARE_MEMORY_MAX + DFC_EXTENSION_MAX)
+// Holds the memory, record or second memory, and extensions of any card.
+#define DFC_MIFARE_STORAGE_MAX (2 * DFC_MIFARE_MEMORY_MAX + DFC_EXTENSION_MAX)
 
 // How a specimen differs from the usual silicon. DfcMfcBehavior, DfcMfuBehavior
 // and DfcMfpConfig say what each one does. The values are those a file stores.
@@ -47,7 +48,8 @@
 typedef struct {
     uint8_t card_type; // DfcCardType
     DfcUidProvenance uid_provenance;
-    DfcTypeAIdentity identity; // SAK zero for a Plus, whose level decides it
+    DfcTypeAIdentity identity; // SAK zero for a Plus, whose level decides it. That of an
+    // Ultimate Magic Card is the one dfc_gen4_identity finds
     uint32_t behavior; // DFC_MIFARE_*
     uint32_t static_nonce; // For a login with Key A
     uint32_t static_nonce_b; // With Key B, usually the same
@@ -65,6 +67,11 @@ typedef struct {
     uint8_t known[DFC_MIFARE_UNITS_MAX / 8];
     DfcMfuRecord ultralight; // Ultralight EV1 and AES
     DfcMfpRecord* plus; // Plus only. Not owned
+    uint8_t settings[DFC_GEN4_SETTINGS_LENGTH]; // Ultimate Magic Card only
+    // What the shadow mode of an Ultimate Magic Card keeps in store, as long as the
+    // memory. Not owned. NULL when a file has nothing in store that `memory` does not
+    // show. A card started without one loses what is written to it.
+    uint8_t* store;
     // From a newer writer, saved again as they came. Not owned.
     const uint8_t* extensions;
     size_t extensions_length;

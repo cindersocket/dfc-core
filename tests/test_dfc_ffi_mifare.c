@@ -8,7 +8,7 @@
 #include "dfc_mifare.h"
 #include "munit.h"
 
-#define CAPACITY 256
+#define CAPACITY 264 // Of the longest reply, in whole parity octets
 
 static uint8_t reply[CAPACITY], reply_parity[CAPACITY / 8];
 
@@ -30,6 +30,7 @@ static const Shape shapes[] = {
     {DFC_FFI_MIFARE_ULTRALIGHT_AES, 240, DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH, 7},
     {DFC_FFI_MIFARE_PLUS, 2048, DFC_FFI_MIFARE_PLUS_RECORD_LENGTH, 7},
     {DFC_FFI_MIFARE_PLUS, 4096, DFC_FFI_MIFARE_PLUS_RECORD_LENGTH, 4},
+    {DFC_FFI_MIFARE_GEN4, 4096, DFC_FFI_MIFARE_GEN4_RECORD_LENGTH, 7},
 };
 #define SHAPES (sizeof(shapes) / sizeof(shapes[0]))
 
@@ -52,6 +53,12 @@ static DfcFfiMifareOptions options_for(const Shape* shape) {
     } else if(shape->type == DFC_FFI_MIFARE_ULTRALIGHT_AES) {
         record[56] = 1;
         memset(record + 66, 0, 3);
+    } else if(shape->type == DFC_FFI_MIFARE_GEN4) {
+        record[1] = 1;
+        record[7] = 0;
+        record[24] = 0x44;
+        record[25] = 0;
+        image[0] = 4; // The UID comes from here
     }
     return (DfcFfiMifareOptions){
         .type = shape->type,
@@ -81,7 +88,7 @@ static MunitResult test_types(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     munit_assert_uint32(dfc_ffi_mifare_abi_version(), ==, 1);
-    munit_assert_uint32(dfc_ffi_mifare_types(), ==, 0xFF);
+    munit_assert_uint32(dfc_ffi_mifare_types(), ==, 0x1FF);
     munit_assert_size(dfc_ffi_mifare_frame_capacity(), ==, DFC_TYPE_A_FRAME_MAX);
     return MUNIT_OK;
 }
@@ -151,7 +158,7 @@ static MunitResult test_bad_options(const MunitParameter params[], void* data) {
     refused(NULL);
     DfcFfiMifareOptions options = options_for(&shapes[1]);
     munit_assert_int32(dfc_ffi_mifare_create(&options, NULL), ==, DFC_FFI_INVALID_ARGUMENT);
-    options.type = 8;
+    options.type = 9;
     refused(&options);
     options = options_for(&shapes[1]);
     options.behavior = DFC_FFI_MIFARE_WEAK_NONCE | DFC_FFI_MIFARE_STATIC_NONCE;
@@ -165,7 +172,7 @@ static MunitResult test_bad_options(const MunitParameter params[], void* data) {
         refused(&options);
         options = options_for(&shapes[i]);
         options.uid_length = 5;
-        refused(&options);
+        if(shapes[i].type != DFC_FFI_MIFARE_GEN4) refused(&options);
         options = options_for(&shapes[i]);
         options.record_length++;
         refused(&options);
@@ -189,6 +196,7 @@ static MunitResult test_bad_options(const MunitParameter params[], void* data) {
             shapes[i].type == DFC_FFI_MIFARE_ULTRALIGHT_C ? 0x360 :
             ultralight                                    ? 0x20 :
             shapes[i].type == DFC_FFI_MIFARE_PLUS         ? 0xBF :
+            shapes[i].type == DFC_FFI_MIFARE_GEN4         ? 0 :
             options.image_length == 72 * 16               ? 0xFC3F :
                                                             0xBC3F);
     }
@@ -400,6 +408,7 @@ static MunitResult test_files(const MunitParameter params[], void* data) {
         {"v8-ultralight-ev1", DFC_FFI_MIFARE_ULTRALIGHT_EV1, 0x22},
         {"v8-ultralight-aes", DFC_FFI_MIFARE_ULTRALIGHT_AES, 0x23},
         {"v8-plus", DFC_FFI_MIFARE_PLUS, 0x30},
+        {"v8-ultimate-magic", DFC_FFI_MIFARE_GEN4, 0x40},
     };
     static uint8_t files[2][32768], out[32768];
     size_t lengths[2], length;

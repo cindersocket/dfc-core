@@ -17,11 +17,11 @@ Component `A1` holds them all. "Req." says when a field is present.
 | Tag | Text key | Req. | Value |
 | --- | --- | --- | --- |
 | `80` | `Card Type` | always | See the [card types](credential-format-v8.md#card-type) |
-| `82` | `UID` | always | 4 or 7 octets. The Ultralight family has 7 |
+| `82` | `UID` | always | 4 or 7 octets. The Ultralight family has 7. An Ultimate Magic Card may have 10 |
 | `83` | `UID Provenance` | always | `Real` 0, `Random` 1, `Unknown` 2 |
 | `84` | `Card Static Signature` | optional | 32 octets for Ultralight EV1, 48 for Ultralight AES, not all zero |
-| `89` | `ATQA` | always | 2 octets in transmission order |
-| `8A` | `SAK` | not Plus | 1 octet. The level of a Plus decides its SAK |
+| `89` | `ATQA` | not Ultimate Magic Card | 2 octets in transmission order |
+| `8A` | `SAK` | not Plus or Ultimate Magic Card | 1 octet. The level of a Plus decides its SAK |
 | `8B` | `Behavior` | if any | Flags, see below. Binary holds their sum |
 | `8C` | `Static Nonce`, `Static Nonce Key B` | with `StaticNonce` | 4 octets, or 8 when Key B gets another challenge |
 | `8D` | `ATS` | Plus, optional | 2 to 20 octets, the first one the length |
@@ -31,9 +31,11 @@ Component `A1` holds them all. "Req." says when a field is present.
 | `91` | see below | Plus | 1,426 octets |
 | `92` | `Backdoor Key` | with `HasBackdoorKey` | 6 octets |
 | `93` | `Nested Seeds` | optional | 2 octets for each sector of a Classic card |
+| `94` | `Settings` | Ultimate Magic Card | 30 octets, see below |
+| `95` | `Store NN` | Ultimate Magic Card, optional | What its shadow mode keeps in store. Binary has all blocks, text only those that differ from `Block NN` |
 
 In text, `Backdoor Key`, `Nested Seeds` and `ATS` follow the static nonces, in that
-order. Next come the state fields, the memory, and the extensions.
+order. Next come the state fields or `Settings`, the memory, `Store NN`, and the extensions.
 
 ## Memory
 
@@ -47,6 +49,7 @@ order. Next come the state fields, the memory, and the extensions.
 | Ultralight EV1 | 20 or 41 pages |
 | Ultralight AES | 60 pages |
 | Plus | 128 or 256 blocks |
+| Ultimate Magic Card | 256 blocks, also as an Ultralight |
 
 Text numbers them in hexadecimal from the start of the memory. The two more sectors
 of a Classic 1K are blocks `40` to `47`. With `HiddenSectors` the card itself
@@ -63,7 +66,7 @@ Text joins the names with `, ` in the order of their bits.
 | `0004` | `ReadableKeyBHasAccess` | Classic, Plus |
 | `0008` | `ChallengePastEnd` | Classic, Plus |
 | `0010` | `SetModType` | Classic, Plus |
-| `0020` | `RefusesFailedLogin` | all |
+| `0020` | `RefusesFailedLogin` | all but the Ultimate Magic Card |
 | `0040` | `IgnoresUnknownCommands` | Ultralight C |
 | `0080` | `HasLevel2` | Plus |
 | `0100` | `RefusesReadSignature` | Ultralight C |
@@ -101,3 +104,26 @@ What a card does not have is zero in binary and absent in text.
 | 2 to 81 | `Key 9000` to `Key 9004` | 16 octets each |
 | 82 to 1361 | `Key 4000` to `Key 404F` | 16 octets each. A 2K card ends at `403F`, and the rest is zero |
 | 1362 to 1425 | `Setting B000` to `Setting B003` | 16 octets each |
+
+## Settings of an Ultimate Magic Card
+
+The octets are those that its command `CF <password> C6` reports, without the two
+that follow them there.
+
+| Octets | Value |
+| --- | --- |
+| 0 | 1 for an Ultralight, anything else for a Classic |
+| 1 | UID length: 0, 1 and 2 for 4, 7 and 10 octets |
+| 2 to 5 | Password of the settings commands |
+| 6 | Shadow mode |
+| 7 | ATS length, at most 16. Zero for none |
+| 8 to 23 | ATS |
+| 24, 25 | ATQA in transmission order |
+| 26 | SAK |
+| 27 | Ultralight mode. 2 is an Ultralight C |
+| 28 | Last block or page that a reader may use |
+| 29 | 1 when block 0 cannot be written after a login |
+
+`src/dfc_gen4.h` explains the modes. An Ultralight page takes the first four octets of
+the block with its number. The UID must be the one that settings and memory add up to:
+the first octets of block 0, or pages 0 and 1 of an Ultralight with 7 octets.

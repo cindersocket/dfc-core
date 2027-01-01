@@ -47,6 +47,7 @@ static const Shape* shape_of(uint8_t card_type) {
          ULTRALIGHT_BEHAVIOR},
         {DfcCardUltralightAes, 4, {DFC_MFU_PAGES_AES, 0}, ULTRALIGHT_BEHAVIOR},
         {DfcCardPlus, 16, {128, 256}, CRYPTO1_BEHAVIOR | DFC_MIFARE_HAS_LEVEL2},
+        {DfcCardGen4, 16, {DFC_GEN4_BLOCKS, 0}, 0},
     };
     for(size_t i = 0; i < sizeof(shapes) / sizeof(shapes[0]); i++) {
         if(shapes[i].card_type == card_type) return &shapes[i];
@@ -131,6 +132,14 @@ static bool plus_is_valid(const DfcMifareFile* file) {
            all_zero(file->ats + ats, sizeof(file->ats) - ats);
 }
 
+static bool gen4_is_valid(const DfcMifareFile* file) {
+    if(file->card_type != DfcCardGen4)
+        return !file->store && all_zero(file->settings, sizeof(file->settings));
+    DfcTypeAIdentity identity;
+    return dfc_gen4_identity(file->settings, file->memory, &identity) &&
+           memcmp(&identity, &file->identity, sizeof(identity)) == 0;
+}
+
 static bool known_is_valid(const DfcMifareFile* file, size_t unit_length) {
     size_t units = file->memory_length / unit_length;
     if(!file->partial) return all_zero(file->known, sizeof(file->known));
@@ -160,11 +169,14 @@ DfcModelStatus dfc_mifare_file_validate(const DfcMifareFile* file) {
        (file->behavior & ~(uint32_t)shape->behavior) ||
        file->uid_provenance > DfcUidProvenanceUnknown)
         return DfcModelMalformed;
-    if((identity->uid_length != 7 && (identity->uid_length != 4 || ultralight)) ||
-       !all_zero(identity->uid + identity->uid_length, 7u - identity->uid_length) ||
+    bool gen4 = file->card_type == DfcCardGen4;
+    if((identity->uid_length != 7 && (identity->uid_length != 4 || ultralight) &&
+        (identity->uid_length != 10 || !gen4)) ||
+       !all_zero(
+           identity->uid + identity->uid_length, sizeof(identity->uid) - identity->uid_length) ||
        (plus && identity->sak))
         return DfcModelMalformed;
-    if(!crypto1_is_valid(file) || !ultralight_is_valid(file) ||
+    if(!crypto1_is_valid(file) || !ultralight_is_valid(file) || !gen4_is_valid(file) ||
        (plus ? !plus_is_valid(file) : file->plus || !all_zero(file->ats, sizeof(file->ats))) ||
        !known_is_valid(file, shape->unit_length))
         return DfcModelMalformed;
@@ -187,13 +199,14 @@ static const uint8_t card_types[DfcMifareTypeCount] = {
     [DfcMifareUltralightEv1] = DfcCardUltralightEv1,
     [DfcMifareUltralightAes] = DfcCardUltralightAes,
     [DfcMifarePlus] = DfcCardPlus,
+    [DfcMifareGen4] = DfcCardGen4,
 };
 
 DfcCardType dfc_mifare_card_type(DfcMifareType type) {
     return type < DfcMifareTypeCount ? (DfcCardType)card_types[type] : DfcCardUnknown;
 }
 
-#if DFC_ENABLE_CRYPTO1
+#if DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_MINI || DFC_ENABLE_MIFARE_PLUS
 static DfcMfcBehavior classic_behavior(const DfcMifareFile* file) {
     uint32_t flags = file->behavior;
     DfcMfcBehavior behavior = {
@@ -274,6 +287,13 @@ static bool start(DfcMifareFile* file, DfcMifare* card, DfcMifareType type) {
         return dfc_mifare_init_plus(card, &config);
     }
 #endif
+#if DFC_ENABLE_MIFARE_GEN4
+    case DfcMifareGen4: {
+        const DfcGen4Config config = {
+            .memory = file->memory, .settings = file->settings, .store = file->store};
+        return dfc_mifare_init_gen4(card, &config);
+    }
+#endif
     default:
         return false;
     }
@@ -297,6 +317,8 @@ void dfc_mifare_file_sync(DfcMifareFile* file, const DfcMifare* card) {
 #else
     (void)card;
 #endif
+    if(file->card_type == DfcCardGen4)
+        dfc_gen4_identity(file->settings, file->memory, &file->identity);
     if(!file->partial) return;
     // What was written since is known now.
     size_t length = dfc_mifare_unit_length(file->card_type);
@@ -372,6 +394,8 @@ enum {
     TAG_PLUS_STATE = 0x91,
     TAG_BACKDOOR_KEY = 0x92,
     TAG_NESTED_SEEDS = 0x93,
+    TAG_SETTINGS = 0x94,
+    TAG_STORE = 0x95,
 };
 
 // Octets throughout, so a file holds the record as it stands.
@@ -398,8 +422,10 @@ static void write_card(DfcTlvWriter* w, const void* context) {
     dfc_tlv_put_int(w, TAG_PROVENANCE, file->uid_provenance);
     if(!all_zero(signature, sizeof(file->ultralight.signature)))
         dfc_tlv_put(w, TAG_SIGNATURE, signature, dfc_mifare_signature_length(file->card_type));
-    dfc_tlv_put(w, TAG_ATQA, identity->atqa, sizeof(identity->atqa));
-    if(file->card_type != DfcCardPlus) dfc_tlv_put(w, TAG_SAK, &identity->sak, 1);
+    if(file->card_type != DfcCardGen4)
+        dfc_tlv_put(w, TAG_ATQA, identity->atqa, sizeof(identity->atqa));
+    if(file->card_type != DfcCardGen4 && file->card_type != DfcCardPlus)
+        dfc_tlv_put(w, TAG_SAK, &identity->sak, 1);
     if(file->behavior) dfc_tlv_put_int(w, TAG_BEHAVIOR, file->behavior);
     if(file->behavior & DFC_MIFARE_STATIC_NONCE) {
         uint8_t nonces[8];
@@ -426,6 +452,11 @@ static void write_card(DfcTlvWriter* w, const void* context) {
             dfc_tlv_put_byte(w, (uint8_t)(file->nested_seeds[i] >> 8));
             dfc_tlv_put_byte(w, (uint8_t)file->nested_seeds[i]);
         }
+    }
+    if(file->card_type == DfcCardGen4) {
+        dfc_tlv_put(w, TAG_SETTINGS, file->settings, sizeof(file->settings));
+        if(file->store && memcmp(file->store, file->memory, file->memory_length) != 0)
+            dfc_tlv_put(w, TAG_STORE, file->store, file->memory_length);
     }
 }
 
@@ -517,6 +548,27 @@ static bool read_variable(const DfcTlvFields* fields, DfcMifareFile* file) {
     return true;
 }
 
+static bool read_gen4(const DfcTlvFields* fields, uint8_t* data, DfcMifareFile* file) {
+    bool present;
+    if(!optional_octets(fields, TAG_SETTINGS, file->settings, sizeof(file->settings), &present) ||
+       present != (file->card_type == DfcCardGen4))
+        return false;
+    if(present) {
+        if(file->memory_length != DFC_GEN4_MEMORY_LENGTH) return false;
+        file->identity.atqa[0] = file->settings[DfcGen4Atqa];
+        file->identity.atqa[1] = file->settings[DfcGen4Atqa + 1];
+        file->identity.sak = file->settings[DfcGen4Sak];
+    }
+    const uint8_t* field = dfc_tlv_find(fields, TAG_STORE);
+    if(!field) return true;
+    DfcTlvSlice store = dfc_tlv_body(field);
+    if(!present || store.len != file->memory_length ||
+       memcmp(store.p, file->memory, store.len) == 0)
+        return false;
+    file->store = data + (store.p - data);
+    return true;
+}
+
 // `data` is the buffer `card` lies in, and may be written to.
 static bool read_card(DfcTlvSlice card, uint8_t* data, DfcMifareFile* file) {
     static const uint8_t order[] = {
@@ -534,7 +586,9 @@ static bool read_card(DfcTlvSlice card, uint8_t* data, DfcMifareFile* file) {
         TAG_ULTRALIGHT_STATE,
         TAG_PLUS_STATE,
         TAG_BACKDOOR_KEY,
-        TAG_NESTED_SEEDS};
+        TAG_NESTED_SEEDS,
+        TAG_SETTINGS,
+        TAG_STORE};
     DfcTlvFields fields;
     uint64_t value;
     bool present;
@@ -549,9 +603,12 @@ static bool read_card(DfcTlvSlice card, uint8_t* data, DfcMifareFile* file) {
     if(!dfc_tlv_get_uint(dfc_tlv_find(&fields, TAG_PROVENANCE), DfcUidProvenanceUnknown, &value))
         return false;
     file->uid_provenance = (DfcUidProvenance)value;
-    if(!dfc_tlv_get_octets(dfc_tlv_find(&fields, TAG_ATQA), 2, file->identity.atqa)) return false;
+    // The settings of an Ultimate Magic Card hold both, the level of a Plus the SAK.
+    bool gen4 = file->card_type == DfcCardGen4;
+    if(!optional_octets(&fields, TAG_ATQA, file->identity.atqa, 2, &present) || present == gen4)
+        return false;
     if(!optional_octets(&fields, TAG_SAK, &file->identity.sak, 1, &present) ||
-       present == (file->card_type == DfcCardPlus))
+       present == (gen4 || file->card_type == DfcCardPlus))
         return false;
 
     size_t signature = dfc_mifare_signature_length(file->card_type);
@@ -579,7 +636,7 @@ static bool read_card(DfcTlvSlice card, uint8_t* data, DfcMifareFile* file) {
         if(plus.len != sizeof(DfcMfpRecord)) return false;
         file->plus = (DfcMfpRecord*)(data + (plus.p - data));
     }
-    return true;
+    return read_gen4(&fields, data, file);
 }
 
 static DfcModelStatus decode(DfcMifareFile* file, uint8_t* data, size_t length) {

@@ -3,8 +3,8 @@
  *
  * One interface over every MIFARE card that is not a DESFire.
  *
- * Each family can also be used on its own through dfc_mfc.h, dfc_mfu.h and
- * dfc_mfp.h. This adds a single type to hold any of them, and refuses the types a
+ * Each family can also be used on its own through dfc_mfc.h, dfc_mfu.h, dfc_mfp.h
+ * and dfc_gen4.h. This adds a single type to hold any of them, and refuses the types a
  * build leaves out. As there, the caller owns the card's memory and record.
  */
 #pragma once
@@ -16,6 +16,9 @@
 #include "dfc_type_a.h"
 #if DFC_ENABLE_CRYPTO1
 #include "dfc_mfc.h"
+#endif
+#if DFC_ENABLE_MIFARE_GEN4
+#include "dfc_gen4.h"
 #endif
 #if DFC_ENABLE_ULTRALIGHT_FAMILY
 #include "dfc_mfu.h"
@@ -34,6 +37,7 @@ typedef enum {
     DfcMifareUltralightEv1 = 5,
     DfcMifareUltralightAes = 6,
     DfcMifarePlus = 7,
+    DfcMifareGen4 = 8,
     DfcMifareTypeCount
 } DfcMifareType;
 
@@ -50,6 +54,9 @@ typedef struct {
 #if DFC_ENABLE_MIFARE_PLUS
         DfcMfp plus;
 #endif
+#if DFC_ENABLE_MIFARE_GEN4
+        DfcGen4 gen4;
+#endif
     } card;
 } DfcMifare;
 
@@ -62,7 +69,8 @@ static inline uint32_t dfc_mifare_types(void) {
            (uint32_t)DFC_ENABLE_MIFARE_ULTRALIGHT_C << DfcMifareUltralightC |
            (uint32_t)DFC_ENABLE_MIFARE_ULTRALIGHT_EV1 << DfcMifareUltralightEv1 |
            (uint32_t)DFC_ENABLE_MIFARE_ULTRALIGHT_AES << DfcMifareUltralightAes |
-           (uint32_t)DFC_ENABLE_MIFARE_PLUS << DfcMifarePlus;
+           (uint32_t)DFC_ENABLE_MIFARE_PLUS << DfcMifarePlus |
+           (uint32_t)DFC_ENABLE_MIFARE_GEN4 << DfcMifareGen4;
 }
 
 #if DFC_ENABLE_MIFARE
@@ -77,6 +85,9 @@ bool dfc_mifare_init_ultralight(DfcMifare* card, const DfcMfuConfig* config);
 #endif
 #if DFC_ENABLE_MIFARE_PLUS
 bool dfc_mifare_init_plus(DfcMifare* card, const DfcMfpConfig* config);
+#endif
+#if DFC_ENABLE_MIFARE_GEN4
+bool dfc_mifare_init_gen4(DfcMifare* card, const DfcGen4Config* config);
 #endif
 
 // One reader frame, and the card's answer. Silence is a reply of zero bits.

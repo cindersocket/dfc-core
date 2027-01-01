@@ -3,7 +3,7 @@
 Writers emit version 8. Readers accept versions 4 through 8. Version 8 adds:
 
 - a card type that tells a loader what a file holds,
-- the MIFARE Classic, Mini, Ultralight and Plus families, and
+- the MIFARE Classic, Mini, Ultralight and Plus families, and a magic card, and
 - room for later additions.
 
 A file holds one card. The fields of a DESFire credential are those of
@@ -32,6 +32,7 @@ version, and the third the card. In binary, the type is field `80` of component
 | `22` | `Card Type: MIFARE Ultralight EV1` |
 | `23` | `Card Type: MIFARE Ultralight AES` |
 | `30` | `Card Type: MIFARE Plus` |
+| `40` | `Card Type: Ultimate Magic Card` |
 
 Files of versions 4 through 7 always hold a DESFire card. A type that a reader does
 not know is reported as unsupported, together with its value.

@@ -14,7 +14,9 @@
 
 // The longest frame any enabled card exchanges, CRC included. FAST_READ of the
 // whole memory sets it for the two newer Ultralights.
-#if DFC_ENABLE_MIFARE_ULTRALIGHT_AES
+#if DFC_ENABLE_MIFARE_GEN4
+#define DFC_TYPE_A_FRAME_MAX 258 // 64 pages
+#elif DFC_ENABLE_MIFARE_ULTRALIGHT_AES
 #define DFC_TYPE_A_FRAME_MAX 250 // 60 pages and a MAC
 #elif DFC_ENABLE_MIFARE_ULTRALIGHT_EV1
 #define DFC_TYPE_A_FRAME_MAX 166 // 41 pages
@@ -27,6 +29,13 @@
 #endif
 #define DFC_TYPE_A_ACK  0x0A
 #define DFC_TYPE_A_WUPA 0x52
+
+// Only a magic card takes a UID of ten octets. A file may hold one in any build.
+#if DFC_ENABLE_MIFARE_GEN4 || DFC_ENABLE_MIFARE_FILES
+#define DFC_TYPE_A_UID_MAX 10
+#else
+#define DFC_TYPE_A_UID_MAX 7
+#endif
 
 typedef struct {
     uint8_t data[DFC_TYPE_A_FRAME_MAX];
@@ -44,8 +53,8 @@ typedef struct {
 } DfcTypeAFrame;
 
 typedef struct {
-    uint8_t uid[7];
-    uint8_t uid_length; // 4 or 7
+    uint8_t uid[DFC_TYPE_A_UID_MAX];
+    uint8_t uid_length; // 4, 7 or 10
     uint8_t atqa[2]; // In transmission order
     uint8_t sak;
 } DfcTypeAIdentity;
@@ -54,6 +63,7 @@ typedef enum {
     DfcTypeAUnselected, // IDLE, or HALT when `halted` is set
     DfcTypeALevel1, // READY, first cascade level
     DfcTypeALevel2, // READY, second cascade level
+    DfcTypeALevel3, // READY, third cascade level
     DfcTypeASelected, // ACTIVE
 } DfcTypeAState;
 
@@ -70,6 +80,11 @@ typedef struct {
     bool keeps_check_whole;
     // The parity after a split octet leaves out the last bit the reader sent.
     bool skips_split_bit;
+    // The magic card of dfc_gen4.h. The count octet alone tells it how much of the UID
+    // the reader knows, so a select without a UID will do. It never looks at the CRC,
+    // counts only the bits it sends in the parity after a split octet, and also wakes
+    // to a whole octet.
+    bool trusts_count;
 } DfcTypeASelection;
 
 typedef enum {

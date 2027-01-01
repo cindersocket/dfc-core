@@ -100,7 +100,7 @@ size_t dfc_mfc_block_count(DfcMfcType type) {
     case DfcMfc2K:
         return 128;
 #endif
-#if DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_PLUS
+#if DFC_ENABLE_MIFARE_CLASSIC || DFC_ENABLE_MIFARE_PLUS || DFC_ENABLE_MIFARE_GEN4
     case DfcMfc4K:
         return 256;
 #endif
@@ -163,6 +163,11 @@ static bool access_condition(const DfcMfc* card, uint8_t block, uint8_t* conditi
     return true;
 }
 
+bool dfc_mfc_access_is_valid(const DfcMfc* card, uint8_t block) {
+    uint8_t condition;
+    return access_condition(card, block, &condition);
+}
+
 static bool key_b_is_readable(const DfcMfc* card, uint8_t block) {
     uint8_t condition;
     return access_condition(card, dfc_mfc_trailer_of(block), &condition) &&
@@ -174,7 +179,7 @@ static bool permitted(const DfcMfc* card, uint8_t keys) {
     return (keys & (card->key_b ? KEY_B : KEY_A)) != 0;
 }
 
-static void forget_session(DfcMfc* card) {
+void dfc_mfc_forget_session(DfcMfc* card) {
     dfc_secure_wipe(&card->cipher, sizeof(card->cipher));
     card->nonce = 0;
     card->phase = DfcMfcPhaseCommand;
@@ -185,14 +190,14 @@ static void forget_session(DfcMfc* card) {
 }
 
 void dfc_mfc_field_off(DfcMfc* card) {
-    forget_session(card);
+    dfc_mfc_forget_session(card);
     card->backdoor = DfcMfcBackdoorClosed;
     dfc_type_a_reset(&card->selection);
     card->selection.skips_split_bit = card->config.behavior.damage_ends_session;
 }
 
 static void drop_out(DfcMfc* card, DfcTypeAFrame* reply) {
-    forget_session(card);
+    dfc_mfc_forget_session(card);
     dfc_type_a_release(&card->selection);
     dfc_type_a_silent(reply);
 }
@@ -207,6 +212,10 @@ static void
         reply->data[i] ^= dfc_crypto1_byte(&card->cipher, 0, false);
         dfc_type_a_set_parity_bit(reply, i, parity ^ dfc_crypto1_peek(&card->cipher));
     }
+}
+
+void dfc_mfc_send(DfcMfc* card, const uint8_t* data, size_t length, DfcTypeAFrame* reply) {
+    send(card, data, length, true, reply);
 }
 
 static void send_short(DfcMfc* card, uint8_t code, DfcTypeAFrame* reply) {
@@ -227,7 +236,7 @@ static void reject_frame(DfcMfc* card, DfcTypeAFrame* reply) {
 // the transfer buffer were full. Measured on a Fudan card.
 static void reject_operand(DfcMfc* card, bool complete, DfcTypeAFrame* reply) {
     if(complete) send_short(card, NAK_FRAME & ~NAK_NO_TRANSFER, reply);
-    forget_session(card);
+    dfc_mfc_forget_session(card);
     dfc_type_a_release(&card->selection);
 }
 
@@ -237,7 +246,7 @@ static void refuse(DfcMfc* card, DfcTypeAFrame* reply) {
     uint8_t code = card->config.behavior.refuses_with_5 ? NAK_FRAME : NAK_NO_TRANSFER;
     if(card->transfer_valid) code &= (uint8_t)~NAK_NO_TRANSFER;
     send_short(card, code, reply);
-    forget_session(card);
+    dfc_mfc_forget_session(card);
     dfc_type_a_release(&card->selection);
 }
 
@@ -341,7 +350,8 @@ static void finish_login(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFra
         uint8_t plain =
             request->data[i] ^
             dfc_crypto1_byte(&card->cipher, reader_nonce ? request->data[i] : 0, reader_nonce);
-        if(!reader_nonce) accepted &= plain == (uint8_t)(expected >> (56 - 8 * i));
+        if(!reader_nonce)
+            accepted &= card->config.behavior.gen4 || plain == (uint8_t)(expected >> (56 - 8 * i));
         accepted &= request->parity_unknown || card->config.behavior.damage_ends_session ||
                     dfc_type_a_parity_bit(request, i) ==
                         (dfc_type_a_odd_parity(plain) ^ dfc_crypto1_peek(&card->cipher));
@@ -349,7 +359,7 @@ static void finish_login(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFra
     if(!accepted) {
         if(card->config.behavior.refuses_failed_login) {
             send_short(card, NAK_FRAME, reply);
-            forget_session(card);
+            dfc_mfc_forget_session(card);
             dfc_type_a_release(&card->selection);
         } else {
             drop_out(card, reply);
@@ -400,7 +410,9 @@ static void read_block(DfcMfc* card, uint8_t block, DfcTypeAFrame* reply) {
 
 bool dfc_mfc_may_write(const DfcMfc* card, uint8_t block) {
     uint8_t condition;
-    if(block == 0 || !access_condition(card, block, &condition)) return false;
+    if(block == 0 && (!card->config.behavior.gen4 || card->config.behavior.block0_locked))
+        return false;
+    if(!access_condition(card, block, &condition)) return false;
     if(block != dfc_mfc_trailer_of(block)) return permitted(card, data_access[condition].write);
     return permitted(
         card, trailer_access[condition].write_keys | trailer_access[condition].write_access);
@@ -453,7 +465,7 @@ static void store_value(uint8_t* data, int32_t value, uint8_t address) {
 
 static bool can_use_value(const DfcMfc* card, uint8_t command, uint8_t block) {
     uint8_t condition;
-    if(block == 0 || block == dfc_mfc_trailer_of(block) ||
+    if((block == 0 && !card->config.behavior.gen4) || block == dfc_mfc_trailer_of(block) ||
        !access_condition(card, block, &condition))
         return false;
     return permitted(
@@ -525,12 +537,16 @@ static void run_command(DfcMfc* card, uint8_t opcode, uint8_t block, DfcTypeAFra
             return;
         }
         if(command == CMD_HALT) {
-            forget_session(card);
+            dfc_mfc_forget_session(card);
             dfc_type_a_halt(&card->selection);
             return;
         }
     }
     if(command == CMD_AUTH_A || command == CMD_AUTH_B) {
+        if(card->config.behavior.gen4 && block > card->config.behavior.last_block) {
+            refuse(card, reply);
+            return;
+        }
         begin_login(card, command == CMD_AUTH_B, false, block, reply);
         return;
     }
@@ -586,6 +602,7 @@ static void run_command(DfcMfc* card, uint8_t opcode, uint8_t block, DfcTypeAFra
                 return;
             }
             store_value(block_data(card, block), card->transfer_value, card->transfer_address);
+            if(card->config.behavior.gen4) card->transfer_valid = false;
             send_short(card, DFC_TYPE_A_ACK, reply);
             return;
         default:
@@ -662,7 +679,7 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
     if(backdoor_receives(card, request, reply)) return;
     if(dfc_type_a_receive(&card->selection, &card->config.identity, request, reply) !=
        DfcTypeACommand) {
-        if(card->selection.state != DfcTypeASelected) forget_session(card);
+        if(card->selection.state != DfcTypeASelected) dfc_mfc_forget_session(card);
         return;
     }
     if(card->phase == DfcMfcPhaseLogin) {
@@ -681,14 +698,19 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
             plain[i] ^= dfc_crypto1_byte(&card->cipher, 0, false);
             parity ^= dfc_crypto1_peek(&card->cipher);
         }
-        intact &= request->parity_unknown || parity == dfc_type_a_odd_parity(plain[i]);
+        bool overlooked = card->config.behavior.gen4 && card->encrypted &&
+                          card->phase == DfcMfcPhaseCommand && i == 3;
+        intact &= request->parity_unknown || overlooked ||
+                  parity == dfc_type_a_odd_parity(plain[i]);
         if(intact) sound++;
     }
     size_t body = card->phase == DfcMfcPhaseWrite   ? DFC_MFC_BLOCK_LENGTH :
                   card->phase == DfcMfcPhaseOperand ? 4 :
                                                       2;
     if(!intact || length != body + 2 || !dfc_type_a_crc_ok(plain, length)) {
-        if(card->phase == DfcMfcPhaseOperand) {
+        if(card->config.behavior.gen4) {
+            drop_out(card, reply);
+        } else if(card->phase == DfcMfcPhaseOperand) {
             reject_operand(card, length == body + 2, reply);
         } else if(card->config.behavior.damage_ends_session) {
             // Wrong parity in a command itself, or any damage to a login, gets no answer.
@@ -696,7 +718,7 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
             bool login = command && (plain[0] & 0xF0) == 0x60;
             bool answers = !login && (!command || sound >= body);
             if(answers && length == body + 2) send_short(card, NAK_FRAME, reply);
-            forget_session(card);
+            dfc_mfc_forget_session(card);
             dfc_type_a_release(&card->selection);
         } else {
             reject_frame(card, reply);
@@ -711,7 +733,7 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
     } else if(card->phase == DfcMfcPhaseOperand) {
         apply_operand(card, plain, reply);
     } else if(!card->config.behavior.loose_opcodes && dfc_type_a_is_halt(plain, length)) {
-        forget_session(card);
+        dfc_mfc_forget_session(card);
         dfc_type_a_halt(&card->selection);
     } else {
         run_command(card, plain[0], plain[1], reply);

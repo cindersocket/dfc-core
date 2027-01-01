@@ -65,7 +65,7 @@ static bool read_card_type(DfcTextReader* p, DfcMifareFile* file) {
     if(p->format_version < 8 || (line.key_len == 15 && !memcmp(line.key, "Card Generation", 15)))
         return dfc_text_fail_class(p, DfcTextUnsupported, line.number, "a DESFire card");
     if(!dfc_text_required(p, "Card Type", &line)) return false;
-    for(uint8_t type = DfcCardMini; type <= DfcCardPlus; type++) {
+    for(uint8_t type = DfcCardMini; type <= DfcCardGen4; type++) {
         const char* name = dfc_mifare_unit_length(type) ? dfc_card_type_name(type) : NULL;
         if(name && line.value_len == strlen(name) && !memcmp(line.value, name, line.value_len)) {
             file->card_type = type;
@@ -79,7 +79,9 @@ static bool read_identity(DfcTextReader* p, DfcMifareFile* file) {
     DfcTypeAIdentity* identity = &file->identity;
     size_t index = 0, length = 0;
     bool present;
-    if(!dfc_text_opt_hex(p, "UID", identity->uid, 7, 7, &length, &present)) return false;
+    if(!dfc_text_opt_hex(
+           p, "UID", identity->uid, sizeof(identity->uid), sizeof(identity->uid), &length, &present))
+        return false;
     DfcTextLine line;
     if(!present) return dfc_text_required(p, "UID", &line); // Says what is there instead
     identity->uid_length = (uint8_t)length;
@@ -93,6 +95,7 @@ static bool read_identity(DfcTextReader* p, DfcMifareFile* file) {
                                 dfc_mifare_signature_length(file->card_type),
                                 &present))
         return false;
+    if(file->card_type == DfcCardGen4) return true; // Its settings hold the rest
     return dfc_text_req_hex(p, "ATQA", identity->atqa, sizeof(identity->atqa)) &&
            (file->card_type == DfcCardPlus || dfc_text_req_hex(p, "SAK", &identity->sak, 1));
 }
@@ -273,6 +276,31 @@ static bool read_memory(DfcTextReader* p, DfcMifareFile* file, Storage* storage)
     return true;
 }
 
+// One line for each block whose store differs from what the memory shows.
+static bool read_store(DfcTextReader* p, DfcMifareFile* file, Storage* storage) {
+    char key[KEY_LENGTH_MAX];
+    for(size_t block = 0; block < file->memory_length / DFC_MFC_BLOCK_LENGTH; block++) {
+        size_t offset = block * DFC_MFC_BLOCK_LENGTH;
+        uint8_t data[DFC_MFC_BLOCK_LENGTH];
+        bool present;
+        if(!dfc_text_opt_hex_exact(
+               p, numbered(key, "Store %02X", block), data, sizeof(data), &present))
+            return false;
+        if(!present) continue;
+        if(memcmp(data, file->memory + offset, sizeof(data)) == 0)
+            return dfc_text_fail(p, p->cursor_line, "%s: same as the block", key);
+        if(!file->store) {
+            if(storage->left < file->memory_length) return out_of_storage(p);
+            file->store = storage->next;
+            memcpy(file->store, file->memory, file->memory_length);
+            storage->next += file->memory_length;
+            storage->left -= file->memory_length;
+        }
+        memcpy(file->store + offset, data, sizeof(data));
+    }
+    return true;
+}
+
 static bool read_file(DfcTextReader* p, DfcMifareFile* file, Storage* storage) {
     if(!dfc_text_header(p) || !read_card_type(p, file) || !read_identity(p, file) ||
        !read_behavior(p, file))
@@ -287,7 +315,13 @@ static bool read_file(DfcTextReader* p, DfcMifareFile* file, Storage* storage) {
         storage->left -= sizeof(DfcMfpRecord);
         if(!read_plus_state(p, file->plus, &sector_keys)) return false;
     }
+    if(file->card_type == DfcCardGen4) {
+        if(!dfc_text_req_hex(p, "Settings", file->settings, sizeof(file->settings))) return false;
+        memcpy(file->identity.atqa, file->settings + DfcGen4Atqa, sizeof(file->identity.atqa));
+        file->identity.sak = file->settings[DfcGen4Sak];
+    }
     if(!read_memory(p, file, storage)) return false;
+    if(file->card_type == DfcCardGen4 && !read_store(p, file, storage)) return false;
     if(file->plus &&
        sector_keys != 2 * dfc_mifare_classic_sectors(file->memory_length / DFC_MFC_BLOCK_LENGTH))
         return dfc_text_fail(p, p->cursor_line, "two sector keys belong to each sector");
@@ -440,11 +474,15 @@ static DfcTextStatus write_file(DfcTextWriter* w, const DfcMifareFile* file) {
             "Card Static Signature",
             file->ultralight.signature,
             dfc_mifare_signature_length(file->card_type));
-    dfc_text_put_hex(w, "ATQA", identity->atqa, sizeof(identity->atqa));
-    if(file->card_type != DfcCardPlus) dfc_text_put_hex(w, "SAK", &identity->sak, 1);
+    if(file->card_type != DfcCardGen4)
+        dfc_text_put_hex(w, "ATQA", identity->atqa, sizeof(identity->atqa));
+    if(file->card_type != DfcCardGen4 && file->card_type != DfcCardPlus)
+        dfc_text_put_hex(w, "SAK", &identity->sak, 1);
     write_behavior(w, file);
     if(keeps_state(file)) write_ultralight_state(w, file);
     if(file->plus) write_plus_state(w, file);
+    if(file->card_type == DfcCardGen4)
+        dfc_text_put_hex(w, "Settings", file->settings, sizeof(file->settings));
 
     size_t length = dfc_mifare_unit_length(file->card_type);
     for(size_t unit = 0; unit < file->memory_length / length; unit++) {
@@ -454,6 +492,15 @@ static DfcTextStatus write_file(DfcTextWriter* w, const DfcMifareFile* file) {
             dfc_text_put_line(w, key, "??");
         else
             dfc_text_put_hex(w, key, file->memory + unit * length, length);
+    }
+    for(size_t i = 0; file->store && i < file->memory_length; i += DFC_MFC_BLOCK_LENGTH) {
+        char key[KEY_LENGTH_MAX];
+        if(memcmp(file->store + i, file->memory + i, DFC_MFC_BLOCK_LENGTH) != 0)
+            dfc_text_put_hex(
+                w,
+                numbered(key, "Store %02X", i / DFC_MFC_BLOCK_LENGTH),
+                file->store + i,
+                DFC_MFC_BLOCK_LENGTH);
     }
     dfc_text_put_extensions(w, file->extensions, file->extensions_length);
     return DfcTextOk;
