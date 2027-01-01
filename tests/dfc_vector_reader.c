@@ -76,6 +76,16 @@ typedef struct {
     DfcReaderFraming framing;
 } Login;
 
+#if DFC_ENABLE_PROXIMITY_CHECK
+// The proximity check as recorded, apart from what the emulated card makes of it.
+typedef struct {
+    uint8_t published[1 + DFC_PROXIMITY_PUBLISHED_TIME_LENGTH + 1];
+    uint8_t transcript[DFC_PROXIMITY_TRANSCRIPT_MAX];
+    size_t published_length, transcript_length;
+} Proximity;
+
+static Proximity proximity;
+#endif
 static VectorReaderTotals totals;
 static Attempt attempts[AttemptCount];
 static Login login;
@@ -398,6 +408,169 @@ static bool continue_login(const DfcCommand* command, const uint8_t* wire, size_
                         &attempt->next_length) == DfcReaderPending &&
                     attempt->next_length == length && memcmp(attempt->next, wire, length) == 0;
     return attempt->live;
+}
+
+#if DFC_ENABLE_PROXIMITY_CHECK
+// Whether the card's answer to VerifyProximityCheck is a MAC under a key that it has.
+static bool answers_with_mac(const DfcEmulator* emulator, const uint8_t* answer) {
+    const uint8_t* keys[3] = {emulator->credential->picc_proximity_key, NULL, NULL};
+    if(dfc_emulator_native_authentication_active(emulator) &&
+       emulator->secure_messaging->cipher == DFC_CMD_AUTHENTICATE_AES)
+        keys[1] = emulator->secure_messaging->session_key;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(emulator->ev2_session_active) keys[2] = emulator->ev2_session_mac_key;
+#endif
+    for(size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
+        uint8_t mac[DFC_WIRE_MAC_LENGTH];
+        if(keys[i] &&
+           dfc_reader_proximity_check_mac(
+               keys[i],
+               true,
+               proximity.published,
+               proximity.published_length,
+               proximity.transcript,
+               proximity.transcript_length,
+               mac) &&
+           memcmp(mac, answer, sizeof(mac)) == 0)
+            return true;
+    }
+    return false;
+}
+#endif
+
+// The challenge of a login is the card's random enciphered with a key the card holds.
+static size_t login_random(
+    DfcEmulator* emulator,
+    const DfcCommand* command,
+    const uint8_t* challenge,
+    size_t length,
+    uint8_t* random) {
+    const bool ev2 = is_ev2_login(command->ins);
+    if(command->data_len == 0 || (!ev2 && command->data_len != 1)) return 0;
+    size_t key_length = 0;
+    uint8_t factory[DFC_MAX_KEY_LEN];
+    // Nobody can decipher the challenge of the maker's keys: it stands for the random.
+    if(emulator->selected_application == DfcEmulatorSelectedApplicationPicc &&
+       command->data[0] >= 1 && command->data[0] <= 4 && length == DFC_EV2_RANDOM_LENGTH) {
+        memcpy(random, challenge, length);
+        return length;
+    }
+    const uint8_t* key = dfc_emulator_command_auth_key(
+        emulator, command->data[0], factory, sizeof(factory), &key_length);
+    if(!key || key_length == 0) return 0;
+    const bool aes = ev2 || command->ins == DFC_CMD_AUTHENTICATE_AES;
+    const size_t expected = ev2 ? DFC_EV2_RANDOM_LENGTH :
+                                  dfc_reader_challenge_length(command->ins, key_length);
+    uint8_t iv[DFC_SM_MAX_CIPHER_BLOCK_SIZE] = {0};
+    if(length != expected ||
+       !(aes ? dfc_crypto_aes_cbc(false, key, DFC_AES_KEY_LENGTH, iv, challenge, random, length) :
+               dfc_crypto_des_cbc(false, key, key_length, iv, challenge, random, length)))
+        return 0;
+    if(command->ins != DFC_CMD_AUTHENTICATE_EV2_FIRST) return length;
+    // A login that goes no further does not show its transaction identifier.
+    memset(random + length, 0xA5, DFC_EV2_TRANSACTION_IDENTIFIER_LENGTH);
+    return length + DFC_EV2_TRANSACTION_IDENTIFIER_LENGTH;
+}
+
+size_t vector_reader_implied_random(
+    DfcEmulator* emulator,
+    const uint8_t* wire,
+    size_t length,
+    const uint8_t* reply,
+    size_t reply_length,
+    uint8_t* random) {
+    // GET CHALLENGE answers with the random itself.
+    if(length == 5 && wire[0] == 0 && wire[1] == DFC_ISO7816_INS_GET_CHALLENGE) {
+        const size_t challenge = wire[4];
+        if(challenge > DFC_EV2_RANDOM_LENGTH || reply_length != challenge + 2 ||
+           reply[challenge] != DFC_ISO7816_SW_OK_HI ||
+           reply[challenge + 1] != DFC_ISO7816_SW_OK_LO)
+            return 0;
+        memcpy(random, reply, challenge);
+        return challenge;
+    }
+#if DFC_ENABLE_VIRTUAL_CARD
+    // A card that keeps to itself answers a name it does not have with random octets in the
+    // place of a challenge and enciphered card data.
+    static const uint8_t virtual_card[] = {0x6F, 0x22, 0x85, 0x20};
+    const size_t name_length = length > 5 ? wire[4] : 0;
+    if(emulator && length == name_length + 6 && name_length > 0 && wire[0] == 0 &&
+       wire[1] == DFC_ISO7816_INS_SELECT && wire[2] == DFC_ISO7816_SELECT_BY_DF_NAME &&
+       reply_length == sizeof(virtual_card) + 32 + 2 &&
+       memcmp(reply, virtual_card, sizeof(virtual_card)) == 0) {
+        const DfcCredential* card = emulator->credential;
+        const bool known = card->virtual_card_configured &&
+                           name_length == card->virtual_card_installation_id_len &&
+                           memcmp(wire + 5, card->virtual_card_installation_id, name_length) == 0;
+        if(known ||
+           (name_length == sizeof(DFC_ISO_AID) && memcmp(wire + 5, DFC_ISO_AID, name_length) == 0))
+            return 0;
+        memcpy(random, reply + sizeof(virtual_card), 32);
+        return 32;
+    }
+#endif
+    DfcReaderFraming framing;
+    DfcCommand command;
+    if(!emulator || !split_command(wire, length, &framing, &command)) return 0;
+    const bool wrapped = framing == DfcReaderFramingIso7816;
+    if((is_ev2_login(command.ins) || command.ins == DFC_CMD_AUTHENTICATE_LEGACY ||
+        command.ins == DFC_CMD_AUTHENTICATE_ISO || command.ins == DFC_CMD_AUTHENTICATE_AES) &&
+       reply_length > 2 && reply[wrapped ? reply_length - 1 : 0] == DFC_CMD_ADDITIONAL_FRAME)
+        return login_random(
+            emulator,
+            &command,
+            reply + (wrapped ? 0 : 1),
+            reply_length - (wrapped ? 2 : 1),
+            random);
+#if DFC_ENABLE_PROXIMITY_CHECK
+    if(command.ins == DFC_CMD_PROXIMITY_CHECK) {
+        const size_t round = command.data_len ? command.data[0] : 0;
+        if(round == 0 || command.data_len != round + 1 ||
+           reply_length != round + (wrapped ? 2u : 0u) ||
+           2 * round > sizeof(proximity.transcript) - proximity.transcript_length)
+            return 0;
+        // A check that stops after a short round leaves the rest of the random unseen, so the
+        // recording could not give it before the check.
+        uint8_t* own = emulator->proximity_random + emulator->proximity_offset;
+        bool unknown = round <= sizeof(emulator->proximity_random) - emulator->proximity_offset;
+        for(size_t i = 0; unknown && i < round; i++)
+            unknown = own[i] == 0xA5;
+        if(unknown) memcpy(own, reply, round);
+        uint8_t* end = proximity.transcript + proximity.transcript_length;
+        memcpy(end, reply, round);
+        memcpy(end + round, command.data + 1, round);
+        proximity.transcript_length += 2 * round;
+        return 0;
+    }
+    if(command.ins != DFC_CMD_PREPARE_PROXIMITY_CHECK &&
+       command.ins != DFC_CMD_VERIFY_PROXIMITY_CHECK)
+        return 0;
+    const size_t status_at = wrapped ? reply_length - 1 : 0;
+    if(reply_length < (wrapped ? 2u : 1u) || reply[status_at] != DFC_STATUS_SPECIAL_SUCCESS)
+        return 0;
+    const uint8_t* data = reply + (wrapped ? 0 : 1);
+    const size_t data_length = reply_length - (wrapped ? 2 : 1);
+    if(command.ins == DFC_CMD_PREPARE_PROXIMITY_CHECK) {
+        if(data_length > sizeof(proximity.published)) return 0;
+        memcpy(proximity.published, data, data_length);
+        proximity.published_length = data_length;
+        proximity.transcript_length = 0;
+        // Only the rounds show this random, and they are compared. Without a round any
+        // octets do.
+        memset(random, 0xA5, DFC_PROXIMITY_RANDOM_LENGTH);
+        return DFC_PROXIMITY_RANDOM_LENGTH;
+    }
+    // A card that refuses the check without saying so answers with random octets. A MAC
+    // is never taken for those.
+    if(data_length != DFC_WIRE_MAC_LENGTH ||
+       proximity.transcript_length != DFC_PROXIMITY_TRANSCRIPT_MAX ||
+       answers_with_mac(emulator, data))
+        return 0;
+    memcpy(random, data, data_length);
+    return data_length;
+#else
+    return 0;
+#endif
 }
 
 void vector_reader_command(DfcEmulator* emulator, const uint8_t* wire, size_t length) {
@@ -769,6 +942,13 @@ static bool refuses_altered(const Attempt* attempt, const uint8_t* reply, size_t
            DfcReaderOk;
 }
 
+// Two random octets of a native proximity round can look like a status.
+static bool awaits_proximity_round(void) {
+    for(size_t i = 0; i < AttemptCount; i++)
+        if(attempts[i].live) return attempts[i].command.ins == DFC_CMD_PROXIMITY_CHECK;
+    return false;
+}
+
 static bool attempts_wrapped(void) {
     for(size_t i = 0; i < AttemptCount; i++)
         if(attempts[i].live) return attempts[i].exchange.framing == DfcReaderFramingIso7816;
@@ -793,7 +973,7 @@ bool vector_reader_reply(
     }
     if(!in_flight && !login.active) return true;
     if(attempts_wrapped() ? length < 2 || reply[length - 2] != 0x91 :
-                            length == 2 && reply[0] >= 0x60) {
+                            length == 2 && reply[0] >= 0x60 && !awaits_proximity_round()) {
         // An EV1 keeps to the framing of the first command, whatever follows.
         vector_reader_interrupt();
         return true;
@@ -882,6 +1062,22 @@ void vector_reader_activate(void) {
 }
 
 void vector_reader_interrupt(void) {
+}
+
+size_t vector_reader_implied_random(
+    DfcEmulator* emulator,
+    const uint8_t* command,
+    size_t command_length,
+    const uint8_t* reply,
+    size_t reply_length,
+    uint8_t* random) {
+    (void)emulator;
+    (void)command;
+    (void)command_length;
+    (void)reply;
+    (void)reply_length;
+    (void)random;
+    return 0;
 }
 
 void vector_reader_command(DfcEmulator* emulator, const uint8_t* command, size_t length) {

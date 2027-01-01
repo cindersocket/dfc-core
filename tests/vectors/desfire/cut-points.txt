@@ -4,7 +4,7 @@
 # The C runner ignores this file and replays everything.
 
 vector v6/hardware/hardware_physical_ev3_2k_iso_dep_block_numbering.vec D53D024A
-cut 38-44 56-59 78-84 98-104 152-165 177-183
+cut 152-165 177-183
 
 vector v6/hardware/hardware_physical_ev3_2k_iso_update_binary_transaction.vec DFB942C9
 cut 61-70 84-91
@@ -29,15 +29,15 @@ vector v7/hardware/hardware_genuine_ev1_2k_command_sweep_picc.vec 6DE53DF0
 cut 153-154 177-178 207-208 235-236 365-366
 
 vector v7/hardware/hardware_genuine_ev1_2k_configuration_options.vec 860AC493
-cut 15-85 103-105 113-145 153-185 193-195 203-205 223-232 236-346 354-366 374-406 414-416
-cut 424-426 439-456
+cut 15-85 103-105 113-165 173-175 183-185 193-232 236-346 354-376 384-396 404-406 414-416
+cut 424-456
 
 vector v7/hardware/hardware_genuine_ev1_2k_configuration_padding.vec 4AE38905
 cut 15-54 61-64 71-74 81-84 91-94 101-104 111-124 131-144 151-174 181-194 201-204 211-229
 cut 277-281 302-321 328-411 418-431 438-461 468-481 488-491 498-516 536-568 584-588
 
 vector v7/hardware/hardware_genuine_ev1_2k_create_application_parameters.vec 4E76E37C
-cut 15-146 166-198 213-283 298-522 542-565 575-1000
+cut 15-146 185-198 213-283 317-522 542-565 575-1000
 
 vector v7/hardware/hardware_genuine_ev1_2k_create_file_parameters.vec 53E7C4F4
 cut 375-440 474-484 496-550 578-610 622-632 644-764 776-830 837-847 859-1001 1046-1122
@@ -59,8 +59,8 @@ cut 2293-2299 2307-2327 2335-2378 2382-2416 2438-2444 2452-2472 2480-2523 2527-2
 cut 2597-2617 2625-2668 2672-2799 2807-2813 2817-2823 2831-2958
 
 vector v7/hardware/hardware_genuine_ev1_2k_format_disabled.vec 24F8F1D2
-cut 17-34 58-128 138-165 185-194 204-213 223-242 259-266 348-356 407-415 449-465 496-535
-cut 566-605
+cut 17-34 58-128 138-165 185-194 204-213 223-232 259-266 348-356 407-415 449-465 496-535
+cut 576-653
 
 vector v7/hardware/hardware_genuine_ev1_2k_free_memory.vec ECA5DD0E
 cut 16-225 241-615 631-645 662-709 742-1461 1553-1569 1587-1620
@@ -82,13 +82,14 @@ cut 2265-2284 2293-2313 2320-2343 2347-2355 2380-2394 2401-2418 2686-2687 2774-2
 cut 3462-3465 3638-3641 3766-3769 3774-3777 3954-3957 4246-4246
 
 vector v7/hardware/hardware_genuine_ev1_2k_iso_dep_blocks.vec 2FE8E3EF
-cut 17-21 118-128 140-205 339-423 429-1223 1229-1635 1640-1644 1651-1666 1680-1688 1695-1716
-cut 1733-1793 1799-1832 1851-1910 1916-1928 1933-1987 1995-2003 2010-2064 2070-2097 2105-2108
-cut 2114-2119 2127-2257 2270-2276 2283-2292 2301-2305 2328-2335 2340-2355
+cut 17-21 118-194 339-383 389-403 409-423 429-1223 1229-1528 1544-1617 1640-1644 1651-1666
+cut 1680-1688 1695-1716 1728-1732 1746-1793 1799-1832 1851-1910 1916-1976 1982-1987 1995-2003
+cut 2010-2020 2026-2031 2039-2047 2054-2064 2070-2075 2083-2097 2105-2108 2114-2119 2127-2257
+cut 2283-2292 2301-2311 2318-2331 2340-2355
 
 vector v7/hardware/hardware_genuine_ev1_2k_iso_file_ids.vec 09E4AA54
 cut 16-20 51-55 71-156 198-237 243-434 475-499 535-762 803-807 813-827 867-1055 1061-1070
-cut 1076-1090 1125-1173
+cut 1076-1090 1120-1173
 
 vector v7/hardware/hardware_genuine_ev1_2k_iso_key_numbers.vec 19C02574
 cut 16-20 33-60 117-178 220-230 256-331 346-445 471-602 621-660 692-781 818-823 831-875
@@ -112,7 +113,7 @@ vector v7/hardware/hardware_genuine_ev1_2k_iso_writes.vec F248875C
 cut 16-20 48-52 68-92 108-112 128-137 158-162 168-172 188-212 218-247 253-272 278-307 313-332
 cut 338-367 373-382 398-462 483-492 498-522 533-552 558-577 583-592 623-632 648-662 668-682
 cut 698-712 728-757 763-782 788-817 823-842 848-877 883-902 1010-1043 1146-1179 1350-1451
-cut 1575-1577
+cut 1521-1554 1575-1577
 
 vector v7/hardware/hardware_genuine_ev1_2k_key_changes.vec 624C11BA
 cut 16-20 34-44 52-56 65-70 83-87 100-121 128-133 149-229 241-246 277-359 371-394 407-554
@@ -123,12 +124,13 @@ cut 2034-2063 2072-2077 2084-2094 2107-2149 2156-2236 2248-2253 2260-2277 2284-2
 cut 2408-2691
 
 vector v7/hardware/hardware_genuine_ev1_2k_key_settings.vec 46E52ED4
-cut 15-19 47-142 162-166 245-345 353-369 429-548 556-572 591-628 632-638 644-751 759-763
-cut 771-990 1039-1046 1095-1123 1177-1184 1262-1322 1371-1378 1400-1404 1410-1728 1855-1861
-cut 1872-1884 1924-1935 1941-1997 2003-2136
+cut 15-19 54-94 114-142 150-154 162-166 245-249 257-309 317-345 353-369 429-435 441-536
+cut 544-548 556-560 568-572 610-628 644-751 759-763 771-990 1095-1123 1177-1184 1262-1322
+cut 1371-1378 1400-1404 1410-1728 1855-1861 1872-1884 1924-1935 1941-1997 2003-2054 2060-2136
 
 vector v7/hardware/hardware_genuine_ev1_2k_login_errors.vec 912C0D3D
-cut 16-20 29-48 52-64 68-79 83-160 196-379 406-573 593-668 675-677 694-753 761-771
+cut 16-20 29-48 52-64 68-79 83-106 110-188 196-343 406-514 539-584 593-613 617-640 644-668
+cut 675-677 686-753
 
 vector v7/hardware/hardware_genuine_ev1_2k_long_commands.vec 551DD22B
 cut 17-21 33-172 219-230 237-291 319-329 342-445 478-526 545-630 645-649 672-676 683-693
@@ -175,11 +177,11 @@ cut 20-24
 vector v7/hardware/hardware_physical_ev2_4k_configuration_options.vec EEEECA0E
 cut 26-31
 
-vector v7/hardware/hardware_physical_ev2_4k_ev2_memory.vec 4C7958D5
-cut 21-34
+vector v7/hardware/hardware_physical_ev2_4k_ev2_delegated.vec 68311D18
+cut 61-67
 
 vector v7/hardware/hardware_physical_ev2_4k_ev2_proximity_keyed.vec 7E9E153C
-cut 38-44 53-65
+cut 38-44
 
 vector v7/hardware/hardware_physical_ev2_4k_file_settings.vec 63F81FD3
 cut 27-38 109-113
@@ -193,14 +195,33 @@ cut 94-103
 vector v7/hardware/hardware_physical_ev2_4k_selection_authenticated.vec F88AD7A7
 cut 46-49 74-87
 
+vector v7/hardware/hardware_physical_ev3_8k_aborted_transactions.vec 92C0C4C3
+cut 17-21
+
+vector v7/hardware/hardware_physical_ev3_8k_activation_options.vec E64F5CB8
+cut 37-42 58-63
+
 vector v7/hardware/hardware_physical_ev3_8k_application_configuration.vec 180A98A5
 cut 103-109 122-128
 
+vector v7/hardware/hardware_physical_ev3_8k_card_number_blocks.vec 083DCB36
+cut 19-23
+
 vector v7/hardware/hardware_physical_ev3_8k_command_lengths.vec D611E6CE
-cut 32-34 56-58 74-76 80-82 95-97 101-103 332-337
+cut 32-34 56-58 74-76 80-82 95-97 101-103 143-145 167-169 179-181 332-337
+
+vector v7/hardware/hardware_physical_ev3_8k_command_lengths_original_session.vec B2D4C6E1
+cut 17-21 28-522 529-531 538-561 577-600 616-630 640-666 676-690 694-705 712-726 733-738
+cut 745-750
 
 vector v7/hardware/hardware_physical_ev3_8k_command_sweep_application.vec 4E4C4825
 cut 50-52 119-121 155-157 194-196
+
+vector v7/hardware/hardware_physical_ev3_8k_command_sweep_application_original_session.vec A3FA5458
+cut 23-25 53-55 59-61 101-103 107-109 200-208 230-232 266-268 275-286 293-295 299-301 308-316
+cut 323-325 338-343 347-358 362-364 380-382 395-397 440-442 446-448 524-526 533-538 542-544
+cut 548-550 581-586 590-592 599-604 611-613 617-643 677-685 692-694 728-730 737-739 743-745
+cut 749-751 758-763 779-784
 
 vector v7/hardware/hardware_physical_ev3_8k_command_sweep_picc.vec 5B12AFD9
 cut 31-32 35-38 59-60 63-68 87-88 117-118 129-132 137-138
@@ -208,11 +229,25 @@ cut 31-32 35-38 59-60 63-68 87-88 117-118 129-132 137-138
 vector v7/hardware/hardware_physical_ev3_8k_create_application_parameters.vec 5484E53E
 cut 20-41
 
+vector v7/hardware/hardware_physical_ev3_8k_create_application_parameters_original_session.vec D1AFF191
+cut all
+
 vector v7/hardware/hardware_physical_ev3_8k_create_file_rights.vec 14C60F7B
 cut 20-24
 
+vector v7/hardware/hardware_physical_ev3_8k_data_ranges_original_session.vec D8F547DD
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_delegated_quota.vec B5F4FBC4
+cut 17-25 37-48 63-68 76-81 89-94 102-107 115-120 128-133 141-146 154-159 167-172 180-185
+cut 193-198 213-288 296-301 309-314 335-348 363-369 377-382
+
+vector v7/hardware/hardware_physical_ev3_8k_delegated_slots.vec E4F0BB0D
+cut 17-25 37-48 76-88 96-268 288-293 300-305 312-329 336-341 348-353 360-365 415-493 501-503
+cut 512-528 551-553 607-654 662-667 705-710
+
 vector v7/hardware/hardware_physical_ev3_8k_ev2_delegated.vec FFB625CB
-cut 81-87
+cut 81-87 95-101
 
 vector v7/hardware/hardware_physical_ev3_8k_ev2_file_modes.vec 8E8C8585
 cut 404-411
@@ -221,31 +256,40 @@ vector v7/hardware/hardware_physical_ev3_8k_ev2_key_sets.vec E029DC0D
 cut 123-129
 
 vector v7/hardware/hardware_physical_ev3_8k_ev2_login_errors.vec 2C46824A
-cut 82-90 113-122 133-145
-
-vector v7/hardware/hardware_physical_ev3_8k_ev2_memory.vec 03240649
-cut 21-34
+cut 52-62 82-90 113-122 133-145
 
 vector v7/hardware/hardware_physical_ev3_8k_ev2_metadata.vec 05CBFA48
 cut 98-105
 
 vector v7/hardware/hardware_physical_ev3_8k_ev2_picc_keys.vec 4F09E065
-cut 26-31 39-44 60-65 117-122
+cut 26-31 39-44 60-65 85-91 98-104 117-122 141-146
 
 vector v7/hardware/hardware_physical_ev3_8k_ev2_picc_level.vec DCBFC778
-cut 78-80
+cut 78-80 91-92
 
 vector v7/hardware/hardware_physical_ev3_8k_ev2_proximity.vec 736F6A3D
 cut 26-40
 
+vector v7/hardware/hardware_physical_ev3_8k_ev2_sdm.vec 5C110A9D
+cut 28-41 70-76 231-237
+
+vector v7/hardware/hardware_physical_ev3_8k_ev2_sdm_original_session.vec BC1858F4
+cut 18-22 30-288 303-323 338-393 408-414 436-463 478-484 492-561 569-729
+
 vector v7/hardware/hardware_physical_ev3_8k_ev2_session_errors.vec 9DEEDA1A
-cut 30-39
+cut 30-39 343-352
 
 vector v7/hardware/hardware_physical_ev3_8k_ev2_signature.vec 0E2C4DA5
 cut 22-23 26-27
 
+vector v7/hardware/hardware_physical_ev3_8k_ev2_signature_original_session.vec A2E87E3E
+cut 19-22 25-57 70-81 109-122 130-143
+
 vector v7/hardware/hardware_physical_ev3_8k_ev2_transaction_mac.vec 2A7103E9
-cut 88-94 104-118 183-190 209-225 235-268 337-353 363-379 398-405 474-481 500-507 526-532
+cut 88-94 104-118 183-190 209-225 235-268 328-353 363-379 398-405 474-481 500-507 526-532
+
+vector v7/hardware/hardware_physical_ev3_8k_ev2_transaction_mac_original_session.vec F1FC2FE5
+cut 18-718 730-759 767-1131 1146-3305
 
 vector v7/hardware/hardware_physical_ev3_8k_ev2_two_applications.vec 93C49666
 cut 83-90
@@ -258,38 +302,83 @@ vector v7/hardware/hardware_physical_ev3_8k_file_settings_by_key.vec 5A01D835
 cut 36-42 98-104 167-173 274-280 347-353 420-426 517-523 562-568 607-613 683-689 728-734
 cut 773-779
 
+vector v7/hardware/hardware_physical_ev3_8k_file_settings_by_key_original_session.vec D30785BA
+cut 17-21 31-65 73-86 94-172 176-210 218-231 239-317 321-355 363-376 384-752 767-801 809-822
+cut 830-908 912-946 954-967 975-1053 1057-1091 1099-1112 1120-1488 1503-1537 1545-1558
+cut 1566-1644 1648-1682 1690-1703 1711-1789 1793-1827 1835-1848 1856-2224 2239-2273 2281-2294
+cut 2302-2380 2384-2418 2426-2439 2447-2525 2529-2563 2571-2584 2592-2960
+
 vector v7/hardware/hardware_physical_ev3_8k_free_memory.vec 3C0F0829
-cut 209-213 275-345
+cut 209-235 275-345
+
+vector v7/hardware/hardware_physical_ev3_8k_free_memory_original_session.vec E3193462
+cut all
 
 vector v7/hardware/hardware_physical_ev3_8k_iso_authentication.vec 70B193FA
-cut 28-35 110-116 207-213 236-243 304-319 339-340
+cut 28-35 110-116 207-213 219-223 236-243 304-319 339-340
+
+vector v7/hardware/hardware_physical_ev3_8k_iso_authentication_original_session.vec 562D5E67
+cut 18-22 30-57 70-77 86-97 110-115 122-396 409-492 501-512 525-530 537-775 788-833 840-907
+cut 916-927 940-945 1012-1166
 
 vector v7/hardware/hardware_physical_ev3_8k_iso_card_key_types.vec 9EB8106C
 cut 26-32 78-84
 
+vector v7/hardware/hardware_physical_ev3_8k_iso_card_key_types_original_session.vec F9E29BF0
+cut 23-29 35-192
+
 vector v7/hardware/hardware_physical_ev3_8k_iso_commands.vec 93CEE193
-cut 168-173 180-185 233-236 289-292 317-320
+cut 168-173 180-185 198-203 233-236 289-292
 
 vector v7/hardware/hardware_physical_ev3_8k_iso_dep_blocks.vec F80D592F
-cut 92-96 102-106 117-121 131-135 163-167 191-195
+cut 41-51 107-111 117-121 131-135 191-195
 
 vector v7/hardware/hardware_physical_ev3_8k_iso_file_ids.vec A7452D14
-cut 152-156 209-213
+cut 109-128 152-156 209-213
+
+vector v7/hardware/hardware_physical_ev3_8k_iso_file_ids_original_session.vec 75D34AF8
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_iso_in_sessions.vec 1AE8C25D
+cut 17-21 40-55 72-79 96-137 143-147 153-162 168-172 178-182 188-197 213-227 238-252 258-262
+cut 268-277 288-292 303-317 328-342 358-362 378-382 388-394 416-422 451-457 507-520 633-667
+cut 682-702 724-744 759-789 814-837 862-869 894-901 918-941 958-981 1006-1013 1038-1045
+cut 1062-1085 1102-1125 1150-1157 1182-1189 1254-1260 1293-1298 1306-1310
 
 vector v7/hardware/hardware_physical_ev3_8k_iso_key_numbers.vec C646659B
 cut 68-73
 
+vector v7/hardware/hardware_physical_ev3_8k_iso_key_numbers_original_session.vec 7E5C6A14
+cut 18-22 35-42 49-54 121-413 431-438 445-611 629-636 643-714 770-809
+
 vector v7/hardware/hardware_physical_ev3_8k_iso_names.vec C947AEA3
-cut 102-108
+cut 102-108 143-150 159-160
+
+vector v7/hardware/hardware_physical_ev3_8k_iso_names_original_session.vec 1237A529
+cut 18-22 50-119 127-484
+
+vector v7/hardware/hardware_physical_ev3_8k_iso_read_end_original_session.vec 67220D84
+cut 18-22 45-74 81-104 111-194 198-254 261-368 372-374 381-401 408-428 441-472 484-540 544-558
+cut 562-570 577-657 664-678 682-690 694-708 712-720 727-777 784-798 802-810 814-828 832-840
+cut 844-858 862-870 877-918 922-930 934-948 952-960 964-978 982-990 994-1008 1012-1020
+cut 1024-1038 1042-1050 1054-1140 1147-1176 1183-1200 1213-1404 1411-1500 1513-1728 1735-1740
+cut 1753-1794 1807-1848 1873-2002 2009-2038 2045-2062 2069-2098 2105-2122 2135-2242 2249-2278
+cut 2285-2302 2309-2338 2345-2362 2369-2398 2405-2422 2435-2518 2525-2542 2549-2578 2585-2602
+cut 2609-2638 2645-2662 2669-2698 2705-2722 2735-2836 2849-2878 2885-2902 2909-2938 2945-2962
+cut 2969-2998 3005-3022 3029-3058 3065-3082 3089-3160
 
 vector v7/hardware/hardware_physical_ev3_8k_iso_writes.vec 25A11B3C
-cut 63-67 118-127
+cut 63-67 118-127 533-566
+
+vector v7/hardware/hardware_physical_ev3_8k_key_sets_by_type.vec 22ED1C4A
+cut 17-21 30-35 42-95 102-111 124-129 142-159 172-181 201-212 219-256 285-291 299-354 376-452
+cut 463-490 512-518 542-719 744-757 765-792
 
 vector v7/hardware/hardware_physical_ev3_8k_key_settings.vec 3B69AB2F
-cut 50-61 137-150 170-207 214-225 260-271 279-294 573-623
+cut 50-61 144-150 186-207 214-225 260-271 279-294 573-623
 
 vector v7/hardware/hardware_physical_ev3_8k_lifecycle_run1.vec EE94FF7C
-cut 17-34 49-58 101-131 144-149 157-164
+cut 17-34 49-58 71-74 101-131 144-149 157-164
 
 vector v7/hardware/hardware_physical_ev3_8k_lifecycle_run2.vec A57D854D
 cut all
@@ -300,19 +389,718 @@ cut all
 vector v7/hardware/hardware_physical_ev3_8k_login_errors.vec 7ECBA94B
 cut 27-29 45-47 115-128 135-137
 
+vector v7/hardware/hardware_physical_ev3_8k_login_errors_original_session.vec 360D58DE
+cut 18-22 29-157 166-172 180-186 194-200 223-351 360-405 417-541 550-595 607-723 732-785
+
+vector v7/hardware/hardware_physical_ev3_8k_login_switches.vec D8EC81AA
+cut 17-141 154-227 254-373 391-464 471-601 619-686 693-695 702-829 847-918 925-946
+
+vector v7/hardware/hardware_physical_ev3_8k_names_and_ids.vec A5F7CDE5
+cut 17-21
+
 vector v7/hardware/hardware_physical_ev3_8k_native_framing.vec 14FFC49C
-cut 64-65 102-103 154-156
+cut 64-65 92-93 102-103 154-156
+
+vector v7/hardware/hardware_physical_ev3_8k_nonfirst_counter.vec EF0F3EF9
+cut 17-21 33-57 84-149
+
+vector v7/hardware/hardware_physical_ev3_8k_pcsc_terminal.vec B8CB18A4
+cut 70-112
 
 vector v7/hardware/hardware_physical_ev3_8k_picc_master_key.vec 64CE81D4
-cut 29-33 61-64 80-84
+cut 29-33 61-64 80-84 90-94
+
+vector v7/hardware/hardware_physical_ev3_8k_picc_master_key_original_session.vec 5D0AA5F3
+cut 22-48 57-80 86-108 120-135 152-167 173-250
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_alternate_preprovision.vec FD4B353A
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ats_across_format.vec 3BBD95F1
+cut 55-87
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ats_restore.vec 16C8BDE2
+cut 46-55 76-89
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_both_fixed_backup_enc.vec 4EEF6BE8
+cut 58-61 90-157
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_both_fixed_backup_mac.vec D3EC44A0
+cut 58-61 90-157
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_both_fixed_backup_plain.vec 1AA7EC9F
+cut 58-61 90-157
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_both_rid80_backup_enc.vec C6BABAB4
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_both_rid80_backup_mac.vec 88C1BF14
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_both_rid80_backup_plain.vec 3B324FBA
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_chain_backup_enc.vec 3E5EE724
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_chain_backup_plain.vec 06491A9B
+cut 27-43 64-80
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_chain_cyclic_enc.vec 0ACC5F2D
+cut 27-41
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_chain_linear_enc.vec 3906C0F3
+cut 27-41 61-77
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_chain_linear_plain.vec 0616CCB4
+cut 27-41 60-76
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_chain_update_enc.vec AF2C37BC
+cut 34-50 72-88
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_chain_update_plain.vec A34E5E2B
+cut 34-50 71-87
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_counter_reader_enc.vec 9D20BA14
+cut 91-135
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_counter_reader_mac.vec 9952E915
+cut 47-226
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_counter_reader_plain.vec 3B473DB1
+cut 47-226
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_final_backup_enc.vec ACD8B48C
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_final_backup_mac.vec 80564E7C
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_final_backup_plain.vec 8665D947
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_backup_enc.vec 4CAAB3C3
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_backup_mac.vec 0BCFE967
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_backup_plain.vec F488691C
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_select.vec AEC961C4
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_backup_enc.vec BF02B7BB
+cut 54-57 82-141
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_backup_mac.vec 99AEA6F2
+cut 54-57 82-141
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_backup_plain.vec 71E73FBA
+cut 54-57 82-141
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_live_local_disabled.vec A032A9EC
+cut 103-155
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_live_local_enabled.vec 79AA3DE3
+cut 130-149
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_backup_enc.vec A5F81D35
+cut 50-115 153-166
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_backup_mac.vec CCFA2CAA
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_backup_plain.vec B5839A05
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_dual_enc.vec AC0F363F
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_dual_mac.vec 817FCFE9
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid08_dual_plain.vec 7E9FBDC4
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_backup_enc.vec A7186563
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_backup_mac.vec 8D51FF83
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_backup_plain.vec 9F304245
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_dual_enc.vec 30B5D08C
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_dual_mac.vec A1ECE41F
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_rid80_dual_plain.vec 94A9826A
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_slot_32.vec 087C6DCF
+cut 306-331
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_slot_8.vec CECB1D80
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_slot_96.vec 435C7890
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_backup_enc.vec 42D0A7AA
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_backup_mac.vec CD7C811D
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_backup_plain.vec BD87E474
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_cyclic_enc.vec AA0F8BEE
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_cyclic_mac.vec 172DCA63
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_cyclic_plain.vec DFE5AB6E
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_linear_enc.vec 3BD0A6F2
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_linear_mac.vec AD9DDA9F
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_linear_plain.vec 037D1EA4
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_standard_enc.vec B3C1A306
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_standard_mac.vec 6DC9A92F
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_standard_plain.vec C5C34A96
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_backup_application_only.vec D4EE6BF9
+cut 60-86
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_backup_file_first.vec 19E444A5
+cut 64-90
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_backup_limit_4016.vec DA3026D1
+cut 43-98
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_backup_limit_4017.vec 84FC2011
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_cyclic_application_only.vec 2A4978E2
+cut 60-86
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_cyclic_file_first.vec 32D40B2A
+cut 64-90
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_linear_application_only.vec 3A8B4903
+cut 60-86
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_linear_file_first.vec 568CC7EB
+cut 64-90
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_standard_application_only.vec 158D8B97
+cut 60-86
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_standard_file_first.vec 93695FCC
+cut 64-90
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_standard_limit_8033.vec E39D2507
+cut 43-98
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_value_application_only.vec 0CA5A415
+cut 60-86
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_reuse_value_file_first.vec 2A4F9561
+cut 64-90
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_enable_selection.vec 8B2BA0AB
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked08_backup_enc.vec 94AAA6C9
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked08_backup_mac.vec 534C5BEC
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked08_backup_plain.vec 43F1D97C
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked08_dual_enc.vec 1DE76915
+cut 81-85 163-248
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked08_dual_mac.vec 44C881AF
+cut 81-85 163-326
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked08_dual_plain.vec 4D24BC59
+cut 81-85 163-326
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked80_backup_enc.vec 4500B3DD
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked80_backup_mac.vec 2897EE8B
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked80_backup_plain.vec 790E63AA
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked80_dual_enc.vec EE5FCDF0
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked80_dual_mac.vec 07AAB757
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked80_dual_plain.vec 86815CD3
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open08_backup_enc.vec DB8A1D52
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open08_backup_mac.vec 1B2D2AAB
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open08_backup_plain.vec 8FEEEB4A
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open08_dual_enc.vec 392675C6
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open08_dual_mac.vec D5605AFC
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open08_dual_plain.vec 5F9CCD67
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open80_backup_enc.vec 4A9D1417
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open80_backup_mac.vec DB0FE075
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open80_backup_plain.vec 963ECD4E
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open80_dual_enc.vec 356AFEA4
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open80_dual_mac.vec 3E8C1920
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open80_dual_plain.vec F72B9335
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_timer_dual_enc.vec 506FC510
+cut 123-123
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_timer_dual_mac.vec 18CDDD34
+cut 123-180
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_timer_dual_plain.vec 4E958F55
+cut 123-180
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_timer_single_enc.vec 29BB46B0
+cut 78-78
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_timer_single_mac.vec E37B560A
+cut 78-111
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_timer_single_plain.vec 6F1691CE
+cut 78-111
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_timer_tmac_enc.vec 8C8CBFE7
+cut 86-86
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_timer_tmac_mac.vec 46AE25BF
+cut 86-119
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_hw02_timer_tmac_plain.vec 5ABF681F
+cut 86-119
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_keyset_order_12.vec 896CAFC7
+cut 190-265 342-380
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_keyset_order_21.vec 370A39BF
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_keyset_persist_1.vec 78401BD8
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_keyset_persist_2.vec 78E15F56
+cut 94-109
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_keyset_persist_3.vec 61036D58
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_keyset_reuse_1.vec C6BB19A5
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_keyset_reuse_2.vec 525769EA
+cut 76-290
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_last_file_1.vec 48E17B12
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_last_file_3.vec D882136B
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_mixed_enc_error.vec 63A3EDCA
+cut 49-105
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_mixed_mac_abort.vec 229B14F4
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_mixed_mac_error.vec 29BC6DDC
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_mixed_mac_loss.vec C2E93AA6
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_mixed_plain_abort.vec B7424BBF
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_mixed_plain_error.vec ED595488
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_mixed_plain_loss.vec 02225DD6
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_partial_backup_mac.vec AD14375E
+cut 63-77
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_partial_backup_plain.vec D83F5EAF
+cut 63-77
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_first80_backup_enc.vec 2DE364CE
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_first80_backup_mac.vec 634FD031
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_first80_backup_plain.vec 07DECBC5
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_first80_dual_enc.vec F94B3108
+cut 86-90 172-261
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_first80_dual_mac.vec 1EF5AE3B
+cut 86-90 172-343
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_first80_dual_plain.vec E8063E6F
+cut 86-90 172-343
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_fixed_backup_enc.vec 04D4AB8E
+cut 77-108
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_fixed_backup_mac.vec 1A29C274
+cut 48-51 77-138
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_fixed_backup_plain.vec 22CA1EFB
+cut 48-51 77-138
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_noformat_backup_enc.vec FB47ABD8
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_noformat_backup_mac.vec 288B1885
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_noformat_backup_plain.vec 43B91D06
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid08_backup_enc.vec 1612A300
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid08_backup_mac.vec 3057B781
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid08_backup_plain.vec 66941782
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid80_backup_enc.vec 4E08681D
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid80_backup_mac.vec 8B73D799
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid80_backup_plain.vec 139E4D98
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid80_dual_enc.vec C28A8286
+cut 76-80 159-245
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid80_dual_mac.vec 348CB629
+cut 76-80 159-324
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid80_dual_plain.vec 0DADF778
+cut 76-80 159-324
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_proximity_timing.vec CA6F04C1
+cut 52-109
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_recovery_limited_enc.vec 2B4FF652
+cut 40-78
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_recovery_limited_mac.vec 3A2F3A03
+cut 79-197
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_recovery_limited_plain.vec CF783795
+cut 79-197
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_recovery_records_enc.vec 27EBA02A
+cut 81-119
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_recovery_records_mac.vec 62A7980B
+cut 41-198
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_recovery_records_plain.vec 07BC347D
+cut 81-119
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_backup_application_only.vec 0B951298
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_backup_file_first.vec 56177760
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_backup_limit_4016.vec 32D3518F
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_backup_limit_4017.vec B9FF4DA0
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_cyclic_application_only.vec BA8B8ABD
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_cyclic_file_first.vec 3AA28B52
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_linear_application_only.vec C16E62AE
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_linear_file_first.vec ABA36771
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_random_aes.vec 3C8EE0C2
+cut 79-90
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_random_before_pc.vec 11719F25
+cut 40-57 76-125
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_random_d40.vec 762F7DA6
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_random_iso3.vec 11FF5F75
+cut 34-90
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_standard_application_only.vec 45980DC0
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_standard_file_first.vec 74ED3B3B
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_standard_limit_8033.vec 319807A9
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_value_application_only.vec 06E8A45E
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_reuse_value_file_first.vec 6C671EC0
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_disable_format.vec A8F53A51
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_enable_selection.vec 0527F221
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked08_backup_enc.vec 54EFA0D3
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked08_backup_mac.vec 79401227
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked08_backup_plain.vec 4A111C84
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked08_dual_enc.vec 50696FC3
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked08_dual_mac.vec 535C8F95
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked08_dual_plain.vec 7E6E6090
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked80_backup_enc.vec 7817B1BE
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked80_backup_mac.vec 72791233
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked80_backup_plain.vec A210884D
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked80_dual_enc.vec 5CB9F02E
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked80_dual_mac.vec E350058B
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked80_dual_plain.vec 731B9F8C
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_backup_enc.vec F05A01EB
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_backup_mac.vec F244957B
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_backup_plain.vec 6C706C58
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_repeat_dual_enc.vec D7FD668A
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_repeat_dual_mac.vec B38007D5
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_repeat_dual_plain.vec B80D70BE
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open80_backup_enc.vec C120ECA2
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open80_backup_mac.vec 0791358E
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open80_backup_plain.vec 9F411A65
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open80_dual_enc.vec 8316BFC2
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open80_dual_mac.vec A59F43A8
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open80_dual_plain.vec 7E2F5D9A
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_timer_dual_enc.vec 3479C217
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_timer_dual_mac.vec D6EB29B7
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_timer_dual_plain.vec 306C1EFD
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_timer_single_enc.vec 2AFA6ED0
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_timer_single_mac.vec 4CD0579F
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_timer_single_plain.vec 430A72BF
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_timer_tmac_enc.vec D816D9B0
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_timer_tmac_mac.vec 8680F2A2
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_timer_tmac_plain.vec 8526DF1C
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_tmac_parameters_versions.vec 9E858FBB
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_vc_fixed_format.vec 0E39A508
+cut 55-62 75-94
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_vc_only_backup_enc.vec 519230C1
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_vc_only_backup_mac.vec 10C6F836
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_vc_only_backup_plain.vec 333ECC8C
+cut 53-84 108-111
+
+vector v7/hardware/hardware_physical_ev3_8k_pm3_vc_only_readback_backup_plain.vec 2B1C06C7
+cut all
 
 vector v7/hardware/hardware_physical_ev3_8k_protected_transfers.vec 42F92D42
-cut 42-51 142-155 191-201 246-255 430-460 544-550 645-655 836-845 915-928 1018-1027 1170-1179
-cut 1263-1269 1350-1356 1403-1409 1554-1563 1633-1639 1694-1703 1811-1820 1956-1962 2126-2155
-cut 2235-2241 2276-2295 2423-2432
+cut 42-51 142-155 191-201 246-255 430-460 544-550 645-655 721-727 836-845 915-928 1018-1027
+cut 1170-1179 1263-1269 1350-1356 1410-1416 1432-1438 1554-1563 1633-1639 1694-1703 1811-1820
+cut 1956-1962 2126-2155 2235-2241 2276-2295 2423-2432
 
 vector v7/hardware/hardware_physical_ev3_8k_read_record_on_data_file.vec D15DFE46
 cut 38-48
 
+vector v7/hardware/hardware_physical_ev3_8k_read_record_on_data_file_original_session.vec 993C4B85
+cut 18-59 77-91 114-422 444-757
+
+vector v7/hardware/hardware_physical_ev3_8k_records_original_session.vec F8630932
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_sdm_counter.vec 11BA6926
+cut 17-21 55-57 63-70 87-89 95-115 123-125 141-165 238-240 247-249 265-285 293-305 319-450
+cut 465-490 500-502 506-517
+
+vector v7/hardware/hardware_physical_ev3_8k_sdm_enciphered_file.vec 3F4B5B6A
+cut 17-21 163-169 215-221 321-326 374-408
+
+vector v7/hardware/hardware_physical_ev3_8k_sdm_frames.vec 253ED382
+cut 17-21 198-212
+
+vector v7/hardware/hardware_physical_ev3_8k_sdm_mirrors.vec CDC9AD9F
+cut 17-21 128-134 211-217 356-362
+
+vector v7/hardware/hardware_physical_ev3_8k_sdm_refused.vec 014C88CF
+cut 17-21 41-44 62-67 75-93 107-112 120-125 139-144 152-157 171-176 184-189 197-202 216-221
+cut 235-240 248-253 261-279 287-331 339-344 352-357 365-409 417-422 437-442 450-481 489-494
+cut 502-507 515-559 567-572 580-611 619-624 632-637 651-656 664-669 677-682 695-718 732-737
+cut 751-756 770-775 789-794 808-813 827-832 846-851 865-870 884-889 910-922 930-932 940-942
+cut 950-952 960-972 980-982 989-993
+
+vector v7/hardware/hardware_physical_ev3_8k_session_timer.vec 80368EB8
+cut 17-30 45-51 76-79 85-93 120-161 188-203 223-229 238-245
+
+vector v7/hardware/hardware_physical_ev3_8k_time_extensions_original_session.vec 695E92FD
+cut 18-22 30-56 64-281 289-336 344-351
+
+vector v7/hardware/hardware_physical_ev3_8k_tmac_older_sessions.vec E3251D35
+cut 17-21 41-53 66-77 169-174 183-188 197-222 230-236 290-338 404-452 459-465 474-486 564-570
+
+vector v7/hardware/hardware_physical_ev3_8k_tmac_operations.vec 595FB86C
+cut 17-21 95-101 111-117 126-132 142-148 158-164 173-179 188-194 203-209 218-224 233-239
+cut 249-255 264-270 280-286 296-410 419-433 443-456 520-526 535-541 551-557 566-572 582-588
+cut 598-604 613-619 628-634 643-649 658-664 673-679 689-695 704-710 720-726 736-742 751-757
+cut 766-772 781-787 796-802 813-819 829-865 874-896 960-966 975-981 991-997 1006-1012
+cut 1022-1028 1038-1044 1053-1059 1068-1074 1083-1089 1098-1104 1113-1119 1129-1135 1144-1150
+cut 1160-1166 1176-1182 1191-1197 1206-1212 1221-1227 1236-1242 1253-1259 1269-1275 1284-1336
+cut 1360-1465 1475-1627 1636-1642 1651-1657 1666-1672 1683-1689 1699-1766 1790-1825 1833-1895
+cut 1905-2196 2220-2325 2335-2386 2394-2626
+
 vector v7/hardware/hardware_physical_ev3_8k_transaction_survival.vec 9EB3751E
 cut 226-253
+
+vector v7/hardware/hardware_physical_ev3_8k_unknown_7c_original_session.vec 5B8C94A2
+cut 18-26 32-555 558-815 822-952
+
+vector v7/hardware/hardware_physical_ev3_8k_values_original_session.vec 0E833227
+cut all
+
+vector v7/hardware/hardware_physical_ev3_8k_wrapped_apdu_errors_original_session.vec B641209C
+cut 17-21 35-94 98-100 104-115 122-139 143-148 161-163 167-172

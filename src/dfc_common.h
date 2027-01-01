@@ -206,6 +206,7 @@ extern const uint8_t DFC_ISO_AID[7];
 #define DFC_DAM_AUTH_KEY_NUMBER             0x10
 #define DFC_DAM_MAC_KEY_NUMBER              0x11
 #define DFC_DAM_ENCRYPTION_KEY_NUMBER       0x12
+#define DFC_PRODUCTION_DATA_LENGTH          7
 #define DFC_VC_CONFIGURATION_KEY_NUMBER     0x20
 #define DFC_VC_PROXIMITY_KEY_NUMBER         0x21
 #define DFC_VC_SELECT_MAC_KEY_NUMBER        0x22
@@ -228,12 +229,6 @@ extern const uint8_t DFC_ISO_AID[7];
 #define DFC_DELEGATED_KEY_SETTINGS_2_OFFSET       10
 #define DFC_APPLICATION_GENERAL_OVERHEAD_BLOCKS   1
 #define DFC_DELEGATED_APPLICATION_OVERHEAD_BLOCKS 1
-#define DFC_KEY_STORAGE_INDEX_BLOCKS              1
-#define DFC_KEY_STORAGE_KEYS_PER_DATA_BLOCK       4
-#define DFC_KEY_STORAGE_UNITS_PER_16_BYTE_KEY     2
-#define DFC_KEY_STORAGE_UNITS_PER_24_BYTE_KEY     3
-#define DFC_KEY_STORAGE_SECOND_INDEX_THRESHOLD    3
-#define DFC_KEY_STORAGE_THIRD_INDEX_THRESHOLD     11
 
 // Key Settings 1 policy bits (EV1 / earlier)
 #define DFC_KS1_MASTER_KEY_CHANGEABLE    0x01
@@ -312,6 +307,11 @@ static inline void dfc_write_uint32_le(uint8_t output[4], uint32_t value) {
 // KeySettings3 Bit4: application deletion with AppMasterKey always enabled.
 #define DFC_EXTENDED_SETTINGS_DELETE_APP_MASTER        0x10
 #define DFC_KEY_SET_NUMBER_MASK                        0x0F
+// Command, file number, comm byte, access rights, key type, key and key version.
+#define DFC_CREATE_TRANSACTION_MAC_FILE_LENGTH         (1 + 5 + DFC_AES_KEY_LENGTH + 1)
+// CreateValueFile, the longest of the commands that make a file.
+#define DFC_LONGEST_FILE_CREATION                      18
+#define DFC_FILE_SECOND_APPLICATION_MASK               0x80
 #define DFC_KEY_SET_SECOND_APPLICATION_MASK            0x80
 #define DFC_KEY_SET_RETRIEVAL_MASK                     0x80
 #define DFC_KEY_SET_NUMBER_PRESENT_MASK                0x40
@@ -459,6 +459,7 @@ uint8_t dfc_key_type_for_set_type(uint8_t type);
 #define DFC_SDM_COUNTER_LIMIT_MASK                  0x20
 #define DFC_SDM_ENCRYPTED_FILE_MASK                 0x10
 #define DFC_SDM_ASCII_ENCODING_MASK                 0x01
+#define DFC_SDM_UNKNOWN_OPTIONS_MASK                0x0E
 #define DFC_SDM_FREE_ACCESS                         0x0E
 #define DFC_SDM_DENIED_ACCESS                       0x0F
 #define DFC_SDM_OFFSET_LENGTH                       3
@@ -528,10 +529,12 @@ uint8_t dfc_key_type_for_set_type(uint8_t type);
 #define DFC_CONFIGURATION_EV1_PICC_RESERVED_MASK    0xFC
 #define DFC_CONFIGURATION_APPLICATION_RESERVED_MASK 0xFE
 #define DFC_TRANSACTION_TIMER_EXPIRY_MILLISECONDS   1000
+// A genuine EV3 still answered after 10.4 s and 104.9 s of waiting, and no longer after
+// 10.9 s and 105.4 s (hardware_physical_ev3_8k_pcsc_timer_2 and _3).
 #define DFC_TRANSACTION_TIMER_MEDIUM                0x02
 #define DFC_TRANSACTION_TIMER_LONG                  0x03
-#define DFC_TRANSACTION_TIMER_MEDIUM_MILLISECONDS   10000
-#define DFC_TRANSACTION_TIMER_LONG_MILLISECONDS     100000
+#define DFC_TRANSACTION_TIMER_MEDIUM_MILLISECONDS   10500
+#define DFC_TRANSACTION_TIMER_LONG_MILLISECONDS     105000
 #define DFC_SET_CONFIGURATION_OPTION_OFFSET         1
 #define DFC_SET_CONFIGURATION_DATA_OFFSET           2
 #define DFC_APPLICATION_CAPABILITY_DATA_LENGTH      10

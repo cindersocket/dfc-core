@@ -275,8 +275,12 @@ static void assert_authentication_retired(const DfcEmulator* emulator) {
         sizeof(emulator->ev2_session_encryption_key), emulator->ev2_session_encryption_key, zero);
     munit_assert_memory_equal(
         sizeof(emulator->ev2_session_mac_key), emulator->ev2_session_mac_key, zero);
-    munit_assert_memory_equal(
-        sizeof(emulator->ev2_transaction_identifier), emulator->ev2_transaction_identifier, zero);
+    // After a failed NonFirst login the next one goes on with the same identifier.
+    if(!emulator->ev2_non_first_failed)
+        munit_assert_memory_equal(
+            sizeof(emulator->ev2_transaction_identifier),
+            emulator->ev2_transaction_identifier,
+            zero);
 #endif
     assert_pending_cleared(emulator);
 }

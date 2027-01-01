@@ -24,6 +24,9 @@ from the same bug. The rule, as measured on genuine EV3 silicon:
   number is answered by an R(ACK) with the card's last number, and that R(ACK)
   is then the last block.
 
+A genuine EV3 also answers S(PARAMETERS) right after RATS, with an S-block of
+the same kind, and its number stays where it is.
+
 A genuine EV1 differs. It ignores an I-block that does not carry its own next
 number, and its last block right after RATS is an R(ACK) numbered 1.
 
@@ -83,13 +86,16 @@ def check_vector(path: Path, root: Path = VECTOR_ROOT) -> list[str]:
     card_bn = 0
     last_sent: list[int | None] = []
     chain_pending = False
-    ev1 = False
+    ev1 = ev3 = False
+    just_activated = False
     replayable = True
     for number, raw in enumerate(path.read_text().splitlines(), start=1):
         line = raw.strip()
         where = f"{path.relative_to(root)}:{number}"
         if line.replace(" ", "") == "picc-generation:EV1":
             ev1 = True
+        if line.replace(" ", "") == "picc-generation:EV3":
+            ev3 = True
         if line.replace(" ", "") == "replayable:false":
             replayable = False
         if line.startswith(("scan", "field-off")):
@@ -121,6 +127,7 @@ def check_vector(path: Path, root: Path = VECTOR_ROOT) -> list[str]:
                     errors.append(f"{where}: a repeated RATS in an active session is ignored")
                 continue
             active, card_bn, chain_pending = True, 0, False
+            just_activated = True
             # An empty I-block numbered 1, or an R(ACK) on an EV1
             last_sent = [(0xA2 if ev1 else 0x02) | 1]
             # Only an EV1 refuses a RATS, and then hears nothing else.
@@ -129,6 +136,7 @@ def check_vector(path: Path, root: Path = VECTOR_ROOT) -> list[str]:
         if not active:
             continue
         kind = block_type(request[0])
+        first_block, just_activated = just_activated, False
         if request[0] & 0xF0 == 0xD0:
             if response and not same(response, [request[0]]):
                 errors.append(f"{where}: PPS must be answered with its first octet")
@@ -141,6 +149,9 @@ def check_vector(path: Path, root: Path = VECTOR_ROOT) -> list[str]:
                     if not same(response, list(request)):
                         errors.append(f"{where}: DESELECT must be answered with an exact echo")
                     active = False
+            elif response and request[0] == 0xF0 and ev3 and first_block:
+                if response[0] != 0xF0:
+                    errors.append(f"{where}: S(PARAMETERS) is answered by S(PARAMETERS)")
             elif response:
                 errors.append(f"{where}: only DESELECT is answered among S-blocks")
             continue

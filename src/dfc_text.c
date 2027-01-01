@@ -1111,6 +1111,14 @@ static DfcTextStatus parse_credential(
             }
         }
 
+        if(format_version >= 8 && !dfc_text_opt_hex_exact(
+                                      &p,
+                                      "Card Production Data",
+                                      credential->card.production_data,
+                                      sizeof(credential->card.production_data),
+                                      &credential->card.has_production_data))
+            break;
+
         if(!parse_picc(&p)) break;
         if(!parse_files(&p, "PICC", DFC_FILE_OWNER_PICC)) break;
         if(!parse_applications(&p)) break;
@@ -1446,6 +1454,10 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
     }
     if(c->card.ev2_nonfirst_resets_command_counter) {
         dfc_text_put_bool(w, "Card EV2 NonFirst Resets Command Counter", true);
+    }
+    if(c->card.has_production_data) {
+        dfc_text_put_hex(
+            w, "Card Production Data", c->card.production_data, sizeof(c->card.production_data));
     }
 
     dfc_text_put_hex(w, "PICC Key Settings 1", &c->picc_key_settings_1, 1);

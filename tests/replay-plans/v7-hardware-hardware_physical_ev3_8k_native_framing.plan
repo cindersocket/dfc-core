@@ -73,8 +73,6 @@ step exchange 8B 7E
 step scan
 step exchange 8D 7E
 step scan
-step exchange 90 917E
-step scan
 step exchange A7 9D
 step scan
 step exchange AA 7E

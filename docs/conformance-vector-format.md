@@ -20,6 +20,12 @@ steps and assertion paths are errors.
   queue empty.
 - `inject-random <hex>` appends bytes to the replay queue at that exact point.
   A runner rejects the vector if it cannot append every byte without truncation.
+- With a finite queue that is empty, the runner supplies a random that the
+  recording already implies: the challenge of GET CHALLENGE, the answer that a
+  card gives to VerifyProximityCheck when it is not the proximity MAC, and
+  filler for PrepareProximityCheck, whose random only the rounds show.
+- A `frame-exchange` in an activation that has run `exchange` steps but no RATS
+  gets the RATS and the block number that those commands imply.
 - `expect-error random-source scan` requires activation to fail because the
   finite replay queue cannot satisfy a draw.
 - `expect-error random-source exchange <dialect> <request>` and
@@ -185,6 +191,29 @@ exports its credential and compares the encoding to `final`. It evaluates the
 `credential.dirty` and `activation.*` assertions itself; the other credential
 assertions are covered by the final comparison, and `emulator.*` and `session.*`
 assertions are checked by the C runner only.
+
+### Replay notes
+
+Many recordings begin with a card that has been used, so the file alone does not tell its
+state. They are marked `replayable: false`, and only `make -C tests vectors` replays them,
+with `tests/vectors/desfire/replay-notes.txt` beside them. No recording is changed for it.
+
+```text
+state <vector> <header>: <value>          # a header that the recording lacks
+before <vector> <command>                 # sent before the first step, answered 9100
+random <vector> <line> <hex>              # the random number that this step uses
+answers <vector> <line> <hex> <reason>    # our answer, where it is known to be another one
+stops <vector> <line> <reason>            # the replay cannot go on from here
+```
+
+An `answers` line fails unless our card gives exactly that answer, and the replay goes on
+after it. A `stops` line fails when the replay gets further or not as far. A new difference
+is therefore always seen, and so is one that has gone. Both need a reason.
+
+Four headers serve this purpose: `picc-production-data` (the seven octets that end
+GetVersion), `picc-memory-used` (octets that deleted applications left occupied),
+`picc-delegated-empty-slots` and `picc-card-key-state` (which of the card's own keys are
+set, their versions and the configuration key).
 
 ### Cut points
 

@@ -55,9 +55,7 @@ def unresolved(work: Path, package: Path, plugin: dict) -> list[str]:
     return sorted(n for n in used - defined if known.match(n) and not PORT.match(n))
 
 
-def library(
-    work: Path, package: Path, plugin: dict, glue: str, defines: dict[str, str]
-) -> Path:
+def library(work: Path, package: Path, plugin: dict, glue: str, defines: dict[str, str]) -> Path:
     """Build a plugin as a shared library that exports only its entry point."""
     work.mkdir()
     output = work / "plugin.so"

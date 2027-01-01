@@ -304,6 +304,14 @@ static bool parse_answer(
         *data_len = len - 2;
         return true;
     }
+    // A native proximity round that succeeds is answered by its octets alone. A round of one
+    // octet cannot be told from a refusal here; VerifyProximityCheck catches that.
+    if(ex->ins == DFC_CMD_PROXIMITY_CHECK && len == ex->expected_data_len) {
+        *status = DFC_STATUS_SPECIAL_SUCCESS;
+        *data = response;
+        *data_len = len;
+        return true;
+    }
     *status = response[0];
     *data = response + 1;
     *data_len = len - 1;
@@ -961,6 +969,8 @@ static bool command_requires_response_data(const DfcCommand* command) {
 // How many octets a successful answer carries, or SIZE_MAX when the command leaves it open.
 static size_t expected_response_length(const DfcCommand* command) {
     if(command->ins == DFC_CMD_GET_VALUE) return sizeof(uint32_t);
+    if(command->ins == DFC_CMD_PROXIMITY_CHECK && command->data_len > 0 && command->data[0] != 0)
+        return command->data[0];
     if((command->ins == DFC_CMD_READ_DATA || command->ins == DFC_CMD_READ_DATA_ISO) &&
        command->data_len >= DfcEv2FileHeaderLength) {
         const size_t length = (size_t)command->data[4] | ((size_t)command->data[5] << 8) |
@@ -1027,7 +1037,9 @@ static bool invalidates_session(const DfcReaderSession* session, const DfcComman
     case DFC_CMD_SELECT_APPLICATION:
         return true;
     case DFC_CMD_DELETE_APPLICATION:
-        return !session->selected_application_is_picc || !session->card.keeps_session_after_delete;
+        return !session->selected_application_is_picc ||
+               (session->auth_mode != DFC_READER_AUTH_EV2 &&
+                !session->card.keeps_session_after_delete);
     case DFC_CMD_FORMAT_PICC:
         return session->selected_application_is_picc;
     case DFC_CMD_CHANGE_KEY:

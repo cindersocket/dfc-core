@@ -177,8 +177,10 @@ static bool command_can_use_large_iso_dep_storage(const uint8_t* command, size_t
     if(command[0] == DFC_ISO7816_CLA_STANDARD)
         return command[1] == DFC_ISO7816_INS_APPEND_RECORD ||
                command[1] == DFC_ISO7816_INS_UPDATE_BINARY;
+    // A genuine card takes a whole chain for WriteData and WriteRecord too, and answers it.
     return command[0] == DFC_ISO7816_CLA_WRAPPER &&
-           dfc_command_uses_iso_dep_request_chaining(command[1]);
+           (dfc_command_uses_iso_dep_request_chaining(command[1]) ||
+            command[1] == DFC_CMD_WRITE_DATA || command[1] == DFC_CMD_WRITE_RECORD);
 }
 
 // Appends one received INF to the request being reassembled and reports the
@@ -1183,7 +1185,8 @@ static uint8_t iso_dep_card_max_inf(const DfcCredential* credential) {
 
 static size_t iso_dep_chunk_limit(const DfcVirtualPiccSession* session) {
     if(!session->iso_dep_max_inf) return DFC_ISO_DEP_MAX_INF;
-    size_t limit = session->iso_dep_max_inf;
+    size_t limit = session->pending_response_reader_frame ? session->iso_dep_reader_max_inf :
+                                                            session->iso_dep_max_inf;
     // RATS reserves PCB and CRC; a CID-bearing response needs one more byte.
     if(session->pending_response_prefix_len > 1) limit--;
     return limit;
@@ -1213,8 +1216,8 @@ static size_t iso_dep_chunk_limit(const DfcVirtualPiccSession* session) {
  *     is the last block (hardware_physical_ev3_8k_card_number_blocks.vec).
  *  6. Right after RATS the card answers as if its last block were an empty
  *     I-block numbered 1, so A3/B3 return 03 before any command has run.
- *  7. Only DESELECT is answered among S-blocks, and a second RATS in an active
- *     session is ignored (a new ISO 14443-3 selection starts over).
+ *  7. Only DESELECT is answered among S-blocks (and see d), and a second RATS in an
+ *     active session is ignored (a new ISO 14443-3 selection starts over).
  *
  * All of them also (hardware_genuine_ev1_2k_iso_dep_blocks.vec and
  * hardware_physical_ev3_8k_iso_dep_blocks.vec):
@@ -1230,6 +1233,11 @@ static size_t iso_dep_chunk_limit(const DfcVirtualPiccSession* session) {
  *  a. It ignores an I-block that does not carry its own next number.
  *  b. An empty I-block is a command of the wrong length: 6700.
  *  c. Its last block right after RATS is an R(ACK) numbered 1.
+ *
+ * A genuine EV3 also differs:
+ *
+ *  d. It answers S(PARAMETERS) right after RATS with the bit rates it offers, and
+ *     its number stays. An EV2 has not been measured.
  *
  * Only the functions on the tests/check_virtual_picc_staging.py allow-list may
  * change picc_sequence, so a rule cannot be broken from somewhere unrelated.
@@ -1624,8 +1632,11 @@ static DfcVirtualPiccStatus handle_iso_append_record(
         return write_iso_security_status(response, response_capacity, response_len);
 #endif
     if(standard_iso_files_blocked_by_transaction_mac(
-           session->credential, session->emulator->selected_app_index))
+           session->credential, session->emulator->selected_app_index)) {
+        // What was written before is lost (hardware_physical_ev3_8k_pm3_iso_tmac.vec).
+        (void)dfc_emulator_abort_transaction(session->emulator);
         return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+    }
 
     uint8_t short_id = command[3] >> 3;
     DfcFile* file = NULL;
@@ -1650,8 +1661,6 @@ static DfcVirtualPiccStatus handle_iso_append_record(
     if(session->emulator->ev2_session_active)
         return write_iso_security_status(response, response_capacity, response_len);
 #endif
-    if(standard_iso_files_blocked_by_transaction_mac(session->credential, file->app_index))
-        return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
     if((file->comm_settings & DFC_COMM_MAC) != DFC_COMM_PLAIN ||
        !dfc_emulator_file_access_allowed(session->emulator, file, DfcFileAccessWrite)) {
         return write_iso_security_status(response, response_capacity, response_len);
@@ -1661,17 +1670,13 @@ static DfcVirtualPiccStatus handle_iso_append_record(
     }
 
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
-    // A pending UpdateRecord or ClearRecordFile on this file is still refused, as
-    // before; only a staged WriteRecord was measured (below), so this is unchanged.
     uint8_t operation = dfc_emulator_command_transaction_record_operation(session->emulator, file);
-    if(operation == RecordTransactionClear) {
-        // Such an append also takes the clearing back
-        // (hardware_physical_ev3_8k_iso_in_sessions.vec).
+    if(operation == RecordTransactionClear || operation == RecordTransactionUpdate) {
+        // Refused, and what was pending is taken back
+        // (hardware_physical_ev3_8k_pm3_iso_ordinary.vec).
         (void)dfc_emulator_abort_transaction(session->emulator);
         return write_iso_security_status(response, response_capacity, response_len);
     }
-    if(operation == RecordTransactionUpdate)
-        return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
 #endif
 
     // The append lands on the record that a native WriteRecord has staged in this file, if
@@ -1855,9 +1860,6 @@ static DfcVirtualPiccStatus handle_iso_select(
             DfcApplication* app = &session->credential->apps[i];
             if(app->iso_aid_len > 0 && lc == app->iso_aid_len &&
                memcmp(data, app->iso_aid, lc) == 0) {
-                if(standard_iso_files_blocked_by_transaction_mac(session->credential, i))
-                    return write_iso_conditions_not_satisfied(
-                        response, response_capacity, response_len);
                 dfc_emulator_select_application(
                     session->emulator, DfcEmulatorSelectedApplicationApp, i);
                 session->iso_file_selected = false;
@@ -1890,9 +1892,6 @@ static DfcVirtualPiccStatus handle_iso_select(
                                   i != session->emulator->selected_app_index))
                 continue;
             if(app->has_iso_file_id && app->iso_file_id == file_id) {
-                if(standard_iso_files_blocked_by_transaction_mac(session->credential, i))
-                    return write_iso_conditions_not_satisfied(
-                        response, response_capacity, response_len);
                 dfc_emulator_select_application(
                     session->emulator, DfcEmulatorSelectedApplicationApp, i);
                 session->iso_file_selected = false;
@@ -1909,9 +1908,6 @@ static DfcVirtualPiccStatus handle_iso_select(
     if((p1 == DFC_ISO7816_SELECT_BY_FILE_ID || p1 == DFC_ISO7816_SELECT_CHILD_EF) &&
        lc == DFC_ISO7816_STATUS_WORD_LENGTH &&
        session->emulator->selected_application == DfcEmulatorSelectedApplicationApp) {
-        if(standard_iso_files_blocked_by_transaction_mac(
-               session->credential, session->emulator->selected_app_index))
-            return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
         uint16_t file_id = (uint16_t)(((uint16_t)data[0] << 8) | data[1]);
         for(size_t i = 0; i < session->credential->num_files; i++) {
             DfcFile* file = &session->credential->files[i];
@@ -1931,8 +1927,11 @@ static DfcVirtualPiccStatus handle_iso_select(
 
     if(!ev1 && p1 == DFC_ISO7816_SELECT_BY_DF_NAME) {
 #if DFC_ENABLE_VIRTUAL_CARD
-        if(session->credential->card.generation == DfcGenerationEv2 && command[3] == 0 &&
-           body_len > lc)
+        // An EV3 does so only while it waits to be selected
+        // (hardware_physical_ev3_8k_pm3_both_fixed_selection.vec).
+        if((session->credential->card.generation == DfcGenerationEv2 ||
+            dfc_emulator_waits_for_selection(session->emulator)) &&
+           command[3] == 0 && body_len > lc)
             return answer_as_unknown_virtual_card(
                 session, response, response_capacity, response_len);
 #endif
@@ -2950,6 +2949,15 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
                 response_capacity,
                 response_len);
         }
+#if DFC_ENABLE_VIRTUAL_CARD
+        // Not selecting is answered elsewhere. This is for the proximity check
+        // (hardware_physical_ev3_8k_pm3_format_enabled_iso_ordinary.vec), which an EV2 does
+        // not ask for here (hardware_physical_ev2_4k_proximity_mandatory.vec).
+        if(session->credential->card.generation == DfcGenerationEv3 &&
+           dfc_emulator_waits_for_reader(session->emulator) &&
+           !dfc_emulator_waits_for_selection(session->emulator))
+            return write_iso_conditions_not_satisfied(response, response_capacity, response_len);
+#endif
         if(command[1] == DFC_ISO7816_INS_SELECT) {
             return handle_iso_select(
                 session, command, command_len, response, response_capacity, response_len);
@@ -3264,6 +3272,7 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
         uint8_t reader_max_inf = dfc_iso_dep_max_inf((uint8_t)(frame[1] >> 4));
         uint8_t card_max_inf = iso_dep_card_max_inf(session->credential);
         session->iso_dep_max_inf = reader_max_inf < card_max_inf ? reader_max_inf : card_max_inf;
+        session->iso_dep_reader_max_inf = reader_max_inf;
         session->expected_pcd_sequence = 0;
         session->picc_sequence = 0;
         clear_transport_storage(session);
@@ -3279,18 +3288,44 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
     if(!validate_pending_response(session)) return DfcVirtualPiccStatusProtocolError;
 
     uint8_t pcb = frame[0];
+    const bool first_block = session->picc_sequence == 0 && session->last_picc_block_len == 1 &&
+                             session->last_picc_block[0] == ACTIVATION_BLOCK(ev1);
     if(dfc_iso_dep_is_pps(pcb)) {
         // Only as the first block after RATS, and only for the speed in use: a session
         // has no way to change it.
-        const bool first_block = session->picc_sequence == 0 &&
-                                 session->last_picc_block_len == 1 &&
-                                 session->last_picc_block[0] == ACTIVATION_BLOCK(ev1);
         if(!first_block || frame_len != 3 || (pcb & 0x0F) != session->iso_dep_cid ||
            frame[1] != DFC_ISO_DEP_PPS0 || frame[2] != 0)
             return DfcVirtualPiccStatusProtocolError;
         if(response_capacity < 1) return DfcVirtualPiccStatusBufferTooSmall;
         response[0] = pcb;
         *response_len = 1;
+        return DfcVirtualPiccStatusOk;
+    }
+    // The recorded request carries no valid parameters, and the card answers it anyway.
+    if(pcb == DFC_ISO_DEP_S_PARAMETERS && first_block &&
+       session->credential->card.generation == DfcGenerationEv3) {
+        static const uint8_t bit_rates[] = {
+            DFC_ISO_DEP_S_PARAMETERS,
+            0xA0,
+            0x0D,
+            0xA2,
+            0x0B,
+            0x80,
+            0x02,
+            0x0F,
+            0x00,
+            0x81,
+            0x02,
+            0x0F,
+            0x00,
+            0x82,
+            0x01,
+            0x00};
+        if(!iso_dep_cid_matches(session, frame, frame_len))
+            return DfcVirtualPiccStatusProtocolError;
+        if(response_capacity < sizeof(bit_rates)) return DfcVirtualPiccStatusBufferTooSmall;
+        memcpy(response, bit_rates, sizeof(bit_rates));
+        *response_len = sizeof(bit_rates);
         return DfcVirtualPiccStatusOk;
     }
     // DESELECT is valid at every ISO-DEP phase, including while the first
@@ -3366,6 +3401,10 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
         if(!tx) return DfcVirtualPiccStatusProtocolError;
         memcpy(retry_response_before, tx->data, sizeof(retry_response_before));
         size_t apdu_response_len = 0;
+        // Measured: only an ISO-chained read outgrows the card's own frame size.
+        const size_t ins_at = inf_len > 1 && inf[0] == DFC_ISO7816_CLA_WRAPPER ? 1 : 0;
+        session->pending_response_reader_frame =
+            inf_len > ins_at && dfc_command_uses_iso_dep_response_chaining(inf[ins_at]);
 #if DFC_ENABLE_SDM
         SdmBoundaryFacts sdm_facts = capture_sdm_boundary_facts(session, inf, inf_len);
 #endif
@@ -3448,8 +3487,8 @@ DfcVirtualPiccStatus dfc_virtual_picc_iso_dep_frame_exchange(
         return status;
     }
 
-    // Measured: S(DESELECT) is answered above; every other S-block, such as a
-    // WTX answer from the reader, is ignored.
+    // Measured: S(DESELECT) and S(PARAMETERS) are answered above; every other
+    // S-block, such as a WTX answer from the reader, is ignored.
 
     return DfcVirtualPiccStatusProtocolError;
 }

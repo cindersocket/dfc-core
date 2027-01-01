@@ -120,9 +120,7 @@ def import_serial():
     try:
         import serial
     except ImportError:
-        found = glob.glob(
-            str(Path.home() / ".ufbt/toolchain/current/lib/python3*/site-packages")
-        )
+        found = glob.glob(str(Path.home() / ".ufbt/toolchain/current/lib/python3*/site-packages"))
         sys.path.extend(found)
         try:
             import serial
@@ -340,7 +338,12 @@ def replay_plan(link: Link, path: Path, report: Report) -> None:
                     report.unchecked += 1
                 elif actual != value:
                     report.failures.append(f"{where}: {path_name} expected {value}")
-            elif path_name in {"activation.uid", "activation.sak", "activation.atqa", "activation.ats"}:
+            elif path_name in {
+                "activation.uid",
+                "activation.sak",
+                "activation.atqa",
+                "activation.ats",
+            }:
                 actual = identity.get(path_name.removeprefix("activation."), "")
                 want = f"{int(value, 0):02X}" if path_name.endswith("sak") else value.upper()
                 if identity and actual != want:
@@ -349,9 +352,12 @@ def replay_plan(link: Link, path: Path, report: Report) -> None:
                 report.unchecked += 1
         else:
             report.failures.append(f"{where}: unknown plan step")
-    if "final" in keys and len(report.failures) == failures:
-        if dump(link) != parse_hex(keys["final"]):
-            report.failures.append(f"{name}: the card differs from the recording at the end")
+    if (
+        "final" in keys
+        and len(report.failures) == failures
+        and dump(link) != parse_hex(keys["final"])
+    ):
+        report.failures.append(f"{name}: the card differs from the recording at the end")
     link.command("random off")
     report.replayed += 1
 
@@ -511,7 +517,9 @@ class MifareCard:
                 self.uid = bytes(self.memory[0 : len(self.uid)])
                 self.fields[0x82] = self.uid
         elif word == "nested":
-            self.fields[0x93] = b"".join(int(seed, 16).to_bytes(2, "big") for seed in arguments.split())
+            self.fields[0x93] = b"".join(
+                int(seed, 16).to_bytes(2, "big") for seed in arguments.split()
+            )
             blocks = len(self.memory) // 16
             sectors = blocks // 4 if blocks <= 128 else 32 + (blocks - 128) // 16
             self.fields[0x93] = self.fields[0x93].ljust(2 * sectors, b"\0")[: 2 * sectors]
@@ -583,7 +591,7 @@ def parity_bit(parity: bytes, index: int) -> int:
 
 
 def odd_parity(value: int) -> int:
-    return 1 ^ bin(value).count("1") & 1
+    return 1 ^ value.bit_count() & 1
 
 
 def request_on_air(frame: Frame) -> tuple[bytes, int, bytes]:
@@ -604,7 +612,10 @@ def request_on_air(frame: Frame) -> tuple[bytes, int, bytes]:
 
 
 def reply_matches(
-    recorded: Frame, request: tuple[bytes, int, bytes], answer: dict[str, str], expected: Frame | None
+    recorded: Frame,
+    request: tuple[bytes, int, bytes],
+    answer: dict[str, str],
+    expected: Frame | None,
 ) -> bool:
     data = bytes.fromhex(answer["rx"])
     bits = int(answer.get("bits", 8 * len(data)))
@@ -631,7 +642,11 @@ def reply_matches(
         # The recorder stores that run as it went: octets and parity in turn.
         return all(
             sent[i]
-            == (expected.data[i // 9] >> (i % 9) & 1 if i % 9 < 8 else parity_bit(expected.parity, i // 9))
+            == (
+                expected.data[i // 9] >> (i % 9) & 1
+                if i % 9 < 8
+                else parity_bit(expected.parity, i // 9)
+            )
             for i in range(len(sent))
         )
     if expected.air_bits() == 4:
@@ -685,7 +700,11 @@ def draws_of(card: MifareCard, frames: list[Frame]) -> dict[int, bytes]:
             continue
         data, bits, _ = request_on_air(frame)
         if not card.classic:
-            if frame.air_bits() == 7 and frame.data[0] in (0x26, 0x52) and card.type in (0x22, 0x23):
+            if (
+                frame.air_bits() == 7
+                and frame.data[0] in (0x26, 0x52)
+                and card.type in (0x22, 0x23)
+            ):
                 draws[index] = random_uid
             if card.type in (0x21, 0x23) and data[:1] == b"\x1a":
                 raise NotReplayable("an Ultralight C or AES login: its challenge needs DES or AES")
@@ -758,9 +777,13 @@ def replay_session(
             )
             return
         if expected is not None:
-            refusal = expected.air_bits() == 4 and answer.get("bits") == "4" and expected.data[0] != 0x0A
+            refusal = (
+                expected.air_bits() == 4 and answer.get("bits") == "4" and expected.data[0] != 0x0A
+            )
             # A genuine Ultralight hears nothing for a while after a refusal.
-            hears_from = expected.start + expected.duration + 18800 if refusal and not card.classic else 0
+            hears_from = (
+                expected.start + expected.duration + 18800 if refusal and not card.classic else 0
+            )
             index += 1
         index += 1
     report.replayed += 1
@@ -794,7 +817,9 @@ def replay_mifare(link: Link, root: Path, sessions: list[str], report: Report) -
                     upload(link, card.encode())
                     running = True
                 wanted.discard(name)
-                odd = {int(i) for i in extra.split(" ")[0].split(",")} if word == "except" else set()
+                odd = (
+                    {int(i) for i in extra.split(" ")[0].split(",")} if word == "except" else set()
+                )
                 before = len(report.failures)
                 try:
                     replay_session(link, card, root, name, odd, report)

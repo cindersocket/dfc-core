@@ -431,6 +431,15 @@ static void check_non_data_declared_size_is_canonical(void) {
     CHECK(round_trip.declared_size == DFC_TRANSACTION_MAC_FILE_LENGTH);
     CHECK(round_trip.transaction_counter == 7);
 #endif
+
+#if DFC_ENABLE_SDM
+    // Created for SDM, but its settings have not been given yet.
+    DfcFfiFile for_sdm = plain_file(0, DFC_EV1_MAX_FILE_NUMBER - 2);
+    for_sdm.comm_settings = DFC_SDM_ENABLED_MASK;
+    CHECK(dfc_ffi_credential_add_file(credential, &for_sdm, &index) == DFC_FFI_OK);
+    CHECK(dfc_ffi_credential_get_file(credential, index, &round_trip) == DFC_FFI_OK);
+    CHECK(round_trip.comm_settings == DFC_SDM_ENABLED_MASK && !round_trip.sdm_enabled);
+#endif
     dfc_ffi_credential_free(credential);
 }
 

@@ -67,8 +67,11 @@ static void set_sdm_field(DfcFile* file, size_t field, uint32_t value) {
 
 static bool require_create_delete_access(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
     uint8_t settings = dfc_emulator_command_current_key_settings_1(emulator);
-    if((settings & DFC_KS1_FREE_CREATE_DELETE) != 0 ||
-       dfc_emulator_command_is_authenticated_as_master(emulator)) {
+    const bool master =
+        emulator->in_second_application ?
+            dfc_emulator_is_authenticated_with_key(emulator, DFC_FILE_SECOND_APPLICATION_MASK) :
+            dfc_emulator_command_is_authenticated_as_master(emulator);
+    if((settings & DFC_KS1_FREE_CREATE_DELETE) != 0 || master) {
         return true;
     }
 
@@ -127,7 +130,8 @@ void dfc_emulator_command_select_application(
                         dfc_credential_application_index(emulator->credential, secondary)) :
                     NULL;
     if(primary_transaction_mac && secondary_transaction_mac) {
-        reject_application_selection(emulator, tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        // hardware_physical_ev3_8k_pm3_tmac_dual_both_plain.vec
+        reject_application_selection(emulator, tx_buffer, DFC_STATUS_PERMISSION_DENIED);
         return;
     }
     if((primary_transaction_mac &&
@@ -212,6 +216,7 @@ static size_t card_nonvolatile_capacity_bytes(const DfcCard* card) {
 #define MEMORY_BLOCK                 32u
 #define EV1_APPLICATIONS_PER_BLOCK   4u
 #define FILES_PER_BLOCK              2u
+#define TRANSACTION_MAC_FILE_BLOCKS  3u
 #define EV1_APPLICATION_HEADER_BYTES 48u
 #define EV2_KEY_SET_HEADER_BYTES     20u
 #define EV2_KEY_HEADER_BYTES         4u
@@ -240,6 +245,16 @@ static size_t block_application_bytes(uint8_t generation, const DfcApplication* 
                        EV2_KEY_SET_HEADER_BYTES + EV2_KEY_HEADER_BYTES * keys, MEMORY_BLOCK));
 }
 
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+// A delegated application pays for its place and its slot out of its own quota
+// (hardware_physical_ev3_8k_pm3_delegated_keysets.vec and _delegated_sdm.vec).
+uint16_t dfc_emulator_command_delegated_application_overhead_blocks(const DfcApplication* app) {
+    return (uint16_t)(DFC_APPLICATION_GENERAL_OVERHEAD_BLOCKS +
+                      DFC_DELEGATED_APPLICATION_OVERHEAD_BLOCKS +
+                      block_application_bytes(DfcGenerationEv3, app) / MEMORY_BLOCK);
+}
+#endif
+
 static size_t block_file_bytes(const DfcFile* file) {
     uint32_t size = 0;
     switch(file->type) {
@@ -253,6 +268,9 @@ static size_t block_file_bytes(const DfcFile* file) {
         return MEMORY_BLOCK +
                round_up_card_block(
                    (size_t)file->state.record.size * file->state.record.max_records, MEMORY_BLOCK);
+    case DFC_FILE_TYPE_TRANSACTION_MAC:
+        // hardware_physical_ev3_8k_pm3_delegated_transaction.vec
+        return TRANSACTION_MAC_FILE_BLOCKS * MEMORY_BLOCK;
     default:
         return MEMORY_BLOCK;
     }
@@ -367,7 +385,9 @@ static void charge_new_file(DfcEmulator* emulator, size_t app_index, size_t byte
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     DfcApplication* app = &emulator->credential->apps[app_index];
     if(app->delegated) {
-        app->delegated_free_blocks = (uint16_t)(app->delegated_free_blocks - bytes / MEMORY_BLOCK);
+        const size_t blocks = bytes / MEMORY_BLOCK;
+        app->delegated_free_blocks -=
+            (uint16_t)(blocks < app->delegated_free_blocks ? blocks : app->delegated_free_blocks);
         return;
     }
 #else
@@ -545,8 +565,7 @@ void dfc_emulator_command_format_picc(
         // the snapshot. Formatting can then compact storage safely.
         (void)dfc_emulator_abort_transaction(emulator);
         format_selected_application(emulator);
-        uint16_t overhead = dfc_emulator_command_delegated_application_overhead_blocks(
-            (uint8_t)app->num_keys, app->key_len);
+        const uint16_t overhead = dfc_emulator_command_delegated_application_overhead_blocks(app);
         app->file_slots = 0;
         app->delegated_free_blocks =
             app->delegated_quota_limit >= overhead ? app->delegated_quota_limit - overhead : 0;
@@ -854,6 +873,8 @@ static bool sdm_options_contradict(uint8_t options, uint16_t access_rights) {
         (uint8_t)((access_rights >> DFC_SDM_FILE_READ_SHIFT) & DFC_SDM_ACCESS_MASK);
     const uint8_t mirrors = DFC_SDM_UID_MIRROR_MASK | DFC_SDM_COUNTER_MIRROR_MASK;
     if((options & mirrors) == 0 && meta_read != DFC_SDM_DENIED_ACCESS) return true;
+    // hardware_physical_ev3_8k_file_settings_original_session.vec
+    if((options & DFC_SDM_UID_MIRROR_MASK) != 0 && meta_read == DFC_SDM_DENIED_ACCESS) return true;
     return (options & DFC_SDM_ENCRYPTED_FILE_MASK) != 0 && file_read == DFC_SDM_DENIED_ACCESS;
 }
 #endif
@@ -896,6 +917,15 @@ static size_t file_settings_length(
     return length;
 }
 
+static bool ev2_session_open(const DfcEmulator* emulator) {
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    return emulator->ev2_session_active;
+#else
+    DFC_UNUSED(emulator);
+    return false;
+#endif
+}
+
 static void apply_change_file_settings(
     DfcEmulator* emulator,
     DfcFile* file,
@@ -926,14 +956,17 @@ static void apply_change_file_settings(
 #if DFC_ENABLE_SDM
     if(emulator->credential->card.generation == DfcGenerationEv3 &&
        (body[0] & DFC_SDM_ENABLED_MASK) != 0 && !has_additional_rights) {
-        const uint8_t* sdm = body + settings_offset;
-        const bool has_options = body_len >= settings_offset + DFC_SDM_BASE_SETTINGS_LENGTH;
+        const size_t options_at =
+            settings_offset +
+            ((body[0] & DFC_FILE_OPTION_COUNTER_LIMIT) != 0 ? sizeof(uint32_t) : 0);
+        const uint8_t* sdm = body + options_at;
+        const bool has_options = body_len >= options_at + DFC_SDM_BASE_SETTINGS_LENGTH;
         const uint8_t meta_read = has_options ? sdm[DFC_SDM_ACCESS_RIGHTS_OFFSET + 1] >> 4 : 0;
         // Too short is said first, a contradiction next and octets left over last, but for
         // PICC data under a key that does not exist only the length counts.
         // Unknown bits beside the SDM bit come before the length only where no options follow
         // (hardware_physical_ev3_8k_file_settings.vec has the other order).
-        if((!has_options && (body[0] & 0x1Cu) != 0) ||
+        if((body_len < settings_offset + DFC_SDM_BASE_SETTINGS_LENGTH && (body[0] & 0x1Cu) != 0) ||
            (has_options && body_len >= expected_len &&
             (meta_read >= DFC_SDM_FREE_ACCESS || meta_read < key_count) &&
             sdm_options_contradict(
@@ -945,6 +978,13 @@ static void apply_change_file_settings(
         }
     }
 #endif
+    // Settings anyone may change are plain in an EV2 session too. Enciphered ones the card
+    // takes for bad settings (hardware_physical_ev3_8k_pcsc_sdm_encrypted.vec).
+    if(body_len != expected_len && dfc_emulator_file_access_is_free(file, DfcFileAccessChange) &&
+       ev2_session_open(emulator)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return;
+    }
     if(body_len != expected_len) {
         // Only a list of additional rights that runs past the end is called a parameter error.
         dfc_bytebuf_append_byte(
@@ -1036,7 +1076,8 @@ static void apply_change_file_settings(
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
         }
-        if((sdm_options & DFC_SDM_ASCII_ENCODING_MASK) == 0 || (sdm_options & 0x0Eu) != 0) {
+        if((sdm_options & DFC_SDM_ASCII_ENCODING_MASK) == 0 ||
+           (sdm_options & DFC_SDM_UNKNOWN_OPTIONS_MASK) != 0) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
         }
@@ -1117,6 +1158,9 @@ static void apply_change_file_settings(
         for(size_t i = 0; i < DfcSdmFieldCount; i++)
             if((sdm_fields & (1u << i)) != 0) set_sdm_field(file, i, sdm_values[i]);
         dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
+        // The settings take a block of their own
+        // (hardware_physical_ev3_8k_pm3_delegated_sdm.vec).
+        if(!had_sdm) charge_new_file(emulator, file->app_index, MEMORY_BLOCK);
         dfc_emulator_retire_sdm_read_cache(emulator);
     } else if(had_sdm) {
         dfc_emulator_retire_sdm_read_cache(emulator);
@@ -1165,11 +1209,7 @@ void dfc_emulator_command_change_file_settings(
     size_t body_len = apdu_len - 2;
     size_t clear_len = 0;
     size_t scratch_len = 0;
-    bool ev2_active = false;
-#if DFC_ENABLE_EV2_SECURE_MESSAGING
-    ev2_active = emulator->ev2_session_active;
-#endif
-    if(dfc_emulator_native_authentication_active(emulator) && !ev2_active) {
+    if(dfc_emulator_native_authentication_active(emulator) && !ev2_session_open(emulator)) {
         // Free access stays plain; key-gated settings use the secure-write Full path.
         uint8_t protection = dfc_emulator_file_access_is_free(file, DfcFileAccessChange) ?
                                  DFC_COMM_PLAIN :
@@ -1619,8 +1659,11 @@ void dfc_emulator_command_delete_application(
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     delegated_login = credential->picc_has_dam_keys && emulator->ev2_session_active &&
                       emulator->ev2_authenticated_key_no == DFC_DAM_AUTH_KEY_NUMBER;
-    // Only that login sends a second MAC.
-    if(emulator->ev2_session_active && !delegated_login && apdu_len != 4) {
+    // Only that login sends a second MAC, and it has to
+    // (hardware_physical_ev3_8k_ev2_delegated_original_session.vec).
+    const size_t second_mac = delegated_login ? DFC_WIRE_MAC_LENGTH : 0;
+    if(emulator->ev2_session_active && apdu_len != 4 + second_mac &&
+       credential->card.generation != DfcGenerationEv2) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
@@ -1650,19 +1693,24 @@ void dfc_emulator_command_delete_application(
     }
 
     size_t app_index = dfc_credential_application_index(credential, app);
-    bool deleting_selected_app = emulator->selected_application ==
-                                     DfcEmulatorSelectedApplicationApp &&
-                                 emulator->selected_app_index == app_index;
+    const bool app_selected = emulator->selected_application == DfcEmulatorSelectedApplicationApp;
+    const bool deletes_second = app_selected && emulator->selected_secondary_application &&
+                                emulator->selected_secondary_app_index == app_index;
+    const bool deleting_selected_app = deletes_second ||
+                                       (app_selected && emulator->selected_app_index == app_index);
     bool authorized = false;
     if(emulator->selected_application == DfcEmulatorSelectedApplicationPicc) {
         // PICCMasterKey authentication always suffices.
         authorized = dfc_emulator_command_is_authenticated_as_master(emulator);
-    } else if(
-        emulator->selected_application == DfcEmulatorSelectedApplicationApp &&
-        emulator->selected_app_index == app_index) {
+    } else if(deleting_selected_app) {
         // AppMasterKey may delete the selected app when PICC policy allows it
-        // or the application was created with its own delete permission.
-        bool app_master = dfc_emulator_command_is_authenticated_as_master(emulator);
+        // or the application was created with its own delete permission. The second of two
+        // goes by its own master key
+        // (hardware_physical_ev3_8k_ev2_two_applications_original_session.vec).
+        bool app_master = deletes_second ?
+                              dfc_emulator_is_authenticated_with_key(
+                                  emulator, DFC_FILE_SECOND_APPLICATION_MASK) :
+                              dfc_emulator_command_is_authenticated_as_master(emulator);
         bool picc_allows_app_master =
             (credential->picc_key_settings_1 & DFC_KS1_FREE_CREATE_DELETE) != 0;
         authorized = app_master && (picc_allows_app_master || app->delete_with_app_master);
@@ -1725,11 +1773,10 @@ void dfc_emulator_command_delete_application(
             emulator, DFC_CMD_DELETE_APPLICATION, tx_buffer);
     }
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
-    if(!deleting_selected_app && emulator->ev2_session_active)
-        emulator->ev2_select_picc_after_response = true;
-    else
+    // An EV2 session goes on (hardware_physical_ev3_8k_ev2_picc_level_original_session.vec).
+    if(!deleting_selected_app && emulator->ev2_session_active) return;
 #endif
-        dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationPicc, 0);
+    dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationPicc, 0);
 }
 
 static bool
@@ -1750,7 +1797,7 @@ static bool new_file_number_is_available(
     DfcByteBuf* tx_buffer) {
     DfcCredential* credential = emulator->credential;
     if(file_number > DFC_EV1_MAX_FILE_NUMBER) {
-        // The top bit names a second application, in which nothing can be created here.
+        // The top bit names a second application, and none is selected here.
         const bool second = credential->card.generation != DfcGenerationEv1 &&
                             (file_number & 0x7Fu) <= DFC_EV1_MAX_FILE_NUMBER;
         dfc_bytebuf_append_byte(
@@ -1862,7 +1909,10 @@ static uint8_t new_file_settings_status(
     if(generation != DfcGenerationEv3 ||
        (flags & (uint8_t)~(DFC_SDM_ENABLED_MASK | DFC_FILE_OPTION_COUNTER_LIMIT)) != 0)
         return DFC_STATUS_PARAMETER_ERROR;
-    if((flags & DFC_FILE_OPTION_COUNTER_LIMIT) != 0) return DFC_STATUS_PERMISSION_DENIED;
+    const bool record_file = file_type == DFC_FILE_TYPE_LINEAR_RECORD ||
+                             file_type == DFC_FILE_TYPE_CYCLIC_RECORD;
+    if((flags & DFC_FILE_OPTION_COUNTER_LIMIT) != 0 && !record_file)
+        return DFC_STATUS_PERMISSION_DENIED;
     if(file_type != DFC_FILE_TYPE_STANDARD_DATA) return DFC_STATUS_PARAMETER_ERROR;
     if(!has_iso_file_id) return DFC_STATUS_PERMISSION_DENIED;
 #if DFC_ENABLE_SDM
@@ -2176,8 +2226,8 @@ void dfc_emulator_command_create_transaction_mac_file(
     DfcByteBuf* tx_buffer) {
     if(!require_create_delete_access(emulator, tx_buffer)) return;
 
-    const size_t command_length = 1 + 5 + DFC_AES_KEY_LENGTH + 1;
-    uint8_t clear_command[1 + 5 + DFC_AES_KEY_LENGTH + 1];
+    const size_t command_length = DFC_CREATE_TRANSACTION_MAC_FILE_LENGTH;
+    uint8_t clear_command[DFC_CREATE_TRANSACTION_MAC_FILE_LENGTH];
     uint8_t clear_body[2 * DFC_AES_KEY_LENGTH];
     size_t clear_body_wipe = 0;
     if(dfc_emulator_native_authentication_active(emulator)) {

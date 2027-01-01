@@ -325,7 +325,61 @@ static MunitResult test_upgrade(const MunitParameter params[], void* data) {
     return MUNIT_OK;
 }
 
+// GetVersion ends with what the card's file says, in either encoding.
+static MunitResult test_production_data(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const uint8_t production[DFC_PRODUCTION_DATA_LENGTH] = {
+        0xCF, 0x8B, 0x99, 0x65, 0x40, 0x11, 0x23};
+    static DfcCredential card, loaded;
+    static uint8_t encoded[8192];
+    FILE* file = fopen("../examples/credentials/v8-minimal.dfcb", "rb");
+    munit_assert_not_null(file);
+    size_t length = fread(encoded, 1, sizeof(encoded), file);
+    fclose(file);
+    munit_assert_int(dfc_credential_load(&card, encoded, length, NULL), ==, DfcTextOk);
+    munit_assert_false(card.card.has_production_data);
+    card.card.has_production_data = true;
+    memcpy(card.card.production_data, production, sizeof(production));
+
+    for(int text = 0; text <= 1; text++) {
+        if(text)
+            munit_assert_int(
+                dfc_text_write(&card, (char*)encoded, sizeof(encoded), &length), ==, DfcTextOk);
+        else
+            munit_assert_int(
+                dfc_der_encode(&card, encoded, sizeof(encoded), &length), ==, DfcDerOk);
+        munit_assert_int(dfc_credential_load(&loaded, encoded, length, NULL), ==, DfcTextOk);
+        munit_assert_true(loaded.card.has_production_data);
+
+        DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&loaded);
+        munit_assert_not_null(session);
+        DfcVirtualPiccActivation activation;
+        munit_assert_int(
+            dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+        static const uint8_t frames[] = {DFC_CMD_GET_VERSION, 0xAF, 0xAF};
+        uint8_t response[64];
+        size_t response_len = 0;
+        for(size_t i = 0; i < sizeof(frames); i++)
+            munit_assert_int(
+                dfc_virtual_picc_iso_dep_exchange(
+                    session,
+                    ((const uint8_t[]){0x90, frames[i], 0, 0, 0}),
+                    5,
+                    response,
+                    sizeof(response),
+                    &response_len),
+                ==,
+                DfcVirtualPiccStatusOk);
+        munit_assert_size(response_len, ==, 7 + sizeof(production) + 2);
+        munit_assert_memory_equal(sizeof(production), response + 7, production);
+        dfc_virtual_picc_session_free(session);
+    }
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/production-data", test_production_data, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/upgrade", test_upgrade, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/minimal", test_minimal, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/auth-commands", test_auth_commands, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

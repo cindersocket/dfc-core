@@ -45,15 +45,14 @@ void dfc_emulator_command_write_record(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
-    DfcFile* file = record_file_for(emulator, apdu[1], DfcFileAccessWrite, tx_buffer);
-    if(!file) return;
-
     uint32_t offset = read_uint24_le(apdu + 2);
     uint32_t write_len = read_uint24_le(apdu + 5);
     if(write_len == 0) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
     }
+    DfcFile* file = record_file_for(emulator, apdu[1], DfcFileAccessWrite, tx_buffer);
+    if(!file) return;
     uint8_t comm = dfc_emulator_file_effective_comm_settings(
         emulator, file, DfcFileAccessWrite, file->comm_settings);
     const uint8_t* record_data = NULL;
@@ -177,13 +176,17 @@ void dfc_emulator_command_update_record(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
-    DfcFile* file = record_file_for(emulator, apdu[1], DfcFileAccessReadWrite, tx_buffer);
-    if(!file) return;
     uint32_t record_number = read_uint24_le(apdu + 2);
     uint32_t offset = read_uint24_le(apdu + 5);
     uint32_t write_length = read_uint24_le(apdu + 8);
+    if(write_length == 0) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+        return;
+    }
+    DfcFile* file = record_file_for(emulator, apdu[1], DfcFileAccessReadWrite, tx_buffer);
+    if(!file) return;
     if(record_number >= file->state.record.count || offset >= file->state.record.size ||
-       write_length == 0 || offset + write_length > file->state.record.size) {
+       offset + write_length > file->state.record.size) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_BOUNDARY_ERROR);
         return;
     }

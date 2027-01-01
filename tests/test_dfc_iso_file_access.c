@@ -159,7 +159,7 @@ static MunitResult
 }
 
 static MunitResult
-    test_transaction_mac_blocks_standard_iso_selection(const MunitParameter params[], void* data) {
+    test_transaction_mac_allows_standard_iso_selection(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     DfcCredential credential;
@@ -167,25 +167,19 @@ static MunitResult
     DfcFile* target = &credential.files[0];
     add_transaction_mac_file(&credential, target->app_index);
     const DfcApplication* app = &credential.apps[target->app_index];
-    DfcEmulatorSelectedApplication selection_before = session->emulator->selected_application;
-    size_t selected_app_before = session->emulator->selected_app_index;
-    bool file_selected_before = session->iso_file_selected;
-    size_t selected_file_before = session->iso_file_index;
     uint8_t select_app[5 + sizeof(app->iso_aid)] = {
         0, DFC_ISO7816_INS_SELECT, DFC_ISO7816_SELECT_BY_DF_NAME, 0, app->iso_aid_len};
     memcpy(select_app + 5, app->iso_aid, app->iso_aid_len);
     uint8_t response[8];
     size_t response_len;
 
+    // hardware_physical_ev3_8k_pm3_iso_tmac.vec: only the files' data is out of reach.
     exchange(session, select_app, 5 + app->iso_aid_len, response, sizeof(response), &response_len);
-    assert_conditions_not_satisfied(response, response_len);
-    munit_assert_int(session->emulator->selected_application, ==, selection_before);
-    munit_assert_size(session->emulator->selected_app_index, ==, selected_app_before);
-    munit_assert_true(session->iso_file_selected == file_selected_before);
-    munit_assert_size(session->iso_file_index, ==, selected_file_before);
+    munit_assert_memory_equal(2, response + response_len - 2, ((uint8_t[]){0x90, 0x00}));
+    munit_assert_int(
+        session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationApp);
+    munit_assert_size(session->emulator->selected_app_index, ==, target->app_index);
 
-    session->emulator->selected_application = DfcEmulatorSelectedApplicationApp;
-    session->emulator->selected_app_index = target->app_index;
     const uint8_t select_file[] = {
         0,
         DFC_ISO7816_INS_SELECT,
@@ -195,12 +189,8 @@ static MunitResult
         (uint8_t)(target->iso_file_id >> 8),
         (uint8_t)target->iso_file_id};
     exchange(session, select_file, sizeof(select_file), response, sizeof(response), &response_len);
-    assert_conditions_not_satisfied(response, response_len);
-    munit_assert_int(
-        session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationApp);
-    munit_assert_size(session->emulator->selected_app_index, ==, target->app_index);
-    munit_assert_true(session->iso_file_selected == file_selected_before);
-    munit_assert_size(session->iso_file_index, ==, selected_file_before);
+    munit_assert_memory_equal(2, response + response_len - 2, ((uint8_t[]){0x90, 0x00}));
+    munit_assert_true(session->iso_file_selected);
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
@@ -584,7 +574,9 @@ static MunitResult
         session->emulator, file, RecordTransactionUpdate, 0);
     exchange(
         session, append_cyclic, sizeof(append_cyclic), response, sizeof(response), &response_len);
-    assert_conditions_not_satisfied(response, response_len);
+    // Refused, and the update is taken back (hardware_physical_ev3_8k_pm3_iso_ordinary.vec).
+    assert_security_status(response, response_len);
+    munit_assert_false(file->transaction_pending);
 #endif
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
@@ -1620,8 +1612,8 @@ static MunitTest tests[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
-    {"/transaction-mac-blocks-selection",
-     test_transaction_mac_blocks_standard_iso_selection,
+    {"/transaction-mac-allows-selection",
+     test_transaction_mac_allows_standard_iso_selection,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

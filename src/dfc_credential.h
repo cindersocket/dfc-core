@@ -296,6 +296,9 @@ typedef struct {
     bool has_software_version;
     uint8_t hardware_version[7];
     uint8_t software_version[7];
+    // What ends the last frame of GetVersion: the batch and the week and year of production.
+    bool has_production_data;
+    uint8_t production_data[DFC_PRODUCTION_DATA_LENGTH];
 } DfcCard;
 
 typedef struct {

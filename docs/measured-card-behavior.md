@@ -225,6 +225,34 @@ them that show something the 2K, whose card key was frozen, could not.
   never gets as far as a command again. The emulator does not copy that: it keeps
   working whatever ATS is stored. Never send one to a real card.
 
+- **Login with the card's originality keys:** keys 1 to 4 at card level start any AES login
+  and refuse every answer (`hardware_physical_ev3_4k_originality-*.vec`). Keys 18 and 19 are
+  refused at once, and GetKeyVersion does not tell their version.
+- **EV2 login:** LenCap has to count all that follows. After a failed NonFirst login the
+  reader may try again without a First. Deleting an application at card level keeps the
+  session.
+- **Two selected applications:** a file number with the top bit set means the second one,
+  also in CreateFile, DeleteFile and GetKeyVersion, and its own master key decides. Both
+  may not have a Transaction MAC file (`..._ev2_two_applications_original_session.vec`).
+- **Order of checks at card level:** a write beyond all the memory of the card is `BE`, and
+  a file number above 1F `9E`, before the missing application is `9D`
+  (`..._iso_commands_original_session.vec`).
+- **SDM settings:** too short comes before a contradiction, and that before octets left
+  over (`..._file_settings*.vec`).
+- **ISO commands beside a Transaction MAC file:** selecting works; reading and writing do
+  not.
+
+## Known differences
+
+`tests/vectors/desfire/replay-notes.txt` lists every recorded line that the emulated card
+answers otherwise, with the reason. Those that belong to the card itself:
+
+- An EV1 lists a new application, and an EV2 a new file, in the place of the one deleted
+  last. The emulated card lists it at the end.
+- The emulated card stays at 106 kbit/s. It ignores a request for another speed, although
+  a genuine card's ATS offers more.
+- It is never slow, so it asks for no more time.
+
 ## Rules that are not measured
 
 These follow how DESFire access rights are meant to work, not a capture, and the
@@ -233,7 +261,6 @@ code and tests say so. A capture that disagrees replaces them.
 - **File creation refuses access rights that name a missing key.** Creating a
   standard, backup, record or value file whose rights name a key the application
   does not have is a parameter error, as ChangeFileSettings already does.
-- **Cyclic record numbering** (see READ RECORD above).
 - **Cyclic record numbering** (see READ RECORD above).
 - **ISO UPDATE BINARY publishes the application's open transaction.** This
   predates this change and a synthetic vector asserts it. The measured ISO APPEND

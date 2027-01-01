@@ -263,11 +263,13 @@ static void assert_emulator_ev2_retired(const DfcEmulator* emulator) {
     munit_assert_uint8(emulator->ev2_authenticated_key_no, ==, 0);
     munit_assert_uint16(emulator->ev2_command_counter, ==, 0);
     munit_assert_memory_equal(
-        sizeof(emulator->ev2_transaction_identifier), emulator->ev2_transaction_identifier, zero);
-    munit_assert_memory_equal(
         sizeof(emulator->ev2_session_encryption_key), emulator->ev2_session_encryption_key, zero);
     munit_assert_memory_equal(
         sizeof(emulator->ev2_session_mac_key), emulator->ev2_session_mac_key, zero);
+    // After a failed NonFirst login the next one goes on with the rest.
+    if(emulator->ev2_non_first_failed) return;
+    munit_assert_memory_equal(
+        sizeof(emulator->ev2_transaction_identifier), emulator->ev2_transaction_identifier, zero);
     munit_assert_memory_equal(
         sizeof(emulator->ev2_card_capabilities), emulator->ev2_card_capabilities, zero);
     munit_assert_memory_equal(
@@ -956,7 +958,7 @@ static MunitResult test_retirement_wipes_shared_pending_authentication_storage(
     memset(&emulator.pending_authentication, 0xA5, sizeof(emulator.pending_authentication));
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     emulator.ev2_retire_after_response = true;
-    emulator.ev2_select_picc_after_response = true;
+    emulator.ev2_non_first_failed = true;
 #endif
     dfc_emulator_retire_authentication(&emulator);
 
@@ -966,7 +968,7 @@ static MunitResult test_retirement_wipes_shared_pending_authentication_storage(
         &(DfcPendingAuthenticationStorage){0});
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     munit_assert_false(emulator.ev2_retire_after_response);
-    munit_assert_false(emulator.ev2_select_picc_after_response);
+    munit_assert_false(emulator.ev2_non_first_failed);
 #endif
     return MUNIT_OK;
 }

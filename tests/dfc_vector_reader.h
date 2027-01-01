@@ -41,4 +41,15 @@ bool vector_reader_reply(
     size_t length,
     const char** reason);
 
+// The random that the recorded reply implies although the vector does not inject it, for
+// the case that the emulated card asks for one now. Call with every exchange before the
+// card has it. Returns the number of octets written, at most DFC_EV2_RANDOM_LENGTH.
+size_t vector_reader_implied_random(
+    DfcEmulator* emulator,
+    const uint8_t* command,
+    size_t command_length,
+    const uint8_t* reply,
+    size_t reply_length,
+    uint8_t* random);
+
 VectorReaderTotals vector_reader_totals(void);

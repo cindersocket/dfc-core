@@ -44,6 +44,7 @@
 #define CARD_SOFTWARE_VERSION            P(6)
 #define CARD_NONVOLATILE_HIGH_WATER      P(7)
 #define CARD_EV2_NONFIRST_RESETS_COUNTER P(8)
+#define CARD_PRODUCTION_DATA             P(9)
 
 // Picc
 #define PICC_KS1              P(0)
@@ -391,6 +392,9 @@ static void body_card(DfcTlvWriter* w, const void* p) {
         dfc_tlv_put_int(w, CARD_NONVOLATILE_HIGH_WATER, c->card.nonvolatile_memory_high_water);
     if(c->card.ev2_nonfirst_resets_command_counter)
         dfc_tlv_put_bool(w, CARD_EV2_NONFIRST_RESETS_COUNTER, true);
+    if(c->card.has_production_data)
+        dfc_tlv_put(
+            w, CARD_PRODUCTION_DATA, c->card.production_data, sizeof(c->card.production_data));
 }
 
 #if DFC_ENABLE_PROXIMITY_CHECK
@@ -1368,7 +1372,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         CARD_SIGNATURE,
         CARD_HARDWARE_VERSION,
         CARD_SOFTWARE_VERSION};
-    static const uint8_t caorder_v7[] = {
+    static const uint8_t caorder_v8[] = {
         CARD_GENERATION,
         CARD_STORAGE,
         CARD_UID,
@@ -1377,16 +1381,18 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         CARD_HARDWARE_VERSION,
         CARD_SOFTWARE_VERSION,
         CARD_NONVOLATILE_HIGH_WATER,
-        CARD_EV2_NONFIRST_RESETS_COUNTER};
+        CARD_EV2_NONFIRST_RESETS_COUNTER,
+        CARD_PRODUCTION_DATA};
     const uint8_t* card = dfc_tlv_find(&cf, CRED_CARD);
     DfcTlvFields caf;
     const uint8_t* caorder = version == DFC_MIN_READ_FORMAT_VERSION ? caorder_v4 :
                              version < 7                            ? caorder_v5 :
-                                                                      caorder_v7;
+                                                                      caorder_v8;
     size_t caorder_len = version == DFC_MIN_READ_FORMAT_VERSION ?
                              DFC_TLV_ORDER_LENGTH(caorder_v4) :
                          version < 7 ? DFC_TLV_ORDER_LENGTH(caorder_v5) :
-                                       DFC_TLV_ORDER_LENGTH(caorder_v7);
+                         version < 8 ? DFC_TLV_ORDER_LENGTH(caorder_v8) - 1 :
+                                       DFC_TLV_ORDER_LENGTH(caorder_v8);
     if(!card || !dfc_tlv_fields(dfc_tlv_body(card), caorder, caorder_len, &caf))
         return DfcDerMalformed;
     uint64_t generation, storage, provenance;
@@ -1437,6 +1443,15 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
                credential->card.software_version))
             return DfcDerMalformed;
         credential->card.has_software_version = true;
+    }
+    const uint8_t* production_data = dfc_tlv_find(&caf, CARD_PRODUCTION_DATA);
+    if(production_data) {
+        if(!dfc_tlv_get_octets(
+               production_data,
+               sizeof(credential->card.production_data),
+               credential->card.production_data))
+            return DfcDerMalformed;
+        credential->card.has_production_data = true;
     }
     const uint8_t* signature = dfc_tlv_find(&caf, CARD_SIGNATURE);
     if(signature) {

@@ -127,6 +127,19 @@ void dfc_emulator_command_get_key_version(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
+#if DFC_ENABLE_KEY_SETS
+    // The second of two selected applications
+    // (hardware_physical_ev3_8k_ev2_two_applications_original_session.vec).
+    if(emulator->selected_secondary_application &&
+       (key_no & DFC_KEY_SET_SECOND_APPLICATION_MASK) != 0) {
+        const DfcApplication* second = dfc_emulator_authentication_app(emulator, key_no);
+        key_no &= DFC_KEY_NUMBER_MASK;
+        const bool there = second && key_no < second->num_keys;
+        dfc_bytebuf_append_byte(tx_buffer, there ? DFC_STATUS_OK : DFC_STATUS_NO_SUCH_KEY);
+        if(there) dfc_bytebuf_append_byte(tx_buffer, second->key_versions[key_no]);
+        return;
+    }
+#endif
 #if DFC_ENABLE_SPECIAL_KEY_STATUS
     if(dfc_emulator_command_picc_disabled_special_key(emulator, key_no, false)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
@@ -142,6 +155,12 @@ void dfc_emulator_command_get_key_version(
         return;
     }
 #endif
+    // Two keys an EV3 has and never tells about, like its login with them.
+    if(!emulator_current_app(emulator) && (key_no == 0x18 || key_no == 0x19) &&
+       emulator->credential->card.generation == DfcGenerationEv3) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+        return;
+    }
     // PICC-level originality keys 1 through 4 report a fixed version of 0x00
     // even though they are not changeable.
     if(!emulator_current_app(emulator) && key_no >= 0x01 && key_no <= 0x04) {
@@ -1150,6 +1169,13 @@ void dfc_emulator_command_roll_key_set(
     size_t buffer_len,
     DfcByteBuf* tx_buffer) {
     if(!key_set_command_opens(emulator, buffer, buffer_len, 2, tx_buffer)) return;
+    // This one asks for a login before it looks at the key sets
+    // (hardware_physical_ev3_8k_native_framing_original_session.vec).
+    if(emulator->selected_application == DfcEmulatorSelectedApplicationApp &&
+       !dfc_emulator_command_secure_session_open(emulator)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+        return;
+    }
     DfcApplication* app = key_set_target_application(emulator, buffer[1], tx_buffer);
     if(!app) return;
     uint8_t roll_key = app->key_set_settings & DFC_KEY_SET_NUMBER_MASK;
@@ -1584,14 +1610,14 @@ void dfc_emulator_command_set_configuration(
             return;
         }
         DfcApplication* app = dfc_emulator_current_app(emulator);
-        if(!app || (configuration & DFC_CONFIGURATION_APPLICATION_RESERVED_MASK) != 0) {
-            dfc_bytebuf_append_byte(
-                tx_buffer, app ? DFC_STATUS_PARAMETER_ERROR : DFC_STATUS_PERMISSION_DENIED);
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+        // Whatever is asked for (hardware_physical_ev3_8k_pm3_config_scope_aes.vec).
+        if(!app || !app->delegated) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
             return;
         }
-#if DFC_ENABLE_DELEGATED_APPLICATIONS
-        if(!app->delegated) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+        if((configuration & DFC_CONFIGURATION_APPLICATION_RESERVED_MASK) != 0) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
             return;
         }
         if((configuration & DFC_CONFIGURATION_DISABLE_FORMAT) != 0) {
@@ -1600,6 +1626,7 @@ void dfc_emulator_command_set_configuration(
         }
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
 #else
+        DFC_UNUSED(app);
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
 #endif
         return;
@@ -1826,18 +1853,20 @@ void dfc_emulator_command_set_configuration(
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
     }
-    if(buffer_len != DFC_SET_CONFIGURATION_CAPABILITY_COMMAND_LENGTH) {
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
-        return;
-    }
     if(!emulator->ev2_session_active ||
        emulator->ev2_authenticated_key_no != DFC_MASTER_KEY_NUMBER) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
         return;
     }
+    // At the card level the length does not matter
+    // (hardware_physical_ev3_8k_activation_options.vec).
     DfcApplication* app = dfc_emulator_current_app(emulator);
     if(!app) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+        return;
+    }
+    if(buffer_len != DFC_SET_CONFIGURATION_CAPABILITY_COMMAND_LENGTH) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return;
     }
     if(!app->has_capability_data) {

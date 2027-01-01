@@ -3403,6 +3403,49 @@ static MunitResult test_native_framing(const MunitParameter params[], void* data
     return MUNIT_OK;
 }
 
+// Genuine cards answer a native proximity round with the round octets alone.
+static MunitResult test_native_proximity_round(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const struct {
+        uint8_t requested;
+        uint8_t reply[2];
+        size_t reply_length;
+        DfcReaderStatus expected;
+    } cases[] = {
+        {2, {0x75, 0x5E}, 2, DfcReaderOk},
+        {2, {DFC_STATUS_SPECIAL_SUCCESS, 0x5E}, 2, DfcReaderOk},
+        {1, {0x0C}, 1, DfcReaderOk},
+        {2, {DFC_STATUS_LENGTH_ERROR}, 1, DfcReaderCardError},
+    };
+    for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        DfcReaderSession session;
+        dfc_reader_session_init(&session);
+        DfcCommand command = {.ins = DFC_CMD_PROXIMITY_CHECK, .data_len = 1u + cases[i].requested};
+        command.data[0] = cases[i].requested;
+        DfcReaderExchange exchange;
+        uint8_t out[DFC_COMMAND_MAX_APDU];
+        size_t out_len = 0;
+        munit_assert_int(
+            dfc_reader_exchange_begin(&exchange, &session, DfcReaderFramingNative, &command, NULL),
+            ==,
+            DfcReaderOk);
+        munit_assert_int(
+            dfc_reader_step(&exchange, NULL, 0, out, sizeof(out), &out_len), ==, DfcReaderPending);
+        munit_assert_int(
+            dfc_reader_step(
+                &exchange, cases[i].reply, cases[i].reply_length, out, sizeof(out), &out_len),
+            ==,
+            cases[i].expected);
+        if(cases[i].expected != DfcReaderOk) continue;
+        size_t length = 0;
+        const uint8_t* result = dfc_reader_result_data(&exchange, &length);
+        munit_assert_size(length, ==, cases[i].reply_length);
+        munit_assert_memory_equal(length, result, cases[i].reply);
+    }
+    return MUNIT_OK;
+}
+
 static MunitResult test_get_version_under_session(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -5954,6 +5997,12 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
     {"/native-framing", test_native_framing, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/native-proximity-round",
+     test_native_proximity_round,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/native-command-chaining",
      test_native_command_chaining,
      NULL,
