@@ -1,0 +1,87 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a reader; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select; hf mf rdbl --blk 0 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block00-a; hf mf cgetblk --blk 0; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-block00; hf mf wrbl --blk 0 -a -k FFFFFFFFFFFF -d 5221C703B70804006263646566676869; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/normal-write-block00-same; hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block04-a; hf mf rdbl --blk 4 -b -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block04-b; hf mf rdbl --blk 4 -a -k A0A1A2A3A4A5; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block04-wrong-key; hf 14a raw -sc 3004; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/unauth-read-block04; hf 14a raw -sc 6004; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/auth-nonce-first; hf 14a raw -sc 6004; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/auth-nonce-repeat; hf 14a raw -s 3004FFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-bad-crc; hf 14a raw -sc 3040; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-out-of-range; hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-after-errors
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf 14a reader
+[+]  UID: 52 21 C7 03 
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select
+[+] Saved 77 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/select.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 0 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 00 / 0x00                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   0 | 52 21 C7 03 B7 08 04 00 62 63 64 65 66 67 68 69 | R!......bcdefghi
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block00-a
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block00-a.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 0
+
+[=]   # | sector 00 / 0x00                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   0 | 52 21 C7 03 B7 08 04 00 62 63 64 65 66 67 68 69 | R!......bcdefghi
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-block00
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-block00.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 0 -a -k FFFFFFFFFFFF -d 5221C703B70804006263646566676869
+
+[=] Targeting Sector 0 / Block 0 - Manufacturer block
+[=] Read the helptext for details before writing to this block
+[=] You must use param `--force` to write to this block
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/normal-write-block00-same
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/normal-write-block00-same.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block04-a
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block04-a.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -b -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block04-b
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block04-b.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k A0A1A2A3A4A5
+[#] Auth error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block04-wrong-key
+[+] Saved 120 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block04-wrong-key.trace`
+[usb|script] pm3 --> hf 14a raw -sc 3004
+[+] 05 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/unauth-read-block04
+[+] Saved 100 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/unauth-read-block04.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6004
+[+] 00 90 [ 80 A2 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/auth-nonce-first
+[+] Saved 103 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/auth-nonce-first.trace`
+[usb|script] pm3 --> hf 14a raw -sc 6004
+[+] 00 90 [ 80 A2 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/auth-nonce-repeat
+[+] Saved 103 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/auth-nonce-repeat.trace`
+[usb|script] pm3 --> hf 14a raw -s 3004FFFF
+[+] 05 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-bad-crc
+[+] Saved 100 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-bad-crc.trace`
+[usb|script] pm3 --> hf 14a raw -sc 3040
+[+] 05 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-out-of-range
+[+] Saved 100 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-out-of-range.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-after-errors
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-after-errors.trace`

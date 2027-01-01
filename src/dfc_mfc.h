@@ -34,7 +34,8 @@ typedef enum {
 // Where silicon differs. Zero is the behaviour of NXP Classic EV1.
 typedef struct {
     DfcMfcNonce nonce;
-    uint32_t static_nonce;
+    uint32_t static_nonce; // For a login with Key A
+    uint32_t static_nonce_b; // With Key B. One specimen keeps a second value
     // Key B stays usable when the access bits make it readable. NXP cards
     // accept that login and then refuse every command. Here it reads the trailer
     // as Key A does. Writing the trailer with it is unmeasured and refused.
@@ -45,6 +46,11 @@ typedef struct {
     bool challenge_past_end;
     // SET_MOD_TYPE, which writes the load modulation byte in block 0.
     bool set_mod_type;
+    // Answer every refusal with 5, where NXP cards send 4.
+    bool refuses_with_5;
+    // The Gen 1a magic card: a seven-bit 40 and then 43, sent before selection,
+    // open every block to plain reads and writes. Writing block 0 changes the UID.
+    bool gen1a_backdoor;
 } DfcMfcBehavior;
 
 typedef struct {
@@ -63,12 +69,20 @@ typedef enum {
     DfcMfcPhaseOperand, // Waiting for the operand of `command`
 } DfcMfcPhase;
 
+typedef enum {
+    DfcMfcBackdoorClosed,
+    DfcMfcBackdoorKnocked, // Heard the first of the two frames that open it
+    DfcMfcBackdoorOpen,
+    DfcMfcBackdoorWrite, // Waiting for the data of `block`
+} DfcMfcBackdoor;
+
 typedef struct {
-    DfcMfcConfig config;
+    DfcMfcConfig config; // The backdoor can change its UID
     DfcTypeASelection selection;
     DfcCrypto1 cipher;
     uint32_t nonce;
     DfcMfcPhase phase;
+    DfcMfcBackdoor backdoor;
     bool encrypted; // The cipher is running, from the first challenge on
     bool authenticated;
     bool key_b;

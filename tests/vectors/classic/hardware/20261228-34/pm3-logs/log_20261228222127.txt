@@ -1,0 +1,33 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -kc C204; hf 14a raw --crypto1 -kc 00000000; hf 14a raw --crypto1 -kc B005; hf 14a raw --crypto1 -kc 3005; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-restore-transfer-correct; hf mf wrbl --blk 0 --force -a -k FFFFFFFFFFFF -d 5221C703B70804006263646566676869; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/normal-write-block00-force-same; hf mf rdbl --blk 0 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block00-after-normal-write
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 00000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B005
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3005
+[+] 6B 00 00 00 94 FF FF FF 6B 00 00 00 04 FB 04 FB [ 8A 21 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-restore-transfer-correct
+[+] Saved 236 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-restore-transfer-correct.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 0 --force -a -k FFFFFFFFFFFF -d 5221C703B70804006263646566676869
+[=] Writing block no 0, key type:A - FFFFFFFFFFFF
+[=] data: 52 21 C7 03 B7 08 04 00 62 63 64 65 66 67 68 69 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -b ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/normal-write-block00-force-same
+[+] Saved 166 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/normal-write-block00-force-same.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 0 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 00 / 0x00                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   0 | 52 21 C7 03 B7 08 04 00 62 63 64 65 66 67 68 69 | R!......bcdefghi
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block00-after-normal-write
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-block00-after-normal-write.trace`

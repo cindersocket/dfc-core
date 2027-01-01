@@ -1,0 +1,29 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf value --blk 4 -a -k FFFFFFFFFFFF --set 100; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/value-set100-readback; hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -kc C104; hf 14a raw --crypto1 -kc 0A000000; hf 14a raw --crypto1 -kc B004; hf 14a raw --crypto1 -kc 3004; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-increment-transfer-read; hf mf value --blk 4 -a -k FFFFFFFFFFFF --get
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf mf value --blk 4 -a -k FFFFFFFFFFFF --set 100
+[=] set value to : 100
+[=] Writing block no 4, key type:A - FFFFFFFFFFFF
+[+] Update ... : success
+[+] Dec ...... : 100
+[+] Hex ...... : 0x64
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/value-set100-readback
+[+] Saved 260 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/value-set100-readback.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 0A000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3004
+[+] 6E 00 00 00 91 FF FF FF 6E 00 00 00 04 FB 04 FB [ BA 90 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-increment-transfer-read
+[+] Saved 236 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-increment-transfer-read.trace`
+[usb|script] pm3 --> hf mf value --blk 4 -a -k FFFFFFFFFFFF --get
+[+] Dec ...... : 110
+[+] Hex ...... : 0x6E

@@ -1,0 +1,64 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a raw --crypto1 -skc 6001FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3001; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-mad-before-format; hf mf cload --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-valid-message.bin; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-image-backdoor-load; hf 14a raw --crypto1 -skc 6001A0A1A2A3A4A5; hf 14a raw --crypto1 -c 3001; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-mad-block1; hf 14a raw --crypto1 -skc 6002A0A1A2A3A4A5; hf 14a raw --crypto1 -c 3002; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-mad-block2; hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-ndef-old-key-rejected; hf 14a raw --crypto1 -skc 6004D3F7D3F7D3F7; hf 14a raw --crypto1 -c 3004; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-ndef-text-block4; hf mf cload --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/baseline-magic.bin; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-image-backdoor-restore; hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3004; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-ndef-restored-factory-read; hf mf csave --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/final-after-raw-ndef
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6001FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3001
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-mad-before-format
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-mad-before-format.trace`
+[usb|script] pm3 --> hf mf cload --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-valid-message.bin
+[+] Loaded 1024 bytes from binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-valid-message.bin`
+[=] Copying to magic gen1a MIFARE Classic 1K
+[=] .................................................................
+
+[+] Card loaded 64 blocks from file
+[=] Done!
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-image-backdoor-load
+[+] Saved 4021 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-image-backdoor-load.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6001A0A1A2A3A4A5
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3001
+[+] 14 01 03 E1 03 E1 03 E1 03 E1 03 E1 03 E1 03 E1 [ D8 2C ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-mad-block1
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-mad-block1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6002A0A1A2A3A4A5
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3002
+[+] 03 E1 03 E1 03 E1 03 E1 03 E1 03 E1 03 E1 03 E1 [ 0D D6 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-mad-block2
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-mad-block2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-ndef-old-key-rejected
+[+] Saved 120 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-ndef-old-key-rejected.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004D3F7D3F7D3F7
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 03 09 D1 01 05 54 02 65 6E 68 69 FE 00 00 00 00 [ EC 3E ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-ndef-text-block4
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-ndef-text-block4.trace`
+[usb|script] pm3 --> hf mf cload --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/baseline-magic.bin
+[+] Loaded 1024 bytes from binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/baseline-magic.bin`
+[=] Copying to magic gen1a MIFARE Classic 1K
+[=] .................................................................
+
+[+] Card loaded 64 blocks from file
+[=] Done!
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-image-backdoor-restore
+[+] Saved 4021 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-image-backdoor-restore.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-ndef-restored-factory-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-ndef-restored-factory-read.trace`
+[usb|script] pm3 --> hf mf csave --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/final-after-raw-ndef
+[+] Dumping magic Gen1a MIFARE Classic 1K card memory
+[=] .................................................................
+[+] Saved 1024 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/final-after-raw-ndef.bin`
+[+] Saved to json file /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/final-after-raw-ndef.json

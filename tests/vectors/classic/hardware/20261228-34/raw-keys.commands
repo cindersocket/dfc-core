@@ -1,0 +1,18 @@
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -kc A007; hf 14a raw --crypto1 -c A0A1A2A3A4A5FF078069B0B1B2B3B4B5
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-keys-normal-write-new-keys
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-keys-old-a-auth-rejected
+hf 14a raw --crypto1 -skc 6104FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-keys-old-b-auth-rejected
+hf 14a raw --crypto1 -skc 6004A0A1A2A3A4A5; hf 14a raw --crypto1 -c 3004
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-keys-new-a-read
+hf 14a raw --crypto1 -skc 6104B0B1B2B3B4B5; hf 14a raw --crypto1 -c 3004
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-keys-new-b-read
+hf 14a raw --crypto1 -skc 6004A0A1A2A3A4A5; hf 14a raw --crypto1 -c 3007
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-keys-new-a-trailer-read
+hf 14a raw --crypto1 -skc 6004A0A1A2A3A4A5; hf 14a raw --crypto1 -kc A007; hf 14a raw --crypto1 -c FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-keys-normal-restore-factory-keys
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3004
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-keys-factory-a-read-recovered
+hf 14a raw --crypto1 -skc 6104FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3004
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-keys-factory-b-read-recovered

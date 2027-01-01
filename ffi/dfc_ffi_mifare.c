@@ -62,7 +62,8 @@ static size_t record_length(DfcMifareType type) {
 #define CLASSIC_BEHAVIOR                                                            \
     (DFC_FFI_MIFARE_WEAK_NONCE | DFC_FFI_MIFARE_STATIC_NONCE |                      \
      DFC_FFI_MIFARE_READABLE_KEY_B_HAS_ACCESS | DFC_FFI_MIFARE_CHALLENGE_PAST_END | \
-     DFC_FFI_MIFARE_SET_MOD_TYPE | DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN)
+     DFC_FFI_MIFARE_SET_MOD_TYPE | DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN |            \
+     DFC_FFI_MIFARE_REFUSES_WITH_5 | DFC_FFI_MIFARE_GEN1A_BACKDOOR)
 
 static bool classic_behavior(const DfcFfiMifareOptions* options, DfcMfcBehavior* behavior) {
     uint32_t flags = options->behavior;
@@ -74,10 +75,13 @@ static bool classic_behavior(const DfcFfiMifareOptions* options, DfcMfcBehavior*
                  fixed ? DfcMfcNonceStatic :
                          DfcMfcNonceRandom,
         .static_nonce = options->static_nonce,
+        .static_nonce_b = options->static_nonce_b,
         .readable_key_b_has_access = flags & DFC_FFI_MIFARE_READABLE_KEY_B_HAS_ACCESS,
         .refuses_failed_login = flags & DFC_FFI_MIFARE_REFUSES_FAILED_LOGIN,
         .challenge_past_end = flags & DFC_FFI_MIFARE_CHALLENGE_PAST_END,
         .set_mod_type = flags & DFC_FFI_MIFARE_SET_MOD_TYPE,
+        .refuses_with_5 = flags & DFC_FFI_MIFARE_REFUSES_WITH_5,
+        .gen1a_backdoor = flags & DFC_FFI_MIFARE_GEN1A_BACKDOOR,
     };
     return true;
 }
@@ -181,6 +185,11 @@ _Static_assert(
     "Plus record layout drifted");
 _Static_assert(DFC_FFI_MIFARE_ATS_MAX == DFC_MFP_ATS_MAX, "ATS length drifted");
 
+// No magic card is known to pose as a Plus.
+#define PLUS_BEHAVIOR                                                                        \
+    ((CLASSIC_BEHAVIOR & ~(DFC_FFI_MIFARE_REFUSES_WITH_5 | DFC_FFI_MIFARE_GEN1A_BACKDOOR)) | \
+     DFC_FFI_MIFARE_HAS_LEVEL2)
+
 static bool open_plus(
     DfcFfiMifare* card,
     const DfcFfiMifareOptions* options,
@@ -195,7 +204,7 @@ static bool open_plus(
     memcpy(config.ats, options->ats, sizeof(config.ats));
     memcpy(&card->plus_record, options->record, sizeof(card->plus_record));
     return options->image_length % DFC_MFC_BLOCK_LENGTH == 0 &&
-           (options->behavior & ~(uint32_t)(CLASSIC_BEHAVIOR | DFC_FFI_MIFARE_HAS_LEVEL2)) == 0 &&
+           (options->behavior & ~(uint32_t)PLUS_BEHAVIOR) == 0 &&
            classic_behavior(options, &config.classic) &&
            dfc_mifare_init_plus(&card->card, &config);
 }

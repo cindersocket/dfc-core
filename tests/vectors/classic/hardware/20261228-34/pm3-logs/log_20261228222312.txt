@@ -1,0 +1,44 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf csetblk --blk 7 -d FFFFFFFFFFFF00000069FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-write-invalid-acl; hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-acl-normal-read; hf mf wrbl --blk 4 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-acl-normal-write; hf mf cgetblk --blk 7; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-acl-magic-read; hf mf csetblk --blk 7 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-repair-invalid-acl; hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-after-invalid-acl-repair
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf mf csetblk --blk 7 -d FFFFFFFFFFFF00000069FFFFFFFFFFFF
+[=] Writing block number: 7 data:FFFFFFFFFFFF00000069FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-write-invalid-acl
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-write-invalid-acl.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF
+[#] Block   4 Cmd 0x30 Cmd Error 05
+[#] Read block error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-acl-normal-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-acl-normal-read.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 4 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 4, key type:A - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -b ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-acl-normal-write
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-acl-normal-write.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 7
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   7 | FF FF FF FF FF FF 00 00 00 69 FF FF FF FF FF FF | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-acl-magic-read
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-acl-magic-read.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 7 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[=] Writing block number: 7 data:FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-repair-invalid-acl
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-repair-invalid-acl.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 6B 00 00 00 94 FF FF FF 6B 00 00 00 04 FB 04 FB | k.......k....... 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-after-invalid-acl-repair
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-after-invalid-acl-repair.trace`

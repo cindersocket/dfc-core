@@ -1,0 +1,34 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a raw -ak 43; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-step2-without-step1; hf 14a raw -ak 40; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-step1-wrong-bit-count; hf 14a raw -ak -b 7 40; hf 14a raw -k 44; hf 14a raw -kc 3004; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-wrong-step2-then-read; hf 14a raw -ak -b 7 40; hf 14a raw -k 43; hf 14a raw -kc 3004; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-manual-unlock-read; hf 14a raw -kc 3005; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-manual-repeat-read; hf 14a raw -kc 5000; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-manual-halt
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf 14a raw -ak 43
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-step2-without-step1
+[+] Saved 10 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-step2-without-step1.trace`
+[usb|script] pm3 --> hf 14a raw -ak 40
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-step1-wrong-bit-count
+[+] Saved 10 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-step1-wrong-bit-count.trace`
+[usb|script] pm3 --> hf 14a raw -ak -b 7 40
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -k 44
+[usb|script] pm3 --> hf 14a raw -kc 3004
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-wrong-step2-then-read
+[+] Saved 43 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-wrong-step2-then-read.trace`
+[usb|script] pm3 --> hf 14a raw -ak -b 7 40
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -k 43
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -kc 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-manual-unlock-read
+[+] Saved 82 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-manual-unlock-read.trace`
+[usb|script] pm3 --> hf 14a raw -kc 3005
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-manual-repeat-read
+[+] Saved 124 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-manual-repeat-read.trace`
+[usb|script] pm3 --> hf 14a raw -kc 5000
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-manual-halt
+[+] Saved 137 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-manual-halt.trace`

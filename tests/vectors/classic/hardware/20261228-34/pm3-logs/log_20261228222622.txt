@@ -1,0 +1,15 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a raw -ak -b 7 40; hf 14a raw -k 43; hf 14a raw -kc A008; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-length-no-payload-write
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf 14a raw -ak -b 7 40
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -k 43
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -kc A008
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-length-no-payload-write
+[+] Saved 63 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-length-no-payload-write.trace`

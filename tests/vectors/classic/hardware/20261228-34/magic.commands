@@ -1,0 +1,6 @@
+hf mf csetblk --blk 0 -d 5221C703B70804006263646566676869
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-write-block00-same
+hf mf cgetblk --blk 0
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-block00-after-same
+hf mf rdbl --blk 0 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/normal-read-block00-after-magic

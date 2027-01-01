@@ -1,0 +1,28 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf csetblk --blk 0 -d 5221C703000804006263646566676869; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-write-invalid-bcc-rawtest; hf 14a raw -ak -b 7 26; hf 14a raw -k 9320; hf 14a raw -c 93705221C70300; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-select-invalid-bcc; hf mf csetblk --blk 0 -d 5221C703B70804006263646566676869; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-restore-bcc-after-rawtest; hf 14a reader
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mf csetblk --blk 0 -d 5221C703000804006263646566676869
+[=] Writing block number: 0 data:5221C703000804006263646566676869
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-write-invalid-bcc-rawtest
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-write-invalid-bcc-rawtest.trace`
+[usb|script] pm3 --> hf 14a raw -ak -b 7 26
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -k 9320
+[+] 52 21 C7 [ 03 00 ]
+[usb|script] pm3 --> hf 14a raw -c 93705221C70300
+[+] 08 [ B6 DD ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-select-invalid-bcc
+[+] Saved 77 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-select-invalid-bcc.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 0 -d 5221C703B70804006263646566676869
+[=] Writing block number: 0 data:5221C703B70804006263646566676869
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-restore-bcc-after-rawtest
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-restore-bcc-after-rawtest.trace`
+[usb|script] pm3 --> hf 14a reader
+[+]  UID: 52 21 C7 03 
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+

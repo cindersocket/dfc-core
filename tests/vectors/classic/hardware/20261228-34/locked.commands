@@ -1,0 +1,32 @@
+hf mf wrbl --blk 7 --force -a -k FFFFFFFFFFFF -d FFFFFFFFFFFF33CD2C69FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-set-acl
+hf mf rdbl --blk 7 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-trailer-a
+hf mf rdbl --blk 7 -b -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-trailer-b
+hf mf rdbl --blk 5 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-block5-a
+hf mf wrbl --blk 5 -a -k FFFFFFFFFFFF -d 6B00000094FFFFFF6B00000004FB04FB
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block5-a
+hf mf wrbl --blk 5 -b -k FFFFFFFFFFFF -d 6B00000094FFFFFF6B00000004FB04FB
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block5-b
+hf 14a raw --crypto1 -skc 6005FFFFFFFFFFFF; hf 14a raw --crypto1 -kc C105
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-increment-block5-a
+hf mf wrbl --blk 6 -a -k FFFFFFFFFFFF -d 00112233445566778899AABBCCDDEEFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block6-a
+hf mf wrbl --blk 6 -b -k FFFFFFFFFFFF -d 00112233445566778899AABBCCDDEEFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block6-b
+hf mf rdbl --blk 6 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-block6-a
+hf mf wrbl --blk 6 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-restore-block6-zero-b
+hf mf wrbl --blk 7 --force -a -k FFFFFFFFFFFF -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-rewrite-trailer-a
+hf mf wrbl --blk 7 --force -b -k FFFFFFFFFFFF -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-rewrite-trailer-b
+hf mf cgetblk --blk 7
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-magic-read-trailer
+hf mf csetblk --blk 7 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-magic-restore-trailer
+hf mf rdbl --blk 7 -a -k FFFFFFFFFFFF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-restored-trailer

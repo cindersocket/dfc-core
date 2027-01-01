@@ -1,0 +1,73 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf ndefwrite --1k -d 0309D101055402656E6869FE; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-write-valid-text-final-operation; hf mf ndefread; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-read-valid-text-final-operation; hf mf csave --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-valid-message; hf mf cload --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/baseline-magic.bin; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-restore-from-ndef-final-operation; hf mf csave --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restored-after-ndef; hf mf info
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mf ndefwrite --1k -d 0309D101055402656E6869FE
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-write-valid-text-final-operation
+[+] Saved 208 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-write-valid-text-final-operation.trace`
+[usb|script] pm3 --> hf mf ndefread
+[=] reading data from tag
+
+
+[=] --- NDEF parsing ----------------
+
+[+] --- NDEF Message ---
+[+] Found NDEF message ( 9 bytes )
+
+[+] Record 1
+[=] -----------------------------------------------------
+[=] 
+[=] Text
+[=]     UTF 8... en, hi
+[=] 
+[?] Hint: Try `hf mf ndefread -v` for more details
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-read-valid-text-final-operation
+[+] Saved 314 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-read-valid-text-final-operation.trace`
+[usb|script] pm3 --> hf mf csave --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-valid-message
+[+] Dumping magic Gen1a MIFARE Classic 1K card memory
+[=] .................................................................
+[+] Saved 1024 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-valid-message.bin`
+[+] Saved to json file /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/ndef-valid-message.json
+[usb|script] pm3 --> hf mf cload --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/baseline-magic.bin
+[+] Loaded 1024 bytes from binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/baseline-magic.bin`
+[=] Copying to magic gen1a MIFARE Classic 1K
+[=] .................................................................
+
+[+] Card loaded 64 blocks from file
+[=] Done!
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-restore-from-ndef-final-operation
+[+] Saved 4021 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-restore-from-ndef-final-operation.trace`
+[usb|script] pm3 --> hf mf csave --1k -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restored-after-ndef
+[+] Dumping magic Gen1a MIFARE Classic 1K card memory
+[=] .................................................................
+[+] Saved 1024 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restored-after-ndef.bin`
+[+] Saved to json file /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/restored-after-ndef.json
+[usb|script] pm3 --> hf mf info
+
+[=] --- ISO14443-a Information -----------------------------
+[+]  UID: 52 21 C7 03 
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+
+[=] --- Keys Information
+[+] Sector 0 key A... FFFFFFFFFFFF
+[+] Sector 0 key B... FFFFFFFFFFFF
+[+] Sector 1 key A... FFFFFFFFFFFF
+[+] Sector 1 key B... FFFFFFFFFFFF
+[+] Block 0.......... 5221C703B70804006263646566676869 | bcdefghi
+
+[=] --- Fingerprint
+[+] Fudan based card
+
+[=] --- Magic Tag Information
+
+[+] Magic capabilities... Gen 1a
+
+[=] --- PRNG Information
+[#] Static nonce....... 009080a2
+[+] Static nonce....... yes
+

@@ -19,15 +19,17 @@
 #include "dfc_port_host.h"
 #include "munit.h"
 
-#define TRACE_MAX         65536
-#define SESSION_MAX       4096
-#define SESSION_NAME      96
-#define REPORTED_MAX      25
-#define DUMP_BLOCKS_MAX   256
+#define TRACE_MAX           65536
+#define SESSION_MAX         4096
+#define SESSION_NAME        96
+#define REPORTED_MAX        25
+#define DUMP_BLOCKS_MAX     256
 // A bit lasts 128 carrier ticks, and a frame opens with one more. The recorder
 // stops the clock 64 ticks early when the last bit is a one. Four bits therefore
 // take 576 or 640 ticks, and an octet with its parity bit 1216 or 1152.
-#define SHORT_REPLY_TICKS 640
+#define SHORT_REPLY_TICKS   640
+// The reader's bits last as long, and its frames of seven bits take 992 or 1056.
+#define SHORT_REQUEST_TICKS 1056
 
 typedef struct {
     bool from_card;
@@ -162,7 +164,9 @@ static void replay_session(Replay* replay, const char* name) {
         DfcTypeAFrame sent = {0}, reply;
         memcpy(sent.data, request.data, request.length);
         memcpy(sent.parity, request.parity, (request.length + 7) / 8);
-        sent.bits = is_wake_up(&request) ? 7 : (uint16_t)(request.length * 8);
+        bool seven_bits = is_wake_up(&request) ||
+                          (request.length == 1 && request.duration <= SHORT_REQUEST_TICKS);
+        sent.bits = seven_bits ? 7 : (uint16_t)(request.length * 8);
         dfc_host_clear_random_buffer();
         if(expected) family->prepare(&request, expected);
         family->exchange(&sent, &reply);
@@ -224,10 +228,10 @@ static void queue_classic_nonce(uint8_t command, uint8_t block, const TraceFrame
 }
 
 static void start_classic(char* arguments) {
-    char type[8], uid[16], atqa[8], sak[4], nonce[24];
+    char type[8], uid[16], atqa[8], sak[4], nonce[32];
     int used = 0;
     munit_assert_int(
-        sscanf(arguments, "%7s %15s %7s %3s %23s%n", type, uid, atqa, sak, nonce, &used), ==, 5);
+        sscanf(arguments, "%7s %15s %7s %3s %31s%n", type, uid, atqa, sak, nonce, &used), ==, 5);
     DfcMfcConfig config = {.memory = classic_memory};
     config.type = strcmp(type, "mini") == 0 ? DfcMfcMini :
                   strcmp(type, "4k") == 0   ? DfcMfc4K :
@@ -241,7 +245,11 @@ static void start_classic(char* arguments) {
         config.behavior.nonce = DfcMfcNonceWeak;
     } else if(strncmp(nonce, "static=", 7) == 0) {
         config.behavior.nonce = DfcMfcNonceStatic;
-        config.behavior.static_nonce = (uint32_t)strtoul(nonce + 7, NULL, 16);
+        // One challenge, or one for each key.
+        char* end;
+        config.behavior.static_nonce = (uint32_t)strtoul(nonce + 7, &end, 16);
+        config.behavior.static_nonce_b = *end == '/' ? (uint32_t)strtoul(end + 1, NULL, 16) :
+                                                       config.behavior.static_nonce;
     } else {
         munit_assert_string_equal(nonce, "random");
     }
@@ -254,6 +262,10 @@ static void start_classic(char* arguments) {
             config.behavior.refuses_failed_login = true;
         else if(strcmp(word, "set-mod-type") == 0)
             config.behavior.set_mod_type = true;
+        else if(strcmp(word, "refuses-with-5") == 0)
+            config.behavior.refuses_with_5 = true;
+        else if(strcmp(word, "gen1a") == 0)
+            config.behavior.gen1a_backdoor = true;
         else
             munit_errorf("unknown behaviour %s", word);
     }
@@ -304,6 +316,7 @@ static bool classic_entry(const char* word, char* arguments) {
         munit_assert_size(block, <, classic.config.block_count);
         munit_assert_size(
             parse_hex(bytes + 1, classic_memory + block * DFC_MFC_BLOCK_LENGTH, 16), ==, 16);
+        if(block == 0) memcpy(classic.config.identity.uid, classic_memory, 4);
     } else if(strcmp(word, "expect") == 0) {
         static uint8_t dump[sizeof(classic_memory)];
         size_t length = read_file(CLASSIC_ROOT, arguments, dump, sizeof(dump));

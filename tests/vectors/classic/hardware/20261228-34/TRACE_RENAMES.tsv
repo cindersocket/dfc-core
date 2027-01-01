@@ -1,0 +1,9 @@
+pm3_saved_name	retained_name	reason
+magic-read-spoofed-last1k	backdoor-read-block63	SAK/ATQA spoof command was rejected by client
+magic-read-spoofed-past1k	backdoor-read-block64	SAK/ATQA spoof command was rejected by client
+normal-auth0-read-block64-under-4k-identity	normal-auth0-read-block64	SAK/ATQA change did not persist
+magic-direct-write-4k-identity	magic-attempt-sak-atqa-change	SAK/ATQA change did not persist
+select-direct-4k-identity	select-after-sak-atqa-attempt	SAK/ATQA change did not persist
+magic-direct-read-4k-identity	magic-read-after-sak-atqa-attempt	SAK/ATQA change did not persist
+magic-direct-restore-1k-identity	magic-same-block0-after-sak-atqa-attempt	Original identity already persisted
+raw-value-restore-transfer-read	raw-value-restore-missing-payload	RESTORE omitted required second phase

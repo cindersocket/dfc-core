@@ -1,0 +1,71 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228223352.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a raw -ak -b 7 40; hf 14a raw -k 43; hf 14a raw -kc A00F; hf 14a raw -c FFFFFFFFFFFFFF068069FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-backdoor-set; hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 300C; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-a-read; hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 300C; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-b-read; hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c A00C; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-a-write; hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF; hf 14a raw --crypto1 -c A00C; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-b-write; hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 300F; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-a-trailer-read; hf 14a raw -ak -b 7 40; hf 14a raw -k 43; hf 14a raw -c 300F; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-backdoor-read-trailer; hf 14a raw -ak -b 7 40; hf 14a raw -k 43; hf 14a raw -kc A00F; hf 14a raw -c FFFFFFFFFFFFFF078069FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-backdoor-repair; hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 300C; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-a-recove
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf 14a raw -ak -b 7 40
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -k 43
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -kc A00F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -c FFFFFFFFFFFFFF068069FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-backdoor-set
+[+] Saved 102 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-backdoor-set.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300C
+[+] 05 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-a-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-a-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300C
+[+] 05 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-b-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-b-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A00C
+[+] 05 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-a-write
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-a-write.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A00C
+[+] 05 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-b-write
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-b-write.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300F
+[+] 05 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-a-trailer-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-a-trailer-read.trace`
+[usb|script] pm3 --> hf 14a raw -ak -b 7 40
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -k 43
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -c 300F
+[+] FF FF FF FF FF FF FF 06 80 69 FF FF FF FF FF FF [ CB 81 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-backdoor-read-trailer
+[+] Saved 82 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-backdoor-read-trailer.trace`
+[usb|script] pm3 --> hf 14a raw -ak -b 7 40
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -k 43
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -kc A00F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -c FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-backdoor-repair
+[+] Saved 102 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-backdoor-repair.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300C
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-a-recovery-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-invalid-s3-ff0680-auth-a-recovery-read.trace`

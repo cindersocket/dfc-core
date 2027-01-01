@@ -1,0 +1,75 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228222105.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -kc C004; hf 14a raw --crypto1 -kc 03000000; hf 14a raw --crypto1 -kc B004; hf 14a raw --crypto1 -kc 3004; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-decrement-transfer-read; hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -kc C204; hf 14a raw --crypto1 -kc B005; hf 14a raw --crypto1 -kc 3005; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-restore-transfer-read; hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -kc C104; hf 14a raw --crypto1 -kc 07000000; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-increment-no-transfer; hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-value-after-no-transfer; hf 14a raw --crypto1 -skc 6006FFFFFFFFFFFF; hf 14a raw --crypto1 -kc B006; hf 14a raw --crypto1 -kc 3006; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-transfer-without-pending; hf 14a raw --crypto1 -skc 6006FFFFFFFFFFFF; hf 14a raw --crypto1 -kc C106; hf 14a raw --crypto1 -kc 01000000; hf 14a raw --crypto1 -kc B006; hf 14a raw --crypto1 -kc 3006; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-increment-invalid-value-block; hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -kc C104; hf 14a raw --crypto1 -k 01000000FFFF; hf 14a raw --crypto1 -kc B004; hf 14a raw --crypto1 -kc 3004; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-bad-amount-crc; hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 03000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3004
+[+] 6B 00 00 00 94 FF FF FF 6B 00 00 00 04 FB 04 FB [ 8A 21 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-decrement-transfer-read
+[+] Saved 236 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-decrement-transfer-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B005
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3005
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-restore-transfer-read
+[+] Saved 192 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-restore-transfer-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 07000000
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-increment-no-transfer
+[+] Saved 171 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-increment-no-transfer.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 6B 00 00 00 94 FF FF FF 6B 00 00 00 04 FB 04 FB | k.......k....... 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-value-after-no-transfer
+[+] Saved 198 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-value-after-no-transfer.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6006FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B006
+[+] 05 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3006
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-transfer-without-pending
+[+] Saved 169 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-transfer-without-pending.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6006FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C106
+[+] 05 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 01000000
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B006
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3006
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-increment-invalid-value-block
+[+] Saved 197 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-increment-invalid-value-block.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -k 01000000FFFF
+[+] 01 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc B004
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3004
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-bad-amount-crc
+[+] Saved 207 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/raw-value-bad-amount-crc.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 6B 00 00 00 94 FF FF FF 6B 00 00 00 04 FB 04 FB | k.......k....... 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-value-after-errors
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-value-after-errors.trace`

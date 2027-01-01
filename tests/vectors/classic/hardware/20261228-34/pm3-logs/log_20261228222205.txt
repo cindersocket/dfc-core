@@ -1,0 +1,58 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf wrbl --blk 7 -a -k FFFFFFFFFFFF -d A0A1A2A3A4A5FF078069B0B1B2B3B4B5; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/change-sector1-keys; hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-old-key-a-rejected; hf mf rdbl --blk 4 -b -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-old-key-b-rejected; hf mf rdbl --blk 4 -a -k A0A1A2A3A4A5; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-new-key-a; hf mf rdbl --blk 4 -b -k B0B1B2B3B4B5; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-new-key-b; hf mf rdbl --blk 7 -a -k A0A1A2A3A4A5; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-new-trailer-a; hf mf cgetblk --blk 7; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-new-trailer
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf mf wrbl --blk 7 -a -k FFFFFFFFFFFF -d A0A1A2A3A4A5FF078069B0B1B2B3B4B5
+[=] Sector trailer (ST) write detected
+[+] ST checks ( ok )
+[=] Writing block no 7, key type:A - FFFFFFFFFFFF
+[=] data: A0 A1 A2 A3 A4 A5 FF 07 80 69 B0 B1 B2 B3 B4 B5 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/change-sector1-keys
+[+] Saved 208 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/change-sector1-keys.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k FFFFFFFFFFFF
+[#] Auth error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-old-key-a-rejected
+[+] Saved 120 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-old-key-a-rejected.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -b -k FFFFFFFFFFFF
+[#] Auth error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-old-key-b-rejected
+[+] Saved 120 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-old-key-b-rejected.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -a -k A0A1A2A3A4A5
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 6B 00 00 00 94 FF FF FF 6B 00 00 00 04 FB 04 FB | k.......k....... 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-new-key-a
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-new-key-a.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 4 -b -k B0B1B2B3B4B5
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   4 | 6B 00 00 00 94 FF FF FF 6B 00 00 00 04 FB 04 FB | k.......k....... 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-new-key-b
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-new-key-b.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 7 -a -k A0A1A2A3A4A5
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   7 | 00 00 00 00 00 00 FF 07 80 69 B0 B1 B2 B3 B4 B5 | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-new-trailer-a
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/read-new-trailer-a.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 7
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   7 | A0 A1 A2 A3 A4 A5 FF 07 80 69 B0 B1 B2 B3 B4 B5 | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-new-trailer
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/magic-read-new-trailer.trace`

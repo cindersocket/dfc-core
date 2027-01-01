@@ -1,0 +1,46 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a raw -ak -b 7 40; hf 14a raw -k 43; hf 14a raw -kc A008; hf 14a raw -kc 3008; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-write-interrupted-by-read; hf mf cgetblk --blk 8; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-after-interrupted-write; hf 14a raw -ak -b 7 40; hf 14a raw -k 43; hf 14a raw -kc A008; hf 14a raw -kc 0011223344556677; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-write-short-payload; hf 14a raw -ak -b 7 40; hf 14a raw -k 43; hf 14a raw -kc A008; hf 14a raw -k 00112233445566778899AABBCCDDEEFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-write-bad-payload-crc; hf mf cgetblk --blk 8; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-after-bad-crc
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf 14a raw -ak -b 7 40
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -k 43
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -kc A008
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -kc 3008
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-write-interrupted-by-read
+[+] Saved 86 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-write-interrupted-by-read.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 8
+[#] wupC1 error
+[!!] Can't read block. error=-1
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-after-interrupted-write
+[+] Saved 10 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-after-interrupted-write.trace`
+[usb|script] pm3 --> hf 14a raw -ak -b 7 40
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -k 43
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -kc A008
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -kc 0011223344556677
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-write-short-payload
+[+] Saved 93 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-write-short-payload.trace`
+[usb|script] pm3 --> hf 14a raw -ak -b 7 40
+[usb|script] pm3 --> hf 14a raw -k 43
+[usb|script] pm3 --> hf 14a raw -kc A008
+[usb|script] pm3 --> hf 14a raw -k 00112233445566778899AABBCCDDEEFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-write-bad-payload-crc
+[+] Saved 62 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-write-bad-payload-crc.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 8
+
+[=]   # | sector 02 / 0x02                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   8 | 00 11 22 33 44 55 66 77 B5 D3 00 00 00 00 00 00 | .."3DUfw........ 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-after-bad-crc
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-read-after-bad-crc.trace`

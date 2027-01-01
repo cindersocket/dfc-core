@@ -1,0 +1,26 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -kc 3004; hf 14a raw --crypto1 -kc 5000; hf 14a raw -k -b 7 26; hf 14a raw -k -b 7 52; hf 14a raw -k 9320; hf 14a raw -c 93705221C703B7; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/crypto1-halt-reqa-wupa-reselect; hf 14a reader
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5000
+[usb|script] pm3 --> hf 14a raw -k -b 7 26
+[usb|script] pm3 --> hf 14a raw -k -b 7 52
+[+] 04 00 
+[usb|script] pm3 --> hf 14a raw -k 9320
+[+] 52 21 C7 [ 03 B7 ]
+[usb|script] pm3 --> hf 14a raw -c 93705221C703B7
+[+] 08 [ B6 DD ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/crypto1-halt-reqa-wupa-reselect
+[+] Saved 275 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/crypto1-halt-reqa-wupa-reselect.trace`
+[usb|script] pm3 --> hf 14a reader
+[+]  UID: 52 21 C7 03 
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+

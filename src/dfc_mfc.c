@@ -20,6 +20,10 @@
 #define CMD_TRANSFER  0xB0
 #define CMD_SET_MOD   0x43
 
+// The two frames that open a Gen 1a card. The first has seven bits.
+#define KNOCK_FIRST  0x40
+#define KNOCK_SECOND 0x43
+
 // Refusals. Bit 0 reports a damaged frame, and bit 2 an empty transfer buffer.
 #define NAK_NO_TRANSFER 0x04
 #define NAK_FRAME       0x05
@@ -164,6 +168,7 @@ static void forget_session(DfcMfc* card) {
 
 void dfc_mfc_field_off(DfcMfc* card) {
     forget_session(card);
+    card->backdoor = DfcMfcBackdoorClosed;
     dfc_type_a_reset(&card->selection);
 }
 
@@ -193,25 +198,34 @@ static void send_short(DfcMfc* card, uint8_t code, DfcTypeAFrame* reply) {
     dfc_type_a_reply_short(reply, code);
 }
 
-// The card did not receive a frame cleanly. It reports that, abandons a
-// half-finished command and keeps the session. No capture covers this yet.
+// The card did not receive a frame cleanly. It reports that and keeps the session.
 static void reject_frame(DfcMfc* card, DfcTypeAFrame* reply) {
     card->phase = DfcMfcPhaseCommand;
     send_short(card, card->transfer_valid ? NAK_FRAME & ~NAK_NO_TRANSFER : NAK_FRAME, reply);
 }
 
-// The card will not do what it was asked. That ends the session, and the
-// reader must select the card again.
-static void refuse(DfcMfc* card, DfcTypeAFrame* reply) {
-    send_short(card, card->transfer_valid ? 0 : NAK_NO_TRANSFER, reply);
+// A damaged operand ends the session. Only a bad CRC gets an answer first, as if
+// the transfer buffer were full. Measured on a Fudan card.
+static void reject_operand(DfcMfc* card, bool complete, DfcTypeAFrame* reply) {
+    if(complete) send_short(card, NAK_FRAME & ~NAK_NO_TRANSFER, reply);
     forget_session(card);
     dfc_type_a_release(&card->selection);
 }
 
-static bool choose_nonce(DfcMfc* card) {
+// The card will not do what it was asked. That ends the session, and the
+// reader must select the card again.
+static void refuse(DfcMfc* card, DfcTypeAFrame* reply) {
+    uint8_t code = card->config.behavior.refuses_with_5 ? NAK_FRAME : NAK_NO_TRANSFER;
+    if(card->transfer_valid) code &= (uint8_t)~NAK_NO_TRANSFER;
+    send_short(card, code, reply);
+    forget_session(card);
+    dfc_type_a_release(&card->selection);
+}
+
+static bool choose_nonce(DfcMfc* card, bool key_b) {
     const DfcMfcBehavior* behavior = &card->config.behavior;
     if(behavior->nonce == DfcMfcNonceStatic) {
-        card->nonce = behavior->static_nonce;
+        card->nonce = key_b ? behavior->static_nonce_b : behavior->static_nonce;
         return true;
     }
     uint8_t random[4];
@@ -236,7 +250,7 @@ static uint32_t cipher_uid(const DfcMfc* card) {
 
 static void begin_login(DfcMfc* card, bool key_b, uint8_t block, DfcTypeAFrame* reply) {
     bool present = block < card->config.block_count;
-    if((!present && !card->config.behavior.challenge_past_end) || !choose_nonce(card)) {
+    if((!present && !card->config.behavior.challenge_past_end) || !choose_nonce(card, key_b)) {
         drop_out(card, reply);
         return;
     }
@@ -480,8 +494,71 @@ static void run_command(DfcMfc* card, uint8_t command, uint8_t block, DfcTypeAFr
     refuse(card, reply);
 }
 
+// Reads and writes past every key and access bit. The recorded card repeats its
+// 64 blocks across the whole address range.
+static void run_backdoor(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame* reply) {
+    DfcMfcBackdoor state = card->backdoor;
+    size_t length = dfc_type_a_octets(request);
+    dfc_type_a_silent(reply);
+    card->backdoor = DfcMfcBackdoorClosed;
+    if(length < 3 || !dfc_type_a_parity_ok(request) || !dfc_type_a_crc_ok(request->data, length))
+        return;
+    if(state == DfcMfcBackdoorWrite) {
+        // Whatever arrives is the data, its CRC included when it falls short.
+        if(length > DFC_MFC_BLOCK_LENGTH + 2) return;
+        uint8_t data[DFC_MFC_BLOCK_LENGTH] = {0};
+        memcpy(data, request->data, length < sizeof(data) ? length : sizeof(data));
+        uint8_t* stored = block_data(card, card->block);
+        if(card->block == 0) {
+            // The card acknowledges a new SAK and ATQA, and keeps the old ones.
+            memcpy(data + 5, stored + 5, 3);
+            DfcTypeAIdentity* identity = &card->config.identity;
+            if(identity->uid_length == 4) memcpy(identity->uid, data, 4);
+        }
+        memcpy(stored, data, sizeof(data));
+        dfc_type_a_reply_short(reply, DFC_TYPE_A_ACK);
+        card->backdoor = DfcMfcBackdoorOpen;
+        return;
+    }
+    if(length != 4) return;
+    uint8_t block = (uint8_t)(request->data[1] % dfc_mfc_block_count(card->config.type));
+    if(request->data[0] == CMD_READ) {
+        dfc_type_a_reply(reply, block_data(card, block), DFC_MFC_BLOCK_LENGTH, true);
+        card->backdoor = DfcMfcBackdoorOpen;
+    } else if(request->data[0] == CMD_WRITE) {
+        card->block = block;
+        dfc_type_a_reply_short(reply, DFC_TYPE_A_ACK);
+        card->backdoor = DfcMfcBackdoorWrite;
+    }
+}
+
+// True when the frame belonged to the backdoor.
+static bool backdoor_receives(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame* reply) {
+    if(!card->config.behavior.gen1a_backdoor || card->selection.state != DfcTypeAUnselected)
+        return false;
+    // Selection sends the check octet as block 0 has it.
+    const uint8_t* id = card->config.memory;
+    card->selection.check_error = id[0] ^ id[1] ^ id[2] ^ id[3] ^ id[4];
+    if(request->bits == 7 && request->data[0] == KNOCK_FIRST) {
+        card->backdoor = DfcMfcBackdoorKnocked;
+    } else if(
+        card->backdoor == DfcMfcBackdoorKnocked && request->bits == 8 &&
+        request->data[0] == KNOCK_SECOND) {
+        card->backdoor = DfcMfcBackdoorOpen;
+    } else if(card->backdoor > DfcMfcBackdoorKnocked && request->bits != 7) {
+        run_backdoor(card, request, reply);
+        return true;
+    } else {
+        card->backdoor = DfcMfcBackdoorClosed;
+        return false;
+    }
+    dfc_type_a_reply_short(reply, DFC_TYPE_A_ACK);
+    return true;
+}
+
 void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame* reply) {
     dfc_random_operation_begin();
+    if(backdoor_receives(card, request, reply)) return;
     if(dfc_type_a_receive(&card->selection, &card->config.identity, request, reply) !=
        DfcTypeACommand) {
         if(card->selection.state != DfcTypeASelected) forget_session(card);
@@ -508,7 +585,10 @@ void dfc_mfc_exchange(DfcMfc* card, const DfcTypeAFrame* request, DfcTypeAFrame*
                   card->phase == DfcMfcPhaseOperand ? 4 :
                                                       2;
     if(!intact || length != body + 2 || !dfc_type_a_crc_ok(plain, length)) {
-        reject_frame(card, reply);
+        if(card->phase == DfcMfcPhaseOperand)
+            reject_operand(card, length == body + 2, reply);
+        else
+            reject_frame(card, reply);
     } else if(card->phase == DfcMfcPhaseWrite) {
         write_block(card, plain);
         card->phase = DfcMfcPhaseCommand;
