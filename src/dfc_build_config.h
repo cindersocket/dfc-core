@@ -55,7 +55,13 @@
      DFC_ENABLE_MIFARE_ULTRALIGHT_EV1 || DFC_ENABLE_MIFARE_ULTRALIGHT_AES)
 #define DFC_ENABLE_MIFARE (DFC_ENABLE_CRYPTO1 || DFC_ENABLE_ULTRALIGHT_FAMILY)
 
-#if !DFC_ENABLE_DESFIRE && !DFC_ENABLE_MIFARE
+// The file format of those cards. A tool that only converts files can turn this on
+// without any of them.
+#ifndef DFC_ENABLE_MIFARE_FILES
+#define DFC_ENABLE_MIFARE_FILES DFC_ENABLE_MIFARE
+#endif
+
+#if !DFC_ENABLE_DESFIRE && !DFC_ENABLE_MIFARE && !DFC_ENABLE_MIFARE_FILES
 #error "A build needs at least one card technology"
 #endif
 
@@ -211,17 +217,17 @@
 #endif
 #endif
 #ifndef DFC_ENABLE_DER_DECODER
-#define DFC_ENABLE_DER_DECODER DFC_ENABLE_DESFIRE
+#define DFC_ENABLE_DER_DECODER 1
 #endif
 // A target that never dumps its credential can drop the encoder.
 #ifndef DFC_ENABLE_DER_ENCODER
-#define DFC_ENABLE_DER_ENCODER DFC_ENABLE_DESFIRE
+#define DFC_ENABLE_DER_ENCODER 1
 #endif
 #ifndef DFC_ENABLE_BINARY_CODEC
 #define DFC_ENABLE_BINARY_CODEC (DFC_ENABLE_DER_DECODER || DFC_ENABLE_DER_ENCODER)
 #endif
 #ifndef DFC_ENABLE_TEXT_CODEC
-#define DFC_ENABLE_TEXT_CODEC (DFC_ENABLE_DESFIRE && DFC_BUILD_ROLE != DFC_ROLE_TARGET)
+#define DFC_ENABLE_TEXT_CODEC (DFC_BUILD_ROLE != DFC_ROLE_TARGET)
 #endif
 // Octets of optional extensions a loaded credential can carry to its next save.
 // A file with more still loads, but cannot be written again by this build.
@@ -248,9 +254,7 @@
      DFC_ENABLE_TRANSACTION_MAC || DFC_ENABLE_SDM || DFC_ENABLE_PROXIMITY_CHECK ||          \
      DFC_ENABLE_VIRTUAL_CARD || DFC_ENABLE_KEY_SETS || DFC_ENABLE_DELEGATED_APPLICATIONS || \
      DFC_ENABLE_TRANSACTION_TIMER || DFC_ENABLE_APPLICATION_CAPABILITY_DATA ||              \
-     DFC_ENABLE_STATIC_SIGNATURE || DFC_ENABLE_READER || DFC_ENABLE_DER_DECODER ||          \
-     DFC_ENABLE_DER_ENCODER || DFC_ENABLE_BINARY_CODEC || DFC_ENABLE_TEXT_CODEC ||          \
-     DFC_ENABLE_FFI)
+     DFC_ENABLE_STATIC_SIGNATURE || DFC_ENABLE_READER || DFC_ENABLE_FFI)
 #error "DESFire features require DFC_ENABLE_DESFIRE"
 #endif
 // Session-key derivation and message MACs over AES: DESFire EV2 messaging,

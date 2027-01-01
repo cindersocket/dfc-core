@@ -199,6 +199,13 @@ endif()
 if(DFC_NEEDS_TYPE_A)
     list(APPEND DFC_CORE_SOURCES src/dfc_mifare.c src/dfc_type_a.c)
 endif()
+dfc_resolve_feature(DFC_ENABLE_MIFARE_FILES ${DFC_NEEDS_TYPE_A} DFC_FEATURE_MIFARE_FILES)
+if(DFC_NEEDS_TYPE_A OR DFC_FEATURE_MIFARE_FILES)
+    list(APPEND DFC_CORE_SOURCES
+        src/dfc_file.c src/dfc_mifare_file.c src/dfc_mifare_text.c src/dfc_text_lines.c
+        src/dfc_tlv.c)
+    list(REMOVE_DUPLICATES DFC_CORE_SOURCES)
+endif()
 
 dfc_resolve_feature(DFC_ENABLE_AUTH_D40 ${DFC_FEATURE_DESFIRE} DFC_FEATURE_AUTH_D40)
 dfc_resolve_feature(DFC_ENABLE_AUTH_ISO ${DFC_PROFILE_FULL_EV1} DFC_FEATURE_AUTH_ISO)

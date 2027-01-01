@@ -27,8 +27,8 @@ for platform coverage and the [changelog](CHANGELOG.md) for release notes.
 
 Start with the [example credentials](examples/credentials/README.md). The
 [format guide](docs/credential-format-v8.md) covers versions 4 through 8, the
-[v7 schema](docs/credential-schema-v7.md) lists the fields and binary tags of a
-DESFire credential, and the
+[v7](docs/credential-schema-v7.md) and [v8](docs/credential-schema-v8.md) schemas
+list the fields and binary tags of DESFire and of the other MIFARE cards, and the
 [migration guide](docs/credential-migration.md) explains what happens when you
 load or save an earlier credential.
 

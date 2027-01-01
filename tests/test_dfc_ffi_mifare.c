@@ -38,10 +38,18 @@ static DfcFfiMifareOptions options_for(const Shape* shape) {
         image[i] = (uint8_t)(i * 31 + i / 256);
     for(size_t i = 0; i < sizeof(record); i++)
         record[i] = (uint8_t)(i * 7);
-    if(shape->type == DFC_FFI_MIFARE_PLUS) record[0] = 3;
-    if(shape->record_length == DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH) {
-        record[56] = 1;
+    // What a card does not have must be zero.
+    if(shape->type == DFC_FFI_MIFARE_PLUS) {
+        record[0] = 3;
+        record[1] = 0x1F;
+        if(shape->image_length == 2048) memset(record + 2 + (5 + 64) * 16, 0, 16 * 16);
+    } else if(shape->type == DFC_FFI_MIFARE_ULTRALIGHT_EV1) {
+        memset(record + 8 + 32, 0, 16 + 1);
         memset(record + 66, 1, 3);
+        memset(record + 71, 0, 2);
+    } else if(shape->type == DFC_FFI_MIFARE_ULTRALIGHT_AES) {
+        record[56] = 1;
+        memset(record + 66, 0, 3);
     }
     return (DfcFfiMifareOptions){
         .type = shape->type,

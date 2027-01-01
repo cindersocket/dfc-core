@@ -1,9 +1,15 @@
 # DFC credential format, version 8
 
-Writers emit version 8. Readers accept versions 4 through 8. The fields of a
-DESFire credential are those of [version 7](credential-format-v7.md), listed with
-their tags in the [v7 schema](credential-schema-v7.md). Version 8 adds two things:
-a card type that tells a loader what a file holds, and room for later additions.
+Writers emit version 8. Readers accept versions 4 through 8. Version 8 adds:
+
+- a card type that tells a loader what a file holds,
+- the MIFARE Classic, Mini, Ultralight and Plus families, and
+- room for later additions.
+
+A file holds one card. The fields of a DESFire credential are those of
+[version 7](credential-format-v7.md), listed with their tags in the
+[v7 schema](credential-schema-v7.md). The [v8 schema](credential-schema-v8.md) lists
+those of the other cards.
 
 ## Card type
 
@@ -18,9 +24,31 @@ version, and the third the card. In binary, the type is field `80` of component
 | Binary | Text |
 | --- | --- |
 | `01`, `02`, `03` | `Card Generation: EV1`, `EV2` or `EV3` |
+| `10` | `Card Type: MIFARE Mini` |
+| `11` | `Card Type: MIFARE Classic 1K` |
+| `12` | `Card Type: MIFARE Classic 4K` |
+| `20` | `Card Type: MIFARE Ultralight` |
+| `21` | `Card Type: MIFARE Ultralight C` |
+| `22` | `Card Type: MIFARE Ultralight EV1` |
+| `23` | `Card Type: MIFARE Ultralight AES` |
+| `30` | `Card Type: MIFARE Plus` |
 
 Files of versions 4 through 7 always hold a DESFire card. A type that a reader does
 not know is reported as unsupported, together with its value.
+
+## MIFARE cards
+
+`dfc_mifare_file.h` and `dfc_mifare_text.h` read and write them. A decoded
+`DfcMifareFile` points into the caller's buffer, so the emulated card works in the
+memory the file was read into. The text form is read and written a line at a time.
+
+- `dfc_mifare_file_open` starts the card. Reading a file does not need that card in
+  the build. Starting it does.
+- `dfc_mifare_file_sync` takes over what a running card changed, before a save.
+- A dump may be partial. Blocks and pages that were never read are marked, and read
+  as zero.
+- Behavior flags record how a specimen differs from the usual silicon, clones
+  included.
 
 ## Extensions
 

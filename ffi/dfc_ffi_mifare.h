@@ -54,10 +54,12 @@ extern "C" {
 // A record holds what a card keeps outside its blocks or pages. Numbers in it are
 // little-endian. Ultralight EV1 and AES: version (8), signature (48), signature
 // lock (1), three counters (3 each), their torn flags (1 each), and failed logins
-// for each AES key (2 each, of which EV1 uses the first).
+// for each AES key (2 each, of which EV1 uses the first). What a card does not have
+// must be zero: EV1 has 32 signature octets and no lock, AES has no torn flags.
 #define DFC_FFI_MIFARE_ULTRALIGHT_RECORD_LENGTH 73
 // Plus: level (1), card keys written (1), then 16 octets each for card keys 9000
-// to 9004, sector keys 4000 to 404F and settings B000 to B003.
+// to 9004, sector keys 4000 to 404F and settings B000 to B003. A 2K card has sector
+// keys up to 403F.
 #define DFC_FFI_MIFARE_PLUS_RECORD_LENGTH       1426
 
 #define DFC_FFI_MIFARE_ATS_MAX 20
