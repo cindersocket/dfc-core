@@ -159,7 +159,7 @@ REDUCED_FORMAT_TEST := test_dfc_format_picc_reduced
 REDUCED_TEARDOWN_TEST := test_dfc_teardown_no_iso
 LARGE_SNAPSHOT_TEST := test_dfc_transaction_snapshot_large
 REDUCED_TESTS := $(REDUCED_PROFILE_TEST) $(REDUCED_READER_TEST) $(REDUCED_FORMAT_TEST) \
-	$(REDUCED_TEARDOWN_TEST) $(LARGE_SNAPSHOT_TEST) test_dfc_ffi_mifare
+	$(REDUCED_TEARDOWN_TEST) $(LARGE_SNAPSHOT_TEST) test_dfc_ffi test_dfc_ffi_mifare
 
 TESTS += test_dfc_ev2_capabilities test_dfc_static_signature
 
@@ -271,6 +271,12 @@ test_dfc_ffi_reduced_profile: test_dfc_ffi_reduced_profile.c $(CORE_SRC) \
 	$(CC) $(CFLAGS) -I../ffi -I../port/ffi \
 		-DDFC_BUILD_ROLE=DFC_ROLE_TARGET \
 		-DDFC_BUILD_PROFILE=DFC_PROFILE_MINIMAL_EV1 -DDFC_ENABLE_FFI=1 \
+		-o $@ $^ $(LDFLAGS)
+
+# CMake builds this one against the shared library as well.
+test_dfc_ffi: test_dfc_ffi.c $(CORE_SRC) $(FFI_SRC) \
+		../port/ffi/dfc_port_ffi.c ../port/host/dfc_bytebuf_host.c $(CRYPTO_SRC)
+	$(CC) $(CFLAGS) -DDFC_ENABLE_FFI=1 -DDFC_FFI_TEST_SYSTEM_RANDOM=1 -I../ffi -I../port/ffi \
 		-o $@ $^ $(LDFLAGS)
 
 test_dfc_ffi_mifare: test_dfc_ffi_mifare.c $(CORE_SRC) $(FFI_SRC) \
