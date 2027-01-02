@@ -994,6 +994,172 @@ def fudan():
     require(checked == set(sessions), "missing Fudan checks")
 
 
+def provisional_specimen_batches():
+    read_tail = [
+        ("Rdr", "32"),
+        ("Tag", "32"),
+        ("Rdr", "64"),
+        ("Tag", "32"),
+        ("Rdr", "32"),
+        ("Tag", "144"),
+        ("Rdr", "32"),
+    ]
+    read_no_halt = read_tail[:-1]
+    write_tail = [
+        ("Rdr", "32"),
+        ("Tag", "32"),
+        ("Rdr", "64"),
+        ("Tag", "32"),
+        ("Rdr", "32"),
+        ("Tag", "8"),
+        ("Rdr", "144"),
+        ("Tag", "8"),
+        ("Rdr", "32"),
+    ]
+    denied_write = [
+        ("Rdr", "32"),
+        ("Tag", "32"),
+        ("Rdr", "64"),
+        ("Tag", "32"),
+        ("Rdr", "32"),
+        ("Tag", "8"),
+    ]
+    failed_auth_nack = [("Rdr", "32"), ("Tag", "32"), ("Rdr", "64"), ("Tag", "8")]
+    failed_auth_silent = [("Rdr", "32"), ("Tag", "32"), ("Rdr", "64")]
+    staged_value = [
+        ("Rdr", "32"),
+        ("Tag", "32"),
+        ("Rdr", "64"),
+        ("Tag", "32"),
+        ("Rdr", "32"),
+        ("Tag", "8"),
+        ("Rdr", "48"),
+    ]
+    committed_value = [*staged_value, ("Rdr", "32"), ("Tag", "8")]
+    nested_info = [("Rdr", "32"), ("Tag", "32"), ("Rdr", "64"), ("Tag", "32")] * 4
+
+    specs = {
+        "20261224-13": (
+            "0400",
+            "4AF3626BB0",
+            "08B6DD",
+            {
+                "auth-recovery": ("6004", read_no_halt),
+                "data-a": ("6004", read_tail),
+                "data-b": ("6104", read_tail),
+                "final-trailer": ("6007", read_tail),
+                "rewrite-a": ("6007", denied_write),
+                "rewrite-b": ("6107", denied_write),
+                "sector1-a": ("6004", failed_auth_nack),
+                "trailer-a": ("6007", read_tail),
+                "trailer-b": ("6107", read_tail),
+                "wrong-key": ("6004", failed_auth_nack),
+            },
+        ),
+        "20261224-14": (
+            "0200",
+            "19B61A5AEF",
+            "1837CD",
+            {
+                "boundary-127": ("607F", read_tail),
+                "boundary-128": ("6080", read_tail),
+                "boundary-143": ("608F", read_tail),
+                "boundary-255": ("60FF", read_tail),
+                "denied-b": ("6180", read_tail),
+                "final-128": ("6080", read_tail),
+                "readback-128": ("6080", read_tail),
+                "restore-128": ("6080", write_tail),
+                "write-128": ("6080", write_tail),
+            },
+        ),
+        "20261224-15": (
+            "0200",
+            "899D0A948A",
+            "1837CD",
+            {
+                "after-field-reset": ("6080", read_tail),
+                "committed-increment": ("6080", committed_value),
+                "final-zero": ("6080", read_tail),
+                "first-large": ("6080", read_tail),
+                "key-b": ("6180", read_tail),
+                "large-trailer": ("608F", read_tail),
+                "last-small": ("607F", read_tail),
+                "last-trailer": ("60FF", read_tail),
+                "restore-zero": ("6080", write_tail),
+                "seed-value": ("6080", write_tail),
+                "uncommitted-increment": ("6080", staged_value),
+                "value-105": ("6080", read_tail),
+                "value-read": ("6080", read_tail),
+            },
+        ),
+        "20261224-16": (
+            "0400",
+            "D117B1B4C3",
+            "08B6DD",
+            {
+                "data": ("6004", read_tail),
+                "key-b": ("6104", read_tail),
+                "last-trailer": ("603F", read_tail),
+                "outside-profile": ("6040", [("Rdr", "32")]),
+            },
+        ),
+        "20261224-17": (
+            "0400",
+            "300A5D0067",
+            "08B6DD",
+            {
+                "data": ("6004", read_tail),
+                "last-trailer": ("603F", read_tail),
+                "manufacturer": ("6000", read_tail),
+                "signature-info": ("6000", nested_info),
+                "trailer": ("6007", read_tail),
+                "wrong-key": ("6004", failed_auth_silent),
+            },
+        ),
+    }
+
+    for batch, (atqa, uid_bcc, sak, expected_traces) in specs.items():
+        folder = ROOT / batch
+        files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv")]
+        expected_hashes = {
+            hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files
+        }
+        require(
+            set((folder / "SHA256SUMS").read_text().splitlines()) == expected_hashes,
+            (batch, "checksums"),
+        )
+        traces = sorted(folder.glob("*.trace"))
+        require({p.stem for p in traces} == set(expected_traces), (batch, "trace set"))
+        for path in traces:
+            with path.with_suffix(".tsv").open(newline="") as stream:
+                rows = list(csv.reader(stream, delimiter="\t"))
+            require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
+            check_frames(path.read_bytes(), rows[1:], allow_full_byte_short=True)
+            frames = rows[1:]
+            require(
+                [
+                    (frames[0][2], frames[0][4]),
+                    (frames[1][2], frames[1][4]),
+                    (frames[2][2], frames[2][4]),
+                    (frames[3][2], frames[3][4]),
+                    (frames[4][2], frames[4][4][:14]),
+                    (frames[5][2], frames[5][4]),
+                ]
+                == [
+                    ("Rdr", "52"),
+                    ("Tag", atqa),
+                    ("Rdr", "9320"),
+                    ("Tag", uid_bcc),
+                    ("Rdr", "9370" + uid_bcc),
+                    ("Tag", sak),
+                ],
+                (batch, path.stem, "selection"),
+            )
+            auth, tail = expected_traces[path.stem]
+            require(frames[6][4][:4] == auth, (batch, path.stem, "auth"))
+            require([(r[2], r[3]) for r in frames[6:]] == tail, (batch, path.stem, "sequence"))
+
+
 if __name__ == "__main__":
     sessions, frames = inventory(ROOT)
     check_initial()
@@ -1005,6 +1171,7 @@ if __name__ == "__main__":
     check_boundary()
     modulation()
     fudan()
+    provisional_specimen_batches()
     saflok_wipe()
     hotel_snapshot()
     second_hotel_snapshot()
