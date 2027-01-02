@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.3.0 (Unreleased)
+## 2.3.0 (2027-01-02)
 
 - Update the pinned `tiny-crypto-c` dependency to `5.0.0` (`flipper-v5.0.0`), enabling
   `TC_FOOTGUN_SINGLE_DES` and `TC_FOOTGUN_DES_WEAK_KEYS` where DES/TDEA protocol
@@ -15,6 +15,8 @@
 - Fix `DfcCmacFinalPrePadded` on the `tiny-crypto-c` backend for multi-block inputs so
   finalization always uses subkey `K2` without relying on a trailing `0x80` byte in the
   final block.
+- Fix an out-of-bounds read in `ChangeFileSettings` when an EV3 SDM meta-read key
+  references a key number the application does not have.
 - Set the octet that the emulated Classic card looked at when a selected card got a frame
   of fewer than eight bits. The frame was dropped either way.
 - Load every broken credential fixture again with its one fault mended, so a file that is
@@ -62,7 +64,6 @@
 - Set `dirty` for the SDM read counter, for application capability data set by
   SetConfiguration, and for an immediate change that an aborted transaction would have
   unmarked. `dirty` now tells whether the saved card can have changed.
-
 - Add a development interface, off by default (`DFC_ENABLE_LOOPBACK`), that drives an
   emulated card with text lines without a radio, and `scripts/dfc-loopback.py` to use it
   and to replay recordings over it. See [docs/loopback.md](docs/loopback.md).
