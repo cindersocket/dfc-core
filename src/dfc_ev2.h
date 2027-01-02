@@ -8,6 +8,8 @@ typedef enum {
     DfcEv2CommandSecured,
     DfcEv2CommandFull,
     DfcEv2CommandInvalid,
+    DfcEv2CommandWrongLength,
+    DfcEv2CommandUnexpected,
 } DfcEv2CommandSecurity;
 
 // `clear_command` may be the same buffer as `command`. Authentication verifies
