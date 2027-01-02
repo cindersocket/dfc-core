@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "dfc_build_config.h"
+
 #define DFC_SDM_VERIFY_AES_KEY_LENGTH 16
 
 // The secure dynamic messaging part of a file's settings, as GetFileSettings
@@ -78,6 +80,7 @@ typedef struct {
 // the required capacity. Input and decrypted output must not overlap. On
 // malformed or unauthenticated input, result is cleared and decrypted output is
 // left untouched.
+#if DFC_ENABLE_READER || DFC_ENABLE_FFI
 DfcSdmVerifyStatus dfc_sdm_verify_ascii(
     const uint8_t* message,
     size_t message_length,
@@ -88,3 +91,4 @@ DfcSdmVerifyStatus dfc_sdm_verify_ascii(
     size_t decrypted_file_data_capacity,
     size_t* required_decrypted_file_data_length,
     DfcSdmVerifyResult* result);
+#endif

@@ -50,6 +50,26 @@ bool dfc_card_type_is_desfire(uint8_t type) {
 
 // ------------------------------------------------------------------- probe ---
 
+static bool card_type_is_known(uint8_t type) {
+    switch(type) {
+    case DfcCardDesfireEv1:
+    case DfcCardDesfireEv2:
+    case DfcCardDesfireEv3:
+    case DfcCardMini:
+    case DfcCardClassic1K:
+    case DfcCardClassic4K:
+    case DfcCardUltralight:
+    case DfcCardUltralightC:
+    case DfcCardUltralightEv1:
+    case DfcCardUltralightAes:
+    case DfcCardPlus:
+    case DfcCardGen4:
+        return true;
+    default:
+        return false;
+    }
+}
+
 // The version and type are read. Decides what they mean.
 static DfcModelStatus judge(const DfcFileInfo* info) {
     if(info->version < DFC_MIN_READ_FORMAT_VERSION || info->version > DFC_FORMAT_VERSION)
@@ -57,7 +77,7 @@ static DfcModelStatus judge(const DfcFileInfo* info) {
     // Versions before 8 hold DESFire cards only.
     if(info->version < 8)
         return dfc_card_type_is_desfire(info->card_type) ? DfcModelOk : DfcModelMalformed;
-    return dfc_card_type_name(info->card_type) ? DfcModelOk : DfcModelUnsupported;
+    return card_type_is_known(info->card_type) ? DfcModelOk : DfcModelUnsupported;
 }
 
 // Reads one header at the start of `head` and steps over it, or over the whole
@@ -187,6 +207,14 @@ static DfcModelStatus probe_text(Head* head, DfcFileInfo* info) {
         return head->status;
     }
     return judge(info);
+}
+
+DfcModelStatus dfc_file_probe_binary(const uint8_t* data, size_t length, DfcFileInfo* info) {
+    if(!info) return DfcModelMalformed;
+    memset(info, 0, sizeof(*info));
+    if(!data || length == 0) return DfcModelCapacity;
+    if(data[0] != DFC_DER_CREDENTIAL_TAG) return DfcModelMalformed;
+    return probe_binary((TC_bytes){data, length}, info);
 }
 
 DfcModelStatus dfc_file_probe(const uint8_t* data, size_t length, DfcFileInfo* info) {

@@ -98,6 +98,7 @@ DfcEv2CommandMetadata dfc_ev2_command_metadata(uint8_t command) {
     return metadata;
 }
 
+#if DFC_ENABLE_DESFIRE_EMULATOR
 // The same for a genuine EV2 4K and EV3 8K. What is not listed is left to the handlers.
 static const DfcCommandLength ev2_commands[] = {
     {DFC_CMD_AUTHENTICATE_LEGACY, 1, 1},
@@ -181,5 +182,6 @@ bool dfc_ev2_command_is_native(uint8_t command) {
         return dfc_ev2_command_length(command) != NULL;
     }
 }
+#endif // DFC_ENABLE_DESFIRE_EMULATOR
 
 #endif // DFC_ENABLE_DESFIRE

@@ -50,6 +50,8 @@ typedef struct {
     uint8_t longest;
 } DfcCommandLength;
 
+#if DFC_ENABLE_DESFIRE_EMULATOR
 // NULL for a command whose length an EV2 or EV3 leaves to the command itself.
 const DfcCommandLength* dfc_ev2_command_length(uint8_t command);
 bool dfc_ev2_command_is_native(uint8_t command);
+#endif

@@ -22,7 +22,7 @@
 #define SDM_ENC_LABEL_HIGH        0xc3
 #define SDM_ENC_LABEL_LOW         0x3c
 
-#if DFC_ENABLE_SDM
+#if DFC_ENABLE_SDM && (DFC_ENABLE_READER || DFC_ENABLE_FFI)
 static bool range_fits(size_t total, size_t offset, size_t length) {
     return offset <= total && length <= total - offset;
 }
@@ -114,7 +114,7 @@ bool dfc_sdm_derive_session_key(
     return ok;
 }
 
-#if DFC_ENABLE_SDM
+#if DFC_ENABLE_SDM && (DFC_ENABLE_READER || DFC_ENABLE_FFI)
 static bool config_valid(const DfcSdmVerifyConfig* config, size_t message_length) {
     if(!config || config->mac_input_offset > config->mac_offset ||
        !range_fits(message_length, config->mac_offset, SDM_ASCII_MAC_LENGTH))
@@ -192,6 +192,7 @@ static bool
 }
 #endif
 
+#if DFC_ENABLE_READER || DFC_ENABLE_FFI
 DfcSdmVerifyStatus dfc_sdm_verify_ascii(
     const uint8_t* message,
     size_t message_length,
@@ -381,6 +382,7 @@ cleanup:
     return status;
 #endif
 }
+#endif // DFC_ENABLE_READER || DFC_ENABLE_FFI
 
 #if DFC_ENABLE_SDM
 size_t dfc_sdm_layout_fields(DfcSdmLayout* layout, uint32_t* fields[DFC_SDM_LAYOUT_MAX_FIELDS]) {

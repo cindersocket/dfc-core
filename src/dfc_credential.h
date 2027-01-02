@@ -215,38 +215,9 @@ static inline void dfc_file_sdm_flag_set(DfcFile* file, DfcSdmFlag flag, bool va
 #endif
 
 typedef struct {
-    // Interned references into DfcCredential.key_pool for slots 0..num_keys-1.
-    // 0 represents an all-zero factory key (occupying 0 bytes in key_pool);
-    // 1..N index unique non-zero keys in the 16-byte (low) or 24-byte (high)
-    // zone of key_pool. Identical keys share one pool entry via copy-on-write.
-    // Versions stay inline: one octet per slot is not worth pooling.
-    DfcKeyRef key_refs[DFC_MAX_KEYS];
-    uint8_t iso_aid_len;
+    // Hot byte scalars first so 16-bit Thumb-1 ldrb/strb reach offsets 0..31.
     uint8_t num_keys;
     uint8_t key_len;
-    // Most files the application has held while loaded. EV1 and EV3 reuse the slots
-    // of deleted files, which only matters for the free memory it reports.
-    uint8_t file_slots;
-    // EV2 directory slot most recently freed by DeleteFile; zero means none.
-    uint8_t last_deleted_file_slot;
-#if DFC_ENABLE_KEY_SETS
-    uint8_t key_storage_len;
-    uint16_t key_set_metadata_offset;
-    uint16_t key_set_metadata_len;
-#endif
-    uint16_t iso_file_id;
-#if DFC_ENABLE_DELEGATED_APPLICATIONS
-    uint16_t delegated_slot_number;
-    uint16_t delegated_quota_limit;
-    uint16_t delegated_free_blocks;
-    uint8_t delegated_slot_version;
-    bool delegated;
-    // One-way application setting controlled by SetConfiguration option 00.
-    bool delegated_format_disabled;
-#endif
-    uint8_t aid[3];
-    uint8_t iso_aid[16];
-    bool has_iso_file_id;
     uint8_t key_settings_1;
     uint8_t key_settings_2;
     uint8_t auth_command;
@@ -260,14 +231,48 @@ typedef struct {
     // Allow application deletion with AppMasterKey authentication regardless
     // of the PICC-level delete setting.
     bool delete_with_app_master;
-    uint8_t key_versions[DFC_MAX_KEYS];
+    bool has_iso_file_id;
+    uint8_t iso_aid_len;
+    // Most files the application has held while loaded. EV1 and EV3 reuse the slots
+    // of deleted files, which only matters for the free memory it reports.
+    uint8_t file_slots;
+    // EV2 directory slot most recently freed by DeleteFile; zero means none.
+    uint8_t last_deleted_file_slot;
 #if DFC_ENABLE_KEY_SETS
     uint8_t num_key_sets;
     uint8_t max_key_size;
     uint8_t key_set_settings;
+    uint8_t key_storage_len;
+#endif
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    bool delegated;
+    // One-way application setting controlled by SetConfiguration option 00.
+    bool delegated_format_disabled;
+    uint8_t delegated_slot_version;
 #endif
 #if DFC_ENABLE_APPLICATION_CAPABILITY_DATA
     bool has_capability_data;
+#endif
+    uint16_t iso_file_id;
+#if DFC_ENABLE_KEY_SETS
+    uint16_t key_set_metadata_offset;
+    uint16_t key_set_metadata_len;
+#endif
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    uint16_t delegated_slot_number;
+    uint16_t delegated_quota_limit;
+    uint16_t delegated_free_blocks;
+#endif
+    // Interned references into DfcCredential.key_pool for slots 0..num_keys-1.
+    // 0 represents an all-zero factory key (occupying 0 bytes in key_pool);
+    // 1..N index unique non-zero keys in the 16-byte (low) or 24-byte (high)
+    // zone of key_pool. Identical keys share one pool entry via copy-on-write.
+    // Versions stay inline: one octet per slot is not worth pooling.
+    DfcKeyRef key_refs[DFC_MAX_KEYS];
+    uint8_t aid[3];
+    uint8_t iso_aid[16];
+    uint8_t key_versions[DFC_MAX_KEYS];
+#if DFC_ENABLE_APPLICATION_CAPABILITY_DATA
     uint8_t capability_data[DFC_APPLICATION_CAPABILITY_DATA_LENGTH];
 #endif
 } DfcApplication;
@@ -306,40 +311,20 @@ typedef struct {
 } DfcCard;
 
 typedef struct {
+    // Hot PICC byte scalars first (Thumb-1 ldrb/strb reach offsets 0..31) and
+    // DfcCard before the large arrays so card.generation and dirty never need
+    // wide Thumb-2 offset materialization.
+    // Set by every change a reader makes that is saved with the card. Cleared by
+    // dfc_credential_clear_dirty and by decoding. A transaction holds writes back without
+    // setting it, so read it once the transaction is over: committed or aborted by the
+    // reader, or rolled back by a field loss or by freeing the session. A card whose dirty
+    // is clear then saves as it did before. Whoever edits the fields calls
+    // dfc_credential_mark_dirty.
+    bool dirty;
+    uint8_t num_apps;
     uint8_t uid_len;
-    // PICC keys, slot 0 first. Slot 0 is the master key; later generations
-    // define further slots, so this is a list rather than one key. Interned
-    // references into key_pool, addressed the same way an application's are.
-    DfcKeyRef picc_key_refs[DFC_MAX_KEYS];
     uint8_t picc_num_keys;
     uint8_t picc_key_len;
-    uint8_t picc_ats_len;
-#if DFC_ENABLE_VIRTUAL_CARD
-    uint8_t virtual_card_installation_id_len;
-    uint8_t virtual_card_uid_len;
-#endif
-    uint8_t num_apps;
-    DfcFileCount num_files;
-    DfcFilePoolSize file_pool_used;
-    // Dual-ended interned key pool counts: 16-byte unique keys grow up from
-    // key_pool[0]; 24-byte unique keys grow down from key_pool[DFC_KEY_POOL_SIZE].
-    DfcKeyRef key_pool_16_count;
-    DfcKeyRef key_pool_24_count;
-
-    DfcApplication apps[DFC_MAX_APPS];
-    DfcFile files[DFC_MAX_FILES];
-    DfcCard card;
-
-#if DFC_ENABLE_PROXIMITY_CHECK
-    uint16_t picc_proximity_published_response_time;
-    bool picc_has_proximity_key;
-    uint8_t picc_proximity_key[DFC_AES_KEY_LENGTH];
-    uint8_t picc_proximity_option;
-    bool picc_has_proximity_bitrate;
-    uint8_t picc_proximity_bitrate;
-#endif
-
-    uint8_t uid[DFC_DESFIRE_UID_MAX_LENGTH];
     uint8_t picc_key_settings_1;
     uint8_t picc_key_settings_2;
     uint8_t picc_auth_command;
@@ -347,61 +332,99 @@ typedef struct {
     uint8_t picc_auth_commands;
     bool picc_has_preferred_auth_command;
     uint8_t picc_preferred_auth_command;
-    uint8_t picc_key_versions[DFC_MAX_KEYS];
-
     // PICC configuration reachable through SetConfiguration.
     bool picc_random_id;
     // Selects the legacy 0x80 prefix instead of the ISO-compatible 0x08 prefix.
     bool picc_random_id_legacy;
     bool picc_format_disabled;
-    // What every key of a new application starts with, key first and then its
-    // version. All zero unless SetConfiguration changed it.
-    uint8_t picc_default_key[DFC_DEFAULT_KEY_LENGTH];
-    uint8_t picc_ats[DFC_PICC_ATS_MAX];
+    bool picc_has_sm_disable;
+    uint8_t picc_sm_disable;
+    uint8_t picc_ats_len;
     bool picc_has_sak;
     uint8_t picc_sak;
     bool picc_has_atqa;
-    uint8_t picc_atqa[2];
-    bool picc_has_sm_disable;
-    uint8_t picc_sm_disable;
-
+#if DFC_ENABLE_PROXIMITY_CHECK
+    bool picc_has_proximity_key;
+    uint8_t picc_proximity_option;
+    bool picc_has_proximity_bitrate;
+    uint8_t picc_proximity_bitrate;
+#endif
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     bool picc_has_ev2_capabilities;
-    uint8_t picc_ev2_capabilities[DFC_EV2_CAPABILITY_LENGTH];
     // Which of the card-level keys 10-12 and 20-23 are set, lowest number in bit 0, and
     // their versions. Zero when not known: then the flags of the feature a key belongs to
     // decide. See dfc_credential_card_key_is_set.
     uint8_t picc_card_keys_set;
+#endif
+#if DFC_ENABLE_VIRTUAL_CARD
+    bool virtual_card_configured;
+    bool virtual_card_authentication_mandatory;
+    bool virtual_card_proximity_mandatory;
+    uint8_t virtual_card_installation_id_len;
+    uint8_t virtual_card_uid_len;
+    uint8_t virtual_card_information;
+#endif
+#if DFC_ENABLE_STATIC_SIGNATURE
+    bool picc_has_static_signature;
+#endif
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    bool picc_has_dam_keys;
+    // Slots whose application was deleted. The card keeps their version and quota.
+    uint8_t picc_delegated_slot_count;
+#endif
+    DfcFileCount num_files;
+    DfcFilePoolSize file_pool_used;
+    // Dual-ended interned key pool counts: 16-byte unique keys grow up from
+    // key_pool[0]; 24-byte unique keys grow down from key_pool[DFC_KEY_POOL_SIZE].
+    DfcKeyRef key_pool_16_count;
+    DfcKeyRef key_pool_24_count;
+#if DFC_ENABLE_PROXIMITY_CHECK
+    uint16_t picc_proximity_published_response_time;
+#endif
+#if DFC_ENABLE_KEY_SETS
+    uint16_t key_set_metadata_pool_used;
+#endif
+
+    DfcCard card;
+
+    // PICC keys, slot 0 first. Slot 0 is the master key; later generations
+    // define further slots, so this is a list rather than one key. Interned
+    // references into key_pool, addressed the same way an application's are.
+    DfcKeyRef picc_key_refs[DFC_MAX_KEYS];
+    uint8_t uid[DFC_DESFIRE_UID_MAX_LENGTH];
+    uint8_t picc_key_versions[DFC_MAX_KEYS];
+    // What every key of a new application starts with, key first and then its
+    // version. All zero unless SetConfiguration changed it.
+    uint8_t picc_default_key[DFC_DEFAULT_KEY_LENGTH];
+    uint8_t picc_ats[DFC_PICC_ATS_MAX];
+    uint8_t picc_atqa[2];
+#if DFC_ENABLE_PROXIMITY_CHECK
+    uint8_t picc_proximity_key[DFC_AES_KEY_LENGTH];
+#endif
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    uint8_t picc_ev2_capabilities[DFC_EV2_CAPABILITY_LENGTH];
     uint8_t picc_card_key_versions[DFC_CARD_KEY_COUNT];
     uint8_t virtual_card_configuration_key[DFC_AES_KEY_LENGTH];
 #endif
-
 #if DFC_ENABLE_STATIC_SIGNATURE
-    bool picc_has_static_signature;
     uint8_t picc_static_signature[DFC_STATIC_SIGNATURE_LENGTH];
 #endif
-
 #if DFC_ENABLE_VIRTUAL_CARD
-    bool virtual_card_configured;
     uint8_t virtual_card_installation_id[DFC_VIRTUAL_CARD_MAX_INSTALLATION_ID_LENGTH];
-    uint8_t virtual_card_information;
     uint8_t virtual_card_capabilities[DFC_VIRTUAL_CARD_CAPABILITY_LENGTH];
     uint8_t virtual_card_uid[DFC_VIRTUAL_CARD_UID_MAX_LENGTH];
     uint8_t virtual_card_select_mac_key[DFC_AES_KEY_LENGTH];
     uint8_t virtual_card_select_encryption_key[DFC_AES_KEY_LENGTH];
-    bool virtual_card_authentication_mandatory;
-    bool virtual_card_proximity_mandatory;
 #endif
-
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
-    bool picc_has_dam_keys;
     uint8_t picc_dam_auth_key[DFC_AES_KEY_LENGTH];
     uint8_t picc_dam_mac_key[DFC_AES_KEY_LENGTH];
     uint8_t picc_dam_encryption_key[DFC_AES_KEY_LENGTH];
-    // Slots whose application was deleted. The card keeps their version and quota.
-    uint8_t picc_delegated_slot_count;
     uint8_t picc_delegated_slots[DFC_DELEGATED_EMPTY_SLOTS][DFC_DELEGATED_SLOT_LENGTH];
 #endif
+
+    DfcApplication apps[DFC_MAX_APPS];
+    DfcFile files[DFC_MAX_FILES];
 
     // Variable file payload storage. Standard-data files allocate slices here.
     uint8_t file_pool[DFC_FILE_POOL_SIZE];
@@ -412,19 +435,10 @@ typedef struct {
     // Sparse metadata for applications that actually use multiple key sets.
     // Each application owns one compact slice addressed by the fields above.
     uint8_t key_set_metadata_pool[DFC_KEY_SET_METADATA_POOL_SIZE];
-    uint16_t key_set_metadata_pool_used;
 #endif
 
     // From a newer writer. Saved again as they came.
     DfcExtensions extensions;
-
-    // Set by every change a reader makes that is saved with the card. Cleared by
-    // dfc_credential_clear_dirty and by decoding. A transaction holds writes back without
-    // setting it, so read it once the transaction is over: committed or aborted by the
-    // reader, or rolled back by a field loss or by freeing the session. A card whose dirty
-    // is clear then saves as it did before. Whoever edits the fields calls
-    // dfc_credential_mark_dirty.
-    bool dirty;
 } DfcCredential;
 
 // This model owns only inline storage and offsets into its own pools. Do not

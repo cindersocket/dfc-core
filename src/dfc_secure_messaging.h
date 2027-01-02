@@ -62,6 +62,7 @@ bool dfc_secure_messaging_update_ev1_command_full(
     DfcSecureMessaging* sm,
     const uint8_t* command,
     size_t command_len);
+#if DFC_ENABLE_DESFIRE_EMULATOR
 // EV1 commands that carry MACt on the wire: verify the trailing 8-byte
 // truncated CMAC over Cmd||data_without_mac and update the IV from the full
 // CMAC. Returns clear length (data_len - 8) or SIZE_MAX on failure.
@@ -75,6 +76,7 @@ size_t dfc_secure_messaging_verify_ev1_transmitted_command_mac_full(
     DfcSecureMessaging* sm,
     const uint8_t* command,
     size_t command_len);
+#endif
 // True for commands whose EV1 form places MACt on the wire.
 bool dfc_secure_messaging_ev1_transmits_command_mac(uint8_t cmd);
 
@@ -112,6 +114,7 @@ static inline size_t dfc_secure_messaging_command_payload_length(
     if(clear_len > SIZE_MAX - maximum_extra) return SIZE_MAX;
     return ((clear_len + overhead + block - 1) / block) * block + trailer;
 }
+#if DFC_ENABLE_DESFIRE_EMULATOR
 bool dfc_secure_messaging_generate_ev1_response_mac(
     DfcSecureMessaging* sm,
     uint8_t status,
@@ -134,6 +137,8 @@ size_t dfc_secure_messaging_generate_ev1_response_in_place(
     uint8_t* buffer,
     size_t plain_len,
     size_t capacity);
+#endif
+#if DFC_ENABLE_DESFIRE_READER
 // Returns the cleartext length, or SIZE_MAX on CMAC/format failure.
 size_t dfc_secure_messaging_unwrap_ev1_response(
     DfcSecureMessaging* sm,
@@ -142,15 +147,19 @@ size_t dfc_secure_messaging_unwrap_ev1_response(
     size_t wrapped_len,
     uint8_t* out,
     size_t out_capacity);
+#endif
 
 // D40 uses a four-byte CBC-MAC over payload bytes only. These named entry
 // points keep that rule separate from EV1 chained CMAC and EV2 MACs.
+#if DFC_ENABLE_DESFIRE_READER
 size_t dfc_secure_messaging_wrap_d40_command_mac(
     DfcSecureMessaging* sm,
     const uint8_t* plain,
     size_t plain_len,
     uint8_t* out,
     size_t out_capacity);
+#endif
+#if DFC_ENABLE_DESFIRE_EMULATOR
 bool dfc_secure_messaging_verify_d40_command_mac(
     DfcSecureMessaging* sm,
     const uint8_t* wrapped,
@@ -164,6 +173,8 @@ size_t dfc_secure_messaging_generate_d40_response_mac(
     size_t plain_len,
     uint8_t* out,
     size_t out_capacity);
+#endif
+#if DFC_ENABLE_DESFIRE_READER
 bool dfc_secure_messaging_unwrap_d40_response_mac(
     DfcSecureMessaging* sm,
     const uint8_t* wrapped,
@@ -226,7 +237,9 @@ bool dfc_secure_messaging_unwrap_expecting(
     uint8_t* out,
     size_t out_capacity,
     size_t* out_len);
+#endif
 
+#if DFC_ENABLE_DESFIRE_EMULATOR
 // Emulator side: generates a plain or enciphered response payload.
 size_t dfc_secure_messaging_generate_response(
     DfcSecureMessaging* sm,
@@ -295,3 +308,4 @@ size_t dfc_secure_messaging_verify_command(
     size_t wrapped_len,
     uint8_t* out,
     size_t out_capacity);
+#endif

@@ -271,6 +271,7 @@ bool dfc_secure_messaging_ev1_transmits_command_mac(uint8_t cmd) {
     }
 }
 
+#if DFC_ENABLE_DESFIRE_EMULATOR
 size_t dfc_secure_messaging_verify_ev1_transmitted_command_mac(
     DfcSecureMessaging* sm,
     uint8_t cmd,
@@ -384,7 +385,9 @@ size_t dfc_secure_messaging_generate_ev1_response_in_place(
     }
     return plain_len + DFC_WIRE_MAC_LENGTH;
 }
+#endif
 
+#if DFC_ENABLE_DESFIRE_READER
 size_t dfc_secure_messaging_unwrap_ev1_response(
     DfcSecureMessaging* sm,
     uint8_t status,
@@ -423,6 +426,7 @@ size_t dfc_secure_messaging_unwrap_ev1_response(
     dfc_secure_wipe(full_mac, sizeof(full_mac));
     return plain_len;
 }
+#endif
 
 // A legacy (D40) session picks its DES primitive by party, not by direction: the
 // PICC encrypts what it sends and encrypts again to recover what it receives,
@@ -668,7 +672,7 @@ static bool d40_session_is_valid(DfcSecureMessaging* sm) {
     return session_is_valid(sm) && sm->cipher == DFC_CMD_AUTHENTICATE_LEGACY;
 }
 
-size_t dfc_secure_messaging_wrap_d40_command_mac(
+static size_t d40_mac_append(
     DfcSecureMessaging* sm,
     const uint8_t* plain,
     size_t plain_len,
@@ -690,6 +694,17 @@ size_t dfc_secure_messaging_wrap_d40_command_mac(
     dfc_secure_wipe(mac, sizeof(mac));
     return plain_len + DFC_SM_LEGACY_MAC_LENGTH;
 }
+
+#if DFC_ENABLE_DESFIRE_READER
+size_t dfc_secure_messaging_wrap_d40_command_mac(
+    DfcSecureMessaging* sm,
+    const uint8_t* plain,
+    size_t plain_len,
+    uint8_t* out,
+    size_t out_capacity) {
+    return d40_mac_append(sm, plain, plain_len, out, out_capacity);
+}
+#endif
 
 static bool d40_mac_verify(
     DfcSecureMessaging* sm,
@@ -716,6 +731,7 @@ static bool d40_mac_verify(
     return true;
 }
 
+#if DFC_ENABLE_DESFIRE_EMULATOR
 bool dfc_secure_messaging_verify_d40_command_mac(
     DfcSecureMessaging* sm,
     const uint8_t* wrapped,
@@ -732,9 +748,11 @@ size_t dfc_secure_messaging_generate_d40_response_mac(
     size_t plain_len,
     uint8_t* out,
     size_t out_capacity) {
-    return dfc_secure_messaging_wrap_d40_command_mac(sm, plain, plain_len, out, out_capacity);
+    return d40_mac_append(sm, plain, plain_len, out, out_capacity);
 }
+#endif
 
+#if DFC_ENABLE_DESFIRE_READER
 bool dfc_secure_messaging_unwrap_d40_response_mac(
     DfcSecureMessaging* sm,
     const uint8_t* wrapped,
@@ -834,7 +852,9 @@ bool dfc_secure_messaging_unwrap(
     return dfc_secure_messaging_unwrap_expecting(
         sm, comm_mode, status, wrapped, wrapped_len, SIZE_MAX, out, out_capacity, out_len);
 }
+#endif
 
+#if DFC_ENABLE_DESFIRE_EMULATOR
 // PICC -> PCD direction for plain and enciphered response payloads.
 size_t dfc_secure_messaging_generate_response_with_length_marker(
     DfcSecureMessaging* sm,
@@ -996,5 +1016,6 @@ size_t dfc_secure_messaging_verify_command(
                out_len :
                0;
 }
+#endif
 
 #endif // DFC_ENABLE_DESFIRE

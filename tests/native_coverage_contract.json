@@ -1434,9 +1434,9 @@
     },
     {
       "file": "dfc_secure_messaging.c",
-      "function": "dfc_secure_messaging_wrap_d40_command_mac",
-      "category": "library-only",
-      "rationale": "Host-side builder or verifier is covered deterministically and is not entered by the emulated card front door."
+      "function": "dfc_secure_messaging.c:d40_mac_append",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
       "file": "dfc_common.c",

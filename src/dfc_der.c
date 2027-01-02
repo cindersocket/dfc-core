@@ -1340,7 +1340,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
     if(top.len != 0) return DfcDerMalformed; // trailing octets
 
     DfcFileInfo info;
-    DfcDerStatus probed = dfc_file_probe(in, len, &info);
+    DfcDerStatus probed = dfc_file_probe_binary(in, len, &info);
     if(probed == DfcDerUnsupported) return probed;
     if(probed != DfcDerOk) return DfcDerMalformed;
     if(!dfc_card_type_is_desfire(info.card_type)) return DfcDerUnsupported;

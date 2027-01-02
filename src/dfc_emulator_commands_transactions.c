@@ -801,7 +801,7 @@ void dfc_emulator_command_transaction_set_record_operation(
     size_t index = dfc_emulator_command_transaction_file_index(emulator, file);
     if(index >= DFC_MAX_FILES) return;
     emulator->transaction_record_operations[index] = operation;
-    emulator->transaction_record_numbers[index] = record_number;
+    emulator->transaction_record_numbers[index] = (DfcTransactionSnapshotRecordCount)record_number;
 }
 #endif
 
