@@ -596,7 +596,7 @@ static void check_pool_resize_boundaries(void) {
     CHECK(dfc_file_resize(&credential->model, &credential->model.files[0], 0));
     CHECK(credential->model.files[0].data_offset == DFC_FILE_POOL_NONE);
     CHECK(credential->model.files[0].data_len == 0);
-    CHECK(credential->model.file_pool_used + 16 == initial_file_pool);
+    CHECK((size_t)credential->model.file_pool_used + 16u == initial_file_pool);
     check_encoded_round_trip(credential);
 
     DfcFfiPiccSettings picc;
