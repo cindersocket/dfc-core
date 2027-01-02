@@ -943,11 +943,12 @@ static MunitResult test_ev3_user_ats_validation(const MunitParameter params[], v
 static MunitResult test_ev1_options(const MunitParameter params[], void* user_data) {
     (void)params;
     (void)user_data;
-    static Link link;
+    Link link;
     open_authenticated_picc(&link, DfcGenerationEv1);
     munit_assert_uint8(
         send_configuration(&link, 0x04, DFC_COMM_ENCIPHERED), ==, DFC_STATUS_PARAMETER_ERROR);
     munit_assert_false(link.credential.picc_format_disabled);
+    link_close(&link);
 
     open_authenticated_picc(&link, DfcGenerationEv1);
     uint8_t key[DFC_DEFAULT_KEY_LENGTH];
@@ -974,6 +975,7 @@ static MunitResult test_ev1_options(const MunitParameter params[], void* user_da
     munit_assert_uint8(send_configuration(&link, 0x03, DFC_COMM_ENCIPHERED), ==, DFC_STATUS_OK);
     munit_assert_true(link.credential.picc_format_disabled);
     munit_assert_true(link.credential.picc_random_id);
+    link_close(&link);
     return MUNIT_OK;
 }
 

@@ -783,8 +783,9 @@ void dfc_emulator_command_get_file_settings(
 }
 
 #if DFC_ENABLE_SDM
-// The optional fields that these SDM options and rights call for, one bit each.
-static uint8_t sdm_fields_present(uint8_t options, uint16_t access_rights) {
+// The optional fields that these SDM options and rights call for on the wire, one bit each.
+// A meta-read key the application does not have asks for no enciphered PICC data.
+static uint8_t sdm_fields_present(uint8_t options, uint16_t access_rights, size_t key_count) {
     const uint8_t meta_read = (uint8_t)(access_rights >> DFC_SDM_META_READ_SHIFT);
     const uint8_t file_read =
         (uint8_t)((access_rights >> DFC_SDM_FILE_READ_SHIFT) & DFC_SDM_ACCESS_MASK);
@@ -792,7 +793,7 @@ static uint8_t sdm_fields_present(uint8_t options, uint16_t access_rights) {
     if(meta_read == DFC_SDM_FREE_ACCESS) {
         if((options & DFC_SDM_UID_MIRROR_MASK) != 0) fields |= 1u << DfcSdmFieldUidOffset;
         if((options & DFC_SDM_COUNTER_MIRROR_MASK) != 0) fields |= 1u << DfcSdmFieldCounterOffset;
-    } else if(meta_read < DFC_SDM_FREE_ACCESS) {
+    } else if(meta_read < DFC_SDM_FREE_ACCESS && meta_read < key_count) {
         fields |= 1u << DfcSdmFieldPiccDataOffset;
     }
     if(file_read != DFC_SDM_DENIED_ACCESS) {
@@ -907,10 +908,9 @@ static size_t file_settings_length(
         if(body_len < length) return length;
         const uint8_t* rights = body + options + DFC_SDM_ACCESS_RIGHTS_OFFSET;
         uint8_t fields = sdm_fields_present(
-            body[options + DFC_SDM_OPTIONS_OFFSET], (uint16_t)(rights[0] | (rights[1] << 8)));
-        // A key the application does not have asks for no enciphered PICC data.
-        if((rights[1] >> 4) >= key_count)
-            fields &= (uint8_t)(0xFFu ^ (1u << DfcSdmFieldPiccDataOffset));
+            body[options + DFC_SDM_OPTIONS_OFFSET],
+            (uint16_t)(rights[0] | (rights[1] << 8)),
+            key_count);
         for(; fields != 0; fields >>= 1)
             if((fields & 1u) != 0) length += DFC_SDM_OFFSET_LENGTH;
     }
@@ -1060,7 +1060,7 @@ static void apply_change_file_settings(
         const uint8_t meta_read = (uint8_t)(sdm_access_rights >> DFC_SDM_META_READ_SHIFT);
         const uint8_t sdm_file_read =
             (uint8_t)((sdm_access_rights >> DFC_SDM_FILE_READ_SHIFT) & DFC_SDM_ACCESS_MASK);
-        sdm_fields = sdm_fields_present(sdm_options, sdm_access_rights);
+        sdm_fields = sdm_fields_present(sdm_options, sdm_access_rights, key_count);
         const uint8_t* cursor = settings + DFC_SDM_BASE_SETTINGS_LENGTH;
         for(size_t i = 0; i < DfcSdmFieldCount; i++) {
             if((sdm_fields & (1u << i)) == 0) continue;

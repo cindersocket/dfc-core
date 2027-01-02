@@ -177,12 +177,10 @@ NXP_MIFARE_FLAGS := -DDFC_ENABLE_MIFARE_CLASSIC=1 -DDFC_ENABLE_MIFARE_MINI=1 \
 MIFARE_FLAGS := $(NXP_MIFARE_FLAGS) -DDFC_ENABLE_MIFARE_CLASSIC_CLONES=1 \
 	-DDFC_ENABLE_MIFARE_GEN1A=1 -DDFC_ENABLE_MIFARE_ULTRALIGHT_CLONES=1 \
 	-DDFC_ENABLE_MIFARE_GEN4=1
-$(MIFARE_TESTS): CFLAGS += $(MIFARE_FLAGS)
 
 # The loopback interface is off by default too. Its suite has every card, and the
 # host program that stands in for a device takes workstation capacities.
 LOOPBACK_FLAGS := -DDFC_ENABLE_LOOPBACK=1
-test_dfc_loopback: CFLAGS += $(MIFARE_FLAGS) $(LOOPBACK_FLAGS)
 LOOPBACK_HOST := dfc_loopback_host
 LOOPBACK_HOST_FLAGS := $(MIFARE_FLAGS) $(LOOPBACK_FLAGS) -DDFC_MAX_APPS=254 -DDFC_MAX_FILES=512
 
@@ -248,17 +246,72 @@ BUILD_FLAGS := $(CC) $(CFLAGS) $(LDFLAGS)
 $(shell printf '%s\n' '$(BUILD_FLAGS)' | cmp -s - .build-flags || printf '%s\n' '$(BUILD_FLAGS)' > .build-flags)
 $(BINARIES): $(HEADERS) Makefile .build-flags
 
-# One pattern rule serves every suite: each links the whole core, so a suite
-# cannot pass by omitting the translation unit it should have exercised.
-$(TESTS): %: %.c dfc_virtual_picc_test_helpers.c $(COMMON)
-	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
+# Compile the shared core, host port, and crypto translation units once per
+# flag set and link every object file unconditionally into each suite so a
+# suite still cannot pass by omitting a core translation unit.
+OBJ_DIR := $(ROLE_DIR)/obj
+MIFARE_OBJ_DIR := $(ROLE_DIR)/obj-mifare
+CORE_OBJS := $(patsubst $(CORE)/%.c,$(OBJ_DIR)/core/%.o,$(CORE_SRC))
+HOST_OBJS := $(patsubst $(HOST)/%.c,$(OBJ_DIR)/host/%.o,$(HOST_SRC))
+CRYPTO_OBJS := $(patsubst $(TINY_CRYPTO_DIR)/src/%.c,$(OBJ_DIR)/crypto/%.o,$(CRYPTO_SRC))
+COMMON_OBJS := $(CORE_OBJS) $(HOST_OBJS) $(CRYPTO_OBJS) $(OBJ_DIR)/munit/munit.o
+TEST_HELPERS_OBJ := $(OBJ_DIR)/local/dfc_virtual_picc_test_helpers.o
+READER_LINK_OBJ := $(OBJ_DIR)/local/dfc_reader_test_link.o
+MIFARE_COMMON_OBJS := $(patsubst $(CORE)/%.c,$(MIFARE_OBJ_DIR)/core/%.o,$(CORE_SRC)) \
+	$(patsubst $(HOST)/%.c,$(MIFARE_OBJ_DIR)/host/%.o,$(HOST_SRC)) \
+	$(patsubst $(TINY_CRYPTO_DIR)/src/%.c,$(MIFARE_OBJ_DIR)/crypto/%.o,$(CRYPTO_SRC)) \
+	$(MIFARE_OBJ_DIR)/munit/munit.o $(MIFARE_OBJ_DIR)/local/dfc_virtual_picc_test_helpers.o
+
+$(OBJ_DIR)/core/%.o: $(CORE)/%.c $(HEADERS) Makefile .build-flags
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+$(OBJ_DIR)/host/%.o: $(HOST)/%.c $(HEADERS) Makefile .build-flags
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+$(OBJ_DIR)/crypto/%.o: $(TINY_CRYPTO_DIR)/src/%.c $(HEADERS) Makefile .build-flags
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+$(OBJ_DIR)/munit/%.o: munit/%.c $(HEADERS) Makefile .build-flags
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+$(OBJ_DIR)/local/%.o: %.c $(HEADERS) Makefile .build-flags
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(MIFARE_OBJ_DIR)/core/%.o: $(CORE)/%.c $(HEADERS) Makefile .build-flags
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) -c $< -o $@
+$(MIFARE_OBJ_DIR)/host/%.o: $(HOST)/%.c $(HEADERS) Makefile .build-flags
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) -c $< -o $@
+$(MIFARE_OBJ_DIR)/crypto/%.o: $(TINY_CRYPTO_DIR)/src/%.c $(HEADERS) Makefile .build-flags
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) -c $< -o $@
+$(MIFARE_OBJ_DIR)/munit/%.o: munit/%.c $(HEADERS) Makefile .build-flags
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) -c $< -o $@
+$(MIFARE_OBJ_DIR)/local/%.o: %.c $(HEADERS) Makefile .build-flags
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) -c $< -o $@
+
+STANDARD_SUITES := $(filter-out $(MIFARE_TESTS) test_dfc_loopback test_dfc_decode_failure_atomicity,$(TESTS))
+
+$(STANDARD_SUITES): %: %.c $(TEST_HELPERS_OBJ) $(COMMON_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c %.o,$^) $(LDFLAGS)
+
+$(MIFARE_TESTS): %: %.c $(MIFARE_COMMON_OBJS)
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) -o $@ $(filter %.c %.o,$^) $(LDFLAGS)
+
+test_dfc_loopback: test_dfc_loopback.c dfc_virtual_picc_test_helpers.c $(COMMON)
+	$(CC) $(CFLAGS) $(MIFARE_FLAGS) $(LOOPBACK_FLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
 
 # Suites that drive the reader against the virtual card share one fixture.
-$(READER_LINK_TESTS): dfc_reader_test_link.c
+$(READER_LINK_TESTS): $(READER_LINK_OBJ)
 
 # The decoder failure contract covers the target bridge's entry point too.
-test_dfc_decode_failure_atomicity: ../ffi/dfc_target_ffi.c
-test_dfc_decode_failure_atomicity: CFLAGS += -I../ffi
+test_dfc_decode_failure_atomicity: test_dfc_decode_failure_atomicity.c ../ffi/dfc_target_ffi.c \
+		$(TEST_HELPERS_OBJ) $(COMMON_OBJS)
+	$(CC) $(CFLAGS) -I../ffi -o $@ $(filter %.c %.o,$^) $(LDFLAGS)
 
 test_cmac_failures: test_cmac_failures.c $(CORE)/aes_cmac.c $(CORE)/des_cmac.c \
 		$(CORE)/dfc_an10922.c $(CRYPTO_SRC) munit/munit.c
@@ -347,8 +400,8 @@ test_dfc_transaction_snapshot_large: test_dfc_transaction_snapshot.c \
 	$(CC) $(CFLAGS) -DDFC_FILE_POOL_SIZE=65536 -DDFC_MAX_FILE_DATA=8192 \
 		-DDFC_EMULATOR_CHAIN_BUFFER_SIZE=2080 -o $@ $(filter %.c,$^) $(LDFLAGS)
 
-$(TOOLS): %: %.c $(COMMON)
-	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
+$(TOOLS): %: %.c $(COMMON_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c %.o,$^) $(LDFLAGS)
 
 # It includes the host port to put the script in front of its random source.
 $(LOOPBACK_HOST): dfc_loopback_host.c $(filter-out $(HOST)/dfc_port_host.c,$(COMMON))
@@ -386,8 +439,9 @@ check-cipher-profile-matrix:
 		DFC_TINY_CRYPTO_DIR=$(abspath $(TINY_CRYPTO_DIR)) ../scripts/check-cipher-profile-matrix.sh; \
 	fi
 
-$(CONFORMANCE_RUNNER): test_dfc_conformance_vectors.c $(CONFORMANCE_COMMON)
-	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDFLAGS)
+$(CONFORMANCE_RUNNER): test_dfc_conformance_vectors.c dfc_vector_replay_random.c \
+		dfc_vector_reader.c $(CORE_OBJS) $(OBJ_DIR)/host/dfc_bytebuf_host.o $(CRYPTO_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c %.o,$^) $(LDFLAGS)
 
 # Coverage uses the full feature and capacity profile, including proximity
 # checking and the physical 4 KB boundary captures.
