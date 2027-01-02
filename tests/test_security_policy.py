@@ -49,8 +49,8 @@ class SecurityPolicyTests(unittest.TestCase):
                 r"^## ([0-9]+\.[0-9]+)\.[0-9]+ \(\d{4}-\d{2}-\d{2}\)$", changelog, re.MULTILINE
             )
             self.assertIsNotNone(previous)
-            expected_rows = [f"| {line}.x (unreleased) | Development fixes |"]
             if previous.group(1) != line:
+                expected_rows = [f"| {line}.x (unreleased) | Development fixes |"]
                 expected_rows.append(f"| {previous.group(1)}.x | Supported |")
         expected_rows += [
             "| 2.0.x | Supported |",

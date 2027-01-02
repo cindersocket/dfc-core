@@ -1983,8 +1983,10 @@ bool dfc_emulator_waits_for_reader(const DfcEmulator* emulator) {
 #if DFC_ENABLE_PROXIMITY_CHECK
     // On the measured EV3, select key 22 without proximity key 21 does not
     // activate mandatory PC, even after configuring the virtual card.
-    const bool select_key_without_proximity_key =
-        (emulator->credential->picc_card_keys_set & 0x30u) == 0x20u;
+    bool select_key_without_proximity_key = false;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    select_key_without_proximity_key = (emulator->credential->picc_card_keys_set & 0x30u) == 0x20u;
+#endif
     waits = waits || (emulator->credential->virtual_card_proximity_mandatory &&
                       !select_key_without_proximity_key && !emulator->proximity_verified);
 #endif

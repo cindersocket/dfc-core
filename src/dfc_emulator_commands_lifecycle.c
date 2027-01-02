@@ -352,6 +352,7 @@ static void reuse_deleted_application_directory_slot(DfcEmulator* emulator) {
     uint8_t saved = credential->card.last_deleted_application_index;
     credential->card.last_deleted_application_index = 0;
     if(saved == 0 || credential->card.generation != DfcGenerationEv1) return;
+    if(credential->num_apps < 2 || credential->num_apps > DFC_MAX_APPS) return;
     size_t index = (size_t)saved - 1;
     size_t last = credential->num_apps - 1;
     if(index >= last) return;

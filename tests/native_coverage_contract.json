@@ -2295,6 +2295,30 @@
       "function": "dfc_credential_key_set_version_const",
       "category": "capture-derived",
       "rationale": "Internal key-set metadata lookup inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_next_file_in_app",
+      "category": "capture-derived",
+      "rationale": "File-directory traversal is exercised by captured GetFileIDs replies; its remaining branches are internal ordering boundaries."
+    },
+    {
+      "file": "dfc_emulator_commands.c",
+      "function": "dfc_emulator_commands.c:begin_or_reject_command_chain",
+      "category": "capture-derived",
+      "rationale": "Native chain framing is exercised by physical write captures and focused long-command tests."
+    },
+    {
+      "file": "dfc_emulator_commands.c",
+      "function": "dfc_emulator_commands.c:handle_ev2_command_secured",
+      "category": "capture-required",
+      "rationale": "The secured listener is a wire-visible entry point; its remaining branches need replayable card exchanges."
+    },
+    {
+      "file": "dfc_emulator_commands.c",
+      "function": "dfc_emulator_ev2_execute_prepared_command",
+      "category": "capture-derived",
+      "rationale": "EV2 prepared-command dispatch inherits physical provenance from replayed secured commands."
     }
   ]
 }
