@@ -1136,7 +1136,7 @@ static MunitResult test_arbitrary_frames(const MunitParameter params[], void* da
             munit_rand_memory(sizeof(frame), frame);
             if(round % 8) frame[0] = opcodes[frame[0] % sizeof(opcodes)];
             size_t length = lengths[(size_t)munit_rand_int_range(0, sizeof(lengths) - 1)];
-            DfcTypeAFrame request;
+            DfcTypeAFrame request = {0};
             dfc_type_a_reply(&request, frame, length, round % 16 != 0);
             if(round % 32 == 1) request.bits = (uint16_t)munit_rand_int_range(0, 65535);
             dfc_mfu_exchange(&bench.card, &request, &bench.reply);

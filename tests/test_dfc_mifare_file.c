@@ -134,9 +134,10 @@ static DfcMifareFile card_for(const Shape* shape, bool full) {
 // Compares what the pointers lead to, then everything else.
 static void assert_same(const DfcMifareFile* a, const DfcMifareFile* b) {
     munit_assert_size(a->memory_length, ==, b->memory_length);
-    munit_assert_memory_equal(a->memory_length, a->memory, b->memory);
+    if(a->memory_length) munit_assert_memory_equal(a->memory_length, a->memory, b->memory);
     munit_assert_size(a->extensions_length, ==, b->extensions_length);
-    munit_assert_memory_equal(a->extensions_length, a->extensions, b->extensions);
+    if(a->extensions_length)
+        munit_assert_memory_equal(a->extensions_length, a->extensions, b->extensions);
     munit_assert(!a->plus == !b->plus);
     if(a->plus) munit_assert_memory_equal(sizeof(*a->plus), a->plus, b->plus);
     munit_assert(!a->store == !b->store);

@@ -246,7 +246,7 @@ static MunitResult test_arbitrary_frames(const MunitParameter params[], void* da
                 if(round % 3) length = frame[0] == 0xA2 ? 6 : 2;
             }
             card.classic.authenticated = card.classic.encrypted = round % 5 == 0;
-            DfcTypeAFrame request;
+            DfcTypeAFrame request = {0};
             dfc_type_a_reply(&request, frame, length, round % 7 != 0);
             request.parity_unknown = round % 2;
             if(round % 32 == 1) request.bits = (uint16_t)munit_rand_int_range(0, 65535);
