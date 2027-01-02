@@ -1349,9 +1349,12 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
     if(version >= 8 && !dfc_extensions_split(&root.body, &extensions)) return DfcDerMalformed;
 
     static const uint8_t corder[] = {CRED_VERSION, CRED_CARD, CRED_PICC, CRED_APPS};
-    DfcTlvFields cf;
-    if(!dfc_tlv_fields(root.body, corder, DFC_TLV_ORDER_LENGTH(corder), &cf))
+    DfcTlvFields sub;
+    if(!dfc_tlv_fields(root.body, corder, DFC_TLV_ORDER_LENGTH(corder), &sub))
         return DfcDerMalformed;
+    const uint8_t* card = dfc_tlv_find(&sub, CRED_CARD);
+    const uint8_t* picc = dfc_tlv_find(&sub, CRED_PICC);
+    const uint8_t* apps = dfc_tlv_find(&sub, CRED_APPS);
 
     dfc_credential_clear(credential);
     credential->extensions.length = (uint16_t)extensions.len;
@@ -1382,8 +1385,6 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         CARD_NONVOLATILE_HIGH_WATER,
         CARD_EV2_NONFIRST_RESETS_COUNTER,
         CARD_PRODUCTION_DATA};
-    const uint8_t* card = dfc_tlv_find(&cf, CRED_CARD);
-    DfcTlvFields caf;
     const uint8_t* caorder = version == DFC_MIN_READ_FORMAT_VERSION ? caorder_v4 :
                              version < 7                            ? caorder_v5 :
                                                                       caorder_v8;
@@ -1392,18 +1393,18 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
                          version < 7 ? DFC_TLV_ORDER_LENGTH(caorder_v5) :
                          version < 8 ? DFC_TLV_ORDER_LENGTH(caorder_v8) - 1 :
                                        DFC_TLV_ORDER_LENGTH(caorder_v8);
-    if(!card || !dfc_tlv_fields(dfc_tlv_body(card), caorder, caorder_len, &caf))
+    if(!card || !dfc_tlv_fields(dfc_tlv_body(card), caorder, caorder_len, &sub))
         return DfcDerMalformed;
     uint64_t generation, storage, provenance;
-    if(!dfc_tlv_get_uint(dfc_tlv_find(&caf, CARD_GENERATION), 0xFF, &generation))
+    if(!dfc_tlv_get_uint(dfc_tlv_find(&sub, CARD_GENERATION), 0xFF, &generation))
         return DfcDerMalformed;
     if(generation < DfcGenerationEv1 || generation > DfcGenerationEv3) return DfcDerMalformed;
-    if(!dfc_tlv_get_uint(dfc_tlv_find(&caf, CARD_STORAGE), 0xFFFFFFFFu, &storage))
+    if(!dfc_tlv_get_uint(dfc_tlv_find(&sub, CARD_STORAGE), 0xFFFFFFFFu, &storage))
         return DfcDerMalformed;
-    if(!dfc_tlv_get_uint(dfc_tlv_find(&caf, CARD_PROVENANCE), 0xFF, &provenance))
+    if(!dfc_tlv_get_uint(dfc_tlv_find(&sub, CARD_PROVENANCE), 0xFF, &provenance))
         return DfcDerMalformed;
     if(provenance > DfcUidProvenanceUnknown) return DfcDerMalformed;
-    const uint8_t* uid = dfc_tlv_find(&caf, CARD_UID);
+    const uint8_t* uid = dfc_tlv_find(&sub, CARD_UID);
     if(!uid) return DfcDerMalformed;
     DfcTlvSlice uid_body = dfc_tlv_body(uid);
     if(uid_body.len != DFC_DESFIRE_UID_SHORT_LEN && uid_body.len != DFC_DESFIRE_UID_LEN &&
@@ -1415,17 +1416,17 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
     credential->card.generation = (DfcGeneration)generation;
     credential->card.storage = (uint32_t)storage;
     credential->card.uid_provenance = (DfcUidProvenance)provenance;
-    const uint8_t* high_water = dfc_tlv_find(&caf, CARD_NONVOLATILE_HIGH_WATER);
+    const uint8_t* high_water = dfc_tlv_find(&sub, CARD_NONVOLATILE_HIGH_WATER);
     if(high_water) {
         uint64_t value;
         if(!dfc_tlv_get_uint(high_water, UINT32_MAX, &value)) return DfcDerMalformed;
         credential->card.nonvolatile_memory_high_water = (uint32_t)value;
     }
-    const uint8_t* nonfirst_resets = dfc_tlv_find(&caf, CARD_EV2_NONFIRST_RESETS_COUNTER);
+    const uint8_t* nonfirst_resets = dfc_tlv_find(&sub, CARD_EV2_NONFIRST_RESETS_COUNTER);
     if(nonfirst_resets &&
        !dfc_tlv_get_bool(nonfirst_resets, &credential->card.ev2_nonfirst_resets_command_counter))
         return DfcDerMalformed;
-    const uint8_t* hardware_version = dfc_tlv_find(&caf, CARD_HARDWARE_VERSION);
+    const uint8_t* hardware_version = dfc_tlv_find(&sub, CARD_HARDWARE_VERSION);
     if(hardware_version) {
         if(!dfc_tlv_get_octets(
                hardware_version,
@@ -1434,7 +1435,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
             return DfcDerMalformed;
         credential->card.has_hardware_version = true;
     }
-    const uint8_t* software_version = dfc_tlv_find(&caf, CARD_SOFTWARE_VERSION);
+    const uint8_t* software_version = dfc_tlv_find(&sub, CARD_SOFTWARE_VERSION);
     if(software_version) {
         if(!dfc_tlv_get_octets(
                software_version,
@@ -1443,7 +1444,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
             return DfcDerMalformed;
         credential->card.has_software_version = true;
     }
-    const uint8_t* production_data = dfc_tlv_find(&caf, CARD_PRODUCTION_DATA);
+    const uint8_t* production_data = dfc_tlv_find(&sub, CARD_PRODUCTION_DATA);
     if(production_data) {
         if(!dfc_tlv_get_octets(
                production_data,
@@ -1452,7 +1453,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
             return DfcDerMalformed;
         credential->card.has_production_data = true;
     }
-    const uint8_t* signature = dfc_tlv_find(&caf, CARD_SIGNATURE);
+    const uint8_t* signature = dfc_tlv_find(&sub, CARD_SIGNATURE);
     if(signature) {
 #if DFC_ENABLE_STATIC_SIGNATURE
         if(!dfc_tlv_get_octets(
@@ -1491,7 +1492,6 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         PICC_CARD_KEYS,
         PICC_DELEGATED_SLOTS,
         PICC_PROXIMITY_REQ};
-    const uint8_t* picc = dfc_tlv_find(&cf, CRED_PICC);
     DfcTlvFields pf;
     if(!picc || !dfc_tlv_fields(dfc_tlv_body(picc), porder, DFC_TLV_ORDER_LENGTH(porder), &pf)) {
         return DfcDerMalformed;
@@ -1638,7 +1638,6 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
     }
 
     // Applications, before PICC files so app_index values resolve.
-    const uint8_t* apps = dfc_tlv_find(&cf, CRED_APPS);
     if(!apps) return DfcDerMalformed;
     DfcTlvSlice walk = dfc_tlv_body(apps);
     DfcTlv tlv;
@@ -1662,16 +1661,15 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         if(!dfc_tlv_next(&walk, &tlv)) return DfcDerMalformed;
         if(tlv.tag != TAG_SEQUENCE) return DfcDerMalformed;
         if(credential->num_apps >= DFC_MAX_APPS) return DfcDerCapacity;
-        DfcTlvFields af;
-        if(!dfc_tlv_fields(tlv.body, aorder, DFC_TLV_ORDER_LENGTH(aorder), &af))
+        if(!dfc_tlv_fields(tlv.body, aorder, DFC_TLV_ORDER_LENGTH(aorder), &sub))
             return DfcDerMalformed;
 
         DfcApplication* app = &credential->apps[credential->num_apps];
-        if(!dfc_tlv_get_octets(dfc_tlv_find(&af, APP_AID), 3, app->aid)) return DfcDerMalformed;
+        if(!dfc_tlv_get_octets(dfc_tlv_find(&sub, APP_AID), 3, app->aid)) return DfcDerMalformed;
         for(size_t i = 0; i < credential->num_apps; i++) {
             if(memcmp(credential->apps[i].aid, app->aid, 3) == 0) return DfcDerMalformed;
         }
-        const uint8_t* afid = dfc_tlv_find(&af, APP_ISO_FID);
+        const uint8_t* afid = dfc_tlv_find(&sub, APP_ISO_FID);
         if(afid) {
             uint8_t raw[2];
             if(!dfc_tlv_get_octets(afid, 2, raw)) return DfcDerMalformed;
@@ -1680,25 +1678,25 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
             app->has_iso_file_id = true;
             app->iso_file_id = v;
         }
-        const uint8_t* df = dfc_tlv_find(&af, APP_DF_NAME);
+        const uint8_t* df = dfc_tlv_find(&sub, APP_DF_NAME);
         if(df) {
             DfcTlvSlice df_body = dfc_tlv_body(df);
             if(df_body.len == 0 || df_body.len > sizeof(app->iso_aid)) return DfcDerMalformed;
             memcpy(app->iso_aid, df_body.p, df_body.len);
             app->iso_aid_len = (uint8_t)df_body.len;
         }
-        if(!dfc_tlv_get_octets(dfc_tlv_find(&af, APP_KS1), 1, &app->key_settings_1))
+        if(!dfc_tlv_get_octets(dfc_tlv_find(&sub, APP_KS1), 1, &app->key_settings_1))
             return DfcDerMalformed;
-        if(!dfc_tlv_get_octets(dfc_tlv_find(&af, APP_KS2), 1, &app->key_settings_2))
+        if(!dfc_tlv_get_octets(dfc_tlv_find(&sub, APP_KS2), 1, &app->key_settings_2))
             return DfcDerMalformed;
         uint64_t app_auth;
         if(!dfc_tlv_get_uint(
-               dfc_tlv_find(&af, APP_AUTH), version >= 6 ? DFC_AUTH_COMMAND_ALL : 2, &app_auth))
+               dfc_tlv_find(&sub, APP_AUTH), version >= 6 ? DFC_AUTH_COMMAND_ALL : 2, &app_auth))
             return DfcDerMalformed;
         if(version >= 6) {
             app->auth_commands = (uint8_t)app_auth;
             app->has_auth_commands = true;
-            const uint8_t* preferred = dfc_tlv_find(&af, APP_PREFERRED_AUTH);
+            const uint8_t* preferred = dfc_tlv_find(&sub, APP_PREFERRED_AUTH);
             if(preferred) {
                 uint64_t value;
                 if(!dfc_tlv_get_uint(preferred, DFC_AUTH_COMMAND_ALL, &value))
@@ -1707,15 +1705,15 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
                 app->has_preferred_auth_command = true;
             }
         } else {
-            if(dfc_tlv_find(&af, APP_PREFERRED_AUTH)) return DfcDerMalformed;
+            if(dfc_tlv_find(&sub, APP_PREFERRED_AUTH)) return DfcDerMalformed;
             app->auth_command = auth_command_for(app_auth);
             app->preferred_auth_command = (uint8_t)(1u << app_auth);
             app->has_preferred_auth_command = true;
         }
         app->key_len = (uint8_t)dfc_credential_key_length(app->key_settings_2);
 
-        const uint8_t* akeys = dfc_tlv_find(&af, APP_KEYS);
-        const uint8_t* aksets = dfc_tlv_find(&af, APP_KEY_SETS);
+        const uint8_t* akeys = dfc_tlv_find(&sub, APP_KEYS);
+        const uint8_t* aksets = dfc_tlv_find(&sub, APP_KEY_SETS);
         // Exactly one key storage alternative is required.
         if((akeys == NULL) == (aksets == NULL)) return DfcDerMalformed;
         if(akeys) {
@@ -1731,7 +1729,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
 #endif
         }
 
-        const uint8_t* capability = dfc_tlv_find(&af, APP_CAPABILITY);
+        const uint8_t* capability = dfc_tlv_find(&sub, APP_CAPABILITY);
         if(capability) {
 #if DFC_ENABLE_APPLICATION_CAPABILITY_DATA
             if(!dfc_tlv_get_octets(
@@ -1743,7 +1741,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
             return DfcDerUnsupported;
 #endif
         }
-        const uint8_t* delegated = dfc_tlv_find(&af, APP_DELEGATED);
+        const uint8_t* delegated = dfc_tlv_find(&sub, APP_DELEGATED);
         if(delegated) {
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
             st = decode_delegated(app, dfc_tlv_body(delegated), version);
@@ -1752,14 +1750,14 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
             return DfcDerUnsupported;
 #endif
         }
-        const uint8_t* app_sm_disable = dfc_tlv_find(&af, APP_SM_DISABLE);
+        const uint8_t* app_sm_disable = dfc_tlv_find(&sub, APP_SM_DISABLE);
         if(app_sm_disable) {
             if(version < 6 || !dfc_tlv_get_octets(app_sm_disable, 1, &app->sm_disable)) {
                 return DfcDerMalformed;
             }
             app->has_sm_disable = true;
         }
-        const uint8_t* app_delete_am = dfc_tlv_find(&af, APP_DELETE_APPMASTER);
+        const uint8_t* app_delete_am = dfc_tlv_find(&sub, APP_DELETE_APPMASTER);
         if(app_delete_am) {
             bool v = false;
             if(version < 7 || !dfc_tlv_get_bool(app_delete_am, &v)) return DfcDerMalformed;
@@ -1769,7 +1767,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
         size_t owner = credential->num_apps;
         credential->num_apps++;
 
-        const uint8_t* afiles = dfc_tlv_find(&af, APP_FILES);
+        const uint8_t* afiles = dfc_tlv_find(&sub, APP_FILES);
         if(!afiles) return DfcDerMalformed;
         st = decode_files(credential, owner, version, dfc_tlv_body(afiles));
         if(st != DfcDerOk) return st;

@@ -2,7 +2,8 @@
 
 #if DFC_ENABLE_DESFIRE_EMULATOR && DFC_ENABLE_PROXIMITY_CHECK
 
-static void proximity_abort(DfcEmulator* emulator, DfcByteBuf* tx_buffer, uint8_t status) {
+static DFC_COLD_TEXT void
+    proximity_abort(DfcEmulator* emulator, DfcByteBuf* tx_buffer, uint8_t status) {
     emulator->proximity_active = false;
     emulator->proximity_offset = 0;
     dfc_secure_wipe(emulator->proximity_random, sizeof(emulator->proximity_random));
@@ -11,7 +12,7 @@ static void proximity_abort(DfcEmulator* emulator, DfcByteBuf* tx_buffer, uint8_
     dfc_bytebuf_append_byte(tx_buffer, status);
 }
 
-static bool proximity_wire_mac(
+static DFC_COLD_TEXT bool proximity_wire_mac(
     const uint8_t key[DFC_AES_KEY_LENGTH],
     uint8_t prefix,
     const DfcEmulator* emulator,

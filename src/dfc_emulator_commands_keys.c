@@ -188,7 +188,8 @@ static DfcApplication* change_key_target_app(DfcEmulator* emulator, uint8_t enco
                NULL;
 }
 
-static const uint8_t* change_key_target(DfcEmulator* emulator, uint8_t encoded_key_no) {
+static DFC_COLD_TEXT const uint8_t*
+    change_key_target(DfcEmulator* emulator, uint8_t encoded_key_no) {
     uint8_t key_no = encoded_key_no & 0x3Fu;
     DfcApplication* app = change_key_target_app(emulator, encoded_key_no);
     return emulator->selected_application == DfcEmulatorSelectedApplicationApp ?
@@ -196,7 +197,7 @@ static const uint8_t* change_key_target(DfcEmulator* emulator, uint8_t encoded_k
                emulator_key(emulator, key_no);
 }
 
-static bool change_key_store(
+static DFC_COLD_TEXT bool change_key_store(
     DfcEmulator* emulator,
     uint8_t encoded_key_no,
     const uint8_t* new_key,
@@ -209,7 +210,7 @@ static bool change_key_store(
         emulator->credential, app, in_app ? key_no : 0, new_key, new_key_len);
 }
 
-static bool change_picc_master_key_atomic(
+static DFC_COLD_TEXT bool change_picc_master_key_atomic(
     DfcEmulator* emulator,
     const uint8_t* new_key,
     size_t new_key_len) {
@@ -235,7 +236,8 @@ static bool change_picc_master_key_atomic(
     return true;
 }
 
-static uint8_t* change_key_target_version(DfcEmulator* emulator, uint8_t encoded_key_no) {
+static DFC_COLD_TEXT uint8_t*
+    change_key_target_version(DfcEmulator* emulator, uint8_t encoded_key_no) {
     uint8_t key_no = encoded_key_no & 0x3Fu;
     DfcApplication* app = change_key_target_app(emulator, encoded_key_no);
     return emulator->selected_application == DfcEmulatorSelectedApplicationApp ?
@@ -243,7 +245,8 @@ static uint8_t* change_key_target_version(DfcEmulator* emulator, uint8_t encoded
                emulator_key_version(emulator, key_no);
 }
 
-static size_t change_key_target_length(DfcEmulator* emulator, uint8_t encoded_key_no) {
+static DFC_COLD_TEXT size_t
+    change_key_target_length(DfcEmulator* emulator, uint8_t encoded_key_no) {
     DfcApplication* app = change_key_target_app(emulator, encoded_key_no);
     return emulator->selected_application == DfcEmulatorSelectedApplicationApp ?
                (app ? app->key_len : 0) :
@@ -255,7 +258,8 @@ static bool change_key_targets_secondary_app(const DfcEmulator* emulator, uint8_
            (encoded_key_no & 0x80u) != 0;
 }
 
-static bool can_change_key_as(DfcEmulator* emulator, uint8_t target_key_no, uint8_t auth) {
+static DFC_COLD_TEXT bool
+    can_change_key_as(DfcEmulator* emulator, uint8_t target_key_no, uint8_t auth) {
     DfcApplication* target_app = change_key_target_app(emulator, target_key_no);
     uint8_t target_slot = target_key_no & 0x3Fu;
     uint8_t auth_slot = auth & 0x3Fu;
@@ -294,7 +298,7 @@ static bool can_change_key(DfcEmulator* emulator, uint8_t target_key_no) {
 // What a card says to a key change it refuses: a key nobody may change is
 // PERMISSION_DENIED, and one that another login could change is AUTHENTICATION_ERROR
 // (hardware_genuine_ev1_2k_key_changes.vec, hardware_physical_ev3_8k_key_changes.vec).
-static uint8_t change_key_refusal(DfcEmulator* emulator, uint8_t target_key_no) {
+static DFC_COLD_TEXT uint8_t change_key_refusal(DfcEmulator* emulator, uint8_t target_key_no) {
     uint8_t ks1 = dfc_emulator_command_current_key_settings_1(emulator);
     bool never = (target_key_no & 0x3Fu) == 0 ?
                      (ks1 & DFC_KS1_MASTER_KEY_CHANGEABLE) == 0 :
@@ -321,7 +325,7 @@ static bool
     return true;
 }
 
-static void mark_key_change_dirty(DfcEmulator* emulator) {
+static DFC_COLD_TEXT void mark_key_change_dirty(DfcEmulator* emulator) {
     dfc_credential_mark_dirty(emulator->credential);
 #if DFC_ENABLE_TRANSACTIONAL_DATA_FILES
     // A later file rollback must still leave this immediate key update dirty.
@@ -329,7 +333,8 @@ static void mark_key_change_dirty(DfcEmulator* emulator) {
 #endif
 }
 
-static void commit_picc_master_key_type(DfcEmulator* emulator, uint8_t requested_type);
+static DFC_COLD_TEXT void
+    commit_picc_master_key_type(DfcEmulator* emulator, uint8_t requested_type);
 
 static void dfc_emulator_command_change_key_d40(
     DfcEmulator* emulator,
@@ -592,7 +597,8 @@ cleanup:
     }
 }
 
-static void commit_picc_master_key_type(DfcEmulator* emulator, uint8_t requested_type) {
+static DFC_COLD_TEXT void
+    commit_picc_master_key_type(DfcEmulator* emulator, uint8_t requested_type) {
     DfcCredential* credential = emulator->credential;
     if((credential->picc_key_settings_2 & DFC_KEY_TYPE_MASK) == requested_type) return;
     uint8_t new_ks2 =
@@ -962,7 +968,7 @@ void dfc_emulator_command_change_key_settings(
 #if DFC_ENABLE_KEY_SETS
 // The key set commands take `expected_len` octets, and after an ISO or AES login a MAC. The
 // length counts first (hardware_physical_ev3_8k_key_sets_by_type.vec).
-static bool key_set_command_opens(
+static DFC_COLD_TEXT bool key_set_command_opens(
     DfcEmulator* emulator,
     const uint8_t* buffer,
     size_t buffer_len,
@@ -984,7 +990,7 @@ static bool key_set_command_opens(
 }
 
 // Whether the login may prepare key sets, with the refusal already sent when it may not.
-static bool key_set_change_allowed(
+static DFC_COLD_TEXT bool key_set_change_allowed(
     const DfcEmulator* emulator,
     const DfcApplication* app,
     DfcByteBuf* tx_buffer) {
@@ -1376,7 +1382,7 @@ static void ev1_set_configuration(
 // are, and only zeros may follow; the length of a user ATS (SIZE_MAX) is found by its 80
 // padding (hardware_physical_ev2_4k_configuration_padding.vec). EV2 secure messaging has
 // already opened the command.
-static size_t open_configuration(
+static DFC_COLD_TEXT size_t open_configuration(
     DfcEmulator* emulator,
     const uint8_t* buffer,
     size_t buffer_len,

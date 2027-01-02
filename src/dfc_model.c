@@ -43,7 +43,7 @@ static bool model_key_length_is_valid(uint8_t key_settings_2, size_t key_length)
     }
 }
 
-static bool model_key_refs_are_valid(
+static DFC_COLD_TEXT bool model_key_refs_are_valid(
     const DfcCredential* c,
     const DfcApplication* app,
     size_t* ref_count_16,
@@ -192,7 +192,8 @@ static bool model_pools_are_valid(const DfcCredential* c) {
 }
 
 // The authentication and messaging policy of the PICC (`a == NULL`) or of one application.
-static DfcModelStatus validate_authentication(const DfcCredential* c, const DfcApplication* a) {
+static DFC_COLD_TEXT DfcModelStatus
+    validate_authentication(const DfcCredential* c, const DfcApplication* a) {
     const DfcGeneration generation = c->card.generation;
     const uint8_t key_settings_2 = a ? a->key_settings_2 : c->picc_key_settings_2;
     const uint8_t commands = a ? dfc_credential_app_auth_commands(c, a) :

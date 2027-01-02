@@ -92,7 +92,7 @@ void dfc_credential_reset_application(DfcApplication* app) {
 #endif
 }
 
-static void remove_file_at(DfcCredential* credential, size_t i) {
+static DFC_COLD_TEXT void remove_file_at(DfcCredential* credential, size_t i) {
     dfc_file_release(credential, &credential->files[i]);
     if(i + 1 < credential->num_files) {
         memmove(
@@ -374,7 +374,8 @@ bool dfc_credential_restore_delegated_slots(
 }
 #endif
 
-static void dfc_key_pool_gc(DfcCredential* credential, const DfcApplication* extra_app);
+static DFC_COLD_TEXT void
+    dfc_key_pool_gc(DfcCredential* credential, const DfcApplication* extra_app);
 
 void dfc_credential_format_picc(DfcCredential* credential) {
     // The PICC record survives a format; reset every application and run key
@@ -417,7 +418,7 @@ DfcFile*
     return NULL;
 }
 
-static void number_file_slots(DfcCredential* credential, size_t app_index) {
+static DFC_COLD_TEXT void number_file_slots(DfcCredential* credential, size_t app_index) {
     uint8_t slot = 0;
     for(size_t i = 0; i < credential->num_files; i++) {
         DfcFile* file = &credential->files[i];
@@ -567,7 +568,8 @@ static void dfc_key_set_metadata_compact_after_release(
     }
 }
 
-static void dfc_key_set_metadata_release(DfcCredential* credential, DfcApplication* app) {
+static DFC_COLD_TEXT void
+    dfc_key_set_metadata_release(DfcCredential* credential, DfcApplication* app) {
     if(!credential || !app) return;
     size_t old_offset = app->key_set_metadata_offset;
     size_t old_len = app->key_set_metadata_len;
@@ -581,7 +583,7 @@ static void dfc_key_set_metadata_release(DfcCredential* credential, DfcApplicati
     dfc_key_set_metadata_compact_after_release(credential, old_offset, old_len);
 }
 
-static bool dfc_key_set_metadata_can_resize(
+static DFC_COLD_TEXT bool dfc_key_set_metadata_can_resize(
     const DfcCredential* credential,
     const DfcApplication* app,
     size_t want) {
@@ -1042,7 +1044,8 @@ static void key_pool_release_entry(
     (*count_ptr)--;
 }
 
-static void dfc_key_pool_gc(DfcCredential* credential, const DfcApplication* extra_app) {
+static DFC_COLD_TEXT void
+    dfc_key_pool_gc(DfcCredential* credential, const DfcApplication* extra_app) {
     if(!key_pool_counts_valid(credential)) return;
     for(size_t z = 0; z < 2; z++) {
         bool zone24 = z == 1;
@@ -1064,7 +1067,7 @@ const uint8_t* dfc_credential_key_const(
     return key_pool_slot_const(credential, owner_storage_width(credential, app) == 24u, ref);
 }
 
-static bool set_key_at(
+static DFC_COLD_TEXT bool set_key_at(
     DfcCredential* credential,
     DfcApplication* app,
     size_t set,

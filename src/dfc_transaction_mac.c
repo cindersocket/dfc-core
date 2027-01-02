@@ -292,7 +292,7 @@ static bool accumulator_add_segments(
     return accumulator_add_segments_and_zeroes(accumulator, segments, segment_count, 0);
 }
 
-static bool accumulator_add_entry(
+static DFC_COLD_TEXT bool accumulator_add_entry(
     DfcTransactionMacAccumulator* accumulator,
     const TransactionMacEntry* entry) {
     uint8_t padded_header[3 * DFC_AES_KEY_LENGTH] = {0};

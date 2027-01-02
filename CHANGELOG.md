@@ -11,6 +11,18 @@
 - Match captured EV3 unknown-command, proximity-select, and directory ordering
   behavior; replace replay answer overrides with card setup state where measured.
 - Remove an unused ISO SELECT handler and run its tests through the virtual PICC.
+- Fix proximity check edge cases: use overlap-safe `memmove` when stripping `0x90` on
+  raw native `ProximityCheck` over ISO-DEP frame exchange, strip `0x90` before staging
+  direct-API `BufferTooSmall` retries, enforce EV3 `proximity_failed` ISO-7816 `69 85`
+  lockout whenever `DFC_ENABLE_PROXIMITY_CHECK` is enabled, abort active proximity state
+  on malformed `PreparePC`, and reject mid-round proximity interruption outside EV2.
+- Tighten emulator-vs-reader compile gates (`dfc_sdm_verify_ascii`, split reader and
+  emulator helpers in `dfc_secure_messaging`, and emulator-only EV2 command tables),
+  add `dfc_file_probe_binary()` for binary decoders, make
+  `DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE` configurable, reorder hot struct fields for Thumb-1
+  addressing, reuse `DfcTlvFields` in `decode_credential` (`744 -> 640 B` max static
+  stack), replace prefixed `snprintf` key formatting in `dfc_text.c`, and move
+  `.code2`-only Flipper unity engine helpers out of `.text`.
 
 ## 2.3.0 (2027-01-02)
 

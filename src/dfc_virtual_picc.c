@@ -395,7 +395,8 @@ static bool stage_direct_response(
 }
 
 #if DFC_ENABLE_ISO7816_AUTH
-static DfcVirtualPiccStatus iso_auth_fail(DfcEmulator* emulator, const PiccOut* out, uint16_t sw) {
+static DFC_COLD_TEXT
+    DfcVirtualPiccStatus iso_auth_fail(DfcEmulator* emulator, const PiccOut* out, uint16_t sw) {
     dfc_emulator_clear_iso_authentication(emulator);
     return write_sw(out, sw);
 }
@@ -412,7 +413,7 @@ static void iso_auth_abort_on_unexpected_command(
 }
 
 // The algorithm that fits the keys of `app`, or of the card without one.
-static uint8_t
+static DFC_COLD_TEXT uint8_t
     iso_auth_fitting_algorithm(const DfcCredential* credential, const DfcApplication* app) {
     switch((app ? app->key_settings_2 : credential->picc_key_settings_2) & DFC_KEY_TYPE_MASK) {
     case DFC_KEY_TYPE_AES:
@@ -424,7 +425,7 @@ static uint8_t
     }
 }
 
-static bool iso_auth_key(
+static DFC_COLD_TEXT bool iso_auth_key(
     DfcEmulator* emulator,
     uint8_t algorithm,
     uint8_t reference,
@@ -754,7 +755,7 @@ enum {
 };
 
 // A new selection ends the session and a proximity check that was passed.
-static void forget_selection(DfcEmulator* emulator) {
+static DFC_COLD_TEXT void forget_selection(DfcEmulator* emulator) {
     dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationPicc, 0);
     emulator->virtual_card_selected = false;
     emulator->virtual_card_hidden = false;
@@ -1442,7 +1443,7 @@ static DfcVirtualPiccStatus write_iso_conditions_not_satisfied(const PiccOut* ou
             DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_LO));
 }
 
-static DfcVirtualPiccStatus write_iso_security_status(const PiccOut* out);
+static DFC_COLD_TEXT DfcVirtualPiccStatus write_iso_security_status(const PiccOut* out);
 
 static bool parse_iso_append_record_data(
     const uint8_t* command,
@@ -1681,7 +1682,7 @@ static void end_login_after_failed_iso_file_command(
         dfc_emulator_clear_active_authentication(session->emulator);
 }
 
-static DfcVirtualPiccStatus
+static DFC_COLD_TEXT DfcVirtualPiccStatus
     select_iso_master_file(DfcVirtualPiccSession* session, const PiccOut* out) {
     dfc_emulator_select_application(session->emulator, DfcEmulatorSelectedApplicationPicc, 0);
 #if DFC_ENABLE_VIRTUAL_CARD
@@ -1829,11 +1830,11 @@ static DFC_NOINLINE DFC_COLD_TEXT DfcVirtualPiccStatus handle_iso_select(
     return write_sw(out, PICC_SW(DFC_ISO7816_SW_NOT_FOUND_HI, DFC_ISO7816_SW_NOT_FOUND_LO));
 }
 
-static DfcVirtualPiccStatus write_iso_security_status(const PiccOut* out) {
+static DFC_COLD_TEXT DfcVirtualPiccStatus write_iso_security_status(const PiccOut* out) {
     return write_sw(out, PICC_SW(DFC_ISO7816_SW_SECURITY_HI, DFC_ISO7816_SW_SECURITY_LO));
 }
 
-static bool
+static DFC_COLD_TEXT bool
     iso_file_read_comm(DfcVirtualPiccSession* session, const DfcFile* file, uint8_t* comm) {
     if(!dfc_emulator_file_access_allowed(session->emulator, file, DfcFileAccessRead)) return false;
     if(!dfc_emulator_native_authentication_active(session->emulator) &&
@@ -1867,7 +1868,7 @@ static bool iso_file_read_fits(
            data_len <= response_capacity - DFC_ISO7816_STATUS_WORD_LENGTH - mac_len;
 }
 
-static bool iso_file_read_length(
+static DFC_COLD_TEXT bool iso_file_read_length(
     const DfcVirtualPiccSession* session,
     uint8_t comm,
     size_t le,
@@ -1891,7 +1892,7 @@ static bool iso_file_read_length(
     return true;
 }
 
-static DfcVirtualPiccStatus write_iso_file_read_response(
+static DFC_COLD_TEXT DfcVirtualPiccStatus write_iso_file_read_response(
     DfcVirtualPiccSession* session,
     uint8_t comm,
     const uint8_t* data,

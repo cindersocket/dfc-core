@@ -14,7 +14,7 @@ static DfcFile* transaction_mac_file(DfcEmulator* emulator) {
     return file;
 }
 
-static const DfcFile* transaction_mac_file_const(const DfcEmulator* emulator) {
+static DFC_COLD_TEXT const DfcFile* transaction_mac_file_const(const DfcEmulator* emulator) {
     const DfcFile* file = dfc_credential_find_transaction_mac_file(
         emulator->credential, emulator->selected_app_index);
     if(!file && emulator->selected_secondary_application)
@@ -37,7 +37,7 @@ typedef enum {
     TransactionMacUpdateCryptoFailed,
 } TransactionMacUpdateResult;
 
-static TransactionMacUpdateResult
+static DFC_COLD_TEXT TransactionMacUpdateResult
     transaction_mac_candidate(DfcEmulator* emulator, DfcTransactionMacAccumulator* candidate) {
     DfcFile* file = transaction_mac_file(emulator);
     if(!file || file->state.transaction_mac.counter == UINT32_MAX ||
@@ -59,7 +59,7 @@ static TransactionMacUpdateResult
     return initialized ? TransactionMacUpdateOk : TransactionMacUpdateCryptoFailed;
 }
 
-static bool transaction_mac_publish_candidate(
+static DFC_COLD_TEXT bool transaction_mac_publish_candidate(
     DfcEmulator* emulator,
     DfcTransactionMacAccumulator* candidate,
     TransactionMacUpdateResult result) {
@@ -71,7 +71,8 @@ static bool transaction_mac_publish_candidate(
 
 // Of two selected applications one can have a transaction MAC. It covers the files of that
 // application only (hardware_physical_ev3_8k_pm3_tmac_dual_primary_plain.vec).
-static bool transaction_mac_covers(const DfcEmulator* emulator, uint8_t file_selector) {
+static DFC_COLD_TEXT bool
+    transaction_mac_covers(const DfcEmulator* emulator, uint8_t file_selector) {
     const DfcFile* file = transaction_mac_file_const(emulator);
     if(!file) return false;
     const bool secondary = emulator->selected_secondary_application &&

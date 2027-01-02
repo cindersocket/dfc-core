@@ -7,7 +7,7 @@
 
 // The record file a command may change under `access` (write or read&write), or NULL
 // after appending the refusal.
-static DfcFile* record_file_for(
+static DFC_COLD_TEXT DfcFile* record_file_for(
     DfcEmulator* emulator,
     uint8_t number,
     DfcFileAccess access,
