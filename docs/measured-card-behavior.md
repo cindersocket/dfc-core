@@ -246,8 +246,8 @@ them that show something the 2K, whose card key was frozen, could not.
 `tests/vectors/desfire/replay-notes.txt` lists every recorded line that the emulated card
 answers otherwise, with the reason. Those that belong to the card itself:
 
-- An EV1 lists a new application, and an EV2 a new file, in the place of the one deleted
-  last. The emulated card lists it at the end.
+- One EV2 capture retains a file-directory order from repeated creation and deletion
+  of its sole file that the credential model cannot reconstruct from its live files.
 - The emulated card stays at 106 kbit/s. It ignores a request for another speed, although
   a genuine card's ATS offers more.
 - It is never slow, so it asks for no more time.
@@ -261,11 +261,6 @@ code and tests say so. A capture that disagrees replaces them.
   standard, backup, record or value file whose rights name a key the application
   does not have is a parameter error, as ChangeFileSettings already does.
 - **Cyclic record numbering** (see READ RECORD above).
-- **ISO UPDATE BINARY publishes the application's open transaction.** This
-  predates this change and a synthetic vector asserts it. The measured ISO APPEND
-  RECORD behaviour below contradicts the same assumption for APPEND RECORD, so UPDATE
-  BINARY is likely wrong too; it stays until it can be captured (the captured card had
-  no data file that was writable without authentication).
 
 ## What keeps these true
 

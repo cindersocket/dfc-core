@@ -347,6 +347,30 @@ static size_t application_slots_needed(const DfcCredential* credential, size_t a
                                                                applications;
 }
 
+static void reuse_deleted_application_directory_slot(DfcEmulator* emulator) {
+    DfcCredential* credential = emulator->credential;
+    uint8_t saved = credential->card.last_deleted_application_index;
+    credential->card.last_deleted_application_index = 0;
+    if(saved == 0 || credential->card.generation != DfcGenerationEv1) return;
+    size_t index = (size_t)saved - 1;
+    size_t last = credential->num_apps - 1;
+    if(index >= last) return;
+    DfcApplication created = credential->apps[last];
+    memmove(
+        &credential->apps[index + 1],
+        &credential->apps[index],
+        (last - index) * sizeof(DfcApplication));
+    credential->apps[index] = created;
+    for(size_t i = 0; i < credential->num_files; i++) {
+        if(credential->files[i].app_index != DFC_FILE_OWNER_PICC &&
+           credential->files[i].app_index >= index)
+            credential->files[i].app_index++;
+    }
+    if(emulator->selected_application == DfcEmulatorSelectedApplicationApp &&
+       emulator->selected_app_index >= index)
+        emulator->selected_app_index++;
+}
+
 // The same for one more application: a deleted one leaves its place in the directory.
 static size_t new_application_bytes(const DfcCredential* credential, const DfcApplication* app) {
     const size_t had = application_slots_needed(credential, credential->num_apps);
@@ -596,6 +620,7 @@ void dfc_emulator_command_format_picc(
     dfc_credential_format_picc(emulator->credential);
     emulator->credential->card.nonvolatile_memory_high_water = 0;
     emulator->credential->card.application_slots = 0;
+    emulator->credential->card.last_deleted_application_index = 0;
     dfc_credential_mark_dirty(emulator->credential);
     emulator->selected_application = DfcEmulatorSelectedApplicationPicc;
     emulator->selected_app_index = 0;
@@ -1636,6 +1661,7 @@ static void create_application(
         charge_memory(emulator, used_before, new_bytes);
     else
         update_nonvolatile_memory_high_water(emulator);
+    if(replacement_index == SIZE_MAX) reuse_deleted_application_directory_slot(emulator);
     dfc_credential_mark_dirty(credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
 }
@@ -1774,6 +1800,8 @@ void dfc_emulator_command_delete_application(
     update_nonvolatile_memory_high_water(emulator);
     credential->card.application_slots =
         (uint8_t)application_slots_needed(credential, credential->num_apps);
+    if(credential->card.generation == DfcGenerationEv1)
+        credential->card.last_deleted_application_index = (uint8_t)(app_index + 1);
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     dfc_credential_keep_delegated_slot(credential, app);
 #endif

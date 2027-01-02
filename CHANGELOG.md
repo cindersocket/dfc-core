@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.1 (Unreleased)
+
+- Return ISO-form native read data through the secured listener and accept complete
+  long writes after ISO-DEP request chaining without a spurious EV2 integrity error.
+- Reuse the native command chain as the EV2 decrypt buffer and skip EV2 envelope
+  staging when no EV2 session is active.
+- Match captured EV3 unknown-command, proximity-select, and directory ordering
+  behavior; replace replay answer overrides with card setup state where measured.
+- Remove an unused ISO SELECT handler and run its tests through the virtual PICC.
+
 ## 2.3.0 (2027-01-02)
 
 - Update the pinned `tiny-crypto-c` dependency to `5.0.0` (`flipper-v5.0.0`), enabling

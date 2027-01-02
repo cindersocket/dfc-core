@@ -41,6 +41,7 @@ bool dfc_emulator_ev2_execute_prepared_command(
     const uint8_t* clear_command,
     size_t clear_command_len,
     bool reassembled,
+    bool lend_iso_response,
     DfcByteBuf* native_response,
     bool* handled);
 

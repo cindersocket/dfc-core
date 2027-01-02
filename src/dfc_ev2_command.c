@@ -145,4 +145,41 @@ const DfcCommandLength* dfc_ev2_command_length(uint8_t command) {
     return NULL;
 }
 
+bool dfc_ev2_command_is_native(uint8_t command) {
+    uint8_t base = dfc_file_command_base(command);
+    if(base != command) return dfc_ev2_command_is_native(base);
+    // These registry commands deliberately have no generic length entry.
+    switch(command) {
+    case DFC_CMD_ABORT_TRANSACTION:
+    case DFC_CMD_ADDITIONAL_FRAME:
+    case DFC_CMD_AUTHENTICATE_EV2_FIRST:
+    case DFC_CMD_AUTHENTICATE_EV2_NON_FIRST:
+    case DFC_CMD_CHANGE_KEY_EV2:
+    case DFC_CMD_COMMIT_TRANSACTION:
+    case DFC_CMD_CREATE_DELEGATED_APPLICATION:
+    case DFC_CMD_FINALIZE_KEY_SET:
+    case DFC_CMD_FREE_MEM:
+    case DFC_CMD_GET_APPLICATION_IDS:
+    case DFC_CMD_GET_CARD_UID:
+    case DFC_CMD_GET_DELEGATED_INFO:
+    case DFC_CMD_GET_DF_NAMES:
+    case DFC_CMD_GET_FILE_IDS:
+    case DFC_CMD_GET_ISO_FILE_IDS:
+    case DFC_CMD_GET_KEY_SETTINGS:
+    case DFC_CMD_GET_VERSION:
+    case DFC_CMD_INITIALIZE_KEY_SET:
+    case DFC_CMD_NOTIFY_TRANSACTION_SUCCESS:
+    case DFC_CMD_PREPARE_PROXIMITY_CHECK:
+    case DFC_CMD_PROXIMITY_CHECK:
+    case DFC_CMD_READ_SIGNATURE:
+    case DFC_CMD_ROLL_KEY_SET:
+    case DFC_CMD_SELECT_APPLICATION:
+    case DFC_CMD_UPDATE_RECORD:
+    case DFC_CMD_VERIFY_PROXIMITY_CHECK:
+        return true;
+    default:
+        return dfc_ev2_command_length(command) != NULL;
+    }
+}
+
 #endif // DFC_ENABLE_DESFIRE

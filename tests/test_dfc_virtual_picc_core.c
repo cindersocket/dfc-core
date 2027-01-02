@@ -966,18 +966,17 @@ static MunitResult test_virtual_card_select_locks_native_response_chain(
 }
 #endif
 
-static MunitResult test_framed_unknown_iso_select_preserves_prefix_and_returns_not_found(
-    const MunitParameter params[],
-    void* user_data) {
+static MunitResult test_unknown_iso_select_and_p2(const MunitParameter params[], void* user_data) {
     (void)params;
     (void)user_data;
 
     DfcCredential credential;
     load_standard_credential(&credential);
-    DfcEmulator* emulator = dfc_emulator_alloc(&credential);
-    DfcByteBuf* tx_buffer = dfc_bytebuf_alloc(DFC_WORKER_MAX_BUFFER_SIZE);
-    const uint8_t prefix[] = {0x0A, 0x00};
-    dfc_bytebuf_append_bytes(tx_buffer, prefix, sizeof(prefix));
+    DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+    munit_assert_not_null(session);
+    DfcVirtualPiccActivation activation;
+    munit_assert_int(
+        dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
 
     const uint8_t unknown_select[] = {
         0x00,
@@ -995,17 +994,31 @@ static MunitResult test_framed_unknown_iso_select_preserves_prefix_and_returns_n
         0x00,
         0x00,
         0x00};
-    bool app_selected = true;
-
-    munit_assert_true(dfc_emulator_handle_iso7816_select(
-        emulator, unknown_select, sizeof(unknown_select), tx_buffer, sizeof(prefix), &app_selected));
-    munit_assert_false(app_selected);
-    munit_assert_size(dfc_bytebuf_get_size_bytes(tx_buffer), ==, 4);
-    munit_assert_memory_equal(
-        4, dfc_bytebuf_get_data(tx_buffer), ((uint8_t[]){0x0A, 0x00, 0x6A, 0x82}));
-
-    dfc_bytebuf_free(tx_buffer);
-    dfc_emulator_free(emulator);
+    uint8_t response[32];
+    size_t response_len = 0;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session,
+            unknown_select,
+            sizeof(unknown_select),
+            response,
+            sizeof(response),
+            &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 2);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x6A, 0x82}));
+    uint8_t wrong_p2[sizeof(unknown_select)];
+    memcpy(wrong_p2, unknown_select, sizeof(wrong_p2));
+    wrong_p2[3] = 0x04;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, wrong_p2, sizeof(wrong_p2), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 2);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x6A, 0x86}));
+    dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
 
@@ -3440,7 +3453,7 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
     {"/framed-unknown-iso-select-preserves-prefix-and-returns-not-found",
-     test_framed_unknown_iso_select_preserves_prefix_and_returns_not_found,
+     test_unknown_iso_select_and_p2,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

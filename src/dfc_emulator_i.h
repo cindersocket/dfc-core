@@ -207,14 +207,6 @@ bool dfc_emulator_d40_receive_plain(
     uint8_t* plain);
 uint8_t dfc_emulator_des_key_version(const uint8_t* key);
 
-bool dfc_emulator_handle_iso7816_select(
-    DfcEmulator* emulator,
-    const uint8_t* apdu,
-    size_t apdu_len,
-    DfcByteBuf* tx_buffer,
-    size_t prefix_len,
-    bool* app_selected);
-
 // Opt in to ISO response staging; the caller must deliver or wipe pending_chain.
 bool dfc_emulator_handle_transport_command(
     DfcEmulator* emulator,

@@ -10,7 +10,7 @@
 #   ctest --test-dir build  # CMake integration smoke tests
 
 cmake_minimum_required(VERSION 3.24)
-project(dfc-core VERSION 2.3.0 LANGUAGES C)
+project(dfc-core VERSION 2.3.1 LANGUAGES C)
 
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/tiny-crypto-c.rev" DFC_TINY_CRYPTO_REVISION LIMIT_COUNT 1)
 string(LENGTH "${DFC_TINY_CRYPTO_REVISION}" DFC_TINY_CRYPTO_REVISION_LENGTH)
@@ -119,7 +119,6 @@ set(DFC_CORE_SOURCES
     src/dfc_emulator_commands_records.c
     src/dfc_emulator_commands_transactions.c
     src/dfc_emulator_crypto.c
-    src/dfc_emulator_iso7816.c
     src/dfc_ev2.c
     src/dfc_ev2_command.c
     src/dfc_ev2_crypto.c

@@ -24,7 +24,7 @@ step exchange 90C40000292265484AC5A07B6D3235FB6B5890A198F7B7FFB47E68FAB62FB638BB
 step field-off
 step random-inject 902AB2
 step scan
-step exchange 00A4040007D276000085010000 6985
+step exchange 00A4040007D276000085010000 9000
 step field-off
 step random-inject 769A04
 step scan
@@ -47,7 +47,7 @@ step exchange 90C4000029237EB556CB26569FD0CC65D8896473B1EF0432135947695E6A6A59F4
 step field-off
 step random-inject E24D8D
 step scan
-step exchange 00A4040007D276000085010000 6985
+step exchange 00A4040007D276000085010000 9000
 step field-off
 step random-inject 46CB9A
 step scan

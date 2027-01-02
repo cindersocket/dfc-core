@@ -142,8 +142,8 @@ typedef union {
 
 typedef struct {
     uint8_t app_index;
-    // Not on an EV2: place in the application, counted from 1. 0 until a file is
-    // created or deleted there; the array order counts until then. Not saved.
+    // Place in the application, counted from 1. Zero until files are numbered
+    // after model loading; the array order counts until then. Not saved.
     uint8_t slot;
     // Slice into DfcCredential.file_pool holding the known contents.
     DfcFilePoolSize data_offset;
@@ -227,6 +227,8 @@ typedef struct {
     // Most files the application has held while loaded. EV1 and EV3 reuse the slots
     // of deleted files, which only matters for the free memory it reports.
     uint8_t file_slots;
+    // EV2 directory slot most recently freed by DeleteFile; zero means none.
+    uint8_t last_deleted_file_slot;
 #if DFC_ENABLE_KEY_SETS
     uint8_t key_storage_len;
     uint16_t key_set_metadata_offset;
@@ -289,6 +291,8 @@ typedef struct {
     // Most applications the card has held while loaded. EV1 and EV3 reuse the directory
     // slots of deleted ones, which only matters for the free memory it reports.
     uint8_t application_slots;
+    // Index plus one of the last deleted application directory entry.
+    uint8_t last_deleted_application_index;
     // The UID itself lives on DfcCredential; this records where it came from.
     DfcUidProvenance uid_provenance;
     // Optional seven-octet GetVersion response overrides.

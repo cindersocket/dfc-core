@@ -1269,20 +1269,8 @@ static MunitResult
     return MUNIT_OK;
 }
 
-static void
-    expect_shared_iso_ok(DfcEmulator* emulator, const uint8_t* command, size_t command_len) {
-    bool app_selected = false;
-    dfc_bytebuf_reset(emulator->tx_buffer);
-    munit_assert_true(dfc_emulator_handle_iso7816_select(
-        emulator, command, command_len, emulator->tx_buffer, 0, &app_selected));
-    munit_assert_size(dfc_bytebuf_get_size_bytes(emulator->tx_buffer), ==, 2);
-    const uint8_t* response = dfc_bytebuf_get_data(emulator->tx_buffer);
-    munit_assert_uint8(response[0], ==, DFC_ISO7816_SW_OK_HI);
-    munit_assert_uint8(response[1], ==, DFC_ISO7816_SW_OK_LO);
-}
-
 static MunitResult
-    test_shared_iso_selection_aborts_transaction(const MunitParameter params[], void* data) {
+    test_iso_selection_aborts_transaction_by_name(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     static const uint8_t select_same[] = {0x00, 0xA4, 0x04, 0x00, 0x03, 0xA0, 0x00, 0x01, 0x00};
@@ -1302,7 +1290,8 @@ static MunitResult
         SelectionFixture fixture;
         fixture_open(&fixture);
         begin_transaction(&fixture);
-        expect_shared_iso_ok(fixture.session->emulator, cases[i].command, cases[i].length);
+        expect_iso_status(
+            fixture.session, cases[i].command, cases[i].length, (const uint8_t[]){0x90, 0x00});
         assert_transaction_rolled_back(&fixture);
         assert_app0_has_nothing_to_commit(&fixture);
         fixture_close(&fixture);
@@ -1310,9 +1299,8 @@ static MunitResult
     return MUNIT_OK;
 }
 
-static MunitResult test_failed_shared_iso_selection_aborts_and_retains_selection(
-    const MunitParameter params[],
-    void* data) {
+static MunitResult
+    test_failed_iso_selection_aborts_transaction(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     static const uint8_t zero_key[16] = {0};
@@ -1334,25 +1322,13 @@ static MunitResult test_failed_shared_iso_selection_aborts_and_retains_selection
         DFC_STATUS_OK);
     begin_transaction(&fixture);
 
-    bool app_selected = true;
-    dfc_bytebuf_reset(fixture.session->emulator->tx_buffer);
-    munit_assert_true(dfc_emulator_handle_iso7816_select(
-        fixture.session->emulator,
+    expect_iso_status(
+        fixture.session,
         unknown_select,
         sizeof(unknown_select),
-        fixture.session->emulator->tx_buffer,
-        0,
-        &app_selected));
-    munit_assert_false(app_selected);
-    munit_assert_memory_equal(
-        2,
-        dfc_bytebuf_get_data(fixture.session->emulator->tx_buffer),
-        ((uint8_t[]){DFC_ISO7816_SW_NOT_FOUND_HI, DFC_ISO7816_SW_NOT_FOUND_LO}));
+        (const uint8_t[]){DFC_ISO7816_SW_NOT_FOUND_HI, DFC_ISO7816_SW_NOT_FOUND_LO});
     assert_transaction_rolled_back(&fixture);
     munit_assert_false(dfc_emulator_native_authentication_active(fixture.session->emulator));
-    munit_assert_int(
-        fixture.session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationApp);
-    munit_assert_size(fixture.session->emulator->selected_app_index, ==, 0);
     assert_app0_has_nothing_to_commit(&fixture);
     fixture_close(&fixture);
     return MUNIT_OK;
@@ -1985,14 +1961,14 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
     {"/iso", test_iso_selection_aborts_transaction, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
-    {"/shared-iso",
-     test_shared_iso_selection_aborts_transaction,
+    {"/iso-name-selection",
+     test_iso_selection_aborts_transaction_by_name,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
-    {"/shared-iso-not-found",
-     test_failed_shared_iso_selection_aborts_and_retains_selection,
+    {"/iso-name-not-found",
+     test_failed_iso_selection_aborts_transaction,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

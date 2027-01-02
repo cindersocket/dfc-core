@@ -58,6 +58,9 @@ state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open80_cleanup.vec pic
 state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open80_state.vec picc-memory-used: 2944
 state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open80_version.vec picc-production-data: 20293730301222
 state v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_capacity.vec picc-memory-used: 8160
+# The recorded 910E and later FreeMemory readback need a nearly full starting card.
+# This seed models capacity pressure; replay does not compare its exact used-byte count.
+state v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec picc-memory-used: 7488
 state v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_final_directory.vec picc-memory-used: 8160
 state v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_fixed_version.vec picc-production-data: 21375230303425
 state v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_noformat_directory.vec picc-memory-used: 128
@@ -134,33 +137,13 @@ random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 768 446BA7
 
 # Lines where our card gives another answer, and why. The replay goes on after them, and fails
 # when the answer is any other than this one.
-answers v7/hardware/hardware_physical_ev1_2k_pm3_reuse_backup_apps.vec 76 B1C2D3112233B4C5D69100 An EV1 gives a new application the place of a deleted one, ours goes last.
-answers v7/hardware/hardware_physical_ev1_2k_pm3_reuse_standard_apps.vec 76 B1C2D3112233B4C5D69100 An EV1 gives a new application the place of a deleted one, ours goes last.
-answers v7/hardware/hardware_physical_ev3_8k_ev2_session_errors_original_session.vec 760 917E An unknown command without a MAC in an EV2 session.
 answers v7/hardware/hardware_physical_ev3_8k_file_settings_original_session.vec 2974 917E Random octets as SDM settings. Two of 570 are refused in another order.
 answers v7/hardware/hardware_physical_ev3_8k_file_settings_original_session.vec 3040 919E Random octets as SDM settings. Two of 570 are refused in another order.
 answers v7/hardware/hardware_physical_ev3_8k_ev2_proximity_keyed_original_session.vec 45 E1A22CC5E65311DD9100 Card key 21 had a value that the recording does not tell.
 answers v7/hardware/hardware_physical_ev3_8k_ev2_proximity_keyed_original_session.vec 51 911E Card key 21 had a value that the recording does not tell.
 answers v7/hardware/hardware_physical_ev3_8k_ev2_proximity_keyed_original_session.vec 63 917E Card key 21 had a value that the recording does not tell.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 69 9100 The card was full of what earlier applications had left behind.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 92 001D007DC0A296D4AF2F949100 The card was full of what earlier applications had left behind.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 98 010203EB3784A0F5E1B08F9100 The card was full of what earlier applications had left behind.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 110 001D00987DB932C62741C29100 The card was full of what earlier applications had left behind.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 122 001D0026CFCD73BFF1080B9100 The card was full of what earlier applications had left behind.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 134 001D008AF9922F7DDB5F3B9100 The card was full of what earlier applications had left behind.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 152 001D007E08C65EBE637AB59100 The card was full of what earlier applications had left behind.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 164 001D00052541F7EF6D0FD39100 The card was full of what earlier applications had left behind.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 176 001D00FD41E718DC0036FF9100 The card was full of what earlier applications had left behind.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 188 001D002F11ED8FE99EA11F9100 The card was full of what earlier applications had left behind.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 200 001D00746786FF89201F8C9100 The card was full of what earlier applications had left behind.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_select_keys.vec 49 6985 Card key 22 set alone does not switch the virtual card on in this card.
-answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_select_keys.vec 74 6985 Card key 22 set alone does not switch the virtual card on in this card.
-answers v7/hardware/hardware_physical_ev2_4k_04456e_more_fragment_cb_holes.vec 129 01030507090B0D0F1F9100 An EV2 gives a new file the place of the last deleted one, ours goes last.
-answers v7/hardware/hardware_physical_ev2_4k_04456e_more_fragment_cd_holes.vec 124 01030507090B0D0F1F9100 An EV2 gives a new file the place of the last deleted one, ours goes last.
-answers v7/hardware/hardware_physical_ev2_4k_04456e_full.vec 921 01020304059100 An EV2 gives a new file the place of the last deleted one, ours goes last.
-answers v7/hardware/hardware_physical_ev2_4k_04456e_full.vec 1156 01020304059100 An EV2 gives a new file the place of the last deleted one, ours goes last.
-answers v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 2840 01030507090B0D0F1F9100 An EV2 gives a new file the place of the last deleted one, ours goes last.
-answers v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 3111 01030507090B0D0F1F9100 An EV2 gives a new file the place of the last deleted one, ours goes last.
+answers v7/hardware/hardware_physical_ev2_4k_04456e_full.vec 921 01020304059100 The card lists file 2 before file 1 after repeated deletion of the sole file; its earlier directory slot history is not in the credential model.
+answers v7/hardware/hardware_physical_ev2_4k_04456e_full.vec 1156 01020304059100 The same EV2 historical directory slot order remains after later operations.
 answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 47 68A6E8A0C54B4F1D91AF Application key 1 had a value that the recording does not tell.
 answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 59 78C0C5CA71F734C491AF Application key 1 had a value that the recording does not tell.
 answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 161 8D958AFA049C8FFB91AF Application key 1 had a value that the recording does not tell.

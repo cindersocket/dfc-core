@@ -2400,7 +2400,14 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
         false;
 #endif
     handled = dfc_emulator_ev2_execute_prepared_command(
-        session->emulator, security, clear_command, clear_command_len, reassembled, tx, &handled);
+        session->emulator,
+        security,
+        clear_command,
+        clear_command_len,
+        reassembled,
+        true,
+        tx,
+        &handled);
 #else
     security = dfc_ev2_prepare_command(
         session->emulator, command, command_len, clear_command, clear_capacity, &clear_command_len);

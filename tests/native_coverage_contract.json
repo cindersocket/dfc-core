@@ -581,12 +581,6 @@
       "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
     },
     {
-      "file": "dfc_emulator_iso7816.c",
-      "function": "dfc_emulator_handle_iso7816_select",
-      "category": "capture-required",
-      "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
-    },
-    {
       "file": "dfc_secure_messaging.c",
       "function": "dfc_secure_messaging_unwrap",
       "category": "capture-derived",

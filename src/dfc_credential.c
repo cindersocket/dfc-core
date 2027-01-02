@@ -417,15 +417,7 @@ DfcFile*
     return NULL;
 }
 
-// Measured on a genuine EV1 (hardware_genuine_ev1_2k_iso_file_ids.vec) and an EV3
-// (hardware_physical_ev3_8k_names_and_ids.vec): a new file takes the first place a deleted
-// one left, and lists follow the places. No EV2 was seen to do that.
-static bool reuses_file_slots(const DfcCredential* credential) {
-    return credential->card.generation != DfcGenerationEv2;
-}
-
 static void number_file_slots(DfcCredential* credential, size_t app_index) {
-    if(!reuses_file_slots(credential)) return;
     uint8_t slot = 0;
     for(size_t i = 0; i < credential->num_files; i++) {
         DfcFile* file = &credential->files[i];
@@ -436,7 +428,9 @@ static void number_file_slots(DfcCredential* credential, size_t app_index) {
 }
 
 static uint8_t first_free_file_slot(const DfcCredential* credential, size_t app_index) {
-    if(!reuses_file_slots(credential)) return 0;
+    if(credential->card.generation == DfcGenerationEv2 &&
+       credential->apps[app_index].last_deleted_file_slot != 0)
+        return credential->apps[app_index].last_deleted_file_slot;
     for(uint8_t slot = 1;; slot++) {
         bool used = false;
         for(size_t i = 0; i < credential->num_files && !used; i++)
@@ -466,6 +460,7 @@ DfcFile* dfc_credential_create_file(DfcCredential* credential, size_t app_index,
 
     number_file_slots(credential, app_index);
     uint8_t slot = first_free_file_slot(credential, app_index);
+    credential->apps[app_index].last_deleted_file_slot = 0;
     DfcFile* file = &credential->files[credential->num_files++];
     memset(file, 0, sizeof(DfcFile));
     file->slot = slot;
@@ -1444,6 +1439,8 @@ bool dfc_credential_delete_file(DfcCredential* credential, size_t app_index, uin
     number_file_slots(credential, app_index);
     for(size_t i = 0; i < credential->num_files; i++) {
         if(credential->files[i].app_index == app_index && credential->files[i].number == number) {
+            if(credential->card.generation == DfcGenerationEv2)
+                credential->apps[app_index].last_deleted_file_slot = credential->files[i].slot;
             remove_file_at(credential, i);
             return true;
         }

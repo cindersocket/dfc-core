@@ -256,9 +256,8 @@ static MunitResult test_secured_response_allocation_failure_retires_session(
     return MUNIT_OK;
 }
 
-static MunitResult test_secured_reassembly_allocation_failure_retires_session(
-    const MunitParameter params[],
-    void* user_data) {
+static MunitResult
+    test_secured_reassembly_reuses_chain_buffer(const MunitParameter params[], void* user_data) {
     (void)params;
     (void)user_data;
 
@@ -286,7 +285,9 @@ static MunitResult test_secured_reassembly_allocation_failure_retires_session(
     munit_assert_true(dfc_emulator_handle_command_secured(
         emulator, continuation, sizeof(continuation), &tx, NULL));
 
-    assert_plain_failure_after_prefix(&tx, prefix, DFC_STATUS_OUT_OF_EEPROM);
+    munit_assert_size(dfc_bytebuf_get_size_bytes(&tx), ==, 2);
+    munit_assert_uint8(dfc_bytebuf_get_data(&tx)[0], ==, prefix);
+    munit_assert_uint8(dfc_bytebuf_get_data(&tx)[1], !=, DFC_STATUS_OUT_OF_EEPROM);
     munit_assert_false(emulator->ev2_session_active);
     munit_assert_null(emulator->command_chain);
 
@@ -350,7 +351,109 @@ static MunitResult test_secured_chain_allocation_failure_retires_session(
     return MUNIT_OK;
 }
 
+static MunitResult
+    test_plain_iso_reads_return_data(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    DfcCredential credential;
+    make_ev3_8k_card(&credential);
+    const uint8_t aid[] = {0x11, 0x22, 0x33};
+    DfcApplication* app = dfc_credential_create_application_desfire_order(
+        &credential, aid, 0x0F, DFC_KEY_TYPE_AES | 1);
+    munit_assert_not_null(app);
+    size_t app_index = dfc_credential_application_index(&credential, app);
+    DfcFile* data_file = dfc_credential_create_file(&credential, app_index, 1);
+    munit_assert_not_null(data_file);
+    data_file->type = DFC_FILE_TYPE_STANDARD_DATA;
+    data_file->access_rights = 0xEEEE;
+    data_file->state.data.declared_size = 4;
+    munit_assert_true(dfc_file_resize(&credential, data_file, 4));
+    memcpy(dfc_file_data(&credential, data_file), "DATA", 4);
+    DfcFile* record_file = dfc_credential_create_file(&credential, app_index, 2);
+    munit_assert_not_null(record_file);
+    record_file->type = DFC_FILE_TYPE_LINEAR_RECORD;
+    record_file->access_rights = 0xEEEE;
+    record_file->state.record.size = 4;
+    record_file->state.record.max_records = 1;
+    record_file->state.record.count = 1;
+    munit_assert_true(dfc_file_resize(&credential, record_file, 4));
+    memcpy(dfc_file_data(&credential, record_file), "RECD", 4);
+
+    DfcEmulator* emulator = dfc_emulator_alloc(&credential);
+    munit_assert_not_null(emulator);
+    emulator->selected_application = DfcEmulatorSelectedApplicationApp;
+    emulator->selected_app_index = app_index;
+    DfcByteBuf tx;
+    dfc_bytebuf_reset(&tx);
+    const uint8_t read_data[] = {DFC_CMD_READ_DATA_ISO, 1, 0, 0, 0, 4, 0, 0};
+    munit_assert_true(
+        dfc_emulator_handle_command_secured(emulator, read_data, sizeof(read_data), &tx, NULL));
+    munit_assert_size(dfc_bytebuf_get_size_bytes(&tx), ==, 5);
+    munit_assert_memory_equal(5, dfc_bytebuf_get_data(&tx), ((uint8_t[]){0, 'D', 'A', 'T', 'A'}));
+    munit_assert_size(emulator->pending_chain_len, ==, 0);
+
+    dfc_bytebuf_reset(&tx);
+    const uint8_t read_records[] = {DFC_CMD_READ_RECORDS_ISO, 2, 0, 0, 0, 1, 0, 0};
+    munit_assert_true(dfc_emulator_handle_command_secured(
+        emulator, read_records, sizeof(read_records), &tx, NULL));
+    munit_assert_size(dfc_bytebuf_get_size_bytes(&tx), ==, 5);
+    munit_assert_memory_equal(5, dfc_bytebuf_get_data(&tx), ((uint8_t[]){0, 'R', 'E', 'C', 'D'}));
+    munit_assert_size(emulator->pending_chain_len, ==, 0);
+
+    dfc_bytebuf_reset(&tx);
+    const uint8_t get_ids[] = {DFC_CMD_GET_FILE_IDS};
+    munit_assert_true(
+        dfc_emulator_handle_command_secured(emulator, get_ids, sizeof(get_ids), &tx, NULL));
+    munit_assert_size(dfc_bytebuf_get_size_bytes(&tx), ==, 3);
+    munit_assert_memory_equal(3, dfc_bytebuf_get_data(&tx), ((uint8_t[]){0, 1, 2}));
+    dfc_emulator_free(emulator);
+    return MUNIT_OK;
+}
+
+static MunitResult test_plain_long_write(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    DfcCredential credential;
+    make_ev3_8k_card(&credential);
+    const uint8_t aid[] = {0x11, 0x22, 0x33};
+    DfcApplication* app = dfc_credential_create_application_desfire_order(
+        &credential, aid, 0x0F, DFC_KEY_TYPE_AES | 1);
+    munit_assert_not_null(app);
+    size_t app_index = dfc_credential_application_index(&credential, app);
+    DfcFile* file = dfc_credential_create_file(&credential, app_index, 1);
+    munit_assert_not_null(file);
+    file->type = DFC_FILE_TYPE_STANDARD_DATA;
+    file->access_rights = 0xEEEE;
+    file->state.data.declared_size = 400;
+    munit_assert_true(dfc_file_resize(&credential, file, 400));
+
+    DfcEmulator* emulator = dfc_emulator_alloc(&credential);
+    munit_assert_not_null(emulator);
+    emulator->selected_application = DfcEmulatorSelectedApplicationApp;
+    emulator->selected_app_index = app_index;
+    uint8_t write[408] = {DFC_CMD_WRITE_DATA, 1, 0, 0, 0, 0x90, 1, 0};
+    for(size_t i = 0; i < 400; i++)
+        write[8 + i] = (uint8_t)i;
+    DfcByteBuf tx;
+    dfc_bytebuf_reset(&tx);
+    munit_assert_true(
+        dfc_emulator_handle_command_secured(emulator, write, sizeof(write), &tx, NULL));
+    munit_assert_size(dfc_bytebuf_get_size_bytes(&tx), ==, 1);
+    munit_assert_uint8(dfc_bytebuf_get_data(&tx)[0], ==, DFC_STATUS_OK);
+    munit_assert_memory_equal(400, dfc_file_data(&credential, file), write + 8);
+    munit_assert_false(emulator->command_chain_active);
+    dfc_emulator_free(emulator);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/plain-iso-read-data",
+     test_plain_iso_reads_return_data,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/plain-long-write", test_plain_long_write, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/plain-getversion-preserves-prefix",
      test_secured_plain_getversion_preserves_prefix,
      NULL,
@@ -381,8 +484,8 @@ static MunitTest tests[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
-    {"/reassembly-allocation-failure-retires-session",
-     test_secured_reassembly_allocation_failure_retires_session,
+    {"/reassembly-reuses-chain-buffer",
+     test_secured_reassembly_reuses_chain_buffer,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,
