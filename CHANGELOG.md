@@ -2,6 +2,19 @@
 
 ## 2.3.0 (Unreleased)
 
+- Update the pinned `tiny-crypto-c` dependency to `5.0.0` (`flipper-v5.0.0`), enabling
+  `TC_FOOTGUN_SINGLE_DES` and `TC_FOOTGUN_DES_WEAK_KEYS` where DES/TDEA protocol
+  compatibility requires them.
+- Extend the Flipper package with a standalone `desfire_reader` plugin, optional single
+  translation-unit (`unity=True`) plugin builds, `.code2` cold-text splitting for
+  `desfire_engine`, streaming text import/export (`dfc_text_parse_stream` /
+  `dfc_text_write_stream`), and deduplicated dynamic key-pool storage.
+- Clear prepared virtual PICC retry state when a direct ISO-DEP exchange fails before
+  saving a retry command, preventing subsequent direct exchanges from failing with
+  `ProtocolError`.
+- Fix `DfcCmacFinalPrePadded` on the `tiny-crypto-c` backend for multi-block inputs so
+  finalization always uses subkey `K2` without relying on a trailing `0x80` byte in the
+  final block.
 - Set the octet that the emulated Classic card looked at when a selected card got a frame
   of fewer than eight bits. The frame was dropped either way.
 - Load every broken credential fixture again with its one fault mended, so a file that is

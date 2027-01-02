@@ -191,6 +191,106 @@ static MunitResult
     return MUNIT_OK;
 }
 
+static MunitResult
+    test_context_cmac_pre_padded_multiblock(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    uint8_t aes_key[16] = {0};
+    uint8_t des_key[24] = {0};
+    uint8_t aes_iv[16] = {0};
+    uint8_t des_iv[8] = {0};
+    uint8_t output[16];
+    uint8_t expected[16];
+    DfcAesCmacContext aes_context;
+    DfcDesCmacContext des_context;
+
+    // 1. AES multi-block where 0x80 sits in block 0 so the final block is all zeros.
+    uint8_t aes_earlier[32] = {0x01, 0x42, 0x80};
+    hex_to_bytes("8887666C9EDB5839BB434998D2382378", expected);
+    munit_assert_true(dfc_aes_cmac_context_init(&aes_context, aes_key, sizeof(aes_key)));
+    DfcCryptoSegment aes_earlier_seg = {.data = aes_earlier, .length = sizeof(aes_earlier)};
+    munit_assert_true(dfc_aes_cmac_context_compute(
+        &aes_context, &aes_earlier_seg, 1, aes_iv, DfcCmacFinalPrePadded, output));
+    munit_assert_memory_equal(16, output, expected);
+    DfcCryptoSegment aes_earlier_split[] = {
+        {.data = aes_earlier, .length = 5},
+        {.data = NULL, .length = 0},
+        {.data = aes_earlier + 5, .length = 12},
+        {.data = aes_earlier + 17, .length = sizeof(aes_earlier) - 17},
+    };
+    munit_assert_true(dfc_aes_cmac_context_compute(
+        &aes_context, aes_earlier_split, 4, aes_iv, DfcCmacFinalPrePadded, output));
+    munit_assert_memory_equal(16, output, expected);
+
+    // 2. AES multi-block where 0x80 is byte 0 of the final block (must finalize with K2, not K1).
+    uint8_t aes_boundary[32] = {0};
+    aes_boundary[0] = 0x01;
+    memset(aes_boundary + 1, 0x11, 15);
+    aes_boundary[16] = 0x80;
+    hex_to_bytes("AE8616B5D7491FB63D6C9F2FBD35E50D", expected);
+    DfcCryptoSegment aes_boundary_seg = {.data = aes_boundary, .length = sizeof(aes_boundary)};
+    munit_assert_true(dfc_aes_cmac_context_compute(
+        &aes_context, &aes_boundary_seg, 1, aes_iv, DfcCmacFinalPrePadded, output));
+    munit_assert_memory_equal(16, output, expected);
+    uint8_t aes_k1_wrong[16];
+    munit_assert_true(aes_cmac(aes_key, sizeof(aes_key), aes_boundary, 16, aes_k1_wrong));
+    munit_assert_memory_not_equal(16, output, aes_k1_wrong);
+    dfc_aes_cmac_context_clear(&aes_context);
+
+    // 3. DES/TDEA multi-block where 0x80 sits in block 0 so the final block is all zeros.
+    uint8_t des_earlier[16] = {0x21, 0x42, 0x80};
+    hex_to_bytes("7397B81C76B8CA02", expected);
+    munit_assert_true(dfc_des_cmac_context_init(&des_context, des_key, 16));
+    DfcCryptoSegment des_earlier_seg = {.data = des_earlier, .length = sizeof(des_earlier)};
+    munit_assert_true(dfc_des_cmac_context_compute(
+        &des_context, &des_earlier_seg, 1, des_iv, DfcCmacFinalPrePadded, output));
+    munit_assert_memory_equal(8, output, expected);
+    DfcCryptoSegment des_earlier_split[] = {
+        {.data = des_earlier, .length = 3},
+        {.data = NULL, .length = 0},
+        {.data = des_earlier + 3, .length = 7},
+        {.data = des_earlier + 10, .length = sizeof(des_earlier) - 10},
+    };
+    munit_assert_true(dfc_des_cmac_context_compute(
+        &des_context, des_earlier_split, 4, des_iv, DfcCmacFinalPrePadded, output));
+    munit_assert_memory_equal(8, output, expected);
+
+    // 4. DES/TDEA multi-block where 0x80 is byte 0 of the final block (must finalize with K2,
+    // not K1).
+    uint8_t des_boundary[16] = {0};
+    des_boundary[0] = 0x21;
+    memset(des_boundary + 1, 0x11, 7);
+    des_boundary[8] = 0x80;
+    DfcCryptoSegment des_boundary_seg = {.data = des_boundary, .length = sizeof(des_boundary)};
+    uint8_t des_k1_wrong[8];
+    munit_assert_true(des_cmac(des_key, 16, des_boundary, 8, des_k1_wrong));
+    munit_assert_true(dfc_des_cmac_context_compute(
+        &des_context, &des_boundary_seg, 1, des_iv, DfcCmacFinalPrePadded, output));
+    munit_assert_memory_not_equal(8, output, des_k1_wrong);
+    // Pre-padded finalization with an explicit block 1 of 0x80 00... must match CBC(block 0) as
+    // IV into empty-message CMAC (which pads 0x80 00... and XORs K2).
+    uint8_t cbc_iv[8] = {0};
+    uint8_t cbc_out[8];
+    munit_assert_true(dfc_crypto_des_cbc(true, des_key, 16, cbc_iv, des_boundary, cbc_out, 8));
+    munit_assert_true(des_cmac_with_iv(des_key, 16, NULL, 0, cbc_iv, expected));
+    munit_assert_memory_equal(8, output, expected);
+    dfc_des_cmac_context_clear(&des_context);
+
+    // Verify 8-byte and 24-byte DES/TDEA keys on the same boundary case too.
+    for(size_t key_len = 8; key_len <= 24; key_len += 16) {
+        munit_assert_true(dfc_des_cmac_context_init(&des_context, des_key, key_len));
+        munit_assert_true(dfc_des_cmac_context_compute(
+            &des_context, &des_boundary_seg, 1, des_iv, DfcCmacFinalPrePadded, output));
+        memset(cbc_iv, 0, sizeof(cbc_iv));
+        munit_assert_true(
+            dfc_crypto_des_cbc(true, des_key, key_len, cbc_iv, des_boundary, cbc_out, 8));
+        munit_assert_true(des_cmac_with_iv(des_key, key_len, NULL, 0, cbc_iv, expected));
+        munit_assert_memory_equal(8, output, expected);
+        dfc_des_cmac_context_clear(&des_context);
+    }
+    return MUNIT_OK;
+}
+
 static MunitResult test_segmented_cmac_boundaries(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -361,6 +461,12 @@ static MunitTest tests[] = {
      NULL},
     {"/cmac/context-pre-padded-boundaries",
      test_context_cmac_pre_padded_boundaries,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/cmac/context-pre-padded-multiblock",
+     test_context_cmac_pre_padded_multiblock,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

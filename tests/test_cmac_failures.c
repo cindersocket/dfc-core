@@ -92,7 +92,7 @@ static MunitResult test_aes_failure_positions(const MunitParameter params[], voi
         {.data = message, .length = 16},
         {.data = NULL, .length = 16},
     };
-    const DfcCryptoSegment unmarked = {.data = message, .length = sizeof(message)};
+    const DfcCryptoSegment short_input = {.data = message, .length = 15};
 
     for(size_t i = 0; i < sizeof(bad_key_lengths) / sizeof(bad_key_lengths[0]); i++) {
         memset(output, 0xA5, sizeof(output));
@@ -114,12 +114,16 @@ static MunitResult test_aes_failure_positions(const MunitParameter params[], voi
         munit_assert_false(aes_cmac_segments_with_iv(key, key_len, broken, 2, iv, output));
         munit_assert_memory_equal(sizeof(output), output, zero);
 
-        // Input declared already padded must end in a padding marker.
+        // Input declared already padded must be non-empty and block-aligned.
         DfcAesCmacContext context;
         munit_assert_true(dfc_aes_cmac_context_init(&context, key, key_len));
         memset(output, 0xA5, sizeof(output));
+        munit_assert_false(
+            dfc_aes_cmac_context_compute(&context, NULL, 0, iv, DfcCmacFinalPrePadded, output));
+        munit_assert_memory_equal(sizeof(output), output, zero);
+        memset(output, 0xA5, sizeof(output));
         munit_assert_false(dfc_aes_cmac_context_compute(
-            &context, &unmarked, 1, iv, DfcCmacFinalPrePadded, output));
+            &context, &short_input, 1, iv, DfcCmacFinalPrePadded, output));
         munit_assert_memory_equal(sizeof(output), output, zero);
         dfc_aes_cmac_context_clear(&context);
         munit_assert_false(context.initialized);
@@ -142,7 +146,7 @@ static MunitResult test_des_failure_positions(const MunitParameter params[], voi
         {.data = message, .length = 8},
         {.data = NULL, .length = 8},
     };
-    const DfcCryptoSegment unmarked = {.data = message, .length = sizeof(message)};
+    const DfcCryptoSegment short_input = {.data = message, .length = 7};
 
     for(size_t i = 0; i < sizeof(bad_key_lengths) / sizeof(bad_key_lengths[0]); i++) {
         memset(output, 0xA5, sizeof(output));
@@ -164,12 +168,16 @@ static MunitResult test_des_failure_positions(const MunitParameter params[], voi
         munit_assert_false(des_cmac_segments_with_iv(key, key_len, broken, 2, iv, output));
         munit_assert_memory_equal(sizeof(output), output, zero);
 
-        // Input declared already padded must end in a padding marker.
+        // Input declared already padded must be non-empty and block-aligned.
         DfcDesCmacContext context;
         munit_assert_true(dfc_des_cmac_context_init(&context, key, key_len));
         memset(output, 0xA5, sizeof(output));
+        munit_assert_false(
+            dfc_des_cmac_context_compute(&context, NULL, 0, iv, DfcCmacFinalPrePadded, output));
+        munit_assert_memory_equal(sizeof(output), output, zero);
+        memset(output, 0xA5, sizeof(output));
         munit_assert_false(dfc_des_cmac_context_compute(
-            &context, &unmarked, 1, iv, DfcCmacFinalPrePadded, output));
+            &context, &short_input, 1, iv, DfcCmacFinalPrePadded, output));
         munit_assert_memory_equal(sizeof(output), output, zero);
         dfc_des_cmac_context_clear(&context);
         munit_assert_false(context.initialized);
