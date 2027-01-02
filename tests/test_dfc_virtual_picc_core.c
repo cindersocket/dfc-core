@@ -3267,6 +3267,244 @@ static MunitResult test_long_command_early_buffer_too_small_does_not_block_later
     return MUNIT_OK;
 }
 
+#if DFC_ENABLE_PROXIMITY_CHECK
+static void setup_ev3_proximity_credential(DfcCredential* credential) {
+    dfc_credential_clear(credential);
+    credential->card.generation = DfcGenerationEv3;
+    credential->card.storage = 8192;
+    credential->uid_len = 7;
+    const uint8_t uid[7] = {0x04, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66};
+    memcpy(credential->uid, uid, sizeof(uid));
+    credential->picc_has_proximity_key = true;
+    memset(credential->picc_proximity_key, 0, sizeof(credential->picc_proximity_key));
+    credential->picc_proximity_option = 0x01;
+    credential->picc_proximity_published_response_time = 0x0320;
+    credential->picc_has_proximity_bitrate = true;
+    credential->picc_proximity_bitrate = 0x00;
+}
+
+static MunitResult test_raw_native_proximity_check_over_iso_dep_frame_exchange(
+    const MunitParameter params[],
+    void* user_data) {
+    (void)params;
+    (void)user_data;
+
+    DfcCredential credential;
+    setup_ev3_proximity_credential(&credential);
+    DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+    munit_assert_not_null(session);
+
+    uint8_t response[64];
+    size_t response_len = 0;
+    activate_iso_dep(session, 0, response, sizeof(response), &response_len);
+
+    // Raw native PreparePC and two 4-byte ProximityCheck rounds over ISO-DEP
+    // frame exchange. Stripping the internal 0x90 status shifts tx->data+1
+    // onto tx->data, which must use overlap-safe memmove.
+    const uint8_t rnd_r[8] = {0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88};
+    dfc_host_set_random_buffer(rnd_r, sizeof(rnd_r));
+
+    const uint8_t prep_frame[] = {0x02, DFC_CMD_PREPARE_PROXIMITY_CHECK};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_frame_exchange(
+            session, prep_frame, sizeof(prep_frame), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    const uint8_t expected_prep[] = {0x02, DFC_STATUS_SPECIAL_SUCCESS, 0x01, 0x03, 0x20, 0x00};
+    munit_assert_size(response_len, ==, sizeof(expected_prep));
+    munit_assert_memory_equal(sizeof(expected_prep), response, expected_prep);
+
+    const uint8_t round1_frame[] = {0x03, DFC_CMD_PROXIMITY_CHECK, 0x04, 0xA1, 0xA2, 0xA3, 0xA4};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_frame_exchange(
+            session, round1_frame, sizeof(round1_frame), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    const uint8_t expected_r1[] = {0x03, 0x11, 0x22, 0x33, 0x44};
+    munit_assert_size(response_len, ==, sizeof(expected_r1));
+    munit_assert_memory_equal(sizeof(expected_r1), response, expected_r1);
+
+    const uint8_t round2_frame[] = {0x02, DFC_CMD_PROXIMITY_CHECK, 0x04, 0xB1, 0xB2, 0xB3, 0xB4};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_frame_exchange(
+            session, round2_frame, sizeof(round2_frame), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    const uint8_t expected_r2[] = {0x02, 0x55, 0x66, 0x77, 0x88};
+    munit_assert_size(response_len, ==, sizeof(expected_r2));
+    munit_assert_memory_equal(sizeof(expected_r2), response, expected_r2);
+
+    // Direct-API BufferTooSmall retry on raw native ProximityCheck must stage
+    // the stripped pRndR without leaking the internal 0x90 status prefix.
+    munit_assert_int(dfc_virtual_picc_reset_protocol(session), ==, DfcVirtualPiccStatusOk);
+    dfc_host_set_random_buffer(rnd_r, sizeof(rnd_r));
+    const uint8_t prep_direct[] = {DFC_CMD_PREPARE_PROXIMITY_CHECK};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, prep_direct, sizeof(prep_direct), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    const uint8_t round1_direct[] = {DFC_CMD_PROXIMITY_CHECK, 0x04, 0xC1, 0xC2, 0xC3, 0xC4};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, round1_direct, sizeof(round1_direct), response, 2, &response_len),
+        ==,
+        DfcVirtualPiccStatusBufferTooSmall);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session,
+            round1_direct,
+            sizeof(round1_direct),
+            response,
+            sizeof(response),
+            &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 4);
+    munit_assert_memory_equal(4, response, rnd_r);
+
+    dfc_host_clear_random_buffer();
+    dfc_virtual_picc_session_free(session);
+    return MUNIT_OK;
+}
+
+static MunitResult test_proximity_lockout_interruption_and_malformed_prepare(
+    const MunitParameter params[],
+    void* user_data) {
+    (void)params;
+    (void)user_data;
+
+    DfcCredential credential;
+    setup_ev3_proximity_credential(&credential);
+    DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+    munit_assert_not_null(session);
+
+    DfcVirtualPiccActivation activation;
+    munit_assert_int(
+        dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+
+    uint8_t response[64];
+    size_t response_len = 0;
+    const uint8_t prep[] = {DFC_ISO7816_CLA_WRAPPER, DFC_CMD_PREPARE_PROXIMITY_CHECK, 0, 0, 0};
+    const uint8_t round1[] = {
+        DFC_ISO7816_CLA_WRAPPER, DFC_CMD_PROXIMITY_CHECK, 0, 0, 5, 0x04, 0, 1, 2, 3, 0};
+    const uint8_t get_key_settings[] = {
+        DFC_ISO7816_CLA_WRAPPER, DFC_CMD_GET_KEY_SETTINGS, 0, 0, 0};
+    const uint8_t select_picc[] = {
+        DFC_ISO7816_CLA_WRAPPER, DFC_CMD_SELECT_APPLICATION, 0, 0, 3, 0, 0, 0, 0};
+
+    // Interrupting an unauthenticated proximity check after a partial round
+    // returns 91 0B and aborts proximity_active without latching proximity_failed.
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, prep, sizeof(prep), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, round1, sizeof(round1), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session,
+            get_key_settings,
+            sizeof(get_key_settings),
+            response,
+            sizeof(response),
+            &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 2);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_UNEXPECTED_COMMAND}));
+    munit_assert_false(session->emulator->proximity_active);
+    munit_assert_false(session->emulator->proximity_failed);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, select_picc, sizeof(select_picc), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_OK}));
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, round1, sizeof(round1), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_PROXIMITY_KEY_DISABLED}));
+
+    // Malformed PreparePC (extra parameter byte) during an active check returns
+    // 91 0C and aborts proximity_active.
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, prep, sizeof(prep), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_true(session->emulator->proximity_active);
+    const uint8_t bad_prep[] = {
+        DFC_ISO7816_CLA_WRAPPER, DFC_CMD_PREPARE_PROXIMITY_CHECK, 0, 0, 1, 0x00, 0};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, bad_prep, sizeof(bad_prep), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 2);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_NO_CHANGES}));
+    munit_assert_false(session->emulator->proximity_active);
+
+    // After a bad VerifyPC MAC, EV3 rejects standard ISO-7816 commands with
+    // 69 85 even when DFC_ENABLE_VIRTUAL_CARD is disabled.
+    const uint8_t round_full[] = {
+        DFC_ISO7816_CLA_WRAPPER, DFC_CMD_PROXIMITY_CHECK, 0, 0, 9, 0x08, 0, 1, 2, 3, 4, 5, 6, 7, 0};
+    const uint8_t bad_verify[] = {
+        DFC_ISO7816_CLA_WRAPPER,
+        DFC_CMD_VERIFY_PROXIMITY_CHECK,
+        0,
+        0,
+        8,
+        0xFF,
+        0xFF,
+        0xFF,
+        0xFF,
+        0xFF,
+        0xFF,
+        0xFF,
+        0xFF,
+        0};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, prep, sizeof(prep), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, round_full, sizeof(round_full), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, bad_verify, sizeof(bad_verify), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_true(session->emulator->proximity_failed);
+    const uint8_t read_binary[] = {0x00, DFC_ISO7816_INS_READ_BINARY, 0, 0, 1};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, read_binary, sizeof(read_binary), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 2);
+    munit_assert_memory_equal(
+        2,
+        response,
+        ((uint8_t[]){
+            DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_HI,
+            DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_LO}));
+
+    dfc_virtual_picc_session_free(session);
+    return MUNIT_OK;
+}
+#endif
+
 static MunitTest tests[] = {
     {"/cid-frames-respect-reader-size",
      test_cid_frames_respect_reader_size,
@@ -3501,6 +3739,20 @@ static MunitTest tests[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
+#if DFC_ENABLE_PROXIMITY_CHECK
+    {"/raw-native-proximity-check-over-iso-dep-frame-exchange",
+     test_raw_native_proximity_check_over_iso_dep_frame_exchange,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/proximity-lockout-interruption-and-malformed-prepare",
+     test_proximity_lockout_interruption_and_malformed_prepare,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+#endif
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 };
 

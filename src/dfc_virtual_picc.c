@@ -59,7 +59,7 @@ static bool write_response(
         return false;
     }
 
-    memcpy(response, data, data_len);
+    if(data_len > 0) memmove(response, data, data_len);
     *response_len = data_len;
     return true;
 }
@@ -2509,15 +2509,13 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
     }
     bool proximity_round_success = proximity_round && tx_len >= 1 &&
                                    tx_data[0] == DFC_STATUS_SPECIAL_SUCCESS;
-    if(!iso_wrapped && proximity_round_success) {
+    const uint8_t* direct_data = (!iso_wrapped && proximity_round_success) ? tx_data + 1 : tx_data;
+    size_t direct_len = (!iso_wrapped && proximity_round_success) ? tx_len - 1 : tx_len;
+    if(!iso_wrapped) {
         status =
-            write_response(tx_data + 1, tx_len - 1, response, response_capacity, response_len) ?
+            write_response(direct_data, direct_len, response, response_capacity, response_len) ?
                 DfcVirtualPiccStatusOk :
                 DfcVirtualPiccStatusBufferTooSmall;
-    } else if(!iso_wrapped) {
-        status = write_response(tx_data, tx_len, response, response_capacity, response_len) ?
-                     DfcVirtualPiccStatusOk :
-                     DfcVirtualPiccStatusBufferTooSmall;
     } else {
         status = dfc_wrap_native_response_as_iso7816(
                      tx_data, tx_len, 0, response, response_capacity, response_len) ?
@@ -2526,10 +2524,11 @@ static DfcVirtualPiccStatus handle_native_exchange_inner(
     }
 
     if(status == DfcVirtualPiccStatusBufferTooSmall) {
-        status = stage_direct_response(
-                     session, retry_command, retry_command_len, tx_data, tx_len, iso_wrapped) ?
-                     DfcVirtualPiccStatusBufferTooSmall :
-                     DfcVirtualPiccStatusProtocolError;
+        status =
+            stage_direct_response(
+                session, retry_command, retry_command_len, direct_data, direct_len, iso_wrapped) ?
+                DfcVirtualPiccStatusBufferTooSmall :
+                DfcVirtualPiccStatusProtocolError;
     }
 
 cleanup:
@@ -2754,13 +2753,16 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
         if(dfc_emulator_abort_pending_native_work(session->emulator)) {
             return write_iso_conditions_not_satisfied(&out);
         }
-#if DFC_ENABLE_VIRTUAL_CARD
+#if DFC_ENABLE_VIRTUAL_CARD || DFC_ENABLE_PROXIMITY_CHECK
         // Not selecting is answered elsewhere. This is for the proximity check
         // (hardware_physical_ev3_8k_pm3_format_enabled_iso_ordinary.vec), which an EV2 does
         // not ask for here (hardware_physical_ev2_4k_proximity_mandatory.vec).
+        bool waits_for_selection = false;
+#if DFC_ENABLE_VIRTUAL_CARD
+        waits_for_selection = dfc_emulator_waits_for_selection(session->emulator);
+#endif
         if(session->credential->card.generation == DfcGenerationEv3 &&
-           dfc_emulator_waits_for_reader(session->emulator) &&
-           !dfc_emulator_waits_for_selection(session->emulator))
+           dfc_emulator_waits_for_reader(session->emulator) && !waits_for_selection)
             return write_iso_conditions_not_satisfied(&out);
 #endif
         if(command[1] == DFC_ISO7816_INS_SELECT) {

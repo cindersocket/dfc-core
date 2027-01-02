@@ -46,7 +46,14 @@ static bool proximity_key_available(const DfcEmulator* emulator) {
     return available;
 }
 
-bool dfc_emulator_command_prepare_proximity_check(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
+bool dfc_emulator_command_prepare_proximity_check(
+    DfcEmulator* emulator,
+    size_t buffer_len,
+    DfcByteBuf* tx_buffer) {
+    if(buffer_len != 1) {
+        proximity_abort(emulator, tx_buffer, DFC_STATUS_NO_CHANGES);
+        return true;
+    }
     DfcCredential* credential = emulator->credential;
     if(!proximity_key_available(emulator)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PROXIMITY_KEY_DISABLED);

@@ -20,12 +20,7 @@ DFC_NATIVE_COMMAND(DFC_CMD_PREPARE_PROXIMITY_CHECK) {
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
             return true;
         }
-        if(buffer_len != 1) {
-            commit_ev1_command_update(emulator, prepare_candidate_iv, prepare_has_candidate);
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_NO_CHANGES);
-            return true;
-        }
-        if(dfc_emulator_command_prepare_proximity_check(emulator, tx_buffer)) {
+        if(dfc_emulator_command_prepare_proximity_check(emulator, buffer_len, tx_buffer)) {
             commit_ev1_command_update(emulator, prepare_candidate_iv, prepare_has_candidate);
         }
         dfc_secure_wipe(prepare_candidate_iv, sizeof(prepare_candidate_iv));

@@ -2003,9 +2003,15 @@ bool dfc_emulator_reject_while_locked(
     uint8_t command,
     DfcByteBuf* tx_buffer) {
     bool waits = dfc_emulator_waits_for_reader(emulator);
-#if DFC_ENABLE_PROXIMITY_CHECK && DFC_ENABLE_EV2_SECURE_MESSAGING
-    // A proximity check once begun in an EV2 session is finished before anything else.
-    if(emulator->proximity_active && emulator->ev2_session_active) waits = true;
+#if DFC_ENABLE_PROXIMITY_CHECK
+    // A proximity check once rounds have begun, or once started in an EV2 session,
+    // is finished before anything else (hardware_physical_ev3_8k_pcsc_rid_optional.vec).
+    bool proximity_waits = emulator->proximity_active && emulator->proximity_offset > 0;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    proximity_waits = proximity_waits ||
+                      (emulator->proximity_active && emulator->ev2_session_active);
+#endif
+    if(proximity_waits) waits = true;
 #endif
     if(!waits) return false;
 #if DFC_ENABLE_PROXIMITY_CHECK
