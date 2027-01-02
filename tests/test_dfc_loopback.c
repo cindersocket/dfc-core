@@ -146,15 +146,15 @@ static const char* send(Host* host, const uint8_t* file, size_t length) {
     for(size_t offset = 0; offset < length; offset += 128) {
         size_t chunk = length - offset < 128 ? length - offset : 128;
         int written = snprintf(line, sizeof(line), "data %zu ", offset);
-        munit_assert_int(written, >, 0);
-        munit_assert_size((size_t)written, <, sizeof(line));
+        if(written <= 0 || (size_t)written >= sizeof(line)) munit_error("line prefix overflow");
         size_t used = (size_t)written;
+        static const char hex[] = "0123456789ABCDEF";
         for(size_t i = 0; i < chunk; i++) {
-            int hex_written = snprintf(line + used, sizeof(line) - used, "%02X", file[offset + i]);
-            munit_assert_int(hex_written, ==, 2);
-            munit_assert_size((size_t)hex_written, <, sizeof(line) - used);
-            used += (size_t)hex_written;
+            if(sizeof(line) - used <= 2) munit_error("hex line overflow");
+            line[used++] = hex[file[offset + i] >> 4];
+            line[used++] = hex[file[offset + i] & 0x0F];
         }
+        line[used] = '\0';
         const char* answer = run(host, line);
         if(offset + chunk == length) return answer;
         munit_assert_memory_equal(7, answer, "OK got=");

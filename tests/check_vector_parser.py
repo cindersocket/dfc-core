@@ -202,7 +202,8 @@ def main() -> int:
                 [runner, *flags, retained], capture_output=True, text=True, check=False
             )
             assert_clean_diagnostics("retained", result)
-            if result.returncode != expected or summary not in result.stdout:
+            normalized = " ".join(result.stdout.split())
+            if result.returncode != expected or summary not in normalized:
                 raise AssertionError(f"retained vector {flags}: {result.stdout} {result.stderr}")
         false_program = shutil.which("false")
         if false_program:

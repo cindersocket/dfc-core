@@ -1502,7 +1502,7 @@ int main(void) {
     // have the application's declared key width and fit its slot.
     const struct {
         uint32_t key_len;
-        uint32_t max_size;
+        uint8_t max_size;
         uint8_t active_type;
         uint8_t additional_type;
     } valid_key_sets[] = {
@@ -1552,7 +1552,7 @@ int main(void) {
 
     const struct {
         uint32_t key_len;
-        uint32_t max_size;
+        uint8_t max_size;
         uint8_t active_type;
     } invalid_key_sets[] = {
         {24, 16, 1},
@@ -1615,11 +1615,12 @@ int main(void) {
             unique.value[1] = (uint8_t)((seq >> 8) & 0xFF);
             unique.value[2] = 0xC3;
             seq++;
-            int32_t st = dfc_ffi_credential_set_key(crowded, (int32_t)index, 0, slot, &unique);
-            if(st == model_capacity_status) {
+            int32_t set_status =
+                dfc_ffi_credential_set_key(crowded, (int32_t)index, 0, slot, &unique);
+            if(set_status == model_capacity_status) {
                 pool_full = true;
             } else {
-                CHECK(st == DFC_FFI_OK);
+                CHECK(set_status == DFC_FFI_OK);
             }
         }
     }

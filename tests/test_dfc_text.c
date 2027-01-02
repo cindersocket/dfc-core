@@ -667,15 +667,15 @@ static MunitResult test_too_many_files(const MunitParameter params[], void* data
         size_t length = (size_t)(counts - MINIMAL);
         memcpy(text, MINIMAL, length);
         int written = snprintf(text + length, sizeof(text) - length, "Application Count: 2\n");
-        munit_assert_int(written, >, 0);
-        munit_assert_size((size_t)written, <, sizeof(text) - length);
+        if(written <= 0 || (size_t)written >= sizeof(text) - length) return MUNIT_FAIL;
         length += (size_t)written;
         const size_t files[] = {
             DFC_EV1_MAX_FILES_PER_APP, DFC_MAX_FILES % DFC_EV1_MAX_FILES_PER_APP + extra};
         for(size_t app = 0; app < 2; app++) {
+            size_t remaining = sizeof(text) - length;
             written = snprintf(
                 text + length,
-                sizeof(text) - length,
+                remaining,
                 "Application %02zX AID: %02zX 00 00\n"
                 "Application %02zX Key Settings 1: 0F\n"
                 "Application %02zX Key Settings 2: 01\n"
@@ -694,13 +694,13 @@ static MunitResult test_too_many_files(const MunitParameter params[], void* data
                 app,
                 app,
                 files[app]);
-            munit_assert_int(written, >, 0);
-            munit_assert_size((size_t)written, <, sizeof(text) - length);
+            if(written <= 0 || (size_t)written >= remaining) return MUNIT_FAIL;
             length += (size_t)written;
             for(size_t file = 0; file < files[app]; file++) {
+                remaining = sizeof(text) - length;
                 written = snprintf(
                     text + length,
-                    sizeof(text) - length,
+                    remaining,
                     "Application %02zX File %02zX Number: %02zX\n"
                     "Application %02zX File %02zX Type: Standard Data\n"
                     "Application %02zX File %02zX Communication Settings: 00\n"
@@ -723,8 +723,7 @@ static MunitResult test_too_many_files(const MunitParameter params[], void* data
                     file,
                     app,
                     file);
-                munit_assert_int(written, >, 0);
-                munit_assert_size((size_t)written, <, sizeof(text) - length);
+                if(written <= 0 || (size_t)written >= remaining) return MUNIT_FAIL;
                 length += (size_t)written;
             }
         }
