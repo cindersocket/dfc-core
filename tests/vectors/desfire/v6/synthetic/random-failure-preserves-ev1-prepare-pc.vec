@@ -27,7 +27,8 @@ exchange iso-apdu 0088098010AFAEADACABAAA9A8A7A6A5A4A3A2A1A000 => A16BA12FCDC741
 random-source finite
 frame-exchange E080 => 0565810280
 expect-error random-source frame-exchange 0290F0000000
+frame-exchange 029045000000 => 020F84C16ECF469EDD5EC19100
 inject-random 21 22 23 24 25 26 27 28
-frame-exchange 0290F0000000 => 02010320009190
-frame-exchange 039045000000 => 030F84C16ECF469EDD5EC19100
+frame-exchange 0390F0000000 => 03010320009190
+frame-exchange 029045000000 => 02910B
 field-off

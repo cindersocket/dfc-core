@@ -206,6 +206,14 @@ DfcEv2CommandSecurity dfc_ev2_prepare_command(
         return DfcEv2CommandPlainCounted;
     }
     DfcEv2CommandMetadata metadata = dfc_ev2_command_metadata(command[0]);
+    // The card dispatches unknown instructions before checking a session MAC.
+    if(metadata.flags == 0 && metadata.encrypted_header_length == DfcEv2NoEncryptedHeader &&
+       !dfc_ev2_command_is_native(command[0])) {
+        if(command_len > clear_capacity) return DfcEv2CommandInvalid;
+        memmove(clear_command, command, command_len);
+        *clear_len = command_len;
+        return DfcEv2CommandPlain;
+    }
     if(dfc_ev2_command_has(&metadata, DfcEv2CommandEmulatorBypass)) {
         if(command_len > clear_capacity) return DfcEv2CommandInvalid;
         memmove(clear_command, command, command_len);

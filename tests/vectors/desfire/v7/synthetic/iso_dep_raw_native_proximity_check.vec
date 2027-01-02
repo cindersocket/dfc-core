@@ -1,0 +1,86 @@
+# Positive and negative raw native ISO-DEP frame-exchange proximity checks.
+# Verifies overlap-safe 0x90 stripping on raw native F2 rounds (including card
+# random bytes equal to 0x90, 0x0B, 0x0C, 0x07, and 0x7E), preservation of
+# raw error status bytes (0B, 0C, 07), malformed PreparePC abort, mid-round
+# interruption, bad-MAC opaque reply + EV3 ISO-7816 6985 lockout, and SELECT MF
+# recovery.
+name: raw native ISO-DEP proximity check positive and negative frame exchanges
+case-id: iso-dep-raw-native-proximity-check
+origin: synthetic
+feature-version: 7
+source: generated raw ISO-DEP proximity regression
+requires: ev3,proximity-check
+uid: 0483B4F2CF1890
+picc-generation: EV3
+picc-storage: 4096
+picc-proximity-key: 1032547698BADCFE0123456789ABCDEF
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+
+# 1. Positive 4+4 raw native ISO-DEP proximity check with 0x90/0x0B/0x0C/0x07/0x7E in RndC.
+scan
+frame-exchange E080 => 0565810280
+inject-random 900B0C077E112233
+frame-exchange 02F0 => 029001032000
+frame-exchange 03F204A1A2A3A4 => 03900B0C07
+frame-exchange 02F204A5A6A7A8 => 027E112233
+frame-exchange 03FD86CA326DC65DE704 => 0390BA9DA7D0A1F15A6E
+assert emulator.proximity_active = 0
+assert emulator.proximity_verified = 1
+field-off
+
+# 2. Positive 1-byte raw native rounds where individual card bytes equal status codes.
+scan
+frame-exchange E080 => 0565810280
+inject-random 900B0C077E55AA00
+frame-exchange 02F0 => 029001032000
+frame-exchange 03F20110 => 0390
+frame-exchange 02F20111 => 020B
+frame-exchange 03F20112 => 030C
+frame-exchange 02F20113 => 0207
+frame-exchange 03F20114 => 037E
+frame-exchange 02F203151617 => 0255AA00
+frame-exchange 03FD78CF0751E0442A99 => 039095132EE483D0CB58
+assert emulator.proximity_verified = 1
+field-off
+
+# 3. Negative raw native errors (unprepared 0B, len=0 0C, mismatch 0C, overflow 07, malformed F0 0C).
+scan
+frame-exchange E080 => 0565810280
+frame-exchange 02F20401020304 => 020B
+inject-random 1122334455667788
+frame-exchange 03F0 => 039001032000
+frame-exchange 02F200 => 020C
+inject-random 1122334455667788
+frame-exchange 03F0 => 039001032000
+frame-exchange 02F204010203 => 020C
+inject-random 1122334455667788
+frame-exchange 03F0 => 039001032000
+frame-exchange 02F20401020304 => 0211223344
+frame-exchange 03F2050506070809 => 0307
+inject-random 1122334455667788
+frame-exchange 02F0 => 029001032000
+frame-exchange 03F000 => 030C
+frame-exchange 02F20401020304 => 020B
+field-off
+
+# 4. Negative bad-MAC opaque reply -> native 0B & ISO 6985 lockout -> SELECT MF recovery -> valid PC.
+scan
+frame-exchange E080 => 0565810280
+inject-random DEADBEEFCAFEBABE
+frame-exchange 02F0 => 029001032000
+frame-exchange 03F20420212223 => 03DEADBEEF
+frame-exchange 02F20424252627 => 02CAFEBABE
+inject-random 0123456789ABCDEF
+frame-exchange 03FD00BC0A970A8475D3 => 03900123456789ABCDEF
+frame-exchange 0245 => 020B
+frame-exchange 0300B0000004 => 036985
+frame-exchange 0200A4040007D276000085010000 => 029000
+inject-random 900B0C077E112233
+frame-exchange 03F0 => 039001032000
+frame-exchange 02F204A1A2A3A4 => 02900B0C07
+frame-exchange 03F204A5A6A7A8 => 037E112233
+frame-exchange 02FD86CA326DC65DE704 => 0290BA9DA7D0A1F15A6E
+assert emulator.proximity_verified = 1
+field-off

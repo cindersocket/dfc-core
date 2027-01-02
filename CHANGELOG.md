@@ -1,5 +1,42 @@
 # Changelog
 
+## 2.3.1 (Unreleased)
+
+- Return ISO-form native read data through the secured listener and accept complete
+  long writes after ISO-DEP request chaining without a spurious EV2 integrity error.
+- Reuse the native command chain as the EV2 decrypt buffer and skip EV2 envelope
+  staging when no EV2 session is active.
+- Reuse response and delegated-creation scratch storage to reduce secured listener
+  stack use without adding allocations.
+- Match captured EV3 unknown-command, proximity-select, and directory ordering
+  behavior; replace replay answer overrides with card setup state where measured.
+- Remove an unused ISO SELECT handler and run its tests through the virtual PICC.
+- Fix proximity check edge cases: use overlap-safe `memmove` when stripping `0x90` on
+  raw native `ProximityCheck` over ISO-DEP frame exchange, strip `0x90` before staging
+  direct-API `BufferTooSmall` retries, enforce EV3 `proximity_failed` ISO-7816 `69 85`
+  lockout whenever `DFC_ENABLE_PROXIMITY_CHECK` is enabled, abort active proximity state
+  on malformed `PreparePC`, reject mid-round proximity interruption outside EV2, keep
+  `PreparePC` RNG retries atomic, preserve preconfigured proximity bitrate/response time
+  defaults, and clear `proximity_failed` on ISO master-file or VC re-selection.
+- Match genuine DESFire EV3 8K silicon across 12 new PC/SC conformance captures:
+  preserve D40 sessions on `91 1E` integrity errors, reset selection to PICC on
+  `SelectApplication` length errors (`91 7E`), accept EV3's optional 1-byte `GetCardUID`
+  parameter (`00` UID, `01` permission denied, `02+` parameter error), route ISO-7816
+  `EXTERNAL AUTHENTICATE` after completed VC authentication, enforce EV3 Case 4 DF-name
+  VC decoys under mandatory VC auth, set EV3 VC capabilities to `00 0C`, and tighten
+  `DfcReader` selection/VC-FCI/error-state tracking so altered-reply checks rise from
+  7,400 to 13,800+.
+- Allow version 8 DER and text credentials to encode and decode explicit proximity
+  timing/bitrate parameters without a static card proximity key (`PICC Proximity Key`),
+  restoring full replay of session-key and high-bitrate EV3 proximity captures.
+- Tighten emulator-vs-reader compile gates (`dfc_sdm_verify_ascii`, split reader and
+  emulator helpers in `dfc_secure_messaging`, and emulator-only EV2 command tables),
+  add `dfc_file_probe_binary()` for binary decoders, make
+  `DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE` configurable, reorder hot struct fields for Thumb-1
+  addressing, reuse `DfcTlvFields` in `decode_credential` (`744 -> 640 B` max static
+  stack), replace prefixed `snprintf` key formatting in `dfc_text.c`, and move
+  `.code2`-only Flipper unity engine helpers out of `.text`.
+
 ## 2.3.0 (2027-01-02)
 
 - Update the pinned `tiny-crypto-c` dependency to `5.0.0` (`flipper-v5.0.0`), enabling

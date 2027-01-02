@@ -6,7 +6,12 @@
 #include "dfc_credential.h"
 #include "dfc_emulator.h"
 
+#ifndef DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE
 #define DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE 256
+#endif
+_Static_assert(
+    DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE >= 64 && DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE <= 256,
+    "ISO-DEP block buffer must cover FSDI=5 through 256-byte frames");
 
 typedef enum {
     DfcVirtualPiccStatusOk = 0,
@@ -36,19 +41,19 @@ typedef struct {
 typedef struct {
     DfcCredential* credential;
     DfcEmulator* emulator;
+    // Large deferred retries have dedicated storage, separate from native and
+    // ISO-DEP request reassembly. It is prepared before dispatch.
+    uint8_t* pending_command_dynamic;
     size_t pending_command_len;
     size_t pending_response_len;
     size_t pending_response_offset;
     size_t pending_response_prefix_len;
     size_t last_picc_block_len;
     size_t iso_file_index;
+    uint16_t pending_command_prepared_len;
     // An EV1 keeps the framing of the first command until the next activation.
     uint8_t framing;
     bool activated;
-    // Random ID: the UID presented for this activation. Regenerated on every
-    // activation and dropped when the field goes away, so a reader that sees the
-    // card twice sees two different NFCID1s.
-    uint8_t random_uid[DFC_RANDOM_UID_LEN];
     bool random_uid_valid;
     bool iso_dep_selected;
     uint8_t iso_dep_cid;
@@ -58,17 +63,9 @@ typedef struct {
     uint8_t iso_dep_reader_max_inf; // The reader's budget alone
     uint8_t expected_pcd_sequence;
     uint8_t picc_sequence;
-    uint16_t pending_command_prepared_len;
-    // Large deferred retries have dedicated storage, separate from native and
-    // ISO-DEP request reassembly. It is prepared before dispatch.
-    uint8_t* pending_command_dynamic;
-    // Native command capacity plus wrapped APDU header and Le.
-    uint8_t pending_command[DFC_WORKER_MAX_BUFFER_SIZE + 6];
-    uint8_t pending_response_prefix[3];
     // The pending payload is lent by the emulator's chain buffer rather than
     // its ordinary transmit buffer.
     bool pending_response_staged;
-    uint8_t last_picc_block[DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE];
     bool iso_file_selected             : 1;
     // An ISO command selected the master file: decides an EV1's file-command errors.
     bool iso_master_file_selected      : 1;
@@ -77,6 +74,14 @@ typedef struct {
     bool iso_dep_halted                : 1;
     // Whether the answer being sent may fill the reader's budget.
     bool pending_response_reader_frame : 1;
+    // Random ID: the UID presented for this activation. Regenerated on every
+    // activation and dropped when the field goes away, so a reader that sees the
+    // card twice sees two different NFCID1s.
+    uint8_t random_uid[DFC_RANDOM_UID_LEN];
+    uint8_t pending_response_prefix[3];
+    // Native command capacity plus wrapped APDU header and Le.
+    uint8_t pending_command[DFC_WORKER_MAX_BUFFER_SIZE + 6];
+    uint8_t last_picc_block[DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE];
 } DfcVirtualPiccSession;
 
 #if DFC_ENABLE_DESFIRE_EMULATOR

@@ -2,16 +2,19 @@
 
 #if DFC_ENABLE_DESFIRE_EMULATOR && DFC_ENABLE_PROXIMITY_CHECK
 
-static void proximity_abort(DfcEmulator* emulator, DfcByteBuf* tx_buffer, uint8_t status) {
+static DFC_COLD_TEXT void
+    proximity_abort(DfcEmulator* emulator, DfcByteBuf* tx_buffer, uint8_t status) {
     emulator->proximity_active = false;
     emulator->proximity_offset = 0;
-    dfc_secure_wipe(emulator->proximity_random, sizeof(emulator->proximity_random));
-    dfc_secure_wipe(emulator->proximity_transcript, sizeof(emulator->proximity_transcript));
+    emulator->proximity_published_len = 0;
     emulator->proximity_transcript_len = 0;
+    dfc_secure_wipe(emulator->proximity_random, sizeof(emulator->proximity_random));
+    dfc_secure_wipe(emulator->proximity_published, sizeof(emulator->proximity_published));
+    dfc_secure_wipe(emulator->proximity_transcript, sizeof(emulator->proximity_transcript));
     dfc_bytebuf_append_byte(tx_buffer, status);
 }
 
-static bool proximity_wire_mac(
+static DFC_COLD_TEXT bool proximity_wire_mac(
     const uint8_t key[DFC_AES_KEY_LENGTH],
     uint8_t prefix,
     const DfcEmulator* emulator,
@@ -34,7 +37,7 @@ static bool proximity_wire_mac(
 // Without a key of its own the check runs on an AES session, or on the factory key when the
 // card insists on the check.
 static bool proximity_key_available(const DfcEmulator* emulator) {
-    bool available = emulator->credential->picc_has_proximity_key ||
+    bool available = emulator->credential->picc_has_proximity_key || emulator->proximity_failed ||
                      (dfc_emulator_native_authentication_active(emulator) &&
                       emulator->secure_messaging->cipher == DFC_CMD_AUTHENTICATE_AES);
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
@@ -46,31 +49,55 @@ static bool proximity_key_available(const DfcEmulator* emulator) {
     return available;
 }
 
-bool dfc_emulator_command_prepare_proximity_check(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
+bool dfc_emulator_command_prepare_proximity_check(
+    DfcEmulator* emulator,
+    size_t buffer_len,
+    DfcByteBuf* tx_buffer) {
+    if(buffer_len != 1) {
+        proximity_abort(emulator, tx_buffer, DFC_STATUS_NO_CHANGES);
+        return true;
+    }
     DfcCredential* credential = emulator->credential;
     if(!proximity_key_available(emulator)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PROXIMITY_KEY_DISABLED);
         return true;
     }
-    if(!credential->picc_has_proximity_key) dfc_credential_default_proximity(credential);
 
     uint8_t proximity_random[DFC_PROXIMITY_RANDOM_LENGTH] = {0};
     if(!dfc_random_fill(proximity_random, sizeof(proximity_random))) {
         dfc_secure_wipe(proximity_random, sizeof(proximity_random));
-        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_MEMORY_ERROR);
+        if(!dfc_random_failure_is_retryable() && emulator->proximity_active) {
+            proximity_abort(emulator, tx_buffer, DFC_STATUS_MEMORY_ERROR);
+        } else {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_MEMORY_ERROR);
+        }
         return false;
     }
+
+    uint8_t option = credential->picc_proximity_option;
+    uint16_t published_time = credential->picc_proximity_published_response_time;
+    bool has_bitrate = credential->picc_has_proximity_bitrate;
+    uint8_t bitrate = credential->picc_proximity_bitrate;
+    if(published_time == 0) {
+        const bool ev2 = credential->card.generation == DfcGenerationEv2;
+        if(option == 0) option = 0x01;
+        published_time = ev2 ? 0x06A0 : 0x0320;
+        if((option & 0x01u) != 0 && !has_bitrate) {
+            has_bitrate = true;
+            bitrate = ev2 ? 0x07 : 0x00;
+        }
+    }
+
     memcpy(emulator->proximity_random, proximity_random, sizeof(proximity_random));
+    dfc_secure_wipe(emulator->proximity_transcript, sizeof(emulator->proximity_transcript));
     emulator->proximity_offset = 0;
     emulator->proximity_transcript_len = 0;
-    emulator->proximity_published[0] = credential->picc_proximity_option;
-    emulator->proximity_published[1] =
-        (uint8_t)(credential->picc_proximity_published_response_time >> 8);
-    emulator->proximity_published[2] = (uint8_t)credential->picc_proximity_published_response_time;
+    emulator->proximity_published[0] = option;
+    emulator->proximity_published[1] = (uint8_t)(published_time >> 8);
+    emulator->proximity_published[2] = (uint8_t)published_time;
     emulator->proximity_published_len = 1 + DFC_PROXIMITY_PUBLISHED_TIME_LENGTH;
-    if(credential->picc_has_proximity_bitrate) {
-        emulator->proximity_published[emulator->proximity_published_len++] =
-            credential->picc_proximity_bitrate;
+    if(has_bitrate) {
+        emulator->proximity_published[emulator->proximity_published_len++] = bitrate;
     }
     emulator->proximity_active = true;
     emulator->proximity_verified = false;
@@ -113,7 +140,7 @@ void dfc_emulator_command_proximity_check(
     }
     if(buffer_len != round_len + 2 || emulator->proximity_transcript_len + round_len * 2 >
                                           sizeof(emulator->proximity_transcript)) {
-        proximity_abort(emulator, tx_buffer, DFC_STATUS_LENGTH_ERROR);
+        proximity_abort(emulator, tx_buffer, DFC_STATUS_NO_CHANGES);
         return;
     }
 
@@ -183,22 +210,37 @@ void dfc_emulator_command_verify_proximity_check(
         verified ? proximity_wire_mac(pc_key, DFC_STATUS_SPECIAL_SUCCESS, emulator, response) :
                    dfc_random_fill(response, sizeof(response));
     if(!response_ready) {
-        if(verified || !dfc_random_failure_is_retryable())
+        if(verified || !dfc_random_failure_is_retryable()) {
+#if DFC_ENABLE_VIRTUAL_CARD
+            if(!verified && !dfc_emulator_waits_for_selection(emulator))
+                emulator->proximity_failed = true;
+#else
+            if(!verified) emulator->proximity_failed = true;
+#endif
             proximity_abort(emulator, tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
+        }
         goto cleanup_response;
     }
 #if DFC_ENABLE_VIRTUAL_CARD
     // Before its selection the card has not judged the reader
     // (hardware_physical_ev3_8k_pm3_fixed_lock_vc_reverse_1.vec).
-    if(!verified && !dfc_emulator_waits_for_selection(emulator)) emulator->proximity_failed = true;
+    if(!verified && !dfc_emulator_waits_for_selection(emulator)) {
+        emulator->proximity_failed = true;
+        dfc_emulator_abort_transaction(emulator);
+    }
 #else
-    if(!verified) emulator->proximity_failed = true;
+    if(!verified) {
+        emulator->proximity_failed = true;
+        dfc_emulator_abort_transaction(emulator);
+    }
 #endif
     emulator->proximity_active = false;
     emulator->proximity_verified = verified;
     emulator->proximity_offset = 0;
+    emulator->proximity_published_len = 0;
     emulator->proximity_transcript_len = 0;
     dfc_secure_wipe(emulator->proximity_random, sizeof(emulator->proximity_random));
+    dfc_secure_wipe(emulator->proximity_published, sizeof(emulator->proximity_published));
     dfc_secure_wipe(emulator->proximity_transcript, sizeof(emulator->proximity_transcript));
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_SPECIAL_SUCCESS);
     dfc_bytebuf_append_bytes(tx_buffer, response, sizeof(response));

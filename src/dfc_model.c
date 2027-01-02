@@ -43,7 +43,7 @@ static bool model_key_length_is_valid(uint8_t key_settings_2, size_t key_length)
     }
 }
 
-static bool model_key_refs_are_valid(
+static DFC_COLD_TEXT bool model_key_refs_are_valid(
     const DfcCredential* c,
     const DfcApplication* app,
     size_t* ref_count_16,
@@ -192,7 +192,8 @@ static bool model_pools_are_valid(const DfcCredential* c) {
 }
 
 // The authentication and messaging policy of the PICC (`a == NULL`) or of one application.
-static DfcModelStatus validate_authentication(const DfcCredential* c, const DfcApplication* a) {
+static DFC_COLD_TEXT DfcModelStatus
+    validate_authentication(const DfcCredential* c, const DfcApplication* a) {
     const DfcGeneration generation = c->card.generation;
     const uint8_t key_settings_2 = a ? a->key_settings_2 : c->picc_key_settings_2;
     const uint8_t commands = a ? dfc_credential_app_auth_commands(c, a) :
@@ -376,7 +377,7 @@ DfcModelStatus dfc_credential_validate_model(const DfcCredential* c) {
     has_ev2 = has_ev2 || c->picc_has_static_signature;
 #endif
 #if DFC_ENABLE_PROXIMITY_CHECK
-    has_ev2 = has_ev2 || c->picc_has_proximity_key;
+    has_ev2 = has_ev2 || dfc_credential_has_proximity_parameters(c);
 #endif
     for(size_t i = 0; i < c->num_apps; i++) {
         const DfcApplication* a = &c->apps[i];

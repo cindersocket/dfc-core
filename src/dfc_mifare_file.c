@@ -669,7 +669,7 @@ static DfcModelStatus decode(DfcMifareFile* file, uint8_t* data, size_t length) 
     DfcFileInfo info;
     if(!data || length > DFC_DER_MAX_SIZE || data[0] != DFC_DER_CREDENTIAL_TAG)
         return DfcModelMalformed;
-    DfcModelStatus status = dfc_file_probe(data, length, &info);
+    DfcModelStatus status = dfc_file_probe_binary(data, length, &info);
     if(status != DfcModelOk) return status == DfcModelCapacity ? DfcModelMalformed : status;
     if(!shape_of(info.card_type)) return DfcModelUnsupported;
     file->card_type = info.card_type;

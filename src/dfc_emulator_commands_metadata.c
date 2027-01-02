@@ -40,7 +40,8 @@ static bool storage_version_code(const DfcCard* card, uint8_t* code) {
     }
 }
 
-static bool build_default_version_frame(const DfcCard* card, bool software, uint8_t frame[7]) {
+static DFC_COLD_TEXT bool
+    build_default_version_frame(const DfcCard* card, bool software, uint8_t frame[7]) {
     static const uint8_t version[3][2][2] = {
         {{0x01, 0x00}, {0x01, 0x03}},
         {{0x12, 0x00}, {0x02, 0x01}},

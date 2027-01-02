@@ -79,6 +79,9 @@ typedef struct {
 //   Capacity     `head` ends too early. At the end of the file, that is damage
 //   Malformed    not a credential file
 DfcModelStatus dfc_file_probe(const uint8_t* head, size_t length, DfcFileInfo* info);
+// Binary-only form of dfc_file_probe for .dfcb decoders, avoiding the text
+// prober and card-name string table in binary-only builds.
+DfcModelStatus dfc_file_probe_binary(const uint8_t* head, size_t length, DfcFileInfo* info);
 
 // Optional additions a reader may ignore but must keep. They end the root
 // component of a .dfcb, in ascending tag order.

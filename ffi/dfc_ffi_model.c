@@ -474,7 +474,10 @@ int32_t dfc_ffi_credential_set_picc(DfcFfiCredential* credential, const DfcFfiPi
     if(p->has_ev2_capabilities) return DfcDerUnsupported;
 #endif
 #if !DFC_ENABLE_PROXIMITY_CHECK
-    if(p->has_proximity_key) return DfcDerUnsupported;
+    if(p->has_proximity_key || p->proximity_option != 0 ||
+       p->proximity_published_response_time != 0 || p->has_proximity_bitrate) {
+        return DfcDerUnsupported;
+    }
 #endif
 #if DFC_ENABLE_VIRTUAL_CARD
     if(p->virtual_card_configured &&
@@ -521,15 +524,21 @@ int32_t dfc_ffi_credential_set_picc(DfcFfiCredential* credential, const DfcFfiPi
     }
 #endif
 #if DFC_ENABLE_PROXIMITY_CHECK
+    const bool has_proximity = p->has_proximity_key != 0 || p->proximity_option != 0 ||
+                               p->proximity_published_response_time != 0 ||
+                               p->has_proximity_bitrate != 0;
     c->picc_has_proximity_key = p->has_proximity_key != 0;
     if(p->has_proximity_key) {
         memcpy(c->picc_proximity_key, p->proximity_key, sizeof(c->picc_proximity_key));
+    } else {
+        memset(c->picc_proximity_key, 0, sizeof(c->picc_proximity_key));
+    }
+    if(has_proximity) {
         c->picc_proximity_option = p->proximity_option;
         c->picc_proximity_published_response_time = p->proximity_published_response_time;
         c->picc_has_proximity_bitrate = p->has_proximity_bitrate != 0;
-        c->picc_proximity_bitrate = p->proximity_bitrate;
+        c->picc_proximity_bitrate = p->has_proximity_bitrate ? p->proximity_bitrate : 0;
     } else {
-        memset(c->picc_proximity_key, 0, sizeof(c->picc_proximity_key));
         c->picc_proximity_option = 0;
         c->picc_proximity_published_response_time = 0;
         c->picc_has_proximity_bitrate = false;

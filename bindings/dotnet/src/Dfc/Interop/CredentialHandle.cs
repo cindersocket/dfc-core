@@ -199,8 +199,12 @@ internal static unsafe class CredentialMarshaller
             SmDisable = p.HasSmDisable != 0 ? p.SmDisable : null,
             Ev2Capabilities = p.HasEv2Capabilities != 0 ? Copy(source->Ev2Capabilities, 6) : null,
             ProximityCheck =
-                p.HasProximityKey != 0
-                    ? new DfcProximityConfiguration(Copy(source->ProximityKey, 16), p.ProximityOption, p.ProximityPublishedResponseTime)
+                p.HasProximityKey != 0 || p.ProximityOption != 0
+                    || p.ProximityPublishedResponseTime != 0 || p.HasProximityBitrate != 0
+                    ? new DfcProximityConfiguration(
+                        p.HasProximityKey != 0 ? Copy(source->ProximityKey, 16) : null,
+                        p.ProximityOption,
+                        p.ProximityPublishedResponseTime)
                     {
                         Bitrate = p.HasProximityBitrate != 0 ? p.ProximityBitrate : null,
                     }

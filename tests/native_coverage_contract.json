@@ -581,12 +581,6 @@
       "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
     },
     {
-      "file": "dfc_emulator_iso7816.c",
-      "function": "dfc_emulator_handle_iso7816_select",
-      "category": "capture-required",
-      "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
-    },
-    {
       "file": "dfc_secure_messaging.c",
       "function": "dfc_secure_messaging_unwrap",
       "category": "capture-derived",
@@ -1440,9 +1434,9 @@
     },
     {
       "file": "dfc_secure_messaging.c",
-      "function": "dfc_secure_messaging_wrap_d40_command_mac",
-      "category": "library-only",
-      "rationale": "Host-side builder or verifier is covered deterministically and is not entered by the emulated card front door."
+      "function": "dfc_secure_messaging.c:d40_mac_append",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
       "file": "dfc_common.c",
@@ -2069,12 +2063,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_commands.c:command_status",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:answer_as_unknown_virtual_card",
       "category": "capture-derived",
@@ -2301,6 +2289,42 @@
       "function": "dfc_credential_key_set_version_const",
       "category": "capture-derived",
       "rationale": "Internal key-set metadata lookup inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_next_file_in_app",
+      "category": "capture-derived",
+      "rationale": "File-directory traversal is exercised by captured GetFileIDs replies; its remaining branches are internal ordering boundaries."
+    },
+    {
+      "file": "dfc_emulator_commands.c",
+      "function": "dfc_emulator_commands.c:begin_or_reject_command_chain",
+      "category": "capture-derived",
+      "rationale": "Native chain framing is exercised by physical write captures and focused long-command tests."
+    },
+    {
+      "file": "dfc_emulator_commands.c",
+      "function": "dfc_emulator_commands.c:handle_ev2_command_secured",
+      "category": "capture-required",
+      "rationale": "The secured listener is a wire-visible entry point; its remaining branches need replayable card exchanges."
+    },
+    {
+      "file": "dfc_emulator_commands.c",
+      "function": "dfc_emulator_ev2_execute_prepared_command",
+      "category": "capture-derived",
+      "rationale": "EV2 prepared-command dispatch inherits physical provenance from replayed secured commands."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential.c:configure_virtual_card",
+      "category": "capture-derived",
+      "rationale": "Virtual-card defaults inherit physical provenance from ChangeKey(0x22/0x23) on EV2 and EV3 cards."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_default_proximity",
+      "category": "capture-derived",
+      "rationale": "Default EV2/EV3 proximity response-time initialization inherits physical provenance from ChangeKey(0x21) while defensive guards are covered by unit tests."
     }
   ]
 }

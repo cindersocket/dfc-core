@@ -65,7 +65,8 @@ static void set_sdm_field(DfcFile* file, size_t field, uint32_t value) {
 
 #endif
 
-static bool require_create_delete_access(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
+static DFC_COLD_TEXT bool
+    require_create_delete_access(DfcEmulator* emulator, DfcByteBuf* tx_buffer) {
     uint8_t settings = dfc_emulator_command_current_key_settings_1(emulator);
     const bool master =
         emulator->in_second_application ?
@@ -95,6 +96,11 @@ void dfc_emulator_command_select_application(
     size_t apdu_len,
     DfcByteBuf* tx_buffer,
     Dfc* dfc) {
+    if(apdu_len != 4 &&
+       (apdu_len != 7 || emulator->credential->card.generation == DfcGenerationEv1)) {
+        reject_application_selection(emulator, tx_buffer, DFC_STATUS_LENGTH_ERROR);
+        return;
+    }
     const uint8_t* req_aid = apdu + 1;
     DfcApplication* app =
         dfc_credential_find_application_desfire_order(emulator->credential, req_aid);
@@ -188,7 +194,7 @@ static size_t round_up_card_block(size_t value, size_t block) {
     return (value + block - 1) & ~(block - 1);
 }
 
-static size_t card_nonvolatile_capacity_bytes(const DfcCard* card) {
+static DFC_COLD_TEXT size_t card_nonvolatile_capacity_bytes(const DfcCard* card) {
     size_t capacity = card_file_capacity_bytes(card);
     // An empty EV1 2K reports 2304 octets and an empty 8K 7936. The 4K is not measured.
     // An empty EV3 reports 2560, 5120 or 8192 octets.
@@ -222,7 +228,8 @@ static size_t card_nonvolatile_capacity_bytes(const DfcCard* card) {
 #define EV2_KEY_HEADER_BYTES         4u
 #define SHORTEST_KEY_BYTES           16u
 
-static size_t block_application_bytes(uint8_t generation, const DfcApplication* app) {
+static DFC_COLD_TEXT
+    size_t block_application_bytes(uint8_t generation, const DfcApplication* app) {
     size_t names = (app->key_settings_2 & DFC_KS2_ISO_FILE_IDS) != 0 ? MEMORY_BLOCK : 0;
     size_t key = app->key_len < SHORTEST_KEY_BYTES ? SHORTEST_KEY_BYTES : app->key_len;
     size_t keys = app->num_keys;
@@ -319,7 +326,7 @@ static size_t block_memory_use(const DfcCredential* credential) {
     return used;
 }
 
-static void update_nonvolatile_memory_high_water(DfcEmulator* emulator) {
+static DFC_COLD_TEXT void update_nonvolatile_memory_high_water(DfcEmulator* emulator) {
     size_t used = block_memory_use(emulator->credential);
     uint32_t bounded = used > UINT32_MAX ? UINT32_MAX : (uint32_t)used;
     if(bounded > emulator->credential->card.nonvolatile_memory_high_water)
@@ -347,6 +354,31 @@ static size_t application_slots_needed(const DfcCredential* credential, size_t a
                                                                applications;
 }
 
+static void reuse_deleted_application_directory_slot(DfcEmulator* emulator) {
+    DfcCredential* credential = emulator->credential;
+    uint8_t saved = credential->card.last_deleted_application_index;
+    credential->card.last_deleted_application_index = 0;
+    if(saved == 0 || credential->card.generation != DfcGenerationEv1) return;
+    if(credential->num_apps < 2 || credential->num_apps > DFC_MAX_APPS) return;
+    size_t index = (size_t)saved - 1;
+    size_t last = credential->num_apps - 1;
+    if(index >= last) return;
+    DfcApplication created = credential->apps[last];
+    memmove(
+        &credential->apps[index + 1],
+        &credential->apps[index],
+        (last - index) * sizeof(DfcApplication));
+    credential->apps[index] = created;
+    for(size_t i = 0; i < credential->num_files; i++) {
+        if(credential->files[i].app_index != DFC_FILE_OWNER_PICC &&
+           credential->files[i].app_index >= index)
+            credential->files[i].app_index++;
+    }
+    if(emulator->selected_application == DfcEmulatorSelectedApplicationApp &&
+       emulator->selected_app_index >= index)
+        emulator->selected_app_index++;
+}
+
 // The same for one more application: a deleted one leaves its place in the directory.
 static size_t new_application_bytes(const DfcCredential* credential, const DfcApplication* app) {
     const size_t had = application_slots_needed(credential, credential->num_apps);
@@ -360,7 +392,8 @@ static void charge_memory(DfcEmulator* emulator, size_t used_before, size_t byte
     emulator->credential->card.nonvolatile_memory_high_water = (uint32_t)(used_before + bytes);
 }
 
-static bool has_nonvolatile_memory_capacity(DfcEmulator* emulator, size_t allocation) {
+static DFC_COLD_TEXT bool
+    has_nonvolatile_memory_capacity(DfcEmulator* emulator, size_t allocation) {
     update_nonvolatile_memory_high_water(emulator);
     size_t used = emulator->credential->card.nonvolatile_memory_high_water;
     size_t capacity = card_nonvolatile_capacity_bytes(&emulator->credential->card);
@@ -596,6 +629,7 @@ void dfc_emulator_command_format_picc(
     dfc_credential_format_picc(emulator->credential);
     emulator->credential->card.nonvolatile_memory_high_water = 0;
     emulator->credential->card.application_slots = 0;
+    emulator->credential->card.last_deleted_application_index = 0;
     dfc_credential_mark_dirty(emulator->credential);
     emulator->selected_application = DfcEmulatorSelectedApplicationPicc;
     emulator->selected_app_index = 0;
@@ -885,7 +919,7 @@ static bool sdm_options_contradict(uint8_t options, uint16_t access_rights) {
 // hardware_physical_ev3_8k_file_settings.vec). SIZE_MAX when the additional access rights
 // alone are longer than what was sent. An EV2 has no counter limit; it counts the SDM
 // settings like an EV3, although it then refuses them (hardware_physical_ev2_4k_ev2_sdm.vec).
-static size_t file_settings_length(
+static DFC_COLD_TEXT size_t file_settings_length(
     DfcGeneration generation,
     size_t key_count,
     const uint8_t* body,
@@ -979,10 +1013,11 @@ static void apply_change_file_settings(
         }
     }
 #endif
-    // Settings anyone may change are plain in an EV2 session too. Enciphered ones the card
-    // takes for bad settings (hardware_physical_ev3_8k_pcsc_sdm_encrypted.vec).
+    // Settings anyone may change are plain in an EV2 session too. Enciphered ones whose
+    // first byte sets non-comm-mode bits the card takes for bad settings
+    // (hardware_physical_ev3_8k_pcsc_sdm_encrypted.vec).
     if(body_len != expected_len && dfc_emulator_file_access_is_free(file, DfcFileAccessChange) &&
-       ev2_session_open(emulator)) {
+       ev2_session_open(emulator) && (body[0] & (uint8_t)~DFC_COMM_MODE_MASK) != 0) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
     }
@@ -1249,7 +1284,10 @@ void dfc_emulator_command_change_file_settings(
         if(clear_len == SIZE_MAX ||
            (protection == DFC_COMM_ENCIPHERED && clear_len != announced)) {
             dfc_secure_wipe(emulator->pending_chain, scratch_len);
-            dfc_emulator_reset_session(emulator);
+            if(emulator->auth_cipher != DFC_CMD_AUTHENTICATE_LEGACY)
+                dfc_emulator_reset_session(emulator);
+            else
+                dfc_emulator_abort_transaction(emulator);
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
             return;
         }
@@ -1310,7 +1348,8 @@ bool dfc_emulator_command_df_name_in_use(
 // A card looks at the AID and the settings before it looks at anything on it. Every pair
 // of settings was tried on a genuine EV1, EV2 and EV3
 // (hardware_genuine_ev1_2k_create_application_parameters.vec).
-static bool application_parameters_are_valid(uint8_t generation, const uint8_t* apdu) {
+static DFC_COLD_TEXT bool
+    application_parameters_are_valid(uint8_t generation, const uint8_t* apdu) {
     const uint8_t keys = apdu[5] & DFC_NUM_KEYS_MASK;
     const uint8_t change_key = apdu[4] >> 4;
     return read_uint24_le(apdu + 1) != 0 && keys != 0 && keys <= DFC_EV1_MAX_KEYS_PER_APP &&
@@ -1342,7 +1381,7 @@ static uint8_t extended_settings_status(uint8_t generation, uint8_t settings, si
     return (settings & denied) != 0 ? DFC_STATUS_PERMISSION_DENIED : DFC_STATUS_OK;
 }
 
-static void create_application(
+static DFC_COLD_TEXT void create_application(
     DfcEmulator* emulator,
     const uint8_t* apdu,
     size_t apdu_len,
@@ -1636,6 +1675,7 @@ static void create_application(
         charge_memory(emulator, used_before, new_bytes);
     else
         update_nonvolatile_memory_high_water(emulator);
+    if(replacement_index == SIZE_MAX) reuse_deleted_application_directory_slot(emulator);
     dfc_credential_mark_dirty(credential);
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OK);
 }
@@ -1774,6 +1814,8 @@ void dfc_emulator_command_delete_application(
     update_nonvolatile_memory_high_water(emulator);
     credential->card.application_slots =
         (uint8_t)application_slots_needed(credential, credential->num_apps);
+    if(credential->card.generation == DfcGenerationEv1)
+        credential->card.last_deleted_application_index = (uint8_t)(app_index + 1);
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     dfc_credential_keep_delegated_slot(credential, app);
 #endif
@@ -1808,7 +1850,7 @@ static bool
     return false;
 }
 
-static bool new_file_number_is_available(
+static DFC_COLD_TEXT bool new_file_number_is_available(
     DfcEmulator* emulator,
     uint8_t file_number,
     uint8_t duplicate_status,
@@ -1840,7 +1882,7 @@ static bool new_file_count_is_available(DfcEmulator* emulator, DfcByteBuf* tx_bu
     return true;
 }
 
-static bool new_file_allocation_is_available(
+static DFC_COLD_TEXT bool new_file_allocation_is_available(
     DfcEmulator* emulator,
     const DfcFile* candidate,
     DfcByteBuf* tx_buffer) {
@@ -1873,7 +1915,8 @@ static void account_created_file(DfcEmulator* emulator, const DfcFile* file) {
     charge_new_file(emulator, app_index, bytes);
 }
 
-static void publish_created_file(DfcEmulator* emulator, DfcFile* file, DfcByteBuf* tx_buffer) {
+static DFC_COLD_TEXT void
+    publish_created_file(DfcEmulator* emulator, DfcFile* file, DfcByteBuf* tx_buffer) {
     DfcCredential* credential = emulator->credential;
     if(!dfc_emulator_transaction_snapshot_insert_file(
            emulator, (size_t)(file - credential->files))) {
@@ -1889,7 +1932,7 @@ static void publish_created_file(DfcEmulator* emulator, DfcFile* file, DfcByteBu
 }
 
 // Whether a new file of the selected application may take this ISO file ID.
-static uint8_t new_iso_file_id_status(
+static DFC_COLD_TEXT uint8_t new_iso_file_id_status(
     const DfcEmulator* emulator,
     const DfcApplication* app,
     uint16_t iso_file_id) {
@@ -1910,7 +1953,7 @@ static uint8_t new_iso_file_id_status(
 // EV3, on a standard data file that has an ISO file id. An EV3 calls that flag and the one
 // below it a matter of permission as long as no other unknown bit is set
 // (hardware_physical_ev3_8k_create_file_parameters.vec).
-static uint8_t new_file_settings_status(
+static DFC_COLD_TEXT uint8_t new_file_settings_status(
     DfcEmulator* emulator,
     uint8_t comm_settings,
     uint16_t access_rights,

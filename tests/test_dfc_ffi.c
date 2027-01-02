@@ -1393,12 +1393,25 @@ int main(void) {
     memset(update_picc.dam_mac_key, 0x45, sizeof(update_picc.dam_mac_key));
     memset(update_picc.dam_encryption_key, 0x46, sizeof(update_picc.dam_encryption_key));
     CHECK(dfc_ffi_credential_set_picc(updated, &update_picc) == DFC_FFI_OK);
-    update_picc.has_ev2_capabilities = 0;
+    // Clearing only the static proximity key preserves explicit keyless proximity parameters.
     update_picc.has_proximity_key = 0;
+    CHECK(dfc_ffi_credential_set_picc(updated, &update_picc) == DFC_FFI_OK);
+    DfcFfiPiccSettings read_picc;
+    CHECK(dfc_ffi_credential_get_picc(updated, &read_picc) == DFC_FFI_OK);
+    CHECK(!read_picc.has_proximity_key);
+    for(size_t i = 0; i < sizeof(read_picc.proximity_key); i++)
+        CHECK(read_picc.proximity_key[i] == 0);
+    CHECK(read_picc.proximity_option == 0x23);
+    CHECK(read_picc.has_proximity_bitrate);
+    CHECK(read_picc.proximity_bitrate == 0x24);
+    CHECK(read_picc.proximity_published_response_time == 0x2526);
+    update_picc.has_ev2_capabilities = 0;
+    update_picc.proximity_option = 0;
+    update_picc.has_proximity_bitrate = 0;
+    update_picc.proximity_published_response_time = 0;
     update_picc.virtual_card_configured = 0;
     update_picc.has_dam_keys = 0;
     CHECK(dfc_ffi_credential_set_picc(updated, &update_picc) == DFC_FFI_OK);
-    DfcFfiPiccSettings read_picc;
     CHECK(dfc_ffi_credential_get_picc(updated, &read_picc) == DFC_FFI_OK);
     CHECK(!read_picc.has_ev2_capabilities);
     CHECK(!read_picc.has_proximity_key);

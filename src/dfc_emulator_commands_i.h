@@ -416,7 +416,10 @@ void dfc_emulator_command_read_signature(
 #endif
 
 #if DFC_ENABLE_PROXIMITY_CHECK
-bool dfc_emulator_command_prepare_proximity_check(DfcEmulator* emulator, DfcByteBuf* tx_buffer);
+bool dfc_emulator_command_prepare_proximity_check(
+    DfcEmulator* emulator,
+    size_t buffer_len,
+    DfcByteBuf* tx_buffer);
 void dfc_emulator_command_proximity_check(
     DfcEmulator* emulator,
     const uint8_t* buffer,

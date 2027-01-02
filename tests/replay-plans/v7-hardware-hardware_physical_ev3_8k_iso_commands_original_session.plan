@@ -27,6 +27,14 @@ step exchange 00A40004023F0000 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
+step exchange 00A4000405A00000000100 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
+step exchange 00A40008 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
 step exchange 00A4000805A00000000100 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
@@ -48,6 +56,10 @@ step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
 step exchange 00A40104023F0000 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
+step exchange 00A4010405A00000000100 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
@@ -83,6 +95,10 @@ step exchange 00A40204 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
+step exchange 00A40204023F0000 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
 step exchange 00A4020805A00000000100 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
@@ -92,6 +108,10 @@ step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
 step exchange 00A40301023F0000 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
+step exchange 00A4030105A00000000100 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
@@ -111,6 +131,10 @@ step exchange 00A40401023F0000 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
+step exchange 00A4040105A00000000100 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
 step exchange 00A40404 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
@@ -124,6 +148,10 @@ step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
 step exchange 00A40501023F0000 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
+step exchange 00A4050105A00000000100 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
@@ -143,6 +171,10 @@ step exchange 00A40600023F0000 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
+step exchange 00A4060005A00000000100 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
 step exchange 00A4060C 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
@@ -156,6 +188,10 @@ step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
 step exchange 00A40608023F0000 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
+step exchange 00A4060805A00000000100 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
@@ -175,6 +211,10 @@ step exchange 00A40701023F0000 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
+step exchange 00A4070105A00000000100 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
 step exchange 00A40704 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
@@ -191,6 +231,14 @@ step exchange 00A4080C023F0000 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
+step exchange 00A4080C05A00000000100 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
+step exchange 00A40801 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
 step exchange 00A4080105A00000000100 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
@@ -200,6 +248,10 @@ step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
 step exchange 00A40808023F0000 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
+step exchange 00A4080805A00000000100 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
@@ -219,6 +271,10 @@ step exchange 00A40904 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
 step scan
+step exchange 00A40904023F0000 6A86
+step exchange 906F000000 919D
+step exchange 00B0000004 6985
+step scan
 step exchange 00A4090805A00000000100 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
@@ -226,6 +282,22 @@ step scan
 step exchange 00A40902 6A86
 step exchange 906F000000 919D
 step exchange 00B0000004 6985
+step scan
+step exchange 00A4040006D2760000850100 6A82
+step exchange 906F000000 919D
+step exchange 906A000000 0100010200010300019100
+step scan
+step exchange 00A4040008D276000085010000 6A82
+step exchange 906F000000 919D
+step exchange 906A000000 0100010200010300019100
+step scan
+step exchange 00A4040006A0000000010100 9000
+step exchange 906F000000 0102030405069100
+step exchange 906A000000 919D
+step scan
+step exchange 00A4040006A0000000010200 9000
+step exchange 906F000000 9100
+step exchange 906A000000 919D
 step scan
 step exchange 905A00000301000100 9100
 step exchange 903D00003701000000300000000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F00 917E

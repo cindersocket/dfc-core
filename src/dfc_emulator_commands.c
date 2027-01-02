@@ -1074,11 +1074,12 @@ static DFC_NOINLINE DFC_COLD_TEXT void handle_create_delegated_application_conti
     const uint8_t* buffer,
     size_t buffer_len,
     DfcByteBuf* tx_buffer) {
-    uint8_t chained_data
+    uint8_t scratch
         [DFC_DELEGATED_CREATE_MAX_HEADER_LENGTH - 1 + DFC_DELEGATED_ENCRYPTED_KEY_LENGTH +
          DFC_DELEGATED_MAC_LENGTH] = {0};
-    uint8_t dam_input[DFC_DELEGATED_CREATE_MAX_HEADER_LENGTH + DFC_DELEGATED_ENCRYPTED_KEY_LENGTH] =
-        {0};
+    _Static_assert(
+        sizeof(scratch) >= 1 + 3 + DFC_DELEGATED_CREATE_MAX_HEADER_LENGTH,
+        "delegated create scratch must fit its nested command");
     uint8_t expected_dam_mac[DFC_DELEGATED_MAC_LENGTH] = {0};
     uint8_t initial_key_data[DFC_DELEGATED_ENCRYPTED_KEY_LENGTH] = {0};
     uint8_t zero_iv[DFC_AES_KEY_LENGTH] = {0};
@@ -1108,28 +1109,24 @@ static DFC_NOINLINE DFC_COLD_TEXT void handle_create_delegated_application_conti
     const uint8_t* dam_mac = encrypted_key + DFC_DELEGATED_ENCRYPTED_KEY_LENGTH;
     const uint8_t* secure_mac = dam_mac + DFC_DELEGATED_MAC_LENGTH;
     size_t chained_data_len = emulator->delegated_creation_header_length - 1;
-    memcpy(chained_data, emulator->delegated_creation_header + 1, chained_data_len);
+    memcpy(scratch, emulator->delegated_creation_header + 1, chained_data_len);
     memcpy(
-        chained_data + chained_data_len,
+        scratch + chained_data_len,
         encrypted_key,
         DFC_DELEGATED_ENCRYPTED_KEY_LENGTH + DFC_DELEGATED_MAC_LENGTH);
     chained_data_len += DFC_DELEGATED_ENCRYPTED_KEY_LENGTH + DFC_DELEGATED_MAC_LENGTH;
     if(!dfc_ev2_verify_chained_command_mac(
-           emulator,
-           DFC_CMD_CREATE_DELEGATED_APPLICATION,
-           chained_data,
-           chained_data_len,
-           secure_mac)) {
+           emulator, DFC_CMD_CREATE_DELEGATED_APPLICATION, scratch, chained_data_len, secure_mac)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
         goto cleanup;
     }
 
     size_t dam_input_len = emulator->delegated_creation_header_length;
-    memcpy(dam_input, emulator->delegated_creation_header, dam_input_len);
-    memcpy(dam_input + dam_input_len, encrypted_key, DFC_DELEGATED_ENCRYPTED_KEY_LENGTH);
+    memcpy(scratch, emulator->delegated_creation_header, dam_input_len);
+    memcpy(scratch + dam_input_len, encrypted_key, DFC_DELEGATED_ENCRYPTED_KEY_LENGTH);
     dam_input_len += DFC_DELEGATED_ENCRYPTED_KEY_LENGTH;
     if(!dfc_aes_wire_mac(
-           emulator->credential->picc_dam_mac_key, dam_input, dam_input_len, expected_dam_mac) ||
+           emulator->credential->picc_dam_mac_key, scratch, dam_input_len, expected_dam_mac) ||
        !dfc_ct_equal(expected_dam_mac, dam_mac, sizeof(expected_dam_mac))) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
         goto cleanup;
@@ -1198,7 +1195,8 @@ static DFC_NOINLINE DFC_COLD_TEXT void handle_create_delegated_application_conti
     const uint32_t used_before = emulator->credential->card.nonvolatile_memory_high_water;
     // From the key settings on, the rest is that of an ordinary application
     // (hardware_physical_ev3_8k_pm3_delegated_sdm.vec and _keysets.vec).
-    uint8_t create_command[1 + 3 + DFC_DELEGATED_CREATE_MAX_HEADER_LENGTH];
+    // The EV2 chain and DAM MAC inputs are no longer needed after verification.
+    uint8_t* create_command = scratch;
     create_command[0] = DFC_CMD_CREATE_APPLICATION;
     memcpy(create_command + 1, header + DFC_DELEGATED_AID_OFFSET, 3);
     const size_t settings_length =
@@ -1284,8 +1282,7 @@ cleanup:
             emulator->credential->apps[created_app_index] = created_app_slot_before;
         if(deleted) emulator->credential->dirty = credential_was_dirty;
     }
-    dfc_secure_wipe(chained_data, sizeof(chained_data));
-    dfc_secure_wipe(dam_input, sizeof(dam_input));
+    dfc_secure_wipe(scratch, sizeof(scratch));
     dfc_secure_wipe(expected_dam_mac, sizeof(expected_dam_mac));
     dfc_secure_wipe(initial_key_data, sizeof(initial_key_data));
     dfc_secure_wipe(zero_iv, sizeof(zero_iv));
@@ -1757,6 +1754,7 @@ DfcEv2RxChainResult dfc_emulator_ev2_reassemble_command_chain(
         return DfcEv2RxChainError;
     }
     if(expected > DFC_EMULATOR_CHAIN_BUFFER_SIZE) {
+        dfc_emulator_reset_session(emulator);
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return DfcEv2RxChainError;
     }
@@ -1868,7 +1866,9 @@ static bool begin_or_reject_command_chain(
     }
     size_t expected = chained_write_expected_len(emulator, buffer[0], buffer, buffer_len);
     if(expected == SIZE_MAX) return false;
-    if(expected == 0 || buffer_len > DFC_EV1_MAX_FRAME_PAYLOAD + 1 || buffer_len > expected) {
+    if(expected == 0 || buffer_len > expected ||
+       (buffer_len > DFC_EV1_MAX_FRAME_PAYLOAD + 1 &&
+        (buffer_len <= DFC_BYTEBUF_MAX || buffer_len != expected))) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return true;
     }
@@ -1998,9 +1998,10 @@ bool dfc_emulator_reject_while_locked(
     uint8_t command,
     DfcByteBuf* tx_buffer) {
     bool waits = dfc_emulator_waits_for_reader(emulator);
-#if DFC_ENABLE_PROXIMITY_CHECK && DFC_ENABLE_EV2_SECURE_MESSAGING
-    // A proximity check once begun in an EV2 session is finished before anything else.
-    if(emulator->proximity_active && emulator->ev2_session_active) waits = true;
+#if DFC_ENABLE_PROXIMITY_CHECK
+    // Once PrepareProximityCheck starts a proximity check, non-PC commands are rejected
+    // with 0x0B and abort the exchange (hardware_physical_ev3_8k_pcsc_proximity_session_edge_cases.vec).
+    if(emulator->proximity_active) waits = true;
 #endif
     if(!waits) return false;
 #if DFC_ENABLE_PROXIMITY_CHECK
@@ -2012,7 +2013,20 @@ bool dfc_emulator_reject_while_locked(
 #if DFC_ENABLE_VIRTUAL_CARD
     emulator->virtual_card_authentication_expected = false;
 #endif
-    dfc_emulator_reset_session(emulator);
+    if(emulator->auth_cipher == DFC_CMD_AUTHENTICATE_LEGACY) {
+        dfc_emulator_abort_transaction(emulator);
+#if DFC_ENABLE_PROXIMITY_CHECK
+        emulator->proximity_active = false;
+        emulator->proximity_offset = 0;
+        emulator->proximity_published_len = 0;
+        emulator->proximity_transcript_len = 0;
+        dfc_secure_wipe(emulator->proximity_random, sizeof(emulator->proximity_random));
+        dfc_secure_wipe(emulator->proximity_published, sizeof(emulator->proximity_published));
+        dfc_secure_wipe(emulator->proximity_transcript, sizeof(emulator->proximity_transcript));
+#endif
+    } else {
+        dfc_emulator_reset_session(emulator);
+    }
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_UNEXPECTED_COMMAND);
     return true;
 }
@@ -2226,6 +2240,9 @@ static bool dispatch_native_command(
 
     const uint8_t status = command_status(emulator, cmd, buffer_len - 1);
     if(status != DFC_STATUS_OK) {
+        if(cmd == DFC_CMD_SELECT_APPLICATION && status == DFC_STATUS_LENGTH_ERROR) {
+            dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationPicc, 0);
+        }
         dfc_bytebuf_append_byte(tx_buffer, status);
         return true;
     }
@@ -2514,6 +2531,7 @@ bool dfc_emulator_ev2_execute_prepared_command(
     const uint8_t* clear_command,
     size_t clear_command_len,
     bool reassembled,
+    bool lend_iso_response,
     DfcByteBuf* native_response,
     bool* handled) {
     if(handled) *handled = true;
@@ -2527,8 +2545,11 @@ bool dfc_emulator_ev2_execute_prepared_command(
         return true;
     }
 
-    bool command_handled = dfc_emulator_handle_transport_command(
-        emulator, clear_command, clear_command_len, native_response);
+    bool command_handled =
+        lend_iso_response ? dfc_emulator_handle_transport_command(
+                                emulator, clear_command, clear_command_len, native_response) :
+                            dfc_emulator_handle_command(
+                                emulator, clear_command, clear_command_len, native_response, NULL);
     if(handled) *handled = command_handled;
     if(reassembled) emulator->command_chain_expected = 0;
 
@@ -2555,18 +2576,16 @@ bool dfc_emulator_ev2_execute_prepared_command(
 // response. Stock 2.0.0 wires this envelope ONLY for the FFI virtual PICC, so
 // the listener path has no EV2 protection at all without this; the listener
 // must call this entry point instead of dfc_emulator_handle_command.
-bool dfc_emulator_handle_command_secured(
+static bool handle_ev2_command_secured(
     DfcEmulator* emulator,
     const uint8_t* buffer,
     size_t buffer_len,
     DfcByteBuf* tx_buffer,
     void* context) {
     DFC_UNUSED(context);
-    if(buffer_len > 0 && dfc_emulator_reject_while_locked(emulator, buffer[0], tx_buffer))
-        return true;
-    // The clear command normally fits the stock 256-byte frame, but a reassembled
-    // native command chain (a large enciphered WriteData/WriteRecord/UpdateRecord)
-    // decrypts to more than that, so the chained path decrypts into a heap buffer.
+    // Most EV2 commands fit the 256-byte frame. A joined native chain decrypts
+    // in its detached chain storage; a long single ISO-DEP frame needs one
+    // chain-sized buffer.
     uint8_t clear_stack[DFC_BYTEBUF_MAX];
     uint8_t* clear_command = clear_stack;
     size_t clear_capacity = sizeof(clear_stack);
@@ -2578,6 +2597,7 @@ bool dfc_emulator_handle_command_secured(
     bool protect = false;
     bool handled = true;
     bool reassembled = false;
+    bool borrowed_command_chain = false;
 
     // Join a reader->card native ADDITIONAL_FRAME command chain before the EV2
     // envelope verifies its MAC and decrypts, because both span the whole secured
@@ -2594,16 +2614,26 @@ bool dfc_emulator_handle_command_secured(
             secured = joined;
             secured_len = joined_len;
             reassembled = true;
-            clear_heap = dfc_platform_alloc(DFC_EMULATOR_CHAIN_BUFFER_SIZE, DfcAllocCommandChain);
-            if(!clear_heap) {
-                dfc_emulator_discard_command_chain(emulator);
-                dfc_emulator_reset_session(emulator);
-                dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
-                return true;
-            }
-            clear_command = clear_heap;
+            borrowed_command_chain = emulator->command_chain_borrowed;
+            clear_heap = borrowed_command_chain ? NULL : emulator->command_chain;
+            clear_command = emulator->command_chain;
+            emulator->command_chain = NULL;
+            emulator->command_chain_len = 0;
+            emulator->command_chain_active = false;
+            emulator->command_chain_borrowed = false;
             clear_capacity = DFC_EMULATOR_CHAIN_BUFFER_SIZE;
         }
+    }
+    if(!reassembled && secured_len > clear_capacity &&
+       secured_len <= DFC_EMULATOR_CHAIN_BUFFER_SIZE) {
+        clear_heap = dfc_platform_alloc(DFC_EMULATOR_CHAIN_BUFFER_SIZE, DfcAllocCommandChain);
+        if(!clear_heap) {
+            dfc_emulator_reset_session(emulator);
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_OUT_OF_EEPROM);
+            return true;
+        }
+        clear_command = clear_heap;
+        clear_capacity = DFC_EMULATOR_CHAIN_BUFFER_SIZE;
     }
 
     DfcEv2CommandSecurity security = dfc_emulator_ev2_prepare_secured_command(
@@ -2616,7 +2646,14 @@ bool dfc_emulator_handle_command_secured(
         reassembled);
     if(ev2_command_is_refused(security)) {
         handled = dfc_emulator_ev2_execute_prepared_command(
-            emulator, security, clear_command, clear_command_len, reassembled, tx_buffer, &handled);
+            emulator,
+            security,
+            clear_command,
+            clear_command_len,
+            reassembled,
+            false,
+            tx_buffer,
+            &handled);
         goto cleanup;
     }
 
@@ -2629,7 +2666,7 @@ bool dfc_emulator_handle_command_secured(
         goto cleanup;
     }
     handled = dfc_emulator_ev2_execute_prepared_command(
-        emulator, security, clear_command, clear_command_len, reassembled, native, &handled);
+        emulator, security, clear_command, clear_command_len, reassembled, false, native, &handled);
     native_data = dfc_bytebuf_get_data(native);
     native_len = dfc_bytebuf_get_size_bytes(native);
 
@@ -2637,10 +2674,8 @@ bool dfc_emulator_handle_command_secured(
         goto cleanup;
     }
 
-    // Append the response AFTER whatever prefix the listener already staged in
-    // tx_buffer. Protect into a separate buffer first, then append the sealed
-    // bytes, so the prefix (and the native status position the ISO wrapper
-    // relies on) is preserved. This mirrors the known-good pre-2.0.0 build.
+    // Keep the listener's existing prefix and protect the native response in
+    // its own storage before appending it to the transmit buffer.
     protect = dfc_emulator_ev2_should_protect_response(emulator, security);
     if(protect &&
        dfc_emulator_ev2_reseal_native_chain(emulator, clear_command, clear_command_len, native)) {
@@ -2651,7 +2686,6 @@ bool dfc_emulator_handle_command_secured(
         goto cleanup;
     }
     if(protect) {
-        uint8_t secured_response[DFC_BYTEBUF_MAX];
         size_t secured_response_len = 0;
         if(dfc_ev2_protect_response(
                emulator,
@@ -2659,10 +2693,10 @@ bool dfc_emulator_handle_command_secured(
                clear_command_len,
                native_data,
                native_len,
-               secured_response,
-               sizeof(secured_response),
+               native->data,
+               sizeof(native->data),
                &secured_response_len)) {
-            dfc_bytebuf_append_bytes(tx_buffer, secured_response, secured_response_len);
+            dfc_bytebuf_append_bytes(tx_buffer, native->data, secured_response_len);
         } else {
             // protect_response wiped its staging and terminated the session.
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
@@ -2678,11 +2712,26 @@ cleanup:
         dfc_secure_wipe(clear_heap, DFC_EMULATOR_CHAIN_BUFFER_SIZE);
         dfc_platform_free(clear_heap);
     }
+    if(borrowed_command_chain)
+        dfc_secure_wipe(emulator->pending_chain, DFC_EMULATOR_CHAIN_BUFFER_SIZE);
     if(reassembled) emulator->command_chain_expected = 0;
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     dfc_emulator_apply_deferred_ev2_retire(emulator);
 #endif
     return handled;
+}
+
+bool dfc_emulator_handle_command_secured(
+    DfcEmulator* emulator,
+    const uint8_t* buffer,
+    size_t buffer_len,
+    DfcByteBuf* tx_buffer,
+    void* context) {
+    if(buffer_len > 0 && dfc_emulator_reject_while_locked(emulator, buffer[0], tx_buffer))
+        return true;
+    if(!emulator->ev2_session_active)
+        return dfc_emulator_handle_command(emulator, buffer, buffer_len, tx_buffer, context);
+    return handle_ev2_command_secured(emulator, buffer, buffer_len, tx_buffer, context);
 }
 #endif // DFC_ENABLE_EV2_SECURE_MESSAGING
 

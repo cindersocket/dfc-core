@@ -92,7 +92,7 @@ void dfc_credential_reset_application(DfcApplication* app) {
 #endif
 }
 
-static void remove_file_at(DfcCredential* credential, size_t i) {
+static DFC_COLD_TEXT void remove_file_at(DfcCredential* credential, size_t i) {
     dfc_file_release(credential, &credential->files[i]);
     if(i + 1 < credential->num_files) {
         memmove(
@@ -374,7 +374,8 @@ bool dfc_credential_restore_delegated_slots(
 }
 #endif
 
-static void dfc_key_pool_gc(DfcCredential* credential, const DfcApplication* extra_app);
+static DFC_COLD_TEXT void
+    dfc_key_pool_gc(DfcCredential* credential, const DfcApplication* extra_app);
 
 void dfc_credential_format_picc(DfcCredential* credential) {
     // The PICC record survives a format; reset every application and run key
@@ -417,15 +418,7 @@ DfcFile*
     return NULL;
 }
 
-// Measured on a genuine EV1 (hardware_genuine_ev1_2k_iso_file_ids.vec) and an EV3
-// (hardware_physical_ev3_8k_names_and_ids.vec): a new file takes the first place a deleted
-// one left, and lists follow the places. No EV2 was seen to do that.
-static bool reuses_file_slots(const DfcCredential* credential) {
-    return credential->card.generation != DfcGenerationEv2;
-}
-
-static void number_file_slots(DfcCredential* credential, size_t app_index) {
-    if(!reuses_file_slots(credential)) return;
+static DFC_COLD_TEXT void number_file_slots(DfcCredential* credential, size_t app_index) {
     uint8_t slot = 0;
     for(size_t i = 0; i < credential->num_files; i++) {
         DfcFile* file = &credential->files[i];
@@ -436,7 +429,9 @@ static void number_file_slots(DfcCredential* credential, size_t app_index) {
 }
 
 static uint8_t first_free_file_slot(const DfcCredential* credential, size_t app_index) {
-    if(!reuses_file_slots(credential)) return 0;
+    if(credential->card.generation == DfcGenerationEv2 &&
+       credential->apps[app_index].last_deleted_file_slot != 0)
+        return credential->apps[app_index].last_deleted_file_slot;
     for(uint8_t slot = 1;; slot++) {
         bool used = false;
         for(size_t i = 0; i < credential->num_files && !used; i++)
@@ -466,6 +461,7 @@ DfcFile* dfc_credential_create_file(DfcCredential* credential, size_t app_index,
 
     number_file_slots(credential, app_index);
     uint8_t slot = first_free_file_slot(credential, app_index);
+    credential->apps[app_index].last_deleted_file_slot = 0;
     DfcFile* file = &credential->files[credential->num_files++];
     memset(file, 0, sizeof(DfcFile));
     file->slot = slot;
@@ -572,7 +568,8 @@ static void dfc_key_set_metadata_compact_after_release(
     }
 }
 
-static void dfc_key_set_metadata_release(DfcCredential* credential, DfcApplication* app) {
+static DFC_COLD_TEXT void
+    dfc_key_set_metadata_release(DfcCredential* credential, DfcApplication* app) {
     if(!credential || !app) return;
     size_t old_offset = app->key_set_metadata_offset;
     size_t old_len = app->key_set_metadata_len;
@@ -586,7 +583,7 @@ static void dfc_key_set_metadata_release(DfcCredential* credential, DfcApplicati
     dfc_key_set_metadata_compact_after_release(credential, old_offset, old_len);
 }
 
-static bool dfc_key_set_metadata_can_resize(
+static DFC_COLD_TEXT bool dfc_key_set_metadata_can_resize(
     const DfcCredential* credential,
     const DfcApplication* app,
     size_t want) {
@@ -1047,7 +1044,8 @@ static void key_pool_release_entry(
     (*count_ptr)--;
 }
 
-static void dfc_key_pool_gc(DfcCredential* credential, const DfcApplication* extra_app) {
+static DFC_COLD_TEXT void
+    dfc_key_pool_gc(DfcCredential* credential, const DfcApplication* extra_app) {
     if(!key_pool_counts_valid(credential)) return;
     for(size_t z = 0; z < 2; z++) {
         bool zone24 = z == 1;
@@ -1069,7 +1067,7 @@ const uint8_t* dfc_credential_key_const(
     return key_pool_slot_const(credential, owner_storage_width(credential, app) == 24u, ref);
 }
 
-static bool set_key_at(
+static DFC_COLD_TEXT bool set_key_at(
     DfcCredential* credential,
     DfcApplication* app,
     size_t set,
@@ -1444,6 +1442,8 @@ bool dfc_credential_delete_file(DfcCredential* credential, size_t app_index, uin
     number_file_slots(credential, app_index);
     for(size_t i = 0; i < credential->num_files; i++) {
         if(credential->files[i].app_index == app_index && credential->files[i].number == number) {
+            if(credential->card.generation == DfcGenerationEv2)
+                credential->apps[app_index].last_deleted_file_slot = credential->files[i].slot;
             remove_file_at(credential, i);
             return true;
         }
@@ -1477,11 +1477,15 @@ bool dfc_file_set_data_size(DfcCredential* credential, DfcFile* file, uint32_t s
 
 #if DFC_ENABLE_PROXIMITY_CHECK
 void dfc_credential_default_proximity(DfcCredential* credential) {
+    if(!credential || credential->picc_proximity_published_response_time != 0) return;
     const bool ev2 = credential->card.generation == DfcGenerationEv2;
-    credential->picc_proximity_option = 0x01;
+    if(credential->picc_proximity_option == 0) credential->picc_proximity_option = 0x01;
     credential->picc_proximity_published_response_time = ev2 ? 0x06A0 : 0x0320;
-    credential->picc_has_proximity_bitrate = true;
-    credential->picc_proximity_bitrate = ev2 ? 0x07 : 0x00;
+    if((credential->picc_proximity_option & 0x01u) != 0 &&
+       !credential->picc_has_proximity_bitrate) {
+        credential->picc_has_proximity_bitrate = true;
+        credential->picc_proximity_bitrate = ev2 ? 0x07 : 0x00;
+    }
 }
 #endif
 
@@ -1599,7 +1603,8 @@ static void configure_virtual_card(DfcCredential* credential) {
     credential->virtual_card_installation_id_len = sizeof(name);
     credential->virtual_card_information = 0x04;
     credential->virtual_card_capabilities[0] = 0x00;
-    credential->virtual_card_capabilities[1] = 0x0B;
+    credential->virtual_card_capabilities[1] =
+        credential->card.generation == DfcGenerationEv2 ? 0x0B : 0x0C;
     memcpy(credential->virtual_card_uid, credential->uid, credential->uid_len);
     credential->virtual_card_uid_len = credential->uid_len;
 }

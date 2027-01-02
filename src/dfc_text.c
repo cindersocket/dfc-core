@@ -55,6 +55,19 @@ static uint8_t text_auth_command_for(size_t index) {
     return DFC_CMD_AUTHENTICATE_LEGACY;
 }
 
+static void join_key(char* dst, size_t cap, const char* prefix, const char* suffix) {
+    if(cap == 0) return;
+    size_t plen = strlen(prefix);
+    size_t slen = strlen(suffix);
+    if(plen + 1 + slen >= cap) {
+        dst[0] = '\0';
+        return;
+    }
+    memcpy(dst, prefix, plen);
+    dst[plen] = ' ';
+    memcpy(dst + plen + 1, suffix, slen + 1);
+}
+
 // Stored key length is fixed by the key type (section 1.4); 8-octet DES is held
 // as 16, which is what the model already carries.
 // ------------------------------------------------------------------ parser ---
@@ -129,7 +142,7 @@ static bool
     parse_keys(DfcTextReader* p, const char* prefix, uint8_t key_settings_2, DfcApplication* app) {
     char key[KEY_MAX];
     uint8_t* versions = app ? app->key_versions : credential_of(p)->picc_key_versions;
-    snprintf(key, sizeof(key), "%s Key Count", prefix);
+    join_key(key, sizeof(key), prefix, "Key Count");
     uint32_t count = 0;
     if(!dfc_text_req_uint(p, key, 0, 14, &count)) return false;
     if(count > DFC_MAX_KEYS) {
@@ -159,12 +172,12 @@ static bool
 
 static bool parse_sdm(DfcTextReader* p, const char* prefix, DfcFile* f) {
     char key[KEY_MAX];
-    snprintf(key, sizeof(key), "%s SDM Options", prefix);
+    join_key(key, sizeof(key), prefix, "SDM Options");
     DfcTextLine probe;
     if(!dfc_text_lookup(p, key, &probe, false)) return !p->failed;
 #if DFC_ENABLE_SDM
     if(!dfc_text_req_hex(p, key, &f->state.data.sdm.options, 1)) return false;
-    snprintf(key, sizeof(key), "%s SDM Access Rights", prefix);
+    join_key(key, sizeof(key), prefix, "SDM Access Rights");
     uint8_t rights[2];
     if(!dfc_text_req_hex(p, key, rights, 2)) return false;
     f->state.data.sdm.access_rights = (uint16_t)((rights[0] << 8) | rights[1]);
@@ -199,7 +212,7 @@ static bool parse_sdm(DfcTextReader* p, const char* prefix, DfcFile* f) {
 
     bool has_length = false;
     uint32_t length = 0;
-    snprintf(key, sizeof(key), "%s SDM Encrypted File Length", prefix);
+    join_key(key, sizeof(key), prefix, "SDM Encrypted File Length");
     if(!dfc_text_opt_uint(p, key, 0, U24_MAX, &length, &has_length)) return false;
     // The encrypted offset and its length occur together.
     if(has_length != dfc_file_sdm_flag_is_set(f, DfcSdmFlagEncryptedFile)) {
@@ -207,13 +220,13 @@ static bool parse_sdm(DfcTextReader* p, const char* prefix, DfcFile* f) {
     }
     f->state.data.sdm.encrypted_file_length = length;
 
-    snprintf(key, sizeof(key), "%s SDM Counter Limit", prefix);
+    join_key(key, sizeof(key), prefix, "SDM Counter Limit");
     bool has_limit = false;
     if(!dfc_text_opt_uint(p, key, 0, U24_MAX, &f->state.data.sdm.counter_limit, &has_limit)) {
         return false;
     }
     dfc_file_sdm_flag_set(f, DfcSdmFlagCounterLimit, has_limit);
-    snprintf(key, sizeof(key), "%s SDM Read Counter", prefix);
+    join_key(key, sizeof(key), prefix, "SDM Read Counter");
     if(!dfc_text_req_uint(p, key, 0, U24_MAX, &f->state.data.sdm_read_counter)) return false;
     dfc_file_sdm_flag_set(f, DfcSdmFlagEnabled, true);
     return true;
@@ -227,12 +240,12 @@ static bool parse_sdm(DfcTextReader* p, const char* prefix, DfcFile* f) {
 
 static bool parse_data_contents(DfcTextReader* p, const char* prefix, DfcFile* f) {
     char key[KEY_MAX];
-    snprintf(key, sizeof(key), "%s Size", prefix);
+    join_key(key, sizeof(key), prefix, "Size");
     uint32_t size = 0;
     if(!dfc_text_req_uint(p, key, 1, U24_MAX, &size)) return false;
     if(!dfc_file_set_declared_size(f, size)) return false;
 
-    snprintf(key, sizeof(key), "%s Data", prefix);
+    join_key(key, sizeof(key), prefix, "Data");
     DfcTextLine l;
     size_t n = 0;
     bool has_data = dfc_text_lookup(p, key, &l, true);
@@ -251,7 +264,7 @@ static bool parse_data_contents(DfcTextReader* p, const char* prefix, DfcFile* f
         dfc_text_hex_decode(&l, dst, n);
     }
 
-    snprintf(key, sizeof(key), "%s Data Complete", prefix);
+    join_key(key, sizeof(key), prefix, "Data Complete");
     if(!dfc_text_req_bool(p, key, &f->contents_complete)) return false;
     if(f->contents_complete && f->data_len != size) {
         return dfc_text_fail(p, 0, "%s: Data Complete is 1 but Data length is not Size", prefix);
@@ -261,30 +274,30 @@ static bool parse_data_contents(DfcTextReader* p, const char* prefix, DfcFile* f
 
 static bool parse_value_contents(DfcTextReader* p, const char* prefix, DfcFile* f) {
     char key[KEY_MAX];
-    snprintf(key, sizeof(key), "%s Value Lower Limit", prefix);
+    join_key(key, sizeof(key), prefix, "Value Lower Limit");
     if(!dfc_text_req_int32(p, key, &f->state.value.lower_limit)) return false;
-    snprintf(key, sizeof(key), "%s Value Upper Limit", prefix);
+    join_key(key, sizeof(key), prefix, "Value Upper Limit");
     if(!dfc_text_req_int32(p, key, &f->state.value.upper_limit)) return false;
-    snprintf(key, sizeof(key), "%s Value", prefix);
+    join_key(key, sizeof(key), prefix, "Value");
     if(!dfc_text_req_int32(p, key, &f->state.value.current)) return false;
     if(f->state.value.lower_limit > f->state.value.current ||
        f->state.value.current > f->state.value.upper_limit) {
         return dfc_text_fail(p, 0, "%s: Value outside its own limits", prefix);
     }
-    snprintf(key, sizeof(key), "%s Limited Credit", prefix);
+    join_key(key, sizeof(key), prefix, "Limited Credit");
     if(!dfc_text_req_hex(p, key, &f->state.value.limited_credit, 1)) return false;
-    snprintf(key, sizeof(key), "%s Limited Credit Value", prefix);
+    join_key(key, sizeof(key), prefix, "Limited Credit Value");
     return dfc_text_opt_nonnegative_int32(p, key, &f->state.value.limited_credit_value);
 }
 
 static bool parse_record_contents(DfcTextReader* p, const char* prefix, DfcFile* f) {
     char key[KEY_MAX];
     uint32_t rsize = 0, rmax = 0, rcount = 0;
-    snprintf(key, sizeof(key), "%s Record Size", prefix);
+    join_key(key, sizeof(key), prefix, "Record Size");
     if(!dfc_text_req_uint(p, key, 1, U24_MAX, &rsize)) return false;
-    snprintf(key, sizeof(key), "%s Max Records", prefix);
+    join_key(key, sizeof(key), prefix, "Max Records");
     if(!dfc_text_req_uint(p, key, 1, U24_MAX, &rmax)) return false;
-    snprintf(key, sizeof(key), "%s Record Count", prefix);
+    join_key(key, sizeof(key), prefix, "Record Count");
     if(!dfc_text_req_uint(p, key, 0, U24_MAX, &rcount)) return false;
     if(rcount > rmax) return dfc_text_fail(p, 0, "%s: Max Records below Record Count", prefix);
     if(f->type == TYPE_CYCLIC && rmax < 2) {
@@ -334,7 +347,7 @@ static bool parse_record_contents(DfcTextReader* p, const char* prefix, DfcFile*
         stored++;
     }
 
-    snprintf(key, sizeof(key), "%s Record Complete", prefix);
+    join_key(key, sizeof(key), prefix, "Record Complete");
     if(!dfc_text_req_bool(p, key, &f->contents_complete)) return false;
     if(f->contents_complete && stored != rcount) {
         return dfc_text_fail(p, 0, "%s: Record Complete is 1 but records are missing", prefix);
@@ -346,24 +359,24 @@ static bool parse_record_contents(DfcTextReader* p, const char* prefix, DfcFile*
 static bool parse_transaction_mac_contents(DfcTextReader* p, const char* prefix, DfcFile* f) {
 #if DFC_ENABLE_TRANSACTION_MAC
     char key[KEY_MAX];
-    snprintf(key, sizeof(key), "%s Transaction Counter", prefix);
+    join_key(key, sizeof(key), prefix, "Transaction Counter");
     if(!dfc_text_req_uint(p, key, 0, UINT32_MAX, &f->state.transaction_mac.counter)) return false;
-    snprintf(key, sizeof(key), "%s Transaction MAC", prefix);
+    join_key(key, sizeof(key), prefix, "Transaction MAC");
     if(!dfc_text_req_hex(
            p, key, f->state.transaction_mac.mac, sizeof(f->state.transaction_mac.mac))) {
         return false;
     }
-    snprintf(key, sizeof(key), "%s Transaction Key Type", prefix);
+    join_key(key, sizeof(key), prefix, "Transaction Key Type");
     uint32_t key_type = 0;
     if(!dfc_text_req_uint(p, key, 0, 0xFF, &key_type)) return false;
     f->state.transaction_mac.key_type = (uint8_t)key_type;
-    snprintf(key, sizeof(key), "%s Transaction Key Version", prefix);
+    join_key(key, sizeof(key), prefix, "Transaction Key Version");
     if(!dfc_text_req_hex(p, key, &f->state.transaction_mac.key_version, 1)) return false;
-    snprintf(key, sizeof(key), "%s Transaction Key", prefix);
+    join_key(key, sizeof(key), prefix, "Transaction Key");
     if(!dfc_text_req_hex(
            p, key, f->state.transaction_mac.key, sizeof(f->state.transaction_mac.key)))
         return false;
-    snprintf(key, sizeof(key), "%s Previous Reader ID", prefix);
+    join_key(key, sizeof(key), prefix, "Previous Reader ID");
     return dfc_text_req_hex(
         p,
         key,
@@ -380,7 +393,7 @@ static bool parse_transaction_mac_contents(DfcTextReader* p, const char* prefix,
 static bool parse_files(DfcTextReader* p, const char* parent, size_t owner) {
     char key[KEY_MAX];
     char prefix[PREFIX_MAX];
-    snprintf(key, sizeof(key), "%s File Count", parent);
+    join_key(key, sizeof(key), parent, "File Count");
     uint32_t count = 0;
     if(!dfc_text_req_uint(p, key, 0, DFC_EV1_MAX_FILES_PER_APP, &count)) return false;
 
@@ -395,7 +408,7 @@ static bool parse_files(DfcTextReader* p, const char* parent, size_t owner) {
         f->app_index = (uint8_t)owner;
         f->data_offset = DFC_FILE_POOL_NONE;
 
-        snprintf(key, sizeof(key), "%s Number", prefix);
+        join_key(key, sizeof(key), prefix, "Number");
         if(!dfc_text_req_hex(p, key, &f->number, 1)) return false;
         if(f->number > DFC_EV1_MAX_FILE_NUMBER) {
             return dfc_text_fail(p, 0, "%s Number: %02X above 1F", prefix, f->number);
@@ -407,15 +420,15 @@ static bool parse_files(DfcTextReader* p, const char* parent, size_t owner) {
             }
         }
 
-        snprintf(key, sizeof(key), "%s Type", prefix);
+        join_key(key, sizeof(key), prefix, "Type");
         size_t type_index = 0;
         if(!dfc_text_req_token(p, key, FILE_TYPE_NAMES, 6, &type_index)) return false;
         f->type = (uint8_t)type_index;
 
-        snprintf(key, sizeof(key), "%s Communication Settings", prefix);
+        join_key(key, sizeof(key), prefix, "Communication Settings");
         if(!dfc_text_req_hex(p, key, &f->comm_settings, 1)) return false;
 
-        snprintf(key, sizeof(key), "%s Access Rights", prefix);
+        join_key(key, sizeof(key), prefix, "Access Rights");
         uint8_t rights[2];
         if(!dfc_text_req_hex(p, key, rights, 2)) return false;
         f->access_rights = (uint16_t)((rights[0] << 8) | rights[1]);
@@ -428,7 +441,7 @@ static bool parse_files(DfcTextReader* p, const char* parent, size_t owner) {
                     "%s Communication Settings: additional access rights require format 7",
                     prefix);
             }
-            snprintf(key, sizeof(key), "%s Additional Access Rights Count", prefix);
+            join_key(key, sizeof(key), prefix, "Additional Access Rights Count");
             uint32_t additional_count = 0;
             bool has_additional_count = false;
             if(!dfc_text_opt_uint(
@@ -456,7 +469,7 @@ static bool parse_files(DfcTextReader* p, const char* parent, size_t owner) {
             }
         }
 
-        snprintf(key, sizeof(key), "%s ISO File ID", prefix);
+        join_key(key, sizeof(key), prefix, "ISO File ID");
         if(!opt_iso_file_id(p, key, &f->has_iso_file_id, &f->iso_file_id)) return false;
 
         // The count moves before the contents so the pool slice belongs to a
@@ -480,7 +493,7 @@ static bool parse_files(DfcTextReader* p, const char* parent, size_t owner) {
 
 static bool parse_capability_data(DfcTextReader* p, const char* prefix, DfcApplication* app) {
     char key[KEY_MAX];
-    snprintf(key, sizeof(key), "%s Capability Data", prefix);
+    join_key(key, sizeof(key), prefix, "Capability Data");
     DfcTextLine probe;
     if(!dfc_text_lookup(p, key, &probe, false)) return !p->failed;
 #if DFC_ENABLE_APPLICATION_CAPABILITY_DATA
@@ -496,19 +509,19 @@ static bool parse_capability_data(DfcTextReader* p, const char* prefix, DfcAppli
 
 static bool parse_delegated(DfcTextReader* p, const char* prefix, DfcApplication* app) {
     char key[KEY_MAX];
-    snprintf(key, sizeof(key), "%s Delegated Slot Number", prefix);
+    join_key(key, sizeof(key), prefix, "Delegated Slot Number");
     DfcTextLine probe;
     if(!dfc_text_lookup(p, key, &probe, false)) return !p->failed;
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     uint32_t slot = 0, quota = 0, free_blocks = 0;
     if(!dfc_text_req_uint(p, key, 0, 0xFFFFu, &slot)) return false;
-    snprintf(key, sizeof(key), "%s Delegated Slot Version", prefix);
+    join_key(key, sizeof(key), prefix, "Delegated Slot Version");
     if(!dfc_text_req_hex(p, key, &app->delegated_slot_version, 1)) return false;
-    snprintf(key, sizeof(key), "%s Delegated Quota Limit", prefix);
+    join_key(key, sizeof(key), prefix, "Delegated Quota Limit");
     if(!dfc_text_req_uint(p, key, 0, 0xFFFFu, &quota)) return false;
-    snprintf(key, sizeof(key), "%s Delegated Free Blocks", prefix);
+    join_key(key, sizeof(key), prefix, "Delegated Free Blocks");
     if(!dfc_text_req_uint(p, key, 0, 0xFFFFu, &free_blocks)) return false;
-    snprintf(key, sizeof(key), "%s Delegated Format Disabled", prefix);
+    join_key(key, sizeof(key), prefix, "Delegated Format Disabled");
     if(!dfc_text_opt_bool(p, key, &app->delegated_format_disabled)) return false;
     if(free_blocks > quota) {
         return dfc_text_fail(p, 0, "%s Delegated Free Blocks: exceeds the quota", prefix);
@@ -529,17 +542,17 @@ static bool parse_key_sets(DfcTextReader* p, const char* prefix, DfcApplication*
     char key[KEY_MAX];
     char name[PREFIX_MAX];
     uint32_t key_count = 0, max_size = 0, count = 0;
-    snprintf(key, sizeof(key), "%s Key Set Key Count", prefix);
+    join_key(key, sizeof(key), prefix, "Key Set Key Count");
     if(!dfc_text_req_uint(p, key, 1, DFC_MAX_KEYS, &key_count)) return false;
-    snprintf(key, sizeof(key), "%s Key Set Maximum Key Size", prefix);
+    join_key(key, sizeof(key), prefix, "Key Set Maximum Key Size");
     if(!dfc_text_req_uint(p, key, 16, 24, &max_size)) return false;
     if(max_size != 16 && max_size != 24) {
         return dfc_text_fail(p, 0, "%s: maximum key size shall be 16 or 24", key);
     }
-    snprintf(key, sizeof(key), "%s Key Set Settings", prefix);
+    join_key(key, sizeof(key), prefix, "Key Set Settings");
     uint8_t settings = 0;
     if(!dfc_text_req_hex(p, key, &settings, 1)) return false;
-    snprintf(key, sizeof(key), "%s Key Set Count", prefix);
+    join_key(key, sizeof(key), prefix, "Key Set Count");
     if(!dfc_text_req_uint(p, key, DFC_KEY_SET_MINIMUM_COUNT, DFC_MAX_KEY_SETS, &count))
         return false;
     if(!dfc_credential_key_sets_resize(
@@ -557,9 +570,9 @@ static bool parse_key_sets(DfcTextReader* p, const char* prefix, DfcApplication*
                 p, DfcTextCapacity, 0, "%s: metadata does not fit this build", prefix);
         }
         snprintf(name, sizeof(name), "%s Key Set %02X", prefix, (unsigned)set);
-        snprintf(key, sizeof(key), "%s Version", name);
+        join_key(key, sizeof(key), name, "Version");
         if(!dfc_text_req_hex(p, key, set_version, 1)) return false;
-        snprintf(key, sizeof(key), "%s Type", name);
+        join_key(key, sizeof(key), name, "Type");
         size_t type_index = 0;
         if(!dfc_text_req_token(p, key, AUTH_NAMES, 3, &type_index)) return false;
         *set_type = (uint8_t)type_index;
@@ -567,13 +580,13 @@ static bool parse_key_sets(DfcTextReader* p, const char* prefix, DfcApplication*
         if(dfc_text_required > max_size) {
             return dfc_text_fail(p, 0, "%s Type: key type exceeds the maximum key size", name);
         }
-        snprintf(key, sizeof(key), "%s Initialized", name);
+        join_key(key, sizeof(key), name, "Initialized");
         bool initialized;
         if(!dfc_text_req_bool(p, key, &initialized) ||
            !dfc_credential_key_set_set_initialized(credential_of(p), app, set, initialized))
             return false;
         uint32_t set_keys = 0;
-        snprintf(key, sizeof(key), "%s Key Count", name);
+        join_key(key, sizeof(key), name, "Key Count");
         if(!dfc_text_req_uint(p, key, 0, key_count, &set_keys)) return false;
         for(size_t slot = 0; slot < set_keys; slot++) {
             uint8_t* version = dfc_credential_key_version_in_set(credential_of(p), app, set, slot);
@@ -623,7 +636,7 @@ static bool parse_applications(DfcTextReader* p) {
         DfcApplication* app = &credential_of(p)->apps[i];
         dfc_credential_reset_application(app);
 
-        snprintf(key, sizeof(key), "%s AID", prefix);
+        join_key(key, sizeof(key), prefix, "AID");
         if(!dfc_text_req_hex(p, key, app->aid, 3)) return false;
         for(size_t j = 0; j < i; j++) {
             if(memcmp(credential_of(p)->apps[j].aid, app->aid, 3) == 0) {
@@ -631,10 +644,10 @@ static bool parse_applications(DfcTextReader* p) {
             }
         }
 
-        snprintf(key, sizeof(key), "%s ISO File ID", prefix);
+        join_key(key, sizeof(key), prefix, "ISO File ID");
         if(!opt_iso_file_id(p, key, &app->has_iso_file_id, &app->iso_file_id)) return false;
 
-        snprintf(key, sizeof(key), "%s DF Name", prefix);
+        join_key(key, sizeof(key), prefix, "DF Name");
         bool has_df = false;
         size_t iso_aid_len = 0;
         if(!dfc_text_opt_hex(
@@ -643,21 +656,21 @@ static bool parse_applications(DfcTextReader* p) {
         }
         app->iso_aid_len = (uint8_t)iso_aid_len;
 
-        snprintf(key, sizeof(key), "%s Key Settings 1", prefix);
+        join_key(key, sizeof(key), prefix, "Key Settings 1");
         if(!dfc_text_req_hex(p, key, &app->key_settings_1, 1)) return false;
-        snprintf(key, sizeof(key), "%s Key Settings 2", prefix);
+        join_key(key, sizeof(key), prefix, "Key Settings 2");
         if(!dfc_text_req_hex(p, key, &app->key_settings_2, 1)) return false;
 
         if(p->format_version >= 6) {
-            snprintf(key, sizeof(key), "%s Authentication Commands", prefix);
+            join_key(key, sizeof(key), prefix, "Authentication Commands");
             if(!req_auth_commands(p, key, &app->auth_commands)) return false;
             app->has_auth_commands = true;
-            snprintf(key, sizeof(key), "%s Preferred Authentication Command", prefix);
+            join_key(key, sizeof(key), prefix, "Preferred Authentication Command");
             if(!opt_preferred_auth_command(
                    p, key, &app->has_preferred_auth_command, &app->preferred_auth_command))
                 return false;
         } else {
-            snprintf(key, sizeof(key), "%s Authentication Mode", prefix);
+            join_key(key, sizeof(key), prefix, "Authentication Mode");
             size_t auth = 0;
             if(!dfc_text_req_token(p, key, AUTH_NAMES, 3, &auth)) return false;
             app->auth_command = text_auth_command_for(auth);
@@ -685,13 +698,13 @@ static bool parse_applications(DfcTextReader* p) {
         if(!parse_delegated(p, prefix, app)) return false;
         if(p->format_version >= 6) {
             size_t sm_len = 0;
-            snprintf(key, sizeof(key), "%s SM Disable", prefix);
+            join_key(key, sizeof(key), prefix, "SM Disable");
             if(!dfc_text_opt_hex(p, key, &app->sm_disable, 1, 1, &sm_len, &app->has_sm_disable)) {
                 return false;
             }
         }
         if(p->format_version >= 7) {
-            snprintf(key, sizeof(key), "%s Delete With AppMaster", prefix);
+            join_key(key, sizeof(key), prefix, "Delete With AppMaster");
             if(!dfc_text_opt_bool(p, key, &app->delete_with_app_master)) return false;
         }
     }
@@ -746,9 +759,15 @@ static bool parse_proximity(DfcTextReader* p) {
     DfcCredential* c = credential_of(p);
     (void)c;
     DfcTextLine probe;
-    if(!dfc_text_lookup(p, "PICC Proximity Key", &probe, false)) return !p->failed;
+    const bool has_key = dfc_text_lookup(p, "PICC Proximity Key", &probe, false);
+    if(p->failed) return false;
+    if(!has_key &&
+       (p->format_version < 8 || !dfc_text_lookup(p, "PICC Proximity Option", &probe, false))) {
+        return !p->failed;
+    }
 #if DFC_ENABLE_PROXIMITY_CHECK
-    if(!dfc_text_req_hex(
+    if(has_key &&
+       !dfc_text_req_hex(
            p, "PICC Proximity Key", c->picc_proximity_key, sizeof(c->picc_proximity_key))) {
         return false;
     }
@@ -768,10 +787,18 @@ static bool parse_proximity(DfcTextReader* p) {
            &c->picc_has_proximity_bitrate)) {
         return false;
     }
-    c->picc_has_proximity_key = true;
+    c->picc_has_proximity_key = has_key;
+    if(!dfc_credential_has_proximity_parameters(c)) {
+        return dfc_text_fail(p, 0, "PICC Proximity Option: all zero without key, leave it out");
+    }
     return true;
 #else
-    return dfc_text_fail_class(p, DfcTextUnsupported, 0, "PICC Proximity Key: not in this build");
+    return dfc_text_fail_class(
+        p,
+        DfcTextUnsupported,
+        0,
+        "%s: not in this build",
+        has_key ? "PICC Proximity Key" : "PICC Proximity Option");
 #endif
 }
 
@@ -1248,13 +1275,13 @@ static void write_key_sets(
     const DfcApplication* a) {
     char key[KEY_MAX];
     char name[PREFIX_MAX];
-    snprintf(key, sizeof(key), "%s Key Set Key Count", prefix);
+    join_key(key, sizeof(key), prefix, "Key Set Key Count");
     dfc_text_put_uint(w, key, (uint32_t)a->num_keys);
-    snprintf(key, sizeof(key), "%s Key Set Maximum Key Size", prefix);
+    join_key(key, sizeof(key), prefix, "Key Set Maximum Key Size");
     dfc_text_put_uint(w, key, a->max_key_size);
-    snprintf(key, sizeof(key), "%s Key Set Settings", prefix);
+    join_key(key, sizeof(key), prefix, "Key Set Settings");
     dfc_text_put_hex(w, key, &a->key_set_settings, 1);
-    snprintf(key, sizeof(key), "%s Key Set Count", prefix);
+    join_key(key, sizeof(key), prefix, "Key Set Count");
     dfc_text_put_uint(w, key, a->num_key_sets);
     for(size_t set = 0; set < a->num_key_sets; set++) {
         const uint8_t* set_version = dfc_credential_key_set_version_const(c, a, set);
@@ -1264,13 +1291,13 @@ static void write_key_sets(
             return;
         }
         snprintf(name, sizeof(name), "%s Key Set %02X", prefix, (unsigned)set);
-        snprintf(key, sizeof(key), "%s Version", name);
+        join_key(key, sizeof(key), name, "Version");
         dfc_text_put_hex(w, key, set_version, 1);
-        snprintf(key, sizeof(key), "%s Type", name);
+        join_key(key, sizeof(key), name, "Type");
         dfc_text_put_line(w, key, AUTH_NAMES[*set_type]);
-        snprintf(key, sizeof(key), "%s Initialized", name);
+        join_key(key, sizeof(key), name, "Initialized");
         dfc_text_put_bool(w, key, dfc_credential_key_set_is_initialized(c, a, set));
-        snprintf(key, sizeof(key), "%s Key Count", name);
+        join_key(key, sizeof(key), name, "Key Count");
         dfc_text_put_uint(w, key, (uint32_t)a->num_keys);
         for(size_t slot = 0; slot < a->num_keys; slot++) {
             const uint8_t* value = dfc_credential_key_in_set_const(c, a, set, slot);
@@ -1302,7 +1329,7 @@ static DfcTextStatus
     for(size_t i = 0; i < c->num_files; i++) {
         if(c->files[i].app_index == owner) count++;
     }
-    snprintf(key, sizeof(key), "%s File Count", parent);
+    join_key(key, sizeof(key), parent, "File Count");
     dfc_text_put_uint(w, key, (uint32_t)count);
 
     size_t index = 0;
@@ -1311,18 +1338,18 @@ static DfcTextStatus
         if(f->app_index != owner) continue;
         snprintf(prefix, sizeof(prefix), "%s File %02X", parent, (unsigned)index++);
 
-        snprintf(key, sizeof(key), "%s Number", prefix);
+        join_key(key, sizeof(key), prefix, "Number");
         dfc_text_put_hex(w, key, &f->number, 1);
         if(f->type > TYPE_TMAC) return DfcTextUnsupported;
-        snprintf(key, sizeof(key), "%s Type", prefix);
+        join_key(key, sizeof(key), prefix, "Type");
         dfc_text_put_line(w, key, FILE_TYPE_NAMES[f->type]);
-        snprintf(key, sizeof(key), "%s Communication Settings", prefix);
+        join_key(key, sizeof(key), prefix, "Communication Settings");
         dfc_text_put_hex(w, key, &f->comm_settings, 1);
-        snprintf(key, sizeof(key), "%s Access Rights", prefix);
+        join_key(key, sizeof(key), prefix, "Access Rights");
         uint8_t rights[2] = {(uint8_t)(f->access_rights >> 8), (uint8_t)(f->access_rights & 0xFF)};
         dfc_text_put_hex(w, key, rights, 2);
         if((f->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) != 0) {
-            snprintf(key, sizeof(key), "%s Additional Access Rights Count", prefix);
+            join_key(key, sizeof(key), prefix, "Additional Access Rights Count");
             dfc_text_put_uint(w, key, f->additional_access_rights_count);
             for(size_t rights_index = 0; rights_index < f->additional_access_rights_count;
                 rights_index++) {
@@ -1339,7 +1366,7 @@ static DfcTextStatus
         }
         if(f->has_iso_file_id) {
             uint8_t fid[2] = {(uint8_t)(f->iso_file_id >> 8), (uint8_t)(f->iso_file_id & 0xFF)};
-            snprintf(key, sizeof(key), "%s ISO File ID", prefix);
+            join_key(key, sizeof(key), prefix, "ISO File ID");
             dfc_text_put_hex(w, key, fid, 2);
         }
 
@@ -1347,85 +1374,85 @@ static DfcTextStatus
         if(type_is_data(f->type)) {
             uint32_t declared_size;
             if(!dfc_file_get_declared_size(f, &declared_size)) return DfcTextMalformed;
-            snprintf(key, sizeof(key), "%s Size", prefix);
+            join_key(key, sizeof(key), prefix, "Size");
             dfc_text_put_uint(w, key, declared_size);
             if(known && f->data_len > 0) {
-                snprintf(key, sizeof(key), "%s Data", prefix);
+                join_key(key, sizeof(key), prefix, "Data");
                 dfc_text_put_hex(w, key, known, f->data_len);
             }
-            snprintf(key, sizeof(key), "%s Data Complete", prefix);
+            join_key(key, sizeof(key), prefix, "Data Complete");
             dfc_text_put_bool(w, key, f->contents_complete);
 #if DFC_ENABLE_SDM
             if(dfc_file_sdm_flag_is_set(f, DfcSdmFlagEnabled)) {
                 uint8_t sdm_rights[2] = {
                     (uint8_t)(f->state.data.sdm.access_rights >> 8),
                     (uint8_t)(f->state.data.sdm.access_rights & 0xFF)};
-                snprintf(key, sizeof(key), "%s SDM Options", prefix);
+                join_key(key, sizeof(key), prefix, "SDM Options");
                 dfc_text_put_hex(w, key, &f->state.data.sdm.options, 1);
-                snprintf(key, sizeof(key), "%s SDM Access Rights", prefix);
+                join_key(key, sizeof(key), prefix, "SDM Access Rights");
                 dfc_text_put_hex(w, key, sdm_rights, 2);
                 if(dfc_file_sdm_flag_is_set(f, DfcSdmFlagUidOffset)) {
-                    snprintf(key, sizeof(key), "%s SDM UID Offset", prefix);
+                    join_key(key, sizeof(key), prefix, "SDM UID Offset");
                     dfc_text_put_uint(w, key, f->state.data.sdm.uid_offset);
                 }
                 if(dfc_file_sdm_flag_is_set(f, DfcSdmFlagCounterOffset)) {
-                    snprintf(key, sizeof(key), "%s SDM Counter Offset", prefix);
+                    join_key(key, sizeof(key), prefix, "SDM Counter Offset");
                     dfc_text_put_uint(w, key, f->state.data.sdm.counter_offset);
                 }
                 if(dfc_file_sdm_flag_is_set(f, DfcSdmFlagPiccDataOffset)) {
-                    snprintf(key, sizeof(key), "%s SDM PICC Data Offset", prefix);
+                    join_key(key, sizeof(key), prefix, "SDM PICC Data Offset");
                     dfc_text_put_uint(w, key, f->state.data.sdm.picc_data_offset);
                 }
                 if(dfc_file_sdm_flag_is_set(f, DfcSdmFlagMacInputOffset)) {
-                    snprintf(key, sizeof(key), "%s SDM MAC Input Offset", prefix);
+                    join_key(key, sizeof(key), prefix, "SDM MAC Input Offset");
                     dfc_text_put_uint(w, key, f->state.data.sdm.mac_input_offset);
                 }
                 if(dfc_file_sdm_flag_is_set(f, DfcSdmFlagMacOffset)) {
-                    snprintf(key, sizeof(key), "%s SDM MAC Offset", prefix);
+                    join_key(key, sizeof(key), prefix, "SDM MAC Offset");
                     dfc_text_put_uint(w, key, f->state.data.sdm.mac_offset);
                 }
                 if(dfc_file_sdm_flag_is_set(f, DfcSdmFlagEncryptedFile)) {
-                    snprintf(key, sizeof(key), "%s SDM Encrypted File Offset", prefix);
+                    join_key(key, sizeof(key), prefix, "SDM Encrypted File Offset");
                     dfc_text_put_uint(w, key, f->state.data.sdm.encrypted_file_offset);
-                    snprintf(key, sizeof(key), "%s SDM Encrypted File Length", prefix);
+                    join_key(key, sizeof(key), prefix, "SDM Encrypted File Length");
                     dfc_text_put_uint(w, key, f->state.data.sdm.encrypted_file_length);
                 }
                 if(dfc_file_sdm_flag_is_set(f, DfcSdmFlagCounterLimit)) {
-                    snprintf(key, sizeof(key), "%s SDM Counter Limit", prefix);
+                    join_key(key, sizeof(key), prefix, "SDM Counter Limit");
                     dfc_text_put_uint(w, key, f->state.data.sdm.counter_limit);
                 }
-                snprintf(key, sizeof(key), "%s SDM Read Counter", prefix);
+                join_key(key, sizeof(key), prefix, "SDM Read Counter");
                 dfc_text_put_uint(w, key, f->state.data.sdm_read_counter);
             }
 #endif
         } else if(f->type == TYPE_VALUE) {
-            snprintf(key, sizeof(key), "%s Value Lower Limit", prefix);
+            join_key(key, sizeof(key), prefix, "Value Lower Limit");
             dfc_text_put_int(w, key, f->state.value.lower_limit);
-            snprintf(key, sizeof(key), "%s Value Upper Limit", prefix);
+            join_key(key, sizeof(key), prefix, "Value Upper Limit");
             dfc_text_put_int(w, key, f->state.value.upper_limit);
-            snprintf(key, sizeof(key), "%s Value", prefix);
+            join_key(key, sizeof(key), prefix, "Value");
             dfc_text_put_int(w, key, f->state.value.current);
-            snprintf(key, sizeof(key), "%s Limited Credit", prefix);
+            join_key(key, sizeof(key), prefix, "Limited Credit");
             dfc_text_put_hex(w, key, &f->state.value.limited_credit, 1);
             if(f->state.value.limited_credit_value != 0) {
-                snprintf(key, sizeof(key), "%s Limited Credit Value", prefix);
+                join_key(key, sizeof(key), prefix, "Limited Credit Value");
                 dfc_text_put_int(w, key, f->state.value.limited_credit_value);
             }
         } else if(f->type == TYPE_TMAC) {
 #if DFC_ENABLE_TRANSACTION_MAC
-            snprintf(key, sizeof(key), "%s Transaction Counter", prefix);
+            join_key(key, sizeof(key), prefix, "Transaction Counter");
             dfc_text_put_uint(w, key, f->state.transaction_mac.counter);
-            snprintf(key, sizeof(key), "%s Transaction MAC", prefix);
+            join_key(key, sizeof(key), prefix, "Transaction MAC");
             dfc_text_put_hex(
                 w, key, f->state.transaction_mac.mac, sizeof(f->state.transaction_mac.mac));
-            snprintf(key, sizeof(key), "%s Transaction Key Type", prefix);
+            join_key(key, sizeof(key), prefix, "Transaction Key Type");
             dfc_text_put_uint(w, key, f->state.transaction_mac.key_type);
-            snprintf(key, sizeof(key), "%s Transaction Key Version", prefix);
+            join_key(key, sizeof(key), prefix, "Transaction Key Version");
             dfc_text_put_hex(w, key, &f->state.transaction_mac.key_version, 1);
-            snprintf(key, sizeof(key), "%s Transaction Key", prefix);
+            join_key(key, sizeof(key), prefix, "Transaction Key");
             dfc_text_put_hex(
                 w, key, f->state.transaction_mac.key, sizeof(f->state.transaction_mac.key));
-            snprintf(key, sizeof(key), "%s Previous Reader ID", prefix);
+            join_key(key, sizeof(key), prefix, "Previous Reader ID");
             dfc_text_put_hex(
                 w,
                 key,
@@ -1437,11 +1464,11 @@ static DfcTextStatus
 #endif
         } else {
             if(f->state.record.size == 0) return DfcTextMalformed;
-            snprintf(key, sizeof(key), "%s Record Size", prefix);
+            join_key(key, sizeof(key), prefix, "Record Size");
             dfc_text_put_uint(w, key, f->state.record.size);
-            snprintf(key, sizeof(key), "%s Max Records", prefix);
+            join_key(key, sizeof(key), prefix, "Max Records");
             dfc_text_put_uint(w, key, f->state.record.max_records);
-            snprintf(key, sizeof(key), "%s Record Count", prefix);
+            join_key(key, sizeof(key), prefix, "Record Count");
             dfc_text_put_uint(w, key, f->state.record.count);
             size_t stored = f->data_len / f->state.record.size;
             // The rest is room for records to come.
@@ -1450,7 +1477,7 @@ static DfcTextStatus
                 snprintf(key, sizeof(key), "%s Record %02X", prefix, (unsigned)r);
                 dfc_text_put_hex(w, key, known + r * f->state.record.size, f->state.record.size);
             }
-            snprintf(key, sizeof(key), "%s Record Complete", prefix);
+            join_key(key, sizeof(key), prefix, "Record Complete");
             dfc_text_put_bool(w, key, f->contents_complete);
         }
     }
@@ -1531,9 +1558,11 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
     }
 #endif
 #if DFC_ENABLE_PROXIMITY_CHECK
-    if(c->picc_has_proximity_key) {
-        dfc_text_put_hex(
-            w, "PICC Proximity Key", c->picc_proximity_key, sizeof(c->picc_proximity_key));
+    if(dfc_credential_has_proximity_parameters(c)) {
+        if(c->picc_has_proximity_key) {
+            dfc_text_put_hex(
+                w, "PICC Proximity Key", c->picc_proximity_key, sizeof(c->picc_proximity_key));
+        }
         dfc_text_put_hex(w, "PICC Proximity Option", &c->picc_proximity_option, 1);
         dfc_text_put_uint(
             w,
@@ -1621,25 +1650,25 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
         if(a->iso_aid_len > sizeof(a->iso_aid)) return DfcTextMalformed;
         snprintf(prefix, sizeof(prefix), "Application %02X", (unsigned)(uint8_t)i);
 
-        snprintf(key, sizeof(key), "%s AID", prefix);
+        join_key(key, sizeof(key), prefix, "AID");
         dfc_text_put_hex(w, key, a->aid, 3);
         if(a->has_iso_file_id) {
             uint8_t fid[2] = {(uint8_t)(a->iso_file_id >> 8), (uint8_t)(a->iso_file_id & 0xFF)};
-            snprintf(key, sizeof(key), "%s ISO File ID", prefix);
+            join_key(key, sizeof(key), prefix, "ISO File ID");
             dfc_text_put_hex(w, key, fid, 2);
         }
         if(a->iso_aid_len > 0) {
-            snprintf(key, sizeof(key), "%s DF Name", prefix);
+            join_key(key, sizeof(key), prefix, "DF Name");
             dfc_text_put_hex(w, key, a->iso_aid, a->iso_aid_len);
         }
-        snprintf(key, sizeof(key), "%s Key Settings 1", prefix);
+        join_key(key, sizeof(key), prefix, "Key Settings 1");
         dfc_text_put_hex(w, key, &a->key_settings_1, 1);
-        snprintf(key, sizeof(key), "%s Key Settings 2", prefix);
+        join_key(key, sizeof(key), prefix, "Key Settings 2");
         dfc_text_put_hex(w, key, &a->key_settings_2, 1);
-        snprintf(key, sizeof(key), "%s Authentication Commands", prefix);
+        join_key(key, sizeof(key), prefix, "Authentication Commands");
         w_line_auth_commands(w, key, dfc_credential_app_auth_commands(c, a));
         if(a->has_preferred_auth_command) {
-            snprintf(key, sizeof(key), "%s Preferred Authentication Command", prefix);
+            join_key(key, sizeof(key), prefix, "Preferred Authentication Command");
             w_line_auth_commands(w, key, a->preferred_auth_command);
         }
 #if DFC_ENABLE_KEY_SETS
@@ -1647,7 +1676,7 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
             write_key_sets(w, prefix, c, a);
         } else {
 #endif
-            snprintf(key, sizeof(key), "%s Key Count", prefix);
+            join_key(key, sizeof(key), prefix, "Key Count");
             dfc_text_put_uint(w, key, (uint32_t)a->num_keys);
             write_keys(w, prefix, c, a, a->num_keys, dfc_credential_stored_key_length(a->key_len));
 #if DFC_ENABLE_KEY_SETS
@@ -1659,32 +1688,32 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
 
 #if DFC_ENABLE_APPLICATION_CAPABILITY_DATA
         if(a->has_capability_data) {
-            snprintf(key, sizeof(key), "%s Capability Data", prefix);
+            join_key(key, sizeof(key), prefix, "Capability Data");
             dfc_text_put_hex(w, key, a->capability_data, sizeof(a->capability_data));
         }
 #endif
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
         if(a->delegated) {
-            snprintf(key, sizeof(key), "%s Delegated Slot Number", prefix);
+            join_key(key, sizeof(key), prefix, "Delegated Slot Number");
             dfc_text_put_uint(w, key, a->delegated_slot_number);
-            snprintf(key, sizeof(key), "%s Delegated Slot Version", prefix);
+            join_key(key, sizeof(key), prefix, "Delegated Slot Version");
             dfc_text_put_hex(w, key, &a->delegated_slot_version, 1);
-            snprintf(key, sizeof(key), "%s Delegated Quota Limit", prefix);
+            join_key(key, sizeof(key), prefix, "Delegated Quota Limit");
             dfc_text_put_uint(w, key, a->delegated_quota_limit);
-            snprintf(key, sizeof(key), "%s Delegated Free Blocks", prefix);
+            join_key(key, sizeof(key), prefix, "Delegated Free Blocks");
             dfc_text_put_uint(w, key, a->delegated_free_blocks);
             if(a->delegated_format_disabled) {
-                snprintf(key, sizeof(key), "%s Delegated Format Disabled", prefix);
+                join_key(key, sizeof(key), prefix, "Delegated Format Disabled");
                 dfc_text_put_bool(w, key, true);
             }
         }
 #endif
         if(a->has_sm_disable) {
-            snprintf(key, sizeof(key), "%s SM Disable", prefix);
+            join_key(key, sizeof(key), prefix, "SM Disable");
             dfc_text_put_hex(w, key, &a->sm_disable, 1);
         }
         if(a->delete_with_app_master) {
-            snprintf(key, sizeof(key), "%s Delete With AppMaster", prefix);
+            join_key(key, sizeof(key), prefix, "Delete With AppMaster");
             dfc_text_put_bool(w, key, true);
         }
     }

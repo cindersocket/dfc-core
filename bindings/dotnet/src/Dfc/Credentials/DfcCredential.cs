@@ -108,7 +108,7 @@ public sealed record DfcCard(DfcGeneration Generation, uint Storage, byte[] Uid,
 }
 
 /// <summary>Proximity-check parameters.</summary>
-public sealed record DfcProximityConfiguration(byte[] Key, byte Option, ushort PublishedResponseTime)
+public sealed record DfcProximityConfiguration(byte[]? Key, byte Option, ushort PublishedResponseTime)
 {
     /// <summary>The bit rate published by PrepareProximityCheck, when there is one.</summary>
     public byte? Bitrate { get; init; }
