@@ -1,0 +1,319 @@
+name: EV3 8K PC/SC keyed proximity check edge cases across unauthenticated, D40, and ISO 3DES sessions
+case-id: hardware-physical-ev3-8k-pcsc-proximity-keyed-unauth-d40-iso
+origin: physical-card
+source: HID Global OMNIKEY 5022 Smart Card Reader, PC/SC, 2027-01-02
+requires: proximity-check,auth-d40,auth-iso,auth-aes,ev2-secure-messaging
+uid: 043A1F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-key: 00000000000000000000000000000000
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 0A
+
+scan
+# Vector 6: Keyed PC (key 0x21 set) — unauth edge cases, ISO SELECT MF/3F00, pre-login auth, D40 & ISO sessions
+inject-random B63D5549553303C43A955FBED3271BB9
+inject-random A42FAC3C
+exchange native-apdu 9071000002000000 => 8B67E48FD35D2C213CD2F20C2329EDC891AF
+exchange native-apdu 90AF00002021D814C9D8E9C2C027FDB81697E96C3ADCCA9076672321763339829C03D3103000 => BF9B3B460286244D0AC41FA0E0A64EA2D1EF07CC828F7D848FB71A8017FFF4779100
+exchange native-apdu 90CA000016F1C0020FA300E1D2760000850101E406C5A8355DE91300 => C62C377A44158D989100
+exchange native-apdu 90CA00000DF1D4020F0318453A3F5A0D625900 => 2FCF45AF47731C1C9100
+exchange native-apdu 90CA00000DF13D020F437AA39E47F6EED92100 => 0DEA2C2528241DEE9100
+exchange native-apdu 905A000003F1C00200 => 9100
+exchange native-apdu 90CD0000090101E100EEEE10000000 => 9100
+exchange native-apdu 903D00000B010000000400001122334400 => 9100
+exchange native-apdu 905A000003F1D40200 => 9100
+exchange native-apdu 90CD0000070100000010000000 => 9100
+exchange native-apdu 905A000003F13D0200 => 9100
+exchange native-apdu 90CD0000070100000010000000 => 9100
+# 6A: Unauth PreparePC -> immediate 9045 at offset=0 -> F2
+field-off
+scan
+inject-random 0000000000000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 9045000000 => 910B
+exchange native-apdu 90F2000005040102030400 => 910B
+# 6A: Unauth PreparePC -> immediate 905A(PICC) at offset=0 -> F2
+field-off
+scan
+inject-random 0000000000000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 905A00000300000000 => 910B
+exchange native-apdu 90F2000005040102030400 => 910B
+# 6A: Unauth PreparePC -> AuthenticateEV2First at offset=0 -> F2
+field-off
+scan
+exchange native-apdu 905A000003F1C00200 => 9100
+inject-random 0000000000000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 9071000002000000 => 910B
+exchange native-apdu 90F2000005040102030400 => 910B
+# 6A: Unauth PreparePC -> re-prepare F0 at offset=0 and offset=4
+field-off
+scan
+inject-random 0000000000000000
+exchange native-apdu 90F0000000 => 0103200A9190
+inject-random F80443B2FDEDE56A
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F200000908000102030405060700 => F80443B2FDEDE56A9190
+exchange native-apdu 90FD000008E9EF23DF29279B6800 => 6CFA0397CE37F4BE9190
+field-off
+scan
+inject-random 3F24B37500000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040001020300 => 3F24B3759190
+inject-random 812904CD588472DF
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F200000908101112131415161700 => 812904CD588472DF9190
+exchange native-apdu 90FD0000082727A862E157E53F00 => 14632EB375ADC7209190
+# 6B: Unauth active PC (off=4) interrupted by ISO SELECT MF DF P2=00
+field-off
+scan
+exchange iso-apdu 00A4040C07D2760000850101 => 9000
+exchange iso-apdu 00A4020C02E101 => 9000
+inject-random 4921F0C300000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => 4921F0C39190
+exchange iso-apdu 00A4040007D276000085010000 => 9000
+exchange native-apdu 90F2000005040506070800 => 910B
+# 6B: Unauth active PC (off=4) interrupted by ISO SELECT MF DF P2=0C
+field-off
+scan
+exchange iso-apdu 00A4040C07D2760000850101 => 9000
+exchange iso-apdu 00A4020C02E101 => 9000
+inject-random 68B1E63E00000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => 68B1E63E9190
+exchange iso-apdu 00A4040C07D2760000850100 => 6985
+exchange native-apdu 90F2000005040506070800 => 910B
+# 6B: Unauth active PC (off=4) interrupted by ISO SELECT MF FID 3F00
+field-off
+scan
+exchange iso-apdu 00A4040C07D2760000850101 => 9000
+exchange iso-apdu 00A4020C02E101 => 9000
+inject-random 52DC342600000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => 52DC34269190
+exchange iso-apdu 00A4000C023F00 => 6985
+exchange native-apdu 90F2000005040506070800 => 910B
+# 6B: Unauth active PC (off=4) interrupted by ISO SELECT app DF
+field-off
+scan
+exchange iso-apdu 00A4040C07D2760000850101 => 9000
+exchange iso-apdu 00A4020C02E101 => 9000
+inject-random BF90C46500000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => BF90C4659190
+exchange iso-apdu 00A4040C07D2760000850101 => 6985
+exchange native-apdu 90F2000005040506070800 => 910B
+# 6B: Unauth active PC (off=4) interrupted by ISO READ BINARY E101
+field-off
+scan
+exchange iso-apdu 00A4040C07D2760000850101 => 9000
+exchange iso-apdu 00A4020C02E101 => 9000
+inject-random A4A2428F00000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => A4A2428F9190
+exchange iso-apdu 00B0000004 => 6985
+exchange native-apdu 90F2000005040506070800 => 910B
+# 6B: Unauth active PC (off=4) interrupted by ISO GET CHALLENGE
+field-off
+scan
+exchange iso-apdu 00A4040C07D2760000850101 => 9000
+exchange iso-apdu 00A4020C02E101 => 9000
+inject-random DB51655B00000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => DB51655B9190
+exchange iso-apdu 0084000010 => 6985
+exchange native-apdu 90F2000005040506070800 => 910B
+# 6C: Unauth bad-MAC VerifyPC -> 905A PICC -> 9045
+field-off
+scan
+exchange iso-apdu 00A4040C07D2760000850101 => 9000
+exchange iso-apdu 00A4020C02E101 => 9000
+inject-random E3C7139485F547BF
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F200000908000102030405060700 => E3C7139485F547BF9190
+inject-random 9E1240467786DA6F
+exchange native-apdu 90FD000008A9ABD5127872FFD800 => 9E1240467786DA6F9190
+exchange native-apdu 905A00000300000000 => 910B
+exchange native-apdu 9045000000 => 910B
+# 6C: Unauth bad-MAC VerifyPC -> SELECT MF DF P2=00 -> 9045
+field-off
+scan
+exchange iso-apdu 00A4040C07D2760000850101 => 9000
+exchange iso-apdu 00A4020C02E101 => 9000
+inject-random 0F9AFB73D80D36A5
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F200000908000102030405060700 => 0F9AFB73D80D36A59190
+inject-random 0F4AA82199410C89
+exchange native-apdu 90FD000008E38BB4E3DB0EBF8C00 => 0F4AA82199410C899190
+exchange iso-apdu 00A4040007D276000085010000 => 9000
+exchange native-apdu 9045000000 => 0F819100
+# 6C: Unauth bad-MAC VerifyPC -> SELECT MF DF P2=0C -> 9045
+field-off
+scan
+exchange iso-apdu 00A4040C07D2760000850101 => 9000
+exchange iso-apdu 00A4020C02E101 => 9000
+inject-random 1EC540AA389501FB
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F200000908000102030405060700 => 1EC540AA389501FB9190
+inject-random E283D72A97A16F6E
+exchange native-apdu 90FD000008EB6D552783F58FA900 => E283D72A97A16F6E9190
+exchange iso-apdu 00A4040C07D2760000850100 => 6985
+exchange native-apdu 9045000000 => 910B
+# 6C: Unauth bad-MAC VerifyPC -> SELECT MF FID 3F00 -> 9045
+field-off
+scan
+exchange iso-apdu 00A4040C07D2760000850101 => 9000
+exchange iso-apdu 00A4020C02E101 => 9000
+inject-random C985E5C6E3468AF9
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F200000908000102030405060700 => C985E5C6E3468AF99190
+inject-random 6542C19FB5CFE3B6
+exchange native-apdu 90FD00000816AAC2EB6648D07E00 => 6542C19FB5CFE3B69190
+exchange iso-apdu 00A4000C023F00 => 6985
+exchange native-apdu 9045000000 => 910B
+# 6C: Unauth bad-MAC VerifyPC -> SELECT app DF -> 9045
+field-off
+scan
+exchange iso-apdu 00A4040C07D2760000850101 => 9000
+exchange iso-apdu 00A4020C02E101 => 9000
+inject-random 65593D7FED74E0F7
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F200000908000102030405060700 => 65593D7FED74E0F79190
+inject-random 9CAC3996F787F280
+exchange native-apdu 90FD00000884424AB1CF11B7C300 => 9CAC3996F787F2809190
+exchange iso-apdu 00A4040C07D2760000850101 => 6985
+exchange native-apdu 9045000000 => 910B
+# 6C: Unauth bad-MAC VerifyPC -> READ BINARY E101 -> 9045
+field-off
+scan
+exchange iso-apdu 00A4040C07D2760000850101 => 9000
+exchange iso-apdu 00A4020C02E101 => 9000
+inject-random 2D561513F319151A
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F200000908000102030405060700 => 2D561513F319151A9190
+inject-random 90285260794C3DAF
+exchange native-apdu 90FD000008ABF8226B00C904E700 => 90285260794C3DAF9190
+exchange iso-apdu 00B0000004 => 6985
+exchange native-apdu 9045000000 => 910B
+# 6D: D40 session -> valid PC (key 0x21) -> protected ReadData
+field-off
+scan
+exchange native-apdu 905A000003F1D40200 => 9100
+inject-random 239E35A0DE58C846
+exchange native-apdu 900A0000010000 => 046FE7AA50AC3D0391AF
+exchange native-apdu 90AF000010CD72DFC6E6D040A4CE9CAAC34997CE3C00 => AD6CC16025CCFB7B9100
+inject-random 98E442673B1A8761
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => 98E442679190
+exchange native-apdu 90F2000005040506070800 => 3B1A87619190
+exchange native-apdu 90FD000008FCA333093F53331200 => 75C41B19447880809190
+exchange native-apdu 90BD0000070100000004000000 => 000000009100
+# 6D: D40 session -> F0 -> 9045(off=0) -> protected ReadData
+field-off
+scan
+exchange native-apdu 905A000003F1D40200 => 9100
+inject-random 88985629F61B1F06
+exchange native-apdu 900A0000010000 => B9DFCF49D7EB97BA91AF
+exchange native-apdu 90AF000010CD72DFC6E6D040A439881BC4A63A11A100 => AD6CC16025CCFB7B9100
+inject-random 0000000000000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 9045000000 => 910B
+exchange native-apdu 90BD0000070100000004000000 => 000000009100
+# 6D: D40 session -> F0 -> F2(4) -> 9045(off=4) -> protected ReadData
+field-off
+scan
+exchange native-apdu 905A000003F1D40200 => 9100
+inject-random 2C059E6218BBF1BB
+exchange native-apdu 900A0000010000 => AFD6B03F1EB3996791AF
+exchange native-apdu 90AF000010CD72DFC6E6D040A47C137D33C4A30EBD00 => AD6CC16025CCFB7B9100
+inject-random A826F9DA00000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => A826F9DA9190
+exchange native-apdu 9045000000 => 910B
+exchange native-apdu 90BD0000070100000004000000 => 000000009100
+# 6D: D40 session -> F0 -> F2(0)=>910C -> protected ReadData
+field-off
+scan
+exchange native-apdu 905A000003F1D40200 => 9100
+inject-random 278ACEC566477C65
+exchange native-apdu 900A0000010000 => FAD65D5FBBC35B6591AF
+exchange native-apdu 90AF000010CD72DFC6E6D040A44772EEC9581376CF00 => AD6CC16025CCFB7B9100
+inject-random 0000000000000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F20000010000 => 910C
+exchange native-apdu 90BD0000070100000004000000 => 000000009100
+# 6D: D40 session -> F0 -> F2(4) -> F2(5)=>9107 -> protected ReadData
+field-off
+scan
+exchange native-apdu 905A000003F1D40200 => 9100
+inject-random A446A36108A5DB99
+exchange native-apdu 900A0000010000 => 69ED43CFA276379591AF
+exchange native-apdu 90AF000010CD72DFC6E6D040A4501C564A438D764200 => AD6CC16025CCFB7B9100
+inject-random 01571B6200000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => 01571B629190
+exchange native-apdu 90F200000605050607080900 => 9107
+exchange native-apdu 90BD0000070100000004000000 => 000000009100
+# 6E: ISO-2K3DES (0x1A) -> valid PC (key 0x21) -> GetKeySettings & protected ReadData (CMAC IV preserved!)
+field-off
+scan
+exchange native-apdu 905A000003F1D40200 => 9100
+inject-random 377ACD26D45D7AC6
+exchange native-apdu 901A0000010000 => 83F06CE2DDCC7DA691AF
+exchange native-apdu 90AF000010ECE25943818044FC1DCD32F56258FAFA00 => DF5FA75CB18357159100
+inject-random F8628F4F8AA44CA5
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => F8628F4F9190
+exchange native-apdu 90F2000005040506070800 => 8AA44CA59190
+exchange native-apdu 90FD000008B9E8670D3CA8197100 => 5E40A0C2C15CBB529190
+exchange native-apdu 9045000000 => 0F038B87DB0CD9DCD9FB9100
+exchange native-apdu 90BD0000070100000004000000 => 000000004763EFDADD3C9A489100
+# 6E: ISO-2K3DES (0x1A) -> F0 -> F2(4) -> 9045 -> protected ReadData
+field-off
+scan
+exchange native-apdu 905A000003F1D40200 => 9100
+inject-random A2303E1378972506
+exchange native-apdu 901A0000010000 => B5A7CB21AAACC62691AF
+exchange native-apdu 90AF00001021363FB89285F401398A1E1924D615D100 => 7A83F243371798A29100
+inject-random 9A697A4900000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => 9A697A499190
+exchange native-apdu 9045000000 => 910B
+exchange native-apdu 90BD0000070100000004000000 => 91AE
+# 6E: ISO-3K3DES (0x1A) -> valid PC (key 0x21) -> GetKeySettings & protected ReadData (CMAC IV preserved!)
+field-off
+scan
+exchange native-apdu 905A000003F13D0200 => 9100
+inject-random 3AA196D6DB135924A64D5C1FB2BCB3AA
+exchange native-apdu 901A0000010000 => 020FD716E7622E90362A39361F24D26E91AF
+exchange native-apdu 90AF000020554822C0355619AFC2F749D1DADA99F9D015B8A9D06AFE9DF93C971A6A67693700 => 70404F3B3DD1B4C439DE0D4B6EB2C5C99100
+inject-random F3A238280BD93D4E
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => F3A238289190
+exchange native-apdu 90F2000005040506070800 => 0BD93D4E9190
+exchange native-apdu 90FD00000887BCA2D79ECDE3C000 => CF0523DC2457721D9190
+exchange native-apdu 9045000000 => 0F43397904911DC6DE9F9100
+exchange native-apdu 90BD0000070100000004000000 => 0000000004985CEA145F21DC9100
+# 6E: ISO-3K3DES (0x1A) -> F0 -> F2(4) -> 9045 -> protected ReadData
+field-off
+scan
+exchange native-apdu 905A000003F13D0200 => 9100
+inject-random 4F0096FB8402BD65365AE01D00DDF899
+exchange native-apdu 901A0000010000 => 94BCC005502CAEEC87508C02BC41BA0691AF
+exchange native-apdu 90AF0000204E037E7AA90F9FBC55BBDBF4CEBAB8C9CC2FA9171C2E1A285B8054F7452EBD7100 => DE7AE259EF26CF5BAC6B1E6979BE23059100
+inject-random 36872EF800000000
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040102030400 => 36872EF89190
+exchange native-apdu 9045000000 => 910B
+exchange native-apdu 90BD0000070100000004000000 => 91AE
+field-off

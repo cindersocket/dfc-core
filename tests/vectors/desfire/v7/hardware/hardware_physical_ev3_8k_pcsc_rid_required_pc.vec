@@ -1,5 +1,3 @@
-# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
-replayable: false
 name: EV3 8K PC/SC mandatory proximity before and after check, including fresh activation
 case-id: hardware-physical-ev3-8k-pcsc-rid-required-pc
 origin: physical-card

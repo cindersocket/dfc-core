@@ -23,11 +23,11 @@ assert emulator.secure_messaging = present
 exchange native-apdu 905F0000090143839BC012848B4100 => 9100
 exchange native-apdu 90F50000010100 => 0001E00E0400009100
 
-# A corrupted cryptogram leaves the accepted settings untouched and retires
-# the session. The following re-authentication proves the card remains usable.
+# A corrupted cryptogram leaves the accepted settings untouched; on genuine EV1
+# and EV3 cards a D40 session outlives the 911E integrity error.
 exchange native-apdu 905F00000901C3839BC012848B4100 => 911E
 exchange native-apdu 90F50000010100 => 0001E00E0400009100
-assert emulator.secure_messaging = null
+assert emulator.secure_messaging = present
 inject-random 5EE11A0743FB4EB5
 exchange native-apdu 900A0000010000 => 11881D6C3B75CC1A91AF
 exchange native-apdu 90AF000010491E890DE9ACE932D48F74A7225E34DD00 => B7D1DA7CE0DD986B9100

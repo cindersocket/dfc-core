@@ -26,7 +26,9 @@ exchange native-apdu 90AF000020358D5B59ADB65D04107676586F4734468AE4FC4E8630324D1
 exchange native-apdu 9051000008BD409934F78ABB7F00 => 1ACBD4A2CA5361E90B79841746205F5AAB64A7F1025074849100
 assert session.command_counter = 0100
 
-exchange native-apdu 905100000900D6E9B9756011F21900 => 917E
+# Two extra data bytes exceed EV3 GetCardUID's optional 1-byte parameter and
+# retire the EV2 session with LENGTH_ERROR.
+exchange native-apdu 905100000A0000D8039DB3294EF51900 => 917E
 assert emulator.secure_messaging = null
 exchange native-apdu 9051000000 => 91AE
 field-off
