@@ -400,7 +400,9 @@ static void body_card(DfcTlvWriter* w, const void* p) {
 #if DFC_ENABLE_PROXIMITY_CHECK
 static void body_proximity(DfcTlvWriter* w, const void* p) {
     const DfcCredential* c = ((const Ctx*)p)->c;
-    dfc_tlv_put(w, PROX_KEY, c->picc_proximity_key, sizeof(c->picc_proximity_key));
+    if(c->picc_has_proximity_key) {
+        dfc_tlv_put(w, PROX_KEY, c->picc_proximity_key, sizeof(c->picc_proximity_key));
+    }
     dfc_tlv_put(w, PROX_OPTION, &c->picc_proximity_option, 1);
     dfc_tlv_put_int(w, PROX_PUBLISHED, (int64_t)c->picc_proximity_published_response_time);
     if(c->picc_has_proximity_bitrate) dfc_tlv_put(w, PROX_BITRATE, &c->picc_proximity_bitrate, 1);
@@ -460,7 +462,9 @@ static void body_picc(DfcTlvWriter* w, const void* p) {
     }
 #endif
 #if DFC_ENABLE_PROXIMITY_CHECK
-    if(c->picc_has_proximity_key) dfc_tlv_put_constructed(w, PICC_PROXIMITY, body_proximity, x);
+    if(dfc_credential_has_proximity_parameters(c)) {
+        dfc_tlv_put_constructed(w, PICC_PROXIMITY, body_proximity, x);
+    }
 #endif
 #if DFC_ENABLE_VIRTUAL_CARD
     if(c->virtual_card_configured) dfc_tlv_put_constructed(w, PICC_VCARD, body_virtual_card, x);
@@ -905,13 +909,18 @@ static DfcDerStatus decode_delegated(DfcApplication* app, DfcTlvSlice body, unsi
 }
 #endif
 
-static DfcDerStatus decode_proximity(DfcCredential* c, DfcTlvSlice body) {
+static DfcDerStatus decode_proximity(DfcCredential* c, DfcTlvSlice body, uint64_t version) {
 #if DFC_ENABLE_PROXIMITY_CHECK
     static const uint8_t order[] = {PROX_KEY, PROX_OPTION, PROX_PUBLISHED, PROX_BITRATE};
     DfcTlvFields f;
     if(!dfc_tlv_fields(body, order, DFC_TLV_ORDER_LENGTH(order), &f)) return DfcDerMalformed;
-    if(!dfc_tlv_get_octets(
-           dfc_tlv_find(&f, PROX_KEY), sizeof(c->picc_proximity_key), c->picc_proximity_key)) {
+    const uint8_t* key = dfc_tlv_find(&f, PROX_KEY);
+    if(key) {
+        if(!dfc_tlv_get_octets(key, sizeof(c->picc_proximity_key), c->picc_proximity_key)) {
+            return DfcDerMalformed;
+        }
+        c->picc_has_proximity_key = true;
+    } else if(version < 8) {
         return DfcDerMalformed;
     }
     if(!dfc_tlv_get_octets(dfc_tlv_find(&f, PROX_OPTION), 1, &c->picc_proximity_option))
@@ -925,11 +934,12 @@ static DfcDerStatus decode_proximity(DfcCredential* c, DfcTlvSlice body) {
         if(!dfc_tlv_get_octets(bitrate, 1, &c->picc_proximity_bitrate)) return DfcDerMalformed;
         c->picc_has_proximity_bitrate = true;
     }
-    c->picc_has_proximity_key = true;
+    if(!dfc_credential_has_proximity_parameters(c)) return DfcDerMalformed;
     return DfcDerOk;
 #else
     (void)c;
     (void)body;
+    (void)version;
     // The field is recognized but the build omits the feature.
     return DfcDerUnsupported;
 #endif
@@ -1586,7 +1596,7 @@ static DfcDerStatus decode_credential(DfcCredential* credential, const uint8_t* 
     }
     const uint8_t* proximity = dfc_tlv_find(&pf, PICC_PROXIMITY);
     if(proximity) {
-        st = decode_proximity(credential, dfc_tlv_body(proximity));
+        st = decode_proximity(credential, dfc_tlv_body(proximity), version);
         if(st != DfcDerOk) return st;
     }
     const uint8_t* virtual_card = dfc_tlv_find(&pf, PICC_VCARD);

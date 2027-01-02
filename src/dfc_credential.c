@@ -1477,11 +1477,15 @@ bool dfc_file_set_data_size(DfcCredential* credential, DfcFile* file, uint32_t s
 
 #if DFC_ENABLE_PROXIMITY_CHECK
 void dfc_credential_default_proximity(DfcCredential* credential) {
+    if(!credential || credential->picc_proximity_published_response_time != 0) return;
     const bool ev2 = credential->card.generation == DfcGenerationEv2;
-    credential->picc_proximity_option = 0x01;
+    if(credential->picc_proximity_option == 0) credential->picc_proximity_option = 0x01;
     credential->picc_proximity_published_response_time = ev2 ? 0x06A0 : 0x0320;
-    credential->picc_has_proximity_bitrate = true;
-    credential->picc_proximity_bitrate = ev2 ? 0x07 : 0x00;
+    if((credential->picc_proximity_option & 0x01u) != 0 &&
+       !credential->picc_has_proximity_bitrate) {
+        credential->picc_has_proximity_bitrate = true;
+        credential->picc_proximity_bitrate = ev2 ? 0x07 : 0x00;
+    }
 }
 #endif
 
@@ -1599,7 +1603,8 @@ static void configure_virtual_card(DfcCredential* credential) {
     credential->virtual_card_installation_id_len = sizeof(name);
     credential->virtual_card_information = 0x04;
     credential->virtual_card_capabilities[0] = 0x00;
-    credential->virtual_card_capabilities[1] = 0x0B;
+    credential->virtual_card_capabilities[1] =
+        credential->card.generation == DfcGenerationEv2 ? 0x0B : 0x0C;
     memcpy(credential->virtual_card_uid, credential->uid, credential->uid_len);
     credential->virtual_card_uid_len = credential->uid_len;
 }

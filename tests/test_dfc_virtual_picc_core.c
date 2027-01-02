@@ -3500,10 +3500,237 @@ static MunitResult test_proximity_lockout_interruption_and_malformed_prepare(
             DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_HI,
             DFC_ISO7816_SW_CONDITIONS_NOT_SATISFIED_LO}));
 
+    // Selecting the ISO master file resets proximity_failed and proximity_verified
+    // regardless of whether Virtual Card support is compiled in.
+    // First confirm that even without a static proximity key or active session,
+    // a latched proximity_failed state still answers PreparePC with a decoy reply.
+    credential.picc_has_proximity_key = false;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, prep, sizeof(prep), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 6);
+    munit_assert_memory_equal(2, response + 4, ((uint8_t[]){0x91, DFC_STATUS_SPECIAL_SUCCESS}));
+    credential.picc_has_proximity_key = true;
+
+    const uint8_t select_mf[] = {
+        0x00,
+        DFC_ISO7816_INS_SELECT,
+        0x04,
+        0x00,
+        0x07,
+        0xD2,
+        0x76,
+        0x00,
+        0x00,
+        0x85,
+        0x01,
+        0x00,
+        0x00};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, select_mf, sizeof(select_mf), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 2);
+    munit_assert_memory_equal(
+        2, response, ((uint8_t[]){DFC_ISO7816_SW_OK_HI, DFC_ISO7816_SW_OK_LO}));
+    munit_assert_false(session->emulator->proximity_failed);
+    munit_assert_false(session->emulator->proximity_verified);
+
+    // Retryable RNG exhaustion during PreparePC must leave the credential
+    // untouched (even when published defaults are unset) and succeed on retry.
+    credential.picc_proximity_option = 0x00;
+    credential.picc_proximity_published_response_time = 0x0000;
+    credential.picc_has_proximity_bitrate = false;
+    credential.picc_proximity_bitrate = 0x00;
+    DfcCredential cred_before = credential;
+    const uint8_t short_rng[DFC_PROXIMITY_RANDOM_LENGTH - 1] = {1, 2, 3, 4, 5, 6, 7};
+    dfc_host_set_random_buffer(short_rng, sizeof(short_rng));
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, prep, sizeof(prep), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusProtocolError);
+    munit_assert_true(dfc_random_failure_is_retryable());
+    munit_assert_false(session->emulator->proximity_active);
+    munit_assert_memory_equal(sizeof(cred_before), &credential, &cred_before);
+    dfc_host_clear_random_buffer();
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, prep, sizeof(prep), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 6);
+    munit_assert_memory_equal(
+        6, response, ((uint8_t[]){0x01, 0x03, 0x20, 0x00, 0x91, DFC_STATUS_SPECIAL_SUCCESS}));
+    munit_assert_true(session->emulator->proximity_active);
+
+#if DFC_ENABLE_ISO7816_AUTH
+    // ISO-7816 GET CHALLENGE clears active authentication and aborts any active
+    // proximity check so a reader cannot downgrade the proximity key mid-check.
+    const uint8_t get_challenge[] = {0x00, DFC_ISO7816_INS_GET_CHALLENGE, 0x00, 0x00, 0x10};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session,
+            get_challenge,
+            sizeof(get_challenge),
+            response,
+            sizeof(response),
+            &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_false(session->emulator->proximity_active);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, round1, sizeof(round1), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_PROXIMITY_KEY_DISABLED}));
+#endif
+
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
 #endif
+
+static MunitResult test_select_application_length_error_and_ev3_get_card_uid_options(
+    const MunitParameter params[],
+    void* user_data) {
+    (void)params;
+    (void)user_data;
+
+    DfcCredential credential;
+    load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3;
+    DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+    munit_assert_not_null(session);
+    DfcVirtualPiccActivation activation;
+    munit_assert_int(
+        dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+
+    uint8_t response[64];
+    size_t response_len = 0;
+
+    // Select the application, then send SelectApplication with wrong length (0 bytes).
+    // Genuine EV3 returns 91 7E and resets selected_application back to PICC.
+    const uint8_t select_app[] = {
+        DFC_ISO7816_CLA_WRAPPER,
+        DFC_CMD_SELECT_APPLICATION,
+        0,
+        0,
+        3,
+        credential.apps[0].aid[2],
+        credential.apps[0].aid[1],
+        credential.apps[0].aid[0],
+        0};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, select_app, sizeof(select_app), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_OK}));
+    munit_assert_int(
+        session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationApp);
+
+    const uint8_t select_bad_len[] = {
+        DFC_ISO7816_CLA_WRAPPER, DFC_CMD_SELECT_APPLICATION, 0, 0, 0};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session,
+            select_bad_len,
+            sizeof(select_bad_len),
+            response,
+            sizeof(response),
+            &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_LENGTH_ERROR}));
+    munit_assert_int(
+        session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationPicc);
+
+    // EV3 GetCardUID accepts a 1-byte option (00 -> UID, 01 -> 91 9D, 02 -> 91 9E)
+    // and rejects >= 2 bytes with 91 7E.
+    const uint8_t uid_opt0[] = {DFC_ISO7816_CLA_WRAPPER, DFC_CMD_GET_CARD_UID, 0, 0, 1, 0x00, 0};
+    const uint8_t uid_opt1[] = {DFC_ISO7816_CLA_WRAPPER, DFC_CMD_GET_CARD_UID, 0, 0, 1, 0x01, 0};
+    const uint8_t uid_opt2[] = {DFC_ISO7816_CLA_WRAPPER, DFC_CMD_GET_CARD_UID, 0, 0, 1, 0x02, 0};
+    const uint8_t uid_len2[] = {
+        DFC_ISO7816_CLA_WRAPPER, DFC_CMD_GET_CARD_UID, 0, 0, 2, 0x00, 0x00, 0};
+    // Unauthenticated: 1-byte option returns 91 AE, 2-byte returns 91 7E.
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, uid_opt0, sizeof(uid_opt0), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_AUTHENTICATION_ERR}));
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, uid_len2, sizeof(uid_len2), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_LENGTH_ERROR}));
+
+    // Authenticated (D40 session): 00 succeeds, 01 -> 91 9D, 02 -> 91 9E, 0000 -> 91 7E.
+    const uint8_t zero_key[16] = {0};
+    session->emulator->secure_messaging =
+        dfc_secure_messaging_alloc(DFC_CMD_AUTHENTICATE_LEGACY, zero_key, sizeof(zero_key), NULL);
+    munit_assert_not_null(session->emulator->secure_messaging);
+    session->emulator->auth_cipher = DFC_CMD_AUTHENTICATE_LEGACY;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, uid_opt0, sizeof(uid_opt0), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 18);
+    munit_assert_memory_equal(2, response + 16, ((uint8_t[]){0x91, DFC_STATUS_OK}));
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, uid_opt1, sizeof(uid_opt1), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_PERMISSION_DENIED}));
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, uid_opt2, sizeof(uid_opt2), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_PARAMETER_ERROR}));
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, uid_len2, sizeof(uid_len2), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_LENGTH_ERROR}));
+
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    // Oversized EV2 incoming command chain must drop the EV2 session.
+    munit_assert_int(dfc_virtual_picc_reset_protocol(session), ==, DfcVirtualPiccStatusOk);
+    credential.files[0].comm_settings = DFC_COMM_ENCIPHERED;
+    credential.files[0].access_rights = 0x0000;
+    session->emulator->ev2_session_active = true;
+    session->emulator->selected_application = DfcEmulatorSelectedApplicationApp;
+    session->emulator->selected_app_index = 0;
+    uint8_t oversize_write[40] = {
+        DFC_CMD_WRITE_DATA, credential.files[0].number, 0, 0, 0, 0x01, 0x00, 0x00};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session,
+            oversize_write,
+            sizeof(oversize_write),
+            response,
+            sizeof(response),
+            &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 1);
+    munit_assert_uint8(response[0], ==, DFC_STATUS_LENGTH_ERROR);
+    munit_assert_false(session->emulator->ev2_session_active);
+#endif
+
+    dfc_virtual_picc_session_free(session);
+    return MUNIT_OK;
+}
 
 static MunitTest tests[] = {
     {"/cid-frames-respect-reader-size",
@@ -3753,6 +3980,12 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
 #endif
+    {"/select-application-length-error-and-ev3-get-card-uid-options",
+     test_select_application_length_error_and_ev3_get_card_uid_options,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {NULL, NULL, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 };
 

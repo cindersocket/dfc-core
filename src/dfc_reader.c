@@ -979,7 +979,9 @@ static bool command_requires_response_data(const DfcCommand* command) {
 // How many octets a successful answer carries, or SIZE_MAX when the command leaves it open.
 static size_t expected_response_length(const DfcCommand* command) {
     if(command->ins == DFC_CMD_GET_VALUE) return sizeof(uint32_t);
-    if(command->ins == DFC_CMD_PROXIMITY_CHECK && command->data_len > 0 && command->data[0] != 0)
+    if(command->ins == DFC_CMD_PROXIMITY_CHECK && command->data_len > 0 && command->data[0] != 0 &&
+       command->data[0] <= DFC_PROXIMITY_RANDOM_LENGTH &&
+       command->data_len == 1u + (size_t)command->data[0])
         return command->data[0];
     if((command->ins == DFC_CMD_READ_DATA || command->ins == DFC_CMD_READ_DATA_ISO) &&
        command->data_len >= DfcEv2FileHeaderLength) {
@@ -1642,6 +1644,10 @@ static DfcReaderStatus verify_ev1_frame(DfcReaderExchange* ex, size_t frame_star
 enum {
     IsoHeaderLength = 4,
     IsoStatusLength = 2,
+    VcFciTag = 0x6F,
+    VcFciLength = 0x22,
+    VcDataTag = 0x85,
+    VcDataLength = 0x20,
 };
 
 static bool iso_reads(uint8_t ins) {
@@ -1650,7 +1656,7 @@ static bool iso_reads(uint8_t ins) {
 
 // Whether a SELECT that succeeded leaves the card level, an application, or (by
 // keeping the login) only another file of the application it was in.
-static void iso_selected(DfcReaderExchange* ex) {
+static void iso_selected(DfcReaderExchange* ex, const uint8_t* response, size_t length) {
     DfcReaderSession* session = ex->session;
     const uint8_t p1 = ex->frame[2];
     const size_t lc = ex->frame_len > IsoHeaderLength ? ex->frame[IsoHeaderLength] : 0;
@@ -1658,7 +1664,12 @@ static void iso_selected(DfcReaderExchange* ex) {
     const bool named = lc > 0 && ex->frame_len >= IsoHeaderLength + 1 + lc;
     const bool master_file = named && lc == 2 && data[0] == 0x3F && data[1] == 0x00;
     if(p1 == DFC_ISO7816_SELECT_BY_DF_NAME) {
-        const bool card = named && lc == sizeof(DFC_ISO_AID) && !memcmp(data, DFC_ISO_AID, lc);
+        const bool virtual_card = length == 4u + DFC_VIRTUAL_CARD_CHALLENGE_LENGTH +
+                                                DFC_VIRTUAL_CARD_CLEAR_DATA_LENGTH &&
+                                  response[0] == VcFciTag && response[1] == VcFciLength &&
+                                  response[2] == VcDataTag && response[3] == VcDataLength;
+        const bool card = virtual_card ||
+                          (named && lc == sizeof(DFC_ISO_AID) && !memcmp(data, DFC_ISO_AID, lc));
         dfc_reader_session_clear(session);
         session->selected_application_is_picc = card;
         return;
@@ -1704,10 +1715,12 @@ static DfcReaderStatus step_iso(
         if(!session->card.keeps_session_after_delete) {
             if(ex->ins == DFC_ISO7816_INS_SELECT) {
                 const bool by_name = ex->frame[2] == DFC_ISO7816_SELECT_BY_DF_NAME;
+                const bool not_found = ex->status_high == DFC_ISO7816_SW_NOT_FOUND_HI &&
+                                       ex->status == DFC_ISO7816_SW_NOT_FOUND_LO;
                 const bool was_picc = session->selected_application_is_picc;
                 dfc_reader_session_clear(session);
                 // A name it does not have leaves an EV2 or EV3 at the card level.
-                session->selected_application_is_picc = by_name || was_picc;
+                session->selected_application_is_picc = (by_name && not_found) || was_picc;
             } else {
                 dfc_reader_session_clear(session);
             }
@@ -1715,7 +1728,7 @@ static DfcReaderStatus step_iso(
         return finish_command(ex, length ? DfcReaderProtocolError : DfcReaderCardError);
     }
     // The answer takes the storage of the command, which SELECT still reads.
-    if(ex->ins == DFC_ISO7816_INS_SELECT) iso_selected(ex);
+    if(ex->ins == DFC_ISO7816_INS_SELECT) iso_selected(ex, response, length);
     dfc_secure_wipe(ex->frame, sizeof(ex->frame));
     ex->frame_len = 0;
     if(!append_data(ex, response, length)) return fail_iso(ex, DfcReaderProtocolError);
@@ -1773,8 +1786,12 @@ DfcReaderStatus dfc_reader_iso_exchange_begin(
 static DfcReaderStatus card_error(DfcReaderExchange* ex) {
     DfcReaderSession* session = ex->session;
     bool malformed = ex->data_len != 0;
-    if(malformed || session->auth_mode != DFC_CMD_AUTHENTICATE_LEGACY)
+    bool select_resets_picc = !malformed && ex->ins == DFC_CMD_SELECT_APPLICATION &&
+                              ex->status != DFC_STATUS_COMMAND_ABORTED &&
+                              ex->status != DFC_STATUS_UNEXPECTED_COMMAND;
+    if(malformed || select_resets_picc || session->auth_mode != DFC_CMD_AUTHENTICATE_LEGACY)
         dfc_reader_session_clear(session);
+    if(select_resets_picc) session->selected_application_is_picc = true;
     return finish_command(ex, malformed ? DfcReaderProtocolError : DfcReaderCardError);
 }
 
@@ -2413,6 +2430,7 @@ bool dfc_reader_proximity_check_mac(
     const uint8_t* transcript,
     size_t transcript_len,
     uint8_t mac[DFC_WIRE_MAC_LENGTH]) {
+    if(mac) memset(mac, 0, DFC_WIRE_MAC_LENGTH);
     if(!key || !mac || (!published && published_len) || (!transcript && transcript_len))
         return false;
     uint8_t input[1 + 4 + DFC_PROXIMITY_TRANSCRIPT_MAX];

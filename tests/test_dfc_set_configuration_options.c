@@ -213,7 +213,7 @@ static MunitResult test_set_config_sm_disable_key_type(const MunitParameter para
     return MUNIT_OK;
 }
 
-// A default key that does not decrypt ends the login and changes nothing.
+// A default key that does not decrypt changes nothing; D40 keeps the login.
 static MunitResult test_set_config_default_key(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -235,8 +235,7 @@ static MunitResult test_set_config_default_key(const MunitParameter params[], vo
         munit_assert_size(response_len, ==, 2);
         munit_assert_uint8(response[1], ==, damaged ? DFC_STATUS_INTEGRITY_ERROR : DFC_STATUS_OK);
         munit_assert_memory_equal(sizeof(key), credential.picc_default_key, damaged ? none : key);
-        munit_assert_int(
-            dfc_emulator_native_authentication_active(session->emulator), ==, !damaged);
+        munit_assert_true(dfc_emulator_native_authentication_active(session->emulator));
         dfc_virtual_picc_session_free(session);
     }
     return MUNIT_OK;

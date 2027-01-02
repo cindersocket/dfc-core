@@ -4644,6 +4644,125 @@ static void assert_get_card_uid(Link* link) {
     munit_assert_memory_equal(uid_len, uid, link->credential.uid);
 }
 
+static MunitResult
+    test_reader_proximity_and_selection_edge_cases(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+
+    // 1. dfc_reader_proximity_check_mac must zero mac on invalid inputs.
+    uint8_t key[DFC_AES_KEY_LENGTH] = {0};
+    uint8_t published[5] = {0x01, 0x03, 0x20, 0x00, 0xFF};
+    uint8_t transcript[DFC_PROXIMITY_TRANSCRIPT_MAX + 1] = {0};
+    uint8_t mac[DFC_WIRE_MAC_LENGTH];
+    const uint8_t zeros[DFC_WIRE_MAC_LENGTH] = {0};
+
+    memset(mac, 0xAA, sizeof(mac));
+    munit_assert_false(
+        dfc_reader_proximity_check_mac(NULL, false, published, 4, transcript, 16, mac));
+    munit_assert_memory_equal(sizeof(mac), mac, zeros);
+
+    memset(mac, 0xAA, sizeof(mac));
+    munit_assert_false(
+        dfc_reader_proximity_check_mac(key, false, published, 5, transcript, 16, mac));
+    munit_assert_memory_equal(sizeof(mac), mac, zeros);
+
+    memset(mac, 0xAA, sizeof(mac));
+    munit_assert_false(dfc_reader_proximity_check_mac(
+        key, false, published, 4, transcript, DFC_PROXIMITY_TRANSCRIPT_MAX + 1, mac));
+    munit_assert_memory_equal(sizeof(mac), mac, zeros);
+
+    // 2. Malformed native ProximityCheck (length byte 0x01 without random byte)
+    // receiving 1-byte error 0x0C must report DfcReaderCardError, not DfcReaderOk.
+    DfcReaderSession session;
+    dfc_reader_session_init(&session);
+    DfcCommand cmd = {.ins = DFC_CMD_PROXIMITY_CHECK, .data = {0x01}, .data_len = 1};
+    DfcReaderExchange ex;
+    uint8_t out[64];
+    size_t out_len = 0;
+    munit_assert_int(
+        dfc_reader_exchange_begin(&ex, &session, DfcReaderFramingNative, &cmd, NULL),
+        ==,
+        DfcReaderOk);
+    munit_assert_int(
+        dfc_reader_step(&ex, NULL, 0, out, sizeof(out), &out_len), ==, DfcReaderPending);
+    const uint8_t err_0c[] = {DFC_STATUS_NO_CHANGES};
+    munit_assert_int(
+        dfc_reader_step(&ex, err_0c, sizeof(err_0c), out, sizeof(out), &out_len),
+        ==,
+        DfcReaderCardError);
+    munit_assert_uint8(dfc_reader_result_status(&ex), ==, DFC_STATUS_NO_CHANGES);
+
+    // 3. SelectApplication error handling: 91 A0 and 91 7E reset to PICC and clear
+    // D40 session; 91 CA and 91 0B preserve selected_application_is_picc.
+    static const struct {
+        uint8_t status;
+        bool expect_picc;
+        bool expect_auth;
+    } sel_cases[] = {
+        {DFC_STATUS_APPLICATION_NOT_FOUND, true, false},
+        {DFC_STATUS_LENGTH_ERROR, true, false},
+        {DFC_STATUS_COMMAND_ABORTED, false, true},
+        {DFC_STATUS_UNEXPECTED_COMMAND, false, true},
+    };
+    for(size_t i = 0; i < sizeof(sel_cases) / sizeof(sel_cases[0]); i++) {
+        dfc_reader_session_init(&session);
+        session.selected_application_is_picc = false;
+        session.auth_mode = DFC_CMD_AUTHENTICATE_LEGACY;
+        DfcCommand sel = {.ins = DFC_CMD_SELECT_APPLICATION, .data = {1, 2, 3}, .data_len = 3};
+        munit_assert_int(
+            dfc_reader_exchange_begin(&ex, &session, DfcReaderFramingIso7816, &sel, NULL),
+            ==,
+            DfcReaderOk);
+        munit_assert_int(
+            dfc_reader_step(&ex, NULL, 0, out, sizeof(out), &out_len), ==, DfcReaderPending);
+        const uint8_t sw[2] = {0x91, sel_cases[i].status};
+        munit_assert_int(
+            dfc_reader_step(&ex, sw, sizeof(sw), out, sizeof(out), &out_len),
+            ==,
+            DfcReaderCardError);
+        munit_assert_int(session.selected_application_is_picc, ==, sel_cases[i].expect_picc);
+        munit_assert_int(
+            dfc_reader_session_is_authenticated(&session), ==, sel_cases[i].expect_auth);
+    }
+
+#if DFC_ENABLE_ISO7816
+    // 4. ISO SELECT returning 36-byte VC FCI stays at PICC; ISO SELECT failing
+    // with 69 85 keeps selected_application_is_picc unchanged.
+    dfc_reader_session_init(&session);
+    session.selected_application_is_picc = false;
+    const uint8_t vc_sel[] = {0x00, DFC_ISO7816_INS_SELECT, 0x04, 0x00, 0x03, 0xEE, 0xE0, 0x00, 0};
+    munit_assert_int(
+        dfc_reader_iso_exchange_begin(&ex, &session, vc_sel, sizeof(vc_sel), NULL),
+        ==,
+        DfcReaderOk);
+    munit_assert_int(
+        dfc_reader_step(&ex, NULL, 0, out, sizeof(out), &out_len), ==, DfcReaderPending);
+    uint8_t vc_fci[38] = {0x6F, 0x22, 0x85, 0x20};
+    vc_fci[36] = 0x90;
+    vc_fci[37] = 0x00;
+    munit_assert_int(
+        dfc_reader_step(&ex, vc_fci, sizeof(vc_fci), out, sizeof(out), &out_len), ==, DfcReaderOk);
+    munit_assert_true(session.selected_application_is_picc);
+
+    dfc_reader_session_init(&session);
+    session.selected_application_is_picc = false;
+    munit_assert_int(
+        dfc_reader_iso_exchange_begin(&ex, &session, vc_sel, sizeof(vc_sel), NULL),
+        ==,
+        DfcReaderOk);
+    munit_assert_int(
+        dfc_reader_step(&ex, NULL, 0, out, sizeof(out), &out_len), ==, DfcReaderPending);
+    const uint8_t sw_6985[2] = {0x69, 0x85};
+    munit_assert_int(
+        dfc_reader_step(&ex, sw_6985, sizeof(sw_6985), out, sizeof(out), &out_len),
+        ==,
+        DfcReaderCardError);
+    munit_assert_false(session.selected_application_is_picc);
+#endif
+
+    return MUNIT_OK;
+}
+
 static void assert_malformed_get_card_uid_session(Link* link, bool retires_session) {
     const uint8_t unexpected_data = 0x00;
     DfcCommand command;
@@ -6183,6 +6302,12 @@ static MunitTest tests[] = {
 #if DFC_ENABLE_PROXIMITY_CHECK
     {"/proximity-check", test_proximity_check, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 #endif
+    {"/proximity-and-selection-edge-cases",
+     test_reader_proximity_and_selection_edge_cases,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
 #if DFC_ENABLE_VIRTUAL_CARD
     {"/virtual-card-select", test_virtual_card_select, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
 #endif

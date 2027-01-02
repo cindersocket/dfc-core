@@ -178,7 +178,9 @@ static void take_session(DfcReaderSession* session, const DfcEmulator* emulator)
 static bool sessions_agree(const DfcReaderSession* session, const DfcEmulator* emulator) {
     DfcReaderSession card;
     take_session(&card, emulator);
-    if(session->auth_mode != card.auth_mode) return false;
+    if(session->auth_mode != card.auth_mode ||
+       session->selected_application_is_picc != card.selected_application_is_picc)
+        return false;
     if(card.auth_mode == DFC_READER_AUTH_NONE) return true;
     if(card.auth_mode == DFC_READER_AUTH_EV2) {
         return session->ev2_command_counter == card.ev2_command_counter &&
@@ -1242,6 +1244,19 @@ static bool follow_iso_reply(
             sizeof(attempt->next),
             &attempt->next_length);
         attempt->live = false;
+        // An application whose DF name is the well-known PICC name answers 9000 just like
+        // PICC itself, so the wire gives the reader no way to tell them apart.
+        if(status == DfcReaderOk && before.exchange.ins == DFC_ISO7816_INS_SELECT &&
+           before.exchange.frame[2] == DFC_ISO7816_SELECT_BY_DF_NAME &&
+           before.exchange.frame_len >= 5 + sizeof(DFC_ISO_AID) &&
+           before.exchange.frame[4] == sizeof(DFC_ISO_AID) &&
+           memcmp(before.exchange.frame + 5, DFC_ISO_AID, sizeof(DFC_ISO_AID)) == 0 &&
+           emulator->selected_application == DfcEmulatorSelectedApplicationApp) {
+            const DfcApplication* app = dfc_emulator_current_app(emulator);
+            if(app && app->iso_aid_len == sizeof(DFC_ISO_AID) &&
+               memcmp(app->iso_aid, DFC_ISO_AID, sizeof(DFC_ISO_AID)) == 0)
+                attempt->session.selected_application_is_picc = false;
+        }
         if((status != DfcReaderOk && status != DfcReaderCardError) ||
            !sessions_agree(&attempt->session, emulator))
             continue;
@@ -1346,7 +1361,8 @@ bool vector_reader_reply(
             &attempt->next_length);
         attempt->live = status == DfcReaderPending;
         pending = pending || attempt->live;
-        refused = refused || status == DfcReaderCardError;
+        if(status == DfcReaderCardError && sessions_agree(&attempt->session, emulator))
+            refused = true;
         if(status != DfcReaderOk || !sessions_agree(&attempt->session, emulator)) continue;
         accepted = true;
         if(logging_in) {
@@ -1357,7 +1373,8 @@ bool vector_reader_reply(
         if(was_secured) totals.secured++;
         size_t data_length = 0;
         const uint8_t* data = dfc_reader_result_data(&attempt->exchange, &data_length);
-        if(authenticated && !attempt->exchange.special_success && data_length &&
+        const size_t min_protected = attempt->next[0] == DFC_ISO7816_CLA_WRAPPER ? 2u : 1u;
+        if(authenticated && !attempt->exchange.special_success && length > min_protected &&
            attempt->session.auth_mode != DFC_READER_AUTH_NONE) {
             if(!refuses_altered(&before, reply, length)) {
                 *reason = "the reader accepts the card's reply with a bit changed";

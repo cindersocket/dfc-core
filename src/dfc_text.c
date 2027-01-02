@@ -759,9 +759,15 @@ static bool parse_proximity(DfcTextReader* p) {
     DfcCredential* c = credential_of(p);
     (void)c;
     DfcTextLine probe;
-    if(!dfc_text_lookup(p, "PICC Proximity Key", &probe, false)) return !p->failed;
+    const bool has_key = dfc_text_lookup(p, "PICC Proximity Key", &probe, false);
+    if(p->failed) return false;
+    if(!has_key &&
+       (p->format_version < 8 || !dfc_text_lookup(p, "PICC Proximity Option", &probe, false))) {
+        return !p->failed;
+    }
 #if DFC_ENABLE_PROXIMITY_CHECK
-    if(!dfc_text_req_hex(
+    if(has_key &&
+       !dfc_text_req_hex(
            p, "PICC Proximity Key", c->picc_proximity_key, sizeof(c->picc_proximity_key))) {
         return false;
     }
@@ -781,10 +787,18 @@ static bool parse_proximity(DfcTextReader* p) {
            &c->picc_has_proximity_bitrate)) {
         return false;
     }
-    c->picc_has_proximity_key = true;
+    c->picc_has_proximity_key = has_key;
+    if(!dfc_credential_has_proximity_parameters(c)) {
+        return dfc_text_fail(p, 0, "PICC Proximity Option: all zero without key, leave it out");
+    }
     return true;
 #else
-    return dfc_text_fail_class(p, DfcTextUnsupported, 0, "PICC Proximity Key: not in this build");
+    return dfc_text_fail_class(
+        p,
+        DfcTextUnsupported,
+        0,
+        "%s: not in this build",
+        has_key ? "PICC Proximity Key" : "PICC Proximity Option");
 #endif
 }
 
@@ -1544,9 +1558,11 @@ static DfcTextStatus write_credential(DfcTextWriter* w, const DfcCredential* c) 
     }
 #endif
 #if DFC_ENABLE_PROXIMITY_CHECK
-    if(c->picc_has_proximity_key) {
-        dfc_text_put_hex(
-            w, "PICC Proximity Key", c->picc_proximity_key, sizeof(c->picc_proximity_key));
+    if(dfc_credential_has_proximity_parameters(c)) {
+        if(c->picc_has_proximity_key) {
+            dfc_text_put_hex(
+                w, "PICC Proximity Key", c->picc_proximity_key, sizeof(c->picc_proximity_key));
+        }
         dfc_text_put_hex(w, "PICC Proximity Option", &c->picc_proximity_option, 1);
         dfc_text_put_uint(
             w,

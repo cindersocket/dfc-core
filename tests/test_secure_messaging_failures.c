@@ -1380,7 +1380,7 @@ static MunitResult test_bad_verify_random_failure_aborts_when_not_retryable(
     const uint8_t prepare[] = {DFC_CMD_PREPARE_PROXIMITY_CHECK};
     size_t response_len =
         fault_emulator_command(emulator, prepare, sizeof(prepare), response, true);
-    munit_assert_size(response_len, ==, 4);
+    munit_assert_size(response_len, ==, 5);
     uint8_t round[2 + DFC_PROXIMITY_RANDOM_LENGTH] = {
         DFC_CMD_PROXIMITY_CHECK, DFC_PROXIMITY_RANDOM_LENGTH};
     response_len = fault_emulator_command(emulator, round, sizeof(round), response, true);

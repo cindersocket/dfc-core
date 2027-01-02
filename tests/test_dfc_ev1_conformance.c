@@ -1174,9 +1174,8 @@ static MunitResult
                 command_len,
                 wrong_length ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_INTEGRITY_ERROR);
             munit_assert_memory_equal(sizeof(before), &before, &credential.files[0]);
-            // A D40 login outlives a wrong length, the others do not.
-            const bool survives = wrong_length &&
-                                  ciphers[cipher_index] == DFC_CMD_AUTHENTICATE_LEGACY;
+            // A D40 login outlives length and integrity errors; ISO and AES do not.
+            const bool survives = ciphers[cipher_index] == DFC_CMD_AUTHENTICATE_LEGACY;
             munit_assert_int(
                 dfc_emulator_native_authentication_active(session->emulator), ==, survives);
             dfc_virtual_picc_session_free(session);

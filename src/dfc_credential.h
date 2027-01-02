@@ -698,6 +698,13 @@ bool dfc_credential_set_card_key(
     uint8_t version);
 #endif
 #if DFC_ENABLE_PROXIMITY_CHECK
+// True when the credential carries a proximity key or explicit proximity timing/bitrate settings.
+static inline bool dfc_credential_has_proximity_parameters(const DfcCredential* credential) {
+    return credential &&
+           (credential->picc_has_proximity_key || credential->picc_proximity_option != 0 ||
+            credential->picc_proximity_published_response_time != 0 ||
+            credential->picc_has_proximity_bitrate);
+}
 // What a genuine card of the generation publishes about its response time.
 void dfc_credential_default_proximity(DfcCredential* credential);
 #endif

@@ -39,7 +39,7 @@ not know is reported as unsupported, together with its value.
 
 ## DESFire cards
 
-Five things differ from version 7:
+Changes from version 7:
 
 - `Card Production Data` holds the seven octets that end the answer to GetVersion: the
   batch, and the week and year of production. In text it is the last of the `Card` lines.
@@ -48,6 +48,11 @@ Five things differ from version 7:
   and one of key version. In text it follows `PICC Format Disabled`. In binary it is
   field `91` of component `A2`. The factory default, all zero, is
   never written, and a file that spells it out is malformed.
+- `PICC Proximity Key` (`80` inside component `AC`) may be omitted when an EV2 or EV3 card
+  carries explicit proximity timing or bitrate parameters without a static card proximity
+  key, as with session-key proximity checks or non-default reader bitrates. The container
+  still holds `Option` (`81`), `Published Response Time` (`82`), and optional `Bitrate`
+  (`83`). Without a key, an all-zero container with no bitrate is malformed.
 - `PICC Card Key State` says which of the card-level keys besides the master key are
   set: 24 octets, namely one with a bit for each of the keys 10, 11, 12, 20, 21, 22
   and 23 from the lowest bit up, one version for each, and the virtual card

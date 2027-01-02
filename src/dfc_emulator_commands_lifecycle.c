@@ -96,6 +96,11 @@ void dfc_emulator_command_select_application(
     size_t apdu_len,
     DfcByteBuf* tx_buffer,
     Dfc* dfc) {
+    if(apdu_len != 4 &&
+       (apdu_len != 7 || emulator->credential->card.generation == DfcGenerationEv1)) {
+        reject_application_selection(emulator, tx_buffer, DFC_STATUS_LENGTH_ERROR);
+        return;
+    }
     const uint8_t* req_aid = apdu + 1;
     DfcApplication* app =
         dfc_credential_find_application_desfire_order(emulator->credential, req_aid);
@@ -1008,10 +1013,11 @@ static void apply_change_file_settings(
         }
     }
 #endif
-    // Settings anyone may change are plain in an EV2 session too. Enciphered ones the card
-    // takes for bad settings (hardware_physical_ev3_8k_pcsc_sdm_encrypted.vec).
+    // Settings anyone may change are plain in an EV2 session too. Enciphered ones whose
+    // first byte sets non-comm-mode bits the card takes for bad settings
+    // (hardware_physical_ev3_8k_pcsc_sdm_encrypted.vec).
     if(body_len != expected_len && dfc_emulator_file_access_is_free(file, DfcFileAccessChange) &&
-       ev2_session_open(emulator)) {
+       ev2_session_open(emulator) && (body[0] & (uint8_t)~DFC_COMM_MODE_MASK) != 0) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
         return;
     }
@@ -1278,7 +1284,10 @@ void dfc_emulator_command_change_file_settings(
         if(clear_len == SIZE_MAX ||
            (protection == DFC_COMM_ENCIPHERED && clear_len != announced)) {
             dfc_secure_wipe(emulator->pending_chain, scratch_len);
-            dfc_emulator_reset_session(emulator);
+            if(emulator->auth_cipher != DFC_CMD_AUTHENTICATE_LEGACY)
+                dfc_emulator_reset_session(emulator);
+            else
+                dfc_emulator_abort_transaction(emulator);
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
             return;
         }

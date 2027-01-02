@@ -979,6 +979,151 @@ static MunitResult test_ev1_options(const MunitParameter params[], void* user_da
     return MUNIT_OK;
 }
 
+#if DFC_ENABLE_PROXIMITY_CHECK
+static MunitResult test_default_proximity_preserves_configured_fields(
+    const MunitParameter params[],
+    void* user_data) {
+    (void)params;
+    (void)user_data;
+
+    // NULL guard must be safe.
+    dfc_credential_default_proximity(NULL);
+
+    // Unset fields receive EV2/EV3 defaults (option 0x01, time 0x0320, bitrate 0x00).
+    DfcCredential cred;
+    dfc_credential_clear(&cred);
+    dfc_credential_default_proximity(&cred);
+    munit_assert_uint8(cred.picc_proximity_option, ==, 0x01);
+    munit_assert_uint16(cred.picc_proximity_published_response_time, ==, 0x0320);
+    munit_assert_true(cred.picc_has_proximity_bitrate);
+    munit_assert_uint8(cred.picc_proximity_bitrate, ==, 0x00);
+
+    // Preconfigured published time and non-zero bitrate (e.g. 0x0A) are preserved.
+    dfc_credential_clear(&cred);
+    cred.picc_proximity_option = 0x01;
+    cred.picc_proximity_published_response_time = 0x0123;
+    cred.picc_has_proximity_bitrate = true;
+    cred.picc_proximity_bitrate = 0x0A;
+    dfc_credential_default_proximity(&cred);
+    munit_assert_uint8(cred.picc_proximity_option, ==, 0x01);
+    munit_assert_uint16(cred.picc_proximity_published_response_time, ==, 0x0123);
+    munit_assert_true(cred.picc_has_proximity_bitrate);
+    munit_assert_uint8(cred.picc_proximity_bitrate, ==, 0x0A);
+
+    // When published time is explicitly set with option bit 0 clear, no bitrate is forced.
+    dfc_credential_clear(&cred);
+    cred.picc_proximity_option = 0x00;
+    cred.picc_proximity_published_response_time = 0x0320;
+    cred.picc_has_proximity_bitrate = false;
+    dfc_credential_default_proximity(&cred);
+    munit_assert_uint8(cred.picc_proximity_option, ==, 0x00);
+    munit_assert_uint16(cred.picc_proximity_published_response_time, ==, 0x0320);
+    munit_assert_false(cred.picc_has_proximity_bitrate);
+    return MUNIT_OK;
+}
+
+static MunitResult
+    test_keyless_proximity_parameters_round_trip(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+
+    static DfcCredential credential, decoded, reparsed;
+    static uint8_t der[DFC_DER_MAX_SIZE];
+    static uint8_t der_from_text[DFC_DER_MAX_SIZE];
+    static char text[DFC_TEXT_MAX_SIZE];
+    size_t der_len = 0, der_from_text_len = 0, text_len = 0;
+    DfcTextError detail = {0};
+
+    dfc_credential_clear(&credential);
+    credential.uid_len = DFC_DESFIRE_UID_LEN;
+    memcpy(credential.uid, "\x04\x3A\x1F\x32\xA0\x22\x90", credential.uid_len);
+    credential.card.generation = DfcGenerationEv3;
+    credential.card.storage = 8192;
+    credential.picc_has_proximity_key = false;
+    credential.picc_proximity_option = 0x01;
+    credential.picc_proximity_published_response_time = 0x0320;
+    credential.picc_has_proximity_bitrate = true;
+    credential.picc_proximity_bitrate = 0x0A;
+
+    // DER and text round-trip without a static proximity key.
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    munit_assert_null(strstr(text, "PICC Proximity Key:"));
+    munit_assert_not_null(strstr(text, "PICC Proximity Option: 01\n"));
+    munit_assert_not_null(strstr(text, "PICC Proximity Published Response Time: 800\n"));
+    munit_assert_not_null(strstr(text, "PICC Proximity Bitrate: 0A\n"));
+
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+    munit_assert_false(decoded.picc_has_proximity_key);
+    munit_assert_uint8(decoded.picc_proximity_option, ==, 0x01);
+    munit_assert_uint16(decoded.picc_proximity_published_response_time, ==, 0x0320);
+    munit_assert_true(decoded.picc_has_proximity_bitrate);
+    munit_assert_uint8(decoded.picc_proximity_bitrate, ==, 0x0A);
+
+    munit_assert_int(dfc_text_parse(&reparsed, text, text_len, &detail), ==, DfcTextOk);
+    munit_assert_false(reparsed.picc_has_proximity_key);
+    munit_assert_uint8(reparsed.picc_proximity_option, ==, 0x01);
+    munit_assert_uint16(reparsed.picc_proximity_published_response_time, ==, 0x0320);
+    munit_assert_true(reparsed.picc_has_proximity_bitrate);
+    munit_assert_uint8(reparsed.picc_proximity_bitrate, ==, 0x0A);
+    munit_assert_int(
+        dfc_der_encode(&reparsed, der_from_text, sizeof(der_from_text), &der_from_text_len),
+        ==,
+        DfcDerOk);
+    munit_assert_size(der_from_text_len, ==, der_len);
+    munit_assert_memory_equal(der_len, der, der_from_text);
+
+    // Version 7 rejects keyless proximity parameters in both DER and text.
+    static const uint8_t version[] = {0x80, 0x01, DFC_FORMAT_VERSION};
+    const size_t version_at = find_bytes(der, der_len, version, sizeof(version));
+    munit_assert_size(version_at, <, der_len);
+    der[version_at + 2] = 7;
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+    der[version_at + 2] = DFC_FORMAT_VERSION;
+
+    char* ver_line = strstr(text, "Version: 8\n");
+    munit_assert_not_null(ver_line);
+    ver_line[9] = '7';
+    munit_assert_int(dfc_text_parse(&reparsed, text, text_len, &detail), ==, DfcTextMalformed);
+    ver_line[9] = '8';
+
+    // All-zero keyless proximity container without bitrate is rejected in both DER and text.
+    credential.picc_proximity_option = 0x01;
+    credential.picc_proximity_published_response_time = 0x0000;
+    credential.picc_has_proximity_bitrate = false;
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    static const uint8_t opt_one[] = {0x81, 0x01, 0x01, 0x82, 0x01, 0x00};
+    const size_t opt_at = find_bytes(der, der_len, opt_one, sizeof(opt_one));
+    munit_assert_size(opt_at, <, der_len);
+    der[opt_at + 2] = 0x00;
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    char* opt_line = strstr(text, "PICC Proximity Option: 01\n");
+    munit_assert_not_null(opt_line);
+    opt_line[24] = '0';
+    munit_assert_int(dfc_text_parse(&reparsed, text, text_len, &detail), ==, DfcTextMalformed);
+
+    // Keyed container with zero option/time and no bitrate remains valid.
+    credential.picc_has_proximity_key = true;
+    credential.picc_proximity_option = 0x00;
+    credential.picc_proximity_published_response_time = 0x0000;
+    credential.picc_has_proximity_bitrate = false;
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+    munit_assert_true(decoded.picc_has_proximity_key);
+
+    // EV1 rejects keyless proximity parameters while EV2 accepts them.
+    credential.picc_has_proximity_key = false;
+    credential.picc_proximity_option = 0x01;
+    credential.card.generation = DfcGenerationEv2;
+    munit_assert_int(dfc_credential_validate_model(&credential), ==, DfcModelOk);
+    credential.card.generation = DfcGenerationEv1;
+    munit_assert_int(dfc_credential_validate_model(&credential), ==, DfcModelMalformed);
+    return MUNIT_OK;
+}
+#endif
+
 static MunitTest tests[] = {
     {"/disabled-round-trips", test_disabled_round_trips, NULL, NULL, 0, NULL},
     {"/authenticated-disable", test_authenticated_disable, NULL, NULL, 0, NULL},
@@ -1061,6 +1206,20 @@ static MunitTest tests[] = {
     {"/proximity-mandatory-round-trip", test_proximity_mandatory_round_trip, NULL, NULL, 0, NULL},
 #endif
     {"/ev1-options", test_ev1_options, NULL, NULL, 0, NULL},
+#if DFC_ENABLE_PROXIMITY_CHECK
+    {"/default-proximity-preserves-configured-fields",
+     test_default_proximity_preserves_configured_fields,
+     NULL,
+     NULL,
+     0,
+     NULL},
+    {"/keyless-proximity-parameters-round-trip",
+     test_keyless_proximity_parameters_round_trip,
+     NULL,
+     NULL,
+     0,
+     NULL},
+#endif
     {"/corrupt-full-command-is-atomic", test_corrupt_full_command_is_atomic, NULL, NULL, 0, NULL},
     {NULL, NULL, NULL, NULL, 0, NULL},
 };

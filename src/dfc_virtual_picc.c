@@ -754,13 +754,14 @@ enum {
     DfcVirtualCardExternalAuthenticateDataOffset = 5,
 };
 
-// A new selection ends the session and a proximity check that was passed.
+// A new selection ends the session and resets proximity state.
 static DFC_COLD_TEXT void forget_selection(DfcEmulator* emulator) {
     dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationPicc, 0);
     emulator->virtual_card_selected = false;
     emulator->virtual_card_hidden = false;
 #if DFC_ENABLE_PROXIMITY_CHECK
     emulator->proximity_verified = false;
+    emulator->proximity_failed = false;
 #endif
 }
 
@@ -1684,9 +1685,14 @@ static void end_login_after_failed_iso_file_command(
 
 static DFC_COLD_TEXT DfcVirtualPiccStatus
     select_iso_master_file(DfcVirtualPiccSession* session, const PiccOut* out) {
-    dfc_emulator_select_application(session->emulator, DfcEmulatorSelectedApplicationPicc, 0);
 #if DFC_ENABLE_VIRTUAL_CARD
     forget_selection(session->emulator);
+#else
+    dfc_emulator_select_application(session->emulator, DfcEmulatorSelectedApplicationPicc, 0);
+#if DFC_ENABLE_PROXIMITY_CHECK
+    session->emulator->proximity_verified = false;
+    session->emulator->proximity_failed = false;
+#endif
 #endif
     session->iso_file_selected = false;
     session->iso_master_file_selected = true;
@@ -1758,6 +1764,15 @@ static DFC_NOINLINE DFC_COLD_TEXT DfcVirtualPiccStatus handle_iso_select(
           dfc_emulator_command_is_authenticated_as_master(session->emulator)));
 
     if(p1 == DFC_ISO7816_SELECT_BY_DF_NAME) {
+#if DFC_ENABLE_VIRTUAL_CARD
+        // Under mandatory VC authentication on EV3, a Case 4 SELECT by DF name
+        // (P2=00 with Le) that did not match the VC IID returns a decoy VC FCI
+        // and hides the card before application DF names are searched.
+        if(session->credential->card.generation == DfcGenerationEv3 &&
+           session->credential->virtual_card_authentication_mandatory && command[3] == 0 &&
+           body_len > lc)
+            return answer_as_unknown_virtual_card(session, out);
+#endif
         for(size_t i = 0; applications_visible && i < session->credential->num_apps; i++) {
             DfcApplication* app = &session->credential->apps[i];
             if(app->iso_aid_len > 0 && lc == app->iso_aid_len &&
@@ -1814,9 +1829,10 @@ static DFC_NOINLINE DFC_COLD_TEXT DfcVirtualPiccStatus handle_iso_select(
 
     if(!ev1 && p1 == DFC_ISO7816_SELECT_BY_DF_NAME) {
 #if DFC_ENABLE_VIRTUAL_CARD
-        // An EV3 does so only while it waits to be selected
-        // (hardware_physical_ev3_8k_pm3_both_fixed_selection.vec).
+        // An EV3 with mandatory VC auth answers unknown DF-name selections with a decoy
+        // FCI and hides the card even after selection (hardware_physical_ev3_8k_pcsc_vc_negative_and_interrupted_pc.vec).
         if((session->credential->card.generation == DfcGenerationEv2 ||
+            session->credential->virtual_card_authentication_mandatory ||
             dfc_emulator_waits_for_selection(session->emulator)) &&
            command[3] == 0 && body_len > lc)
             return answer_as_unknown_virtual_card(session, out);
@@ -2724,6 +2740,9 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
     }
 #endif
     if(command_len >= 4 && command[0] == DFC_ISO7816_CLA_STANDARD) {
+#if DFC_ENABLE_PROXIMITY_CHECK
+        bool proximity_was_active = session->emulator->proximity_active;
+#endif
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
         // An EV2 session does not outlive an ISO command, whatever that answers
         // (hardware_physical_ev3_8k_ev2_session_errors.vec).
@@ -2746,7 +2765,7 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
         if(command[1] == DFC_ISO7816_INS_EXTERNAL_AUTHENTICATE &&
            (session->emulator->virtual_card_authentication_expected ||
             session->emulator->virtual_card_hidden ||
-            session->credential->virtual_card_authentication_mandatory))
+            dfc_emulator_waits_for_selection(session->emulator)))
             return handle_virtual_card_external_authenticate(session, command, command_len, &out);
 #endif
         if(response_capacity < DFC_ISO7816_STATUS_WORD_LENGTH)
@@ -2755,16 +2774,52 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
             return write_iso_conditions_not_satisfied(&out);
         }
 #if DFC_ENABLE_VIRTUAL_CARD || DFC_ENABLE_PROXIMITY_CHECK
-        // Not selecting is answered elsewhere. This is for the proximity check
-        // (hardware_physical_ev3_8k_pm3_format_enabled_iso_ordinary.vec), which an EV2 does
-        // not ask for here (hardware_physical_ev2_4k_proximity_mandatory.vec).
+        // Not selecting is answered elsewhere. On EV3, ISO commands other than a
+        // Virtual Card / PICC DF selection (00 A4 04 00 ...) are rejected with 6985
+        // while a proximity check is active, failed, or mandatory.
         bool waits_for_selection = false;
+        bool vc_configured = false;
 #if DFC_ENABLE_VIRTUAL_CARD
         waits_for_selection = dfc_emulator_waits_for_selection(session->emulator);
+        vc_configured = session->credential->virtual_card_configured;
 #endif
-        if(session->credential->card.generation == DfcGenerationEv3 &&
-           dfc_emulator_waits_for_reader(session->emulator) && !waits_for_selection)
+        bool selects_picc_vc_df =
+            command[1] == DFC_ISO7816_INS_SELECT && command[2] == DFC_ISO7816_SELECT_BY_DF_NAME &&
+            command[3] == 0x00 &&
+            (vc_configured ||
+             (command_len >= 5 + sizeof(DFC_ISO_AID) && command[4] == sizeof(DFC_ISO_AID) &&
+              memcmp(command + 5, DFC_ISO_AID, sizeof(DFC_ISO_AID)) == 0));
+        bool proximity_blocks = dfc_emulator_waits_for_reader(session->emulator);
+#if DFC_ENABLE_PROXIMITY_CHECK
+        proximity_blocks = proximity_blocks || session->emulator->proximity_active ||
+                           proximity_was_active;
+#endif
+        if(session->credential->card.generation == DfcGenerationEv3 && proximity_blocks &&
+           !waits_for_selection && !selects_picc_vc_df) {
+            if(session->emulator->auth_cipher == DFC_CMD_AUTHENTICATE_LEGACY) {
+                dfc_emulator_abort_transaction(session->emulator);
+#if DFC_ENABLE_PROXIMITY_CHECK
+                if(session->emulator->proximity_active) {
+                    session->emulator->proximity_active = false;
+                    session->emulator->proximity_offset = 0;
+                    session->emulator->proximity_published_len = 0;
+                    session->emulator->proximity_transcript_len = 0;
+                    dfc_secure_wipe(
+                        session->emulator->proximity_random,
+                        sizeof(session->emulator->proximity_random));
+                    dfc_secure_wipe(
+                        session->emulator->proximity_published,
+                        sizeof(session->emulator->proximity_published));
+                    dfc_secure_wipe(
+                        session->emulator->proximity_transcript,
+                        sizeof(session->emulator->proximity_transcript));
+                }
+#endif
+            } else {
+                dfc_emulator_reset_session(session->emulator);
+            }
             return write_iso_conditions_not_satisfied(&out);
+        }
 #endif
         if(command[1] == DFC_ISO7816_INS_SELECT) {
             return handle_iso_select(session, command, command_len, &out);
@@ -2849,6 +2904,15 @@ static DfcVirtualPiccStatus virtual_picc_iso_dep_exchange(
             return write_sw(&out, PICC_SW(0x91, DFC_STATUS_LENGTH_ERROR));
         }
         if(command[2] != 0 || command[3] != 0) {
+#if DFC_ENABLE_PROXIMITY_CHECK
+            if(session->emulator->proximity_active &&
+               command[1] != DFC_CMD_PREPARE_PROXIMITY_CHECK &&
+               command[1] != DFC_CMD_PROXIMITY_CHECK &&
+               command[1] != DFC_CMD_VERIFY_PROXIMITY_CHECK) {
+                dfc_emulator_reset_session(session->emulator);
+                return write_sw(&out, PICC_SW(0x91, DFC_STATUS_UNEXPECTED_COMMAND));
+            }
+#endif
             if(dfc_emulator_abort_pending_native_work(session->emulator))
                 dfc_emulator_reset_session(session->emulator);
             return write_sw(

@@ -659,11 +659,26 @@ static void handle_change_key_ev2_standard(
     uint8_t encoded_key_no = apdu[1];
     uint8_t key_no = encoded_key_no & 0x3F;
     uint8_t* card_key = change_key_card_key(emulator, key_no);
+    if(emulator->selected_application == DfcEmulatorSelectedApplicationPicc) {
+        if(encoded_key_no == 0xC0u || (key_no != 0 && (encoded_key_no & 0x40u) != 0)) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+            return;
+        }
+        if(key_no != 0 && ((encoded_key_no & 0x80u) != 0 || !card_key)) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+            return;
+        }
+    }
     if(!card_key && key_no >= emulator_num_keys(emulator)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_NO_SUCH_KEY);
         return;
     }
     if(card_key && !can_change_card_key(emulator, key_no)) {
+        dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+        return;
+    }
+    if(!card_key && emulator->selected_application == DfcEmulatorSelectedApplicationPicc &&
+       emulator->ev2_authenticated_key_no != 0) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
         return;
     }
@@ -849,6 +864,17 @@ void dfc_emulator_command_change_key(
     bool names_card_key = false;
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     names_card_key = emulator->ev2_session_active && change_key_card_key(emulator, key_no);
+    if(emulator->ev2_session_active &&
+       emulator->selected_application == DfcEmulatorSelectedApplicationPicc) {
+        if(apdu[1] == 0xC0u || (key_no != 0 && (apdu[1] & 0x40u) != 0)) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PARAMETER_ERROR);
+            return;
+        }
+        if(key_no != 0 && ((apdu[1] & 0x80u) != 0 || !names_card_key)) {
+            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_PERMISSION_DENIED);
+            return;
+        }
+    }
 #endif
     if((emulator->selected_application == DfcEmulatorSelectedApplicationApp && !target_app) ||
        (!names_card_key && key_no >= target_key_count)) {
@@ -942,7 +968,10 @@ void dfc_emulator_command_change_key_settings(
             &scratch_len);
         if(clear_len == SIZE_MAX) {
             dfc_secure_wipe(emulator->pending_chain, scratch_len);
-            dfc_emulator_reset_session(emulator);
+            if(emulator->auth_cipher != DFC_CMD_AUTHENTICATE_LEGACY)
+                dfc_emulator_reset_session(emulator);
+            else
+                dfc_emulator_abort_transaction(emulator);
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
             return;
         }
@@ -1437,7 +1466,8 @@ static void set_default_key(
         emulator, buffer, buffer_len, DFC_DEFAULT_KEY_LENGTH, clear, sizeof(clear), &data);
     uint8_t status = DFC_STATUS_OK;
     if(clear_len == SIZE_MAX) {
-        dfc_emulator_reset_session(emulator);
+        if(emulator->auth_cipher != DFC_CMD_AUTHENTICATE_LEGACY)
+            dfc_emulator_reset_session(emulator);
         status = DFC_STATUS_INTEGRITY_ERROR;
     } else if(clear_len != DFC_DEFAULT_KEY_LENGTH) {
         status = DFC_STATUS_LENGTH_ERROR;
@@ -1524,7 +1554,10 @@ void dfc_emulator_command_set_configuration(
             DFC_SM_MAX_CIPHER_BLOCK_SIZE,
             &configuration_data);
         if(clear_len == SIZE_MAX) {
-            dfc_emulator_reset_session(emulator);
+            if(emulator->auth_cipher != DFC_CMD_AUTHENTICATE_LEGACY)
+                dfc_emulator_reset_session(emulator);
+            else
+                dfc_emulator_abort_transaction(emulator);
             status = DFC_STATUS_INTEGRITY_ERROR;
             goto cleanup;
         }
@@ -1619,7 +1652,10 @@ void dfc_emulator_command_set_configuration(
         size_t clear_len = open_configuration(
             emulator, buffer, buffer_len, SIZE_MAX, clear, sizeof(clear), &ats_data);
         if(clear_len == SIZE_MAX) {
-            dfc_emulator_reset_session(emulator);
+            if(emulator->auth_cipher != DFC_CMD_AUTHENTICATE_LEGACY)
+                dfc_emulator_reset_session(emulator);
+            else
+                dfc_emulator_abort_transaction(emulator);
             status = DFC_STATUS_INTEGRITY_ERROR;
             goto cleanup;
         }
@@ -1657,7 +1693,10 @@ void dfc_emulator_command_set_configuration(
             &sm_data,
             &scratch_len);
         if(clear_len == SIZE_MAX) {
-            dfc_emulator_reset_session(emulator);
+            if(emulator->auth_cipher != DFC_CMD_AUTHENTICATE_LEGACY)
+                dfc_emulator_reset_session(emulator);
+            else
+                dfc_emulator_abort_transaction(emulator);
             status = DFC_STATUS_INTEGRITY_ERROR;
             goto cleanup;
         }
@@ -1719,7 +1758,8 @@ void dfc_emulator_command_set_configuration(
             &data,
             &scratch_len);
         if(clear_len == SIZE_MAX) {
-            dfc_emulator_reset_session(emulator);
+            if(emulator->auth_cipher != DFC_CMD_AUTHENTICATE_LEGACY)
+                dfc_emulator_reset_session(emulator);
             status = DFC_STATUS_INTEGRITY_ERROR;
             goto cleanup;
         }
@@ -1728,7 +1768,8 @@ void dfc_emulator_command_set_configuration(
             goto cleanup;
         if(clear_len > 2) {
             const bool ev2_session = emulator->ev2_session_active;
-            dfc_emulator_reset_session(emulator);
+            if(emulator->auth_cipher != DFC_CMD_AUTHENTICATE_LEGACY)
+                dfc_emulator_reset_session(emulator);
             status = ev2_session ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_INTEGRITY_ERROR;
             goto cleanup;
         }

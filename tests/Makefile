@@ -488,7 +488,7 @@ DFC_PROFILE_VECTORS := $(filter-out $(DFC_EV2_PHYSICAL_VECTORS) $(DFC_FEATURE_GA
 
 # What the client side (dfc_vector_reader.c) must at least have followed in the vectors:
 # commands, those in a session, logins, SDM messages, transaction MACs, altered replies refused.
-READER_MINIMUM := 110000,30500,19900,100,102,7300
+READER_MINIMUM := 111500,31000,20200,100,102,13800
 # The state of used cards, and the lines where our card is known to answer otherwise.
 REPLAY_NOTES := vectors/desfire/replay-notes.txt
 vectors: $(CONFORMANCE_FULL_CAPACITY_RUNNER) $(CONFORMANCE_RUNNER)

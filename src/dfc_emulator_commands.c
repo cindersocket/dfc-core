@@ -1754,6 +1754,7 @@ DfcEv2RxChainResult dfc_emulator_ev2_reassemble_command_chain(
         return DfcEv2RxChainError;
     }
     if(expected > DFC_EMULATOR_CHAIN_BUFFER_SIZE) {
+        dfc_emulator_reset_session(emulator);
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
         return DfcEv2RxChainError;
     }
@@ -1981,14 +1982,8 @@ bool dfc_emulator_waits_for_reader(const DfcEmulator* emulator) {
 #if DFC_ENABLE_VIRTUAL_CARD
     waits = dfc_emulator_waits_for_selection(emulator);
 #if DFC_ENABLE_PROXIMITY_CHECK
-    // On the measured EV3, select key 22 without proximity key 21 does not
-    // activate mandatory PC, even after configuring the virtual card.
-    bool select_key_without_proximity_key = false;
-#if DFC_ENABLE_EV2_SECURE_MESSAGING
-    select_key_without_proximity_key = (emulator->credential->picc_card_keys_set & 0x30u) == 0x20u;
-#endif
     waits = waits || (emulator->credential->virtual_card_proximity_mandatory &&
-                      !select_key_without_proximity_key && !emulator->proximity_verified);
+                      !emulator->proximity_verified);
 #endif
 #endif
 #if DFC_ENABLE_PROXIMITY_CHECK
@@ -2004,14 +1999,9 @@ bool dfc_emulator_reject_while_locked(
     DfcByteBuf* tx_buffer) {
     bool waits = dfc_emulator_waits_for_reader(emulator);
 #if DFC_ENABLE_PROXIMITY_CHECK
-    // A proximity check once rounds have begun, or once started in an EV2 session,
-    // is finished before anything else (hardware_physical_ev3_8k_pcsc_rid_optional.vec).
-    bool proximity_waits = emulator->proximity_active && emulator->proximity_offset > 0;
-#if DFC_ENABLE_EV2_SECURE_MESSAGING
-    proximity_waits = proximity_waits ||
-                      (emulator->proximity_active && emulator->ev2_session_active);
-#endif
-    if(proximity_waits) waits = true;
+    // Once PrepareProximityCheck starts a proximity check, non-PC commands are rejected
+    // with 0x0B and abort the exchange (hardware_physical_ev3_8k_pcsc_proximity_session_edge_cases.vec).
+    if(emulator->proximity_active) waits = true;
 #endif
     if(!waits) return false;
 #if DFC_ENABLE_PROXIMITY_CHECK
@@ -2023,7 +2013,20 @@ bool dfc_emulator_reject_while_locked(
 #if DFC_ENABLE_VIRTUAL_CARD
     emulator->virtual_card_authentication_expected = false;
 #endif
-    dfc_emulator_reset_session(emulator);
+    if(emulator->auth_cipher == DFC_CMD_AUTHENTICATE_LEGACY) {
+        dfc_emulator_abort_transaction(emulator);
+#if DFC_ENABLE_PROXIMITY_CHECK
+        emulator->proximity_active = false;
+        emulator->proximity_offset = 0;
+        emulator->proximity_published_len = 0;
+        emulator->proximity_transcript_len = 0;
+        dfc_secure_wipe(emulator->proximity_random, sizeof(emulator->proximity_random));
+        dfc_secure_wipe(emulator->proximity_published, sizeof(emulator->proximity_published));
+        dfc_secure_wipe(emulator->proximity_transcript, sizeof(emulator->proximity_transcript));
+#endif
+    } else {
+        dfc_emulator_reset_session(emulator);
+    }
     dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_UNEXPECTED_COMMAND);
     return true;
 }
@@ -2237,6 +2240,9 @@ static bool dispatch_native_command(
 
     const uint8_t status = command_status(emulator, cmd, buffer_len - 1);
     if(status != DFC_STATUS_OK) {
+        if(cmd == DFC_CMD_SELECT_APPLICATION && status == DFC_STATUS_LENGTH_ERROR) {
+            dfc_emulator_select_application(emulator, DfcEmulatorSelectedApplicationPicc, 0);
+        }
         dfc_bytebuf_append_byte(tx_buffer, status);
         return true;
     }

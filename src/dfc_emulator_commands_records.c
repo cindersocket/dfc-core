@@ -70,7 +70,8 @@ void dfc_emulator_command_write_record(
         &scratch_len);
     if(clear_len == SIZE_MAX) {
         dfc_secure_wipe(emulator->pending_chain, scratch_len);
-        dfc_emulator_reset_session(emulator);
+        if(emulator->auth_cipher != DFC_CMD_AUTHENTICATE_LEGACY)
+            dfc_emulator_reset_session(emulator);
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
         return;
     }
@@ -207,7 +208,8 @@ void dfc_emulator_command_update_record(
         &scratch_len);
     if(clear_len == SIZE_MAX) {
         dfc_secure_wipe(emulator->pending_chain, scratch_len);
-        dfc_emulator_reset_session(emulator);
+        if(emulator->auth_cipher != DFC_CMD_AUTHENTICATE_LEGACY)
+            dfc_emulator_reset_session(emulator);
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
         return;
     }

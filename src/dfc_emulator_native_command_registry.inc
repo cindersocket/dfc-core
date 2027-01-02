@@ -51,7 +51,25 @@ DFC_NATIVE_COMMAND(DFC_CMD_GET_VERSION)
         dfc_emulator_command_get_version(emulator, tx_buffer);
         return true;
 DFC_NATIVE_COMMAND(DFC_CMD_GET_CARD_UID)
-        if(buffer_len != 1) {
+        if(emulator->credential->card.generation == DfcGenerationEv3 && buffer_len == 2) {
+            if(!dfc_emulator_command_secure_session_open(emulator)) {
+                dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_AUTHENTICATION_ERR);
+                return true;
+            }
+            if(buffer[1] != 0x00) {
+                bool retires_session = dfc_emulator_native_authentication_active(emulator) &&
+                                       emulator->secure_messaging->cipher !=
+                                           DFC_CMD_AUTHENTICATE_LEGACY;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+                retires_session = retires_session || emulator->ev2_session_active;
+#endif
+                if(retires_session) dfc_emulator_reset_session(emulator);
+                dfc_bytebuf_append_byte(
+                    tx_buffer,
+                    buffer[1] == 0x01 ? DFC_STATUS_PERMISSION_DENIED : DFC_STATUS_PARAMETER_ERROR);
+                return true;
+            }
+        } else if(buffer_len != 1) {
             // EV1 and EV2 terminal errors retire their chained state before
             // the plain error is emitted. Legacy sessions keep their old rule.
             bool retires_session = dfc_emulator_native_authentication_active(emulator) &&
@@ -67,11 +85,6 @@ DFC_NATIVE_COMMAND(DFC_CMD_GET_CARD_UID)
         handle_get_card_uid(emulator, tx_buffer);
         return true;
 DFC_NATIVE_COMMAND(DFC_CMD_SELECT_APPLICATION)
-        if(buffer_len != 4 && buffer_len != 7) {
-            dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_LENGTH_ERROR);
-            return true;
-        }
-
         dfc_emulator_command_select_application(emulator, buffer, buffer_len, tx_buffer, dfc);
         return true;
 DFC_NATIVE_COMMAND(DFC_CMD_GET_KEY_SETTINGS)

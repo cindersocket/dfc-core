@@ -1742,6 +1742,10 @@ replay:
         if(line_is_cut(st.line_no)) continue;
         for(size_t i = 0; i < g_noted_random_count; i++) {
             if(g_noted_randoms[i].line != st.line_no) continue;
+            if(dfc_host_random_remaining() > 0) {
+                dfc_host_clear_random_buffer();
+                plan_printf("step random-clear\n");
+            }
             dfc_host_set_random_buffer(g_noted_randoms[i].octets, g_noted_randoms[i].length);
             plan_printf("step random-inject ");
             plan_hex(g_noted_randoms[i].octets, NULL, g_noted_randoms[i].length);

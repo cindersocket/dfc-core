@@ -503,12 +503,34 @@ void dfc_emulator_clear_active_authentication(DfcEmulator* emulator) {
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     clear_ev2_authentication(emulator, false);
 #endif
+#if DFC_ENABLE_PROXIMITY_CHECK
+    if(emulator->proximity_active) {
+        emulator->proximity_active = false;
+        emulator->proximity_offset = 0;
+        emulator->proximity_published_len = 0;
+        emulator->proximity_transcript_len = 0;
+        dfc_secure_wipe(emulator->proximity_random, sizeof(emulator->proximity_random));
+        dfc_secure_wipe(emulator->proximity_published, sizeof(emulator->proximity_published));
+        dfc_secure_wipe(emulator->proximity_transcript, sizeof(emulator->proximity_transcript));
+    }
+#endif
 }
 
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
 void dfc_emulator_retire_ev2_non_first_authentication(DfcEmulator* emulator) {
     clear_native_authentication(emulator);
     clear_ev2_authentication(emulator, true);
+#if DFC_ENABLE_PROXIMITY_CHECK
+    if(emulator->proximity_active) {
+        emulator->proximity_active = false;
+        emulator->proximity_offset = 0;
+        emulator->proximity_published_len = 0;
+        emulator->proximity_transcript_len = 0;
+        dfc_secure_wipe(emulator->proximity_random, sizeof(emulator->proximity_random));
+        dfc_secure_wipe(emulator->proximity_published, sizeof(emulator->proximity_published));
+        dfc_secure_wipe(emulator->proximity_transcript, sizeof(emulator->proximity_transcript));
+    }
+#endif
 }
 #endif
 

@@ -1690,6 +1690,13 @@ static MunitResult
         (void)dfc_virtual_picc_iso_dep_exchange(
             fixture.session, select, select_len, response, sizeof(response), &response_len);
         munit_assert_false(fixture.session->emulator->transaction_timer_started);
+        // A malformed SelectApplication (917E) resets selection to PICC; re-arm
+        // implicit selection before verifying that a non-select native command starts it.
+        munit_assert_int(
+            fixture.session->emulator->selected_application,
+            ==,
+            DfcEmulatorSelectedApplicationPicc);
+        arm_implicit_timer(&fixture);
         munit_assert_int(
             dfc_virtual_picc_iso_dep_exchange(
                 fixture.session,
