@@ -1074,11 +1074,12 @@ static DFC_NOINLINE DFC_COLD_TEXT void handle_create_delegated_application_conti
     const uint8_t* buffer,
     size_t buffer_len,
     DfcByteBuf* tx_buffer) {
-    uint8_t chained_data
+    uint8_t scratch
         [DFC_DELEGATED_CREATE_MAX_HEADER_LENGTH - 1 + DFC_DELEGATED_ENCRYPTED_KEY_LENGTH +
          DFC_DELEGATED_MAC_LENGTH] = {0};
-    uint8_t dam_input[DFC_DELEGATED_CREATE_MAX_HEADER_LENGTH + DFC_DELEGATED_ENCRYPTED_KEY_LENGTH] =
-        {0};
+    _Static_assert(
+        sizeof(scratch) >= 1 + 3 + DFC_DELEGATED_CREATE_MAX_HEADER_LENGTH,
+        "delegated create scratch must fit its nested command");
     uint8_t expected_dam_mac[DFC_DELEGATED_MAC_LENGTH] = {0};
     uint8_t initial_key_data[DFC_DELEGATED_ENCRYPTED_KEY_LENGTH] = {0};
     uint8_t zero_iv[DFC_AES_KEY_LENGTH] = {0};
@@ -1108,28 +1109,24 @@ static DFC_NOINLINE DFC_COLD_TEXT void handle_create_delegated_application_conti
     const uint8_t* dam_mac = encrypted_key + DFC_DELEGATED_ENCRYPTED_KEY_LENGTH;
     const uint8_t* secure_mac = dam_mac + DFC_DELEGATED_MAC_LENGTH;
     size_t chained_data_len = emulator->delegated_creation_header_length - 1;
-    memcpy(chained_data, emulator->delegated_creation_header + 1, chained_data_len);
+    memcpy(scratch, emulator->delegated_creation_header + 1, chained_data_len);
     memcpy(
-        chained_data + chained_data_len,
+        scratch + chained_data_len,
         encrypted_key,
         DFC_DELEGATED_ENCRYPTED_KEY_LENGTH + DFC_DELEGATED_MAC_LENGTH);
     chained_data_len += DFC_DELEGATED_ENCRYPTED_KEY_LENGTH + DFC_DELEGATED_MAC_LENGTH;
     if(!dfc_ev2_verify_chained_command_mac(
-           emulator,
-           DFC_CMD_CREATE_DELEGATED_APPLICATION,
-           chained_data,
-           chained_data_len,
-           secure_mac)) {
+           emulator, DFC_CMD_CREATE_DELEGATED_APPLICATION, scratch, chained_data_len, secure_mac)) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
         goto cleanup;
     }
 
     size_t dam_input_len = emulator->delegated_creation_header_length;
-    memcpy(dam_input, emulator->delegated_creation_header, dam_input_len);
-    memcpy(dam_input + dam_input_len, encrypted_key, DFC_DELEGATED_ENCRYPTED_KEY_LENGTH);
+    memcpy(scratch, emulator->delegated_creation_header, dam_input_len);
+    memcpy(scratch + dam_input_len, encrypted_key, DFC_DELEGATED_ENCRYPTED_KEY_LENGTH);
     dam_input_len += DFC_DELEGATED_ENCRYPTED_KEY_LENGTH;
     if(!dfc_aes_wire_mac(
-           emulator->credential->picc_dam_mac_key, dam_input, dam_input_len, expected_dam_mac) ||
+           emulator->credential->picc_dam_mac_key, scratch, dam_input_len, expected_dam_mac) ||
        !dfc_ct_equal(expected_dam_mac, dam_mac, sizeof(expected_dam_mac))) {
         dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);
         goto cleanup;
@@ -1198,7 +1195,8 @@ static DFC_NOINLINE DFC_COLD_TEXT void handle_create_delegated_application_conti
     const uint32_t used_before = emulator->credential->card.nonvolatile_memory_high_water;
     // From the key settings on, the rest is that of an ordinary application
     // (hardware_physical_ev3_8k_pm3_delegated_sdm.vec and _keysets.vec).
-    uint8_t create_command[1 + 3 + DFC_DELEGATED_CREATE_MAX_HEADER_LENGTH];
+    // The EV2 chain and DAM MAC inputs are no longer needed after verification.
+    uint8_t* create_command = scratch;
     create_command[0] = DFC_CMD_CREATE_APPLICATION;
     memcpy(create_command + 1, header + DFC_DELEGATED_AID_OFFSET, 3);
     const size_t settings_length =
@@ -1284,8 +1282,7 @@ cleanup:
             emulator->credential->apps[created_app_index] = created_app_slot_before;
         if(deleted) emulator->credential->dirty = credential_was_dirty;
     }
-    dfc_secure_wipe(chained_data, sizeof(chained_data));
-    dfc_secure_wipe(dam_input, sizeof(dam_input));
+    dfc_secure_wipe(scratch, sizeof(scratch));
     dfc_secure_wipe(expected_dam_mac, sizeof(expected_dam_mac));
     dfc_secure_wipe(initial_key_data, sizeof(initial_key_data));
     dfc_secure_wipe(zero_iv, sizeof(zero_iv));
@@ -2663,10 +2660,8 @@ static bool handle_ev2_command_secured(
         goto cleanup;
     }
 
-    // Append the response AFTER whatever prefix the listener already staged in
-    // tx_buffer. Protect into a separate buffer first, then append the sealed
-    // bytes, so the prefix (and the native status position the ISO wrapper
-    // relies on) is preserved. This mirrors the known-good pre-2.0.0 build.
+    // Keep the listener's existing prefix and protect the native response in
+    // its own storage before appending it to the transmit buffer.
     protect = dfc_emulator_ev2_should_protect_response(emulator, security);
     if(protect &&
        dfc_emulator_ev2_reseal_native_chain(emulator, clear_command, clear_command_len, native)) {
@@ -2677,7 +2672,6 @@ static bool handle_ev2_command_secured(
         goto cleanup;
     }
     if(protect) {
-        uint8_t secured_response[DFC_BYTEBUF_MAX];
         size_t secured_response_len = 0;
         if(dfc_ev2_protect_response(
                emulator,
@@ -2685,10 +2679,10 @@ static bool handle_ev2_command_secured(
                clear_command_len,
                native_data,
                native_len,
-               secured_response,
-               sizeof(secured_response),
+               native->data,
+               sizeof(native->data),
                &secured_response_len)) {
-            dfc_bytebuf_append_bytes(tx_buffer, secured_response, secured_response_len);
+            dfc_bytebuf_append_bytes(tx_buffer, native->data, secured_response_len);
         } else {
             // protect_response wiped its staging and terminated the session.
             dfc_bytebuf_append_byte(tx_buffer, DFC_STATUS_INTEGRITY_ERROR);

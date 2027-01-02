@@ -6,6 +6,8 @@
   long writes after ISO-DEP request chaining without a spurious EV2 integrity error.
 - Reuse the native command chain as the EV2 decrypt buffer and skip EV2 envelope
   staging when no EV2 session is active.
+- Reuse response and delegated-creation scratch storage to reduce secured listener
+  stack use without adding allocations.
 - Match captured EV3 unknown-command, proximity-select, and directory ordering
   behavior; replace replay answer overrides with card setup state where measured.
 - Remove an unused ISO SELECT handler and run its tests through the virtual PICC.
