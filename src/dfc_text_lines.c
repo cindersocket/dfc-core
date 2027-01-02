@@ -266,7 +266,7 @@ void dfc_text_hex_decode(const DfcTextLine* l, uint8_t* out, size_t count) {
 
 // A required byte string of exactly `want` octets.
 bool dfc_text_req_hex(DfcTextReader* p, const char* key, uint8_t* out, size_t want) {
-    DfcTextLine l;
+    DfcTextLine l = {0};
     if(!dfc_text_required(p, key, &l)) return false;
     size_t n = 0;
     if(!dfc_text_hex_count(p, &l, key, &n)) return false;
@@ -290,7 +290,7 @@ bool dfc_text_opt_hex(
     bool* present) {
     *present = false;
     *len = 0;
-    DfcTextLine l;
+    DfcTextLine l = {0};
     if(!dfc_text_lookup(p, key, &l, true)) return !p->failed;
     size_t n = 0;
     if(!dfc_text_hex_count(p, &l, key, &n)) return false;
@@ -314,7 +314,7 @@ bool dfc_text_opt_hex_exact(
     size_t want,
     bool* present) {
     *present = false;
-    DfcTextLine l;
+    DfcTextLine l = {0};
     if(!dfc_text_lookup(p, key, &l, true)) return !p->failed;
     size_t n = 0;
     if(!dfc_text_hex_count(p, &l, key, &n)) return false;
@@ -356,7 +356,7 @@ static bool parse_decimal(
 }
 
 bool dfc_text_req_uint(DfcTextReader* p, const char* key, uint32_t lo, uint32_t hi, uint32_t* out) {
-    DfcTextLine l;
+    DfcTextLine l = {0};
     if(!dfc_text_required(p, key, &l)) return false;
     int64_t v = 0;
     if(!parse_decimal(p, &l, key, false, &v)) return false;
@@ -375,7 +375,7 @@ bool dfc_text_req_uint(DfcTextReader* p, const char* key, uint32_t lo, uint32_t 
 }
 
 bool dfc_text_req_int32(DfcTextReader* p, const char* key, int32_t* out) {
-    DfcTextLine l;
+    DfcTextLine l = {0};
     if(!dfc_text_required(p, key, &l)) return false;
     int64_t v = 0;
     if(!parse_decimal(p, &l, key, true, &v)) return false;
@@ -386,7 +386,7 @@ bool dfc_text_req_int32(DfcTextReader* p, const char* key, int32_t* out) {
 
 bool dfc_text_opt_nonnegative_int32(DfcTextReader* p, const char* key, int32_t* out) {
     *out = 0;
-    DfcTextLine l;
+    DfcTextLine l = {0};
     if(!dfc_text_lookup(p, key, &l, true)) return !p->failed;
     int64_t value = 0;
     if(!parse_decimal(p, &l, key, false, &value)) return false;
@@ -429,7 +429,7 @@ bool dfc_text_opt_uint(
     uint32_t* out,
     bool* present) {
     *present = false;
-    DfcTextLine l;
+    DfcTextLine l = {0};
     if(!dfc_text_lookup(p, key, &l, true)) return !p->failed;
     int64_t value = 0;
     if(!parse_decimal(p, &l, key, false, &value)) return false;
@@ -455,7 +455,7 @@ bool dfc_text_req_token(
     const char* const* names,
     size_t count,
     size_t* index) {
-    DfcTextLine l;
+    DfcTextLine l = {0};
     if(!dfc_text_required(p, key, &l)) return false;
     for(size_t i = 0; i < count; i++) {
         size_t n = strlen(names[i]);
