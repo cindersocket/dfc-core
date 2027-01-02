@@ -284,6 +284,10 @@ class FlipperPackageTests(unittest.TestCase):
                     self.assertEqual(defines.get(mode), f"{mode}_FAST")
             with self.subTest(build=name, wide_ops=True):
                 self.assertEqual(defines.get("TC_AES_WIDE_OPS"), "1")
+            des_enabled = defines.get("TC_ENABLE_DES") == "1"
+            for footgun in ("TC_FOOTGUN_SINGLE_DES", "TC_FOOTGUN_DES_WEAK_KEYS"):
+                with self.subTest(build=name, footgun=footgun):
+                    self.assertEqual(defines.get(footgun), "1" if des_enabled else "0")
 
         reader_defines = dict(
             tuple(pair) for pair in manifest["plugins"]["desfire_reader"]["cdefines"]

@@ -35,6 +35,8 @@ FLIPPER_CDEFINES = [
     ["TC_DES_ENABLE_CTR", "0"],
     ["TC_DES_ENABLE_CMAC", "1"],
     ["TC_DES_ENABLE_TDES", "1"],
+    ["TC_FOOTGUN_SINGLE_DES", "1"],
+    ["TC_FOOTGUN_DES_WEAK_KEYS", "1"],
     ["TC_DES_SBOX_MODE", "TC_DES_SBOX_MODE_FAST"],
     ["TC_ENABLE_AN10922", "1"],
     ["TC_AN10922_ENABLE_AES128", "1"],
@@ -405,8 +407,11 @@ TINY_UNITY_UNDEFS = (
     "Nb",
     "Nk",
     "Nr",
+    "TC_AES_INLINE",
+    "TC_AES_LANES",
     "TC_AES_READ_TABLE",
     "TC_AES_TABLE_STORAGE",
+    "TC_AES_WORD_ROUNDS",
     "TC_DES_READ_U32",
     "TC_DES_READ_U8",
     "TC_DES_TABLE_STORAGE",
@@ -424,6 +429,9 @@ def _plugin(
     for cipher in ("AES", "DES"):
         if cipher not in ciphers:
             defines[f"TC_ENABLE_{cipher}"] = "0"
+    if "DES" not in ciphers:
+        defines["TC_FOOTGUN_SINGLE_DES"] = "0"
+        defines["TC_FOOTGUN_DES_WEAK_KEYS"] = "0"
     if len(ciphers) < 2:
         defines["TC_ENABLE_AN10922"] = "0"
     defines.update(changes)

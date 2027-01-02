@@ -316,7 +316,7 @@ else()
     FetchContent_Declare(tiny_crypto
         GIT_REPOSITORY https://github.com/mistial-dev/tiny-crypto-c.git
         GIT_TAG ${DFC_TINY_CRYPTO_REVISION})
-    # The Flipper v4.0.0 package is a source bundle without a top-level
+    # The Flipper v5.0.0 package is a source bundle without a top-level
     # CMakeLists.txt. FetchContent populates it without adding another
     # crypto target; this project compiles only the selected files below.
     FetchContent_MakeAvailable(tiny_crypto)
@@ -369,6 +369,8 @@ if(DFC_CRYPTO STREQUAL "tiny")
         TC_AES_CMAC_GENERATE_STREAM_WIDTHS=$<IF:$<BOOL:${DFC_NEEDS_AES}>,1,0>
         TC_ENABLE_DES=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_ECB=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_CBC=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_CTR=0
         TC_DES_ENABLE_CMAC=$<BOOL:${DFC_NEEDS_DES}>
+        TC_FOOTGUN_SINGLE_DES=$<BOOL:${DFC_NEEDS_DES}>
+        TC_FOOTGUN_DES_WEAK_KEYS=$<BOOL:${DFC_NEEDS_DES}>
         TC_AES_SBOX_MODE=TC_AES_SBOX_MODE_${_DFC_AES_SBOX_SUFFIX}
         TC_AES_WIDE_OPS=$<STREQUAL:${DFC_TINY_AES_SBOX_MODE},fast>
         TC_DES_SBOX_MODE=TC_DES_SBOX_MODE_${_DFC_DES_SBOX_SUFFIX}

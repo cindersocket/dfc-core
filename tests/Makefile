@@ -68,10 +68,10 @@ endif
 else ifeq ($(CRYPTO_BACKEND),tiny)
 CFLAGS += -DDFC_CRYPTO_BACKEND_TINY=1 \
 	-DTC_ENABLE_AES=1 -DTC_AES_ENABLE_CBC=1 -DTC_AES_ENABLE_CTR=0 \
-	-DTC_AES_ENABLE_CMAC=1 \
 	-DTC_AES_ENABLE_CMAC=1 -DTC_AES_CMAC_GENERATE_STREAM_WIDTHS=1 -DTC_AES_SBOX_MODE=TC_AES_SBOX_MODE_$(shell echo $(TINY_AES_SBOX_MODE) | tr a-z A-Z) \
 	-DTC_ENABLE_DES=1 -DTC_DES_ENABLE_ECB=1 -DTC_DES_ENABLE_CBC=1 -DTC_DES_ENABLE_CTR=0 \
-	-DTC_DES_ENABLE_CMAC=1 -DTC_DES_SBOX_MODE=TC_DES_SBOX_MODE_$(shell echo $(TINY_DES_SBOX_MODE) | tr a-z A-Z) -DTC_ENABLE_AN10922=1 \
+	-DTC_DES_ENABLE_CMAC=1 -DTC_FOOTGUN_SINGLE_DES=1 -DTC_FOOTGUN_DES_WEAK_KEYS=1 \
+	-DTC_DES_SBOX_MODE=TC_DES_SBOX_MODE_$(shell echo $(TINY_DES_SBOX_MODE) | tr a-z A-Z) -DTC_ENABLE_AN10922=1 \
 	-DTC_AN10922_ENABLE_AES128=1 -DTC_AN10922_ENABLE_TDEA2=1 -DTC_AN10922_ENABLE_TDEA3=1 \
 	-DTC_DES_ENABLE_TDES=1 -DTC_ENABLE_CRC=1 -DTC_CRC_ENABLE_16=1 -DTC_CRC_ENABLE_32=1 \
 	-DTC_ENABLE_SHA256=0
@@ -242,7 +242,8 @@ BINARIES := $(LOOPBACK_HOST) $(TESTS) $(REDUCED_TESTS) $(TOOLS) $(FAULT_TEST) $(
 	$(FUZZ_DIR)/fuzz_dfc_mifare_reader $(FUZZ_DIR)/fuzz_dfc_plus_reader \
 	$(FUZZ_DIR)/fuzz_dfc_loopback
 HEADERS := $(wildcard *.h munit/*.h $(CORE)/*.h $(CORE)/*.inc $(PORT)/*.h $(HOST)/*.h \
-	../ffi/*.h ../ffi/*.inc ../port/ffi/*.h $(TINY_CRYPTO_DIR)/src/*.h)
+	../ffi/*.h ../ffi/*.inc ../port/ffi/*.h $(TINY_CRYPTO_DIR)/src/*.h \
+	$(TINY_CRYPTO_DIR)/src/tiny_crypto/*.h)
 BUILD_FLAGS := $(CC) $(CFLAGS) $(LDFLAGS)
 $(shell printf '%s\n' '$(BUILD_FLAGS)' | cmp -s - .build-flags || printf '%s\n' '$(BUILD_FLAGS)' > .build-flags)
 $(BINARIES): $(HEADERS) Makefile .build-flags

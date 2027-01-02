@@ -3,7 +3,7 @@
 This document explains how to add DFC core to a C project.
 
 Use a C11 compiler and
-[tiny-crypto-c](https://github.com/mistial-dev/tiny-crypto-c) 4.0.0. It can do
+[tiny-crypto-c](https://github.com/mistial-dev/tiny-crypto-c) 5.0.0. It can do
 the cryptography too, or mbedTLS 3.x can.
 
 ## 1. Add the source files
@@ -70,16 +70,18 @@ For mbedTLS 3.x, compile with:
 Link `libmbedcrypto`, or compile the target's mbedTLS AES and DES sources.
 mbedTLS 4 removed DES, so DFC requires mbedTLS 3.x.
 
-For tiny-crypto-c 4.0.0, compile `src/common.c`, `src/block_modes.c`,
-`src/mac_core.c`, `src/an10922.c`, `src/crc.c`, `src/aes.c`, `src/aes_modes.c`,
-`src/des.c`, and `src/des_modes.c` and use:
+For tiny-crypto-c 5.0.0, compile `src/common.c`, `src/block_modes.c`,
+`src/mac_core.c`, `src/an10922.c`, `src/crc.c`, `src/aes.c`, `src/aes_cmac.c`,
+`src/aes_mac.c`, `src/aes_modes.c`, `src/des.c`, `src/des_mac.c`, and
+`src/des_modes.c` and use:
 
 ```sh
 -DDFC_CRYPTO_BACKEND_TINY=1 -I/path/to/tiny-crypto-c/src \
 -DTC_ENABLE_AES=1 -DTC_AES_ENABLE_CBC=1 -DTC_AES_ENABLE_CTR=0 \
--DTC_AES_ENABLE_CMAC=1 \
+-DTC_AES_ENABLE_CMAC=1 -DTC_AES_CMAC_GENERATE_STREAM_WIDTHS=1 \
 -DTC_ENABLE_DES=1 -DTC_DES_ENABLE_ECB=1 -DTC_DES_ENABLE_CBC=1 \
 -DTC_DES_ENABLE_CTR=0 -DTC_DES_ENABLE_CMAC=1 -DTC_DES_ENABLE_TDES=1 \
+-DTC_FOOTGUN_SINGLE_DES=1 -DTC_FOOTGUN_DES_WEAK_KEYS=1 \
 -DTC_ENABLE_AN10922=1 -DTC_AN10922_ENABLE_AES128=1 \
 -DTC_AN10922_ENABLE_TDEA2=1 -DTC_AN10922_ENABLE_TDEA3=1 \
 -DTC_ENABLE_CRC=1 -DTC_CRC_ENABLE_16=1 -DTC_CRC_ENABLE_32=1 \
