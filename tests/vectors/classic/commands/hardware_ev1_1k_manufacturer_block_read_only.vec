@@ -1,0 +1,12 @@
+# PROVENANCE: Captured from genuine MIFARE Classic EV1 1K silicon through Proxmark3.
+name: EV1 1K refuses a write to the manufacturer block
+requires: ev1
+source: captured write to block 0
+uid: 40CA4FC9
+atqa: 0004
+sak: 08
+block0: 40CA4FC90C880400C828002000000023
+auth A 00 FFFFFFFFFFFF => open
+send 3000 => 40CA4FC90C880400C828002000000023
+send A000 => nak
+assert image.block[0] = 40CA4FC90C880400C828002000000023

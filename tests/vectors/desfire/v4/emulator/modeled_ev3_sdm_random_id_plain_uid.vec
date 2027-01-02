@@ -8,6 +8,9 @@ uid: 04A1B2C3D4E5F6
 picc-generation: EV3
 picc-storage: 4096
 picc-random-id: 1
+inject-random 5A17C3
+scan
+assert activation.uid = 085A17C3
 exchange native-apdu 90CA00000FA1A1A10FB1043812D276000085010400 => 9100
 exchange native-apdu 905A000003A1A1A100 => 9100
 # Create the SDM-capable standard file through the measured ISO file-id path.

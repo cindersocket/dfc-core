@@ -1,0 +1,48 @@
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0C0
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-c0
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0C1
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-c1
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0C2
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-c2
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0C3
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-c3
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0C4
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-c4
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0C5
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-c5
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0C6
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-c6
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0C7
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-c7
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0C8
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-c8
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0C9
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-c9
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0CA
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-ca
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0CB
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-cb
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0CC
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-cc
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0CD
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-cd
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0CE
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-ce
+hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+hf 14a raw --crypto1 -c A0CF
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-bd-write-stage-cf

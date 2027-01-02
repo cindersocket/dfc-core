@@ -16,6 +16,8 @@ typedef struct {
 
 static void fixture_init(FormatFixture* fixture) {
     load_standard_credential(&fixture->credential);
+    // The answers here are those of an EV3.
+    fixture->credential.card.generation = DfcGenerationEv3;
     fixture->session = dfc_virtual_picc_session_alloc(&fixture->credential);
     munit_assert_not_null(fixture->session);
     DfcVirtualPiccActivation activation;
@@ -146,7 +148,7 @@ static MunitResult
     authenticate_legacy(&fixture, 0, zero_key);
     uint8_t settings_1 = fixture.credential.picc_key_settings_1;
     uint8_t settings_2 = fixture.credential.picc_key_settings_2;
-    size_t key_len = fixture.credential.picc_key_pool_len;
+    size_t key_len = dfc_credential_stored_key_length(fixture.credential.picc_key_len);
     uint8_t keys[DFC_MAX_KEY_LEN];
     munit_assert_size(key_len, <=, sizeof(keys));
     memcpy(keys, dfc_credential_key_const(&fixture.credential, NULL, 0), key_len);
@@ -162,7 +164,8 @@ static MunitResult
     }
     munit_assert_uint8(fixture.credential.picc_key_settings_1, ==, settings_1);
     munit_assert_uint8(fixture.credential.picc_key_settings_2, ==, settings_2);
-    munit_assert_size(fixture.credential.picc_key_pool_len, ==, key_len);
+    munit_assert_size(
+        dfc_credential_stored_key_length(fixture.credential.picc_key_len), ==, key_len);
     munit_assert_memory_equal(
         key_len, keys, dfc_credential_key_const(&fixture.credential, NULL, 0));
     munit_assert_true(fixture.credential.dirty);
@@ -208,7 +211,10 @@ static void expect_ordinary_refusal(uint8_t auth_key_no, bool authenticate_first
     dfc_credential_clear_dirty(&fixture.credential);
     DfcCredential before = fixture.credential;
 
-    expect_format_status(&fixture, DFC_STATUS_PERMISSION_DENIED);
+    // The login comes before the level (format-application-boundaries.vec).
+    expect_format_status(
+        &fixture,
+        authenticate_first ? DFC_STATUS_PERMISSION_DENIED : DFC_STATUS_AUTHENTICATION_ERR);
     expect_credential_unchanged(&before, &fixture.credential);
     munit_assert_int(
         fixture.session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationApp);
@@ -321,9 +327,9 @@ static MunitResult
     prepare_delegated_fixture(&fixture);
     authenticate_legacy(&fixture, 0, zero_key);
     DfcApplication target_before = fixture.credential.apps[0];
-    target_before.delegated_free_blocks =
-        target_before.delegated_quota_limit - DFC_APPLICATION_GENERAL_OVERHEAD_BLOCKS -
-        DFC_DELEGATED_APPLICATION_OVERHEAD_BLOCKS - DFC_KEY_STORAGE_INDEX_BLOCKS - 1;
+    target_before.delegated_free_blocks = target_before.delegated_quota_limit -
+                                          DFC_APPLICATION_GENERAL_OVERHEAD_BLOCKS -
+                                          DFC_DELEGATED_APPLICATION_OVERHEAD_BLOCKS - 2;
     DfcApplication other_before = fixture.credential.apps[1];
     size_t old_pool_used = fixture.credential.file_pool_used;
 

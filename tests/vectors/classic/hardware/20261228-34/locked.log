@@ -1,0 +1,128 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228222255.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf wrbl --blk 7 --force -a -k FFFFFFFFFFFF -d FFFFFFFFFFFF33CD2C69FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-set-acl; hf mf rdbl --blk 7 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-trailer-a; hf mf rdbl --blk 7 -b -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-trailer-b; hf mf rdbl --blk 5 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-block5-a; hf mf wrbl --blk 5 -a -k FFFFFFFFFFFF -d 6B00000094FFFFFF6B00000004FB04FB; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block5-a; hf mf wrbl --blk 5 -b -k FFFFFFFFFFFF -d 6B00000094FFFFFF6B00000004FB04FB; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block5-b; hf 14a raw --crypto1 -skc 6005FFFFFFFFFFFF; hf 14a raw --crypto1 -kc C105; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-increment-block5-a; hf mf wrbl --blk 6 -a -k FFFFFFFFFFFF -d 00112233445566778899AABBCCDDEEFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block6-a; hf mf wrbl --blk 6 -b -k FFFFFFFFFFFF -d 00112233445566778899AABBCCDDEEFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block6-b; hf mf rdbl --blk 6 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-block6-a; hf mf wrbl --blk 6 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000; trace save -f /Users/OPERATOR/Projects/CinderSocket/
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf mf wrbl --blk 7 --force -a -k FFFFFFFFFFFF -d FFFFFFFFFFFF33CD2C69FFFFFFFFFFFF
+[=] Sector trailer (ST) write detected
+[!] Strict ReadOnly Access Conditions on block 7 detected
+[!]  --force override, continuing...
+[=] Writing block no 7, key type:A - FFFFFFFFFFFF
+[=] data: FF FF FF FF FF FF 33 CD 2C 69 FF FF FF FF FF FF 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-set-acl
+[+] Saved 208 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-set-acl.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 7 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   7 | 00 00 00 00 00 00 33 CD 2C 69 00 00 00 00 00 00 | ......3.,i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-trailer-a
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-trailer-a.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 7 -b -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   7 | 00 00 00 00 00 00 33 CD 2C 69 00 00 00 00 00 00 | ......3.,i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-trailer-b
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-trailer-b.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 5 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   5 | 6B 00 00 00 94 FF FF FF 6B 00 00 00 04 FB 04 FB | k.......k....... 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-block5-a
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-block5-a.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 5 -a -k FFFFFFFFFFFF -d 6B00000094FFFFFF6B00000004FB04FB
+[=] Writing block no 5, key type:A - FFFFFFFFFFFF
+[=] data: 6B 00 00 00 94 FF FF FF 6B 00 00 00 04 FB 04 FB 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -b ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block5-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block5-a.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 5 -b -k FFFFFFFFFFFF -d 6B00000094FFFFFF6B00000004FB04FB
+[=] Writing block no 5, key type:B - FFFFFFFFFFFF
+[=] data: 6B 00 00 00 94 FF FF FF 6B 00 00 00 04 FB 04 FB 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -a ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block5-b
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block5-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6005FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C105
+[+] 05 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-increment-block5-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-increment-block5-a.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 6 -a -k FFFFFFFFFFFF -d 00112233445566778899AABBCCDDEEFF
+[=] Writing block no 6, key type:A - FFFFFFFFFFFF
+[=] data: 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -b ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block6-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block6-a.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 6 -b -k FFFFFFFFFFFF -d 00112233445566778899AABBCCDDEEFF
+[=] Writing block no 6, key type:B - FFFFFFFFFFFF
+[=] data: 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block6-b
+[+] Saved 208 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-write-block6-b.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 6 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   6 | 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF | .."3DUfw........ 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-block6-a
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-block6-a.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 6 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 6, key type:B - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-restore-block6-zero-b
+[+] Saved 208 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-restore-block6-zero-b.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 7 --force -a -k FFFFFFFFFFFF -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[=] Sector trailer (ST) write detected
+[+] ST checks ( ok )
+[=] Writing block no 7, key type:A - FFFFFFFFFFFF
+[=] data: FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -b ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-rewrite-trailer-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-rewrite-trailer-a.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 7 --force -b -k FFFFFFFFFFFF -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[=] Sector trailer (ST) write detected
+[+] ST checks ( ok )
+[=] Writing block no 7, key type:B - FFFFFFFFFFFF
+[=] data: FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -a ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-rewrite-trailer-b
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-rewrite-trailer-b.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 7
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   7 | FF FF FF FF FF FF 33 CD 2C 69 FF FF FF FF FF FF | ......3.,i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-magic-read-trailer
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-magic-read-trailer.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 7 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[=] Writing block number: 7 data:FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-magic-restore-trailer
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-magic-restore-trailer.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 7 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 01 / 0x01                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   7 | 00 00 00 00 00 00 FF 07 80 69 FF FF FF FF FF FF | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-restored-trailer
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/locked-read-restored-trailer.trace`

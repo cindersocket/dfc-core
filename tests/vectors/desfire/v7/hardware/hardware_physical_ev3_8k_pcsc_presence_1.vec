@@ -1,0 +1,44 @@
+name: EV3 8K PC/SC timer 1 with PC/SC presence observations
+case-id: hardware-physical-ev3-8k-pcsc-presence-1
+origin: physical-card
+source: ACS ACR1552 1S CL PICC, PC/SC, 2026-12-29
+requires: ev2-secure-messaging,auth-aes,transaction-timer
+uid: 04BD6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA00000FB1C2D30FB1043612D276000085010200 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+inject-random 9A981A09500DD8E0814E06EE7F3DD6AF
+inject-random 05AA5DE9
+exchange native-apdu 9071000002000000 => A5E46A5FFD68BAE35E17A146A0B35C1691AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446A843B6064C5BDCA23DE6C0F3F190792500 => A83B63D0BEF2586B166A5A0D6095AA78E2EBA601F1313E2B28855B96CDC586BB9100
+exchange native-apdu 905C000019053B86B7194BA241061BD20E7B11CF72CBF5AE11982BF4F57E00 => B44F4282717ABC389100
+exchange native-apdu 905A000003B1C2D300 => 9100
+inject-random 14418A3ADA91A23EA90440FCFB2245D8
+inject-random B3F10B6B
+exchange native-apdu 9071000002000000 => D481B9100EF7EB890E65C3A749B129FE91AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446B9E4E8199F8DE693FECFEDEB7894C24100 => 62A9290BEF9EAEF96B6C50198CCC6E2426571A28DC58B0ED6C149A6BF9A7093C9100
+# before PC/SC flags and ATR [('0x122', '3B8180018080')]
+advance-time 400
+exchange native-apdu 9045000008254A37E08EE3DF3C00 => 0F81F9F37C6600E5EE769100
+advance-time 400
+exchange native-apdu 9045000008002CABA96AF1EAB900 => 0F8121F49FA00CF5C95F9100
+advance-time 400
+# GetKeySettings without APDU response Failed to transmit with protocol T1. Transaction failed.: Transaction failed. (0x80100016)
+# at failure PC/SC flags and ATR [('0x122', '3B8180018080')]
+# after 200 ms PC/SC flags and ATR [('0x122', '3B8180018080')]
+field-off
+scan
+# after PC/SC flags and ATR [('0x122', '3B8180018080')]
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 9045000000 => 0F819100

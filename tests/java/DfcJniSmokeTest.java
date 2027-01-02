@@ -17,7 +17,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 
 public final class DfcJniSmokeTest {
-  private static final int ADDITIONAL_ACCESS_RIGHTS_ABI = 9;
+  private static final int OPTIONAL_FIELDS_ABI = 10;
 
   public static void main(String[] arguments) throws Exception {
     check(arguments.length == 2, "minimal and EV2 credential paths required");
@@ -27,8 +27,7 @@ public final class DfcJniSmokeTest {
     DfcCredential reparsed = DfcCredentialCodec.parse(credential.writeText());
     check(credential.equals(reparsed), "credential text round-trip");
     check(DfcLibrary.abiVersion() == DfcLibrary.requiredAbiVersion(), "ABI version");
-    check(DfcLibrary.requiredAbiVersion() == ADDITIONAL_ACCESS_RIGHTS_ABI,
-        "additional access rights ABI version");
+    check(DfcLibrary.requiredAbiVersion() == OPTIONAL_FIELDS_ABI, "optional fields ABI version");
     check(DfcLibrary.capabilities() != 0, "capabilities");
     DfcCapabilities capabilities = DfcLibrary.capabilityReport();
     check(capabilities.buildRole() == DfcCapabilities.BuildRole.SIMULATOR, "typed build role");
@@ -193,5 +192,7 @@ public final class DfcJniSmokeTest {
       if (callbackReader[0] != null)
         callbackReader[0].close();
     }
+
+    DfcReaderSessionCases.run(arguments[1]);
   }
 }

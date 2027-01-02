@@ -1,0 +1,75 @@
+# Physical capture replayed with --include-nonreplayable.
+replayable: false
+name: EV3 8K Proxmark3 final proximity before and after virtual selection in 8 rounds
+case-id: hardware-physical-ev3-8k-pm3-final-reverse-8
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 04668232A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 04668232A02290
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+vc-pc-mandatory: 1
+picc-format-disabled: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 089AB5D6 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 9AB5D6
+scan
+inject-random 8597DA4E37B65412
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F2000002010000 => 859190
+exchange native-apdu 90F2000002010100 => 979190
+exchange native-apdu 90F2000002010200 => DA9190
+exchange native-apdu 90F2000002010300 => 4E9190
+exchange native-apdu 90F2000002010400 => 379190
+exchange native-apdu 90F2000002010500 => B69190
+exchange native-apdu 90F2000002010600 => 549190
+exchange native-apdu 90F2000002010700 => 129190
+exchange native-apdu 90FD00000869C7D71673D761ED00 => AD99D0E10D89243D9190
+exchange native-apdu 906A000000 => 910B
+inject-random 8E0A2E1CCD1FB2AA9D0A169F6E551ECD
+exchange iso-apdu 00A4040007D276000085010000 => 6F2285208E0A2E1CCD1FB2AA9D0A169F6E551ECD41609CB4153C23CAD0D539ED9C9085E79000
+exchange iso-apdu 00820000083FB480AC4F3CAF42 => 9000
+exchange native-apdu 906A000000 => 910B
+field-off
+# Proxmark3 reader UID 080EA49A ATQA 0304 SAK 20 ATS 067577810280
+inject-random 0EA49A
+scan
+inject-random 0749A97E6216E8C216A1720DA36643C7
+exchange iso-apdu 00A4040007D276000085010000 => 6F2285200749A97E6216E8C216A1720DA36643C747D6FEAF2DBFB349F2F8CE009F2404649000
+exchange iso-apdu 008200000868BAA1A453922A1D => 9000
+inject-random E35CA8E069907F7B
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F2000002010000 => E39190
+exchange native-apdu 90F2000002010100 => 5C9190
+exchange native-apdu 90F2000002010200 => A89190
+exchange native-apdu 90F2000002010300 => E09190
+exchange native-apdu 90F2000002010400 => 699190
+exchange native-apdu 90F2000002010500 => 909190
+exchange native-apdu 90F2000002010600 => 7F9190
+exchange native-apdu 90F2000002010700 => 7B9190
+exchange native-apdu 90FD000008AEFBAE1A5AB0CE0700 => FE905A9D6C1962FC9190
+inject-random 1567678A1AEB621F6A3DE1FF95A7981C
+inject-random 60ED7362
+exchange native-apdu 9071000002000000 => 6B8D03B75D3D08F939D99DF4303E868C91AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F4734463FBD6C16AA819DEEA03DAAF58CABA9E100 => 1AF7895A61B000039422147C905A7758CB0A8C971B078488B01916A8FC5C64D29100
+exchange native-apdu 9051000008108562E162C6230D00 => 2B6C96932AAFD43A2B72FD5E31ADA7A44438B63B2C9F4E0C9100
+exchange native-apdu 906A0000084DA4E86C25D3F56600 => DC7C5225EF0576C49100

@@ -1,0 +1,347 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228225314.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a raw --crypto1 -skc 6010FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3010; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-baseline-a-read; hf 14a raw --crypto1 -skc 6110FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3010; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-baseline-b-read; hf 14a raw --crypto1 -skc 6013FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3013; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-baseline-trailer; hf 14a raw --crypto1 -skc 6013FFFFFFFFFFFF; hf 14a raw --crypto1 -kc A013; hf 14a raw --crypto1 -c FFFFFFFFFFFFFE078069FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-write-invalid-trailer; hf 14a raw --crypto1 -skc 6010FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3010; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-a-read; hf 14a raw --crypto1 -skc 6110FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3010; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-b-read; hf 14a raw --crypto1 -skc 6010FFFFFFFFFFFF; hf 14a raw --crypto1 -c A010; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-a-write-command; hf 14a raw --crypto1 -skc 6013FFFFFFFFFFFF; hf 14a raw --crypto1 -c 3013; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-trailer-read; hf 14a raw --crypto1 -skc 6400A396EFA4E24F; hf 14a raw --crypto1 -c 3010; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6010FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3010
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-baseline-a-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-baseline-a-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6110FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3010
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-baseline-b-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-baseline-b-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6013FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3013
+[+] 00 00 00 00 00 00 FF 07 80 69 FF FF FF FF FF FF [ D4 55 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-baseline-trailer
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-baseline-trailer.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6013FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A013
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFFFFFFFFFFFE078069FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-write-invalid-trailer
+[+] Saved 195 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-write-invalid-trailer.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6010FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3010
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-a-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-a-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6110FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3010
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-b-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-b-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6010FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A010
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-a-write-command
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-a-write-command.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6013FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3013
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-trailer-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-after-trailer-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3010
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-backdoor-data-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-backdoor-data-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3013
+[+] 00 00 00 00 00 00 FE 07 80 69 00 00 00 00 00 00 [ 1A 82 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-backdoor-trailer-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-backdoor-trailer-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A013
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-backdoor-trailer-write-command
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s4-fe0780-backdoor-trailer-write-command.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6014FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3014
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-baseline-a-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-baseline-a-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6114FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3014
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-baseline-b-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-baseline-b-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6017FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3017
+[+] 00 00 00 00 00 00 FF 07 80 69 FF FF FF FF FF FF [ D4 55 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-baseline-trailer
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-baseline-trailer.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6017FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A017
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFFFFFFFFFFFF068069FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-write-invalid-trailer
+[+] Saved 195 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-write-invalid-trailer.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6014FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3014
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-after-a-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-after-a-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6114FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3014
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-after-b-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-after-b-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6014FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A014
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-after-a-write-command
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-after-a-write-command.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6017FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3017
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-after-trailer-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-after-trailer-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3014
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-backdoor-data-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-backdoor-data-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3017
+[+] 00 00 00 00 00 00 FF 06 80 69 00 00 00 00 00 00 [ C0 E3 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-backdoor-trailer-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-backdoor-trailer-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A017
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-backdoor-trailer-write-command
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s5-ff0680-backdoor-trailer-write-command.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6018FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3018
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-baseline-a-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-baseline-a-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6118FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3018
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-baseline-b-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-baseline-b-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 601BFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 301B
+[+] 00 00 00 00 00 00 FF 07 80 69 FF FF FF FF FF FF [ D4 55 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-baseline-trailer
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-baseline-trailer.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 601BFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A01B
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFFFFFFFFFFFF078169FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-write-invalid-trailer
+[+] Saved 195 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-write-invalid-trailer.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6018FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3018
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-after-a-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-after-a-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6118FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3018
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-after-b-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-after-b-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6018FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A018
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-after-a-write-command
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-after-a-write-command.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 601BFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 301B
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-after-trailer-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-after-trailer-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3018
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-backdoor-data-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-backdoor-data-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 301B
+[+] 00 00 00 00 00 00 FF 07 81 69 00 00 00 00 00 00 [ 82 2F ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-backdoor-trailer-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-backdoor-trailer-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A01B
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-backdoor-trailer-write-command
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s6-ff0781-backdoor-trailer-write-command.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 601CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 301C
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-baseline-a-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-baseline-a-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 611CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 301C
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-baseline-b-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-baseline-b-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 601FFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 301F
+[+] 00 00 00 00 00 00 FF 07 80 69 FF FF FF FF FF FF [ D4 55 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-baseline-trailer
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-baseline-trailer.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 601FFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A01F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFFFFFFFFFF00000069FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-write-invalid-trailer
+[+] Saved 195 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-write-invalid-trailer.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 601CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 301C
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-after-a-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-after-a-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 611CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 301C
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-after-b-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-after-b-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 601CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A01C
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-after-a-write-command
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-after-a-write-command.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 601FFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 301F
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-after-trailer-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-after-trailer-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 301C
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-backdoor-data-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-backdoor-data-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 301F
+[+] 00 00 00 00 00 00 00 00 00 69 00 00 00 00 00 00 [ 8B AC ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-backdoor-trailer-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-backdoor-trailer-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A01F
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-backdoor-trailer-write-command
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s7-000000-backdoor-trailer-write-command.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6020FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3020
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-baseline-a-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-baseline-a-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6120FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3020
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-baseline-b-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-baseline-b-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6023FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3023
+[+] 00 00 00 00 00 00 FF 07 80 69 FF FF FF FF FF FF [ D4 55 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-baseline-trailer
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-baseline-trailer.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6023FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A023
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFFFFFFFFFFFFFFFF69FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-write-invalid-trailer
+[+] Saved 195 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-write-invalid-trailer.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6020FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3020
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-after-a-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-after-a-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6120FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3020
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-after-b-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-after-b-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6020FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A020
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-after-a-write-command
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-after-a-write-command.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6023FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3023
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-after-trailer-read
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-after-trailer-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3020
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-backdoor-data-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-backdoor-data-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3023
+[+] 00 00 00 00 00 00 FF FF FF 69 00 00 00 00 00 00 [ 25 C2 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-backdoor-trailer-read
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-backdoor-trailer-read.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A023
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-backdoor-trailer-write-command
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-invalid-s8-ffffff-backdoor-trailer-write-command.trace`

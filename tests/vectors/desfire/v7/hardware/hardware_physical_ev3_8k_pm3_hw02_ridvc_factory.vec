@@ -1,0 +1,33 @@
+# Physical capture replayed via tests/vectors/desfire/replay-notes.txt.
+replayable: false
+name: EV3 8K Proxmark3 hardware 040102 initial identity before virtual selection with Random ID
+case-id: hardware-physical-ev3-8k-pm3-hw02-ridvc-factory
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: auth-iso,static-signature
+uid: 047F4C9A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+field-off
+# Proxmark3 reader UID 047F4C9A9A1190 ATQA 0344 SAK 20 ATS 067577810280
+scan
+exchange native-apdu 9060000000 => 04010233001A0591AF
+exchange native-apdu 90AF000000 => 04010103001A0591AF
+exchange native-apdu 90AF000000 => 047F4C9A9A1190202937303012229100
+exchange native-apdu 9045000000 => 0F019100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 906E000000 => 0020009100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random EC9D2A6FEAB4DB54
+exchange native-apdu 901A0000010000 => 800E4D8DA55EA08E91AF
+exchange native-apdu 90AF000010B5DC05CA7CF8610802160C4D7B7239B800 => 5FA809C230D751AB9100
+exchange native-apdu 9051000000 => 6EBBCBA3A32EA2E29E994F48E0184B589100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 903C0000010000 => D9E088884B9B3E2CDCCB66A2F74577A7F5E99A29D3714ABABA27B59CD76269B2808782DC00290144B8B8980799233F4280BD1234BB6A4ECC9190

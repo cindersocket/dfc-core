@@ -2,7 +2,8 @@ use crate::{Error, ensure_abi, output, status};
 use core::{marker::PhantomData, mem::MaybeUninit, ptr::NonNull};
 use dfc_core_sys as sys;
 
-const INITIAL_OUTPUT_CAPACITY: usize = 64;
+// Room for most commands; the longest ones, of 60 octets, make it grow once.
+const INITIAL_OUTPUT_CAPACITY: usize = 32;
 const SELECT_APPLICATION_INSTRUCTION: u8 = 0x5a;
 const MAX_FILE_NUMBER: u8 = 31;
 const MAX_U24: u32 = 0x00ff_ffff;
@@ -565,6 +566,25 @@ impl<E: core::fmt::Display> core::fmt::Display for ReaderError<E> {
 
 impl<E: std::error::Error + 'static> std::error::Error for ReaderError<E> {}
 
+/// How a card differs from the EV2 and EV3 rules that the reader follows.
+///
+/// The default is no difference.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ReaderCard {
+    /// An EV1: the card's own key stays logged in after it has deleted an application.
+    pub keeps_session_after_delete: bool,
+    /// A NonFirst login starts the command counter again.
+    pub nonfirst_resets_command_counter: bool,
+}
+
+impl ReaderCard {
+    fn bits(self) -> u32 {
+        // DFC_FFI_READER_CARD_* in dfc_ffi.h.
+        u32::from(self.keeps_session_after_delete)
+            | (u32::from(self.nonfirst_resets_command_counter) << 1)
+    }
+}
+
 /// Stateful command reader over a caller-supplied transport.
 ///
 /// The reader owns the native session and exchange handles. It is `Send` when
@@ -623,6 +643,13 @@ impl<T: Transport> Reader<T> {
             apdu,
             _not_sync: PhantomData,
         })
+    }
+
+    /// Sets how this card differs from the rules that the reader follows.
+    ///
+    /// [`Reader::clear`] keeps the setting.
+    pub fn set_card(&mut self, card: ReaderCard) -> Result<(), Error> {
+        status(unsafe { sys::dfc_ffi_reader_session_set_card(self.session.as_ptr(), card.bits()) })
     }
 
     /// Returns a copy of the reader's current public state.
@@ -722,6 +749,13 @@ impl<T: Transport> Reader<T> {
         random_a: &[u8; 16],
         capabilities: &[u8],
     ) -> Result<Response, ReaderError<T::Error>> {
+        // The native reader takes the pointer, not the length, to say whether
+        // there are capabilities.
+        let capabilities_ptr = if capabilities.is_empty() {
+            core::ptr::null()
+        } else {
+            capabilities.as_ptr()
+        };
         status(unsafe {
             sys::dfc_ffi_reader_authenticate_ev2_begin(
                 self.exchange.as_ptr(),
@@ -731,7 +765,7 @@ impl<T: Transport> Reader<T> {
                 key_no,
                 key.as_ptr(),
                 random_a.as_ptr(),
-                capabilities.as_ptr(),
+                capabilities_ptr,
                 capabilities.len(),
             )
         })
@@ -900,6 +934,51 @@ impl<T: Transport> Reader<T> {
                 current_key.map_or(core::ptr::null(), |key| key.as_ptr()),
                 aes_key.into(),
                 new_version,
+                out,
+                cap,
+                len,
+            )
+        })
+    }
+
+    /// Exchanges one ISO 7816 SELECT, READ BINARY, UPDATE BINARY, READ RECORD or
+    /// APPEND RECORD APDU, sent as given. `mode` is `Mac` when a legacy login
+    /// reads a MACed file. See [`Self::status_word`].
+    pub fn iso_exchange(
+        &mut self,
+        apdu: &[u8],
+        mode: CommunicationMode,
+    ) -> Result<Response, ReaderError<T::Error>> {
+        status(unsafe {
+            sys::dfc_ffi_reader_iso_exchange_begin(
+                self.exchange.as_ptr(),
+                self.session.as_ptr(),
+                apdu.as_ptr(),
+                apdu.len(),
+                mode as u8,
+            )
+        })
+        .map_err(ReaderError::Dfc)?;
+        self.run()
+    }
+
+    /// SW1 SW2 of the last ISO 7816 exchange or login, or zero.
+    pub fn status_word(&self) -> u16 {
+        unsafe { sys::dfc_ffi_reader_result_status_word(self.exchange.as_ptr()) as u16 }
+    }
+
+    /// Builds the DeleteApplication data for a delegated application under the
+    /// DAM authentication login: the AID followed by its MAC.
+    pub fn delete_delegated_application_data(
+        &self,
+        aid: &[u8; 3],
+        dam_mac_key: &[u8; 16],
+    ) -> Result<Vec<u8>, Error> {
+        output(|out, cap, len| unsafe {
+            sys::dfc_ffi_reader_delete_delegated_application_data(
+                self.session.as_ptr(),
+                aid.as_ptr(),
+                dam_mac_key.as_ptr(),
                 out,
                 cap,
                 len,

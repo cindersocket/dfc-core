@@ -360,6 +360,9 @@ static MunitResult test_read_data_transaction_mac_uses_configured_protection(
     munit_assert_not_null(file_data);
     for(size_t i = 0; i < DFC_TRANSACTION_MAC_FILE_LENGTH; i++)
         file_data[i] = (uint8_t)(0x70 + i);
+    // The card answers with the counter and the MAC it keeps, low octet first.
+    file->state.transaction_mac.counter = 0x73727170;
+    memcpy(file->state.transaction_mac.mac, file_data + 4, DFC_WIRE_MAC_LENGTH);
 
     uint8_t session_key[16] = {0};
     install_test_authentication(

@@ -1,0 +1,50 @@
+# Physical capture replayed with --include-nonreplayable.
+replayable: false
+name: EV3 8K Proxmark3 format enabled rid08 native proximity without virtual selection in rounds 2+2+2+2
+case-id: hardware-physical-ev3-8k-pm3-format-enabled-rid08-native-rounds-4-2
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 04BC5E32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-pc-mandatory: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 080EE9C4 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 0EE9C4
+scan
+exchange native 6A => 0B
+inject-random DC1781DF50FBBEA3
+exchange native F0 => 9001032000
+exchange native F2020001 => DC17
+exchange native F2020203 => 81DF
+exchange native F2020405 => 50FB
+exchange native F2020607 => BEA3
+exchange native FD3B683AECE374A7A2 => 90A8B933908A7AD7B0
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 0800A9F1 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 00A9F1
+scan
+inject-random 70175210BD6C74E4
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F200000908000102030405060700 => 70175210BD6C74E49190
+exchange native-apdu 90FD000008C6838486883A81AF00 => 2E6CD335199614BC9190
+inject-random 0E32DAC2539B1BFC85007D7AF51AD900
+inject-random E940DE68
+exchange native-apdu 9071000002000000 => 2CB7F2B49C255ED0B2912BC3A526364C91AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446642E8C2160B4DA08DB32824A25DB1BC600 => 7EB82B4E483AD3052691741A05B4C0AAF6DA2EFED59161FA169068682DF6A3099100
+exchange native-apdu 905100000876E4F7EFB4331A7A00 => 6CF3C8773A71CE650C8114AB740C1DC937189D777D9CADC69100
+exchange native-apdu 906A0000080094D4313378517300 => 7DEBF1F9FB558AE49100

@@ -81,6 +81,44 @@ public final class DfcCredential implements AutoCloseable {
   public DfcCardRuntimePolicy cardRuntimePolicy() throws DfcException {
     return DfcCardRuntimePolicy.decode(DfcNative.credentialCardRuntimePolicy(state.requireOpen()));
   }
+  /**
+   * Returns the seven octets that end GetVersion: batch, week and year.
+   *
+   * @return a copy of them, or an empty array when the credential records none
+   * @throws DfcException if native decoding fails
+   */
+  public byte[] productionData() throws DfcException {
+    return DfcNative.credentialProductionData(state.requireOpen());
+  }
+  /**
+   * Reads everything that this credential describes.
+   *
+   * @return an immutable copy, which holds key material and does not depend on this object
+   * @throws DfcException if native decoding fails
+   */
+  public DfcCredentialModel model() throws DfcException {
+    byte[] packed = DfcNative.credentialModel(state.requireOpen());
+    try {
+      return DfcCredentialModel.read(packed);
+    } finally {
+      Arrays.fill(packed, (byte) 0);
+    }
+  }
+  /**
+   * Makes a credential of a model.
+   *
+   * @param model what the credential describes
+   * @return owned credential that must be closed
+   * @throws DfcException if the model breaks a rule of the format or does not fit this library
+   */
+  public static DfcCredential fromModel(DfcCredentialModel model) throws DfcException {
+    byte[] packed = DfcModelWriter.pack(model::write);
+    try {
+      return new DfcCredential(DfcNative.credentialBuild(packed));
+    } finally {
+      Arrays.fill(packed, (byte) 0);
+    }
+  }
   /** Clears the canonical key-bearing bytes owned by this object. */
   @Override
   public void close() {

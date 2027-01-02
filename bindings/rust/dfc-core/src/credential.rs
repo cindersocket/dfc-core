@@ -11,6 +11,26 @@ pub struct CredentialPiccSettings(sys::DfcFfiPiccSettings);
 /// File metadata copied from a credential. Transaction-MAC material is wiped on drop.
 pub struct CredentialFile(sys::DfcFfiFile);
 
+/// Optional credential fields that no structure here has, such as the default key
+/// of an EV1 and the extensions a later version may add.
+///
+/// The bytes are opaque and may hold key material. They are wiped on drop.
+pub struct CredentialOptionalFields(Vec<u8>);
+
+impl core::ops::Deref for CredentialOptionalFields {
+    type Target = [u8];
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl Drop for CredentialOptionalFields {
+    fn drop(&mut self) {
+        unsafe { sys::dfc_ffi_secure_zero(self.0.as_mut_ptr().cast(), self.0.len()) }
+    }
+}
+
 impl CredentialKey {
     fn clear(&mut self) {
         wipe(&mut self.0);
@@ -175,6 +195,13 @@ impl Credential {
         Ok(self.card()?.ev2_nonfirst_resets_command_counter != 0)
     }
 
+    /// Returns the seven bytes that end GetVersion (batch, week and year), when the
+    /// credential records them.
+    pub fn production_data(&self) -> Result<Option<[u8; 7]>, Error> {
+        let card = self.card()?;
+        Ok((card.has_production_data != 0).then_some(card.production_data))
+    }
+
     /// Returns a secret-bearing copy of PICC-level settings.
     ///
     /// The returned wrapper wipes its native storage on drop.
@@ -232,6 +259,30 @@ impl Credential {
         let index = native_index(index)?;
         output(|out, cap, len| unsafe {
             sys::dfc_ffi_credential_get_file_data(self.raw.as_ptr(), index, out, cap, len)
+        })
+    }
+
+    /// Returns the optional fields that no structure here has.
+    ///
+    /// A caller that rebuilds a credential from the structures hands them to the
+    /// new one with [`Credential::set_optional_fields`], or saving it would lose
+    /// them.
+    pub fn optional_fields(&self) -> Result<CredentialOptionalFields, Error> {
+        output(|out, cap, len| unsafe {
+            sys::dfc_ffi_credential_get_optional_fields(self.raw.as_ptr(), out, cap, len)
+        })
+        .map(CredentialOptionalFields)
+    }
+
+    /// Replaces the optional fields with ones read by
+    /// [`Credential::optional_fields`]. An empty slice removes them.
+    pub fn set_optional_fields(&mut self, fields: &[u8]) -> Result<(), Error> {
+        status(unsafe {
+            sys::dfc_ffi_credential_set_optional_fields(
+                self.raw.as_ptr(),
+                fields.as_ptr(),
+                fields.len(),
+            )
         })
     }
 
@@ -384,7 +435,7 @@ mod lifetime_tests {
 
     #[test]
     fn version_seven_policy_fields_are_first_class() {
-        let source = include_str!("../tests/fixtures/v7-maximal.dfc");
+        let source = include_str!("../tests/fixtures/v8-maximal.dfc");
         let credential = Credential::parse_text(source).expect("v7 maximal credential");
         assert!(
             credential
@@ -417,7 +468,7 @@ mod lifetime_tests {
 
     #[test]
     fn card_runtime_policies_round_trip() {
-        let source = include_str!("../tests/fixtures/v7-maximal.dfc").replace(
+        let source = include_str!("../tests/fixtures/v8-maximal.dfc").replace(
             "Card Software Version: 04 01 01 03 00 1A 05\n",
             "Card Software Version: 04 01 01 03 00 1A 05\n\
              Card Nonvolatile Memory High Water: 1536\n\
@@ -431,5 +482,22 @@ mod lifetime_tests {
         let decoded = Credential::decode(&encoded).expect("decode");
         assert_eq!(decoded.nonvolatile_memory_high_water(), Ok(1536));
         assert_eq!(decoded.ev2_nonfirst_resets_command_counter(), Ok(true));
+    }
+
+    #[test]
+    fn production_data_round_trips() {
+        let plain = include_str!("../tests/fixtures/v8-maximal.dfc");
+        let without = Credential::parse_text(plain).expect("maximal");
+        assert_eq!(without.production_data(), Ok(None));
+
+        let line = "Card Production Data: A1 B2 C3 D4 E5 32 26\n";
+        let at = plain.find("\nPICC ").expect("PICC section") + 1;
+        let source = [&plain[..at], line, &plain[at..]].concat();
+        let expected = Ok(Some([0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0x32, 0x26]));
+        let credential = Credential::parse_text(&source).expect("production data");
+        assert_eq!(credential.production_data(), expected);
+        let decoded = Credential::decode(&credential.encode().expect("encode")).expect("decode");
+        assert_eq!(decoded.production_data(), expected);
+        assert!(decoded.write_text().expect("text").contains(line));
     }
 }

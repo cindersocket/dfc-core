@@ -20,6 +20,20 @@ public enum DfcFraming
     Native = (int)Interop.Native.DFC_FFI_READER_FRAMING_NATIVE,
 }
 
+/// <summary>How a card differs from the EV2 and EV3 rules that the reader follows.</summary>
+[Flags]
+public enum DfcReaderCard : uint
+{
+    /// <summary>No difference.</summary>
+    None = 0,
+
+    /// <summary>An EV1: the card's own key stays logged in after it has deleted an application.</summary>
+    KeepsSessionAfterDelete = 0x01,
+
+    /// <summary>A NonFirst login starts the command counter again.</summary>
+    NonFirstResetsCommandCounter = 0x02,
+}
+
 /// <summary>The authentication a reader session holds.</summary>
 public enum DfcSessionKind
 {
@@ -95,7 +109,9 @@ public sealed record DfcDelegatedApplicationRequest(
 /// <summary>
 /// Drives a DESFire-compatible card, real or virtual, through <see cref="IDfcApduExchange" />. Authentication,
 /// secure messaging and additional-frame chaining all run in the native reader; this type carries its frames.
-/// One reader holds one session and is not thread safe.
+/// One reader holds one session. Operations take turns: an asynchronous one waits for the running one, and a
+/// synchronous member blocks until it ends. The transport and the random source must not call back into their
+/// reader, other than to dispose it; such a call throws <see cref="InvalidOperationException" />.
 /// </summary>
 public sealed class DfcReader : IDisposable
 {
@@ -108,6 +124,8 @@ public sealed class DfcReader : IDisposable
     private readonly DfcFraming framing;
     private readonly ReaderHandle session;
     private readonly ReaderHandle exchange;
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private readonly AsyncLocal<Operation?> currentOperation = new();
     private byte[] frameBuffer = new byte[InitialFrameCapacity];
 
     /// <summary>Creates a reader over <paramref name="transport" />.</summary>
@@ -136,7 +154,8 @@ public sealed class DfcReader : IDisposable
     {
         get
         {
-            using var handles = this.AcquireHandles();
+            using var operation = this.BeginOperation();
+            var handles = operation.Enter();
             NativeReaderState state = default;
             var status = Native.dfc_ffi_reader_session_state(handles.Session, &state);
             if (status != 0)
@@ -162,8 +181,22 @@ public sealed class DfcReader : IDisposable
     /// <summary>Forgets the session, as the card does when it ends one.</summary>
     public void ClearSession()
     {
-        using var handles = this.AcquireHandles();
-        ClearSession(handles);
+        using var operation = this.BeginOperation();
+        ClearSession(operation.Enter());
+    }
+
+    /// <summary>
+    /// Sets how this card differs from the rules that the reader follows. <see cref="ClearSession()" /> keeps the
+    /// setting.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="card" /> has an unknown bit.</exception>
+    public void SetCard(DfcReaderCard card)
+    {
+        using var operation = this.BeginOperation();
+        if (Native.dfc_ffi_reader_session_set_card(operation.Enter().Session, (uint)card) != 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(card), card, "The native reader rejected the card setting.");
+        }
     }
 
     /// <summary>
@@ -182,7 +215,8 @@ public sealed class DfcReader : IDisposable
     )
     {
         ArgumentNullException.ThrowIfNull(command);
-        using var handles = this.AcquireHandles();
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
         return await this.ExchangeAsync(handles, command, mode, encryptedHeaderLength, cancellationToken).ConfigureAwait(false);
     }
 
@@ -200,6 +234,79 @@ public sealed class DfcReader : IDisposable
             : Failure<DfcResponse>(handles, st);
     }
 
+    /// <summary>
+    /// Exchanges one ISO 7816 SELECT, READ BINARY, UPDATE BINARY, READ RECORD or APPEND
+    /// RECORD APDU, sent as given. Use MAC when a legacy login reads a MACed file.
+    /// </summary>
+    public async Task<Result<DfcResponse, DfcProtocolError>> IsoExchangeAsync(
+        ReadOnlyMemory<byte> apdu,
+        DfcCommunicationMode mode = DfcCommunicationMode.Plain,
+        CancellationToken cancellationToken = default)
+    {
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
+        int status;
+        unsafe
+        {
+            fixed (byte* a = apdu.Span)
+            {
+                status = Native.dfc_ffi_reader_iso_exchange_begin(
+                    handles.Exchange, handles.Session, a, (nuint)apdu.Length, (byte)mode);
+            }
+        }
+        return status == 0
+            ? await this.RunAsync(handles, cancellationToken).ConfigureAwait(false)
+            : Failure<DfcResponse>(handles, status);
+    }
+
+    /// <summary>SW1 SW2 of the last ISO 7816 exchange or login, or zero.</summary>
+    public async Task<int> GetStatusWordAsync(CancellationToken cancellationToken = default)
+    {
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
+        unsafe
+        {
+            return (int)Native.dfc_ffi_reader_result_status_word(handles.Exchange);
+        }
+    }
+
+    /// <summary>
+    /// The DeleteApplication data for a delegated application under the DAM authentication
+    /// login: the AID followed by its MAC.
+    /// </summary>
+    public async Task<Result<byte[], DfcProtocolError>> DeleteDelegatedApplicationDataAsync(
+        ReadOnlyMemory<byte> aid,
+        ReadOnlyMemory<byte> damMacKey,
+        CancellationToken cancellationToken = default)
+    {
+        if (aid.Length != 3 || damMacKey.Length != 16)
+        {
+            return new DfcProtocolError(DfcProtocolErrorKind.Invalid, "The AID or the DAM key has the wrong length.");
+        }
+
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
+        var (status, data) = BuildDeleteDelegated(handles, aid, damMacKey);
+        return status == 0 ? data : Failure<byte[]>(handles, status).Error;
+    }
+
+    private static unsafe (int Status, byte[] Data) BuildDeleteDelegated(
+        ReaderHandles handles,
+        ReadOnlyMemory<byte> aid,
+        ReadOnlyMemory<byte> damMacKey)
+    {
+        var data = new byte[DfcCommand.MaximumData];
+        nuint length = 0;
+        fixed (byte* a = aid.Span)
+        fixed (byte* k = damMacKey.Span)
+        fixed (byte* o = data)
+        {
+            var st = Native.dfc_ffi_reader_delete_delegated_application_data(
+                handles.Session, a, k, o, (nuint)data.Length, &length);
+            return (st, st == 0 ? data[..(int)length] : []);
+        }
+    }
+
     /// <summary>Writes a caller-owned payload in bounded commands.</summary>
     public async Task<Result<DfcResponse, DfcProtocolError>> WriteDataAsync(
         byte fileNumber,
@@ -208,7 +315,8 @@ public sealed class DfcReader : IDisposable
         DfcCommunicationMode mode = DfcCommunicationMode.Plain,
         CancellationToken cancellationToken = default)
     {
-        using var handles = this.AcquireHandles();
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
         using var pinned = data.Pin();
         int status;
         unsafe
@@ -230,7 +338,8 @@ public sealed class DfcReader : IDisposable
         DfcCommunicationMode mode = DfcCommunicationMode.Plain,
         CancellationToken cancellationToken = default)
     {
-        using var handles = this.AcquireHandles();
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
         using var pinned = data.Pin();
         int status;
         unsafe
@@ -253,7 +362,8 @@ public sealed class DfcReader : IDisposable
         DfcCommunicationMode mode = DfcCommunicationMode.Plain,
         CancellationToken cancellationToken = default)
     {
-        using var handles = this.AcquireHandles();
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
         using var pinned = data.Pin();
         int status;
         unsafe
@@ -315,7 +425,8 @@ public sealed class DfcReader : IDisposable
             return new DfcProtocolError(DfcProtocolErrorKind.Invalid, "The authentication mode and key length are incompatible.");
         }
 
-        using var handles = this.AcquireHandles();
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
         var randomA = new byte[challengeLength.Value];
         this.random.Fill(randomA);
         var st = this.BeginAuthenticate(handles, mode, keyNo, key, randomA);
@@ -373,7 +484,8 @@ public sealed class DfcReader : IDisposable
         ReadOnlyMemory<byte> key,
         CancellationToken cancellationToken = default)
     {
-        using var handles = this.AcquireHandles();
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
         var challengeLength = algorithm == DfcIso7816AuthAlgorithm.Tdea2 ? 8 : 16;
         var randomFirst = new byte[challengeLength];
         var randomSecond = new byte[challengeLength];
@@ -436,7 +548,8 @@ public sealed class DfcReader : IDisposable
         CancellationToken cancellationToken = default
     )
     {
-        using var handles = this.AcquireHandles();
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
         var (st, cryptogram) = this.BuildCryptogram(handles, keyNo, newKey, currentKey, aesKey, newVersion);
         if (st != 0)
         {
@@ -492,7 +605,8 @@ public sealed class DfcReader : IDisposable
         CancellationToken cancellationToken = default
     )
     {
-        using var handles = this.AcquireHandles();
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
         var (st, data) = this.BuildChangeKeyEv2(handles, keySetNo, keyNo, newKey, currentKey, newVersion);
         if (st != 0)
         {
@@ -557,7 +671,8 @@ public sealed class DfcReader : IDisposable
             return new DfcProtocolError(DfcProtocolErrorKind.Invalid, "The AID or a DAM key has the wrong length.");
         }
 
-        using var handles = this.AcquireHandles();
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
         var header = new byte[10];
         request.Aid.CopyTo(header, 0);
         header[3] = (byte)request.SlotNumber;
@@ -623,7 +738,8 @@ public sealed class DfcReader : IDisposable
             return new DfcProtocolError(DfcProtocolErrorKind.Invalid, "The key is 16 octets and the rounds divide eight.");
         }
 
-        using var handles = this.AcquireHandles();
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
         var prepared = await this.ExchangeAsync(
                 handles,
                 new DfcCommand(0xF0, ReadOnlyMemory<byte>.Empty),
@@ -709,7 +825,8 @@ public sealed class DfcReader : IDisposable
             return new DfcProtocolError(DfcProtocolErrorKind.Invalid, "The identifier or a select key has the wrong length.");
         }
 
-        using var handles = this.AcquireHandles();
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
         var select = new byte[installationId.Length + 6];
         select[1] = 0xA4;
         select[2] = 0x04;
@@ -769,12 +886,30 @@ public sealed class DfcReader : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        CryptographicZero(this.frameBuffer);
+        // A running operation still owns the frame buffer, and zeroes it itself when it is done with it.
+        if (this.gate.Wait(0))
+        {
+            CryptographicZero(this.frameBuffer);
+            this.gate.Release();
+        }
         this.exchange.Dispose();
         this.session.Dispose();
     }
 
     // ---------------------------------------------------------- plumbing ---
+
+    // Call this directly from the operation: the marker it sets flows from there into the transport and random source.
+    private Operation BeginOperation()
+    {
+        if (this.currentOperation.Value is { Active: true })
+        {
+            throw new InvalidOperationException("The reader's transport or random source called back into the same reader.");
+        }
+
+        var operation = new Operation(this);
+        this.currentOperation.Value = operation;
+        return operation;
+    }
 
     private ReaderHandles AcquireHandles()
     {
@@ -799,7 +934,8 @@ public sealed class DfcReader : IDisposable
             return new DfcProtocolError(DfcProtocolErrorKind.Invalid, "EV2 authentication needs a 16-octet AES key.");
         }
 
-        using var handles = this.AcquireHandles();
+        using var operation = this.BeginOperation();
+        var handles = await operation.EnterAsync(cancellationToken).ConfigureAwait(false);
         var randomA = new byte[16];
         this.random.Fill(randomA);
         var st = this.BeginAuthenticateEv2(handles, first, keyNo, key, randomA, capabilities);
@@ -986,6 +1122,43 @@ public sealed class DfcReader : IDisposable
         if (status != 0)
         {
             throw new InsufficientMemoryException("The native reader could not be allocated.");
+        }
+    }
+
+    private sealed class Operation(DfcReader reader) : IDisposable
+    {
+        private ReaderHandles? handles;
+
+        public bool Active { get; private set; }
+
+        public ReaderHandles Enter()
+        {
+            reader.gate.Wait();
+            return this.Acquire();
+        }
+
+        public async Task<ReaderHandles> EnterAsync(CancellationToken cancellationToken)
+        {
+            await reader.gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            return this.Acquire();
+        }
+
+        public void Dispose()
+        {
+            if (this.Active)
+            {
+                this.Active = false;
+                this.handles?.Dispose();
+                reader.gate.Release();
+            }
+        }
+
+        private ReaderHandles Acquire()
+        {
+            this.Active = true;
+            var acquired = reader.AcquireHandles();
+            this.handles = acquired;
+            return acquired;
         }
     }
 

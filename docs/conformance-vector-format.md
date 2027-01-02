@@ -20,6 +20,12 @@ steps and assertion paths are errors.
   queue empty.
 - `inject-random <hex>` appends bytes to the replay queue at that exact point.
   A runner rejects the vector if it cannot append every byte without truncation.
+- With a finite queue that is empty, the runner supplies a random that the
+  recording already implies: the challenge of GET CHALLENGE, the answer that a
+  card gives to VerifyProximityCheck when it is not the proximity MAC, and
+  filler for PrepareProximityCheck, whose random only the rounds show.
+- A `frame-exchange` in an activation that has run `exchange` steps but no RATS
+  gets the RATS and the block number that those commands imply.
 - `expect-error random-source scan` requires activation to fail because the
   finite replay queue cannot satisfy a draw.
 - `expect-error random-source exchange <dialect> <request>` and
@@ -152,7 +158,7 @@ Frame boundaries and response chaining are part of the expected evidence.
 ## Replay plans
 
 The language bindings do not parse vectors. `make -C tests replay-plans` runs the
-C runner with `--export-plans`, which writes one plan per replayable vector to
+C runner with `--export-plans`, which writes one plan per vector that is not cut away to
 `tests/replay-plans/`, named `<version>-<directory>-<vector>.plan`. A plan is
 recorded while the C engine passes the vector, so it carries what the engine did
 rather than a second reading of the headers. Plans are committed, and
@@ -186,9 +192,71 @@ exports its credential and compares the encoding to `final`. It evaluates the
 assertions are covered by the final comparison, and `emulator.*` and `session.*`
 assertions are checked by the C runner only.
 
-Two vectors are skipped by every binding, with the reason in the plan:
-`set-model` and `roll-model-key-set` edit the model in place, which no binding
-exposes, and `vecb-ev1-create-file-full-pool` expects the runner's compile-time
+The runner also reads the comment lines `# Proxmark3 reader UID ...` that stand before a
+scan. The UID must be the one that our card shows, or for a random UID begin with the same
+octet. The first of them tells which kind of random UID the card used from the start. Before
+a proximity check the runner reads on to the recorded rounds, which are the card's random.
+
+### Replay notes
+
+Many recordings begin with a card that has been used, so the file alone does not tell its
+state. They are marked `replayable: false`, and `make -C tests vectors` replays them with
+`tests/vectors/desfire/replay-notes.txt` beside them. No recording is changed for it. The
+replay plans are made with the notes too, so the bindings replay these recordings as well: a
+plan holds the noted state, random and answers, and ends where a `stops` line says.
+
+```text
+state <vector> <header>: <value>          # a header that the recording lacks
+before <vector> <command>                 # sent before the first step, answered 9100
+random <vector> <line> <hex>              # the random number that this step uses
+answers <vector> <line> <hex> <reason>    # our answer, where it is known to be another one
+stops <vector> <line> <reason>            # the replay cannot go on from here
+stops <vector> <line> resume <line> <reason>  # it goes on with this later scan
+```
+
+An `answers` line fails unless our card gives exactly that answer, and the replay goes on
+after it. A `stops` line fails when the replay gets further or not as far. With `resume` the
+lines in between are left out, and several such lines may name one vector, in order. A new difference
+is therefore always seen, and so is one that has gone. Both need a reason.
+
+Four headers serve this purpose: `picc-production-data` (the seven octets that end
+GetVersion), `picc-memory-used` (octets that deleted applications left occupied),
+`picc-delegated-empty-slots` and `picc-card-key-state` (which of the card's own keys are
+set, their versions and the configuration key).
+
+### Cut points
+
+The C runner replays every vector whole, which takes about a second. The Python,
+Java, Rust and .NET bindings replay shorter plans.
+`tests/vectors/desfire/cut-points.txt` lists the lines each plan leaves out:
+
+```text
+vector v7/hardware/hardware_genuine_ev1_2k_values.vec 7A20C1F4   # the vector and its CRC-32
+cut 40-310 402-466                                               # lines to leave out
+cut all                                                          # or no plan at all
+```
+
+It is an index beside the vectors, so no capture is changed. A cut always removes whole
+activations. What is left still has to match the card octet for octet, and every
+behavior of the corpus stays in at least one plan. A behavior is the card generation,
+the command, its status and the branches of the core that the step went through.
+
+The C runner also checks the client side. `DfcReader` has to build every recorded command
+octet for octet, accept the recorded answer and refuse it with one bit changed, and end up
+with the session keys and counters of the emulated card. SDM messages and transaction MACs
+are verified as well. Commands that a client would not send, such as malformed ones, are
+counted as not followed. `READER_MINIMUM` in `tests/Makefile` is the least that must be.
+
+After adding a long vector, run `scripts/find-cut-points.py`, which finds the cuts and
+regenerates the plans. A vector that changed since then fails the export until it has run.
+With `--check` it only confirms that every behavior is still in a plan, which CI does.
+
+Branches do not tell values apart. `PINNED` in that script lists activations that are kept
+because only their values show a bug that a mutation test of the core planted.
+
+Three vectors are skipped by every binding, with the reason in the plan.
+`model_key_set_invariants` and `model_sdm_encrypted_range_overflow` use `set-model` to edit
+the model in place, which no binding exposes. `vecb-ev1-create-file-full-pool` expects the runner's compile-time
 file table, which is smaller than the one the shipped libraries use.
 
 Run a binding's replay locally (each prints replayed and skipped counts):

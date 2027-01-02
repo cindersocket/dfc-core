@@ -1,0 +1,62 @@
+# Physical capture replayed with --include-nonreplayable.
+replayable: false
+name: EV3 8K Proxmark3 ridvc open80 proximity before and after virtual selection in 2 rounds
+case-id: hardware-physical-ev3-8k-pm3-ridvc-open80-reverse-2
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 040C6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 040C6F32A02290
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 80E1D905 ATQA 0304 SAK 20 ATS 067577810280
+inject-random E1D905
+scan
+inject-random DE7EA030AB6052C8
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F2000005040001020300 => DE7EA0309190
+exchange native-apdu 90F2000005040405060700 => AB6052C89190
+exchange native-apdu 90FD000008A1B82217CF88D27100 => 36F198F2EA15C9879190
+exchange native-apdu 906A000000 => 910B
+inject-random D15784E679733A058260C5325DE8EEF9
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520D15784E679733A058260C5325DE8EEF9403A16E68066C6A66249C075703753459000
+exchange iso-apdu 0082000008E0B204C5A4D2C569 => 9000
+exchange native-apdu 906A000000 => 9100
+field-off
+# Proxmark3 reader UID 80BADD4F ATQA 0304 SAK 20 ATS 067577810280
+inject-random BADD4F
+scan
+inject-random 74BB87A42D5F1CD1329CEFBDA440E596
+exchange iso-apdu 00A4040007D276000085010000 => 6F22852074BB87A42D5F1CD1329CEFBDA440E596ACA18DCDD23C39C263429C833362B51B9000
+exchange iso-apdu 00820000089CB100B2044A797F => 9000
+exchange native-apdu 906A000000 => 9100
+inject-random 2AF6049D89B364FA
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F2000005040001020300 => 2AF6049D9190
+exchange native-apdu 90F2000005040405060700 => 89B364FA9190
+exchange native-apdu 90FD0000089D58DB8FCA7BF3B100 => A8544D2879CF3B489190
+inject-random BC81CBD68CEA470F3BB6D1E65FAD1B3A
+inject-random 562729AE
+exchange native-apdu 9071000002000000 => 37C915108A5A7B9ED05B3A39D15C587D91AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F4734465C6AD47FA08A1D77761E716FDB97C6E900 => 2C1DBECA94B616E6FC62384899F3AB12D05316BAE5430BB77078D7743E40A6979100
+exchange native-apdu 905100000842F824226DBF881000 => AC0C784CE2099690E72D558C6C20379C1E1E14978DAA52459100
+exchange native-apdu 906A00000878A90528733C975C00 => A8D4FBFC8C5DB6389100

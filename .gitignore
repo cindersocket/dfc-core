@@ -1,5 +1,6 @@
 tests/dfc_probe_apdu
 tests/dfc_virtual_picc_host
+tests/dfc_loopback_host
 tests/test_*
 !tests/test_*.c
 !tests/test_*.py
@@ -8,6 +9,7 @@ tests/test_*
 __pycache__/
 *.pyc
 tests/role-build/
+tests/.build-flags
 /build*/
 /dist/
 /dependencies/

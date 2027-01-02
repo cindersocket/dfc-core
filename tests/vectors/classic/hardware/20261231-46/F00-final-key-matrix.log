@@ -1,0 +1,33 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231234520.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf chk --mini -k FFFFFFFFFFFF -k 000102030405 -k 060708090A0B -k 111111111111 -k 1B1B1B1B1B1B -k 222222222222 -k 2B2B2B2B2B2B -k 333333333333 -k 3B3B3B3B3B3B -k 444444444444 -k 4B4B4B4B4B4B; trace save -f /tmp/dfc-mini-20261231-46/F00-final-key-matrix
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf chk --mini -k FFFFFFFFFFFF -k 000102030405 -k 060708090A0B -k 111111111111 -k 1B1B1B1B1B1B -k 222222222222 -k 2B2B2B2B2B2B -k 333333333333 -k 3B3B3B3B3B3B -k 444444444444 -k 4B4B4B4B4B4B
+[+] loaded 11 user keys
+[+] loaded 64 hardcoded keys
+[=] Start check for keys...
+[=] ...........
+[=] Time in checkkeys 0.7s
+
+[=] Testing to read key B...
+
+[+] -----+-----+--------------+---+--------------+----
+[+]  Sec | Blk | key A        |res| key B        |res
+[+] -----+-----+--------------+---+--------------+----
+[+]  000 | 003 | 000102030405 | 1 | 060708090A0B | 1 
+[+]  001 | 007 | 111111111111 | 1 | 1B1B1B1B1B1B | 1 
+[+]  002 | 011 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+]  003 | 015 | 333333333333 | 1 | 3B3B3B3B3B3B | 1 
+[+]  004 | 019 | FFFFFFFFFFFF | 1 | FFFFFFFFFFFF | 1 
+[+] -----+-----+--------------+---+--------------+----
+[+] ( 0:Failed / 1:Success )
+
+
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/F00-final-key-matrix
+[!] trace is empty, nothing to save

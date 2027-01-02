@@ -6,17 +6,17 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
-HEADER = ROOT / "ffi" / "dfc_ffi.h"
+HEADERS = (ROOT / "ffi" / "dfc_ffi.h", ROOT / "ffi" / "dfc_ffi_mifare.h")
 DEFINITION = re.compile(r"^[A-Za-z_][^\n]*\b(dfc_ffi_[A-Za-z0-9_]+)\s*\(", re.MULTILINE)
 
 
 def declared_exports() -> set[str]:
-    source = HEADER.read_text(encoding="utf-8")
+    source = "\n".join(header.read_text(encoding="utf-8") for header in HEADERS)
     return set(re.findall(r"DFC_FFI_EXPORT\s+[^;]*?\b(dfc_ffi_[A-Za-z0-9_]+)\s*\(", source))
 
 
 def definition_files(name: str) -> list[Path]:
-    pattern = re.compile(rf"^[A-Za-z_][^\n]*\b{re.escape(name)}\s*\(", re.MULTILINE)
+    pattern = re.compile(rf"^[A-Za-z_][^\n]*(?:\n    )?\b{re.escape(name)}\s*\(", re.MULTILINE)
     return [
         path
         for path in sorted((ROOT / "ffi").glob("dfc_ffi*.c"))
@@ -41,6 +41,8 @@ def expected_owner(name: str) -> str:
         return "dfc_ffi_model.c"
     families = (
         ("dfc_ffi_an10922_", "dfc_ffi_an10922.c"),
+        ("dfc_ffi_mifare_reader_", "dfc_ffi_mifare_reader.c"),
+        ("dfc_ffi_mifare_", "dfc_ffi_mifare.c"),
         ("dfc_ffi_picc_", "dfc_ffi_picc.c"),
         ("dfc_ffi_reader_", "dfc_ffi_reader.c"),
         ("dfc_ffi_response_", "dfc_ffi_response.c"),

@@ -19,6 +19,8 @@ def last_tag_frame(batch: str, name: str) -> str:
 def verify_full_batch_uids() -> None:
     for batch, (_, _, expected_uid) in captures.EXPECTED.items():
         for path in (ROOT / batch).glob("*.tsv"):
+            if not captures.shows_uid(batch, path):
+                continue
             with path.open(newline="") as stream:
                 rows = list(csv.DictReader(stream, delimiter="\t"))
             tag_frames = [row["data_hex"] for row in rows if row["source"] == "Tag"]
@@ -550,8 +552,24 @@ if __name__ == "__main__":
         "20261225-25": (18, 222, "04FA90CA287A80"),
         "20261225-26": (18, 222, "04C414DA287A80"),
         "20261225-27": (21, 365, "048F4382217A80"),
+        "20261228-28": (217, 3154, "048A2A6AE3C480"),
+        "20261228-29": (853, 12583, "04456732C27B80"),
+        "20261229-40": (524, 7296, "04C464FAE4B380"),
+        "20261229-39": (371, 4596, "048C7F32C27B80"),
+        "20261229-38": (106, 1346, "048C7F32C27B80"),
+        "20261228-37": (234, 49075, "04456732C27B80"),
     }
+    captures.EXACT_BITS = {"20261228-37", "20261229-38", "20261229-39", "20261229-40"}
     count = verify_type_a()
+    for batch in (
+        "20261228-28",
+        "20261228-29",
+        "20261228-37",
+        "20261229-38",
+        "20261229-39",
+        "20261229-40",
+    ):
+        captures.verify_order(batch)
     verify_full_batch_uids()
     verify_destructive_transitions()
     verify_compatibility_write()
@@ -573,6 +591,7 @@ if __name__ == "__main__":
     verify_page06_boundary_specimen()
     verify_second_page06_boundary_specimen()
     verify_zero_data_page0d_specimen()
+    captures.verify_damaged_frames("20261228-37", 103)
     for batch, uid in (
         ("20261225-18", "040EB26ACF7C80"),
         ("20261225-19", "044590FACE7C80"),
@@ -581,4 +600,4 @@ if __name__ == "__main__":
     ):
         verify_supplied_key_success(batch, uid)
     verify_key_provenance_indexes()
-    print(f"628 sessions, {count} frames")
+    print(f"{sum(n for n, _, _ in captures.EXPECTED.values())} sessions, {count} frames")

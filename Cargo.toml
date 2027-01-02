@@ -37,6 +37,8 @@ profile-full-ev1 = []
 profile-full-ev2 = []
 profile-full-ev3 = []
 profile-minimal-ev3 = []
+# Every MIFARE card, in a bundled build. A system library decides for itself.
+mifare = []
 
 [build-dependencies]
 cmake = { version = "0.1", optional = true }
@@ -46,7 +48,7 @@ members = ["bindings/rust/dfc-core"]
 resolver = "2"
 
 [workspace.package]
-version = "2.2.1"
+version = "2.3.0"
 edition = "2024"
 rust-version = "1.85"
 license = "GPL-2.0-or-later"

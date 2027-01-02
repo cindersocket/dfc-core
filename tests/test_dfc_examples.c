@@ -81,6 +81,24 @@ static MunitResult check_example(const char* name, size_t expected_apps, size_t 
     uint8_t response[128];
     size_t response_len = 0;
     const uint8_t get_version[] = {0x90, 0x60, 0x00, 0x00, 0x00};
+    if(from_binary.virtual_card_authentication_mandatory ||
+       from_binary.virtual_card_proximity_mandatory) {
+        // The card takes nothing else before the reader has selected and checked it.
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_exchange(
+                session,
+                get_version,
+                sizeof(get_version),
+                response,
+                sizeof(response),
+                &response_len),
+            ==,
+            DfcVirtualPiccStatusOk);
+        munit_assert_size(response_len, ==, 2);
+        munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, 0x0B}));
+        session->emulator->virtual_card_selected = true;
+        session->emulator->proximity_verified = true;
+    }
     munit_assert_int(
         dfc_virtual_picc_iso_dep_exchange(
             session, get_version, sizeof(get_version), response, sizeof(response), &response_len),
@@ -176,19 +194,19 @@ static MunitResult check_example(const char* name, size_t expected_apps, size_t 
 static MunitResult test_minimal(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
-    return check_example("v7-minimal", 0, 0);
+    return check_example("v8-minimal", 0, 0);
 }
 
 static MunitResult test_auth_commands(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
-    return check_example("v7-auth-commands", 2, 6);
+    return check_example("v8-auth-commands", 2, 6);
 }
 
 static MunitResult test_maximal(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
-    MunitResult result = check_example("v7-maximal", 4, 7);
+    MunitResult result = check_example("v8-maximal", 4, 7);
     if(result != MUNIT_OK) return result;
     munit_assert_true(from_binary.picc_has_static_signature);
     munit_assert_true(from_binary.picc_has_proximity_key);
@@ -215,7 +233,7 @@ static MunitResult test_reordered_fields_fail(const MunitParameter params[], voi
     static char reordered[DFC_TEXT_MAX_SIZE];
     DfcTextError detail = {0};
 
-    munit_assert_int(check_example("v7-minimal", 0, 0), ==, MUNIT_OK);
+    munit_assert_int(check_example("v8-minimal", 0, 0), ==, MUNIT_OK);
     const char* generation = strstr(text_input, "Card Generation: EV3\n");
     const char* storage = strstr(text_input, "Card Storage: 4096\n");
     munit_assert_not_null(generation);
@@ -236,7 +254,7 @@ static MunitResult test_reordered_fields_fail(const MunitParameter params[], voi
         dfc_text_parse(&from_text, reordered, original_len, &detail), ==, DfcTextMalformed);
     munit_assert_not_null(strstr(detail.message, "out of order"));
 
-    munit_assert_int(check_example("v7-maximal", 4, 7), ==, MUNIT_OK);
+    munit_assert_int(check_example("v8-maximal", 4, 7), ==, MUNIT_OK);
     const char* capability = strstr(text_input, "Application 00 Capability Data:");
     const char* sm = strstr(text_input, "Application 00 SM Disable:");
     munit_assert_not_null(capability);
@@ -261,7 +279,108 @@ static MunitResult test_reordered_fields_fail(const MunitParameter params[], voi
     return MUNIT_OK;
 }
 
+// Loading a version 7 file and saving it gives the version 8 one.
+static MunitResult test_upgrade(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const char* const names[] = {"minimal", "auth-commands", "maximal"};
+    static uint8_t old[DFC_TEXT_MAX_SIZE];
+    for(size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        char name[64];
+        snprintf(name, sizeof(name), "v8-%s", names[i]);
+        munit_assert_int(
+            check_example(name, i == 0 ? 0 : i * 2, i == 0 ? 0 : 5 + i), ==, MUNIT_OK);
+        for(size_t text = 0; text < 2; text++) {
+            char path[128];
+            snprintf(
+                path,
+                sizeof(path),
+                "../examples/credentials/v7-%s.dfc%s",
+                names[i],
+                text ? "" : "b");
+            FILE* file = fopen(path, "rb");
+            munit_assert_not_null(file);
+            size_t length = fread(old, 1, sizeof(old), file);
+            fclose(file);
+            munit_assert_int(dfc_credential_load(&from_text, old, length, NULL), ==, DfcTextOk);
+#if DFC_ENABLE_VIRTUAL_CARD
+            // The version 8 card is open, so that the example programs can read it.
+            from_text.virtual_card_authentication_mandatory = false;
+            from_text.virtual_card_proximity_mandatory = false;
+#endif
+            size_t written = 0;
+            munit_assert_int(
+                dfc_der_encode(&from_text, binary_output, sizeof(binary_output), &written),
+                ==,
+                DfcDerOk);
+            munit_assert_memory_equal(written, binary_output, binary_input);
+            munit_assert_int(
+                dfc_text_write(&from_text, text_output, sizeof(text_output), &written),
+                ==,
+                DfcTextOk);
+            munit_assert_size(written, ==, strlen(text_input));
+            munit_assert_memory_equal(written, text_output, text_input);
+        }
+    }
+    return MUNIT_OK;
+}
+
+// GetVersion ends with what the card's file says, in either encoding.
+static MunitResult test_production_data(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const uint8_t production[DFC_PRODUCTION_DATA_LENGTH] = {
+        0xCF, 0x8B, 0x99, 0x65, 0x40, 0x11, 0x23};
+    static DfcCredential card, loaded;
+    static uint8_t encoded[8192];
+    FILE* file = fopen("../examples/credentials/v8-minimal.dfcb", "rb");
+    munit_assert_not_null(file);
+    size_t length = fread(encoded, 1, sizeof(encoded), file);
+    fclose(file);
+    munit_assert_int(dfc_credential_load(&card, encoded, length, NULL), ==, DfcTextOk);
+    munit_assert_false(card.card.has_production_data);
+    card.card.has_production_data = true;
+    memcpy(card.card.production_data, production, sizeof(production));
+
+    for(int text = 0; text <= 1; text++) {
+        if(text)
+            munit_assert_int(
+                dfc_text_write(&card, (char*)encoded, sizeof(encoded), &length), ==, DfcTextOk);
+        else
+            munit_assert_int(
+                dfc_der_encode(&card, encoded, sizeof(encoded), &length), ==, DfcDerOk);
+        munit_assert_int(dfc_credential_load(&loaded, encoded, length, NULL), ==, DfcTextOk);
+        munit_assert_true(loaded.card.has_production_data);
+
+        DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&loaded);
+        munit_assert_not_null(session);
+        DfcVirtualPiccActivation activation;
+        munit_assert_int(
+            dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+        static const uint8_t frames[] = {DFC_CMD_GET_VERSION, 0xAF, 0xAF};
+        uint8_t response[64];
+        size_t response_len = 0;
+        for(size_t i = 0; i < sizeof(frames); i++)
+            munit_assert_int(
+                dfc_virtual_picc_iso_dep_exchange(
+                    session,
+                    ((const uint8_t[]){0x90, frames[i], 0, 0, 0}),
+                    5,
+                    response,
+                    sizeof(response),
+                    &response_len),
+                ==,
+                DfcVirtualPiccStatusOk);
+        munit_assert_size(response_len, ==, 7 + sizeof(production) + 2);
+        munit_assert_memory_equal(sizeof(production), response + 7, production);
+        dfc_virtual_picc_session_free(session);
+    }
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/production-data", test_production_data, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/upgrade", test_upgrade, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/minimal", test_minimal, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/auth-commands", test_auth_commands, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/maximal", test_maximal, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},

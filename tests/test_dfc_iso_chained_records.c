@@ -291,9 +291,9 @@ static MunitResult
     dfc_bytebuf_reset(&response);
     munit_assert_true(dfc_emulator_handle_command(
         fixture.picc->emulator, empty_continuation, sizeof(empty_continuation), &response, NULL));
-    assert_native_status(&response, DFC_STATUS_LENGTH_ERROR);
-    munit_assert_false(fixture.picc->emulator->command_chain_active);
-    munit_assert_null(fixture.picc->emulator->command_chain);
+    // An empty frame changes nothing (hardware_physical_ev3_8k_data_ranges.vec).
+    assert_native_status(&response, DFC_CMD_ADDITIONAL_FRAME);
+    munit_assert_true(fixture.picc->emulator->command_chain_active);
 
     fixture_close(&fixture);
     return MUNIT_OK;
@@ -536,7 +536,8 @@ static MunitResult test_reader_round_trip_variants(const MunitParameter params[]
 }
 
 static void activate_iso_dep(Fixture* fixture) {
-    const uint8_t rats[] = {0xE0, 0x80};
+    // These reads fill the reader's frame, so a small one is needed to see a chain.
+    const uint8_t rats[] = {0xE0, 0x50};
     uint8_t response[DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE];
     size_t response_len = 0;
     munit_assert_int(
@@ -897,6 +898,10 @@ static MunitResult test_large_request_boundaries(const MunitParameter params[], 
     (void)data;
     Fixture fixture;
     fixture_open(&fixture, 80, 3, 1);
+    // One frame can hold the command only if the card announces such frames.
+    static const uint8_t ats[] = {0x06, 0x78, 0x77, 0x81, 0x02, 0x80};
+    memcpy(fixture.credential.picc_ats, ats, sizeof(ats));
+    fixture.credential.picc_ats_len = sizeof(ats);
     activate_iso_dep(&fixture);
     uint8_t complete[DFC_READER_MAX_RESPONSE];
     size_t requests, responses;

@@ -2,8 +2,9 @@
 
 This document explains how to add DFC core to a C project.
 
-Use a C11 compiler and either mbedTLS 3.x or
-[tiny-crypto-c](https://github.com/mistial-dev/tiny-crypto-c).
+Use a C11 compiler and
+[tiny-crypto-c](https://github.com/mistial-dev/tiny-crypto-c) 5.0.0. It can do
+the cryptography too, or mbedTLS 3.x can.
 
 ## 1. Add the source files
 
@@ -36,7 +37,29 @@ port/host/dfc_port_host.c
 port/host/dfc_bytebuf_host.c
 ```
 
-## 3. Select a crypto backend
+## 3. Add the TLV reader
+
+Binary credentials are read with the DER reader of tiny-crypto-c, whichever
+library does the cryptography. Compile its `src/tlv.c` and define, for it and for
+DFC:
+
+```sh
+-I/path/to/tiny-crypto-c/src \
+-DTC_ENABLE_TLV=1 -DTC_TLV_READ_PROFILES=1 -DTC_TLV_HEADER_PROFILES=1 \
+-DTC_TLV_CURSOR_PROFILES=0 -DTC_TLV_WALK_PROFILES=0 -DTC_TLV_TREE_PROFILES=0 \
+-DTC_TLV_STREAM_PROFILES=0 -DTC_TLV_ENCODE_PROFILES=0
+```
+
+With mbedTLS, turn the ciphers of tiny-crypto-c off:
+
+```sh
+-DTC_ENABLE_AES=0 -DTC_ENABLE_DES=0 -DTC_ENABLE_AN10922=0 \
+-DTC_ENABLE_CRC=0 -DTC_ENABLE_SHA256=0
+```
+
+A build that leaves out the binary codecs needs none of this.
+
+## 4. Select a crypto backend
 
 For mbedTLS 3.x, compile with:
 
@@ -47,16 +70,18 @@ For mbedTLS 3.x, compile with:
 Link `libmbedcrypto`, or compile the target's mbedTLS AES and DES sources.
 mbedTLS 4 removed DES, so DFC requires mbedTLS 3.x.
 
-For tiny-crypto-c 3.0.0, compile `src/common.c`, `src/block_modes.c`,
-`src/mac_core.c`, `src/an10922.c`, `src/crc.c`, `src/aes.c`, `src/aes_modes.c`,
-`src/des.c`, and `src/des_modes.c` and use:
+For tiny-crypto-c 5.0.0, compile `src/common.c`, `src/block_modes.c`,
+`src/mac_core.c`, `src/an10922.c`, `src/crc.c`, `src/aes.c`, `src/aes_cmac.c`,
+`src/aes_mac.c`, `src/aes_modes.c`, `src/des.c`, `src/des_mac.c`, and
+`src/des_modes.c` and use:
 
 ```sh
 -DDFC_CRYPTO_BACKEND_TINY=1 -I/path/to/tiny-crypto-c/src \
 -DTC_ENABLE_AES=1 -DTC_AES_ENABLE_CBC=1 -DTC_AES_ENABLE_CTR=0 \
--DTC_AES_ENABLE_CMAC=1 \
+-DTC_AES_ENABLE_CMAC=1 -DTC_AES_CMAC_GENERATE_STREAM_WIDTHS=1 \
 -DTC_ENABLE_DES=1 -DTC_DES_ENABLE_ECB=1 -DTC_DES_ENABLE_CBC=1 \
 -DTC_DES_ENABLE_CTR=0 -DTC_DES_ENABLE_CMAC=1 -DTC_DES_ENABLE_TDES=1 \
+-DTC_FOOTGUN_SINGLE_DES=1 -DTC_FOOTGUN_DES_WEAK_KEYS=1 \
 -DTC_ENABLE_AN10922=1 -DTC_AN10922_ENABLE_AES128=1 \
 -DTC_AN10922_ENABLE_TDEA2=1 -DTC_AN10922_ENABLE_TDEA3=1 \
 -DTC_ENABLE_CRC=1 -DTC_CRC_ENABLE_16=1 -DTC_CRC_ENABLE_32=1 \
@@ -74,7 +99,7 @@ the local implementation. Both clear intermediate key material and zero the
 output on failure. The code lives in its own translation unit, so static links
 do not retain it unless the application calls it.
 
-## 4. Select a feature profile
+## 5. Select a feature profile
 
 Set `DFC_BUILD_PROFILE` to one value from `src/dfc_build_config.h`. The default
 value is `DFC_PROFILE_FULL_EV3`.
@@ -101,7 +126,7 @@ use the feature gates below to omit implementations. `DFC_ENABLE_VALUE_FILES`
 controls value-file command dispatch and credential decoding. A credential
 containing a value file is reported as unsupported when that gate is off.
 
-## 5. Select a build role
+## 6. Select a build role
 
 Set `DFC_BUILD_ROLE` to choose which parts of the library a build carries. The
 role is independent of the profile: the profile selects a card generation, and
@@ -128,12 +153,30 @@ These macros override single parts of a role:
 
 | Macro | Part |
 |---|---|
-| `DFC_ENABLE_EMULATOR` | The card emulator and the virtual PICC |
-| `DFC_ENABLE_READER` | The reader session and the command encoder |
+| `DFC_ENABLE_EMULATOR` | The emulated side of every card in the build, and the virtual PICC |
+| `DFC_ENABLE_READER` | The readers of every card in the build, and the DESFire command encoder |
 | `DFC_ENABLE_DER_DECODER` | `dfc_der_decode` and `dfc_der_length` |
 | `DFC_ENABLE_DER_ENCODER` | `dfc_der_encode` and `dfc_der_encoded_size` |
 | `DFC_ENABLE_TEXT_CODEC` | `dfc_text_*` and `dfc_credential_load`. It requires both directions of `.dfcb` |
 | `DFC_ENABLE_BINARY_CODEC` | Both directions of `.dfcb` at once. It is kept for older builds |
+
+Every card technology has both sides, so any of them can be built to be a card, to talk
+to one, or for both:
+
+| Card | Being one | Talking to one |
+|---|---|---|
+| DESFire | `dfc_virtual_picc.h` | `dfc_reader.h` |
+| MIFARE Classic, Mini | `dfc_mfc.h` | `dfc_mfc_reader.h` |
+| MIFARE Ultralight family | `dfc_mfu.h` | `dfc_mfu_reader.h` |
+| MIFARE Plus | `dfc_mfp.h` | `dfc_mfp_reader.h` |
+| Ultimate Magic Card | `dfc_gen4.h` | `dfc_gen4_reader.h`, then as the card it poses as |
+| Selection (ISO/IEC 14443-3) | `dfc_type_a.h` | `dfc_type_a_reader.h` |
+| ISO-DEP (ISO/IEC 14443-4) | part of each card | `dfc_iso_dep_reader.h` |
+
+A reader owns no radio. Begin an operation, then pass each answer of the card to the
+step function and send what it returns, for as long as it returns `DfcReaderPending`. The
+selection and ISO-DEP readers serve front ends that only send and receive frames.
+Others select the card themselves and need neither.
 
 A declaration is visible only when its part is built, so a call into an omitted
 part fails at compile time.
@@ -142,7 +185,7 @@ Storage for the credential model is fixed at compile time. Override
 `DFC_FILE_POOL_SIZE`, `DFC_KEY_POOL_SIZE`, `DFC_MAX_APPS`, `DFC_MAX_FILES`, and
 `DFC_MAX_KEYS` in the same way to trade memory against card capacity.
 
-## 6. Build the shared library
+## 7. Build the shared library
 
 The CMake build produces the core as a static archive, `dfc_core`, and as the
 shared library `dfc`. The shared library carries the flat interface in
@@ -218,7 +261,7 @@ native engine keeps its existing fixed capacities and uses the platform port
 for the protocol session. This avoids a second credential model and leaves file
 and application capacity unchanged.
 
-## 7. Measure the embedded footprint
+## 8. Measure the embedded footprint
 
 For the Tiny-Crypto backend, CMake exposes `DFC_TINY_AES_SBOX_MODE` and
 `DFC_TINY_DES_SBOX_MODE`. Host builds default to constant-time implementations;
@@ -263,7 +306,7 @@ The report is written to `build-embedded-footprint/report.txt`. The capacity
 assertions hold the target defaults at 28 applications, 32 files, 14 keys,
 8,192 file-pool bytes, 4,096 key-pool bytes, and 2,048 bytes per file.
 
-## 8. Verify the integration
+## 9. Verify the integration
 
 Run the host tests before you build for the target:
 
@@ -278,6 +321,16 @@ On the target, verify these items:
 - Assertions have the required product behavior.
 - AES, DES, 2-key 3DES, and 3-key 3DES authentication pass known vectors.
 - Sensitive log output is disabled in production.
+
+## Load the codec apart from the engine
+
+The sources that read and write DESFire `.dfcb` files and those that emulate the card
+share only the model, `DfcCredential`, which holds no pointers. A target short of RAM can
+load them one at a time: decode into memory it owns, unload the decoder, and hand the
+memory to the emulator. The receiving side calls `dfc_model_accept` with the sender's
+`DFC_MODEL_LAYOUT` before it uses the model, and reads `dirty` to learn whether there is
+anything to save. The [Flipper package](../ports/flipper/README.md) has both as plugins
+and lists the steps.
 
 ## Decode and verify reader responses
 

@@ -194,7 +194,9 @@ void auth_fixture_open(AuthFixture* fixture, const AuthCase* auth_case) {
     static const uint8_t uid[] = {0x04, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66};
     memcpy(fixture->credential.uid, uid, sizeof(uid));
     fixture->credential.uid_len = sizeof(uid);
-    fixture->credential.card.generation = auth_case->ev2 ? DfcGenerationEv3 : DfcGenerationEv1;
+    // An EV1 ends the open transaction on any refused login
+    // (hardware_genuine_ev1_2k_transaction_survival.vec). These follow the EV3.
+    fixture->credential.card.generation = DfcGenerationEv3;
     const uint8_t aid[3] = {1, 2, 3};
     DfcApplication* app = dfc_credential_create_application_desfire_order(
         &fixture->credential, aid, 0x0F, auth_case->key_type | 1);
@@ -204,7 +206,9 @@ void auth_fixture_open(AuthFixture* fixture, const AuthCase* auth_case) {
                                                                   DFC_CMD_AUTHENTICATE_ISO;
     app->auth_commands = dfc_credential_default_auth_commands(
         auth_case->key_type | 1, fixture->credential.card.generation);
-    memset(dfc_credential_key(&fixture->credential, app, 0), 0x11, app->key_len);
+    uint8_t key_buf[DFC_MAX_KEY_LEN];
+    memset(key_buf, 0x11, sizeof(key_buf));
+    munit_assert_true(dfc_credential_set_key(&fixture->credential, app, 0, key_buf, app->key_len));
 
     fixture->value_file = dfc_credential_create_file(&fixture->credential, 0, 1);
     munit_assert_not_null(fixture->value_file);

@@ -1,0 +1,531 @@
+# Physical capture replayed with --include-nonreplayable.
+replayable: false
+# Complete session from the 2026-12-28 archive, including exchanges outside the replay excerpt.
+name: physical EV3 8K, every command code at PICC level without data (original session)
+case-id: hardware-physical-ev3-8k-command-sweep-picc-original-session
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28
+requires: ev1,static-signature,sdm
+uid: 047D689A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+picc-static-signature: 4D320FC84714C242BCF454109A069ED6A9B8B6612C94361835F78F948B89050F9FCF38DE04C29EFC9DE8119EF33FEE2B484F650FE30FD761
+
+scan
+exchange native-apdu 9000000000 => 911C
+scan
+exchange native-apdu 9001000000 => 911C
+scan
+exchange native-apdu 9002000000 => 911C
+scan
+exchange native-apdu 9003000000 => 911C
+scan
+exchange native-apdu 9004000000 => 911C
+scan
+exchange native-apdu 9005000000 => 911C
+scan
+exchange native-apdu 9006000000 => 911C
+scan
+exchange native-apdu 9007000000 => 911C
+scan
+exchange native-apdu 9008000000 => 911C
+scan
+exchange native-apdu 9009000000 => 911C
+scan
+exchange native-apdu 900A000000 => 917E
+scan
+exchange native-apdu 900B000000 => 911C
+scan
+exchange native-apdu 900C000000 => 917E
+scan
+exchange native-apdu 900D000000 => 911C
+scan
+exchange native-apdu 900E000000 => 911C
+scan
+exchange native-apdu 900F000000 => 911C
+scan
+exchange native-apdu 9010000000 => 911C
+scan
+exchange native-apdu 9011000000 => 911C
+scan
+exchange native-apdu 9012000000 => 911C
+scan
+exchange native-apdu 9013000000 => 911C
+scan
+exchange native-apdu 9014000000 => 911C
+scan
+exchange native-apdu 9015000000 => 911C
+scan
+exchange native-apdu 9016000000 => 911C
+scan
+exchange native-apdu 9017000000 => 911C
+scan
+exchange native-apdu 9018000000 => 911C
+scan
+exchange native-apdu 9019000000 => 911C
+scan
+exchange native-apdu 901A000000 => 917E
+scan
+exchange native-apdu 901B000000 => 911C
+scan
+exchange native-apdu 901C000000 => 917E
+scan
+exchange native-apdu 901D000000 => 911C
+scan
+exchange native-apdu 901E000000 => 911C
+scan
+exchange native-apdu 901F000000 => 911C
+scan
+exchange native-apdu 9020000000 => 911C
+scan
+exchange native-apdu 9021000000 => 911C
+scan
+exchange native-apdu 9022000000 => 911C
+scan
+exchange native-apdu 9023000000 => 911C
+scan
+exchange native-apdu 9024000000 => 911C
+scan
+exchange native-apdu 9025000000 => 911C
+scan
+exchange native-apdu 9026000000 => 911C
+scan
+exchange native-apdu 9027000000 => 911C
+scan
+exchange native-apdu 9028000000 => 911C
+scan
+exchange native-apdu 9029000000 => 911C
+scan
+exchange native-apdu 902A000000 => 911C
+scan
+exchange native-apdu 902B000000 => 911C
+scan
+exchange native-apdu 902C000000 => 911C
+scan
+exchange native-apdu 902D000000 => 911C
+scan
+exchange native-apdu 902E000000 => 911C
+scan
+exchange native-apdu 902F000000 => 911C
+scan
+exchange native-apdu 9030000000 => 911C
+scan
+exchange native-apdu 9031000000 => 911C
+scan
+exchange native-apdu 9032000000 => 911C
+scan
+exchange native-apdu 9033000000 => 911C
+scan
+exchange native-apdu 9034000000 => 911C
+scan
+exchange native-apdu 9035000000 => 911C
+scan
+exchange native-apdu 9036000000 => 911C
+scan
+exchange native-apdu 9037000000 => 911C
+scan
+exchange native-apdu 9038000000 => 911C
+scan
+exchange native-apdu 9039000000 => 911C
+scan
+exchange native-apdu 903A000000 => 911C
+scan
+exchange native-apdu 903B000000 => 917E
+scan
+exchange native-apdu 903C000000 => 910C
+scan
+exchange native-apdu 903D000000 => 917E
+scan
+exchange native-apdu 903E000000 => 911C
+scan
+exchange native-apdu 903F000000 => 911C
+scan
+exchange native-apdu 9040000000 => 911C
+scan
+exchange native-apdu 9041000000 => 911C
+scan
+exchange native-apdu 9042000000 => 911C
+scan
+exchange native-apdu 9043000000 => 911C
+scan
+exchange native-apdu 9044000000 => 911C
+scan
+exchange native-apdu 9045000000 => 0F019100
+scan
+exchange native-apdu 9046000000 => 911C
+scan
+exchange native-apdu 9047000000 => 911C
+scan
+exchange native-apdu 9048000000 => 911C
+scan
+exchange native-apdu 9049000000 => 911C
+scan
+exchange native-apdu 904A000000 => 911C
+scan
+exchange native-apdu 904B000000 => 911C
+scan
+exchange native-apdu 904C000000 => 911C
+scan
+exchange native-apdu 904D000000 => 911C
+scan
+exchange native-apdu 904E000000 => 911C
+scan
+exchange native-apdu 904F000000 => 911C
+scan
+exchange native-apdu 9050000000 => 911C
+scan
+exchange native-apdu 9051000000 => 91AE
+scan
+exchange native-apdu 9052000000 => 911C
+scan
+exchange native-apdu 9053000000 => 911C
+scan
+exchange native-apdu 9054000000 => 917E
+scan
+exchange native-apdu 9055000000 => 917E
+scan
+exchange native-apdu 9056000000 => 917E
+scan
+exchange native-apdu 9057000000 => 917E
+scan
+exchange native-apdu 9058000000 => 911C
+scan
+exchange native-apdu 9059000000 => 911C
+scan
+exchange native-apdu 905A000000 => 917E
+scan
+exchange native-apdu 905B000000 => 911C
+scan
+exchange native-apdu 905C000000 => 917E
+scan
+exchange native-apdu 905D000000 => 911C
+scan
+exchange native-apdu 905E000000 => 911C
+scan
+exchange native-apdu 905F000000 => 917E
+scan
+exchange native-apdu 9060000000 => 04010233001A0591AF
+scan
+exchange native-apdu 9061000000 => 919D
+scan
+exchange native-apdu 9062000000 => 911C
+scan
+exchange native-apdu 9063000000 => 911C
+scan
+exchange native-apdu 9064000000 => 917E
+scan
+exchange native-apdu 9065000000 => 911C
+scan
+exchange native-apdu 9066000000 => 911C
+scan
+exchange native-apdu 9067000000 => 911C
+scan
+exchange native-apdu 9068000000 => 911C
+scan
+exchange native-apdu 9069000000 => 917E
+scan
+exchange native-apdu 906A000000 => 9100
+scan
+exchange native-apdu 906B000000 => 911C
+scan
+exchange native-apdu 906C000000 => 917E
+scan
+exchange native-apdu 906D000000 => 9100
+scan
+exchange native-apdu 906E000000 => 0020009100
+scan
+exchange native-apdu 906F000000 => 919D
+scan
+exchange native-apdu 9070000000 => 911C
+scan
+exchange native-apdu 9071000000 => 917E
+scan
+exchange native-apdu 9072000000 => 911C
+scan
+exchange native-apdu 9073000000 => 911C
+scan
+exchange native-apdu 9074000000 => 911C
+scan
+exchange native-apdu 9075000000 => 911C
+scan
+exchange native-apdu 9076000000 => 911C
+scan
+exchange native-apdu 9077000000 => 917E
+scan
+exchange native-apdu 9078000000 => 911C
+scan
+exchange native-apdu 9079000000 => 911C
+scan
+exchange native-apdu 907A000000 => 911C
+scan
+exchange native-apdu 907B000000 => 911C
+scan
+exchange native-apdu 907C000000 => 910C
+scan
+exchange native-apdu 907D000000 => 911C
+scan
+exchange native-apdu 907E000000 => 911C
+scan
+exchange native-apdu 907F000000 => 911C
+scan
+exchange native-apdu 9080000000 => 911C
+scan
+exchange native-apdu 9081000000 => 911C
+scan
+exchange native-apdu 9082000000 => 911C
+scan
+exchange native-apdu 9083000000 => 911C
+scan
+exchange native-apdu 9084000000 => 911C
+scan
+exchange native-apdu 9085000000 => 911C
+scan
+exchange native-apdu 9086000000 => 911C
+scan
+exchange native-apdu 9087000000 => 911C
+scan
+exchange native-apdu 9088000000 => 911C
+scan
+exchange native-apdu 9089000000 => 911C
+scan
+exchange native-apdu 908A000000 => 911C
+scan
+exchange native-apdu 908B000000 => 917E
+scan
+exchange native-apdu 908C000000 => 911C
+scan
+exchange native-apdu 908D000000 => 917E
+scan
+exchange native-apdu 908E000000 => 911C
+scan
+exchange native-apdu 908F000000 => 911C
+scan
+exchange native-apdu 9090000000 => 911C
+scan
+exchange native-apdu 9091000000 => 911C
+scan
+exchange native-apdu 9092000000 => 911C
+scan
+exchange native-apdu 9093000000 => 911C
+scan
+exchange native-apdu 9094000000 => 911C
+scan
+exchange native-apdu 9095000000 => 911C
+scan
+exchange native-apdu 9096000000 => 911C
+scan
+exchange native-apdu 9097000000 => 911C
+scan
+exchange native-apdu 9098000000 => 911C
+scan
+exchange native-apdu 9099000000 => 911C
+scan
+exchange native-apdu 909A000000 => 911C
+scan
+exchange native-apdu 909B000000 => 911C
+scan
+exchange native-apdu 909C000000 => 911C
+scan
+exchange native-apdu 909D000000 => 911C
+scan
+exchange native-apdu 909E000000 => 911C
+scan
+exchange native-apdu 909F000000 => 911C
+scan
+exchange native-apdu 90A0000000 => 911C
+scan
+exchange native-apdu 90A1000000 => 911C
+scan
+exchange native-apdu 90A2000000 => 911C
+scan
+exchange native-apdu 90A3000000 => 911C
+scan
+exchange native-apdu 90A4000000 => 911C
+scan
+exchange native-apdu 90A5000000 => 911C
+scan
+exchange native-apdu 90A6000000 => 911C
+scan
+exchange native-apdu 90A7000000 => 919D
+scan
+exchange native-apdu 90A8000000 => 911C
+scan
+exchange native-apdu 90A9000000 => 911C
+scan
+exchange native-apdu 90AA000000 => 917E
+scan
+exchange native-apdu 90AB000000 => 917E
+scan
+exchange native-apdu 90AC000000 => 911C
+scan
+exchange native-apdu 90AD000000 => 917E
+scan
+exchange native-apdu 90AE000000 => 911C
+scan
+exchange native-apdu 90AF000000 => 911C
+scan
+exchange native-apdu 90B0000000 => 911C
+scan
+exchange native-apdu 90B1000000 => 911C
+scan
+exchange native-apdu 90B2000000 => 911C
+scan
+exchange native-apdu 90B3000000 => 911C
+scan
+exchange native-apdu 90B4000000 => 911C
+scan
+exchange native-apdu 90B5000000 => 911C
+scan
+exchange native-apdu 90B6000000 => 911C
+scan
+exchange native-apdu 90B7000000 => 911C
+scan
+exchange native-apdu 90B8000000 => 911C
+scan
+exchange native-apdu 90B9000000 => 911C
+scan
+exchange native-apdu 90BA000000 => 917E
+scan
+exchange native-apdu 90BB000000 => 917E
+scan
+exchange native-apdu 90BC000000 => 911C
+scan
+exchange native-apdu 90BD000000 => 917E
+scan
+exchange native-apdu 90BE000000 => 911C
+scan
+exchange native-apdu 90BF000000 => 911C
+scan
+exchange native-apdu 90C0000000 => 917E
+scan
+exchange native-apdu 90C1000000 => 917E
+scan
+exchange native-apdu 90C2000000 => 911C
+scan
+exchange native-apdu 90C3000000 => 911C
+scan
+exchange native-apdu 90C4000000 => 917E
+scan
+exchange native-apdu 90C5000000 => 911C
+scan
+exchange native-apdu 90C6000000 => 917E
+scan
+exchange native-apdu 90C7000000 => 919D
+scan
+exchange native-apdu 90C8000000 => 917E
+scan
+exchange native-apdu 90C9000000 => 917E
+scan
+exchange native-apdu 90CA000000 => 917E
+scan
+exchange native-apdu 90CB000000 => 917E
+scan
+exchange native-apdu 90CC000000 => 917E
+scan
+exchange native-apdu 90CD000000 => 917E
+scan
+exchange native-apdu 90CE000000 => 917E
+scan
+exchange native-apdu 90CF000000 => 911C
+scan
+exchange native-apdu 90D0000000 => 911C
+scan
+exchange native-apdu 90D1000000 => 911C
+scan
+exchange native-apdu 90D2000000 => 911C
+scan
+exchange native-apdu 90D3000000 => 911C
+scan
+exchange native-apdu 90D4000000 => 911C
+scan
+exchange native-apdu 90D5000000 => 911C
+scan
+exchange native-apdu 90D6000000 => 911C
+scan
+exchange native-apdu 90D7000000 => 911C
+scan
+exchange native-apdu 90D8000000 => 911C
+scan
+exchange native-apdu 90D9000000 => 911C
+scan
+exchange native-apdu 90DA000000 => 917E
+scan
+exchange native-apdu 90DB000000 => 917E
+scan
+exchange native-apdu 90DC000000 => 917E
+scan
+exchange native-apdu 90DD000000 => 911C
+scan
+exchange native-apdu 90DE000000 => 911C
+scan
+exchange native-apdu 90DF000000 => 917E
+scan
+exchange native-apdu 90E0000000 => 911C
+scan
+exchange native-apdu 90E1000000 => 911C
+scan
+exchange native-apdu 90E2000000 => 911C
+scan
+exchange native-apdu 90E3000000 => 911C
+scan
+exchange native-apdu 90E4000000 => 911C
+scan
+exchange native-apdu 90E5000000 => 911C
+scan
+exchange native-apdu 90E6000000 => 911C
+scan
+exchange native-apdu 90E7000000 => 911C
+scan
+exchange native-apdu 90E8000000 => 911C
+scan
+exchange native-apdu 90E9000000 => 911C
+scan
+exchange native-apdu 90EA000000 => 911C
+scan
+exchange native-apdu 90EB000000 => 917E
+scan
+exchange native-apdu 90EC000000 => 911C
+scan
+exchange native-apdu 90ED000000 => 911C
+scan
+exchange native-apdu 90EE000000 => 911C
+scan
+exchange native-apdu 90EF000000 => 911C
+scan
+exchange native-apdu 90F0000000 => 910B
+scan
+exchange native-apdu 90F1000000 => 911C
+scan
+exchange native-apdu 90F2000000 => 910C
+scan
+exchange native-apdu 90F3000000 => 911C
+scan
+exchange native-apdu 90F4000000 => 911C
+scan
+exchange native-apdu 90F5000000 => 917E
+scan
+exchange native-apdu 90F6000000 => 917E
+scan
+exchange native-apdu 90F7000000 => 911C
+scan
+exchange native-apdu 90F8000000 => 911C
+scan
+exchange native-apdu 90F9000000 => 911C
+scan
+exchange native-apdu 90FA000000 => 911C
+scan
+exchange native-apdu 90FB000000 => 911C
+scan
+exchange native-apdu 90FC000000 => 91AE
+scan
+exchange native-apdu 90FD000000 => 910C
+scan
+exchange native-apdu 90FE000000 => 911C
+scan
+exchange native-apdu 90FF000000 => 911C

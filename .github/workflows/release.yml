@@ -20,6 +20,9 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     outputs:
       version: ${{ steps.version.outputs.value }}
     steps:
@@ -44,6 +47,12 @@ jobs:
             target=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag" --jq .object.sha)
             if [[ "$verified" != true || "$target" != "$GITHUB_SHA" ]]; then
               echo "publication requires a verified signed tag for $GITHUB_SHA" >&2
+              exit 1
+            fi
+            passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+              --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+            if [[ "$passed" == 0 ]]; then
+              echo "publication requires a successful CI run for $GITHUB_SHA" >&2
               exit 1
             fi
           fi
@@ -161,7 +170,7 @@ jobs:
             separator=:
             [[ "$RUNNER_OS" == Windows ]] && separator=';'
             java -Xcheck:jni -cp "java-native-smoke/classes${separator}dfc-core-$VERSION-${{ matrix.classifier }}.jar" \
-              DfcTransceiveExample examples/credentials/v7-minimal.dfc
+              DfcTransceiveExample examples/credentials/v8-minimal.dfc
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -338,7 +347,7 @@ jobs:
           dotnet run --project tests/package-consumer/dotnet/Dfc.PackageConsumer.csproj \
             -p:DfcUsePackage=true -p:DfcVersion="$VERSION" \
             -p:RestoreSources="$PWD/dist/nuget" -- \
-            examples/credentials/v7-minimal.dfcb
+            examples/credentials/v8-minimal.dfcb
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-dotnet
@@ -372,7 +381,7 @@ jobs:
           mkdir java-example
           javac --release 17 -cp "$base" -d java-example examples/java/DfcTransceiveExample.java
           java -Xcheck:jni -cp "$base:$native:java-example" DfcTransceiveExample \
-            examples/credentials/v7-minimal.dfc
+            examples/credentials/v8-minimal.dfc
       - name: inventory:checksums
         run: |
           mkdir verified

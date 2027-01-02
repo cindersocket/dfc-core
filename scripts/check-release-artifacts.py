@@ -28,7 +28,7 @@ REQUIRED_FILES = (
     "bindings/java/pom.xml",
     "bindings/python/pyproject.toml",
     "bindings/rust/dfc-core/Cargo.toml",
-    "examples/credentials/v7-minimal.dfcb",
+    "examples/credentials/v8-minimal.dfcb",
     "scripts/check-release-artifacts.py",
     "scripts/check-release-inventory.py",
     "scripts/publish-crate.py",
@@ -39,6 +39,7 @@ REQUIRED_FILES = (
     "tests/package-consumer/android/app/build.gradle.kts",
     "tests/java/DfcTestSupport.java",
     "tests/java/DfcJniSmokeTest.java",
+    "tests/java/DfcReaderSessionCases.java",
     "tests/java/DfcSecretLifetimeTest.java",
 )
 
@@ -203,7 +204,7 @@ def smoke_dotnet(root: Path, tiny: Path) -> None:
             "Release",
             f"-p:DfcNativeDirectory={native}",
             "--",
-            "examples/credentials/v7-minimal.dfcb",
+            "examples/credentials/v8-minimal.dfcb",
         ],
         root,
     )
@@ -261,7 +262,6 @@ def smoke_python(root: Path, tiny: Path) -> None:
 
 
 def smoke_java(root: Path, tiny: Path) -> None:
-    del tiny
     build = root / ".release-build/java"
     run(
         [
@@ -277,6 +277,7 @@ def smoke_java(root: Path, tiny: Path) -> None:
             "-DDFC_ROLE=simulator",
             "-DDFC_PROFILE=full_ev3",
             "-DDFC_CRYPTO=mbedtls",
+            f"-DDFC_TINY_CRYPTO_DIR={tiny}",
         ],
         root,
     )
@@ -295,6 +296,7 @@ def smoke_java(root: Path, tiny: Path) -> None:
             *(str(path) for path in java_sources),
             "tests/java/DfcTestSupport.java",
             "tests/java/DfcJniSmokeTest.java",
+            "tests/java/DfcReaderSessionCases.java",
             "tests/java/DfcSecretLifetimeTest.java",
         ],
         root,
@@ -315,8 +317,8 @@ def smoke_java(root: Path, tiny: Path) -> None:
             "-cp",
             str(classes),
             "DfcJniSmokeTest",
-            "examples/credentials/v7-minimal.dfc",
-            "examples/credentials/v7-maximal.dfc",
+            "examples/credentials/v8-minimal.dfc",
+            "examples/credentials/v8-maximal.dfc",
         ],
         root,
     )
@@ -332,7 +334,7 @@ def smoke_rust(root: Path, tiny: Path) -> None:
             "--manifest-path",
             "examples/rust-virtual-picc/Cargo.toml",
             "--",
-            "examples/credentials/v7-minimal.dfcb",
+            "examples/credentials/v8-minimal.dfcb",
         ],
         root,
     )

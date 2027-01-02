@@ -1,0 +1,23 @@
+# Sessions of a longer recording that reach code the other recordings do not. The octets
+# are the card's own.
+name: physical EV2 4K, SetConfiguration with a new ATS of the wrong length
+case-id: hardware-physical-ev2-4k-configuration-wrong-length
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29
+requires: ev1,auth-iso,auth-aes,backup-files,record-files
+uid: 04425D2A861690
+picc-generation: EV2
+picc-storage: 4096
+picc-hardware-version: 04010112001805
+picc-software-version: 04010102011805
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+inject-random 2D9331025B07FAAF
+exchange native-apdu 901A0000010000 => 3D2FD51109A5C0EC91AF
+exchange native-apdu 90AF0000105BAF32495ABE7EC2C552BB36CC53956100 => 3CE29542AE3D552A9100
+exchange native-apdu 905C00002901BB9A7D4BF383C24286583AF9EC6E1135BAC360E9497455142FD501C5AC4836785EDB81FB1DFC6A5900 => 917E
+exchange native-apdu 9045000000 => 0F019100

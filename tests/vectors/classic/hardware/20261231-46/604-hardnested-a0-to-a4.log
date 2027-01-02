@@ -1,0 +1,41 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231233011.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf hardnested --blk 0 -a -k FFFFFFFFFFFF --tblk 4 --ta --tk FFFFFFFFFFFF; trace save -f /tmp/dfc-mini-20261231-46/604-hardnested-a0-to-a4
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf hardnested --blk 0 -a -k FFFFFFFFFFFF --tblk 4 --ta --tk FFFFFFFFFFFF
+[=] Target block no   4 target key type: A known target key: ffffffffffff
+[=] File action: none Slow: No Tests: 0
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 2939 million (2^31.5) keys/s     |           140737488355328 |           13h 
+[=]        0 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  275 ms               |           140737488355328 |           13h 
+[=]        0 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |           13h 
+[=]        2 |     116 | Apply bit flip properties                               |             9726696882176 |         55min 
+[=]        3 |     237 | Apply bit flip properties                               |             8396693569536 |         48min 
+[=]        4 |     324 | Apply bit flip properties                               |             8381762895872 |         48min 
+[=]        5 |     391 | Apply bit flip properties                               |             8378623459328 |         48min 
+[=]        6 |     500 | Apply bit flip properties                               |             8378623459328 |         48min 
+[=]        7 |     556 | Apply bit flip properties                               |             8378623459328 |         48min 
+[=]        8 |     600 | Apply bit flip properties                               |             8378623459328 |         48min 
+[=]        9 |     693 | Apply bit flip properties                               |             8378623459328 |         48min 
+[=]       10 |     720 | Apply bit flip properties                               |             8378623459328 |         48min 
+[=]       11 |     807 | Apply bit flip properties                               |             8378623459328 |         48min 
+[=]       12 |     824 | Apply bit flip properties                               |             8378623459328 |         48min 
+[=]       14 |     841 | Apply Sum property. Sum(a0) = 0                         |             1184036945920 |          7min 
+[=]       14 |     918 | Apply bit flip properties                               |             1184036945920 |          7min 
+[=]       16 |     930 | Apply bit flip properties                               |             1184036945920 |          7min 
+[#] AcquireEncryptedNonces: Auth2 error len=0
+[=]       17 |     999 | Apply bit flip properties                               |             1184036945920 |          7min 
+[#] AcquireEncryptedNonces: Auth2 error len=0
+[=]       18 |     999 | (1. guess: Sum(a8) = 256)                               |             1184036945920 |          7min 
+[=]       19 |     999 | Apply Sum(a8) and all bytes bitflip properties          |             1184037339136 |          7min 
+[=]       19 |     999 | (Test: Key found)                                       |                         0 |            0s 

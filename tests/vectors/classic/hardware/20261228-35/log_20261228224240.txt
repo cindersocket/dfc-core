@@ -1,0 +1,74 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf info; hw version
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mf info
+
+[=] --- ISO14443-a Information -----------------------------
+[+]  UID: 54 77 CD 08 
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+
+[=] --- Keys Information
+[+] Sector 0 key A... FFFFFFFFFFFF
+[+] Sector 0 key B... FFFFFFFFFFFF
+[+] Sector 1 key A... FFFFFFFFFFFF
+[+] Sector 1 key B... FFFFFFFFFFFF
+[+] Backdoor key..... A396EFA4E24F
+[+] Block 0.......... 5477CD08E608040005986FD8AA5F8A90 | ..o.._..
+
+[=] --- Fingerprint
+[+] Fudan FM11RF08S 0590
+
+[=] --- Magic Tag Information
+[=] n/a
+
+[=] --- PRNG Information
+[+] Prng............... weak
+[+] Static enc nonce... yes
+[?] Hint: Try `hf mf sen`
+
+[usb|script] pm3 --> hw version
+
+ [ Proxmark3 ]
+
+ [ Client ]
+  Iceman/master/v4.23346-2603-g029c9b02d-suspect 2026-12-28 13:21:56 7dba7762c
+  Compiler.................. Clang/LLVM Apple LLVM 21.0.0 (clang-2100.4.1.1)
+  Platform.................. OSX / aarch64
+  Readline support.......... present
+  QT GUI support............ present
+  Native BT support......... present (CoreBluetooth BLE)
+  Python script support..... present ( 3.15.3 )
+  Python SWIG support....... present
+  Lua script support........ present ( 5.4.7 )
+  Lua SWIG support.......... present
+
+ [ Model ]
+  Device.................... RDV4
+  Firmware.................. RDV4
+  External flash............ present
+  Smartcard reader.......... present
+  FPC USART for BT add-on... absent
+
+ [ ARM ]
+  Bootrom.... Iceman/master/v4.23346-2603-g029c9b02d-suspect 2026-12-28 13:21:19 7dba7762c
+  OS......... Iceman/master/v4.23346-2603-g029c9b02d-suspect 2026-12-28 13:21:24 7dba7762c
+  Compiler... GCC 13.3.1 20240614
+
+ [ FPGA ] 
+ fpga_pm3_hf.ncd image 2s30vq100 23-12-2026 09:51:55
+ fpga_pm3_lf.ncd image 2s30vq100 23-12-2026 09:51:55
+ fpga_pm3_felica.ncd image 2s30vq100 23-12-2026 09:51:55
+ fpga_pm3_hf_15.ncd image 2s30vq100 23-12-2026 09:51:55
+
+ [ Hardware ]
+  --= uC: AT91SAM7S512 Rev B
+  --= Embedded Processor: ARM7TDMI
+  --= Internal SRAM size: 64K bytes
+  --= Architecture identifier: AT91SAM7Sxx Series
+  --= Embedded flash memory 512K bytes ( 94% used )
+

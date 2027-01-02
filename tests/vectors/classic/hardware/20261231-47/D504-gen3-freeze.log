@@ -1,0 +1,14 @@
+[=] Session log <home>/.proxmark3/logs/log_20270101000130.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf gen3freeze -y; trace save -f /tmp/dfc-mini-20261231-47/D504-gen3-freeze
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf gen3freeze -y
+[+] MFC Gen3 UID card is now perma-locked
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/D504-gen3-freeze
+[+] Saved 162 bytes to binary file `/tmp/dfc-mini-20261231-47/D504-gen3-freeze.trace`

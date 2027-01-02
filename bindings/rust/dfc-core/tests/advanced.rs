@@ -309,3 +309,16 @@ fn sdm_field_lengths_use_slot_specific_units() {
         );
     }
 }
+
+#[test]
+fn random_octets_and_fixed_time_comparison() {
+    let mut first = [0u8; 32];
+    let mut second = [0u8; 32];
+    dfc_core::random_fill(&mut first).expect("random");
+    dfc_core::random_fill(&mut second).expect("random");
+    assert_ne!(first, second);
+    assert!(dfc_core::fixed_time_equal(&first, &first));
+    assert!(!dfc_core::fixed_time_equal(&first, &second));
+    assert!(!dfc_core::fixed_time_equal(&first, &first[1..]));
+    assert!(dfc_core::fixed_time_equal(&[], &[]));
+}

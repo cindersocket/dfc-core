@@ -4,7 +4,10 @@
 #include "dfc_emulator_commands_i.h"
 #include "dfc_crypto_internal.h"
 #include "des_cmac.h"
+#include "dfc_port_host.h"
 #include "dfc_response.h"
+
+#include <stdio.h>
 
 static const uint8_t SessionKey[16] = {
     0x10,
@@ -31,6 +34,8 @@ static const uint8_t SessionKey[16] = {
 
 static DfcVirtualPiccSession* prepare_session(DfcCredential* credential, uint8_t file_type) {
     load_standard_credential(credential);
+    // The rules here were measured on an EV3.
+    credential->card.generation = DfcGenerationEv3;
     DfcFile* file = &credential->files[0];
     file->type = file_type;
     file->has_iso_file_id = true;
@@ -154,7 +159,7 @@ static MunitResult
 }
 
 static MunitResult
-    test_transaction_mac_blocks_standard_iso_selection(const MunitParameter params[], void* data) {
+    test_transaction_mac_allows_standard_iso_selection(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
     DfcCredential credential;
@@ -162,25 +167,19 @@ static MunitResult
     DfcFile* target = &credential.files[0];
     add_transaction_mac_file(&credential, target->app_index);
     const DfcApplication* app = &credential.apps[target->app_index];
-    DfcEmulatorSelectedApplication selection_before = session->emulator->selected_application;
-    size_t selected_app_before = session->emulator->selected_app_index;
-    bool file_selected_before = session->iso_file_selected;
-    size_t selected_file_before = session->iso_file_index;
     uint8_t select_app[5 + sizeof(app->iso_aid)] = {
         0, DFC_ISO7816_INS_SELECT, DFC_ISO7816_SELECT_BY_DF_NAME, 0, app->iso_aid_len};
     memcpy(select_app + 5, app->iso_aid, app->iso_aid_len);
     uint8_t response[8];
     size_t response_len;
 
+    // hardware_physical_ev3_8k_pm3_iso_tmac.vec: only the files' data is out of reach.
     exchange(session, select_app, 5 + app->iso_aid_len, response, sizeof(response), &response_len);
-    assert_conditions_not_satisfied(response, response_len);
-    munit_assert_int(session->emulator->selected_application, ==, selection_before);
-    munit_assert_size(session->emulator->selected_app_index, ==, selected_app_before);
-    munit_assert_true(session->iso_file_selected == file_selected_before);
-    munit_assert_size(session->iso_file_index, ==, selected_file_before);
+    munit_assert_memory_equal(2, response + response_len - 2, ((uint8_t[]){0x90, 0x00}));
+    munit_assert_int(
+        session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationApp);
+    munit_assert_size(session->emulator->selected_app_index, ==, target->app_index);
 
-    session->emulator->selected_application = DfcEmulatorSelectedApplicationApp;
-    session->emulator->selected_app_index = target->app_index;
     const uint8_t select_file[] = {
         0,
         DFC_ISO7816_INS_SELECT,
@@ -190,12 +189,8 @@ static MunitResult
         (uint8_t)(target->iso_file_id >> 8),
         (uint8_t)target->iso_file_id};
     exchange(session, select_file, sizeof(select_file), response, sizeof(response), &response_len);
-    assert_conditions_not_satisfied(response, response_len);
-    munit_assert_int(
-        session->emulator->selected_application, ==, DfcEmulatorSelectedApplicationApp);
-    munit_assert_size(session->emulator->selected_app_index, ==, target->app_index);
-    munit_assert_true(session->iso_file_selected == file_selected_before);
-    munit_assert_size(session->iso_file_index, ==, selected_file_before);
+    munit_assert_memory_equal(2, response + response_len - 2, ((uint8_t[]){0x90, 0x00}));
+    munit_assert_true(session->iso_file_selected);
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
@@ -579,16 +574,17 @@ static MunitResult
         session->emulator, file, RecordTransactionUpdate, 0);
     exchange(
         session, append_cyclic, sizeof(append_cyclic), response, sizeof(response), &response_len);
-    assert_conditions_not_satisfied(response, response_len);
+    // Refused, and the update is taken back (hardware_physical_ev3_8k_pm3_iso_ordinary.vec).
+    assert_security_status(response, response_len);
+    munit_assert_false(file->transaction_pending);
 #endif
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
 
-// No capture exists for cyclic ISO numbering (the captured card had no memory
-// left to build a cyclic file), so this states the assumed rule: record 1 is the
-// most recently written, record 0 is the last written, and a read-through (P2
-// bits 2-0 = 101b) runs to the oldest. The linear half of the same rules is
+// Record 1 of a cyclic file is the most recently written, and so is record 0. A
+// read-through (P2 bits 2-0 = 101b) returns the newest P1 records, oldest first
+// (hardware_physical_ev2_4k_iso_read_end.vec). The linear half of the same rules is
 // measured in hardware_physical_ev3_2k_iso_file_negatives.vec.
 static MunitResult
     test_iso_read_record_cyclic_numbering(const MunitParameter params[], void* user_data) {
@@ -620,9 +616,11 @@ static MunitResult
         {1, 0x04, 0, 3, {3, 3, 3}},
         {3, 0x04, 0, 3, {1, 1, 1}},
         {0, 0x04, 0, 3, {3, 3, 3}},
-        {1, 0x05, 0, 9, {3, 3, 3, 2, 2, 2, 1, 1, 1}},
-        {2, 0x05, 0, 6, {2, 2, 2, 1, 1, 1}},
-        {1, 0x05, 4, 4, {3, 3, 3, 2}},
+        {3, 0x05, 0, 9, {1, 1, 1, 2, 2, 2, 3, 3, 3}},
+        {2, 0x05, 0, 6, {2, 2, 2, 3, 3, 3}},
+        {2, 0x05, 4, 4, {2, 2, 2, 3}},
+        {1, 0x05, 0, 3, {3, 3, 3}},
+        {0, 0x05, 0, 3, {3, 3, 3}},
     };
     for(size_t i = 0; i < sizeof(reads) / sizeof(reads[0]); i++) {
         const uint8_t command[] = {
@@ -1296,10 +1294,13 @@ static MunitResult test_iso_mac_le_boundaries(const MunitParameter params[], voi
             type == DFC_FILE_TYPE_STANDARD_DATA ? 0 : 0x04,
             DFC_WIRE_MAC_LENGTH,
         };
-        DfcSecureMessaging before = *session->emulator->secure_messaging;
         exchange(session, read, sizeof(read), response, sizeof(response), &response_len);
         munit_assert_memory_equal(2, response, ((uint8_t[]){0x6C, 0x00}));
-        munit_assert_memory_equal(sizeof(before), session->emulator->secure_messaging, &before);
+        // The refusal cost the login.
+        munit_assert_false(dfc_emulator_native_authentication_active(session->emulator));
+        dfc_secure_messaging_free(session->emulator->secure_messaging);
+        session->emulator->secure_messaging = NULL;
+        authenticate_as(session, 1);
 
         read[4] = DFC_WIRE_MAC_LENGTH + 1;
         exchange(session, read, sizeof(read), response, sizeof(response), &response_len);
@@ -1320,6 +1321,9 @@ static MunitResult test_iso_mac_le_boundaries(const MunitParameter params[], voi
     uint8_t read[] = {0, DFC_ISO7816_INS_READ_BINARY, 0, 0, DFC_SM_LEGACY_MAC_LENGTH};
     exchange(session, read, sizeof(read), response, sizeof(response), &response_len);
     munit_assert_memory_equal(2, response, ((uint8_t[]){0x6C, 0x00}));
+    dfc_secure_messaging_free(session->emulator->secure_messaging);
+    session->emulator->secure_messaging = NULL;
+    authenticate_d40_as(session, 1);
     read[4]++;
     exchange(session, read, sizeof(read), response, sizeof(response), &response_len);
     munit_assert_size(response_len, ==, 7);
@@ -1345,13 +1349,89 @@ static MunitResult test_iso_mac_le_boundaries(const MunitParameter params[], voi
     assert_iso_mac_response(response, response_len, iv);
     read[4] = 0xFF;
     exchange(session, read, sizeof(read), response, sizeof(response), &response_len);
-    assert_iso_mac_response_status(
-        response,
-        response_len,
-        iv,
-        DFC_ISO7816_SW_EOF_BEFORE_LE_HI,
-        DFC_ISO7816_SW_EOF_BEFORE_LE_LO);
+    // A read past the end is no warning on an EV1 either.
+    assert_iso_mac_response(response, response_len, iv);
     dfc_virtual_picc_session_free(session);
+    return MUNIT_OK;
+}
+
+// The usual file for signed links has 256 octets, and any size is allowed.
+static MunitResult test_sdm_renders_files_of_any_size(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const size_t sizes[] = {192, 193, 256, 400};
+    for(size_t i = 0; i < sizeof(sizes) / sizeof(sizes[0]); i++) {
+        DfcCredential credential;
+        DfcVirtualPiccSession* session = prepare_session(&credential, DFC_FILE_TYPE_STANDARD_DATA);
+        DfcFile* file = &credential.files[0];
+        const uint32_t offset = (uint32_t)(sizes[i] - 2u * credential.uid_len);
+        munit_assert_true(dfc_file_resize(&credential, file, sizes[i]));
+        file->access_rights = ACCESS_FREE;
+        memset(dfc_file_data(&credential, file), '-', sizes[i]);
+        dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
+        dfc_file_sdm_flag_set(file, DfcSdmFlagUidOffset, true);
+        file->state.data.sdm.uid_offset = offset;
+        file->state.data.sdm.options = DFC_SDM_UID_MIRROR_MASK;
+        file->state.data.sdm_read_counter = 41;
+        // Reads are counted only while the counter is switched on
+        // (hardware_physical_ev3_8k_sdm_counter.vec).
+        const bool counted = i % 2 == 0;
+        if(counted) file->state.data.sdm.options |= DFC_SDM_COUNTER_MIRROR_MASK;
+
+        uint8_t read[] = {
+            0,
+            DFC_ISO7816_INS_READ_BINARY,
+            (uint8_t)((offset - 1) >> 8),
+            (uint8_t)(offset - 1),
+            (uint8_t)(sizes[i] - offset + 1)};
+        uint8_t response[32];
+        size_t length = 0;
+        dfc_host_fail_next_allocation(DfcAllocSdmRead);
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_exchange(
+                session, read, sizeof(read), response, sizeof(response), &length),
+            ==,
+            DfcVirtualPiccStatusProtocolError);
+        munit_assert_uint32(file->state.data.sdm_read_counter, ==, 41);
+        munit_assert_null(session->emulator->sdm_read_cache);
+
+        exchange(session, read, sizeof(read), response, sizeof(response), &length);
+        munit_assert_size(length, ==, read[4] + 2u);
+        munit_assert_memory_equal(2, response + length - 2, "\x90\x00");
+        munit_assert_uint8(response[0], ==, '-');
+        for(size_t n = 0; n < credential.uid_len; n++) {
+            char octet[3];
+            snprintf(octet, sizeof(octet), "%02X", credential.uid[n]);
+            munit_assert_memory_equal(2, response + 1 + 2 * n, octet);
+        }
+        // The rest of the file is the same read.
+        read[2] = read[3] = 0;
+        exchange(session, read, sizeof(read), response, sizeof(response), &length);
+        munit_assert_uint8(response[0], ==, '-');
+        munit_assert_uint32(file->state.data.sdm_read_counter, ==, counted ? 42 : 41);
+
+        // Native reads of the file go the same way.
+        dfc_emulator_retire_sdm_read_cache(session->emulator);
+        const uint8_t native[] = {
+            0x90,
+            DFC_CMD_READ_DATA,
+            0,
+            0,
+            7,
+            file->number,
+            (uint8_t)offset,
+            (uint8_t)(offset >> 8),
+            0,
+            2,
+            0,
+            0,
+            0};
+        dfc_host_fail_next_allocation(DfcAllocSdmRead);
+        exchange(session, native, sizeof(native), response, sizeof(response), &length);
+        munit_assert_uint8(response[length - 1], ==, DFC_STATUS_MEMORY_ERROR);
+        munit_assert_uint32(file->state.data.sdm_read_counter, ==, counted ? 42 : 41);
+        dfc_virtual_picc_session_free(session);
+    }
     return MUNIT_OK;
 }
 
@@ -1367,11 +1447,9 @@ static MunitResult
     DfcFile* file = &credential.files[0];
     file->access_rights = ACCESS_FREE;
     dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
+    file->state.data.sdm.options = DFC_SDM_COUNTER_MIRROR_MASK;
     file->state.data.sdm_read_counter = 41;
-    session->emulator->sdm_read_cache_valid = false;
-    session->emulator->sdm_read_cache_family = 0;
-    uint8_t cache[DFC_SDM_READ_CACHE_SIZE];
-    memcpy(cache, session->emulator->sdm_read_cache, sizeof(cache));
+    munit_assert_null(session->emulator->sdm_read_cache);
 
     munit_assert_int(
         dfc_virtual_picc_iso_dep_exchange(
@@ -1382,7 +1460,7 @@ static MunitResult
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, 41);
     munit_assert_false(session->emulator->sdm_read_cache_valid);
     munit_assert_uint8(session->emulator->sdm_read_cache_family, ==, 0);
-    munit_assert_memory_equal(sizeof(cache), session->emulator->sdm_read_cache, cache);
+    munit_assert_null(session->emulator->sdm_read_cache);
     exchange(session, read, sizeof(read), response, sizeof(response), &response_len);
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, 42);
     munit_assert_uint8(session->emulator->sdm_read_cache_family, ==, DfcSdmReadFamilyIso7816);
@@ -1462,7 +1540,71 @@ static MunitResult
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+// None of the file commands works inside an EV2 session, even on a free file, and the
+// session is over afterwards (hardware_physical_ev3_8k_ev2_session_errors.vec).
+static MunitResult
+    test_iso_file_commands_end_ev2_session(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static const struct {
+        uint8_t type;
+        uint8_t length;
+        uint8_t command[8];
+    } cases[] = {
+        {DFC_FILE_TYPE_STANDARD_DATA, 5, {0, DFC_ISO7816_INS_READ_BINARY, 0, 0, 1}},
+        {DFC_FILE_TYPE_STANDARD_DATA, 6, {0, DFC_ISO7816_INS_UPDATE_BINARY, 0, 0, 1, 0x5A}},
+        {DFC_FILE_TYPE_LINEAR_RECORD, 5, {0, DFC_ISO7816_INS_READ_RECORD, 1, 4, 3}},
+        {DFC_FILE_TYPE_LINEAR_RECORD, 8, {0, DFC_ISO7816_INS_APPEND_RECORD, 0, 0, 3, 7, 8, 9}},
+    };
+    for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        // The first round shows that only the session is in the way.
+        for(unsigned round = 0; round < 2; round++) {
+            DfcCredential credential;
+            DfcVirtualPiccSession* session = prepare_session(&credential, cases[i].type);
+            DfcFile* file = &credential.files[0];
+            file->access_rights = ACCESS_FREE;
+            if(cases[i].type == DFC_FILE_TYPE_LINEAR_RECORD) {
+                file->state.record.max_records = 2;
+                munit_assert_true(dfc_file_resize(&credential, file, 6));
+            }
+            if(round) authenticate_ev2_as(session, 0);
+            uint8_t before[6], response[32];
+            memcpy(before, dfc_file_data(&credential, file), sizeof(before));
+            const uint32_t records = file->state.record.count;
+            size_t response_len;
+            exchange(
+                session,
+                cases[i].command,
+                cases[i].length,
+                response,
+                sizeof(response),
+                &response_len);
+            if(!round) {
+                munit_assert_uint8(response[response_len - 2], ==, 0x90);
+            } else {
+                assert_security_status(response, response_len);
+                munit_assert_false(session->emulator->ev2_session_active);
+                munit_assert_memory_equal(
+                    sizeof(before), dfc_file_data(&credential, file), before);
+                munit_assert_uint32(file->state.record.count, ==, records);
+            }
+            dfc_virtual_picc_session_free(session);
+        }
+    }
+    return MUNIT_OK;
+}
+#endif
+
 static MunitTest tests[] = {
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    {"/iso-file-commands-end-ev2-session",
+     test_iso_file_commands_end_ev2_session,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+#endif
 #if DFC_ENABLE_TRANSACTION_MAC
     {"/transaction-mac-blocks-commands",
      test_transaction_mac_blocks_standard_iso_commands,
@@ -1470,8 +1612,8 @@ static MunitTest tests[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
-    {"/transaction-mac-blocks-selection",
-     test_transaction_mac_blocks_standard_iso_selection,
+    {"/transaction-mac-allows-selection",
+     test_transaction_mac_allows_standard_iso_selection,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,
@@ -1583,6 +1725,12 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
     {"/mac-le-boundaries", test_iso_mac_le_boundaries, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/sdm-renders-files-of-any-size",
+     test_sdm_renders_files_of_any_size,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/sdm-capacity-atomic",
      test_iso_sdm_capacity_is_atomic,
      NULL,

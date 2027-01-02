@@ -14,8 +14,22 @@ typedef enum {
     DfcCmacFinalPrePadded,
 } DfcCmacFinalMode;
 
+#if defined(DFC_CRYPTO_BACKEND_TINY) && defined(TC_AES_ENABLE_CMAC) && TC_AES_ENABLE_CMAC && \
+    !defined(DFC_CMAC_TEST_BLOCK_HOOKS)
+#define DFC_AES_CMAC_USE_TINY 1
+#else
+#define DFC_AES_CMAC_USE_TINY 0
+#endif
+
+#if defined(DFC_CRYPTO_BACKEND_TINY) && defined(TC_DES_ENABLE_CMAC) && TC_DES_ENABLE_CMAC && \
+    !defined(DFC_CMAC_TEST_BLOCK_HOOKS)
+#define DFC_DES_CMAC_USE_TINY 1
+#else
+#define DFC_DES_CMAC_USE_TINY 0
+#endif
+
 typedef struct {
-#if defined(DFC_CRYPTO_BACKEND_TINY) && !defined(DFC_CMAC_TEST_BLOCK_HOOKS)
+#if DFC_AES_CMAC_USE_TINY
     uint8_t key[16];
     size_t key_len;
 #else
@@ -27,7 +41,7 @@ typedef struct {
 } DfcAesCmacContext;
 
 typedef struct {
-#if defined(DFC_CRYPTO_BACKEND_TINY) && !defined(DFC_CMAC_TEST_BLOCK_HOOKS)
+#if DFC_DES_CMAC_USE_TINY
     uint8_t key[24];
     size_t key_len;
 #else

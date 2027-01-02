@@ -1,0 +1,43 @@
+name: physical EV1 8K, every value of both application key settings octets
+case-id: hardware-physical-ev1-8k-create-application-parameters
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV1 8K, 2026-12-29
+requires: ev1
+uid: 044708821D6A80
+picc-generation: EV1
+picc-storage: 8192
+picc-hardware-version: 04010101001A05
+picc-software-version: 04010101041A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# An excerpt: the 2 of 128 activations of this capture that show something the
+# vectors before it do not. The octets are the card's own.
+
+scan
+inject-random D43D504758081A96
+exchange native-apdu 900A0000010000 => 65AB8A1BACFD7AC691AF
+exchange native-apdu 90AF0000103B967D9CCC8442937B5576E77A277FDD00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA0000050100010F1000 => 919E
+exchange native-apdu 90CA0000050100010F1100 => 919E
+exchange native-apdu 90CA0000050100010F1200 => 919E
+exchange native-apdu 90CA0000050100010F1300 => 919E
+exchange native-apdu 90CA0000050100010F1400 => 919E
+exchange native-apdu 90CA0000050100010F1500 => 919E
+exchange native-apdu 90CA0000050100010F1600 => 919E
+exchange native-apdu 90CA0000050100010F1700 => 919E
+
+scan
+inject-random 6CE4FA0F25FBF40C
+exchange native-apdu 900A0000010000 => 2DABE1F072D4C2BC91AF
+exchange native-apdu 90AF0000103B967D9CCC844293FEF08D668A98C9A900 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA000005010001100100 => 919E
+exchange native-apdu 90CA000005010001110100 => 919E
+exchange native-apdu 90CA000005010001120100 => 919E
+exchange native-apdu 90CA000005010001130100 => 919E
+exchange native-apdu 90CA000005010001140100 => 919E
+exchange native-apdu 90CA000005010001150100 => 919E
+exchange native-apdu 90CA000005010001160100 => 919E
+exchange native-apdu 90CA000005010001170100 => 919E

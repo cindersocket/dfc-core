@@ -3,7 +3,7 @@ package com.cindersocket.dfc;
 
 final class DfcLayout {
   private DfcLayout() {}
-  static final long DFC_FFI_ABI_VERSION = 9L;
+  static final long DFC_FFI_ABI_VERSION = 10L;
   static final long DFC_FFI_MAX_ADDITIONAL_ACCESS_RIGHTS = 7L;
   static final long DFC_FFI_OK = 0L;
   static final long DFC_FFI_INVALID_ARGUMENT = -1L;
@@ -35,6 +35,8 @@ final class DfcLayout {
   static final long DFC_FFI_PICC_BUFFER_TOO_SMALL = 3L;
   static final long DFC_FFI_MESSAGE_MAX = 96L;
   static final long DFC_FFI_OWNER_PICC = -1L;
+  static final long DFC_FFI_READER_CARD_KEEPS_SESSION_AFTER_DELETE = 1L;
+  static final long DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER = 2L;
   static final long DFC_FFI_RESPONSE_VERSION_SIZE = 28L;
   static final long DFC_FFI_RESPONSE_KEY_SETTINGS_SIZE = 9L;
   static final long DFC_FFI_RESPONSE_FILE_SETTINGS_SIZE = 32L;

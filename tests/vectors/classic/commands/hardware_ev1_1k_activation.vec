@@ -1,0 +1,22 @@
+# PROVENANCE: Captured from genuine MIFARE Classic EV1 1K silicon through Proxmark3.
+name: EV1 1K polling, select, and the halt state
+requires: ev1
+source: captured polling, anticollision, select, and halt frames
+uid: 40CA4FC9
+atqa: 0004
+sak: 08
+block0: 40CA4FC90C880400C828002000000023
+assert activation.uid = 40CA4FC9
+assert activation.atqa = 0400
+assert activation.sak = 08
+raw 26/7 => 0400
+# A card that has answered a request is ready and ignores a further request.
+raw 26/7 => silent
+raw 9320 => 40CA4FC90C
+raw crc 937040CA4FC90C => 08
+raw crc 5000 => silent
+# A halted card ignores a request and answers a wake up.
+raw 26/7 => silent
+raw 52/7 => 0400
+raw 9320 => 40CA4FC90C
+raw crc 937040CA4FC90C => 08

@@ -11,6 +11,13 @@ typedef struct {
     bool zeroed;
 } VirtualPiccFreeAudit;
 
+// A card is silent to frames that are longer than its ATS allows.
+static void announce_largest_frames(DfcCredential* credential) {
+    static const uint8_t ats[] = {0x06, 0x78, 0x77, 0x81, 0x02, 0x80};
+    memcpy(credential->picc_ats, ats, sizeof(ats));
+    credential->picc_ats_len = sizeof(ats);
+}
+
 static void observe_virtual_picc_free(const void* pointer, void* context) {
     VirtualPiccFreeAudit* audit = context;
     if(pointer != audit->target) return;
@@ -155,6 +162,7 @@ static MunitResult
     DfcFile* file = &credential.files[0];
     file->access_rights = 0xEEEE;
     dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
+    file->state.data.sdm.options = DFC_SDM_COUNTER_MIRROR_MASK;
     file->state.data.sdm_read_counter = 41;
 
     DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
@@ -172,8 +180,7 @@ static MunitResult
     const size_t pending_offset = session->emulator->pending_chain_offset;
     const uint32_t sdm_counter = file->state.data.sdm_read_counter;
     const bool sdm_cache_valid = session->emulator->sdm_read_cache_valid;
-    uint8_t sdm_cache[DFC_SDM_READ_CACHE_SIZE];
-    memcpy(sdm_cache, session->emulator->sdm_read_cache, sizeof(sdm_cache));
+    const uint8_t* sdm_cache = session->emulator->sdm_read_cache;
     const uint8_t read_binary[] = {0, DFC_ISO7816_INS_READ_BINARY, 0, 0, 3};
 
     assert_iso_abort_preflight_is_atomic(session);
@@ -181,14 +188,14 @@ static MunitResult
     munit_assert_size(session->emulator->pending_chain_offset, ==, pending_offset);
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, sdm_counter);
     munit_assert_true(session->emulator->sdm_read_cache_valid == sdm_cache_valid);
-    munit_assert_memory_equal(sizeof(sdm_cache), session->emulator->sdm_read_cache, sdm_cache);
+    munit_assert_ptr_equal(session->emulator->sdm_read_cache, sdm_cache);
 
     assert_iso_abort_and_no_native_continuation(session);
     munit_assert_size(session->emulator->pending_chain_len, ==, 0);
     assert_zeroed_bytes(session->emulator->pending_chain, pending_len);
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, sdm_counter);
     munit_assert_true(session->emulator->sdm_read_cache_valid == sdm_cache_valid);
-    munit_assert_memory_equal(sizeof(sdm_cache), session->emulator->sdm_read_cache, sdm_cache);
+    munit_assert_ptr_equal(session->emulator->sdm_read_cache, sdm_cache);
 
     // With the chain gone, read the SDM file. The current file is only honoured
     // inside the application that holds it, so select that application first.
@@ -222,6 +229,7 @@ static MunitResult
     for(size_t index = 0; index < file->data_len; index++)
         file_data[index] = (uint8_t)index;
     dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
+    file->state.data.sdm.options = DFC_SDM_COUNTER_MIRROR_MASK;
     DfcFile* non_sdm_file = dfc_credential_create_file(&credential, file->app_index, 1);
     munit_assert_not_null(non_sdm_file);
     non_sdm_file->type = DFC_FILE_TYPE_STANDARD_DATA;
@@ -555,6 +563,7 @@ static MunitResult test_iso_command_aborts_incoming_native_write_chain(
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3;
     DfcFile* file = &credential.files[0];
     file->comm_settings = DFC_COMM_PLAIN;
     file->access_rights = 0xEEEE;
@@ -581,13 +590,13 @@ static MunitResult test_iso_command_aborts_incoming_native_write_chain(
     dfc_credential_copy_model(credential_before, &credential);
     const size_t emulator_allocations = dfc_host_allocation_count(DfcAllocEmulator);
     const size_t chain_allocations = dfc_host_allocation_count(DfcAllocCommandChain);
-    uint8_t first[6 + DFC_EV1_MAX_FRAME_PAYLOAD] = {0};
+    uint8_t first[6 + DFC_EV1_MAX_WRAPPED_DATA] = {0};
     first[0] = DFC_ISO7816_CLA_WRAPPER;
     first[1] = DFC_CMD_WRITE_DATA;
-    first[4] = DFC_EV1_MAX_FRAME_PAYLOAD;
+    first[4] = DFC_EV1_MAX_WRAPPED_DATA;
     first[5] = file->number;
     first[9] = 100;
-    for(size_t i = 0; i < 52; i++)
+    for(size_t i = 0; i < DFC_EV1_MAX_WRAPPED_DATA - 7; i++)
         first[12 + i] = (uint8_t)(i + 1);
     munit_assert_int(
         dfc_virtual_picc_iso_dep_exchange(
@@ -596,10 +605,17 @@ static MunitResult test_iso_command_aborts_incoming_native_write_chain(
         DfcVirtualPiccStatusOk);
     munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_CMD_ADDITIONAL_FRAME}));
     munit_assert_size(dfc_host_allocation_count(DfcAllocEmulator), ==, emulator_allocations);
-    munit_assert_size(dfc_host_allocation_count(DfcAllocCommandChain), ==, chain_allocations + 1);
+    munit_assert_size(
+        dfc_host_allocation_count(DfcAllocCommandChain),
+        ==,
+        chain_allocations + (session->emulator->command_chain_borrowed ? 0u : 1u));
     munit_assert_true(session->emulator->command_chain_active);
-    munit_assert_memory_equal(sizeof(credential), &credential, credential_before);
+    // The card has written what it received so far.
+    munit_assert_memory_equal(
+        DFC_EV1_MAX_WRAPPED_DATA - 7, dfc_file_data(&credential, file), first + 12);
+    dfc_credential_copy_model(credential_before, &credential);
 
+    const bool borrowed = session->emulator->command_chain_borrowed;
     VirtualPiccFreeAudit audit = {
         .target = session->emulator->command_chain,
         .length = session->emulator->command_chain_len,
@@ -620,8 +636,14 @@ static MunitResult test_iso_command_aborts_incoming_native_write_chain(
     dfc_host_set_free_observer(observe_virtual_picc_free, &audit);
     assert_iso_abort_and_no_native_continuation(session);
     dfc_host_set_free_observer(NULL, NULL);
-    munit_assert_true(audit.observed);
-    munit_assert_true(audit.zeroed);
+    if(borrowed) {
+        munit_assert_false(audit.observed);
+        for(size_t i = 0; i < command_chain_len; i++)
+            munit_assert_uint8(session->emulator->pending_chain[i], ==, 0);
+    } else {
+        munit_assert_true(audit.observed);
+        munit_assert_true(audit.zeroed);
+    }
     munit_assert_false(session->emulator->command_chain_active);
     munit_assert_null(session->emulator->command_chain);
     munit_assert_memory_equal(sizeof(credential), &credential, credential_before);
@@ -763,7 +785,9 @@ static MunitResult test_iso_command_aborts_ev2_first_and_non_first(
         credential.picc_key_settings_2 = DFC_KEY_TYPE_AES | 1;
         credential.picc_has_auth_commands = false;
         munit_assert_true(dfc_credential_keys_resize(&credential, NULL, 1, DFC_AES_KEY_LENGTH));
-        memset(dfc_credential_key(&credential, NULL, 0), 0x11, DFC_AES_KEY_LENGTH);
+        uint8_t aes_key[DFC_AES_KEY_LENGTH];
+        memset(aes_key, 0x11, sizeof(aes_key));
+        munit_assert_true(dfc_credential_set_key(&credential, NULL, 0, aes_key, sizeof(aes_key)));
 
         DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
         munit_assert_not_null(session);
@@ -870,7 +894,7 @@ static MunitResult test_iso_command_aborts_ev2_first_and_non_first(
 #endif
 
 #if DFC_ENABLE_VIRTUAL_CARD
-static MunitResult test_virtual_card_select_does_not_abort_native_response_chain(
+static MunitResult test_virtual_card_select_locks_native_response_chain(
     const MunitParameter params[],
     void* user_data) {
     (void)params;
@@ -895,9 +919,9 @@ static MunitResult test_virtual_card_select_does_not_abort_native_response_chain
 
     uint8_t response[128];
     size_t response_len = 0;
+    // The card lists its applications only to a reader that has selected it.
+    session->emulator->virtual_card_selected = true;
     start_application_id_response_chain(session, response, sizeof(response), &response_len);
-    const size_t pending_len = session->emulator->pending_chain_len;
-    const size_t pending_offset = session->emulator->pending_chain_offset;
 
     const uint8_t select_virtual_card[] = {
         DFC_ISO7816_CLA_STANDARD,
@@ -907,7 +931,8 @@ static MunitResult test_virtual_card_select_does_not_abort_native_response_chain
         sizeof(installation_id),
         installation_id[0],
         installation_id[1],
-        installation_id[2]};
+        installation_id[2],
+        0x00};
     munit_assert_int(
         dfc_virtual_picc_iso_dep_exchange(
             session,
@@ -920,8 +945,6 @@ static MunitResult test_virtual_card_select_does_not_abort_native_response_chain
         DfcVirtualPiccStatusOk);
     munit_assert_memory_equal(2, response + response_len - 2, ((uint8_t[]){0x90, 0x00}));
     munit_assert_true(session->emulator->virtual_card_authentication_expected);
-    munit_assert_size(session->emulator->pending_chain_len, ==, pending_len);
-    munit_assert_size(session->emulator->pending_chain_offset, ==, pending_offset);
 
     const uint8_t additional_frame[] = {
         DFC_ISO7816_CLA_WRAPPER, DFC_CMD_ADDITIONAL_FRAME, 0, 0, 0};
@@ -935,7 +958,9 @@ static MunitResult test_virtual_card_select_does_not_abort_native_response_chain
             &response_len),
         ==,
         DfcVirtualPiccStatusOk);
-    munit_assert_uint8(response[0], !=, DFC_STATUS_ILLEGAL_COMMAND_CODE);
+    // A new selection locks it again until the reader has given its proof.
+    munit_assert_size(response_len, ==, 2);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, 0x0B}));
     dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
@@ -1039,6 +1064,152 @@ static MunitResult test_long_command_after_pending_continuation_is_safe(
     return MUNIT_OK;
 }
 
+// S(PARAMETERS), measured right after RATS on a genuine EV3. An EV1 stays silent; an EV2
+// has not been measured. The card's block number does not move.
+static MunitResult test_s_parameters(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static const uint8_t rats[] = {0xE0, 0x80};
+    static const uint8_t request[] = {0xF0, 0x90, 0x6E, 0x00, 0x00, 0x00};
+    static const uint8_t expected[] = {
+        0xF0,
+        0xA0,
+        0x0D,
+        0xA2,
+        0x0B,
+        0x80,
+        0x02,
+        0x0F,
+        0x00,
+        0x81,
+        0x02,
+        0x0F,
+        0x00,
+        0x82,
+        0x01,
+        0x00};
+    static const DfcGeneration generations[] = {
+        DfcGenerationEv1, DfcGenerationEv2, DfcGenerationEv3};
+    for(size_t i = 0; i < sizeof(generations) / sizeof(generations[0]); i++) {
+        DfcCredential credential;
+        load_standard_credential(&credential);
+        credential.card.generation = generations[i];
+        DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+        DfcVirtualPiccActivation activation;
+        munit_assert_int(
+            dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+        uint8_t response[64];
+        size_t response_len = 0;
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_frame_exchange(
+                session, rats, sizeof(rats), response, sizeof(response), &response_len),
+            ==,
+            DfcVirtualPiccStatusOk);
+        const DfcVirtualPiccStatus status = dfc_virtual_picc_iso_dep_frame_exchange(
+            session, request, sizeof(request), response, sizeof(response), &response_len);
+        if(generations[i] != DfcGenerationEv3) {
+            munit_assert_int(status, ==, DfcVirtualPiccStatusProtocolError);
+        } else {
+            munit_assert_int(status, ==, DfcVirtualPiccStatusOk);
+            munit_assert_size(response_len, ==, sizeof(expected));
+            munit_assert_memory_equal(sizeof(expected), response, expected);
+            munit_assert_uint8(session->picc_sequence, ==, 0);
+        }
+        dfc_virtual_picc_session_free(session);
+    }
+    return MUNIT_OK;
+}
+
+// A genuine card takes a whole chained WriteData that is too long and answers 917E, as in
+// hardware_physical_ev1_2k_pm3_isodep_backup_complete.
+static MunitResult
+    test_overlong_chained_write_is_answered(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    DfcCredential credential;
+    load_standard_credential(&credential);
+    DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+    DfcVirtualPiccActivation activation;
+    munit_assert_int(
+        dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+    uint8_t response[64];
+    size_t response_len = 0;
+    const uint8_t rats[] = {0xE0, 0x80};
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_frame_exchange(
+            session, rats, sizeof(rats), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    uint8_t apdu[157] = {0x90, DFC_CMD_WRITE_DATA, 0x00, 0x00, 0x97, 0x01};
+    uint8_t frame[1 + 61];
+    for(size_t offset = 0, block = 0; offset < sizeof(apdu); offset += 61, block++) {
+        const size_t left = sizeof(apdu) - offset;
+        const size_t length = left > 61 ? 61 : left;
+        frame[0] = (uint8_t)(0x02 | (left > 61 ? 0x10 : 0) | (block & 1));
+        memcpy(frame + 1, apdu + offset, length);
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_frame_exchange(
+                session, frame, length + 1, response, sizeof(response), &response_len),
+            ==,
+            DfcVirtualPiccStatusOk);
+    }
+    munit_assert_size(response_len, ==, 3);
+    munit_assert_uint8(response[1], ==, 0x91);
+    munit_assert_uint8(response[2], ==, DFC_STATUS_LENGTH_ERROR);
+    dfc_virtual_picc_session_free(session);
+    return MUNIT_OK;
+}
+
+// An ISO-chained read answers in blocks as large as the reader's frame, not the card's:
+// hardware_physical_ev3_8k_pm3_rf_backup_complete returns 144 octets in one block.
+static MunitResult
+    test_iso_chained_read_fills_the_reader_frame(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static const uint8_t ats[] = {0x06, 0x75, 0x77, 0x81, 0x02, 0x80};
+    static const uint8_t rats[] = {0xE0, 0x80};
+    static const uint8_t create_application[] = {
+        0x02, 0x90, 0xCA, 0x00, 0x00, 0x05, 0x01, 0x02, 0x03, 0x0F, 0x01, 0x00};
+    static const uint8_t select_application[] = {
+        0x03, 0x90, 0x5A, 0x00, 0x00, 0x03, 0x01, 0x02, 0x03, 0x00};
+    static const uint8_t create_file[] = {
+        0x02, 0x90, 0xCD, 0x00, 0x00, 0x07, 0x01, 0x00, 0xEE, 0xEE, 0x90, 0x00, 0x00, 0x00};
+    static const uint8_t read_file[] = {
+        0x03, 0x90, 0xAD, 0x00, 0x00, 0x07, 0x01, 0x00, 0x00, 0x00, 0x90, 0x00, 0x00, 0x00};
+    static const struct {
+        const uint8_t* frame;
+        size_t length;
+        size_t answer;
+    } steps[] = {
+        {rats, sizeof(rats), sizeof(ats)},
+        {create_application, sizeof(create_application), 3},
+        {select_application, sizeof(select_application), 3},
+        {create_file, sizeof(create_file), 3},
+        {read_file, sizeof(read_file), 1 + 144 + 2},
+    };
+    DfcCredential credential;
+    load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3;
+    memcpy(credential.picc_ats, ats, sizeof(ats));
+    credential.picc_ats_len = sizeof(ats);
+    DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+    DfcVirtualPiccActivation activation;
+    munit_assert_int(
+        dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+    uint8_t response[256];
+    size_t response_len = 0;
+    for(size_t i = 0; i < sizeof(steps) / sizeof(steps[0]); i++) {
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_frame_exchange(
+                session, steps[i].frame, steps[i].length, response, sizeof(response), &response_len),
+            ==,
+            DfcVirtualPiccStatusOk);
+        munit_assert_size(response_len, ==, steps[i].answer);
+    }
+    dfc_virtual_picc_session_free(session);
+    return MUNIT_OK;
+}
+
 // Frame reassembly and the direct API share one staging area. A direct call that
 // has to stage a retry (its answer did not fit) must not leave bytes of an
 // earlier, longer request behind past the new length: everything beyond the
@@ -1049,6 +1220,7 @@ static MunitResult
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3; // whose block rules these are
     DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
     DfcVirtualPiccActivation activation;
     munit_assert_int(
@@ -1333,6 +1505,7 @@ static MunitResult test_empty_i_block_with_cid_uses_the_cards_own_number_and_ech
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3; // whose block rules these are
     DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
     DfcVirtualPiccActivation activation;
     munit_assert_int(
@@ -1435,6 +1608,8 @@ static MunitResult test_iso_dep_reader_chaining(const MunitParameter params[], v
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    announce_largest_frames(&credential);
+    credential.card.generation = DfcGenerationEv3; // whose block rules these are
     DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
     DfcVirtualPiccActivation activation;
     munit_assert_int(
@@ -2036,8 +2211,7 @@ static MunitResult
     const size_t frame_lengths[] = {
         sizeof(((DfcVirtualPiccSession*)0)->pending_command),
         sizeof(((DfcVirtualPiccSession*)0)->pending_command) + 1,
-        255,
-        600,
+        1 + 253, // the largest frame that a card can announce
     };
 
     for(size_t case_index = 0; case_index < sizeof(frame_lengths) / sizeof(frame_lengths[0]);
@@ -2046,29 +2220,29 @@ static MunitResult
         munit_logf(MUNIT_LOG_INFO, "retry command boundary: %zu bytes", frame_len);
         DfcCredential credential;
         load_standard_credential(&credential);
+        credential.card.generation = DfcGenerationEv3; // whose block rules these are
+        announce_largest_frames(&credential);
         DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
         munit_assert_not_null(session);
         uint8_t response[8];
         size_t response_len = 0;
         activate_iso_dep(session, 0, response, sizeof(response), &response_len);
 
-        uint8_t frame[600] = {0};
+        uint8_t frame[DFC_EMULATOR_CHAIN_BUFFER_SIZE + 1] = {0};
         frame[0] = 0x02;
         frame[1] = DFC_ISO7816_CLA_STANDARD;
         frame[2] = DFC_ISO7816_INS_UPDATE_BINARY;
         for(size_t i = 3; i < frame_len; i++)
             frame[i] = (uint8_t)i;
 
-        munit_assert_int(
-            dfc_virtual_picc_iso_dep_frame_exchange(
-                session, frame, frame_len, response, 1, &response_len),
-            ==,
-            DfcVirtualPiccStatusBufferTooSmall);
+        DfcVirtualPiccStatus first_status = dfc_virtual_picc_iso_dep_frame_exchange(
+            session, frame, frame_len, response, 1, &response_len);
+        munit_assert_int(first_status, ==, DfcVirtualPiccStatusBufferTooSmall);
         munit_assert_size(response_len, ==, 0);
         munit_assert_size(session->pending_command_len, ==, frame_len);
         const uint8_t* staged = frame_len <= sizeof(session->pending_command) ?
                                     session->pending_command :
-                                    session->emulator->command_chain;
+                                    session->pending_command_dynamic;
         munit_assert_not_null(staged);
         munit_assert_memory_equal(frame_len, staged, frame);
 
@@ -2088,9 +2262,174 @@ static MunitResult
         munit_assert_size(response_len, ==, 3);
         munit_assert_uint8(response[0], ==, 0x02);
         munit_assert_size(session->pending_command_len, ==, 0);
+        munit_assert_null(session->pending_command_dynamic);
         munit_assert_null(session->emulator->command_chain);
         dfc_virtual_picc_session_free(session);
     }
+
+    // Wrapped native frames over the inline retry threshold also prepare dynamic
+    // retry storage before calling virtual_picc_iso_dep_exchange(..., false).
+    // handle_native_exchange must not discard the outer frame layer's storage.
+    {
+        const size_t frame_len = sizeof(((DfcVirtualPiccSession*)0)->pending_command) + 16;
+        DfcCredential credential;
+        load_standard_credential(&credential);
+        credential.card.generation = DfcGenerationEv3;
+        announce_largest_frames(&credential);
+        DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+        munit_assert_not_null(session);
+        uint8_t response[8];
+        size_t response_len = 0;
+        activate_iso_dep(session, 0, response, sizeof(response), &response_len);
+
+        uint8_t frame[DFC_EMULATOR_CHAIN_BUFFER_SIZE + 1] = {0};
+        frame[0] = 0x02;
+        frame[1] = DFC_ISO7816_CLA_WRAPPER;
+        frame[2] =
+            DFC_CMD_WRITE_DATA; // Allowed in large ISO-DEP storage; enters handle_native_exchange
+        frame[3] = 0x00;
+        frame[4] = 0x00;
+        frame[5] = (uint8_t)(frame_len - 7);
+        for(size_t i = 6; i < frame_len - 1; i++)
+            frame[i] = (uint8_t)i;
+        frame[frame_len - 1] = 0x00;
+
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_frame_exchange(
+                session, frame, frame_len, response, 1, &response_len),
+            ==,
+            DfcVirtualPiccStatusBufferTooSmall);
+        munit_assert_size(response_len, ==, 0);
+        munit_assert_size(session->pending_command_len, ==, frame_len);
+        munit_assert_not_null(session->pending_command_dynamic);
+        munit_assert_memory_equal(frame_len, session->pending_command_dynamic, frame);
+
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_frame_exchange(
+                session, frame, frame_len, response, sizeof(response), &response_len),
+            ==,
+            DfcVirtualPiccStatusOk);
+        munit_assert_size(response_len, ==, 3);
+        munit_assert_uint8(response[0], ==, 0x02);
+        munit_assert_uint8(response[1], ==, 0x91);
+        munit_assert_size(session->pending_command_len, ==, 0);
+        munit_assert_null(session->pending_command_dynamic);
+        dfc_virtual_picc_session_free(session);
+    }
+    return MUNIT_OK;
+}
+
+static MunitResult test_direct_retry_dynamic_storage_is_prepared_before_state_transition(
+    const MunitParameter params[],
+    void* user_data) {
+    (void)params;
+    (void)user_data;
+    DfcCredential credential;
+    load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3;
+    DfcFile* file = &credential.files[0];
+    file->type = DFC_FILE_TYPE_LINEAR_RECORD;
+    file->comm_settings = DFC_COMM_PLAIN;
+    file->access_rights = 0xEEEE;
+    file->state.record.size = 192;
+    file->state.record.count = 0;
+    file->state.record.max_records = 4;
+    munit_assert_true(dfc_file_resize(&credential, file, 768));
+
+    DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+    munit_assert_not_null(session);
+    DfcVirtualPiccActivation activation;
+    munit_assert_int(
+        dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+    session->emulator->selected_application = DfcEmulatorSelectedApplicationApp;
+    session->emulator->selected_app_index = file->app_index;
+
+    // An unknown long native command reaches a complete one-byte response
+    // without borrowing command-chain storage, isolating deferred retry
+    // allocation from request reassembly allocation.
+    uint8_t command[200] = {0x7F};
+    for(size_t i = 8; i < sizeof(command); i++)
+        command[i] = (uint8_t)i;
+    uint8_t response[2];
+    size_t response_len = SIZE_MAX;
+
+    dfc_host_fail_next_allocation(DfcAllocPendingCommand);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, command, sizeof(command), response, 0, &response_len),
+        ==,
+        DfcVirtualPiccStatusProtocolError);
+    munit_assert_size(file->state.record.count, ==, 0);
+    munit_assert_false(session->emulator->command_chain_active);
+    munit_assert_size(session->pending_command_len, ==, 0);
+    munit_assert_null(session->pending_command_dynamic);
+
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, command, sizeof(command), response, 0, &response_len),
+        ==,
+        DfcVirtualPiccStatusBufferTooSmall);
+    munit_assert_size(file->state.record.count, ==, 0);
+    munit_assert_size(session->pending_command_len, ==, sizeof(command));
+    munit_assert_not_null(session->pending_command_dynamic);
+
+    VirtualPiccFreeAudit dynamic_audit = {
+        .target = session->pending_command_dynamic,
+        .length = DFC_EMULATOR_CHAIN_BUFFER_SIZE,
+    };
+
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, command, sizeof(command), response, 0, &response_len),
+        ==,
+        DfcVirtualPiccStatusBufferTooSmall);
+    munit_assert_size(file->state.record.count, ==, 0);
+
+    command[sizeof(command) - 1] ^= 1;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, command, sizeof(command), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusProtocolError);
+    munit_assert_size(session->pending_command_len, ==, sizeof(command));
+    munit_assert_not_null(session->pending_command_dynamic);
+
+    command[sizeof(command) - 1] ^= 1;
+    dfc_host_set_free_observer(observe_virtual_picc_free, &dynamic_audit);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, command, sizeof(command), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    dfc_host_set_free_observer(NULL, NULL);
+    munit_assert_true(dynamic_audit.observed);
+    munit_assert_true(dynamic_audit.zeroed);
+    munit_assert_size(file->state.record.count, ==, 0);
+    munit_assert_size(session->pending_command_len, ==, 0);
+    munit_assert_null(session->pending_command_dynamic);
+    dfc_virtual_picc_session_free(session);
+
+    load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3;
+    session = dfc_virtual_picc_session_alloc(&credential);
+    munit_assert_not_null(session);
+    munit_assert_int(
+        dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+    session->emulator->selected_application = DfcEmulatorSelectedApplicationApp;
+    session->emulator->selected_app_index = credential.files[0].app_index;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, command, sizeof(command), response, 0, &response_len),
+        ==,
+        DfcVirtualPiccStatusBufferTooSmall);
+    dynamic_audit.target = session->pending_command_dynamic;
+    dynamic_audit.observed = false;
+    dynamic_audit.zeroed = false;
+    dfc_host_set_free_observer(observe_virtual_picc_free, &dynamic_audit);
+    dfc_virtual_picc_session_free(session);
+    dfc_host_set_free_observer(NULL, NULL);
+    munit_assert_true(dynamic_audit.observed);
+    munit_assert_true(dynamic_audit.zeroed);
     return MUNIT_OK;
 }
 
@@ -2101,6 +2440,7 @@ static MunitResult test_iso_file_capacity_and_request_classification(
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3; // READ RECORD differs on an EV1
     DfcFile* file = &credential.files[0];
     file->type = DFC_FILE_TYPE_LINEAR_RECORD;
     file->state.record.size = 3;
@@ -2246,6 +2586,7 @@ static MunitResult
     (void)user_data;
     DfcCredential credential;
     load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3; // whose block rules these are
     DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
     DfcVirtualPiccActivation activation;
     munit_assert_int(
@@ -2325,7 +2666,7 @@ static MunitResult
 
     uint8_t response[128];
     size_t response_len = 0;
-    const uint8_t ack[] = {0xA0};
+    const uint8_t ack[] = {0xA2};
     munit_assert_int(
         dfc_virtual_picc_iso_dep_frame_exchange(
             session, ack, sizeof(ack), response, sizeof(response), &response_len),
@@ -2336,7 +2677,7 @@ static MunitResult
     munit_assert_uint8(response[1], ==, 0x00);
     munit_assert_memory_equal(48, response + 2, session->emulator->tx_buffer->data);
 
-    const uint8_t next[] = {0xA9, 0x00};
+    const uint8_t next[] = {0xAB, 0x00};
     munit_assert_int(
         dfc_virtual_picc_iso_dep_frame_exchange(
             session, next, sizeof(next), response, sizeof(response), &response_len),
@@ -2542,7 +2883,7 @@ static void load_factory_d40_credential(DfcCredential* credential) {
          0x20},
     };
     for(size_t i = 0; i < 4; i++) {
-        memcpy(dfc_credential_key(credential, app, i), keys[i], app->key_len);
+        munit_assert_true(dfc_credential_set_key(credential, app, i, keys[i], app->key_len));
     }
 
     DfcFile* file = dfc_credential_create_file(credential, 0, 0x0F);
@@ -2792,7 +3133,7 @@ static MunitResult
             size_t received = 0;
             while(received < 58) {
                 const uint8_t ack[] = {
-                    (uint8_t)(0xA0 | session->picc_sequence | (use_cid ? 8 : 0)), cid};
+                    (uint8_t)(0xA2 | session->picc_sequence | (use_cid ? 8 : 0)), cid};
                 munit_assert_int(
                     dfc_virtual_picc_iso_dep_frame_exchange(
                         session, ack, use_cid ? 2 : 1, response, sizeof(response), &response_len),
@@ -2811,6 +3152,105 @@ static MunitResult
             dfc_virtual_picc_session_free(session);
         }
     }
+    return MUNIT_OK;
+}
+
+static MunitResult test_long_command_early_buffer_too_small_does_not_block_later_direct_exchanges(
+    const MunitParameter params[],
+    void* user_data) {
+    (void)params;
+    (void)user_data;
+    DfcCredential credential;
+    load_standard_credential(&credential);
+    credential.card.generation = DfcGenerationEv3;
+    DfcVirtualPiccSession* session = dfc_virtual_picc_session_alloc(&credential);
+    DfcVirtualPiccActivation activation;
+    munit_assert_int(
+        dfc_virtual_picc_scan_iso14443a(session, &activation), ==, DfcVirtualPiccStatusOk);
+
+    // Wrapped WRITE_DATA_ISO longer than sizeof(session->pending_command) (134 B).
+    uint8_t long_wrapped[146] = {0};
+    long_wrapped[0] = DFC_ISO7816_CLA_WRAPPER;
+    long_wrapped[1] = DFC_CMD_WRITE_DATA_ISO;
+    long_wrapped[4] = 140;
+    long_wrapped[145] = 0x00;
+
+    uint8_t response[64];
+    size_t response_len = 0;
+    const uint8_t get_version[] = {DFC_ISO7816_CLA_WRAPPER, DFC_CMD_GET_VERSION, 0, 0, 0};
+
+#if DFC_ENABLE_PROXIMITY_CHECK
+    // Path 1: failed proximity check causes early rejection + BufferTooSmall.
+    session->emulator->proximity_failed = true;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, long_wrapped, sizeof(long_wrapped), response, 1, &response_len),
+        ==,
+        DfcVirtualPiccStatusBufferTooSmall);
+    session->emulator->proximity_failed = false;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, get_version, sizeof(get_version), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 9);
+    munit_assert_uint8(response[7], ==, 0x91);
+    munit_assert_uint8(response[8], ==, DFC_CMD_ADDITIONAL_FRAME);
+#endif
+
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    // Path 2: unfinished EV2 command chain returns BufferTooSmall without staging retry.
+    munit_assert_int(dfc_virtual_picc_reset_protocol(session), ==, DfcVirtualPiccStatusOk);
+    munit_assert_true(dfc_file_set_data_size(&credential, &credential.files[0], 256));
+    credential.files[0].comm_settings = DFC_COMM_ENCIPHERED;
+    credential.files[0].access_rights = 0x0000;
+    session->emulator->ev2_session_active = true;
+    session->emulator->selected_application = DfcEmulatorSelectedApplicationApp;
+    session->emulator->selected_app_index = 0;
+    // Raw native WRITE_DATA > 134 B: file 0, offset 0, declared write length 200.
+    uint8_t long_native[140] = {0};
+    long_native[0] = DFC_CMD_WRITE_DATA;
+    long_native[1] = credential.files[0].number;
+    long_native[5] = 200;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, long_native, sizeof(long_native), response, 0, &response_len),
+        ==,
+        DfcVirtualPiccStatusBufferTooSmall);
+    munit_assert_true(session->emulator->command_chain_active);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, get_version, sizeof(get_version), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_memory_equal(2, response, ((uint8_t[]){0x91, DFC_STATUS_COMMAND_ABORTED}));
+
+    // Path 3: >134 B wrapped WRITE_DATA_ISO sent while an EV2 chain is active hits
+    // DfcEv2RxChainError + BufferTooSmall without staging retry.
+    munit_assert_int(dfc_virtual_picc_reset_protocol(session), ==, DfcVirtualPiccStatusOk);
+    session->emulator->ev2_session_active = true;
+    session->emulator->selected_application = DfcEmulatorSelectedApplicationApp;
+    session->emulator->selected_app_index = 0;
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, long_native, sizeof(long_native), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, ==, 1);
+    munit_assert_uint8(response[0], ==, DFC_CMD_ADDITIONAL_FRAME);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, long_wrapped, sizeof(long_wrapped), response, 1, &response_len),
+        ==,
+        DfcVirtualPiccStatusBufferTooSmall);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            session, get_version, sizeof(get_version), response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+#endif
+
+    dfc_virtual_picc_session_free(session);
     return MUNIT_OK;
 }
 
@@ -2866,8 +3306,8 @@ static MunitTest tests[] = {
      NULL},
 #endif
 #if DFC_ENABLE_VIRTUAL_CARD
-    {"/virtual-card-select-preserves-native-response-chain",
-     test_virtual_card_select_does_not_abort_native_response_chain,
+    {"/virtual-card-select-locks-native-response-chain",
+     test_virtual_card_select_locks_native_response_chain,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,
@@ -2905,6 +3345,12 @@ static MunitTest tests[] = {
      NULL},
     {"/iso-dep-retry-command-storage-boundaries",
      test_iso_dep_retry_command_storage_boundaries,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/direct-retry-dynamic-storage-is-prepared-before-state-transition",
+     test_direct_retry_dynamic_storage_is_prepared_before_state_transition,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,
@@ -3017,8 +3463,27 @@ static MunitTest tests[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
+    {"/overlong-chained-write",
+     test_overlong_chained_write_is_answered,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/iso-chained-read-reader-frame",
+     test_iso_chained_read_fills_the_reader_frame,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/s-parameters", test_s_parameters, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/factory-d40-trace-select-auth-read-path",
      test_factory_d40_trace_select_auth_read_path,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/long-command-early-buffer-too-small-does-not-block-later-direct-exchanges",
+     test_long_command_early_buffer_too_small_does_not_block_later_direct_exchanges,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

@@ -14,7 +14,14 @@ using Dfc.Interop;
 /// <param name="Atqa">ATQA.</param>
 /// <param name="Sak">SAK.</param>
 /// <param name="Ats">ATS.</param>
-public sealed record DfcActivation(byte[] Uid, byte[] Atqa, byte Sak, byte[] Ats);
+public sealed record DfcActivation(byte[] Uid, byte[] Atqa, byte Sak, byte[] Ats)
+{
+    /// <summary>Protocol identification octets.</summary>
+    public byte[] Protocol { get; init; } = [];
+
+    /// <summary>RF implementation detail octets.</summary>
+    public byte[] RfDetail { get; init; } = [];
+}
 
 /// <summary>Which level of the card is selected.</summary>
 public enum DfcSelection
@@ -47,7 +54,14 @@ public sealed record DfcPiccSnapshot(
     DfcEv2SessionSnapshot? Ev2Session,
     bool VirtualCardSelected,
     bool ProximityVerified
-);
+)
+{
+    /// <summary>
+    /// The selected application's place in <see cref="DfcCredential.Applications"/>, or null
+    /// while none is selected.
+    /// </summary>
+    public uint? SelectedApplicationIndex { get; init; }
+}
 
 /// <summary>Non-secret state for an open EV2 session on the card.</summary>
 public sealed record DfcEv2SessionSnapshot(byte KeyNo, ushort CommandCounter);
@@ -308,7 +322,11 @@ public sealed unsafe class DfcVirtualPicc : IDfcApduExchange, IDisposable
             new ReadOnlySpan<byte>(activation.Atqa, (int)activation.AtqaLen).ToArray(),
             activation.Sak,
             new ReadOnlySpan<byte>(activation.Ats, (int)activation.AtsLen).ToArray()
-        );
+        )
+        {
+            Protocol = new ReadOnlySpan<byte>(activation.Protocol, (int)activation.ProtocolLen).ToArray(),
+            RfDetail = new ReadOnlySpan<byte>(activation.RfDetail, (int)activation.RfDetailLen).ToArray(),
+        };
     }
 
     /// <summary>Answers one APDU, ISO 7816 or native framed.</summary>
@@ -389,7 +407,11 @@ public sealed unsafe class DfcVirtualPicc : IDfcApduExchange, IDisposable
             ev2,
             s.VirtualCardSelected != 0,
             s.ProximityVerified != 0
-        );
+        )
+        {
+            SelectedApplicationIndex =
+                s.Selected == (uint)DfcSelection.Application ? s.SelectedApplicationIndex : null,
+        };
     }
 
     /// <summary>Copies secret session state for diagnostics. Dispose it promptly.</summary>
@@ -554,7 +576,7 @@ public sealed unsafe class DfcVirtualPicc : IDfcApduExchange, IDisposable
     }
 
     [UnmanagedCallersOnly]
-    private static int RandomTrampoline(nint context, byte* buffer, nuint length)
+    internal static int RandomTrampoline(nint context, byte* buffer, nuint length)
     {
         var destination = new Span<byte>(buffer, (int)length);
         try

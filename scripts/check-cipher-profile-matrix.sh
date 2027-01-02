@@ -7,6 +7,10 @@ tiny_dir=${DFC_TINY_CRYPTO_DIR:-"$repo_root/dependencies/tiny-crypto-c"}
 build_root=$(mktemp -d "${TMPDIR:-/tmp}/dfc-cipher-matrix.XXXXXX")
 trap 'rm -rf "$build_root"' EXIT
 
+# These builds are separate from the make that may have started this script. A recent
+# ctest would otherwise join its job server and take job slots without returning them.
+unset MAKEFLAGS MFLAGS MAKELEVEL
+
 build_case() {
     local name=$1
     local features=$2

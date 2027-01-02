@@ -10,7 +10,7 @@
 #   ctest --test-dir build  # CMake integration smoke tests
 
 cmake_minimum_required(VERSION 3.24)
-project(dfc-core VERSION 2.2.1 LANGUAGES C)
+project(dfc-core VERSION 2.3.0 LANGUAGES C)
 
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/tiny-crypto-c.rev" DFC_TINY_CRYPTO_REVISION LIMIT_COUNT 1)
 string(LENGTH "${DFC_TINY_CRYPTO_REVISION}" DFC_TINY_CRYPTO_REVISION_LENGTH)
@@ -46,6 +46,24 @@ if(DFC_ROLE STREQUAL "target")
 else()
     set(DFC_DEFAULT_BUILD_SHARED ON)
 endif()
+set(DFC_FEATURE_DEFINITIONS "" CACHE STRING
+    "Semicolon-separated DFC_ENABLE_* overrides, each ending in =0 or =1")
+
+function(dfc_resolve_feature name default_value output)
+    set(value "${default_value}")
+    foreach(definition IN LISTS DFC_FEATURE_DEFINITIONS)
+        if(definition MATCHES "^${name}=([01])$")
+            set(value "${CMAKE_MATCH_1}")
+        endif()
+    endforeach()
+    set(${output} "${value}" PARENT_SCOPE)
+endfunction()
+
+# The flat interface, its smoke tests and the JNI library speak DESFire only.
+dfc_resolve_feature(DFC_ENABLE_DESFIRE 1 DFC_FEATURE_DESFIRE)
+if(NOT DFC_FEATURE_DESFIRE)
+    set(DFC_DEFAULT_BUILD_SHARED OFF)
+endif()
 option(DFC_BUILD_SHARED "Build the shared library with the flat interface" ${DFC_DEFAULT_BUILD_SHARED})
 option(DFC_BUILD_STATIC_FFI "Build a static library with the flat interface" OFF)
 option(DFC_BUILD_RUST_TARGET_BRIDGE "Build the allocation-neutral Rust target bridge" OFF)
@@ -70,14 +88,19 @@ else()
 endif()
 
 option(DFC_HOST_CAPACITY "Size the credential model for a workstation" ${DFC_DEFAULT_HOST_CAPACITY})
-set(DFC_FEATURE_DEFINITIONS "" CACHE STRING
-    "Semicolon-separated DFC_ENABLE_* overrides, each ending in =0 or =1")
+if(NOT DFC_FEATURE_DESFIRE AND (DFC_BUILD_SHARED OR DFC_BUILD_STATIC_FFI OR DFC_BUILD_JNI OR
+        DFC_BUILD_RUST_TARGET_BRIDGE OR DFC_BUILD_FOOTPRINT_PROBE))
+    message(FATAL_ERROR "The flat interface, JNI, Rust bridge and footprint probe require DFC_ENABLE_DESFIRE")
+endif()
 
 string(TOUPPER "${DFC_ROLE}" DFC_ROLE_UPPER)
 string(TOUPPER "${DFC_PROFILE}" DFC_PROFILE_UPPER)
 
 set(DFC_CORE_SOURCES
+    src/dfc_aes_session.c
     src/dfc_an10922.c
+    src/dfc_base.c
+    src/dfc_challenge.c
     src/dfc_command.c
     src/dfc_common.c
     src/dfc_credential.c
@@ -100,13 +123,20 @@ set(DFC_CORE_SOURCES
     src/dfc_ev2.c
     src/dfc_ev2_command.c
     src/dfc_ev2_crypto.c
+    src/dfc_file.c
+    src/dfc_iso_dep_reader.c
+    src/dfc_model.c
     src/dfc_profile.c
     src/dfc_reader.c
     src/dfc_response.c
     src/dfc_sdm.c
     src/dfc_secure_messaging.c
     src/dfc_text.c
+    src/dfc_text_lines.c
+    src/dfc_tlv.c
     src/dfc_transaction_mac.c
+    src/dfc_type_a.c
+    src/dfc_type_a_reader.c
     src/dfc_virtual_picc.c)
 
 set(DFC_DEFINITIONS
@@ -136,17 +166,61 @@ if(DFC_PROFILE STREQUAL "full_ev3" OR DFC_PROFILE STREQUAL "minimal_ev3")
     set(DFC_PROFILE_EV3 ON)
 endif()
 
-function(dfc_resolve_feature name default_value output)
-    set(value "${default_value}")
-    foreach(definition IN LISTS DFC_FEATURE_DEFINITIONS)
-        if(definition MATCHES "^${name}=([01])$")
-            set(value "${CMAKE_MATCH_1}")
-        endif()
-    endforeach()
-    set(${output} "${value}" PARENT_SCOPE)
-endfunction()
+if(NOT DFC_FEATURE_DESFIRE)
+    set(DFC_PROFILE_FULL_EV1 OFF)
+    set(DFC_PROFILE_EV2 OFF)
+    set(DFC_PROFILE_EV3 OFF)
+    # What remains when no DESFire source is reachable.
+    set(DFC_CORE_SOURCES
+        src/dfc_aes_session.c
+        src/dfc_base.c
+        src/dfc_challenge.c
+        src/dfc_crypto.c
+        src/dfc_crypto_disabled.c
+        src/dfc_iso_dep_reader.c
+        src/dfc_type_a.c
+        src/dfc_type_a_reader.c)
+endif()
 
-dfc_resolve_feature(DFC_ENABLE_AUTH_D40 1 DFC_FEATURE_AUTH_D40)
+# MIFARE sources join the build only with a card that needs them.
+dfc_resolve_feature(DFC_ENABLE_MIFARE_CLASSIC 0 DFC_FEATURE_MIFARE_CLASSIC)
+dfc_resolve_feature(DFC_ENABLE_MIFARE_MINI 0 DFC_FEATURE_MIFARE_MINI)
+dfc_resolve_feature(DFC_ENABLE_MIFARE_ULTRALIGHT 0 DFC_FEATURE_MIFARE_ULTRALIGHT)
+dfc_resolve_feature(DFC_ENABLE_MIFARE_ULTRALIGHT_C 0 DFC_FEATURE_MIFARE_ULTRALIGHT_C)
+dfc_resolve_feature(DFC_ENABLE_MIFARE_ULTRALIGHT_EV1 0 DFC_FEATURE_MIFARE_ULTRALIGHT_EV1)
+dfc_resolve_feature(DFC_ENABLE_MIFARE_ULTRALIGHT_AES 0 DFC_FEATURE_MIFARE_ULTRALIGHT_AES)
+dfc_resolve_feature(DFC_ENABLE_MIFARE_PLUS 0 DFC_FEATURE_MIFARE_PLUS)
+dfc_resolve_feature(DFC_ENABLE_MIFARE_GEN4 0 DFC_FEATURE_MIFARE_GEN4)
+set(DFC_NEEDS_TYPE_A OFF)
+if(DFC_FEATURE_MIFARE_PLUS)
+    list(APPEND DFC_CORE_SOURCES src/dfc_iso_dep_card.c src/dfc_mfp.c src/dfc_mfp_reader.c
+        src/dfc_mfp_session.c)
+endif()
+if(DFC_FEATURE_MIFARE_GEN4)
+    list(APPEND DFC_CORE_SOURCES src/dfc_gen4.c src/dfc_gen4_reader.c)
+endif()
+if(DFC_FEATURE_MIFARE_CLASSIC OR DFC_FEATURE_MIFARE_MINI OR DFC_FEATURE_MIFARE_PLUS OR
+   DFC_FEATURE_MIFARE_GEN4)
+    list(APPEND DFC_CORE_SOURCES src/dfc_crypto1.c src/dfc_mfc.c src/dfc_mfc_reader.c)
+    set(DFC_NEEDS_TYPE_A ON)
+endif()
+if(DFC_FEATURE_MIFARE_ULTRALIGHT OR DFC_FEATURE_MIFARE_ULTRALIGHT_C OR
+   DFC_FEATURE_MIFARE_ULTRALIGHT_EV1 OR DFC_FEATURE_MIFARE_ULTRALIGHT_AES)
+    list(APPEND DFC_CORE_SOURCES src/dfc_mfu.c src/dfc_mfu_reader.c)
+    set(DFC_NEEDS_TYPE_A ON)
+endif()
+if(DFC_NEEDS_TYPE_A)
+    list(APPEND DFC_CORE_SOURCES src/dfc_mifare.c)
+endif()
+dfc_resolve_feature(DFC_ENABLE_MIFARE_FILES ${DFC_NEEDS_TYPE_A} DFC_FEATURE_MIFARE_FILES)
+if(DFC_NEEDS_TYPE_A OR DFC_FEATURE_MIFARE_FILES)
+    list(APPEND DFC_CORE_SOURCES
+        src/dfc_file.c src/dfc_mifare_file.c src/dfc_mifare_text.c src/dfc_text_lines.c
+        src/dfc_tlv.c)
+    list(REMOVE_DUPLICATES DFC_CORE_SOURCES)
+endif()
+
+dfc_resolve_feature(DFC_ENABLE_AUTH_D40 ${DFC_FEATURE_DESFIRE} DFC_FEATURE_AUTH_D40)
 dfc_resolve_feature(DFC_ENABLE_AUTH_ISO ${DFC_PROFILE_FULL_EV1} DFC_FEATURE_AUTH_ISO)
 dfc_resolve_feature(DFC_ENABLE_AUTH_AES ${DFC_PROFILE_FULL_EV1} DFC_FEATURE_AUTH_AES)
 dfc_resolve_feature(DFC_ENABLE_ISO7816 ${DFC_PROFILE_FULL_EV1} DFC_FEATURE_ISO7816)
@@ -154,7 +228,7 @@ dfc_resolve_feature(DFC_ENABLE_ISO7816_AUTH ${DFC_FEATURE_ISO7816} DFC_FEATURE_I
 dfc_resolve_feature(DFC_ENABLE_EV2_SECURE_MESSAGING ${DFC_PROFILE_EV2} DFC_FEATURE_EV2_SM)
 dfc_resolve_feature(DFC_ENABLE_TRANSACTION_MAC ${DFC_PROFILE_EV2} DFC_FEATURE_TRANSACTION_MAC)
 dfc_resolve_feature(DFC_ENABLE_SDM 0 DFC_FEATURE_SDM)
-if(DFC_PROFILE STREQUAL "full_ev3")
+if(DFC_FEATURE_DESFIRE AND DFC_PROFILE STREQUAL "full_ev3")
     dfc_resolve_feature(DFC_ENABLE_SDM 1 DFC_FEATURE_SDM)
 endif()
 if(DFC_PROFILE_EV2 OR DFC_PROFILE_EV3)
@@ -170,12 +244,14 @@ dfc_resolve_feature(DFC_ENABLE_DELEGATED_APPLICATIONS ${DFC_PROFILE_EV2} DFC_FEA
 set(DFC_NEEDS_AES OFF)
 foreach(feature IN ITEMS DFC_FEATURE_AUTH_AES DFC_FEATURE_ISO7816_AUTH DFC_FEATURE_EV2_SM
         DFC_FEATURE_TRANSACTION_MAC DFC_FEATURE_SDM DFC_FEATURE_PROXIMITY
-        DFC_FEATURE_VIRTUAL_CARD DFC_FEATURE_KEY_SETS DFC_FEATURE_DELEGATED)
+        DFC_FEATURE_VIRTUAL_CARD DFC_FEATURE_KEY_SETS DFC_FEATURE_DELEGATED
+        DFC_FEATURE_MIFARE_ULTRALIGHT_AES DFC_FEATURE_MIFARE_PLUS)
     if(${feature})
         set(DFC_NEEDS_AES ON)
     endif()
 endforeach()
-if(DFC_FEATURE_AUTH_D40 OR DFC_FEATURE_AUTH_ISO OR DFC_FEATURE_ISO7816_AUTH)
+if(DFC_FEATURE_AUTH_D40 OR DFC_FEATURE_AUTH_ISO OR DFC_FEATURE_ISO7816_AUTH OR
+   DFC_FEATURE_MIFARE_ULTRALIGHT_C OR DFC_FEATURE_MIFARE_GEN4)
     set(DFC_NEEDS_DES ON)
 else()
     set(DFC_NEEDS_DES OFF)
@@ -186,6 +262,12 @@ if(DFC_NEEDS_AES)
 endif()
 if(DFC_NEEDS_DES)
     list(APPEND DFC_CORE_SOURCES src/des_cmac.c src/dfc_crypto_des_chain.c)
+endif()
+dfc_resolve_feature(DFC_ENABLE_LOOPBACK 0 DFC_FEATURE_LOOPBACK)
+if(DFC_FEATURE_LOOPBACK)
+    list(APPEND DFC_CORE_SOURCES
+        src/dfc_loopback_line.c src/dfc_loopback_card.c src/dfc_file.c src/dfc_tlv.c)
+    list(REMOVE_DUPLICATES DFC_CORE_SOURCES)
 endif()
 set(DFC_HOST_MAX_APPS 254)
 set(DFC_HOST_MAX_FILES 512)
@@ -209,6 +291,42 @@ endforeach()
 
 # ------------------------------------------------------------------ crypto ---
 
+# The TLV reader comes from tiny-crypto-c whichever library does the crypto.
+if(DFC_TINY_CRYPTO_DIR)
+    set(tiny_crypto_SOURCE_DIR "${DFC_TINY_CRYPTO_DIR}")
+    # A bundle without its history cannot be checked. A checkout can.
+    if(EXISTS "${DFC_TINY_CRYPTO_DIR}/.git")
+        find_package(Git QUIET)
+    endif()
+    if(GIT_FOUND)
+        execute_process(
+            COMMAND ${GIT_EXECUTABLE} -C "${DFC_TINY_CRYPTO_DIR}" rev-parse HEAD
+            OUTPUT_VARIABLE DFC_TINY_CRYPTO_HEAD
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            ERROR_QUIET)
+        if(DFC_TINY_CRYPTO_HEAD AND
+           NOT DFC_TINY_CRYPTO_HEAD STREQUAL DFC_TINY_CRYPTO_REVISION)
+            message(FATAL_ERROR
+                "DFC_TINY_CRYPTO_DIR is at ${DFC_TINY_CRYPTO_HEAD}, not the revision "
+                "${DFC_TINY_CRYPTO_REVISION} that tiny-crypto-c.rev names")
+        endif()
+    endif()
+else()
+    include(FetchContent)
+    FetchContent_Declare(tiny_crypto
+        GIT_REPOSITORY https://github.com/mistial-dev/tiny-crypto-c.git
+        GIT_TAG ${DFC_TINY_CRYPTO_REVISION})
+    # The Flipper v5.0.0 package is a source bundle without a top-level
+    # CMakeLists.txt. FetchContent populates it without adding another
+    # crypto target; this project compiles only the selected files below.
+    FetchContent_MakeAvailable(tiny_crypto)
+endif()
+# Profile bit 1 is DER.
+list(APPEND DFC_DEFINITIONS
+    TC_ENABLE_TLV=1 TC_TLV_READ_PROFILES=1 TC_TLV_HEADER_PROFILES=1
+    TC_TLV_CURSOR_PROFILES=0 TC_TLV_WALK_PROFILES=0 TC_TLV_TREE_PROFILES=0
+    TC_TLV_STREAM_PROFILES=0 TC_TLV_ENCODE_PROFILES=0)
+
 if(DFC_CRYPTO STREQUAL "tiny")
     set(_DFC_AES_SBOX_MODES constant_time runtime fast packed runtime_words)
     set(_DFC_DES_SBOX_MODES constant_time fast)
@@ -223,19 +341,8 @@ if(DFC_CRYPTO STREQUAL "tiny")
     if(DFC_ROLE STREQUAL "target")
         message(NOTICE "Tiny-Crypto target S-box modes: AES=${DFC_TINY_AES_SBOX_MODE}, DES=${DFC_TINY_DES_SBOX_MODE}; fast mode is variable-time and is required to keep secured EV2 responses within the default ~77 ms frame-wait budget")
     endif()
-    if(DFC_TINY_CRYPTO_DIR)
-        set(tiny_crypto_SOURCE_DIR "${DFC_TINY_CRYPTO_DIR}")
-    else()
-        include(FetchContent)
-        FetchContent_Declare(tiny_crypto
-            GIT_REPOSITORY https://github.com/mistial-dev/tiny-crypto-c.git
-            GIT_TAG ${DFC_TINY_CRYPTO_REVISION})
-        # The Flipper v3.0.1 package is a source bundle without a top-level
-        # CMakeLists.txt. FetchContent populates it without adding another
-        # crypto target; this project compiles only the selected files below.
-        FetchContent_MakeAvailable(tiny_crypto)
-    endif()
     set(DFC_CRYPTO_SOURCES
+        ${tiny_crypto_SOURCE_DIR}/src/tlv.c
         ${tiny_crypto_SOURCE_DIR}/src/common.c
         ${tiny_crypto_SOURCE_DIR}/src/block_modes.c
         ${tiny_crypto_SOURCE_DIR}/src/mac_core.c
@@ -262,7 +369,10 @@ if(DFC_CRYPTO STREQUAL "tiny")
         TC_AES_CMAC_GENERATE_STREAM_WIDTHS=$<IF:$<BOOL:${DFC_NEEDS_AES}>,1,0>
         TC_ENABLE_DES=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_ECB=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_CBC=$<BOOL:${DFC_NEEDS_DES}> TC_DES_ENABLE_CTR=0
         TC_DES_ENABLE_CMAC=$<BOOL:${DFC_NEEDS_DES}>
+        TC_FOOTGUN_SINGLE_DES=$<BOOL:${DFC_NEEDS_DES}>
+        TC_FOOTGUN_DES_WEAK_KEYS=$<BOOL:${DFC_NEEDS_DES}>
         TC_AES_SBOX_MODE=TC_AES_SBOX_MODE_${_DFC_AES_SBOX_SUFFIX}
+        TC_AES_WIDE_OPS=$<STREQUAL:${DFC_TINY_AES_SBOX_MODE},fast>
         TC_DES_SBOX_MODE=TC_DES_SBOX_MODE_${_DFC_DES_SBOX_SUFFIX}
         TC_ENABLE_AN10922=$<OR:$<BOOL:${DFC_NEEDS_AES}>,$<BOOL:${DFC_NEEDS_DES}>>
         TC_AN10922_ENABLE_AES128=$<BOOL:${DFC_NEEDS_AES}>
@@ -278,9 +388,11 @@ elseif(DFC_CRYPTO STREQUAL "mbedtls")
     if(NOT DFC_MBEDTLS_INCLUDE OR NOT DFC_MBEDCRYPTO)
         message(FATAL_ERROR "mbedTLS 3.x not found; set DFC_MBEDTLS_INCLUDE and DFC_MBEDCRYPTO")
     endif()
-    set(DFC_CRYPTO_INCLUDES ${DFC_MBEDTLS_INCLUDE})
+    set(DFC_CRYPTO_SOURCES ${tiny_crypto_SOURCE_DIR}/src/tlv.c)
+    set(DFC_CRYPTO_INCLUDES ${DFC_MBEDTLS_INCLUDE} ${tiny_crypto_SOURCE_DIR}/src)
     set(DFC_CRYPTO_LIBRARIES ${DFC_MBEDCRYPTO})
-    list(APPEND DFC_DEFINITIONS DFC_CRYPTO_BACKEND_MBEDTLS=1)
+    list(APPEND DFC_DEFINITIONS DFC_CRYPTO_BACKEND_MBEDTLS=1
+        TC_ENABLE_AES=0 TC_ENABLE_DES=0 TC_ENABLE_AN10922=0 TC_ENABLE_CRC=0 TC_ENABLE_SHA256=0)
 else()
     message(FATAL_ERROR "DFC_CRYPTO must be tiny or mbedtls")
 endif()
@@ -292,7 +404,7 @@ if(MSVC)
         list(APPEND DFC_WARNINGS /WX)
     endif()
 else()
-    set(DFC_WARNINGS -Wall -Wextra)
+    set(DFC_WARNINGS -Wall -Wextra -Wredundant-decls)
     if(DFC_WARNINGS_AS_ERRORS)
         list(APPEND DFC_WARNINGS -Werror)
     endif()
@@ -336,12 +448,25 @@ target_link_libraries(dfc_core PUBLIC ${DFC_CRYPTO_LIBRARIES})
 
 if(DFC_BUILD_TESTS)
     enable_testing()
-    add_executable(test_cipher_profile tests/test_cipher_profile.c)
-    if(DFC_CRYPTO STREQUAL "tiny")
-        target_include_directories(test_cipher_profile PRIVATE ${DFC_CRYPTO_INCLUDES})
+    # Every object goes into this link, so a call into a part that this build leaves out
+    # fails here. A static library would hide it.
+    add_executable(dfc_role_smoke tests/dfc_role_smoke.c $<TARGET_OBJECTS:dfc_objects>
+        port/host/dfc_port_host.c port/host/dfc_bytebuf_host.c)
+    target_include_directories(dfc_role_smoke PRIVATE src port port/host)
+    target_compile_definitions(dfc_role_smoke PRIVATE ${DFC_DEFINITIONS})
+    target_compile_options(dfc_role_smoke PRIVATE ${DFC_WARNINGS})
+    target_link_libraries(dfc_role_smoke PRIVATE ${DFC_CRYPTO_LIBRARIES})
+    add_test(NAME role-smoke COMMAND dfc_role_smoke)
+    # This test checks the ciphers through DESFire key diversification.
+    if(DFC_FEATURE_DESFIRE)
+        add_executable(test_cipher_profile tests/test_cipher_profile.c)
+        if(DFC_CRYPTO STREQUAL "tiny")
+            target_include_directories(test_cipher_profile PRIVATE ${DFC_CRYPTO_INCLUDES})
+        endif()
+        target_compile_options(test_cipher_profile PRIVATE ${DFC_WARNINGS})
+        target_link_libraries(test_cipher_profile PRIVATE dfc_core)
+        add_test(NAME cipher-profile COMMAND test_cipher_profile)
     endif()
-    target_link_libraries(test_cipher_profile PRIVATE dfc_core)
-    add_test(NAME cipher-profile COMMAND test_cipher_profile)
 endif()
 
 if(DFC_BUILD_FOOTPRINT_PROBE)
@@ -355,6 +480,8 @@ set(DFC_FFI_IMPLEMENTATION_SOURCES
         ffi/dfc_ffi.c
         ffi/dfc_ffi_an10922.c
         ffi/dfc_ffi_credential.c
+        ffi/dfc_ffi_mifare.c
+        ffi/dfc_ffi_mifare_reader.c
         ffi/dfc_ffi_model.c
         ffi/dfc_ffi_picc.c
         ffi/dfc_ffi_reader.c
@@ -417,7 +544,7 @@ if(DFC_BUILD_SHARED)
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-    install(FILES ffi/dfc_ffi.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dfc)
+    install(FILES ffi/dfc_ffi.h ffi/dfc_ffi_mifare.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dfc)
     set(DFC_HAS_INSTALLABLE_FFI ON)
 
     if(DFC_BUILD_TESTS)
@@ -425,6 +552,7 @@ if(DFC_BUILD_SHARED)
         add_executable(test_dfc_ffi tests/test_dfc_ffi.c)
         target_compile_definitions(test_dfc_ffi PRIVATE DFC_FFI_TEST_SYSTEM_RANDOM=1)
         target_include_directories(test_dfc_ffi PRIVATE port/ffi)
+        target_compile_options(test_dfc_ffi PRIVATE ${DFC_WARNINGS})
         target_link_libraries(test_dfc_ffi PRIVATE dfc)
         add_test(NAME ffi COMMAND test_dfc_ffi)
     endif()
@@ -439,7 +567,7 @@ if(DFC_BUILD_STATIC_FFI)
     endif()
     install(TARGETS dfc_ffi_static EXPORT dfc-core-targets
         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-    install(FILES ffi/dfc_ffi.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dfc)
+    install(FILES ffi/dfc_ffi.h ffi/dfc_ffi_mifare.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/dfc)
     set(DFC_HAS_INSTALLABLE_FFI ON)
 endif()
 
@@ -486,6 +614,8 @@ if(DFC_BUILD_JNI)
         port/host/dfc_bytebuf_host.c
         bindings/jni/dfc_jni.c
         bindings/jni/dfc_jni_credential.c
+        bindings/jni/dfc_jni_mifare.c
+        bindings/jni/dfc_jni_model.c
         bindings/jni/dfc_jni_picc.c
         bindings/jni/dfc_jni_reader.c)
     target_include_directories(dfc_jni PRIVATE

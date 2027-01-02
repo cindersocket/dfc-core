@@ -5,12 +5,22 @@ implementations. Some were captured from physical cards. Others are synthetic
 cases built to exercise protocol boundaries, error handling, and model state.
 Each vector declares its origin and source in its header.
 
+See [EV3 8K capture testing](../../../docs/ev3-8k-capture-testing.md) for
+the full-session runner and [PC/SC observations](../../../docs/ev3-8k-pcsc-captures.md).
+
 The vectors are organized by credential format version and by provenance:
 
 - `hardware/` contains byte-exact exchanges captured from physical cards.
+  The `.log` and `.json` files beside them are the sessions that older vectors were
+  written from. They are kept as evidence and nothing replays them.
 - `synthetic/` contains generated edge cases.
 - `emulator/` contains complete replay scenarios, including scenarios derived
   from hardware captures.
+
+- `format/` contains credential files from an independent implementation: valid ones in
+  both encodings, and under `reject/` broken ones, each with an `.expect` file that gives
+  the rule it breaks. `tests/test_dfc_format_fixtures.c` loads them all. It also mends the
+  one fault of each broken file and loads it again, which shows that nothing else was wrong.
 
 Run every replayable vector with:
 
@@ -48,8 +58,8 @@ Validate vector structure and the SHA-256 manifest with:
 python3 tests/check_desfire_vectors.py
 ```
 
-Every language binding replays the same vectors from generated plans; see
-"Replay plans" in the format document below. After changing a vector, run
+The Python, Java, Rust and .NET bindings replay these vectors from generated plans,
+shortened by `cut-points.txt`; the C runner replays them whole; see "Replay plans" in the format document below. After changing a vector, run
 `make -C tests replay-plans` and commit the result.
 
 The format is documented in

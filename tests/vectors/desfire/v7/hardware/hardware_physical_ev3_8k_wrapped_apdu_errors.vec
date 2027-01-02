@@ -1,0 +1,71 @@
+name: physical EV3 8K, wrapped commands with a wrong class, parameter, length or Le
+case-id: hardware-physical-ev3-8k-wrapped-apdu-errors
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28
+requires: ev1,backup-files,record-files
+uid: 047D689A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# An excerpt: 16 of the 51 activations of this capture, the ones that show something the
+# others do not. A step that the emulator is known to answer differently is left out. The
+# octets are the card's own.
+
+scan
+inject-random CBC9F96690747174
+exchange native-apdu 900A0000010000 => 5E866EF8319F8F9391AF
+exchange native-apdu 90AF0000103B967D9CCC84429343FA2B530A39F64F00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA000005F1C0010F0200 => 9100
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90CD0000070100EEEE20000000 => 9100
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90600000 => 917E
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 9060000001 => 917E
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 906000000000 => 917E
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90600000000000 => 04010233001A0591AF
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 9060000100 => 6A86
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 9060010000 => 6A86
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90600000010000 => 917E
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90F50000010101 => 917E
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90F5000002010000 => 917E
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90F50000000100 => 917E
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90F50001010100 => 6A86
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90F50100010100 => 6A86
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 9160000000 => 1C
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 6060000000 => 7E
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 906E0000000000 => 601F009100

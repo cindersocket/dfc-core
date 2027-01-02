@@ -1,0 +1,94 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf info; hf mf dump -h; hf mf csetblk -h; hf mf value -h; hf mf raw -h; trace save -h
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mf info
+
+[=] --- ISO14443-a Information -----------------------------
+[+]  UID: 52 21 C7 03 
+[+] ATQA: 00 04
+[+]  SAK: 08 [2]
+
+[=] --- Keys Information
+[+] Sector 0 key A... FFFFFFFFFFFF
+[+] Sector 0 key B... FFFFFFFFFFFF
+[+] Sector 1 key A... FFFFFFFFFFFF
+[+] Sector 1 key B... FFFFFFFFFFFF
+[+] Block 0.......... 5221C703B70804006263646566676869 | bcdefghi
+
+[=] --- Fingerprint
+[+] Fudan based card
+
+[=] --- Magic Tag Information
+
+[+] Magic capabilities... Gen 1a
+
+[=] --- PRNG Information
+[#] Static nonce....... 009080a2
+[+] Static nonce....... yes
+
+[usb|script] pm3 --> hf mf dump -h
+
+Dump MIFARE Classic tag to file (bin/json)
+If no <name> given, UID will be used as filename
+
+usage:
+    hf mf dumpoptions:
+
+examples/notes:
+    hf mf dump --mini                              -> MIFARE Mini
+    hf mf dump --1k                                -> MIFARE Classic 1k
+    hf mf dump --2k                                -> MIFARE 2k
+    hf mf dump --4k                                -> MIFARE 4k
+    hf mf dump --keys hf-mf-066C8B78-key.bin       -> MIFARE 1k with keys from specified file
+    hf mf dump --legacy                            -> MIFARE 1k, read block by block from the client
+                                                  
+
+[usb|script] pm3 --> hf mf csetblk -h
+
+Set block data on a magic gen1a card
+
+usage:
+    hf mf csetblkoptions:
+
+examples/notes:
+    hf mf csetblk --blk 1 -d 000102030405060708090a0b0c0d0e0f
+
+[usb|script] pm3 --> hf mf value -h
+
+MIFARE Classic value data commands
+
+
+usage:
+    hf mf valueoptions:
+
+examples/notes:
+    hf mf value --blk 16 -k FFFFFFFFFFFF --set 1000
+    hf mf value --blk 16 -k FFFFFFFFFFFF --inc 10
+    hf mf value --blk 16 -k FFFFFFFFFFFF -b --dec 10
+    hf mf value --blk 16 -k FFFFFFFFFFFF -b --get
+    hf mf value --blk 16 -k FFFFFFFFFFFF --res --transfer 30 --tk FFFFFFFFFFFF       -> transfer block 16 value to block 30 (even if block can't be incremented by ACL)
+    hf mf value --get -d 87D612007829EDFF87D6120011EE11EE                           
+                                                                                    
+
+[usb|script] pm3 --> hf mf raw -h
+
+
+[usb|script] pm3 --> trace save -h
+
+Save protocol data to binary file
+By default the trace is downloaded from device.
+Use `-1` to save the client side trace buffer instead, ie a trace
+loaded with `trace load` or downloaded by an earlier `trace list`
+File extension is <.trace>
+
+usage:
+    trace saveoptions:
+
+examples/notes:
+    trace save -f mytracefile            -> download from device, w/o file extension
+    trace save -1 -f mytracefile         -> use trace buffer
+

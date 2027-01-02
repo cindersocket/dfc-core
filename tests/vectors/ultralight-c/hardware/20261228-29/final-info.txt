@@ -1,0 +1,47 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228221055.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mfu info
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mfu info
+
+[=] --- Tag Information --------------------------
+[+]       TYPE: MIFARE Ultralight C (MF0ULC)
+[+]        UID: 04 45 67 32 C2 7B 80 
+[+]     UID[0]: 04, NXP Semiconductors Germany
+[+]       BCC0: AE ( ok )
+[+]       BCC1: 0B ( ok )
+[+]   Internal: 48 ( default )
+[+]       Lock: FF FF  - 1111111111111111
+[+]        OTP: E7 10 12 00  - 11100111000100000001001000000000
+
+[=] --- Tag Silicon Information
+[=]        Wafer Counter: 17791046 ( 0x10F7846 )
+[=]    Wafer Coordinates: x 69, y 103 (0x45, 0x67)
+[=]            Test Site: 2
+
+[=] --- UL-C Configuration --------------------------
+[=] Total memory....... 188 bytes
+[=] Available memory... 172 bytes
+[=] 40 / 0x28 | FF FF 00 00  - 1111111111111111 Higher lockbits
+[=] 41 / 0x29 | FF FF 00 00  - 1111111111111111 Counter
+[=] 42 / 0x2A | 30 00 00 00  Auth0 unlocked
+[=] 43 / 0x2B | 00 00 00 00  Auth1 R/W access restricted
+[=] 
+[=] --- Fingerprint
+[+] PRNG......... genuine
+[+] Vendor....... NXP
+[+] Chip IC...... MF0ICU2
+[+] ULC config... locked
+[=] 
+[+] --- Known UL-C 3DES keys
+[+] Found default 3des key: 
+[=]     deskey1 [44/0x2C]: 42 52 45 41  [BREA]
+[=]     deskey1 [45/0x2D]: 4B 4D 45 49  [KMEI]
+[=]     deskey2 [46/0x2E]: 46 59 4F 55  [FYOU]
+[=]     deskey2 [47/0x2F]: 43 41 4E 21  [CAN!]
+[=] 3des key: 49454D4B41455242214E4143554F5946
+

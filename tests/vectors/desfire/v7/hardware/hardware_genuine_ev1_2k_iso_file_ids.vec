@@ -1,0 +1,1173 @@
+# The card accepts the reserved ids 3F00, FFFF and 0000 for a file.
+name: physical EV1 2K, ISO file ids: reserved, repeated, reordered and short ones
+case-id: hardware-genuine-ev1-2k-iso-file-ids
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV1 2K, 2026-12-28
+requires: ev1,backup-files,record-files
+uid: 046D47CA677680
+picc-generation: EV1
+picc-storage: 2048
+picc-software-version: 04010101041605
+picc-key-settings-1: 01
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+inject-random 04B7895A7740D5FA
+exchange native-apdu 900A0000010000 => 5974EB2B587BC3CF91AF
+exchange native-apdu 90AF0000103B967D9CCC8442934983FAD02A677FAF00 => 094B7AE52022CA5D9100
+exchange native-apdu 90FC000000 => 9100
+scan
+inject-random 0480FA9F11108702
+exchange native-apdu 900A0000010000 => D96E368FFBBEEDE791AF
+exchange native-apdu 90AF0000103B967D9CCC84429375F3E95E784D621900 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA00000D0100010F211234A0000000010100 => 9100
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD0000090101E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B010000000400001111111100 => 9100
+exchange native-apdu 90CD0000090202E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B020000000400002222222200 => 9100
+exchange native-apdu 90C100000C0303E100EEEE08000005000000 => 9100
+exchange native-apdu 90C000000C0404E100EEEE08000004000000 => 9100
+exchange native-apdu 90CC0000110500EEEE00000000E8030000640000000100 => 9100
+exchange native-apdu 90CD0000090606E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B060000000400006666666600 => 9100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 9000
+exchange iso-apdu 00B0000004 => 111111119000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 9000
+exchange iso-apdu 00B0000004 => 222222229000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 9000
+exchange iso-apdu 00B0000004 => 6982
+exchange iso-apdu 00B2000400 => 6985
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 9000
+exchange iso-apdu 00B0000004 => 6982
+exchange iso-apdu 00B2000400 => 6985
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 9000
+exchange iso-apdu 00B0000004 => 666666669000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6982
+exchange iso-apdu 00B2001C00 => 6985
+exchange iso-apdu 00B0000004 => 6982
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0840004 => 6982
+exchange iso-apdu 00B2002400 => 6985
+exchange iso-apdu 00B0000004 => 6982
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0850004 => 6A82
+exchange iso-apdu 00B2002C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0860004 => 6A82
+exchange iso-apdu 00B2003400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD0000090701E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B070000000400000707070700 => 9100
+exchange native-apdu 9061000000 => 01E103E104E19100
+exchange native-apdu 906F000000 => 070304059100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 9000
+exchange iso-apdu 00B0000004 => 070707079000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 9000
+exchange iso-apdu 00B0000004 => 6982
+exchange iso-apdu 00B2000400 => 6985
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 9000
+exchange iso-apdu 00B0000004 => 6982
+exchange iso-apdu 00B2000400 => 6985
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6982
+exchange iso-apdu 00B2001C00 => 6985
+exchange iso-apdu 00B0000004 => 6982
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0840004 => 6982
+exchange iso-apdu 00B2002400 => 6985
+exchange iso-apdu 00B0000004 => 6982
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0850004 => 6A82
+exchange iso-apdu 00B2002C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0860004 => 6A82
+exchange iso-apdu 00B2003400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD00000908003F00EEEE20000000 => 9100
+exchange native-apdu 903D00000B080000000400000808080800 => 9100
+exchange native-apdu 9061000000 => 003F03E104E19100
+exchange native-apdu 906F000000 => 080304059100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 9000
+exchange iso-apdu 00B0000004 => 6982
+exchange iso-apdu 00B2000400 => 6985
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 9000
+exchange iso-apdu 00B0000004 => 6982
+exchange iso-apdu 00B2000400 => 6985
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 080808089000
+exchange iso-apdu 00B2000400 => 6F00
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6982
+exchange iso-apdu 00B2001C00 => 6985
+exchange iso-apdu 00B0000004 => 6982
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0840004 => 6982
+exchange iso-apdu 00B2002400 => 6985
+exchange iso-apdu 00B0000004 => 6982
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0850004 => 6A82
+exchange iso-apdu 00B2002C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0860004 => 6A82
+exchange iso-apdu 00B2003400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD00000909FFFF00EEEE20000000 => 9100
+exchange native-apdu 903D00000B090000000400000909090900 => 9100
+exchange native-apdu 9061000000 => FFFF03E104E19100
+exchange native-apdu 906F000000 => 090304059100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 9000
+exchange iso-apdu 00B0000004 => 6982
+exchange iso-apdu 00B2000400 => 6985
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 9000
+exchange iso-apdu 00B0000004 => 6982
+exchange iso-apdu 00B2000400 => 6985
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 9000
+exchange iso-apdu 00B0000004 => 090909099000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6982
+exchange iso-apdu 00B2001C00 => 6985
+exchange iso-apdu 00B0000004 => 6982
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0840004 => 6982
+exchange iso-apdu 00B2002400 => 6985
+exchange iso-apdu 00B0000004 => 6982
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0850004 => 6A82
+exchange iso-apdu 00B2002C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0860004 => 6A82
+exchange iso-apdu 00B2003400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD0000090A000000EEEE20000000 => 9100
+exchange native-apdu 903D00000B0A0000000400000A0A0A0A00 => 9100
+exchange native-apdu 9061000000 => 03E104E19100
+exchange native-apdu 906F000000 => 0A0304059100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 9000
+exchange iso-apdu 00B0000004 => 6982
+exchange iso-apdu 00B2000400 => 6985
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 9000
+exchange iso-apdu 00B0000004 => 6982
+exchange iso-apdu 00B2000400 => 6985
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6982
+exchange iso-apdu 00B2001C00 => 6985
+exchange iso-apdu 00B0000004 => 6982
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0840004 => 6982
+exchange iso-apdu 00B2002400 => 6985
+exchange iso-apdu 00B0000004 => 6982
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0850004 => 6A82
+exchange iso-apdu 00B2002C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0860004 => 6A82
+exchange iso-apdu 00B2003400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+inject-random 8296360EF74A9CB5
+exchange native-apdu 900A0000010000 => 2998018199CB858691AF
+exchange native-apdu 90AF0000103B967D9CCC8442932888DDE1A2E5FCE800 => 094B7AE52022CA5D9100
+exchange native-apdu 90FC000000 => 9100
+scan
+inject-random 54D71FAB96B9EB47
+exchange native-apdu 900A0000010000 => 7D8AFF64082F1D6C91AF
+exchange native-apdu 90AF0000103B967D9CCC8442931E654C471C8F234B00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA00000D0100010F211234A0000000010100 => 9100
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD0000090101E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B010000000400001111111100 => 9100
+exchange native-apdu 90CD00000908003F00EEEE20000000 => 9100
+exchange native-apdu 903D00000B080000000400008888888800 => 9100
+exchange native-apdu 90CD0000090202E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B020000000400002222222200 => 9100
+exchange native-apdu 90CD0000090303E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B030000000400003333333300 => 9100
+exchange native-apdu 9061000000 => 01E1003F02E103E19100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 9000
+exchange iso-apdu 00B0000004 => 111111119000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 9000
+exchange iso-apdu 00B0000004 => 222222229000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 9000
+exchange iso-apdu 00B0000004 => 333333339000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023FFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 888888889000
+exchange iso-apdu 00B2000400 => 6F00
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6A82
+exchange iso-apdu 00B2001C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0840004 => 6A82
+exchange iso-apdu 00B2002400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0850004 => 6A82
+exchange iso-apdu 00B2002C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0860004 => 6A82
+exchange iso-apdu 00B2003400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90DF0000010800 => 91F0
+exchange native-apdu 9061000000 => 9100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6A82
+exchange iso-apdu 00B2001C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+inject-random A1BC9ACFE1260F3C
+exchange native-apdu 900A0000010000 => C958281B742E77A191AF
+exchange native-apdu 90AF0000103B967D9CCC844293D288D0D4DF72748C00 => 094B7AE52022CA5D9100
+exchange native-apdu 90FC000000 => 9100
+scan
+inject-random 7CE59D1B1F214B0F
+exchange native-apdu 900A0000010000 => 076BC886DC4532F891AF
+exchange native-apdu 90AF0000103B967D9CCC844293E48C06223D86FBA900 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA00000D0100010F211234A0000000010100 => 9100
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD0000090101E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B010000000400001111111100 => 9100
+exchange native-apdu 90CD00000908FFFF00EEEE20000000 => 9100
+exchange native-apdu 903D00000B080000000400008888888800 => 9100
+exchange native-apdu 90CD0000090202E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B020000000400002222222200 => 9100
+exchange native-apdu 90CD0000090303E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B030000000400003333333300 => 9100
+exchange native-apdu 9061000000 => 01E1FFFF02E103E19100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 9000
+exchange iso-apdu 00B0000004 => 111111119000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 9000
+exchange iso-apdu 00B0000004 => 222222229000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 9000
+exchange iso-apdu 00B0000004 => 333333339000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 9000
+exchange iso-apdu 00B0000004 => 888888889000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023FFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6A82
+exchange iso-apdu 00B2001C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0840004 => 6A82
+exchange iso-apdu 00B2002400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0850004 => 6A82
+exchange iso-apdu 00B2002C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0860004 => 6A82
+exchange iso-apdu 00B2003400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90DF0000010800 => 91F0
+exchange native-apdu 9061000000 => 9100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6A82
+exchange iso-apdu 00B2001C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+inject-random 190FDA204F40DE59
+exchange native-apdu 900A0000010000 => 2F24D4D1AD8D53E691AF
+exchange native-apdu 90AF0000103B967D9CCC844293B0296E000A72926F00 => 094B7AE52022CA5D9100
+exchange native-apdu 90FC000000 => 9100
+scan
+inject-random 5EA5C9950EC33F5B
+exchange native-apdu 900A0000010000 => 10335479ECC0CF4791AF
+exchange native-apdu 90AF0000103B967D9CCC8442935924298F0D0A40EA00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA00000D0100010F211234A0000000010100 => 9100
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD0000090101E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B010000000400001111111100 => 9100
+exchange native-apdu 90CD00000908000000EEEE20000000 => 9100
+exchange native-apdu 903D00000B080000000400008888888800 => 9100
+exchange native-apdu 90CD0000090202E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B020000000400002222222200 => 9100
+exchange native-apdu 90CD0000090303E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B030000000400003333333300 => 9100
+exchange native-apdu 9061000000 => 01E102E103E19100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 9000
+exchange iso-apdu 00B0000004 => 111111119000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 9000
+exchange iso-apdu 00B0000004 => 222222229000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 9000
+exchange iso-apdu 00B0000004 => 333333339000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023FFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6A82
+exchange iso-apdu 00B2001C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0840004 => 6A82
+exchange iso-apdu 00B2002400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0850004 => 6A82
+exchange iso-apdu 00B2002C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0860004 => 6A82
+exchange iso-apdu 00B2003400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90DF0000010800 => 9100
+exchange native-apdu 9061000000 => 9100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6A82
+exchange iso-apdu 00B2001C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+inject-random E9CBAD9B7C63770E
+exchange native-apdu 900A0000010000 => E7536C41A549075F91AF
+exchange native-apdu 90AF0000103B967D9CCC844293E1041B32086E776B00 => 094B7AE52022CA5D9100
+exchange native-apdu 90FC000000 => 9100
+scan
+inject-random 4953729255A69180
+exchange native-apdu 900A0000010000 => ED164EAE271065E891AF
+exchange native-apdu 90AF0000103B967D9CCC8442936B392032540104E800 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA00000D0100010F211234A0000000010100 => 9100
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD0000090101E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B010000000400001111111100 => 9100
+exchange native-apdu 90CD00000908FF3F00EEEE20000000 => 9100
+exchange native-apdu 903D00000B080000000400008888888800 => 9100
+exchange native-apdu 90CD0000090202E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B020000000400002222222200 => 9100
+exchange native-apdu 90CD0000090303E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B030000000400003333333300 => 9100
+exchange native-apdu 9061000000 => 01E1FF3F02E103E19100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 9000
+exchange iso-apdu 00B0000004 => 111111119000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 9000
+exchange iso-apdu 00B0000004 => 222222229000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 9000
+exchange iso-apdu 00B0000004 => 333333339000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023FFF00 => 9000
+exchange iso-apdu 00B0000004 => 888888889000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6A82
+exchange iso-apdu 00B2001C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0840004 => 6A82
+exchange iso-apdu 00B2002400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0850004 => 6A82
+exchange iso-apdu 00B2002C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0860004 => 6A82
+exchange iso-apdu 00B2003400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90DF0000010800 => 91F0
+exchange native-apdu 9061000000 => 9100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10100 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10200 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10600 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A40000023F0000 => 9000
+exchange iso-apdu 00B0000004 => 6A86
+exchange iso-apdu 00B2000400 => 6A86
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002FFFF00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002000000 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0800004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0810004 => 6A82
+exchange iso-apdu 00B2000C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6A82
+exchange iso-apdu 00B2001C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+inject-random 21E00FE000E6F020
+exchange native-apdu 900A0000010000 => 071293720846B13791AF
+exchange native-apdu 90AF0000103B967D9CCC844293259ADCB308851CC500 => 094B7AE52022CA5D9100
+exchange native-apdu 90FC000000 => 9100
+scan
+inject-random AE1A0B02FDB45061
+exchange native-apdu 900A0000010000 => BBEEAE9E135B853991AF
+exchange native-apdu 90AF0000103B967D9CCC84429362D5561E9A3FBC4D00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA00000D0100010F211234A0000000010100 => 9100
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD0000090503E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B050000000400005555555500 => 9100
+exchange native-apdu 90CD0000090123E100EEEE20000000 => 9100
+exchange native-apdu 903D00000B010000000400001111111100 => 9100
+exchange native-apdu 90CD0000090343E200EEEE20000000 => 9100
+exchange native-apdu 903D00000B030000000400003333333300 => 9100
+exchange native-apdu 9061000000 => 03E123E143E29100
+exchange native-apdu 906F000000 => 0501039100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 9000
+exchange iso-apdu 00B0000004 => 555555559000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E12300 => 9000
+exchange iso-apdu 00B0000004 => 111111119000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E24300 => 9000
+exchange iso-apdu 00B0000004 => 333333339000
+exchange iso-apdu 00B2000400 => 6F00
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6A82
+exchange iso-apdu 00B2001C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0840004 => 6A82
+exchange iso-apdu 00B2002400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90DF0000010500 => 91F0
+exchange native-apdu 9061000000 => 9100
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E10300 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E12300 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00A4000002E24300 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+exchange iso-apdu 00B2000400 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0820004 => 6A82
+exchange iso-apdu 00B2001400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0830004 => 6A82
+exchange iso-apdu 00B2001C00 => 6A82
+exchange iso-apdu 00B0000004 => 6A82
+scan
+exchange native-apdu 905A00000301000100 => 9100
+exchange iso-apdu 00B0840004 => 6A82
+exchange iso-apdu 00B2002400 => 6A82
+exchange iso-apdu 00B0000004 => 6A82

@@ -28,5 +28,5 @@ tar -C "$repo_root" \
     --exclude=build-native-coverage \
     -cf - . | tar -C "$work_dir" -xf -
 
-make -C "$work_dir/tests" clean
-make -C "$work_dir/tests" coverage COVERAGE_DIR="$output_dir" CC=clang
+make -C "$work_dir/tests" clean TINY_CRYPTO_DIR="$repo_root/dependencies/tiny-crypto-c"
+make -C "$work_dir/tests" coverage COVERAGE_DIR="$output_dir" CC=clang TINY_CRYPTO_DIR="$repo_root/dependencies/tiny-crypto-c"

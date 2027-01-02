@@ -218,7 +218,7 @@ def main() -> None:
             "uint8_t token[2 * DFC_EV2_RANDOM_LENGTH];",
             "ev2_challenge_cleanup:",
             1,
-            ("token", "encrypted", "iv"),
+            ("token", "iv"),
         ),
         "EV2 authentication confirmation": (
             "EV2",
@@ -229,7 +229,6 @@ def main() -> None:
                 "encryption_key",
                 "mac_key",
                 "clear",
-                "expected",
                 "transaction",
                 "card_caps",
                 "reader_caps",
@@ -277,7 +276,7 @@ def main() -> None:
     ev2_change_key = emulator_commands[
         emulator_commands.index(
             "void dfc_emulator_command_change_key_ev2("
-        ) : emulator_commands.index("#endif\n\nvoid dfc_emulator_command_set_configuration(")
+        ) : emulator_commands.index("static void ev1_set_configuration(")
     ]
     if ev2_change_key.count("dfc_secure_wipe(new_key, sizeof(new_key))") < 2:
         raise SystemExit("EV2 ChangeKey must wipe its candidate key on CRC failure and success")

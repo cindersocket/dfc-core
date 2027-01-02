@@ -1,0 +1,93 @@
+{
+  "Created": "proxmark3",
+  "FileType": "mfc v2",
+  "Card": {
+    "UID": "00000000",
+    "ATQA": "0000",
+    "SAK": "00"
+  },
+  "blocks": {
+    "0": "00000000000000000000000000000000",
+    "1": "00000000000000000000000000000000",
+    "2": "00000000000000000000000000000000",
+    "3": "00000000000000000000000000000000",
+    "4": "0310D1010C55036578616D706C652E63",
+    "5": "6F6DFE00000000000000000000000000",
+    "6": "00000000000000000000000000000000",
+    "7": "0000000000007F078840FFFFFFFFFFFF",
+    "8": "00000000000000000000000000000000",
+    "9": "00000000000000000000000000000000",
+    "10": "00000000000000000000000000000000",
+    "11": "0000000000007F078840FFFFFFFFFFFF",
+    "12": "00000000000000000000000000000000",
+    "13": "00000000000000000000000000000000",
+    "14": "00000000000000000000000000000000",
+    "15": "0000000000007F078840FFFFFFFFFFFF",
+    "16": "00000000000000000000000000000000",
+    "17": "00000000000000000000000000000000",
+    "18": "00000000000000000000000000000000",
+    "19": "0000000000007F078840FFFFFFFFFFFF"
+  },
+  "SectorKeys": {
+    "0": {
+      "KeyA": "000000000000",
+      "KeyB": "000000000000",
+      "AccessConditions": "00000000",
+      "AccessConditionsText": {
+        "block0": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block1": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block2": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block3": "read A by A; read ACCESS by A; read/write B by A",
+        "UserData": "00"
+      }
+    },
+    "1": {
+      "KeyA": "000000000000",
+      "KeyB": "FFFFFFFFFFFF",
+      "AccessConditions": "7F078840",
+      "AccessConditionsText": {
+        "block4": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block5": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block6": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block7": "write A by B; read ACCESS by AB; write ACCESS by B; write B by B",
+        "UserData": "40"
+      }
+    },
+    "2": {
+      "KeyA": "000000000000",
+      "KeyB": "FFFFFFFFFFFF",
+      "AccessConditions": "7F078840",
+      "AccessConditionsText": {
+        "block8": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block9": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block10": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block11": "write A by B; read ACCESS by AB; write ACCESS by B; write B by B",
+        "UserData": "40"
+      }
+    },
+    "3": {
+      "KeyA": "000000000000",
+      "KeyB": "FFFFFFFFFFFF",
+      "AccessConditions": "7F078840",
+      "AccessConditionsText": {
+        "block12": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block13": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block14": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block15": "write A by B; read ACCESS by AB; write ACCESS by B; write B by B",
+        "UserData": "40"
+      }
+    },
+    "4": {
+      "KeyA": "000000000000",
+      "KeyB": "FFFFFFFFFFFF",
+      "AccessConditions": "7F078840",
+      "AccessConditionsText": {
+        "block16": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block17": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block18": "read AB; write AB; increment AB; decrement transfer restore AB",
+        "block19": "write A by B; read ACCESS by AB; write ACCESS by B; write B by B",
+        "UserData": "40"
+      }
+    }
+  }
+}

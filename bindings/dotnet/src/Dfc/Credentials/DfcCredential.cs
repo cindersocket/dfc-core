@@ -102,6 +102,9 @@ public sealed record DfcCard(DfcGeneration Generation, uint Storage, byte[] Uid,
 
     /// <summary>Whether successful EV2 NonFirst resets the command counter.</summary>
     public bool Ev2NonFirstResetsCommandCounter { get; init; }
+
+    /// <summary>The seven octets that end GetVersion: batch, week and year of production.</summary>
+    public byte[]? ProductionData { get; init; }
 }
 
 /// <summary>Proximity-check parameters.</summary>
@@ -175,6 +178,12 @@ public sealed record DfcPicc(
     /// <summary>Virtual card, when configured.</summary>
     public DfcVirtualCardConfiguration? VirtualCard { get; init; }
 
+    /// <summary>
+    /// Whether a card without a virtual card requires a proximity check. With one, the
+    /// setting is <see cref="DfcVirtualCardConfiguration.ProximityMandatory"/>.
+    /// </summary>
+    public bool ProximityMandatory { get; init; }
+
     /// <summary>Delegated-application management keys, when present.</summary>
     public DfcDamKeys? DamKeys { get; init; }
 }
@@ -242,4 +251,32 @@ public sealed record DfcApplication(
 /// <param name="Card">Chip-level description.</param>
 /// <param name="Picc">Master application and card-wide settings.</param>
 /// <param name="Applications">Applications in the order the card lists them.</param>
-public sealed record DfcCredential(DfcCard Card, DfcPicc Picc, IReadOnlyList<DfcApplication> Applications);
+public sealed record DfcCredential(DfcCard Card, DfcPicc Picc, IReadOnlyList<DfcApplication> Applications)
+{
+    /// <summary>
+    /// Optional fields of the file that this model has no property for, as the library keeps them.
+    /// A copy made with <c>with</c> carries them along, so saving it does not lose them.
+    /// </summary>
+    internal OptionalFields OptionalFields { get; init; } = OptionalFields.None;
+}
+
+/// <summary>Opaque octets compared by content, so that they do not make equal credentials differ.</summary>
+internal readonly struct OptionalFields(byte[] octets) : IEquatable<OptionalFields>
+{
+    private readonly byte[]? octets = octets;
+
+    internal static OptionalFields None => default;
+
+    internal ReadOnlySpan<byte> Octets => octets;
+
+    public bool Equals(OptionalFields other) => Octets.SequenceEqual(other.Octets);
+
+    public override bool Equals(object? obj) => obj is OptionalFields other && Equals(other);
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.AddBytes(Octets);
+        return hash.ToHashCode();
+    }
+}

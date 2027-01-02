@@ -1,0 +1,20 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231234352.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf wrbl --blk 19 -a -k 444444444444 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF; trace save -f /tmp/dfc-mini-20261231-46/D406-sector4-restore-refused
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf wrbl --blk 19 -a -k 444444444444 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[=] Sector trailer (ST) write detected
+[+] ST checks ( ok )
+[=] Writing block no 19, key type:A - 444444444444
+[=] data: FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF 
+[#] Auth error
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -b ...` instead
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/D406-sector4-restore-refused
+[+] Saved 120 bytes to binary file `/tmp/dfc-mini-20261231-46/D406-sector4-restore-refused.trace`

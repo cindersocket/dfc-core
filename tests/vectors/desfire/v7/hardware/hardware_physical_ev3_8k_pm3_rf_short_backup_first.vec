@@ -1,0 +1,27 @@
+name: EV3 8K Proxmark3 backup file, RF loss after first frame, short readback
+case-id: hardware-physical-ev3-8k-pm3-rf-short-backup-first
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: ev3,backup-files
+uid: 04668232A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+picc-ats: 067577810280
+
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 0290CA000005B1C2D30F8300 => 029100
+frame-exchange 03905A000003B1C2D300 => 039100
+frame-exchange 0290CB0000070100EEEE00010000 => 029100
+frame-exchange 13908D00009701000000900000000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F20212223242526272829 => A3
+field-off
+scan
+frame-exchange E080 => 067577810280
+frame-exchange 02905A000003B1C2D300 => 029100
+frame-exchange 0390AD0000070100000020000000 => 0300000000000000000000000000000000000000000000000000000000000000009100

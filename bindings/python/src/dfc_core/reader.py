@@ -13,6 +13,7 @@ from .models import (
     CommunicationMode,
     Framing,
     ReaderAuthenticationMode,
+    ReaderCard,
     ReaderState,
     Response,
     Transport,
@@ -706,6 +707,25 @@ class Reader:
             self._open()
             N.library().dfc_ffi_reader_session_clear(self._session)
 
+    def set_card(self, card: ReaderCard | int) -> None:
+        """Set how this card differs from the rules that the reader follows.
+
+        ``ReaderCard(0)``, the initial setting, means no difference. ``clear``
+        keeps the setting.
+
+        Args:
+            card: Combination of ``ReaderCard`` flags.
+
+        Raises:
+            InvalidArgumentError: If an unknown flag is set.
+            RuntimeError: If the reader is closed.
+        """
+
+        flags = N.unsigned(card, 32, "card")
+        with self._lock:
+            self._open()
+            N.raise_status(N.library().dfc_ffi_reader_session_set_card(self._session, flags))
+
     def _run(self) -> Response:
         with self._lock:
             self._open()
@@ -1093,6 +1113,80 @@ class Reader:
         finally:
             C.memset(new, 0, len(new_key))
             C.memset(old, 0, len(current_key))
+
+    def iso_exchange(
+        self, apdu: bytes, comm_mode: CommunicationMode | int = CommunicationMode.PLAIN
+    ) -> Response:
+        """Exchange one ISO 7816 file command.
+
+        Takes SELECT, READ BINARY, UPDATE BINARY, READ RECORD and APPEND RECORD,
+        sent as given. :attr:`status_word` holds SW1 SW2 afterwards.
+
+        Args:
+            apdu: The whole command APDU, class 00.
+            comm_mode: ``MAC`` when a legacy login reads a MACed file.
+
+        Returns:
+            The second status byte and the response data.
+
+        Raises:
+            InvalidArgumentError: If the APDU is not one of those commands.
+            CardError: If the card refuses the command.
+            DfcError: If native processing fails.
+        """
+        comm = _closed_enum(comm_mode, CommunicationMode, "comm_mode")
+        with self._lock:
+            self._open()
+            _raw, pointer = N.byte_pointer(apdu)
+            status = N.library().dfc_ffi_reader_iso_exchange_begin(
+                self._exchange, self._session, pointer, len(apdu), comm
+            )
+            N.raise_status(status)
+            return self._run()
+
+    @property
+    def status_word(self) -> int:
+        """SW1 SW2 of the last ISO 7816 exchange or login.
+
+        Returns:
+            The status word, or zero when no such exchange has ended.
+
+        Raises:
+            DfcError: If the session is closed.
+        """
+        with self._lock:
+            self._open()
+            return int(N.library().dfc_ffi_reader_result_status_word(self._exchange))
+
+    def delete_delegated_application_data(self, aid: bytes, dam_mac_key: bytes) -> bytes:
+        """Build DeleteApplication data for a delegated application.
+
+        Args:
+            aid: The three-byte application identifier in card order.
+            dam_mac_key: The 16-byte DAM MAC key.
+
+        Returns:
+            The command data: the AID followed by its MAC.
+
+        Raises:
+            ValueError: If the AID or the key has the wrong length.
+            DfcError: If no EV2 session is active.
+        """
+        if len(aid) != 3 or len(dam_mac_key) != 16:
+            raise ValueError("the AID must be 3 bytes and the key 16")
+        _aid, aidp = N.byte_pointer(aid)
+        key, keyp = N.byte_pointer(dam_mac_key)
+        try:
+            with self._lock:
+                self._open()
+                return N.variable_output(
+                    N.library().dfc_ffi_reader_delete_delegated_application_data,
+                    self._session,
+                    aidp,
+                    keyp,
+                )
+        finally:
+            C.memset(key, 0, 16)
 
     def change_key_ev2_data(
         self, key_set_no: int, key_no: int, new_key: bytes, current_key: bytes, new_version: int

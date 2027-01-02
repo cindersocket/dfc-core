@@ -1,0 +1,15 @@
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf gen3uid -u DEADBEEF112233; trace save -f /tmp/dfc-mini-20261231-47/F01-frozen-change-refused
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf gen3uid -u DEADBEEF112233
+[#] Card operation not completed
+[!!] Can't set UID
+[?] Hint: Are you sure your card is a Gen3?
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/F01-frozen-change-refused
+[+] Saved 170 bytes to binary file `/tmp/dfc-mini-20261231-47/F01-frozen-change-refused.trace`

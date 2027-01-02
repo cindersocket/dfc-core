@@ -1,0 +1,70 @@
+# PROVENANCE: physical card, PC/SC capture, 2026-09-25.
+# Reader: ACS ACR1552 1S CL Reader PICC.
+# Card UID: 048222F2CF1890; GetVersion identifies EV3, storage byte 18 (4K).
+# Source: hardware_physical_ev3_4k_048222f2cf1890_apdu.log.
+# Starting state: FormatPICC completed with the published zero test key.
+# The final CreateApplication returned 910E after 23 creation attempts.
+# These bytes are measured, not synthetic. The card's reported free memory
+# is retained even where it disagrees with the nominal storage label.
+
+name: physical EV3 4K, application-memory-reversed capacity boundary
+case-id: hardware-physical-ev3-4k-048222f2cf1890-application-memory-reversed-capacity
+origin: physical-card
+feature-version: 4
+source: physical-card-pcsc
+uid: 048222F2CF1890
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+picc-generation: EV3
+picc-storage: 4096
+
+scan
+
+exchange native-apdu 906E000000 => 0014009100
+exchange native-apdu 90CA00000E2810E00F2118E1D276000085012800 => 9100
+exchange native-apdu 906E000000 => 8013009100
+exchange native-apdu 90CA0000072710E00F2117E100 => 9100
+exchange native-apdu 906E000000 => 0013009100
+exchange native-apdu 90CA0000052610E00F8E00 => 9100
+exchange native-apdu 906E000000 => A011009100
+exchange native-apdu 90CA0000052510E00F8C00 => 9100
+exchange native-apdu 906E000000 => 6010009100
+exchange native-apdu 90CA0000052410E00F8B00 => 9100
+exchange native-apdu 906E000000 => 400F009100
+exchange native-apdu 90CA0000052310E00F8800 => 9100
+exchange native-apdu 906E000000 => 600E009100
+exchange native-apdu 90CA0000052210E00F8500 => 9100
+exchange native-apdu 906E000000 => A00D009100
+exchange native-apdu 90CA0000052110E00F8400 => 9100
+exchange native-apdu 906E000000 => 000D009100
+exchange native-apdu 90CA0000052010E00F8300 => 9100
+exchange native-apdu 906E000000 => 800C009100
+exchange native-apdu 90CA0000051F10E00F8200 => 9100
+exchange native-apdu 906E000000 => 200C009100
+exchange native-apdu 90CA0000051E10E00F8100 => 9100
+exchange native-apdu 906E000000 => C00B009100
+exchange native-apdu 90CA0000051D10E00F4E00 => 9100
+exchange native-apdu 906E000000 => E009009100
+exchange native-apdu 90CA0000051C10E00F4C00 => 9100
+exchange native-apdu 906E000000 => 4008009100
+exchange native-apdu 90CA0000051B10E00F4500 => 9100
+exchange native-apdu 906E000000 => 6007009100
+exchange native-apdu 90CA0000051A10E00F4400 => 9100
+exchange native-apdu 906E000000 => A006009100
+exchange native-apdu 90CA0000051910E00F4100 => 9100
+exchange native-apdu 906E000000 => 4006009100
+exchange native-apdu 90CA0000051810E00F0E00 => 9100
+exchange native-apdu 906E000000 => E004009100
+exchange native-apdu 90CA0000051710E00F0C00 => 9100
+exchange native-apdu 906E000000 => A003009100
+exchange native-apdu 90CA0000051610E00F0B00 => 9100
+exchange native-apdu 906E000000 => 8002009100
+exchange native-apdu 90CA0000051510E00F0800 => 9100
+exchange native-apdu 906E000000 => A001009100
+exchange native-apdu 90CA0000051410E00F0500 => 9100
+exchange native-apdu 906E000000 => E000009100
+exchange native-apdu 90CA0000051310E00F0400 => 9100
+exchange native-apdu 906E000000 => 4000009100
+exchange native-apdu 90CA0000051210E00F0300 => 910E

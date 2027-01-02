@@ -72,8 +72,53 @@ final class DfcNative {
       byte[] key, byte[] randomFirst, byte[] randomSecond) throws DfcException;
   static native void readerAuthenticateEv2(long handle, int framing, boolean first, int keyNumber,
       byte[] key, byte[] randomA, byte[] capabilities) throws DfcException;
+  static native void readerSetCard(long handle, int card) throws DfcException;
+  static native void readerWrite(long handle, int framing, int instruction, int fileNumber,
+      int recordNumber, int offset, byte[] data, int communicationMode) throws DfcException;
+  static native void readerChangeKey(long handle, int framing, int keyNumber, byte[] newKey,
+      byte[] currentKey, boolean aesKey, int newVersion) throws DfcException;
+  static native void readerChangeKeyEv2(long handle, int framing, int keySetNumber, int keyNumber,
+      byte[] newKey, byte[] currentKey, int newVersion) throws DfcException;
+  static native void readerCreateDelegatedApplication(long handle, int framing, byte[] header,
+      byte[] damEncryptionKey, byte[] damMacKey, byte[] randomPrefix, byte[] initialKey,
+      int initialVersion) throws DfcException;
+  static native void readerIsoExchange(long handle, byte[] apdu, int communication)
+      throws DfcException;
+  static native int readerStatusWord(long handle);
+  static native byte[] readerDeleteDelegatedData(long handle, byte[] aid, byte[] damMacKey)
+      throws DfcException;
   static native byte[] readerStep(long handle, byte[] answer) throws DfcException;
   static native byte[] readerResult(long handle) throws DfcException;
   static native int readerStatus(long handle);
   static native byte[] readerState(long handle) throws DfcException;
+  static native byte[] credentialProductionData(byte[] content) throws DfcException;
+  static native byte[] credentialModel(byte[] content) throws DfcException;
+  static native byte[] credentialBuild(byte[] packed) throws DfcException;
+  static native int mifareAbiVersion();
+  static native int mifareTypes();
+  static native int mifareReaderTypes();
+  static native byte[] mifareProbe(byte[] head) throws DfcException;
+  static native long mifareCreate(int type, int behaviors, int staticNonce, int staticNonceB,
+      byte[] uid, byte[] atqa, int sak, byte[] image, byte[] record, byte[] ats, byte[] backdoorKey,
+      short[] nestedSeeds, byte[] randomScript) throws DfcException;
+  static native long mifareLoad(byte[] content) throws DfcException;
+  static native void mifareFree(long handle);
+  static native int mifareType(long handle) throws DfcException;
+  static native byte[] mifareExchange(long handle, byte[] data, byte[] parity, int bits)
+      throws DfcException;
+  static native void mifareFieldOff(long handle) throws DfcException;
+  static native byte[] mifareExport(long handle, int what) throws DfcException;
+  static native long mifareReaderCreate(int type) throws DfcException;
+  static native void mifareReaderFree(long handle);
+  static native void mifareReaderBegin(long handle, int op, int address, int count, int amount,
+      int option, byte[] key, byte[] random, byte[] data) throws DfcException;
+  static native byte[] mifareReaderStep(long handle, byte[] data, byte[] parity, int bits)
+      throws DfcException;
+  static native byte[] mifareReaderResult(long handle) throws DfcException;
+  static native void mifareReaderAbort(long handle);
+  static native void mifareReaderAssumeSelected(long handle, byte[] uid, byte[] atqa, int sak)
+      throws DfcException;
+  static native byte[] mifareReaderIdentity(long handle) throws DfcException;
+  static native int mifareReaderRefusal(long handle) throws DfcException;
+  static native int mifareReaderExtraTime(long handle) throws DfcException;
 }

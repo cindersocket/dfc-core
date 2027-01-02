@@ -1,0 +1,68 @@
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A000
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-a0-00
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A008
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-a0-08
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A040
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-a0-40
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A080
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-a0-80
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A088
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-a0-88
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A100
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-a1-00
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A108
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-a1-08
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A140
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-a1-40
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A180
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-a1-80
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A188
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-a1-88
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc AF00
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-af-00
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc AF08
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-af-08
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc AF40
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-af-40
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc AF80
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-af-80
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc AF88
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-af-88
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A104
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-a1-then-read
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc AF04
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-denied-af-then-read

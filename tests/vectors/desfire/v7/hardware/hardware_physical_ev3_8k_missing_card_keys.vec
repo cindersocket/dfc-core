@@ -1,0 +1,36 @@
+# The first steps turn the card key into an AES key. Every key is zero.
+# Sessions of a longer recording that reach code the other recordings do not. The octets
+# are the card's own.
+name: physical EV3 8K, logins with card keys that are missing or closed
+case-id: hardware-physical-ev3-8k-missing-card-keys
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV3 8K, 2026-12-28
+requires: ev2-secure-messaging,auth-aes
+uid: 047D689A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+inject-random 5360D2B6C8E24D3E
+exchange native-apdu 900A0000010000 => C8A522C92921810C91AF
+exchange native-apdu 90AF0000103B967D9CCC844293551D8A60AD293D7800 => 094B7AE52022CA5D9100
+exchange native-apdu 90FC000000 => 9100
+scan
+inject-random 18C4CA61F2D8BEE1
+exchange native-apdu 900A0000010000 => 22CC10033FEF867C91AF
+exchange native-apdu 90AF0000103B967D9CCC8442938EFAAFD0A16C25B000 => 094B7AE52022CA5D9100
+scan
+inject-random 868D87D5AA6B201F
+exchange native-apdu 900A0000010000 => BE4A68FDB4A4350B91AF
+exchange native-apdu 90AF0000103B967D9CCC8442934EBC2AD53DBF1EA200 => 094B7AE52022CA5D9100
+exchange native-apdu 90C40000198089736EBC2E5BC9D813F816C5F39CB7FA8084620C5756172600 => 9100
+scan
+exchange native-apdu 90AA0000011900 => 919D
+scan
+exchange native-apdu 90AA0000012400 => 9140

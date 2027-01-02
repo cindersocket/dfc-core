@@ -1,0 +1,17 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231234353.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf wrbl --blk 14 -a -k FFFFFFFFFFFF -d D314D314D314D314D314D314D314D314; trace save -f /tmp/dfc-mini-20261231-46/D302-data14
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf wrbl --blk 14 -a -k FFFFFFFFFFFF -d D314D314D314D314D314D314D314D314
+[=] Writing block no 14, key type:A - FFFFFFFFFFFF
+[=] data: D3 14 D3 14 D3 14 D3 14 D3 14 D3 14 D3 14 D3 14 
+[+] Write ( ok )
+[?] Hint: Try `hf mf rdbl` to verify
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/D302-data14
+[+] Saved 208 bytes to binary file `/tmp/dfc-mini-20261231-46/D302-data14.trace`

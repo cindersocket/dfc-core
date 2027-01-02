@@ -1,0 +1,109 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228225256.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 300F; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-factory-trailer-read-a; hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -kc A00F; hf 14a raw --crypto1 -c FFFFFFFFFFFF33CD2C69FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-set-locked-acl; hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 300C; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block12-a; hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF; hf 14a raw --crypto1 -c 300C; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block12-b; hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c A00D; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block13-a-denied; hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF; hf 14a raw --crypto1 -c A00D; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block13-b-denied; hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c C10D; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-increment-block13-a-denied; hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF; hf 14a raw --crypto1 -c A00E; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block14-a-denied; hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF; hf 14a raw --crypto1 -kc A00E; hf 14a raw --crypto1 -c 00112233445566778899AABBCCDDEEFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/t
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes ( in use )
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300F
+[+] 00 00 00 00 00 00 FF 07 80 69 FF FF FF FF FF FF [ D4 55 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-factory-trailer-read-a
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-factory-trailer-read-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A00F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c FFFFFFFFFFFF33CD2C69FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-set-locked-acl
+[+] Saved 195 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-set-locked-acl.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300C
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block12-a
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block12-a.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300C
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block12-b
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block12-b.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A00D
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block13-a-denied
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block13-a-denied.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A00D
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block13-b-denied
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block13-b-denied.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c C10D
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-increment-block13-a-denied
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-increment-block13-a-denied.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A00E
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block14-a-denied
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block14-a-denied.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A00E
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 00112233445566778899AABBCCDDEEFF
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block14-b-pattern
+[+] Saved 195 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block14-b-pattern.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300E
+[+] 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF [ CC 69 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block14-a-pattern
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block14-a-pattern.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A00E
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 00000000000000000000000000000000
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block14-b-zero
+[+] Saved 195 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-write-block14-b-zero.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A00F
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-trailer-rewrite-a-denied
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-trailer-rewrite-a-denied.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 610CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A00F
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-trailer-rewrite-b-denied
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-trailer-rewrite-b-denied.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300F
+[+] 00 00 00 00 00 00 33 CD 2C 69 00 00 00 00 00 00 [ F1 04 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-backdoor-read-trailer
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-backdoor-read-trailer.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6400A396EFA4E24F
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c A00F
+[+] 04 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-backdoor-write-trailer-denied
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-backdoor-write-trailer-denied.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 600CFFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 300E
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block14-final
+[+] Saved 175 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-35/raw-locked-s3-locked-read-block14-final.trace`

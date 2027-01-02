@@ -1,0 +1,55 @@
+# Physical capture replayed with --include-nonreplayable.
+replayable: false
+name: EV3 8K Proxmark3 ridvc locked80 native proximity after mandatory ISO selection in rounds 8
+case-id: hardware-physical-ev3-8k-pm3-ridvc-locked80-native-rounds-1-8
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,ev2-secure-messaging,auth-aes
+uid: 040C6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 040C6F32A02290
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+picc-format-disabled: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 80DB3169 ATQA 0304 SAK 20 ATS 067577810280
+inject-random DB3169
+scan
+inject-random 2C299D6E00AB69A734586DCE884A24B9
+exchange iso-apdu 00A4040007D276000085010000 => 6F2285202C299D6E00AB69A734586DCE884A24B91EEF8E363AC6E8C0771B143D2EC09D929000
+exchange iso-apdu 00820000082D95DAFE198D7F2D => 9000
+inject-random E073B687D58779BE
+exchange native F0 => 9001032000
+exchange native F2080001020304050607 => E073B687D58779BE
+exchange native FD730C4E2FE6068E99 => 90E281F12E58C83861
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 80DC4AAC ATQA 0304 SAK 20 ATS 067577810280
+inject-random DC4AAC
+scan
+inject-random E871E5AA2127B5C91007E9AC309F0B7B
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520E871E5AA2127B5C91007E9AC309F0B7BEC683FBB280CC46CF84107287814B4DC9000
+exchange iso-apdu 0082000008FAB03A03675990AB => 9000
+inject-random C4D223023AF3171546E20A67A5CA39C4
+inject-random 6F791290
+exchange native-apdu 9071000002000000 => A1E93199BBF66A7929C402F1A79A05E191AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F4734469F344B020FC5557906FDCBAB43C165B400 => 26BE6BD7501408304A975202616DAEF80EEECEFA296E9162D10D43647ACD761B9100
+exchange native-apdu 9051000008E94DC095E376D1F300 => 008C23EF49DC020F2E56DBF5422BCF3C6CED299434C287149100
+exchange native-apdu 906A000008E61D97B9AEC1185700 => 79EE26F8B0E2712B9100

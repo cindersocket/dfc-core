@@ -1,0 +1,16 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231235152.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf rdbl --blk 18 -b -k FFFFFFFFFFFF -v; trace save -f /tmp/dfc-mini-20261231-47/218-read-b-18
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf rdbl --blk 18 -b -k FFFFFFFFFFFF -v
+[#] Block  18 Cmd 0x30 Cmd Error 04
+[#] Read block error
+
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/218-read-b-18
+[+] Saved 212 bytes to binary file `/tmp/dfc-mini-20261231-47/218-read-b-18.trace`

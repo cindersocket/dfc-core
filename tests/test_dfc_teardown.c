@@ -7,6 +7,7 @@
 #include "dfc_port.h"
 #include "dfc_port_host.h"
 #include "dfc_reader.h"
+#include "dfc_sdm_test_cache.h"
 #include "dfc_virtual_picc.h"
 
 #include <string.h>
@@ -19,7 +20,7 @@ typedef struct {
 } FreedRegion;
 
 typedef struct {
-    FreedRegion regions[3];
+    FreedRegion regions[4];
     size_t count;
 } FreeAudit;
 
@@ -104,7 +105,7 @@ static void reader_auth_audit_open(
     app->has_auth_commands = true;
     app->auth_commands = DFC_AUTH_COMMAND_ALL;
     munit_assert_size(app->key_len, ==, key_len);
-    memcpy(dfc_credential_key(&audit->credential, app, 0), key, key_len);
+    munit_assert_true(dfc_credential_set_key(&audit->credential, app, 0, key, key_len));
     audit->picc = dfc_virtual_picc_session_alloc(&audit->credential);
     munit_assert_not_null(audit->picc);
     DfcVirtualPiccActivation activation;
@@ -262,11 +263,13 @@ static void assert_emulator_ev2_retired(const DfcEmulator* emulator) {
     munit_assert_uint8(emulator->ev2_authenticated_key_no, ==, 0);
     munit_assert_uint16(emulator->ev2_command_counter, ==, 0);
     munit_assert_memory_equal(
-        sizeof(emulator->ev2_transaction_identifier), emulator->ev2_transaction_identifier, zero);
-    munit_assert_memory_equal(
         sizeof(emulator->ev2_session_encryption_key), emulator->ev2_session_encryption_key, zero);
     munit_assert_memory_equal(
         sizeof(emulator->ev2_session_mac_key), emulator->ev2_session_mac_key, zero);
+    // After a failed NonFirst login the next one goes on with the rest.
+    if(emulator->ev2_non_first_failed) return;
+    munit_assert_memory_equal(
+        sizeof(emulator->ev2_transaction_identifier), emulator->ev2_transaction_identifier, zero);
     munit_assert_memory_equal(
         sizeof(emulator->ev2_card_capabilities), emulator->ev2_card_capabilities, zero);
     munit_assert_memory_equal(
@@ -475,10 +478,7 @@ static MunitResult
     memset(emulator->proximity_transcript, 0xD7, sizeof(emulator->proximity_transcript));
 #endif
 #if DFC_ENABLE_SDM
-    emulator->sdm_read_cache_valid = true;
-    emulator->sdm_read_cache_file_number = 7;
-    emulator->sdm_read_cache_len = sizeof(emulator->sdm_read_cache);
-    memset(emulator->sdm_read_cache, 0xE8, sizeof(emulator->sdm_read_cache));
+    fill_sdm_read_cache(emulator, 7, 0, 0xE8, 256);
 #endif
 #if DFC_ENABLE_TRANSACTION_MAC
     memset(&emulator->transaction_mac, 0xF9, sizeof(emulator->transaction_mac));
@@ -547,14 +547,19 @@ static MunitResult
                 {NULL, snapshot_length, true, true},
 #endif
                 {emulator, sizeof(*emulator), false, false},
+#if DFC_ENABLE_SDM
+                {emulator->sdm_read_cache, 256, false, false},
+#else
+                {NULL, 0, true, true},
+#endif
             },
-        .count = 3,
+        .count = 4,
     };
     dfc_host_set_free_observer(observe_freed_region, &audit);
     dfc_emulator_free(emulator);
     dfc_host_set_free_observer(NULL, NULL);
 
-    for(size_t index = 0; index < 3; index++) {
+    for(size_t index = 0; index < 4; index++) {
         munit_assert_true(audit.regions[index].observed);
         munit_assert_true(audit.regions[index].zeroed);
     }
@@ -581,10 +586,7 @@ static MunitResult
     emulator->pending_chain_len = 37;
     emulator->pending_chain_chunk_count = 3;
 #if DFC_ENABLE_SDM
-    emulator->sdm_read_cache_valid = true;
-    emulator->sdm_read_cache_file_number = 7;
-    emulator->sdm_read_cache_len = sizeof(emulator->sdm_read_cache);
-    memset(emulator->sdm_read_cache, 0xE8, sizeof(emulator->sdm_read_cache));
+    fill_sdm_read_cache(emulator, 7, 0, 0xE8, 256);
 #endif
 #if DFC_ENABLE_TRANSACTION_MAC
     memset(&emulator->transaction_mac, 0xF9, sizeof(emulator->transaction_mac));
@@ -593,12 +595,22 @@ static MunitResult
 #endif
 
     FreeAudit audit = {
-        .regions = {{emulator->command_chain, command_length, false, false}},
-        .count = 1,
+        .regions =
+            {
+                {emulator->command_chain, command_length, false, false},
+#if DFC_ENABLE_SDM
+                {emulator->sdm_read_cache, 256, false, false},
+#else
+                {NULL, 0, true, true},
+#endif
+            },
+        .count = 2,
     };
     dfc_host_set_free_observer(observe_freed_region, &audit);
     dfc_emulator_reset_session(emulator);
     dfc_host_set_free_observer(NULL, NULL);
+    munit_assert_true(audit.regions[1].observed);
+    munit_assert_true(audit.regions[1].zeroed);
     munit_assert_true(audit.regions[0].observed);
     munit_assert_true(audit.regions[0].zeroed);
     munit_assert_null(emulator->command_chain);
@@ -637,10 +649,7 @@ static MunitResult
     munit_assert_false(emulator->sdm_read_cache_valid);
     munit_assert_uint8(emulator->sdm_read_cache_file_number, ==, 0);
     munit_assert_size(emulator->sdm_read_cache_len, ==, 0);
-    munit_assert_memory_equal(
-        sizeof(emulator->sdm_read_cache),
-        emulator->sdm_read_cache,
-        ((uint8_t[sizeof(emulator->sdm_read_cache)]){0}));
+    munit_assert_null(emulator->sdm_read_cache);
 #endif
 #if DFC_ENABLE_TRANSACTION_MAC
     munit_assert_memory_equal(
@@ -949,7 +958,7 @@ static MunitResult test_retirement_wipes_shared_pending_authentication_storage(
     memset(&emulator.pending_authentication, 0xA5, sizeof(emulator.pending_authentication));
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     emulator.ev2_retire_after_response = true;
-    emulator.ev2_select_picc_after_response = true;
+    emulator.ev2_non_first_failed = true;
 #endif
     dfc_emulator_retire_authentication(&emulator);
 
@@ -959,7 +968,7 @@ static MunitResult test_retirement_wipes_shared_pending_authentication_storage(
         &(DfcPendingAuthenticationStorage){0});
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
     munit_assert_false(emulator.ev2_retire_after_response);
-    munit_assert_false(emulator.ev2_select_picc_after_response);
+    munit_assert_false(emulator.ev2_non_first_failed);
 #endif
     return MUNIT_OK;
 }

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import IntEnum
+from enum import IntEnum, IntFlag
 from typing import Protocol, runtime_checkable
 
 
@@ -172,6 +172,7 @@ class Card:
         static_signature: Optional 56-byte originality signature.
         nonvolatile_memory_high_water: Greatest modeled nonvolatile allocation in bytes.
         ev2_nonfirst_resets_command_counter: Whether successful EV2 NonFirst resets CmdCtr.
+        production_data: Optional seven bytes that end GetVersion: batch, week and year.
     """
 
     generation: int
@@ -183,6 +184,7 @@ class Card:
     static_signature: bytes | None = None
     nonvolatile_memory_high_water: int = 0
     ev2_nonfirst_resets_command_counter: bool = False
+    production_data: bytes | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -275,7 +277,7 @@ class Application:
         auth_command: Preferred native authentication instruction.
         key_set_max_size: Maximum keys per key set.
         key_set_settings: Raw key-set policy byte.
-        key_set_versions: Version byte for each possible key set.
+        key_set_versions: Version byte for each possible key set, or only for those there are.
         key_set_types: Key-type byte for each possible key set.
         key_set_initialized: Nonzero byte for each initialized key set.
         capability_data: Optional application capability bytes.
@@ -338,7 +340,10 @@ class File:
         limited_credit: Raw limited-credit policy value.
         limited_credit_value: Configured limited-credit amount.
         value_pending: Whether a value-file delta is uncommitted.
-        sdm: Raw stable SDM field tuple from the credential ABI.
+        sdm: Raw SDM fields: enabled, options, access rights, UID, counter,
+            PICC data, MAC input, MAC and encrypted file offsets, encrypted file
+            length, counter limit, read counter and transaction counter. An
+            offset or limit that the file does not have is ``None``.
         transaction_mac_key_type: Transaction-MAC key-type byte.
         transaction_mac_key_version: Transaction-MAC key version.
         transaction_mac_key: Secret Transaction-MAC key copy.
@@ -364,7 +369,7 @@ class File:
     limited_credit: int = 0
     limited_credit_value: int = 0
     value_pending: bool = False
-    sdm: tuple[int, ...] = ()
+    sdm: tuple[int | None, ...] = ()
     transaction_mac_key_type: int = 0
     transaction_mac_key_version: int = 0
     transaction_mac_key: bytes = field(default=b"", repr=False)
@@ -412,6 +417,8 @@ class CredentialModel:
         applications: Applications in model index order.
         files: Files across the PICC and applications.
         keys: Secret key copies. Immutable copies cannot be securely recalled.
+        optional_fields: Fields of the file that no attribute here has, as the library keeps
+            them. ``Credential.from_model`` puts them back.
     """
 
     card: Card
@@ -419,6 +426,7 @@ class CredentialModel:
     applications: tuple[Application, ...] = ()
     files: tuple[File, ...] = ()
     keys: tuple[Key, ...] = field(default=(), repr=False)
+    optional_fields: bytes = field(default=b"", repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -469,6 +477,20 @@ class Snapshot:
     ev2_command_counter: int | None
     virtual_card_selected: bool = False
     proximity_verified: bool = False
+
+
+class ReaderCard(IntFlag):
+    """How a card differs from the EV2 and EV3 rules that the reader follows.
+
+    Attributes:
+        KEEPS_SESSION_AFTER_DELETE: An EV1, where the card's own key stays logged
+            in after it has deleted an application.
+        NONFIRST_RESETS_COMMAND_COUNTER: A NonFirst login starts the command
+            counter again.
+    """
+
+    KEEPS_SESSION_AFTER_DELETE = 0x01
+    NONFIRST_RESETS_COMMAND_COUNTER = 0x02
 
 
 @dataclass(frozen=True, slots=True)

@@ -13,6 +13,8 @@
 #define DFC_USE_TINY_AN10922 0
 #endif
 
+#if DFC_ENABLE_DESFIRE
+
 #define AN10922_AES_INPUT_MAX  31
 #define AN10922_TDEA_INPUT_MAX 15
 
@@ -174,3 +176,5 @@ bool dfc_an10922_diversify(
     dfc_secure_wipe(candidate, sizeof(candidate));
     return success;
 }
+
+#endif // DFC_ENABLE_DESFIRE

@@ -58,6 +58,32 @@ static int32_t run_text_parse(DfcCredential* credential, const uint8_t* in, size
     return dfc_text_parse(credential, (const char*)in, len, NULL);
 }
 
+typedef struct {
+    const uint8_t* data;
+    size_t len;
+    size_t offset;
+} StreamSlice;
+
+static bool read_stream_slice(void* context, char* out, size_t capacity, size_t* read_len) {
+    StreamSlice* slice = (StreamSlice*)context;
+    size_t remaining = slice->len - slice->offset;
+    size_t chunk = remaining < capacity ? remaining : capacity;
+    if(chunk > 257) chunk = 257;
+    if(chunk > 0) {
+        memcpy(out, slice->data + slice->offset, chunk);
+        slice->offset += chunk;
+    }
+    *read_len = chunk;
+    return true;
+}
+
+static int32_t run_text_parse_stream(DfcCredential* credential, const uint8_t* in, size_t len) {
+    static char window[DFC_MAX_FILE_DATA * 3 + 128];
+    StreamSlice slice = {.data = in, .len = len, .offset = 0};
+    return dfc_text_parse_stream(
+        credential, in ? read_stream_slice : NULL, &slice, window, sizeof(window), NULL);
+}
+
 static int32_t run_credential_load(DfcCredential* credential, const uint8_t* in, size_t len) {
     return dfc_credential_load(credential, in, len, NULL);
 }
@@ -79,6 +105,7 @@ static const Decoder DECODERS[] = {
 #endif
 #if DFC_ENABLE_TEXT_CODEC
     {"dfc_text_parse", InputText, false, run_text_parse},
+    {"dfc_text_parse_stream", InputText, true, run_text_parse_stream},
     {"dfc_credential_load", InputEither, true, run_credential_load},
 #endif
 #if DFC_ENABLE_EMULATOR && DFC_ENABLE_DER_DECODER

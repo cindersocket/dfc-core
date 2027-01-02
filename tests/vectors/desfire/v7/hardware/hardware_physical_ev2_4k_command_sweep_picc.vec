@@ -1,0 +1,22 @@
+name: physical EV2 4K, every command code at PICC level without data
+case-id: hardware-physical-ev2-4k-command-sweep-picc
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29
+requires: ev1,sdm
+uid: 04425D2A861690
+picc-generation: EV2
+picc-storage: 4096
+picc-hardware-version: 04010112001805
+picc-software-version: 04010102011805
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+picc-static-signature: 38CEA22A8273FC56228DFDA7AFB4A8BB67F296CD296AE63E9748EFE1DBFE9618F09610585A36F6DF1808D097A47E64FAABFBAAC35712EE5D
+
+# An excerpt: 1 of the 256 activations of this capture, the ones that show something the
+# others do not. A step that the emulator is known to answer differently is left out. The
+# octets are the card's own.
+
+scan
+exchange native-apdu 906E000000 => 0014009100

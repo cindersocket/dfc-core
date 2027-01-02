@@ -11,7 +11,7 @@ EV3 profile. No preinstalled `libdfc` is required:
 
 ```toml
 [dependencies]
-dfc-core = "2.2.1"
+dfc-core = "2.3.0"
 ```
 
 Load a text or binary credential, validate it, and transfer ownership into a
@@ -51,6 +51,9 @@ because native code takes ownership without cloning the credential pools.
 transport owns device I/O; DFC owns command framing, authentication state, and
 secure messaging. A transport failure clears the protocol session before the
 error is returned. Handles are `Send`, but deliberately not `Sync`.
+A card that departs from the EV2 and EV3 rules needs `Reader::set_card`.
+`Credential::optional_fields` and `set_optional_fields` carry the fields that no
+structure has into a rebuilt credential.
 `Command::select_application` accepts the same human-readable AID byte order
 returned by `Credential::application` and converts it to wire order.
 Credential accessors expose v7 application-delete and additional-access
@@ -69,7 +72,7 @@ Target builds are `no_std` with `alloc`. Select exactly one role and profile:
 
 ```toml
 [dependencies]
-dfc-core = { version = "2.2.1", default-features = false, features = [
+dfc-core = { version = "2.3.0", default-features = false, features = [
     "bundled",
     "role-target",
     "profile-minimal-ev3",
@@ -161,3 +164,10 @@ that copies one of its slices owns and must clear that copy. `CredentialKey`
 similarly wipes key material returned from a credential when it is dropped, as
 do the PICC-settings and file wrappers. Encoded `Vec<u8>` values belong to the
 caller and must be cleared after use.
+
+## MIFARE cards
+
+The `mifare` feature of `dfc-core` adds `MifareReader`, which talks to a Classic,
+Mini, Ultralight, Plus or Ultimate Magic Card through a transport of yours, and
+`MifareCard`, which is one in process. It builds the C library with those cards,
+which are off by default.

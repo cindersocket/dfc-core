@@ -30,7 +30,7 @@ extern "C" {
 #endif
 
 // Raised whenever a struct below or a function's meaning changes.
-#define DFC_FFI_ABI_VERSION                  9
+#define DFC_FFI_ABI_VERSION                  10
 #define DFC_FFI_MAX_ADDITIONAL_ACCESS_RIGHTS 7
 
 // Failures every function may report, alongside its own family's statuses:
@@ -337,6 +337,9 @@ typedef struct {
     uint8_t static_signature[56];
     uint32_t nonvolatile_memory_high_water;
     uint8_t ev2_nonfirst_resets_command_counter;
+    // Batch, week and year of production, as GetVersion ends with them.
+    uint8_t has_production_data;
+    uint8_t production_data[7];
 } DfcFfiCard;
 
 typedef struct {
@@ -538,6 +541,19 @@ DFC_FFI_EXPORT int32_t dfc_ffi_credential_get_file_data(
     uint8_t* out,
     size_t cap,
     size_t* len);
+// The optional fields of a credential that no structure here has, such as the default
+// key of an EV1 and the extensions a later version may add. The octets are opaque. A
+// caller that rebuilds a credential from the structures hands them to the new one with
+// dfc_ffi_credential_set_optional_fields, or saving it would lose them.
+DFC_FFI_EXPORT int32_t dfc_ffi_credential_get_optional_fields(
+    const DfcFfiCredential* credential,
+    uint8_t* out,
+    size_t cap,
+    size_t* len);
+DFC_FFI_EXPORT int32_t dfc_ffi_credential_set_optional_fields(
+    DfcFfiCredential* credential,
+    const uint8_t* data,
+    size_t len);
 // `owner` is an application index or DFC_FFI_OWNER_PICC. Key set 0 is the
 // active set, and the only one of an application without key sets.
 DFC_FFI_EXPORT int32_t dfc_ffi_credential_get_key(
@@ -680,6 +696,14 @@ DFC_FFI_EXPORT void dfc_ffi_reader_session_free(DfcFfiReaderSession* session);
 DFC_FFI_EXPORT void dfc_ffi_reader_session_clear(DfcFfiReaderSession* session);
 DFC_FFI_EXPORT int32_t
     dfc_ffi_reader_session_state(const DfcFfiReaderSession* session, DfcFfiReaderState* out);
+// How this card differs from the EV2 and EV3 rules that the reader follows. None at first,
+// and a session that is cleared keeps them. An unknown bit is an error.
+// An EV1: the card's own key stays logged in after it has deleted an application.
+#define DFC_FFI_READER_CARD_KEEPS_SESSION_AFTER_DELETE      0x01
+// A NonFirst login starts the command counter again.
+#define DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER 0x02
+DFC_FFI_EXPORT
+int32_t dfc_ffi_reader_session_set_card(DfcFfiReaderSession* session, uint32_t card);
 
 // An exchange runs against the session it was begun with. `framing` is a
 // DfcReaderFraming value.
@@ -731,6 +755,15 @@ DFC_FFI_EXPORT int32_t dfc_ffi_reader_exchange_begin(
     size_t data_len,
     uint8_t comm_mode,
     int32_t header_len);
+// One ISO 7816 SELECT, READ BINARY, UPDATE BINARY, READ RECORD or APPEND RECORD
+// APDU under the session, sent as given. `comm_mode` says whether a file read
+// under a legacy login is MACed.
+DFC_FFI_EXPORT int32_t dfc_ffi_reader_iso_exchange_begin(
+    DfcFfiReaderExchange* exchange,
+    DfcFfiReaderSession* session,
+    const uint8_t* apdu,
+    size_t apdu_len,
+    uint8_t comm_mode);
 // The caller owns `data` until dfc_ffi_reader_step completes the exchange.
 DFC_FFI_EXPORT int32_t dfc_ffi_reader_write_data_begin(
     DfcFfiReaderExchange* exchange,
@@ -782,6 +815,8 @@ DFC_FFI_EXPORT int32_t dfc_ffi_reader_step(
     size_t out_cap,
     size_t* out_len);
 DFC_FFI_EXPORT uint8_t dfc_ffi_reader_result_status(const DfcFfiReaderExchange* exchange);
+// SW1 SW2 after an ISO 7816 exchange or login; zero for a native command.
+DFC_FFI_EXPORT uint32_t dfc_ffi_reader_result_status_word(const DfcFfiReaderExchange* exchange);
 // Querying with `out == NULL` preserves the result. A successful copy transfers
 // the bytes to caller-owned storage and clears the exchange's result buffer.
 DFC_FFI_EXPORT int32_t dfc_ffi_reader_result_data(
@@ -809,6 +844,15 @@ DFC_FFI_EXPORT int32_t dfc_ffi_reader_change_key_ev2_data(
     const uint8_t* new_key,
     const uint8_t* current_key,
     uint8_t new_version,
+    uint8_t* out,
+    size_t out_cap,
+    size_t* out_len);
+// The DeleteApplication data for a delegated application under the DAM
+// authentication login: the AID and its MAC.
+DFC_FFI_EXPORT int32_t dfc_ffi_reader_delete_delegated_application_data(
+    const DfcFfiReaderSession* session,
+    const uint8_t* aid,
+    const uint8_t* dam_mac_key,
     uint8_t* out,
     size_t out_cap,
     size_t* out_len);

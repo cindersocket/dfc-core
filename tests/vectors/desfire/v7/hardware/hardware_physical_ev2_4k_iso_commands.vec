@@ -1,0 +1,70 @@
+name: physical EV2 4K, ISO selection and reads: parameters, lengths and wrong files
+case-id: hardware-physical-ev2-4k-iso-commands
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29
+requires: ev1,backup-files,record-files
+uid: 04425D2A861690
+picc-generation: EV2
+picc-storage: 4096
+picc-hardware-version: 04010112001805
+picc-software-version: 04010102011805
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# An excerpt: 8 of the 1367 activations of this capture, the ones that show something the
+# others do not. A step that the emulator is known to answer differently is left out. The
+# octets are the card's own.
+
+scan
+inject-random A96A2B787F1861CD
+exchange native-apdu 900A0000010000 => D4DE6028A9BE47E391AF
+exchange native-apdu 90AF0000103B967D9CCC8442934D6F845B08E3FB9E00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA00000D0100010F211234A0000000010100 => 9100
+exchange native-apdu 90CA00000D0200010F215678A0000000010200 => 9100
+exchange native-apdu 90CA0000050300010F0100 => 9100
+exchange native-apdu 905A00000301000100 => 9100
+exchange native-apdu 90CD0000090101E100EEEE40000000 => 9100
+exchange native-apdu 90CB0000090202E100EEEE40000000 => 9100
+exchange native-apdu 90C100000C0303E100EEEE08000005000000 => 9100
+exchange native-apdu 90C000000C0404E100EEEE08000005000000 => 9100
+exchange native-apdu 90CC0000110500EEEE00000000E8030000640000000100 => 9100
+exchange native-apdu 9061000000 => 01E102E103E104E19100
+exchange native-apdu 90CD0000090606E100000040000000 => 9100
+exchange native-apdu 90CD0000090701E100EEEE20000000 => 91DE
+exchange native-apdu 90CD00000908003F00EEEE20000000 => 919E
+exchange native-apdu 90CD00000909FFFF00EEEE20000000 => 919E
+exchange native-apdu 90CD0000090A000000EEEE20000000 => 919E
+exchange native-apdu 9061000000 => 01E102E103E104E106E19100
+scan
+inject-random EC7C5FFAC3AC801E1A5B8688FEDD7D0F5A5AB09E1F71DAC6964E724CDCBCB9D8
+exchange iso-apdu 00A4040002123400 => 6F228520EC7C5FFAC3AC801E1A5B8688FEDD7D0F5A5AB09E1F71DAC6964E724CDCBCB9D89000
+exchange native-apdu 906F000000 => 910B
+exchange iso-apdu 00B0000004 => 6985
+scan
+exchange iso-apdu 00A4040C02123400 => 6A82
+exchange native-apdu 906F000000 => 919D
+exchange iso-apdu 00B0000004 => 6985
+scan
+exchange iso-apdu 00A4040007D2760000850101 => 6A82
+exchange native-apdu 906F000000 => 919D
+exchange native-apdu 906A000000 => 0100010200010300019100
+scan
+inject-random 14116F412D8074E0C0D1FEF88BC00ACC26A0046D311B693251E6F6C2993D0498
+exchange iso-apdu 00A4040007D276000085010100 => 6F22852014116F412D8074E0C0D1FEF88BC00ACC26A0046D311B693251E6F6C2993D04989000
+exchange native-apdu 906F000000 => 910B
+exchange native-apdu 906A000000 => 910B
+scan
+exchange iso-apdu 00A4040006D27600008501 => 6A82
+exchange native-apdu 906F000000 => 919D
+exchange native-apdu 906A000000 => 0100010200010300019100
+scan
+inject-random 49AFB308830F55F94C29959D6D6F5ADC56A0EF225763868CCB015BDDB413E657
+exchange iso-apdu 00A4040006D2760000850100 => 6F22852049AFB308830F55F94C29959D6D6F5ADC56A0EF225763868CCB015BDDB413E6579000
+exchange native-apdu 906F000000 => 910B
+exchange native-apdu 906A000000 => 910B
+scan
+exchange iso-apdu 00A4040008D276000085010000 => 6A82
+exchange native-apdu 906F000000 => 919D
+exchange native-apdu 906A000000 => 0100010200010300019100

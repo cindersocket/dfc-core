@@ -60,8 +60,94 @@
           "functions": 81.8
         }
       }
+    },
+    {
+      "label": "genuine-ev1-2k",
+      "minimum_percent": {
+        "all": {
+          "lines": 90.5,
+          "branches": 79.0,
+          "functions": 98.5
+        },
+        "physical": {
+          "lines": 73.7,
+          "branches": 59.7,
+          "functions": 83.8
+        }
+      }
+    },
+    {
+      "label": "genuine-ev1-2k-iso-and-blocks",
+      "minimum_percent": {
+        "all": {
+          "lines": 91.1,
+          "branches": 81.1,
+          "functions": 98.5
+        },
+        "physical": {
+          "lines": 76.1,
+          "branches": 64.1,
+          "functions": 84.7
+        }
+      }
+    },
+    {
+      "label": "genuine-ev2-4k-and-ev3-8k",
+      "minimum_percent": {
+        "all": {
+          "lines": 92.0,
+          "branches": 82.1,
+          "functions": 98.6
+        },
+        "physical": {
+          "lines": 79.2,
+          "branches": 67.7,
+          "functions": 86.1
+        }
+      }
+    },
+    {
+      "label": "genuine-ev3-8k-second-pass-and-mifare",
+      "minimum_percent": {
+        "all": {
+          "lines": 92.6,
+          "branches": 83.3,
+          "functions": 98.8
+        },
+        "physical": {
+          "lines": 83.9,
+          "branches": 72.9,
+          "functions": 91.5
+        },
+        "mifare": {
+          "lines": 96.7,
+          "branches": 89.2,
+          "functions": 99.4
+        }
+      }
+    },
+    {
+      "label": "recordings-of-used-cards",
+      "minimum_percent": {
+        "all": {
+          "lines": 93.4,
+          "branches": 84.2,
+          "functions": 99.6
+        },
+        "physical": {
+          "lines": 85.4,
+          "branches": 74.7,
+          "functions": 93.0
+        },
+        "mifare": {
+          "lines": 96.7,
+          "branches": 89.2,
+          "functions": 99.4
+        }
+      }
     }
   ],
+  "required_physical_corpus": "all-replayable-v7+",
   "behaviors": [
     {
       "id": "activation-ats-boundaries",
@@ -187,7 +273,8 @@
         "kind": "physical",
         "vectors": [
           "v4/emulator/hardware_genuine_ev3_4k_transactions.vec",
-          "v6/hardware/hardware_physical_ev3_2k_iso_write_transaction.vec"
+          "v6/hardware/hardware_physical_ev3_2k_iso_write_transaction.vec",
+          "v7/hardware/hardware_physical_ev3_2k_two_app_transaction.vec"
         ]
       }
     },
@@ -257,7 +344,19 @@
       "evidence": {
         "kind": "physical",
         "vectors": [
-          "v4/emulator/hardware_genuine_ev3_4k_delegated-application-lifecycle.vec"
+          "v4/emulator/hardware_genuine_ev3_4k_delegated-application-lifecycle.vec",
+          "v7/hardware/hardware_physical_ev3_2k_delegated_same_aid_replacement.vec"
+        ]
+      }
+    },
+    {
+      "id": "additional-access-rights",
+      "family": "data-files",
+      "description": "Additional access-right set limits, updates, and retrieval.",
+      "evidence": {
+        "kind": "physical",
+        "vectors": [
+          "v7/hardware/hardware_physical_ev3_2k_additional_access_rights.vec"
         ]
       }
     },
@@ -305,6 +404,29 @@
           "v4/hardware/hardware_genuine_ev3_4k_transaction_timer.vec"
         ]
       }
+    },
+    {
+      "id": "ev1-rules",
+      "family": "framing",
+      "description": "What an EV1 does differently: order of checks, parameters, framing, blocks, ISO commands, configuration and memory.",
+      "evidence": {
+        "kind": "physical",
+        "vectors": [
+          "v7/hardware/hardware_genuine_ev1_2k_command_lengths.vec",
+          "v7/hardware/hardware_genuine_ev1_2k_configuration_options.vec",
+          "v7/hardware/hardware_genuine_ev1_2k_configuration_padding.vec",
+          "v7/hardware/hardware_genuine_ev1_2k_create_file_parameters.vec",
+          "v7/hardware/hardware_genuine_ev1_2k_free_memory.vec",
+          "v7/hardware/hardware_genuine_ev1_2k_iso_authentication.vec",
+          "v7/hardware/hardware_genuine_ev1_2k_iso_commands.vec",
+          "v7/hardware/hardware_genuine_ev1_2k_iso_dep_blocks.vec",
+          "v7/hardware/hardware_genuine_ev1_2k_iso_key_numbers.vec",
+          "v7/hardware/hardware_genuine_ev1_2k_long_commands.vec",
+          "v7/hardware/hardware_genuine_ev1_2k_native_framing.vec",
+          "v7/hardware/hardware_genuine_ev1_2k_protected_transfers.vec",
+          "v7/hardware/hardware_genuine_ev1_2k_wrapped_apdu_errors.vec"
+        ]
+      }
     }
   ],
   "gap_classifications": [
@@ -313,12 +435,6 @@
       "function": "dfc_credential_clear",
       "category": "library-only",
       "rationale": "Host-side model cleanup is covered deterministically and is not entered directly by a card exchange."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential_replace_application_desfire_order",
-      "category": "library-only",
-      "rationale": "Host-side model replacement boundaries are covered deterministically and are not direct card exchanges."
     },
     {
       "file": "dfc_emulator.c",
@@ -357,19 +473,7 @@
       "rationale": "Wire-visible application-creation path; close its remaining coverage with replayable card exchanges."
     },
     {
-      "file": "dfc_emulator_commands_transactions.c",
-      "function": "dfc_emulator_commands_transactions.c:transaction_mac_file_const",
-      "category": "capture-derived",
-      "rationale": "Internal lookup inherits physical provenance from replayed transaction-MAC commands."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac.c:entry_is_valid",
-      "category": "capture-derived",
-      "rationale": "Internal validation inherits physical provenance from replayed transaction-MAC commands."
-    },
-    {
-      "file": "dfc_common.c",
+      "file": "dfc_base.c",
       "function": "dfc_rotate_left",
       "category": "library-only",
       "rationale": "Host-side buffer boundary behavior is covered deterministically and is not a card exchange."
@@ -435,12 +539,6 @@
       "rationale": "Model precondition boundaries cannot be expressed as card exchanges and are covered deterministically."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "dfc_file_data",
-      "category": "library-only",
-      "rationale": "Model storage boundaries cannot be expressed as card exchanges and are covered deterministically."
-    },
-    {
       "file": "dfc_sdm.c",
       "function": "dfc_sdm_verify_ascii",
       "category": "library-only",
@@ -489,12 +587,6 @@
       "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:dfc_credential_keys_resize_total",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
       "file": "dfc_secure_messaging.c",
       "function": "dfc_secure_messaging_unwrap",
       "category": "capture-derived",
@@ -517,12 +609,6 @@
       "function": "dfc_secure_messaging_unwrap_ev1_response",
       "category": "library-only",
       "rationale": "Host-side builder or verifier is covered deterministically and is not entered by the emulated card front door."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential_format_picc",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
       "file": "dfc_credential.c",
@@ -555,6 +641,24 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
+      "file": "dfc_virtual_picc.c",
+      "function": "dfc_virtual_picc.c:handle_native_exchange",
+      "category": "fault-only",
+      "rationale": "Allocation-failure atomicity before native dispatch is deterministic fault injection; a card transcript cannot force host allocation failure."
+    },
+    {
+      "file": "dfc_virtual_picc.c",
+      "function": "dfc_virtual_picc.c:pending_command_is_valid",
+      "category": "fault-only",
+      "rationale": "Corrupt retry-owner combinations are deterministic state-invariant tests and cannot be produced by a valid card exchange."
+    },
+    {
+      "file": "dfc_virtual_picc.c",
+      "function": "dfc_virtual_picc.c:prepare_pending_command",
+      "category": "fault-only",
+      "rationale": "Dynamic retry allocation boundaries and failures are deterministic host fault tests; physical vectors cover the successful request-reassembly owner."
+    },
+    {
       "file": "dfc_sdm.c",
       "function": "dfc_sdm.c:buffers_overlap",
       "category": "fault-only",
@@ -565,18 +669,6 @@
       "function": "dfc_transaction_mac_add_record_update",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_keys.c",
-      "function": "dfc_emulator_command_change_key_settings",
-      "category": "capture-required",
-      "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential.c:dfc_file_pool_compact_after_release",
-      "category": "fault-only",
-      "rationale": "Deterministic capacity or memory-failure tests cover a condition that a card transcript cannot control reliably."
     },
     {
       "file": "dfc_credential.c",
@@ -591,32 +683,8 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac_verify",
-      "category": "library-only",
-      "rationale": "Host-side builder or verifier is covered deterministically and is not entered by the emulated card front door."
-    },
-    {
-      "file": "dfc_emulator.c",
-      "function": "dfc_emulator_transaction_snapshot_delete_file",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator_commands_keys.c",
       "function": "dfc_emulator_commands_keys.c:commit_picc_master_key_type",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:dfc_key_pool_compact_after_release",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
-      "file": "dfc_common.c",
-      "function": "dfc_iso_file_id_is_reserved",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -657,12 +725,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac_add_value",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:replay_staged_iso_dep_response",
       "category": "capture-derived",
@@ -673,18 +735,6 @@
       "function": "test_dfc_roll_key_set_wipe.c:dfc_key_set_metadata_can_resize",
       "category": "profile-only",
       "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:dfc_credential_key_at",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac.c:entry_record_update",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
       "file": "dfc_transaction_mac.c",
@@ -724,18 +774,6 @@
     },
     {
       "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:dfc_rotate_key_blocks_left",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
-      "file": "dfc_sdm.c",
-      "function": "dfc_sdm.c:decode_hex",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
       "function": "dfc_credential_picc_ats_is_consistent",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
@@ -743,12 +781,6 @@
     {
       "file": "dfc_emulator_commands_keys.c",
       "function": "dfc_emulator_commands_keys.c:change_key_d40_padding_valid",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac.c:verifier_is_valid",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -805,24 +837,6 @@
       "function": "test_dfc_roll_key_set_wipe.c:dfc_key_set_metadata_resize",
       "category": "profile-only",
       "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
-      "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_commands_lifecycle.c:require_picc_authentication",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac_verifier_clear",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac_add_reader_id",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
       "file": "dfc_credential.c",
@@ -892,18 +906,6 @@
     },
     {
       "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:key_offset_of",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:set_key_offset",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
-      "file": "dfc_credential.c",
       "function": "test_dfc_roll_key_set_wipe.c:set_num_keys",
       "category": "profile-only",
       "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
@@ -915,80 +917,14 @@
       "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:key_pool_len_of",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:set_key_pool_len",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
       "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:pending_command_data",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "test_dfc_roll_key_set_wipe.c:dfc_greatest_common_divisor",
-      "category": "profile-only",
-      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac_input_add_record_update",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac_input_add_value",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac_input_add_clear_record",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac_input_add_reader_id",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:iso_file_mac_len",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_command_emit_zero_payload_with_chaining_comm",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_crypto.c",
-      "function": "dfc_crypto_des_ecb",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_transactions.c",
-      "function": "dfc_emulator_command_transaction_mac_add_zero_data",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac.c:entry_clear_record",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -1021,18 +957,6 @@
       "function": "dfc_credential_clear_dirty",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_secure_messaging.c",
-      "function": "dfc_secure_messaging_wrap",
-      "category": "library-only",
-      "rationale": "Host-side builder or verifier is covered deterministically and is not entered by the emulated card front door."
-    },
-    {
-      "file": "dfc_secure_messaging.c",
-      "function": "dfc_secure_messaging_wrap_with_length_marker",
-      "category": "library-only",
-      "rationale": "Host-side builder or verifier is covered deterministically and is not entered by the emulated card front door."
     },
     {
       "file": "des_cmac.c",
@@ -1077,12 +1001,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator_commands_auth.c",
-      "function": "dfc_emulator_commands_auth.c:fail_pending_authentication",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator_commands_data.c",
       "function": "dfc_emulator_render_sdm_read",
       "category": "capture-derived",
@@ -1095,32 +1013,8 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_secure_messaging.c",
-      "function": "dfc_secure_messaging_unwrap_d40_response_mac",
-      "category": "library-only",
-      "rationale": "Host-side builder or verifier is covered deterministically and is not entered by the emulated card front door."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac.c:uint24_is_valid",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac.c:write_uint24_le",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc_anticollision",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:write_iso_security_status",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -1162,7 +1056,7 @@
     },
     {
       "file": "dfc_emulator_commands_data.c",
-      "function": "dfc_emulator_commands_data.c:render_sdm_read_in_place",
+      "function": "dfc_emulator_commands_data.c:render_sdm_read",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -1171,12 +1065,6 @@
       "function": "dfc_emulator_commands_lifecycle.c:apply_change_file_settings",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_keys.c",
-      "function": "dfc_emulator_commands_keys.c:dfc_emulator_command_change_key_ev1",
-      "category": "capture-required",
-      "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
     },
     {
       "file": "dfc_emulator_commands_transactions.c",
@@ -1222,12 +1110,6 @@
     },
     {
       "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:iso_file_read_comm",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:pending_response_is_valid",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
@@ -1247,12 +1129,6 @@
     {
       "file": "dfc_emulator_commands_transactions.c",
       "function": "dfc_emulator_command_get_value",
-      "category": "capture-required",
-      "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
-    },
-    {
-      "file": "dfc_emulator_commands_data.c",
-      "function": "dfc_emulator_command_read_data",
       "category": "capture-required",
       "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
     },
@@ -1323,12 +1199,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_command_change_file_settings",
-      "category": "capture-required",
-      "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
-    },
-    {
       "file": "dfc_secure_messaging.c",
       "function": "dfc_secure_messaging.c:enciphered_decode",
       "category": "capture-derived",
@@ -1353,16 +1223,10 @@
       "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
     },
     {
-      "file": "dfc_emulator.c",
-      "function": "dfc_emulator_transaction_snapshot_can_mirror_write",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator.c",
-      "function": "dfc_emulator_transaction_snapshot_insert_file",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+      "file": "dfc_emulator_commands_records.c",
+      "function": "dfc_emulator_commands_records.c:record_file_for",
+      "category": "capture-required",
+      "rationale": "Refusals shared by the record write, update and clear commands; close them with replayable card exchanges."
     },
     {
       "file": "dfc_transaction_mac.c",
@@ -1390,21 +1254,9 @@
     },
     {
       "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_command_delete_file",
-      "category": "capture-required",
-      "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
-    },
-    {
-      "file": "dfc_emulator_commands_lifecycle.c",
       "function": "dfc_emulator_command_create_transaction_mac_file",
       "category": "capture-required",
       "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
-    },
-    {
-      "file": "dfc_ev2_command.c",
-      "function": "dfc_ev2_command_metadata",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
       "file": "dfc_secure_messaging.c",
@@ -1431,12 +1283,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential.c:dfc_credential_keys_resize_total",
-      "category": "fault-only",
-      "rationale": "Deterministic capacity or memory-failure tests cover a condition that a card transcript cannot control reliably."
-    },
-    {
       "file": "dfc_emulator.c",
       "function": "dfc_emulator_transaction_snapshot_committed_data",
       "category": "capture-derived",
@@ -1445,12 +1291,6 @@
     {
       "file": "dfc_emulator_commands.c",
       "function": "dfc_emulator_command_emit_payload_with_chaining_comm",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_secure_messaging.c",
-      "function": "dfc_secure_messaging_verify_command_with_length",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -1503,12 +1343,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential_key_const",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator_commands_auth.c",
       "function": "dfc_emulator_command_authenticate_step2",
       "category": "capture-derived",
@@ -1545,7 +1379,7 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_common.c",
+      "file": "dfc_aes_session.c",
       "function": "dfc_aes_wire_mac",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
@@ -1553,12 +1387,6 @@
     {
       "file": "dfc_credential.c",
       "function": "dfc_credential.c:dfc_pool_slice_resolve",
-      "category": "fault-only",
-      "rationale": "Deterministic capacity or memory-failure tests cover a condition that a card transcript cannot control reliably."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential.c:dfc_key_pool_compact_after_release",
       "category": "fault-only",
       "rationale": "Deterministic capacity or memory-failure tests cover a condition that a card transcript cannot control reliably."
     },
@@ -1575,32 +1403,14 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_ev2.c",
-      "function": "dfc_ev2.c:command_file_access",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator_commands_lifecycle.c",
       "function": "dfc_emulator_command_create_value_file",
       "category": "capture-required",
       "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
     },
     {
-      "file": "dfc_emulator_commands_keys.c",
-      "function": "dfc_emulator_command_get_key_version",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_ev2_crypto.c",
       "function": "dfc_ev2_encrypt_data",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential_delete_file",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -1635,12 +1445,6 @@
       "rationale": "Host-side builder or verifier is covered deterministically and is not entered by the emulated card front door."
     },
     {
-      "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:handle_iso_select",
-      "category": "capture-required",
-      "rationale": "Wire-visible command or transport path; close its remaining coverage with replayable card exchanges."
-    },
-    {
       "file": "dfc_common.c",
       "function": "dfc_uid_length_is_valid",
       "category": "capture-derived",
@@ -1659,26 +1463,8 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_command_has_pending_additional_work",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_secure_messaging.c",
       "function": "dfc_secure_messaging_applies_ev1",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_transactions.c",
-      "function": "dfc_emulator_commands_transactions.c:value_delta_result",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_ev2.c",
-      "function": "dfc_ev2.c:command_file_comm",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -1695,20 +1481,8 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential.c:dfc_credential_key_at",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator.c",
       "function": "dfc_emulator_transaction_snapshot_capture_file",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_command_unwrap_write_payload",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -1743,20 +1517,8 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_command_require_directory_access",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:build_iso_dep_r_block",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:build_iso_dep_empty_i_block",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -1767,20 +1529,8 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator.c",
-      "function": "dfc_emulator_transaction_snapshot_committed_record_count",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator_commands.c",
       "function": "dfc_emulator_commands.c:handle_get_card_uid",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_keys.c",
-      "function": "dfc_emulator_command_change_key",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -1817,12 +1567,6 @@
     {
       "file": "dfc_common.c",
       "function": "dfc_derive_session_key",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator.c",
-      "function": "dfc_emulator_abort_transaction",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -1917,18 +1661,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_common.c",
-      "function": "dfc_key_type_for_set_type",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator.c",
-      "function": "dfc_emulator_publish_transaction",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator.c",
       "function": "dfc_emulator_retire_authentication",
       "category": "capture-derived",
@@ -1977,36 +1709,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_command_get_file_ids",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_transactions.c",
-      "function": "dfc_emulator_command_transaction_mac_can_add_data",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_transactions.c",
-      "function": "dfc_emulator_command_transaction_mac_can_add_record_update",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_transactions.c",
-      "function": "dfc_emulator_command_transaction_mac_can_add_clear_record",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:iso_auth_abort_on_unexpected_command",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:handle_iso_external_authenticate",
       "category": "capture-required",
@@ -2021,12 +1723,6 @@
     {
       "file": "dfc_common.c",
       "function": "dfc_transaction_mac_access_rights_are_valid",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_access.c",
-      "function": "dfc_emulator_file_effective_comm_settings",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -2049,18 +1745,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_ev2_execute_prepared_command",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_keys.c",
-      "function": "dfc_emulator_commands_keys.c:can_change_key_as",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_secure_messaging.c",
       "function": "dfc_secure_messaging.c:session_is_valid",
       "category": "capture-derived",
@@ -2073,26 +1757,8 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator_commands_transactions.c",
-      "function": "dfc_emulator_command_clear_selected_app_pending_values",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "aes_cmac.c",
       "function": "dfc_aes_cmac_context_init",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_common.c",
-      "function": "dfc_access_rights_are_valid",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential_get_application",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -2133,50 +1799,8 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator.c",
-      "function": "dfc_emulator_transaction_snapshot_note_persistent_change",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator.c",
-      "function": "dfc_emulator_transaction_snapshot_mirror_write",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_commands.c:require_selected_application",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_command_key_references_exist",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_commands.c:ev2_chained_standard_write_is_disabled",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator_commands_keys.c",
       "function": "dfc_emulator_commands_keys.c:mark_key_change_dirty",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_commands_lifecycle.c:iso_file_id_in_use",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_commands_lifecycle.c:iso_df_name_in_use",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -2211,12 +1835,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:iso_auth_key",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_credential.c",
       "function": "dfc_credential_app_auth_commands",
       "category": "capture-derived",
@@ -2236,79 +1854,13 @@
     },
     {
       "file": "dfc_credential.c",
-      "function": "dfc_credential_key_set_version",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential_key_set_type",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
       "function": "dfc_credential_file_pool_free",
       "category": "fault-only",
       "rationale": "Deterministic capacity or memory-failure tests cover a condition that a card transcript cannot control reliably."
     },
     {
-      "file": "dfc_emulator.c",
-      "function": "dfc_emulator.c:transaction_file_bit_set",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator.c",
-      "function": "dfc_emulator_effective_sm_disable",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_ev2_reseal_native_chain",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_commands.c:handle_create_delegated_application",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_commands.c:handle_get_delegated_info",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator_commands.c",
       "function": "dfc_emulator_ev2_reassemble_command_chain",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_handle_transport_command",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_command_free_mem",
-      "category": "fault-only",
-      "rationale": "Deterministic capacity or memory-failure tests cover a condition that a card transcript cannot control reliably."
-    },
-    {
-      "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_command_get_file_settings",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_command_get_application_ids",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -2321,24 +1873,6 @@
     {
       "file": "dfc_secure_messaging.c",
       "function": "dfc_secure_messaging_generate_ev1_response_in_place",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_secure_messaging.c",
-      "function": "dfc_secure_messaging_verify_command",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_transaction_mac.c",
-      "function": "dfc_transaction_mac.c:entry_reader_id",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:response_storage",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -2356,18 +1890,6 @@
     },
     {
       "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:iso_dep_max_inf_for_fsdi",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:iso_dep_card_max_inf",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:iso_dep_chunk_limit",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
@@ -2375,24 +1897,6 @@
     {
       "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:build_iso_dep_i_block",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_common.c",
-      "function": "dfc_common.c:access_nibble_is_valid",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_common.c",
-      "function": "dfc_common.c:dfc_key_is_degenerate_des",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
-      "function": "dfc_credential_find_application_desfire_order",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -2410,12 +1914,6 @@
     },
     {
       "file": "dfc_credential.c",
-      "function": "dfc_credential_keys_release",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_credential.c",
       "function": "dfc_credential_key_length",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
@@ -2427,30 +1925,6 @@
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
     {
-      "file": "dfc_emulator_access.c",
-      "function": "dfc_emulator_is_authenticated_with_key",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_command_is_available_authentication_key",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands.c",
-      "function": "dfc_emulator_command_delegated_application_overhead_blocks",
-      "category": "capture-derived",
-      "rationale": "Internal quota calculation inherits physical provenance from delegated-application replay vectors."
-    },
-    {
-      "file": "dfc_emulator_commands_data.c",
-      "function": "dfc_emulator_commands_data.c:sdm_derive_key",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
       "file": "dfc_emulator_commands_data.c",
       "function": "dfc_emulator_commands_data.c:sdm_read_cache_matches",
       "category": "capture-derived",
@@ -2458,25 +1932,7 @@
     },
     {
       "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_commands_lifecycle.c:require_create_delete_access",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_lifecycle.c",
       "function": "dfc_emulator_commands_lifecycle.c:card_file_capacity_bytes",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_commands_lifecycle.c:has_card_file_capacity",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_emulator_commands_lifecycle.c",
-      "function": "dfc_emulator_commands_lifecycle.c:new_file_settings_are_valid",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
     },
@@ -2518,12 +1974,6 @@
     },
     {
       "file": "dfc_virtual_picc.c",
-      "function": "dfc_virtual_picc.c:retire_finished_response_storage",
-      "category": "capture-derived",
-      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
-    },
-    {
-      "file": "dfc_virtual_picc.c",
       "function": "dfc_virtual_picc.c:write_and_remember_iso_dep_response_block",
       "category": "capture-derived",
       "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
@@ -2542,15 +1992,315 @@
     },
     {
       "file": "dfc_emulator.c",
-      "function": "dfc_emulator.c:transaction_timer_limit",
-      "category": "capture-derived",
-      "rationale": "Timer limit selection inherits physical provenance from the replayed EV3 transaction timer setup."
-    },
-    {
-      "file": "dfc_emulator.c",
       "function": "dfc_emulator_refresh_transaction_timer",
       "category": "capture-derived",
       "rationale": "Timer refresh inherits physical provenance from replayed application selection and transaction timer commands."
+    },
+    {
+      "file": "dfc_aes_session.c",
+      "function": "dfc_aes_session_key",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_aes_session.c",
+      "function": "dfc_aes_session_mac",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_aes_session.c",
+      "function": "dfc_aes_counter_mac",
+      "category": "capture-derived",
+      "rationale": "Checked against physical Ultralight AES captures by test_dfc_mifare_replay, which this DESFire gate does not count."
+    },
+    {
+      "file": "dfc_aes_session.c",
+      "function": "dfc_aes_session.c:mac_segments",
+      "category": "capture-derived",
+      "rationale": "Checked against physical Ultralight AES captures by test_dfc_mifare_replay, which this DESFire gate does not count."
+    },
+    {
+      "file": "dfc_challenge.c",
+      "function": "dfc_challenge_check_answer",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_challenge.c",
+      "function": "dfc_challenge_open_token",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_challenge.c",
+      "function": "dfc_challenge_rotation_matches",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_emulator_commands_auth.c",
+      "function": "dfc_emulator_commands_auth.c:token_failure_status",
+      "category": "capture-required",
+      "rationale": "Wire-visible status of a refused login; close it with a replayable wrong-key exchange."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential.c:number_file_slots",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_possible_card_keys",
+      "category": "library-only",
+      "rationale": "Host-side file codec state is covered deterministically and is not entered by a card exchange."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_restore_card_key_state",
+      "category": "library-only",
+      "rationale": "Host-side file codec state is covered deterministically and is not entered by a card exchange."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_set_card_key",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_emulator_commands.c",
+      "function": "dfc_emulator_commands.c:command_status",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_virtual_picc.c",
+      "function": "dfc_virtual_picc.c:answer_as_unknown_virtual_card",
+      "category": "capture-derived",
+      "rationale": "Internal branch inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_keep_delegated_slot",
+      "category": "capture-derived",
+      "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_reserve_records",
+      "category": "library-only",
+      "rationale": "Runs while a stored credential is loaded, not during a card exchange; format tests cover it deterministically."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_restore_delegated_slots",
+      "category": "library-only",
+      "rationale": "Runs while a stored credential is loaded, not during a card exchange; format tests cover it deterministically."
+    },
+    {
+      "file": "dfc_emulator_commands_lifecycle.c",
+      "function": "dfc_emulator_commands_lifecycle.c:file_settings_length",
+      "category": "capture-derived",
+      "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."
+    },
+    {
+      "file": "dfc_emulator_commands_lifecycle.c",
+      "function": "dfc_emulator_commands_lifecycle.c:has_nonvolatile_memory_capacity",
+      "category": "capture-derived",
+      "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."
+    },
+    {
+      "file": "dfc_emulator_commands_lifecycle.c",
+      "function": "dfc_emulator_commands_lifecycle.c:new_file_bytes",
+      "category": "capture-derived",
+      "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."
+    },
+    {
+      "file": "dfc_emulator_commands_lifecycle.c",
+      "function": "dfc_emulator_commands_lifecycle.c:sdm_offsets_are_valid",
+      "category": "capture-derived",
+      "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."
+    },
+    {
+      "file": "dfc_secure_messaging.c",
+      "function": "dfc_secure_messaging_unwrap_expecting",
+      "category": "capture-derived",
+      "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."
+    },
+    {
+      "file": "dfc_secure_messaging.c",
+      "function": "dfc_secure_messaging_verify_command_expecting",
+      "category": "capture-derived",
+      "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."
+    },
+    {
+      "file": "dfc_virtual_picc.c",
+      "function": "dfc_virtual_picc.c:end_login_after_failed_iso_file_command",
+      "category": "capture-derived",
+      "rationale": "Shared helper whose remaining boundary branches are covered by unit tests; its ordinary paths run in replayed card exchanges."
+    },
+    {
+      "file": "dfc_emulator_commands_auth.c",
+      "function": "dfc_emulator_commands_auth.c:start_originality_login",
+      "category": "fault-only",
+      "rationale": "Real cards show the login; only the failure of our random source is left to the unit tests."
+    },
+    {
+      "file": "dfc_emulator_commands_keys.c",
+      "function": "dfc_emulator_commands_keys.c:set_default_key",
+      "category": "capture-derived",
+      "rationale": "Recordings set default keys under native logins; the same setting under another login differs only in how it was protected."
+    },
+    {
+      "file": "dfc_emulator_commands_lifecycle.c",
+      "function": "dfc_emulator_command_delete_application",
+      "category": "capture-derived",
+      "rationale": "Recordings delete delegated and other applications under each kind of login; one combination of card keys and login is left."
+    },
+    {
+      "file": "dfc_sdm.c",
+      "function": "dfc_sdm_layout_fields",
+      "category": "library-only",
+      "rationale": "Orders the offsets for the client that decodes GetFileSettings; the emulated card does not call it."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential.c:key_pool_counts_valid",
+      "category": "fault-only",
+      "rationale": "Corrupt key-pool counts fail closed under deterministic model-integrity tests and cannot arise from a card exchange."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential.c:scan_app_refs",
+      "category": "capture-derived",
+      "rationale": "Internal key-pool reference scan inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential.c:scan_or_rewrite_key_ref",
+      "category": "capture-derived",
+      "rationale": "Internal key-pool reference scan and compaction inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential.c:set_key_at",
+      "category": "capture-derived",
+      "rationale": "Internal key-pool interning and slot update inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_can_apply_default_key",
+      "category": "fault-only",
+      "rationale": "Full key-pool capacity and replacement reclamation boundaries are covered deterministically and cannot be forced by a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:extra_refs_offset_of",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:get_slot_ref",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_is_all_zero",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_len_of",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_pool_counts_valid",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_pool_find_slot",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_pool_slot_const",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_pool_slot_mut",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_ref_read_le",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:key_ref_write_le",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:num_keys_of",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:owner_storage_width",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:set_key_at",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "test_dfc_roll_key_set_wipe.c:set_slot_ref",
+      "category": "profile-only",
+      "rationale": "This compiler or feature-profile symbol is covered by its dedicated profile rather than a card transcript."
+    },
+    {
+      "file": "dfc_emulator.c",
+      "function": "dfc_emulator_command_chain_alloc",
+      "category": "fault-only",
+      "rationale": "On-demand command-chain allocation failure is deterministic host fault injection and cannot be forced by a card transcript."
+    },
+    {
+      "file": "dfc_virtual_picc.c",
+      "function": "dfc_virtual_picc.c:write_sw",
+      "category": "capture-derived",
+      "rationale": "Internal status-word writer inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_key_set_type_const",
+      "category": "capture-derived",
+      "rationale": "Internal key-set metadata lookup inherits physical provenance from its enclosing replayed card command."
+    },
+    {
+      "file": "dfc_credential.c",
+      "function": "dfc_credential_key_set_version_const",
+      "category": "capture-derived",
+      "rationale": "Internal key-set metadata lookup inherits physical provenance from its enclosing replayed card command."
     }
   ]
 }

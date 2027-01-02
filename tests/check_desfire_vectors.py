@@ -441,6 +441,37 @@ def build_manifest(metadata: list[VectorMetadata]) -> dict[str, object]:
     }
 
 
+def validate_cut_points(paths: list[Path]) -> None:
+    """Every entry of the cut points names a vector there is."""
+    names = {path.relative_to(VECTOR_ROOT).as_posix() for path in paths}
+    for line in (VECTOR_ROOT / "cut-points.txt").read_text(encoding="utf-8").splitlines():
+        if line.startswith("vector ") and line.split()[1] not in names:
+            raise ValueError(f"cut points of a vector that is not there: {line.split()[1]}")
+
+
+def validate_replay_notes(paths: list[Path]) -> None:
+    """Every note names a vector there is, and a step of it where it names a line."""
+    by_name = {path.relative_to(VECTOR_ROOT).as_posix(): path for path in paths}
+    steps: dict[str, list[str]] = {}
+    for note in (VECTOR_ROOT / "replay-notes.txt").read_text(encoding="utf-8").splitlines():
+        if not note or note.startswith("#"):
+            continue
+        kind, name, *rest = note.split()
+        if kind not in {"state", "before", "random", "answers", "stops"} or not rest:
+            raise ValueError(f"unknown replay note: {note}")
+        if name not in by_name:
+            raise ValueError(f"replay note for a vector that is not there: {name}")
+        if kind in {"state", "before"}:
+            continue
+        if name not in steps:
+            steps[name] = by_name[name].read_text(encoding="utf-8").splitlines()
+        line = int(rest[0])
+        if not 0 < line <= len(steps[name]) or steps[name][line - 1].lstrip()[:1] in {"", "#"}:
+            raise ValueError(f"replay note for line {line} of {name}, which is not a step")
+        if kind != "random" and len(rest) < (3 if kind == "answers" else 2):
+            raise ValueError(f"replay note without a reason: {note}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write-manifest", action="store_true")
@@ -448,6 +479,8 @@ def main() -> int:
     vocabulary = json.loads(VOCABULARY.read_text(encoding="utf-8"))
     try:
         metadata = validate_catalog(vector_paths(), vocabulary)
+        validate_cut_points(vector_paths())
+        validate_replay_notes(vector_paths())
         expected = build_manifest(metadata)
         if args.write_manifest:
             MANIFEST.write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")

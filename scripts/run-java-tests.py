@@ -23,17 +23,20 @@ class Invocation:
 
 SPECIAL_INVOCATIONS = {
     "DfcAdvancedApiTest": (Invocation("native"),),
-    "DfcJniNarrowingTest": (Invocation("native", ("examples/credentials/v7-minimal.dfc",)),),
-    "DfcJniReplayRandomTest": (Invocation("native", ("examples/credentials/v7-minimal.dfc",)),),
+    "DfcCredentialModelTest": (
+        Invocation("native", ("examples/credentials", "tests/replay-plans")),
+    ),
+    "DfcJniNarrowingTest": (Invocation("native", ("examples/credentials/v8-minimal.dfc",)),),
+    "DfcJniReplayRandomTest": (Invocation("native", ("examples/credentials/v8-minimal.dfc",)),),
     "DfcJniHandleConcurrencyTest": (
-        Invocation("native", ("examples/credentials/v7-minimal.dfc",)),
+        Invocation("native", ("examples/credentials/v8-minimal.dfc",)),
     ),
     "DfcJniSmokeTest": (
         Invocation(
             "native",
             (
-                "examples/credentials/v7-minimal.dfc",
-                "examples/credentials/v7-maximal.dfc",
+                "examples/credentials/v8-minimal.dfc",
+                "examples/credentials/v8-maximal.dfc",
             ),
         ),
     ),
@@ -41,7 +44,9 @@ SPECIAL_INVOCATIONS = {
         Invocation(),
         Invocation("mismatch", ("native",)),
     ),
-    "DfcReaderHeaderBoundsTest": (Invocation("native", ("examples/credentials/v7-minimal.dfc",)),),
+    "DfcMifareTest": (Invocation("native"),),
+    "DfcProductionDataTest": (Invocation("native"),),
+    "DfcReaderHeaderBoundsTest": (Invocation("native", ("examples/credentials/v8-minimal.dfc",)),),
     "DfcReplayPlanTest": (Invocation("native", ("tests/replay-plans",)),),
 }
 

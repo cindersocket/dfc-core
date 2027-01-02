@@ -197,9 +197,12 @@ static void assert_storage_invariants(const Fixture* fixture) {
     const size_t inline_size = sizeof(session->pending_command);
     munit_assert_size(session->pending_command_len, <=, DFC_EMULATOR_CHAIN_BUFFER_SIZE);
     if(session->pending_command_len > inline_size) {
-        munit_assert_not_null(emulator->command_chain);
-        munit_assert_false(emulator->command_chain_active);
-        munit_assert_size(emulator->command_chain_len, >=, session->pending_command_len);
+        munit_assert_true(
+            session->pending_command_dynamic != NULL || emulator->command_chain != NULL);
+        if(!session->pending_command_dynamic) {
+            munit_assert_false(emulator->command_chain_active);
+            munit_assert_size(emulator->command_chain_len, >=, session->pending_command_len);
+        }
     }
     // A command-chain buffer that holds staged bytes must record at least their
     // length, because freeing it wipes exactly command_chain_len bytes (on
@@ -209,10 +212,23 @@ static void assert_storage_invariants(const Fixture* fixture) {
         munit_assert_size(emulator->command_chain_len, >=, session->pending_command_len);
     }
     // Bytes beyond the staged length must have been wiped, not left behind.
-    size_t used = session->pending_command_len < inline_size ? session->pending_command_len :
-                                                               inline_size;
-    for(size_t i = used; i < inline_size; i++)
+    size_t inline_owner_len = session->pending_command_len;
+    if(session->pending_command_prepared_len > inline_owner_len)
+        inline_owner_len = session->pending_command_prepared_len;
+    size_t used = inline_owner_len < inline_size ? inline_owner_len : inline_size;
+    for(size_t i = used; i < inline_size; i++) {
+        if(session->pending_command[i] != 0)
+            munit_logf(
+                MUNIT_LOG_ERROR,
+                "dirty retry tail at %zu: pending=%zu prepared=%zu dynamic=%p chain=%p chain_len=%zu",
+                i,
+                session->pending_command_len,
+                (size_t)session->pending_command_prepared_len,
+                (void*)session->pending_command_dynamic,
+                (void*)emulator->command_chain,
+                emulator->command_chain_len);
         munit_assert_uint8(session->pending_command[i], ==, 0);
+    }
 }
 
 // Applies the card block-number rule to one exchange and checks the reply.
@@ -269,13 +285,11 @@ static void check_block_number(
     }
     (void)frame_len;
     // Every block the card transmits is remembered for retransmission.
-    if(kind == 0x00 || ((pcb & DFC_ISO_DEP_R_NAK) == 0 &&
-                        !(response_len == fixture->last_block_len &&
-                          memcmp(response, fixture->last_block, response_len) == 0))) {
-        if(response_len <= sizeof(fixture->last_block)) {
-            memcpy(fixture->last_block, response, response_len);
-            fixture->last_block_len = response_len;
-        }
+    // That includes the R(ACK) after an R(NAK)
+    // (hardware_physical_ev3_8k_card_number_blocks.vec).
+    if(response_len <= sizeof(fixture->last_block)) {
+        memcpy(fixture->last_block, response, response_len);
+        fixture->last_block_len = response_len;
     }
 }
 

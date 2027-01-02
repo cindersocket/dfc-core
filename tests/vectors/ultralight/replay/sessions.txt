@@ -1,0 +1,29 @@
+# Replay order and starting state for the captured original MIFARE Ultralight sessions.
+#
+# These files describe the captures. They are not captures themselves, and the
+# recordings under ../hardware are never changed. ../../ultralight/README.md
+# explains the entries.
+
+card original 04D6D62A413680 4400 00
+page 00 04D6D68C2A413680DD480000B603761D060A00210000000000006AFAEB847EA9
+page 08 4E65335C696A72EEC3246AAA956AE2F56A6A6A6A6A6A6A6A6A6AE8388D63ED78
+run 20261225-01/fast-read
+run 20261225-01/final-read-page04
+run 20261225-01/get-version
+run 20261225-01/read-after-errors
+run 20261225-01/read-extra-byte
+run 20261225-01/read-missing-address
+run 20261225-01/read-missing-crc
+run 20261225-01/read-page00
+run 20261225-01/read-page04
+run 20261225-01/read-page08
+run 20261225-01/read-page0c
+run 20261225-01/read-page0d
+run 20261225-01/read-page0e
+run 20261225-01/read-page0f
+run 20261225-01/read-page10
+run 20261225-01/read-pageff
+run 20261225-01/read-wrong-crc
+run 20261225-01/ulc-auth-unsupported
+run 20261225-01/unsupported-opcode
+expect 20261225-01/full-dump.bin

@@ -10,12 +10,12 @@ Add the Java artifact and the native classifier for the deployment target:
 <dependency>
   <groupId>com.cindersocket</groupId>
   <artifactId>dfc-core</artifactId>
-  <version>2.2.1</version>
+  <version>2.3.0</version>
 </dependency>
 <dependency>
   <groupId>com.cindersocket</groupId>
   <artifactId>dfc-core</artifactId>
-  <version>2.2.1</version>
+  <version>2.3.0</version>
   <classifier>linux-x86_64</classifier>
 </dependency>
 ```
@@ -29,6 +29,7 @@ library from that classifier jar when it is not installed system-wide.
 | Type | Purpose |
 |---|---|
 | `DfcCredentialCodec`, `DfcCredential` | Read, validate, and write credential files |
+| `DfcCredentialModel` and the types it holds | Read, change, or build what a credential describes |
 | `DfcCapabilities`, `DfcCardRuntimePolicy` | Inspect native features and persistent card behavior |
 | `DfcVirtualPicc`, `DfcReader`, `DfcCommand` | Emulate or drive a card while retaining raw responses |
 | `DfcResponses` | Decode version, directory, file-settings, and key responses into typed records |
@@ -49,6 +50,26 @@ history and duplicate detection remain application policy.
 `DfcCredential` exposes v7 application-delete policy, additional file access
 rights, and persistent card-runtime policy as typed values. These values survive
 text and binary credential round trips.
+
+## Read, change, and build
+
+`DfcCredential.model()` copies everything that a credential describes into immutable
+values, and `DfcCredential.fromModel` makes a credential of such a model:
+
+```java
+DfcCredentialModel model = credential.model();
+DfcCard card = model.card().toBuilder().uid(newUid).build();
+try (DfcCredential changed = DfcCredential.fromModel(model.withCard(card))) {
+  Files.write(path, changed.encode());
+}
+```
+
+A value that does not fit its field raises `IllegalArgumentException`; a model that breaks
+a rule of the format raises `DfcException`. Nothing is shortened. Optional fields that have
+no property stay with a model that was read. A model holds key material that Java cannot
+clear, unlike `DfcCredential`, so keep it only as long as needed. A credential always names
+its accepted authentication commands, so a model that leaves them out reads back with the
+usual ones for its key type and generation.
 
 ## Load and transceive
 
@@ -84,6 +105,15 @@ the JNI call. Public `DfcVirtualPicc.advanceTime` reports that range as an
 
 `DfcReader` is blocking and serializes its methods. Hardware transports should
 throw `IOException` when their link fails; the reader then clears its session.
+A transport must not call back into the reader that is calling it; such a call
+throws `IllegalStateException`.
+
+A `DfcCommand` holds one native frame, so its range writes end at 248 bytes.
+`DfcReader.writeData`, `writeRecord`, and `updateRecord` split a longer payload
+into as many commands as it needs. `changeKey`, `changeKeyEv2`, and
+`createDelegatedApplication` build their protected data inside the native core.
+`setCard` takes a `DfcReaderCard` for a card that differs from the EV2 and EV3
+rules, such as an EV1 that stays logged in after deleting an application.
 `DfcCommand.selectApplication` accepts the same human-readable AID byte order
 used by credential text and converts it to wire order.
 
@@ -114,18 +144,19 @@ mkdir -p build-jni/java
 javac --release 17 -d build-jni/java \
   bindings/java/src/main/java/com/cindersocket/dfc/*.java \
   tests/java/DfcTestSupport.java \
-  tests/java/DfcJniSmokeTest.java tests/java/DfcJniReplayRandomTest.java \
+  tests/java/DfcJniSmokeTest.java tests/java/DfcReaderSessionCases.java \
+  tests/java/DfcJniReplayRandomTest.java \
   tests/java/DfcSecretLifetimeTest.java \
   tests/java/DfcAdvancedApiTest.java \
   examples/java/DfcTransceiveExample.java
 java -cp build-jni/java com.cindersocket.dfc.DfcSecretLifetimeTest
 java -Djava.library.path=build-jni -cp build-jni/java DfcJniSmokeTest \
-  examples/credentials/v7-minimal.dfc examples/credentials/v7-maximal.dfc
+  examples/credentials/v8-minimal.dfc examples/credentials/v8-maximal.dfc
 java -Djava.library.path=build-jni -cp build-jni/java DfcJniReplayRandomTest \
-  examples/credentials/v7-minimal.dfc
+  examples/credentials/v8-minimal.dfc
 java -Djava.library.path=build-jni -cp build-jni/java DfcAdvancedApiTest
 java -Djava.library.path=build-jni -cp build-jni/java DfcTransceiveExample \
-  examples/credentials/v7-minimal.dfc
+  examples/credentials/v8-minimal.dfc
 javadoc -quiet -public -Xdoclint:all -Werror \
   -d build-jni/javadoc \
   bindings/java/src/main/java/com/cindersocket/dfc/*.java
@@ -140,6 +171,14 @@ layout compiled into JNI before constructing a handle. Java and Android
 initialization fails clearly if any shared field or binding-visible numeric
 constant differs.
 
+
+## MIFARE cards
+
+`DfcMifareReader` talks to a Classic, Mini, Ultralight, Plus or Ultimate Magic
+Card through a transport of yours, and `DfcMifareCard` is one in process. The
+MIFARE cards are off by default, so the published artifacts carry none. Configure
+the native build with `-DDFC_FEATURE_DEFINITIONS="$(bash scripts/mifare-definitions.sh)"`
+to have them; `DfcMifare.cardTypes()` says what a library carries.
 
 ## Conformance vectors
 

@@ -249,11 +249,11 @@ class ReleaseProcessTests(unittest.TestCase):
         fixture_dir = ROOT / "bindings/rust/dfc-core/tests/fixtures"
         fixtures = {
             "authentication-boundaries.txt": ROOT / "tests/authentication-boundaries.txt",
-            "v7-minimal.dfcb": ROOT / "examples/credentials/v7-minimal.dfcb",
-            "v7-minimal.dfc": ROOT / "examples/credentials/v7-minimal.dfc",
-            "v7-maximal.dfcb": ROOT / "examples/credentials/v7-maximal.dfcb",
-            "v7-maximal.dfc": ROOT / "examples/credentials/v7-maximal.dfc",
-            "v7-auth-commands.dfcb": ROOT / "examples/credentials/v7-auth-commands.dfcb",
+            "v8-minimal.dfcb": ROOT / "examples/credentials/v8-minimal.dfcb",
+            "v8-minimal.dfc": ROOT / "examples/credentials/v8-minimal.dfc",
+            "v8-maximal.dfcb": ROOT / "examples/credentials/v8-maximal.dfcb",
+            "v8-maximal.dfc": ROOT / "examples/credentials/v8-maximal.dfc",
+            "v8-auth-commands.dfcb": ROOT / "examples/credentials/v8-auth-commands.dfcb",
             "command-constructor-vectors.txt": ROOT / "tests/command-constructor-vectors.txt",
             "command-constructor-boundaries.txt": ROOT / "tests/command-constructor-boundaries.txt",
             "iso7816-helper-vectors.txt": ROOT / "tests/iso7816-helper-vectors.txt",
@@ -270,10 +270,11 @@ class ReleaseProcessTests(unittest.TestCase):
         self.assertNotIn("../../../../tests/", sources)
 
         manifest = (ROOT / "bindings/rust/dfc-core/Cargo.toml").read_text(encoding="utf-8")
-        # Both tests read files outside the package (the generated bindings, the committed
-        # replay plans), so neither may ship in the published crate.
+        # These tests read files outside the package (the generated bindings, the committed
+        # replay plans, the example credentials), so none may ship in the published crate.
         self.assertIn(
-            'exclude = ["tests/generated_bindings.rs", "tests/replay_plans.rs"]', manifest
+            'exclude = ["tests/generated_bindings.rs", "tests/replay_plans.rs", "tests/mifare.rs"]',
+            manifest,
         )
 
     def test_rust_sys_package_contains_native_dependency_revision(self) -> None:

@@ -13,11 +13,11 @@ If the card turns out to be faulty, the whole batch is thrown away: delete the
 files listed below, and anything in the emulator that was changed *only* because
 of them (listed under "What it changed") is put back or re-measured.
 
-The append-only gate (`scripts/check-physical-vectors-append-only.py`) lets a
-provisional capture be **deleted**. It still rejects editing or renaming one, and a
-genuine capture cannot be turned provisional afterwards (adding the header is an
-edit). `tests/check_desfire_vectors.py` requires a provisional vector to be
-`origin: physical-card` and to name its batch.
+Physical captures are treated as append-only by default, with accuracy as the
+higher rule: provisional batches can be retired cleanly if a card proves faulty,
+and inaccurate setup lines or stale comments should be corrected in review rather
+than left misleading. `tests/check_desfire_vectors.py` requires a provisional
+vector to be `origin: physical-card` and to name its batch.
 
 To list a batch:
 
@@ -86,3 +86,18 @@ grep -l 'capture-batch: iso-write-2026-11-01' tests/vectors/desfire/v*/*/*.vec
     set-level rule as the native handlers.
   - `tests/test_dfc_der.c`, `tests/test_dfc_text.c`, `tests/test_dfc_model.c`: the byte they use
     as "invalid" is now `0x04`, and the model sweep expects modes 0-3 and bit 7 to be valid.
+
+## ev2-4k-20261229-08
+
+[Physical EV2 4K sessions](../tests/vectors/desfire/v7/hardware/ev2-4k-20261229-08/README.md)
+from 04456E02861690 cover allocation, transaction readbacks, chained
+writes and NFC file publication. The batch comprises the evidence
+directory and eight sibling hardware_physical_ev2_4k_04456e_*.vec files.
+Only vectors, evidence, documentation and manifest entries changed.
+
+## ev2-4k-20261229-09
+
+[EV2 4K value, record and exhausted-storage captures](../tests/vectors/desfire/v7/hardware/ev2-4k-20261229-09/README.md)
+continue 04456E02861690 after batch 08. The batch contains the evidence
+directory and 20 sibling hardware_physical_ev2_4k_04456e_more_*.vec files.
+Only vectors, evidence, documentation and manifest entries changed.

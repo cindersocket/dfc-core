@@ -1,0 +1,86 @@
+armsrc/iso14443a.c | 56 +++++++++++++++++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 53 insertions(+), 3 deletions(-)
+
+--- Changes ---
+
+armsrc/iso14443a.c
+  @@ -3344,6 +3344,38 @@ static void PrepareDelayedTransfer(uint16_t delay) {
+  +// Limits for the waits below, which would otherwise last until the watchdog resets the device
+  +// when the FPGA stops clocking the SSC.
+  +#define TX14A_START_TIMEOUT_MS  5000
+  +#define TX14A_BYTE_TIMEOUT_MS   100
+  +#define TX14A_NEAR_SSP_CLKS     4096
+  +#define TX14A_NEAR_SPINS        4000000
+  +
+  +// Waits for a value of the ssp_clk counter. The last stretch only counts loops, to keep
+  +// the start of a frame as exact as it was.
+  +static bool WaitCountSspClk(uint32_t target) {
+  +    uint32_t start = GetTickCount();
+  +    uint32_t now = GetCountSspClk();
+  +    while (now < target && target - now > TX14A_NEAR_SSP_CLKS) {
+  +        if (GetTickCountDelta(start) > TX14A_START_TIMEOUT_MS) {
+  +            return false;
+  +        }
+  +        now = GetCountSspClk();
+  +    }
+  +    uint32_t spins = TX14A_NEAR_SPINS;
+  +    while (GetCountSspClk() < target) {
+  +        if (--spins == 0) {
+  +            return false;
+  +        }
+  +    }
+  +    return true;
+  +}
+  +
+  +static void TransmitFor14443aFailed(const char *where) {
+  +    NextTransferTime = 0;
+  +    Dbprintf("14443A transmit gave up waiting for %s", where);
+  +}
+  +
+   //-------------------------------------------------------------------------------------
+   // Transmit the command (to the tag) that was placed in ToSend[].
+   // Parameter timing:
+  @@ -3373,7 +3405,11 @@ static void TransmitFor14443a(const uint8_t *cmd, uint16_t len, uint32_t *timing
+  -        while (GetCountSspClk() < (*timing & 0xfffffff8)) {};    // Delay transfer (multiple of 8 MF clock ticks)
+  +        // Delay transfer (multiple of 8 MF clock ticks)
+  +        if (WaitCountSspClk(*timing & 0xfffffff8) == false) {
+  +            TransmitFor14443aFailed("the requested time");
+  +            return;
+  +        }
+           LastTimeProxToAirStart = *timing;
+   
+       } else {
+  @@ -3381,7 +3417,10 @@ static void TransmitFor14443a(const uint8_t *cmd, uint16_t len, uint32_t *timing
+  -        while (GetCountSspClk() < ThisTransferTime) {};
+  +        if (WaitCountSspClk(ThisTransferTime) == false) {
+  +            TransmitFor14443aFailed("the guard time");
+  +            return;
+  +        }
+           LastTimeProxToAirStart = ThisTransferTime;
+   
+       }
+  @@ -3398,14 +3437,25 @@ static void TransmitFor14443a(const uint8_t *cmd, uint16_t len, uint32_t *timing
+  -    while (!FPGA_SSC_TX_Ready()) {}
+  +    uint32_t last_ready = GetTickCount();
+  +    while (!FPGA_SSC_TX_Ready()) {
+  +        if (GetTickCountDelta(last_ready) > TX14A_BYTE_TIMEOUT_MS) {
+  +            TransmitFor14443aFailed("the FPGA");
+  +            return;
+  +        }
+  +    }
+       FPGA_SSC_TX_Value(SEC_Y);
+   
+       uint16_t c = 0;
+  +    last_ready = GetTickCount();
+       while (c < len) {
+           if (FPGA_SSC_TX_Ready()) {
+               FPGA_SSC_TX_Value(cmd[c]);
+               c++;
+  +            last_ready = GetTickCount();
+  +        } else if (GetTickCountDelta(last_ready) > TX14A_BYTE_TIMEOUT_MS) {
+  +            TransmitFor14443aFailed("the FPGA to take a byte");
+  +            return;
+           }
+       }
+   
+  +53 -3

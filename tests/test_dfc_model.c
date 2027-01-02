@@ -4,6 +4,7 @@
 
 #include "dfc_credential.h"
 #include "dfc_der.h"
+#include "dfc_model.h"
 #include "dfc_port_host.h"
 #include "dfc_secure_messaging.h"
 #include "dfc_text.h"
@@ -11,8 +12,7 @@
 #include <string.h>
 
 _Static_assert(sizeof(((DfcApplication*)0)->iso_aid_len) == 1, "DF name length is one octet");
-_Static_assert(sizeof(((DfcApplication*)0)->key_offset) <= 2, "key offset uses bounded storage");
-_Static_assert(sizeof(((DfcApplication*)0)->key_pool_len) <= 2, "key slice uses bounded storage");
+_Static_assert(sizeof(((DfcApplication*)0)->key_refs[0]) <= 2, "key ref uses bounded storage");
 _Static_assert(sizeof(((DfcApplication*)0)->num_keys) == 1, "key count is one octet");
 _Static_assert(sizeof(((DfcApplication*)0)->key_len) == 1, "key length is one octet");
 #if DFC_ENABLE_KEY_SETS
@@ -24,8 +24,7 @@ _Static_assert(sizeof(((DfcFile*)0)->data_offset) == 2, "file offset follows tar
 _Static_assert(sizeof(((DfcFile*)0)->data_len) == 2, "file length follows target pool width");
 #endif
 _Static_assert(sizeof(((DfcCredential*)0)->uid_len) == 1, "UID length is one octet");
-_Static_assert(sizeof(((DfcCredential*)0)->picc_key_offset) <= 2, "PICC key offset is bounded");
-_Static_assert(sizeof(((DfcCredential*)0)->picc_key_pool_len) <= 2, "PICC key slice is bounded");
+_Static_assert(sizeof(((DfcCredential*)0)->picc_key_refs[0]) <= 2, "PICC key ref is bounded");
 _Static_assert(sizeof(((DfcCredential*)0)->picc_num_keys) == 1, "PICC key count is one octet");
 _Static_assert(sizeof(((DfcCredential*)0)->picc_key_len) == 1, "PICC key length is one octet");
 _Static_assert(sizeof(((DfcCredential*)0)->picc_ats_len) == 1, "ATS length is one octet");
@@ -36,9 +35,8 @@ _Static_assert(sizeof(((DfcCredential*)0)->num_files) == 1, "target file count i
 #if DFC_FILE_POOL_SIZE <= UINT16_MAX
 _Static_assert(sizeof(((DfcCredential*)0)->file_pool_used) == 2, "file pool usage is bounded");
 #endif
-#if DFC_KEY_POOL_SIZE <= UINT16_MAX
-_Static_assert(sizeof(((DfcCredential*)0)->key_pool_used) == 2, "key pool usage is bounded");
-#endif
+_Static_assert(sizeof(((DfcCredential*)0)->key_pool_16_count) <= 2, "key pool count is bounded");
+_Static_assert(sizeof(((DfcCredential*)0)->key_pool_24_count) <= 2, "key pool count is bounded");
 #if DFC_ENABLE_KEY_SETS
 _Static_assert(
     sizeof(((DfcCredential*)0)->key_set_metadata_pool_used) == 2,
@@ -96,9 +94,9 @@ static void build_model(
     size_t picc_key_length = dfc_credential_key_length(credential->picc_key_settings_2);
     munit_assert_true(dfc_credential_keys_resize(credential, NULL, 2, picc_key_length));
     for(size_t slot = 0; slot < 2; slot++) {
-        uint8_t* key = dfc_credential_key(credential, NULL, slot);
-        munit_assert_not_null(key);
-        memset(key, (int)(0x20 + slot), dfc_credential_stored_key_length(picc_key_length));
+        uint8_t key[DFC_MAX_KEY_LEN];
+        memset(key, (int)(0x20 + slot), sizeof(key));
+        munit_assert_true(dfc_credential_set_key(credential, NULL, slot, key, picc_key_length));
     }
 
     const uint8_t aid[3] = {0x01, 0x00, 0x00};
@@ -108,9 +106,9 @@ static void build_model(
     app->has_iso_file_id = true;
     app->iso_file_id = 0x1001;
     for(size_t slot = 0; slot < app->num_keys; slot++) {
-        uint8_t* key = dfc_credential_key(credential, app, slot);
-        munit_assert_not_null(key);
-        memset(key, (int)(0x40 + slot), dfc_credential_stored_key_length(app->key_len));
+        uint8_t key[DFC_MAX_KEY_LEN];
+        memset(key, (int)(0x40 + slot), sizeof(key));
+        munit_assert_true(dfc_credential_set_key(credential, app, slot, key, app->key_len));
     }
 
     DfcFile* file = dfc_credential_create_file(credential, 0, 1);
@@ -206,9 +204,9 @@ static MunitResult test_copy_preserves_complete_value(const MunitParameter param
         0x5A,
         sizeof(source.file_pool) - source.file_pool_used);
     memset(
-        source.key_pool + source.key_pool_used,
+        source.key_pool + ((size_t)source.key_pool_16_count * 16u),
         0xA5,
-        sizeof(source.key_pool) - source.key_pool_used);
+        sizeof(source.key_pool) - dfc_credential_key_pool_used(&source));
 #if DFC_ENABLE_KEY_SETS
     memset(
         source.key_set_metadata_pool + source.key_set_metadata_pool_used,
@@ -257,9 +255,11 @@ static MunitResult test_serialized_domain_sweeps(const MunitParameter params[], 
         dfc_credential_copy_model(&candidate, &source);
         candidate.files[0].comm_settings = (uint8_t)value;
         // A genuine EV3 stores every mode value 0-3 and the additional-access-rights flag
-        // (bit 7); the SDM flag (bit 6) is valid only together with SDM state, which this
-        // plain file does not have (hardware_physical_ev3_2k_create_comm_bytes.vec).
-        bool valid = (value & ~(DFC_COMM_MODE_MASK | DFC_FILE_OPTION_ADDITIONAL_RIGHTS)) == 0;
+        // (bit 7). It also stores the SDM flag (bit 6) at creation, before the file has any
+        // SDM state (hardware_physical_ev3_2k_create_comm_bytes.vec).
+        const unsigned sdm = DFC_ENABLE_SDM ? DFC_SDM_ENABLED_MASK : 0;
+        bool valid = (value & ~(DFC_COMM_MODE_MASK | DFC_FILE_OPTION_ADDITIONAL_RIGHTS | sdm)) ==
+                     0;
         munit_assert_int(
             dfc_credential_validate_model(&candidate), ==, valid ? DfcModelOk : DfcModelMalformed);
     }
@@ -400,9 +400,10 @@ static MunitResult test_mixed_key_set_matrix(const MunitParameter params[], void
             munit_assert_true(dfc_credential_key_set_set_initialized(&credential, app, set, true));
             size_t width = dfc_key_set_type_length(set_types[variant][set]);
             for(size_t slot = 0; slot < app->num_keys; slot++) {
-                uint8_t* key = dfc_credential_key_in_set(&credential, app, set, slot);
-                munit_assert_not_null(key);
+                uint8_t key[DFC_MAX_KEY_LEN];
                 memset(key, (int)(0x50 + set * 4 + slot), width);
+                munit_assert_true(
+                    dfc_credential_set_key_in_set(&credential, app, set, slot, key, width));
             }
         }
         assert_round_trips(&credential);
@@ -427,11 +428,10 @@ static MunitResult
     munit_assert_true(dfc_credential_key_set_set_initialized(&credential, app, 1, true));
     *dfc_credential_key_version_in_set(&credential, app, 0, 0) = 0x31;
     *dfc_credential_key_version_in_set(&credential, app, 1, 0) = 0x42;
-    uint8_t* target = dfc_credential_key_in_set(&credential, app, 1, 0);
-    munit_assert_not_null(target);
-    memset(target, 0xA5, DFC_KEY_SET_MAXIMUM_24_BYTE);
     uint8_t expected_target[DFC_KEY_SET_MAXIMUM_24_BYTE];
-    memcpy(expected_target, target, sizeof(expected_target));
+    memset(expected_target, 0xA5, sizeof(expected_target));
+    munit_assert_true(dfc_credential_set_key_in_set(
+        &credential, app, 1, 0, expected_target, sizeof(expected_target)));
 
     munit_assert_true(dfc_credential_roll_key_set(&credential, app, 1));
     munit_assert_size(app->key_len, ==, DFC_KEY_SET_MAXIMUM_24_BYTE);
@@ -444,7 +444,7 @@ static MunitResult
     munit_assert_uint8(*dfc_credential_key_version_in_set(&credential, app, 0, 0), ==, 0x42);
     munit_assert_memory_equal(
         DFC_KEY_SET_MAXIMUM_24_BYTE,
-        dfc_credential_key_in_set(&credential, app, 0, 0),
+        dfc_credential_key_in_set_const(&credential, app, 0, 0),
         expected_target);
     munit_assert_int(dfc_credential_validate_model(&credential), ==, DfcModelOk);
     return MUNIT_OK;
@@ -530,11 +530,11 @@ static MunitResult test_invalid_mutations(const MunitParameter params[], void* d
 
     DfcCredential bad;
     dfc_credential_copy_model(&bad, &source);
-    bad.picc_key_pool_len--;
+    bad.picc_key_refs[0] = (DfcKeyRef)(bad.key_pool_16_count + 1u);
     assert_model_rejected(&bad);
 
     dfc_credential_copy_model(&bad, &source);
-    bad.apps[0].key_offset = bad.picc_key_offset;
+    bad.apps[0].key_refs[0] = (DfcKeyRef)(bad.key_pool_16_count + 1u);
     assert_model_rejected(&bad);
 
     dfc_credential_copy_model(&bad, &source);
@@ -542,7 +542,14 @@ static MunitResult test_invalid_mutations(const MunitParameter params[], void* d
     assert_model_rejected(&bad);
 
     dfc_credential_copy_model(&bad, &source);
-    bad.key_pool_used = DFC_KEY_POOL_SIZE + 1u;
+    bad.key_pool_16_count = (uint16_t)(DFC_KEY_POOL_SIZE / 16u);
+    bad.key_pool_24_count = 1u;
+    assert_model_rejected(&bad);
+
+    // Orphaned non-zero pool entry with zero live references must be rejected
+    // whether or not key sets are compiled in.
+    dfc_credential_copy_model(&bad, &source);
+    bad.key_pool_24_count = 1u;
     assert_model_rejected(&bad);
 
 #if DFC_ENABLE_KEY_SETS
@@ -669,33 +676,28 @@ static MunitResult
     credential.file_pool[1] = 0xA5;
     munit_assert_ptr_equal(dfc_file_data(&credential, file), credential.file_pool + 1);
 
-    memset(credential.key_pool, 0xCC, 24);
-    memset(credential.key_pool + 8, 0x5A, 8);
-    credential.key_pool_used = 24;
-    credential.picc_key_offset = 8;
-    credential.picc_key_pool_len = 8;
+    uint8_t app_key[16];
+    memset(app_key, 0xCC, sizeof(app_key));
+    munit_assert_true(dfc_credential_keys_resize(&credential, &credential.apps[0], 1, 16));
+    munit_assert_true(dfc_credential_set_key(&credential, &credential.apps[0], 0, app_key, 16));
+    uint8_t expected_picc_key[16];
+    memset(expected_picc_key, 0x5A, sizeof(expected_picc_key));
+    munit_assert_true(dfc_credential_set_key(&credential, NULL, 0, expected_picc_key, 8));
 #if DFC_ENABLE_KEY_SETS
     credential.key_set_metadata_pool_used = 4;
     memset(credential.key_set_metadata_pool, 0xA5, 4);
 #endif
     dfc_credential_format_picc(&credential);
-    munit_assert_size(credential.picc_key_offset, ==, 0);
-    munit_assert_size(credential.picc_key_pool_len, ==, 8);
-    munit_assert_size(credential.key_pool_used, ==, 8);
-    const uint8_t expected_picc_key[8] = {0x5A, 0x5A, 0x5A, 0x5A, 0x5A, 0x5A, 0x5A, 0x5A};
-    munit_assert_memory_equal(8, credential.key_pool, expected_picc_key);
+    munit_assert_size(dfc_credential_key_pool_used(&credential), ==, 16);
+    munit_assert_memory_equal(
+        8, dfc_credential_key_const(&credential, NULL, 0), expected_picc_key);
     munit_assert_uint8(credential.num_apps, ==, 0);
     munit_assert_uint8(credential.num_files, ==, 0);
     munit_assert_size(credential.file_pool_used, ==, 0);
 
-    credential.key_pool_used = 8;
-    credential.picc_key_offset = DFC_KEY_POOL_NONE;
-    credential.picc_key_pool_len = 8;
-    memset(credential.key_pool, 0xA5, 8);
+    munit_assert_true(dfc_credential_keys_resize(&credential, NULL, 0, 0));
     dfc_credential_format_picc(&credential);
-    munit_assert_size(credential.picc_key_offset, ==, DFC_KEY_POOL_NONE);
-    munit_assert_size(credential.picc_key_pool_len, ==, 0);
-    munit_assert_size(credential.key_pool_used, ==, 0);
+    munit_assert_size(dfc_credential_key_pool_used(&credential), ==, 0);
     return MUNIT_OK;
 }
 
@@ -729,7 +731,33 @@ static MunitResult test_sdm_flags_are_independent(const MunitParameter params[],
 }
 #endif
 
+// A binary that is handed a model checks the layout before it looks at the model.
+static MunitResult test_accepting_a_handed_model(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcCredential model;
+    build_model(&model, DFC_DESFIRE_UID_LEN, DFC_KEY_TYPE_3K3DES, DFC_KEY_TYPE_AES);
+    munit_assert_int(dfc_model_accept(&model, DFC_MODEL_LAYOUT), ==, DfcModelOk);
+    munit_assert_int(dfc_model_accept(&model, DFC_MODEL_LAYOUT + 1u), ==, DfcModelUnsupported);
+    munit_assert_int(dfc_model_accept(NULL, DFC_MODEL_LAYOUT + 1u), ==, DfcModelUnsupported);
+    munit_assert_int(dfc_model_accept(NULL, DFC_MODEL_LAYOUT), ==, DfcModelMalformed);
+    model.num_apps = DFC_MAX_APPS + 1u;
+    munit_assert_int(dfc_model_accept(&model, DFC_MODEL_LAYOUT), ==, DfcModelMalformed);
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    build_model(&model, DFC_DESFIRE_UID_LEN, DFC_KEY_TYPE_3K3DES, DFC_KEY_TYPE_AES);
+    model.picc_delegated_slot_count = DFC_DELEGATED_EMPTY_SLOTS + 1;
+    munit_assert_int(dfc_model_accept(&model, DFC_MODEL_LAYOUT), ==, DfcModelMalformed);
+#endif
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/accepting-a-handed-model",
+     test_accepting_a_handed_model,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/secure-messaging-wiped-before-free",
      test_secure_messaging_wiped_before_free,
      NULL,

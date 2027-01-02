@@ -1,0 +1,32 @@
+# Every key is zero unless changed in the file.
+# Sessions of a longer recording that reach code the other recordings do not. The octets
+# are the card's own.
+name: physical EV2 4K, creating a file with a wrong length in an EV2 session
+case-id: hardware-physical-ev2-4k-create-file-wrong-length
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29
+requires: ev2-secure-messaging,auth-aes,backup-files,record-files
+uid: 04425D2A861690
+picc-generation: EV2
+picc-storage: 4096
+picc-hardware-version: 04010112001805
+picc-software-version: 04010102011805
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+inject-random E0CC16E47E590661
+exchange native-apdu 900A0000010000 => 2752C04505E4669A91AF
+exchange native-apdu 90AF0000103B967D9CCC8442932BB2827FF77CE23B00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA000005F1C0010F8300 => 9100
+exchange native-apdu 905A000003F1C00100 => 9100
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+inject-random 1EF22AEDDFDF4AFC67CD542F233FF5C5
+inject-random B44CEAE6
+exchange native-apdu 9071000002000000 => B0F77E5AEABD8EEF633F591AF209814B91AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F4734469BA376060295E6EE3CDE3C5AFEB227B700 => 4A53E694404131F43EED88DBD7CDD2393CF7B6391F52D4373A0A042470EBBAAA9100
+exchange native-apdu 90CD00000F0100EEEE20000048932644407BD58400 => 39E52447C34E132B9100
+exchange native-apdu 905F00001901DF9C0F6E654ED74F5BAABEE9D359D39AB33EDDB39F3799B700 => 919E

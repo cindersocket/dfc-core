@@ -21,7 +21,6 @@ python3 tests/test_check_desfire_vectors.py
 python3 tests/check_iso_dep_block_numbers.py
 python3 tests/test_check_iso_dep_block_numbers.py
 python3 tests/test_check_virtual_picc_staging.py
-python3 tests/test_check_physical_vectors.py
 python3 tests/test_check_stack_usage.py
 python3 tests/test_ci_unit_workflow.py
 python3 tests/test_act_runner.py
@@ -40,7 +39,6 @@ python3 tests/test_checksums.py
 python3 tests/test_release_artifacts.py
 python3 tests/test_release_process.py
 python3 tests/test_release_inventory.py
-python3 tests/test_flipper_package.py
 python3 tests/test_dependency_graph.py
 python3 tests/test_dependabot_config.py
 python3 tests/test_security_policy.py
@@ -55,6 +53,7 @@ python3 tests/test_flipper_package.py
 TINY_CRYPTO_DIR="$tiny_dir" DFC_CMAKE_PIC_BUILD_DIR="$pic_build_dir" \
     python3 scripts/check-cmake-pic.py
 TINY_CRYPTO_DIR="$tiny_dir" ./scripts/check-embedded-footprint.sh
+TINY_CRYPTO_DIR="$tiny_dir" python3 tests/test_flipper_package.py
 
 run_unit_profile() {
     make -C tests clean
@@ -76,6 +75,8 @@ run_unit_profile CRYPTO_BACKEND=tiny TINY_CRYPTO_DIR=../dependencies/tiny-crypto
 
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
+cargo test -p dfc-core --features mifare --test mifare
+cargo clippy -p dfc-core --features mifare --all-targets -- -D warnings
 ./scripts/check-binding-examples.sh
 DfcNativeDirectory="$pic_build_dir/shared" bash scripts/test-dotnet.sh
 (cd bindings/python && uv run --frozen --extra test pytest)

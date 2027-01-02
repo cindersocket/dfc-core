@@ -1,0 +1,38 @@
+name: EV3 8K Proxmark3 hardware 040102 empty format unauthenticated and authenticated with free memory after RF reset
+case-id: hardware-physical-ev3-8k-pm3-hw02-reuse-before-format
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: auth-iso
+uid: 047F4C9A9A1190
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010233001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 26B6C15D93F084FF
+exchange native-apdu 901A0000010000 => EB1AFD85EDA037C091AF
+exchange native-apdu 90AF0000100B6A35EC8354B60D252D07704363711C00 => 7B29E907928812E79100
+exchange native-apdu 9051000000 => EC61C3F09560053D627965B84FE983399100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 0020009100
+exchange native-apdu 90FC000000 => 91AE
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 1EB50AB49DF458EC
+exchange native-apdu 901A0000010000 => E7C9077482E8952691AF
+exchange native-apdu 90AF0000105CB97BC635668D9CE4E311B6857E383600 => 03838DE867665C8A9100
+exchange native-apdu 90FC000000 => 862742AD0CD966249100
+field-off
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 6759201EEDF94CCA
+exchange native-apdu 901A0000010000 => 61608B94C7E75E5291AF
+exchange native-apdu 90AF000010249B1B83C33CEA498DF0C0253D10152400 => FAAB4D086C54C4039100
+exchange native-apdu 9051000000 => 9F58F131BA871AAB949F8DF9CFF74C8B9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906E000000 => 0020009100

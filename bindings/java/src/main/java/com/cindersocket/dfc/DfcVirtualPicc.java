@@ -82,9 +82,13 @@ public final class DfcVirtualPicc implements DfcTransport, AutoCloseable {
     int sak = data.get() & 0xff;
     byte[] ats = new byte[data.get() & 0xff];
     data.get(ats);
+    byte[] protocol = new byte[data.get() & 0xff];
+    data.get(protocol);
+    byte[] rfDetail = new byte[data.get() & 0xff];
+    data.get(rfDetail);
     if (data.hasRemaining())
       throw new DfcException("native PICC returned trailing activation data", -1, 0, -1);
-    return new DfcActivation(uid, atqa, sak, ats);
+    return new DfcActivation(uid, atqa, sak, ats, protocol, rfDetail);
   }
   /**
    * Appends bytes to this replay card's random queue without exposing future events early.
@@ -165,11 +169,12 @@ public final class DfcVirtualPicc implements DfcTransport, AutoCloseable {
     boolean ev2Active = data.get(DfcJniLayout.DFC_JNI_SNAPSHOT_EV2_ACTIVE_OFFSET) != 0;
     boolean virtualCardSelected = data.get(DfcJniLayout.DFC_JNI_SNAPSHOT_VIRTUAL_CARD_OFFSET) != 0;
     boolean proximityVerified = data.get(DfcJniLayout.DFC_JNI_SNAPSHOT_PROXIMITY_OFFSET) != 0;
+    int ev2KeyNumber = data.get(DfcJniLayout.DFC_JNI_SNAPSHOT_EV2_KEY_OFFSET) & 0xff;
     boolean applicationSelected = selected == DfcPiccSnapshot.Selection.APPLICATION;
     return new DfcPiccSnapshot(selected, applicationSelected ? applicationIndex : null,
         applicationSelected ? aid : new byte[0], dirty, authenticationMode,
         authenticationMode == null ? null : authenticationKeyNumber, ev2Active ? ev2Counter : null,
-        virtualCardSelected, proximityVerified);
+        virtualCardSelected, proximityVerified, ev2Active ? ev2KeyNumber : null);
   }
   /**
    * Copies secret session state for diagnostics. Close the result promptly.

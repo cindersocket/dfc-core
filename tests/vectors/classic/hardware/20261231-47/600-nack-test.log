@@ -1,0 +1,15 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231235206.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf nack; trace save -f /tmp/dfc-mini-20261231-47/600-nack-test
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf nack
+[=] Checking for NACK bug
+[=] ........
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/600-nack-test
+[+] Saved 4334 bytes to binary file `/tmp/dfc-mini-20261231-47/600-nack-test.trace`

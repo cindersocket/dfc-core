@@ -1,0 +1,8 @@
+hf 14a raw -ak -b 7 40; hf 14a raw -k 43; hf 14a raw -kc A008; hf 14a raw -c 0011223344556677
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-eight-good-crc-write
+hf mf cgetblk --blk 8
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-eight-good-crc-read
+hf mf csetblk --blk 8 -d 00000000000000000000000000000000
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-eight-good-crc-repair
+hf mf cgetblk --blk 8
+trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-eight-good-crc-read-repaired

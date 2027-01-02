@@ -26,11 +26,38 @@ class NativeCoverageTests(unittest.TestCase):
             ROOT,
         )
 
-        self.assertEqual(set(minimums), set(COVERAGE.MINIMUM_PERCENT))
+        self.assertEqual(set(minimums), set(COVERAGE.MINIMUM_PERCENT) | {"mifare"})
         self.assertEqual(
             {row["family"] for row in contract["behaviors"]},
             COVERAGE.REQUIRED_BEHAVIOR_FAMILIES,
         )
+
+    def test_required_physical_corpus_tracks_new_vectors(self) -> None:
+        vectors = {
+            "v6/hardware/legacy.vec": {"origin": "physical-card", "replayable": True},
+            "v7/hardware/required.vec": {"origin": "physical-card", "replayable": True},
+            "v7/synthetic/modeled.vec": {"origin": "synthetic", "replayable": True},
+        }
+
+        with self.assertRaisesRegex(RuntimeError, "required physical vectors.*required.vec"):
+            COVERAGE.validate_required_physical_vectors(vectors, set())
+
+        COVERAGE.validate_required_physical_vectors(vectors, {"v7/hardware/required.vec"})
+        contracted: set[str] = set()
+        COVERAGE.validate_required_physical_vectors(
+            vectors, contracted, include_required_corpus=True
+        )
+        self.assertEqual(contracted, {"v7/hardware/required.vec"})
+
+    def test_unknown_physical_corpus_selector_is_rejected(self) -> None:
+        contract = COVERAGE.load_contract()
+        contract["required_physical_corpus"] = "some-vectors"
+        with self.assertRaisesRegex(RuntimeError, "unknown required physical corpus"):
+            COVERAGE.validate_behavior_matrix(
+                contract,
+                ROOT / "tests" / "vectors" / "desfire" / "manifest.json",
+                ROOT,
+            )
 
     def test_coverage_history_cannot_lower_a_floor(self) -> None:
         contract = {
@@ -109,7 +136,7 @@ class NativeCoverageTests(unittest.TestCase):
         self.assertEqual(ratcheted["all"]["functions"], 97.0)
         self.assertEqual(ratcheted["physical"]["branches"], 55.0)
 
-    def test_vector_modes_are_disjoint_and_replayable(self) -> None:
+    def test_vector_modes_are_disjoint(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             manifest = root / "manifest.json"
@@ -145,9 +172,9 @@ class NativeCoverageTests(unittest.TestCase):
             synthetic = COVERAGE.vector_paths(manifest, "synthetic")
             all_vectors = COVERAGE.vector_paths(manifest, None)
 
-            self.assertEqual(physical, [root / "physical.vec"])
+            self.assertEqual(physical, [root / "physical.vec", root / "transcript.vec"])
             self.assertEqual(synthetic, [root / "synthetic.vec"])
-            self.assertEqual(all_vectors, physical + synthetic)
+            self.assertCountEqual(all_vectors, physical + synthetic)
 
     def test_capture_queue_counts_only_tested_regions_missing_on_hardware(self) -> None:
         all_payload = {
@@ -279,6 +306,19 @@ class NativeCoverageTests(unittest.TestCase):
 
         metrics["physical"]["branches"]["percent"] -= 0.01
         with self.assertRaisesRegex(RuntimeError, "physical branches"):
+            COVERAGE.enforce_minimums(metrics)
+
+    def test_coverage_minimums_use_reported_precision(self) -> None:
+        metrics = {
+            mode: {category: {"percent": minimum} for category, minimum in categories.items()}
+            for mode, categories in COVERAGE.MINIMUM_PERCENT.items()
+        }
+        metrics["all"]["lines"]["percent"] = 89.999
+
+        COVERAGE.enforce_minimums(metrics)
+
+        metrics["all"]["lines"]["percent"] = 89.994
+        with self.assertRaisesRegex(RuntimeError, "all lines"):
             COVERAGE.enforce_minimums(metrics)
 
     def test_public_script_uses_an_isolated_copy(self) -> None:

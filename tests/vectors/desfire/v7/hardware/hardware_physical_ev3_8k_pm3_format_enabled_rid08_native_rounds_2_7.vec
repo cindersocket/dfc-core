@@ -1,0 +1,48 @@
+# Physical capture replayed with --include-nonreplayable.
+replayable: false
+name: EV3 8K Proxmark3 format enabled rid08 native proximity without virtual selection in rounds 7+1
+case-id: hardware-physical-ev3-8k-pm3-format-enabled-rid08-native-rounds-2-7
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 04BC5E32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-pc-mandatory: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 084EE739 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 4EE739
+scan
+exchange native 6A => 0B
+inject-random 88E46E07BE69D6C6
+exchange native F0 => 9001032000
+exchange native F20700010203040506 => 88E46E07BE69D6
+exchange native F20107 => C6
+exchange native FD23864E0D640997BF => 9017F4352D509CAD57
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 089A9F93 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 9A9F93
+scan
+inject-random 5EFCC987A16A4E2E
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F200000908000102030405060700 => 5EFCC987A16A4E2E9190
+exchange native-apdu 90FD0000087449E7A453C464AC00 => 1D8BED7287A74C679190
+inject-random 4F07302D707B64F2C093D411B01610D4
+inject-random D46C8770
+exchange native-apdu 9071000002000000 => C4E20BEE08D93AA09DEEDD688EF2064291AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F4734467A0E3599A664CFC292B42AF275C0CBD400 => DF532D447D6EA8BC4D0ACD53DC4D82ADAC053F1A85E760FDF8A6BC2A2E3FEACF9100
+exchange native-apdu 905100000801390B46DC60817100 => 9A03A9B5DA17996473B9BB25706484BB76601CCA976647BD9100
+exchange native-apdu 906A0000084FF899AAD5E3C18300 => 1BDB6A866FACF30A9100

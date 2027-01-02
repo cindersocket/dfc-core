@@ -274,6 +274,23 @@ public sealed class PiccBehaviorTests
     }
 
     [Test]
+    public void ActivationAndSnapshot_ReportEveryNativeValue()
+    {
+        using var picc = Fixtures.Picc(Fixtures.Credential());
+        var activation = Fixtures.Ok(picc.Activate());
+        var before = picc.Snapshot();
+        Fixtures.Ok(picc.Exchange([0x5A, .. Fixtures.IsoAid.Reverse()]));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(activation.Protocol, Is.EqualTo(new byte[] { 0x02, 0x02 }));
+            Assert.That(activation.RfDetail, Is.EqualTo(new byte[] { 0x01, 0x51, 0x57 }));
+            Assert.That(before.SelectedApplicationIndex, Is.Null);
+            Assert.That(picc.Snapshot().SelectedApplicationIndex, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
     public void AdvanceTime_RefusesValuesThatDoNotFitTheNativeDelta()
     {
         using var picc = Fixtures.Picc(Fixtures.Credential());
@@ -890,11 +907,11 @@ public sealed class PiccBehaviorTests
         Assert.That(Fixtures.Ok(picc.ExchangeFrame(frame)), Is.EqualTo(frame));
     }
 
-    [TestCase("904200000000", "911C")]
+    [TestCase("9042000000", "911C")]
     [TestCase("906A00000200", "917E")]
     [TestCase("900A0000010100", "9140")]
     [TestCase("90AA0000010000", "91AE")]
-    [TestCase("90AF00000000", "911C")]
+    [TestCase("90AF000000", "911C")]
     public void NativeApdu_RejectsInvalidCommands(string command, string response)
     {
         using var picc = Fixtures.Picc(Fixtures.Credential(DfcGeneration.Ev1));

@@ -7,6 +7,8 @@
 
 #include <string.h>
 
+#if DFC_ENABLE_DESFIRE
+
 #define TRANSACTION_BLOCK_SIZE      16u
 #define TRANSACTION_VERIFIER_COOKIE 0x544D4143u
 
@@ -75,56 +77,6 @@ static bool append_entry(
     memset(input + offset, 0, padded_data_length - entry->data_length);
     *input_length += entry_length;
     return true;
-}
-
-static bool input_has_capacity(
-    size_t input_capacity,
-    size_t input_length,
-    size_t header_length,
-    size_t data_length) {
-    if(input_length > input_capacity) return false;
-    size_t padded_header_length;
-    size_t padded_data_length;
-    if(!padded_length(header_length, &padded_header_length) ||
-       !padded_length(data_length, &padded_data_length) ||
-       padded_header_length > SIZE_MAX - padded_data_length)
-        return false;
-    return padded_header_length + padded_data_length <= input_capacity - input_length;
-}
-
-bool dfc_transaction_mac_input_can_add_data(
-    size_t input_capacity,
-    size_t input_length,
-    size_t data_length) {
-    return input_has_capacity(
-        input_capacity, input_length, TransactionDataHeaderLength, data_length);
-}
-
-bool dfc_transaction_mac_input_can_add_record_update(
-    size_t input_capacity,
-    size_t input_length,
-    size_t data_length) {
-    return input_has_capacity(
-        input_capacity, input_length, TransactionRecordUpdateHeaderLength, data_length);
-}
-
-bool dfc_transaction_mac_input_can_add_value(size_t input_capacity, size_t input_length) {
-    return input_has_capacity(input_capacity, input_length, TransactionValueHeaderLength, 0);
-}
-
-bool dfc_transaction_mac_input_can_add_clear_record(size_t input_capacity, size_t input_length) {
-    return input_has_capacity(input_capacity, input_length, TransactionClearRecordHeaderLength, 0);
-}
-
-bool dfc_transaction_mac_input_can_add_reader_id(
-    size_t input_capacity,
-    size_t input_length,
-    bool authenticated) {
-    return input_has_capacity(
-        input_capacity,
-        input_length,
-        authenticated ? TransactionAuthenticatedReaderIdLength : TransactionReaderIdHeaderLength,
-        0);
 }
 
 static void write_uint24_le(uint8_t output[3], uint32_t value) {
@@ -700,3 +652,5 @@ DfcTransactionMacStatus dfc_transaction_mac_verify(
     dfc_secure_wipe(wire_mac, sizeof(wire_mac));
     return ok ? DfcTransactionMacOk : DfcTransactionMacCryptoFailed;
 }
+
+#endif // DFC_ENABLE_DESFIRE

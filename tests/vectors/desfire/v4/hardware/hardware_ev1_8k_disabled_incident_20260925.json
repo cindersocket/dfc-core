@@ -1,0 +1,26 @@
+{
+  "provenance": {
+    "source": "physical-card-pcsc",
+    "reader": "ACS ACR1552 1S CL Reader PICC",
+    "card": "DESFire EV1 8K",
+    "uid": "04304622216A80",
+    "observedUtc": "2026-09-25",
+    "captureTool": "dfc_card_auth_directory.py and dfc_card_recover.py"
+  },
+  "lastKnownOperations": [
+    "Created 28 applications and 32 ISO files in the fourth application; all 32 file creations returned 9100.",
+    "Selected PICC and completed ISO authentication with the published zero test key.",
+    "Requested authenticated GetApplicationIDs and GetDFNames.",
+    "Selected the fourth application; subsequent ISO authentication failed.",
+    "Cleanup PICC D40 authentication failed."
+  ],
+  "recoveryProbe": [
+    {"command": "905A00000300000000", "response": "91CD"},
+    {"command": "9060000000", "response": "91CD"},
+    {"command": "90AF000000", "response": "91CD"},
+    {"action": "PC/SC reconnect with SCARD_UNPOWER_CARD"},
+    {"command": "905A00000300000000", "response": "91CD"},
+    {"command": "9060000000", "response": "91CD"}
+  ],
+  "meaning": "0xCD is PICC_DISABLED_ERROR in the EV1 status table. The exact command that triggered the disabled state was not captured."
+}

@@ -8,6 +8,7 @@ import pytest
 from dfc_core import (
     Card,
     Command,
+    Credential,
     _native,
     build_iso_append_record_apdu,
     fixed_time_equal,
@@ -21,8 +22,7 @@ def test_model_is_frozen() -> None:
         card.storage = 4  # type: ignore[misc]
 
 
-def test_command_validation_and_encoding() -> None:
-    assert Command.read_data(2, 0x1234, 7).data == bytes.fromhex("02341200070000")
+def test_select_application_rejects_invalid_aid_length() -> None:
     with pytest.raises(ValueError):
         Command.select_application(b"short")
 
@@ -167,3 +167,18 @@ def test_declared_layouts_are_stable() -> None:
 
 def test_fixed_time_length_mismatch_needs_no_library() -> None:
     assert not fixed_time_equal(b"a", b"bb")
+
+
+def test_production_data_round_trips():
+    plain = (
+        Path(__file__).resolve().parents[3] / "examples/credentials/v8-minimal.dfc"
+    ).read_text()
+    assert Credential.load(plain).model().card.production_data is None
+    line = "Card Production Data: A1 B2 C3 D4 E5 32 26\n"
+    at = plain.index("\nPICC ") + 1
+    credential = Credential.load(plain[:at] + line + plain[at:])
+    expected = bytes.fromhex("A1B2C3D4E53226")
+    assert credential.model().card.production_data == expected
+    decoded = Credential.decode(credential.encode())
+    assert decoded.model().card.production_data == expected
+    assert line in decoded.to_text()

@@ -1,0 +1,15 @@
+[=] Session log <home>/.proxmark3/logs/log_20270101000132.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf gen3blk -d 041219C3CC980200648E859441103807; trace save -f /tmp/dfc-mini-20261231-47/D506-gen3-block-after-freeze
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf gen3blk -d 041219C3CC980200648E859441103807
+[#] Card operation not completed
+[!!] Can't change manufacturer block data. error -10
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/D506-gen3-block-after-freeze
+[+] Saved 177 bytes to binary file `/tmp/dfc-mini-20261231-47/D506-gen3-block-after-freeze.trace`

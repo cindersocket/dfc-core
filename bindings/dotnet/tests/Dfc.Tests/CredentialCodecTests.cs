@@ -72,6 +72,37 @@ public sealed class CredentialCodecTests
     }
 
     [Test]
+    public void OptionalFieldsWithoutAProperty_SurviveAnEdit()
+    {
+        const string source =
+            "Filetype: DFC Credential\n"
+            + "Version: 8\n"
+            + "Card Generation: EV1\n"
+            + "Card Storage: 2048\n"
+            + "UID: 04 22 33 44 55 66 77\n"
+            + "UID Provenance: Random\n"
+            + "PICC Key Settings 1: 0F\n"
+            + "PICC Key Settings 2: 01\n"
+            + "PICC Authentication Commands: D40, ISO\n"
+            + "PICC Preferred Authentication Command: D40\n"
+            + "PICC Key Count: 1\n"
+            + "PICC Key 00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+            + "PICC Key 00 Version: 00\n"
+            + "PICC Default Key: 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14 15 16 17 18 19\n"
+            + "PICC File Count: 0\n"
+            + "Application Count: 0\n"
+            + "Extension Data 00: C0 02 AB CD\n";
+        var credential = Fixtures.Ok(DfcCredentialCodec.Parse(source));
+
+        Assert.That(Fixtures.Ok(DfcCredentialCodec.WriteText(credential)), Is.EqualTo(source));
+
+        var edited = credential with { Card = credential.Card with { Storage = 4096 } };
+        Assert.That(
+            Fixtures.Ok(DfcCredentialCodec.WriteText(edited)),
+            Is.EqualTo(source.Replace("Card Storage: 2048", "Card Storage: 4096", StringComparison.Ordinal)));
+    }
+
+    [Test]
     public void DelegatedFormatSetting_RoundTripsThroughNativeLayout()
     {
         var application = Fixtures.Credential().Applications[0] with
@@ -153,15 +184,17 @@ public sealed class CredentialCodecTests
         Assert.That(decoded.Picc.RandomIdLegacy, Is.True);
     }
 
-    [Test]
-    public void LimitedCreditValue_RoundTripsThroughNativeLayout()
+    // A debit records an amount also in a file that allows no limited credit.
+    [TestCase(0)]
+    [TestCase(1)]
+    public void LimitedCreditValue_RoundTripsThroughNativeLayout(byte options)
     {
         var source = Fixtures.Credential();
         var application = source.Applications[0];
         var files = application.Files.ToArray();
         files[3] = files[3] with
         {
-            Contents = new DfcFileContents.Value(0, 1000, 100, 1, 37),
+            Contents = new DfcFileContents.Value(0, 1000, 100, options, 37),
         };
         source = source with { Applications = [application with { Files = files }, .. source.Applications.Skip(1)] };
 
@@ -173,14 +206,14 @@ public sealed class CredentialCodecTests
     }
 
     [Test]
-    public void LimitedCreditValue_IsRejectedWhenSupportIsDisabled()
+    public void LimitedCreditValue_IsRejectedWhenNegative()
     {
         var source = Fixtures.Credential();
         var application = source.Applications[0];
         var files = application.Files.ToArray();
         files[3] = files[3] with
         {
-            Contents = new DfcFileContents.Value(0, 1000, 100, 0, 37),
+            Contents = new DfcFileContents.Value(0, 1000, 100, 1, -1),
         };
         source = source with { Applications = [application with { Files = files }, .. source.Applications.Skip(1)] };
 
@@ -231,5 +264,20 @@ public sealed class CredentialCodecTests
 
         Assert.That(DfcCredentialCodec.Validate(duplicated).IsFailure, Is.True);
         Assert.That(DfcCredentialCodec.Validate(credential).IsSuccess, Is.True);
+    }
+
+    [Test]
+    public void ProductionDataRoundTrips()
+    {
+        var text = System.IO.File.ReadAllText(MifareTests.Example("v8-minimal.dfc"));
+        Assert.That(Fixtures.Ok(DfcCredentialCodec.Parse(text)).Card.ProductionData, Is.Null);
+        const string line = "Card Production Data: A1 B2 C3 D4 E5 32 26\n";
+        var credential = Fixtures.Ok(DfcCredentialCodec.Parse(
+            text.Insert(text.IndexOf("\nPICC ", System.StringComparison.Ordinal) + 1, line)));
+        byte[] expected = [0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0x32, 0x26];
+        Assert.That(credential.Card.ProductionData, Is.EqualTo(expected));
+        var decoded = Fixtures.Ok(DfcCredentialCodec.Decode(Fixtures.Ok(DfcCredentialCodec.Encode(credential))));
+        Assert.That(decoded.Card.ProductionData, Is.EqualTo(expected));
+        Assert.That(Fixtures.Ok(DfcCredentialCodec.WriteText(decoded)), Does.Contain(line));
     }
 }

@@ -238,6 +238,19 @@ internal static unsafe partial class Native
         nuint* length);
 
     [LibraryImport(Library)]
+    internal static partial int dfc_ffi_credential_get_optional_fields(
+        nint credential,
+        byte* output,
+        nuint capacity,
+        nuint* length);
+
+    [LibraryImport(Library)]
+    internal static partial int dfc_ffi_credential_set_optional_fields(
+        nint credential,
+        byte* data,
+        nuint length);
+
+    [LibraryImport(Library)]
     internal static partial int dfc_ffi_credential_get_key(
         nint credential,
         int owner,
@@ -359,6 +372,9 @@ internal static unsafe partial class Native
     internal static partial int dfc_ffi_reader_session_state(nint session, NativeReaderState* output);
 
     [LibraryImport(Library)]
+    internal static partial int dfc_ffi_reader_session_set_card(nint session, uint card);
+
+    [LibraryImport(Library)]
     internal static partial int dfc_ffi_reader_exchange_new(nint* output);
 
     [LibraryImport(Library)]
@@ -410,6 +426,14 @@ internal static unsafe partial class Native
         nuint dataLen,
         byte commMode,
         int headerLen);
+
+    [LibraryImport(Library)]
+    internal static partial int dfc_ffi_reader_iso_exchange_begin(
+        nint exchange,
+        nint session,
+        byte* apdu,
+        nuint apduLen,
+        byte commMode);
 
     [LibraryImport(Library)]
     internal static partial int dfc_ffi_reader_write_data_begin(
@@ -472,6 +496,9 @@ internal static unsafe partial class Native
     internal static partial byte dfc_ffi_reader_result_status(nint exchange);
 
     [LibraryImport(Library)]
+    internal static partial uint dfc_ffi_reader_result_status_word(nint exchange);
+
+    [LibraryImport(Library)]
     internal static partial int dfc_ffi_reader_result_data(
         nint exchange,
         byte* output,
@@ -499,6 +526,15 @@ internal static unsafe partial class Native
         byte* newKey,
         byte* currentKey,
         byte newVersion,
+        byte* output,
+        nuint outCap,
+        nuint* outLen);
+
+    [LibraryImport(Library)]
+    internal static partial int dfc_ffi_reader_delete_delegated_application_data(
+        nint session,
+        byte* aid,
+        byte* damMacKey,
         byte* output,
         nuint outCap,
         nuint* outLen);

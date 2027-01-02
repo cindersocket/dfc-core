@@ -1,0 +1,54 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231233801.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf restore --mini -f /tmp/dfc-mini-20261231-46/baseline-1.bin -k /tmp/dfc-mini-20261231-46/ndef-keys.bin --ka --force; trace save -f /tmp/dfc-mini-20261231-46/A06-restore-baseline
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf restore --mini -f /tmp/dfc-mini-20261231-46/baseline-1.bin -k /tmp/dfc-mini-20261231-46/ndef-keys.bin --ka --force
+[+] Loaded binary key file `/tmp/dfc-mini-20261231-46/ndef-keys.bin`
+[+] Loaded 320 bytes from binary file `/tmp/dfc-mini-20261231-46/baseline-1.bin`
+
+[=]  blk | data                                            | status
+[=] -----+-------------------------------------------------+----------------
+[#] Auth error
+[=]    0 | 04 12 19 C3 CC 89 04 00 C0 8E 1E 90 49 80 01 13 | ( fail ) key B
+[#] Auth error
+[=]    0 | 04 12 19 C3 CC 89 04 00 C0 8E 1E 90 49 80 01 13 | ( fail ) key A
+[#] Auth error
+[=]    1 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( fail ) key B
+[#] Auth error
+[=]    1 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( fail ) key A
+[#] Auth error
+[=]    2 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( fail ) key B
+[#] Auth error
+[=]    2 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( fail ) key A
+[#] Auth error
+[=]    3 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF | ( fail ) key B
+[#] Auth error
+[=]    3 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF | ( fail ) key A
+[=]    4 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( ok )
+[=]    5 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( ok )
+[=]    6 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( ok )
+[=]    7 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF | ( ok )
+[=]    8 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( ok )
+[=]    9 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( ok )
+[=]   10 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( ok )
+[=]   11 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF | ( ok )
+[=]   12 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( ok )
+[=]   13 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( ok )
+[=]   14 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( ok )
+[=]   15 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF | ( ok )
+[=]   16 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( ok )
+[=]   17 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( ok )
+[=]   18 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ( ok )
+[=]   19 | FF FF FF FF FF FF FF 07 80 69 FF FF FF FF FF FF | ( ok )
+[=] -----+-------------------------------------------------+----------------
+
+[?] Hint: Try `hf mf dump --ns` to verify
+[=] Done!
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/A06-restore-baseline
+[+] Saved 208 bytes to binary file `/tmp/dfc-mini-20261231-46/A06-restore-baseline.trace`

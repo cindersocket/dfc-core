@@ -1,0 +1,14 @@
+# PROVENANCE: Captured from genuine MIFARE Classic EV1 1K silicon through Proxmark3.
+name: EV1 1K refusal closes the session
+requires: ev1
+source: captured out of sector read followed by a frame the card left unanswered
+uid: 40CA4FC9
+atqa: 0004
+sak: 08
+block0: 40CA4FC90C880400C828002000000023
+auth A 04 FFFFFFFFFFFF => open
+send 3007 => 000000000000FF078069FFFFFFFFFFFF
+# Block 8 is outside the open sector.
+send 3008 => nak
+# The refusal closed the session, so the card answers nothing more.
+send 3007 => silent

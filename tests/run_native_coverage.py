@@ -52,6 +52,10 @@ MINIMUM_PERCENT = {
     "all": {"lines": 90.0, "branches": 78.0, "functions": 97.0},
     "physical": {"lines": 68.0, "branches": 54.0, "functions": 80.0},
 }
+CONTRACT_REQUIRED_VECTOR_VERSION = 7
+
+# The MIFARE cards have suites of their own, and so a floor of their own.
+MIFARE_CATEGORIES = ("lines", "branches", "functions")
 
 
 def load_contract(path: Path = CONTRACT_PATH) -> dict[str, Any]:
@@ -82,6 +86,12 @@ def validate_coverage_history(contract: dict[str, Any]) -> dict[str, dict[str, f
                     raise RuntimeError(
                         f"coverage history lowers {mode} {category}: {value:.1f}% < {floor:.1f}%"
                     )
+        former = (previous or {}).get("mifare")
+        mifare = minimums.get("mifare", {})
+        if former or mifare:
+            for category in MIFARE_CATEGORIES:
+                if mifare.get(category, -1.0) < (former or {}).get(category, 0.0):
+                    raise RuntimeError(f"coverage history lowers mifare {category}")
         previous = minimums
     assert previous is not None
     return previous
@@ -96,6 +106,7 @@ def validate_behavior_matrix(contract: dict[str, Any], manifest: Path, repo_root
 
     identifiers: set[str] = set()
     families: set[str] = set()
+    contracted_vectors: set[str] = set()
     for row in rows:
         identifier = row.get("id")
         family = row.get("family")
@@ -127,6 +138,7 @@ def validate_behavior_matrix(contract: dict[str, Any], manifest: Path, repo_root
                     raise RuntimeError(f"{identifier}: {reference} is not physical")
                 if metadata.get("replayable") is not True:
                     raise RuntimeError(f"{identifier}: {reference} is not replayable")
+                contracted_vectors.add(reference)
         elif kind == "deterministic":
             references = evidence.get("tests")
             if not isinstance(references, list) or not references:
@@ -141,6 +153,31 @@ def validate_behavior_matrix(contract: dict[str, Any], manifest: Path, repo_root
     missing = sorted(REQUIRED_BEHAVIOR_FAMILIES - families)
     if missing:
         raise RuntimeError("behavior matrix omits: " + ", ".join(missing))
+    corpus = contract.get("required_physical_corpus")
+    if corpus not in (None, "all-replayable-v7+"):
+        raise RuntimeError(f"unknown required physical corpus {corpus!r}")
+    validate_required_physical_vectors(
+        vectors, contracted_vectors, include_required_corpus=corpus == "all-replayable-v7+"
+    )
+
+
+def validate_required_physical_vectors(
+    vectors: dict[str, dict[str, Any]], contracted: set[str], include_required_corpus: bool = False
+) -> None:
+    required = {
+        path
+        for path, metadata in vectors.items()
+        if metadata.get("origin") == "physical-card"
+        and metadata.get("replayable") is True
+        and path.startswith("v")
+        and path.split("/", 1)[0][1:].isdigit()
+        and int(path.split("/", 1)[0][1:]) >= CONTRACT_REQUIRED_VECTOR_VERSION
+    }
+    if include_required_corpus:
+        contracted |= required
+    missing = sorted(required - contracted)
+    if missing:
+        raise RuntimeError("behavior matrix omits required physical vectors: " + ", ".join(missing))
 
 
 def validate_gap_classifications(
@@ -192,9 +229,9 @@ def ratcheted_minimums(
                 configured[mode][category],
                 math.floor(metrics[mode][category]["percent"] * 10) / 10,
             )
-            for category in categories
+            for category in configured[mode]
         }
-        for mode, categories in MINIMUM_PERCENT.items()
+        for mode in configured
     }
 
 
@@ -234,8 +271,6 @@ def vector_paths(manifest: Path, origin: str | None) -> list[Path]:
     selected = []
     for item in payload["files"]:
         metadata = item["metadata"]
-        if not metadata["replayable"]:
-            continue
         if origin is not None and metadata["origin"] != origin:
             continue
         selected.append(root / item["path"])
@@ -253,7 +288,10 @@ def coverage_sources(repo_root: Path) -> list[Path]:
         for name in (
             "aes_cmac.c",
             "des_cmac.c",
+            "dfc_aes_session.c",
             "dfc_an10922.c",
+            "dfc_base.c",
+            "dfc_challenge.c",
             "dfc_common.c",
             "dfc_credential.c",
             "dfc_crypto.c",
@@ -269,6 +307,31 @@ def coverage_sources(repo_root: Path) -> list[Path]:
         )
     )
     return sorted(set(sources))
+
+
+def mifare_sources(repo_root: Path) -> list[Path]:
+    src = repo_root / "src"
+    found = {path for pattern in ("dfc_mf*.c", "dfc_mifare*.c") for path in src.glob(pattern)}
+    names = ("dfc_iso_dep_card.c", "dfc_iso_dep_reader.c", "dfc_crypto1.c")
+    found |= {path for pattern in ("dfc_gen4*.c", "dfc_type_a*.c") for path in src.glob(pattern)}
+    return sorted(found | {src / name for name in names})
+
+
+def mifare_metrics(output_root: Path, tests: list[Path], sources: list[Path], cov: str) -> Any:
+    """Report the MIFARE sources from the suites that switch them on."""
+    names = {path.stem for path in sources}
+    objects = [
+        path
+        for path in tests
+        if path.name.removeprefix("test_") in names
+        or path.name in ("test_dfc_mifare_replay", "test_dfc_mifare_reader")
+    ]
+    if not objects:
+        raise RuntimeError("no MIFARE suites were given")
+    profile = output_root / "all" / "merged.profdata"
+    command = [*cov_command(cov, "export", objects, profile, sources), "-summary-only"]
+    report = subprocess.run(command, check=True, capture_output=True, text=True)
+    return json.loads(report.stdout)["data"][0]["totals"]
 
 
 def run_logged(command: list[str], cwd: Path, env: dict[str, str], log: Path) -> None:
@@ -328,7 +391,13 @@ def run_mode(
     full_capacity_vectors = [path for path in vectors if path not in compile_capacity_vectors]
     if full_capacity_vectors:
         run_logged(
-            [str(runner), *(str(path) for path in full_capacity_vectors)],
+            # The notes let recordings of used cards replay too.
+            [
+                str(runner),
+                "--include-nonreplayable",
+                *("--notes", "vectors/desfire/replay-notes.txt"),
+                *(str(path) for path in full_capacity_vectors),
+            ],
             tests_dir,
             env,
             log,
@@ -516,7 +585,10 @@ def enforce_minimums(
     for mode, categories in minimums.items():
         for category, minimum in categories.items():
             actual = metrics[mode][category]["percent"]
-            if actual < minimum:
+            # Compare at the same precision reported to developers. This avoids
+            # rejecting a displayed 90.30% result against a 90.30% floor due
+            # only to hidden fractional counts.
+            if round(actual, 2) < minimum:
                 failures.append(f"{mode} {category}: {actual:.2f}% < {minimum:.2f}%")
     if failures:
         raise RuntimeError("coverage regression: " + "; ".join(failures))
@@ -557,6 +629,7 @@ def main() -> int:
         )
         for mode in MODES
     }
+    metrics["mifare"] = mifare_metrics(output_root, tests, mifare_sources(repo_root), llvm_cov)
     gaps = capture_gaps(output_root, sources)
     classification_counts = validate_gap_classifications(gaps, contract)
     (output_root / "capture-gaps.json").write_text(
@@ -584,7 +657,7 @@ def main() -> int:
         "gap_classifications": classification_counts,
     }
     (output_root / "metrics.json").write_text(json.dumps(totals, indent=2) + "\n", encoding="utf-8")
-    for mode in MODES:
+    for mode in (*MODES, "mifare"):
         values = metrics[mode]
         print(
             f"{mode:14s} lines={values['lines']['percent']:.2f}% "

@@ -6,11 +6,15 @@ public final class DfcActivation {
   private final byte[] atqa;
   private final int sak;
   private final byte[] ats;
-  DfcActivation(byte[] uid, byte[] atqa, int sak, byte[] ats) {
+  private final byte[] protocol;
+  private final byte[] rfDetail;
+  DfcActivation(byte[] uid, byte[] atqa, int sak, byte[] ats, byte[] protocol, byte[] rfDetail) {
     this.uid = uid.clone();
     this.atqa = atqa.clone();
     this.sak = sak;
     this.ats = ats.clone();
+    this.protocol = protocol.clone();
+    this.rfDetail = rfDetail.clone();
   }
   /**
    * Returns the card identifier.
@@ -39,5 +43,19 @@ public final class DfcActivation {
    */
   public byte[] ats() {
     return ats.clone();
+  }
+  /**
+   * Returns the protocol-identification octets.
+   * @return a defensive copy, empty when the library gives none
+   */
+  public byte[] protocol() {
+    return protocol.clone();
+  }
+  /**
+   * Returns the RF detail octets.
+   * @return a defensive copy, empty when the library gives none
+   */
+  public byte[] rfDetail() {
+    return rfDetail.clone();
   }
 }

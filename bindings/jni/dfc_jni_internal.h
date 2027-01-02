@@ -8,10 +8,12 @@
 
 #include "dfc_ffi.h"
 
-#define JNI_PICC_RESPONSE_INITIAL 256u
-#define JNI_READER_FRAME_MAX      600u
-#define JNI_AN10922_INPUT_MAX     31u
-#define JNI_FIXED_RESPONSE_MAX    DFC_FFI_RESPONSE_VERSION_SIZE
+#define JNI_PICC_RESPONSE_INITIAL   256u
+#define JNI_READER_FRAME_MAX        600u
+#define JNI_AN10922_INPUT_MAX       31u
+#define JNI_CHANGE_KEY_DATA_MAX     64u
+#define JNI_DELEGATED_HEADER_LENGTH 10u
+#define JNI_FIXED_RESPONSE_MAX      DFC_FFI_RESPONSE_VERSION_SIZE
 
 typedef struct {
     DfcFfiPicc* picc;
@@ -32,6 +34,8 @@ typedef enum {
     JniHandlePicc,
     JniHandleReader,
     JniHandleTransactionMac,
+    JniHandleMifare,
+    JniHandleMifareReader,
 } JniHandleKind;
 
 typedef void (*JniHandleDestroy)(void* pointer);

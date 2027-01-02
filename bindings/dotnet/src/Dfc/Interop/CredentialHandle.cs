@@ -109,12 +109,33 @@ internal static unsafe class CredentialMarshaller
             }
 
             var piccKeys = ReadKeys(credential, Native.OwnerPicc, 0, picc.NumKeys);
-            return new DfcCredential(ToCard(card), ToPicc(&picc, piccKeys, piccFiles), applications);
+            return new DfcCredential(ToCard(card), ToPicc(&picc, piccKeys, piccFiles), applications)
+            {
+                OptionalFields = ReadOptionalFields(credential),
+            };
         }
         finally
         {
             Native.dfc_ffi_secure_zero((byte*)&picc, (nuint)sizeof(NativePicc));
         }
+    }
+
+    private static OptionalFields ReadOptionalFields(nint credential)
+    {
+        nuint length;
+        Check(Native.dfc_ffi_credential_get_optional_fields(credential, null, 0, &length));
+        if (length == 0)
+        {
+            return OptionalFields.None;
+        }
+
+        var octets = new byte[(int)length];
+        fixed (byte* p = octets)
+        {
+            Check(Native.dfc_ffi_credential_get_optional_fields(credential, p, length, &length));
+        }
+
+        return new OptionalFields(octets);
     }
 
     private static byte[] ReadFileData(nint credential, uint index)
@@ -158,6 +179,7 @@ internal static unsafe class CredentialMarshaller
             StaticSignature = c.HasStaticSignature != 0 ? Copy(c.StaticSignature, 56) : null,
             NonvolatileMemoryHighWater = c.NonvolatileMemoryHighWater,
             Ev2NonFirstResetsCommandCounter = c.Ev2NonfirstResetsCommandCounter != 0,
+            ProductionData = c.HasProductionData != 0 ? Copy(c.ProductionData, 7) : null,
         };
 
     private static DfcPicc ToPicc(NativePicc* source, List<DfcKey> keys, List<DfcFile> files) =>
@@ -196,6 +218,7 @@ internal static unsafe class CredentialMarshaller
                         p.VirtualCardProximityMandatory != 0
                     )
                     : null,
+            ProximityMandatory = p.VirtualCardConfigured == 0 && p.VirtualCardProximityMandatory != 0,
             DamKeys =
                 p.HasDamKeys != 0
                     ? new DfcDamKeys(Copy(source->DamAuthKey, 16), Copy(source->DamMacKey, 16), Copy(source->DamEncryptionKey, 16))
@@ -425,6 +448,17 @@ internal static unsafe class CredentialMarshaller
             }
         }
 
+        fixed (byte* optional = credential.OptionalFields.Octets)
+        {
+            st = Native.dfc_ffi_credential_set_optional_fields(
+                target, optional, (nuint)credential.OptionalFields.Octets.Length);
+        }
+
+        if (st != 0)
+        {
+            return DfcError.FromStatus(st, "the optional fields cannot be represented");
+        }
+
         NativeError error;
         st = Native.dfc_ffi_credential_finish(target, &error);
         return st == 0 ? UnitResult.Success<DfcError>() : ToError(in error, st);
@@ -517,6 +551,7 @@ internal static unsafe class CredentialMarshaller
         Fill(c.Uid, card.Uid);
         if (!Optional(card.HardwareVersion, 7, c.HardwareVersion, ref c.HasHardwareVersion)
             || !Optional(card.SoftwareVersion, 7, c.SoftwareVersion, ref c.HasSoftwareVersion)
+            || !Optional(card.ProductionData, 7, c.ProductionData, ref c.HasProductionData)
             || !Optional(card.StaticSignature, 56, c.StaticSignature, ref c.HasStaticSignature))
         {
             return new DfcError(DfcErrorClass.Malformed, "a card field has the wrong length");
@@ -602,6 +637,10 @@ internal static unsafe class CredentialMarshaller
                 p->VirtualCardAuthenticationMandatory = Flag(vc.AuthenticationMandatory);
                 p->VirtualCardProximityMandatory = Flag(vc.ProximityMandatory);
             }
+        }
+        else
+        {
+            p->VirtualCardProximityMandatory = Flag(picc.ProximityMandatory);
         }
 
         if (picc.DamKeys is { } dam)

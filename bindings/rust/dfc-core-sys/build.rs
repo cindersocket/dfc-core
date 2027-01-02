@@ -60,8 +60,15 @@ fn main() {
         "cargo:rerun-if-changed={}",
         root.join("CMakeLists.txt").display()
     );
-    for directory in ["src", "ffi", "port"] {
+    println!(
+        "cargo:rerun-if-changed={}",
+        root.join("tiny-crypto-c.rev").display()
+    );
+    for directory in ["src", "ffi", "port", "cmake"] {
         rerun_for_tree(&root.join(directory));
+    }
+    for variable in ["DFC_TINY_CRYPTO_DIR", "DFC_LIB_DIR", "DFC_STATIC"] {
+        println!("cargo:rerun-if-env-changed={variable}");
     }
     let bridge_header = if role == "target" {
         "ffi/dfc_target_ffi.h"
@@ -91,6 +98,23 @@ fn main() {
                     if role == "target" { "ON" } else { "OFF" },
                 )
                 .define("DFC_BUILD_TESTS", "OFF");
+            if cfg!(feature = "mifare") {
+                let cards = [
+                    "CLASSIC",
+                    "CLASSIC_CLONES",
+                    "GEN1A",
+                    "GEN4",
+                    "MINI",
+                    "PLUS",
+                    "ULTRALIGHT",
+                    "ULTRALIGHT_AES",
+                    "ULTRALIGHT_C",
+                    "ULTRALIGHT_CLONES",
+                    "ULTRALIGHT_EV1",
+                ]
+                .map(|card| format!("DFC_ENABLE_MIFARE_{card}=1"));
+                config.define("DFC_FEATURE_DEFINITIONS", cards.join(";"));
+            }
             if role == "target" {
                 config.define("CMAKE_TRY_COMPILE_TARGET_TYPE", "STATIC_LIBRARY");
             }

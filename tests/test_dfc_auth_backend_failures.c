@@ -204,6 +204,39 @@ static MunitResult test_random_generation_failures_report_memory_error(
     return MUNIT_OK;
 }
 
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+// The maker's keys of an EV3 only ever draw a challenge.
+static MunitResult
+    test_originality_login_random_failure(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    auth_faults_clear();
+    AuthFixture fixture;
+    auth_fixture_open(&fixture, &auth_cases[0]);
+    DfcEmulator* emulator = fixture.session->emulator;
+    emulator->selected_application = DfcEmulatorSelectedApplicationPicc;
+    const uint8_t login[] = {DFC_CMD_AUTHENTICATE_EV2_FIRST, 1, 0};
+    uint8_t response[64];
+    size_t response_len = 0;
+
+    fail_random = true;
+    exchange_native(&fixture, login, sizeof(login), response, &response_len);
+    munit_assert_size(response_len, ==, 1);
+    munit_assert_uint8(response[0], ==, DFC_STATUS_MEMORY_ERROR);
+    munit_assert_false(emulator->ev2_originality_login);
+    assert_authentication_retired(emulator);
+    assert_pending_cleared(emulator);
+
+    auth_faults_clear();
+    exchange_native(&fixture, login, sizeof(login), response, &response_len);
+    munit_assert_size(response_len, ==, 1 + DFC_EV2_RANDOM_LENGTH);
+    munit_assert_uint8(response[0], ==, DFC_CMD_ADDITIONAL_FRAME);
+    munit_assert_true(emulator->ev2_originality_login);
+    auth_fixture_close(&fixture);
+    return MUNIT_OK;
+}
+#endif
+
 static size_t challenge_length(const AuthCase* auth_case) {
     return auth_case->command == DFC_CMD_AUTHENTICATE_AES ||
                    auth_case->command == DFC_CMD_AUTHENTICATE_ISO || auth_case->ev2 ?
@@ -275,8 +308,12 @@ static void assert_authentication_retired(const DfcEmulator* emulator) {
         sizeof(emulator->ev2_session_encryption_key), emulator->ev2_session_encryption_key, zero);
     munit_assert_memory_equal(
         sizeof(emulator->ev2_session_mac_key), emulator->ev2_session_mac_key, zero);
-    munit_assert_memory_equal(
-        sizeof(emulator->ev2_transaction_identifier), emulator->ev2_transaction_identifier, zero);
+    // After a failed NonFirst login the next one goes on with the same identifier.
+    if(!emulator->ev2_non_first_failed)
+        munit_assert_memory_equal(
+            sizeof(emulator->ev2_transaction_identifier),
+            emulator->ev2_transaction_identifier,
+            zero);
 #endif
     assert_pending_cleared(emulator);
 }
@@ -397,9 +434,8 @@ static MunitResult test_bad_cryptograms_remain_authentication_errors(
     return MUNIT_OK;
 }
 
-static MunitResult test_malformed_continuations_remain_authentication_errors(
-    const MunitParameter params[],
-    void* user_data) {
+static MunitResult
+    test_malformed_continuations_are_length_errors(const MunitParameter params[], void* user_data) {
     (void)params;
     (void)user_data;
 
@@ -420,10 +456,7 @@ static MunitResult test_malformed_continuations_remain_authentication_errors(
         uint8_t response[64];
         size_t response_len = 0;
         exchange(&fixture, continuation, continuation_len, response, &response_len);
-        assert_status(
-            response,
-            response_len,
-            auth_case->ev2 ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_AUTHENTICATION_ERR);
+        assert_status(response, response_len, DFC_STATUS_LENGTH_ERROR);
         assert_authentication_retired(fixture.session->emulator);
         assert_transaction_outcome(auth_case, &fixture);
         auth_fixture_close(&fixture);
@@ -522,6 +555,14 @@ static MunitTest tests[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    {"/originality-login-random-failure",
+     test_originality_login_random_failure,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+#endif
     {"/continuation-failures-report-memory-error",
      test_continuation_failures_report_memory_error,
      NULL,
@@ -540,8 +581,8 @@ static MunitTest tests[] = {
      NULL,
      MUNIT_TEST_OPTION_NONE,
      NULL},
-    {"/malformed-continuations-remain-authentication-errors",
-     test_malformed_continuations_remain_authentication_errors,
+    {"/malformed-continuations-are-length-errors",
+     test_malformed_continuations_are_length_errors,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

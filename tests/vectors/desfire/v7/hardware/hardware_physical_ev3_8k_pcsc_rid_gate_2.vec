@@ -1,0 +1,47 @@
+name: EV3 8K PC/SC virtual card directory before and after 2 proximity rounds with UID verification
+case-id: hardware-physical-ev3-8k-pcsc-rid-gate-2
+origin: physical-card
+source: ACS ACR1552 1S CL PICC, PC/SC, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 04BD6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-random-id: 1
+picc-format-disabled: 1
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 0A
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 04BD6F32A02290
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-pc-mandatory: 1
+vc-auth-mandatory: 1
+
+inject-random DA04B8
+scan
+inject-random FBA9A0AD5E303820121037F5C00701F7
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520FBA9A0AD5E303820121037F5C00701F7F76E5C6623B445164A5FA85B7AD10A799000
+exchange iso-apdu 008200000899AA6E4EA7FE32C9 => 9000
+exchange native-apdu 906A000000 => 910B
+inject-random 2CC453413DDB3EFA
+exchange native-apdu 90F0000000 => 0103200A9190
+exchange native-apdu 90F2000005040001020300 => 2CC453419190
+exchange native-apdu 90F2000005040405060700 => 3DDB3EFA9190
+exchange native-apdu 90FD000008877C68A48E9FF66700 => 4B7EF919CEFCF51C9190
+exchange native-apdu 906A000000 => 9100
+inject-random A8424B29C8C8A91912EF1F3A4FF8B863
+inject-random 58278168
+exchange native-apdu 9071000002000000 => E8E207BC26A763DE9F89CDA0EBF2D49491AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F473446E96575C6511E4ED2C3A219A28433578500 => 93AE871889C4475F559ACEC0F0F8F86AA1261FA28DDA2FCF221B310872FDE8219100
+exchange native-apdu 90510000087F20BE2DB67E9D9A00 => A686646D2537F1E5BCD2973FAC7BCE9969219317D1C206DB9100
+exchange native-apdu 90450000085F5EB6165254C8E100 => 0F8147205373ABC47A5F9100

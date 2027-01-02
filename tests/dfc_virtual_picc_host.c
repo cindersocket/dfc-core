@@ -94,9 +94,7 @@ static bool
         if(key_number >= key_count) return false;
         if(!reader_bytes(&reader, raw, sizeof(raw), &key_len)) return false;
         if(key_len != app->key_len) return false;
-        uint8_t* dst = dfc_credential_key(credential, app, key_number);
-        if(!dst) return false;
-        memcpy(dst, raw, key_len);
+        if(!dfc_credential_set_key(credential, app, key_number, raw, key_len)) return false;
     }
 
     uint8_t file_count = 0;

@@ -594,11 +594,23 @@ static MunitResult
         credential.picc_static_signature[index] = (uint8_t)(0x40 + index);
 
     const uint8_t read_signature[] = {0x90, DFC_CMD_READ_SIGNATURE, 0, 0, 1, 0, 0};
-    uint8_t signature[DFC_STATIC_SIGNATURE_LENGTH];
+    // The signature is enciphered (hardware_physical_ev3_8k_ev2_signature.vec).
+    uint8_t wrapped[64];
     expect_plain_special_response(
-        session, oracle, read_signature, sizeof(read_signature), signature, sizeof(signature));
-    munit_assert_int(
-        memcmp(signature, credential.picc_static_signature, sizeof(signature)), ==, 0);
+        session, oracle, read_signature, sizeof(read_signature), wrapped, sizeof(wrapped));
+    uint8_t signature[sizeof(wrapped)];
+    size_t signature_len = 0;
+    munit_assert_true(dfc_secure_messaging_unwrap(
+        oracle,
+        DFC_COMM_ENCIPHERED,
+        DFC_STATUS_SPECIAL_SUCCESS,
+        wrapped,
+        sizeof(wrapped),
+        signature,
+        sizeof(signature),
+        &signature_len));
+    munit_assert_size(signature_len, ==, DFC_STATIC_SIGNATURE_LENGTH);
+    munit_assert_memory_equal(signature_len, signature, credential.picc_static_signature);
     const uint8_t get_key_version[] = {0x90, DFC_CMD_GET_KEY_VERSION, 0, 0, 1, 0, 0};
     uint8_t expected_version[] = {app->key_versions[0]};
     expect_protected_response(
@@ -808,18 +820,27 @@ static MunitResult
         (void)app;
     }
 
-    {
+    // The card's own login outlives the deletion on an EV1 only
+    // (hardware_genuine_ev1_2k_format_disabled.vec).
+    const DfcGeneration generations[] = {DfcGenerationEv1, DfcGenerationEv3};
+    for(size_t i = 0; i < 2; i++) {
         DfcCredential credential;
         DfcSecureMessaging* oracle = NULL;
         DfcVirtualPiccSession* session = open_authenticated_picc(&credential, &oracle, false);
+        credential.card.generation = generations[i];
         const uint8_t aid[] = {0x4F, 0x49, 0xD3};
         munit_assert_not_null(dfc_credential_create_application_desfire_order(
             &credential, aid, 0x0F, DFC_KEY_TYPE_DES_2K3DES | 1));
         const uint8_t delete_app[] = {
             0x90, DFC_CMD_DELETE_APPLICATION, 0, 0, 3, 0x4F, 0x49, 0xD3, 0};
         expect_protected_response(session, oracle, delete_app, sizeof(delete_app), NULL, 0);
-        expect_plain_status(
-            session, get_card_uid, sizeof(get_card_uid), DFC_STATUS_AUTHENTICATION_ERR);
+        const uint8_t get_application_ids[] = {0x90, DFC_CMD_GET_APPLICATION_IDS, 0, 0, 0};
+        if(generations[i] == DfcGenerationEv1)
+            expect_protected_response(
+                session, oracle, get_application_ids, sizeof(get_application_ids), NULL, 0);
+        else
+            expect_plain_status(
+                session, get_card_uid, sizeof(get_card_uid), DFC_STATUS_AUTHENTICATION_ERR);
         dfc_secure_messaging_free(oracle);
         dfc_virtual_picc_session_free(session);
     }

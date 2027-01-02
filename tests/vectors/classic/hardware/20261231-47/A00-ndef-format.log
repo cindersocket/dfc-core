@@ -1,0 +1,34 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231235621.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf ndefformat --mini; trace save -f /tmp/dfc-mini-20261231-47/A00-ndef-format
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf ndefformat --mini
+[+] Loaded binary key file `<home>/hf-mf-041219C3CC9802-key.bin`
+
+[\] Formatting block 1
+[|] Formatting block 2
+[/] Formatting block 3
+[-] Formatting block 4
+[\] Formatting block 5
+[|] Formatting block 6
+[/] Formatting block 7
+[-] Formatting block 8
+[\] Formatting block 9
+[|] Formatting block 10
+[/] Formatting block 11
+[-] Formatting block 12
+[\] Formatting block 13
+[|] Formatting block 14
+[/] Formatting block 15
+[-] Formatting block 16
+[\] Formatting block 17
+[|] Formatting block 18
+[/] Formatting block 19
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/A00-ndef-format
+[+] Saved 264 bytes to binary file `/tmp/dfc-mini-20261231-47/A00-ndef-format.trace`

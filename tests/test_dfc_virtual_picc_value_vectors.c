@@ -172,9 +172,10 @@ static MunitResult test_get_file_settings_refuses_non_master_session(
     munit_assert_not_null(app);
     app->key_settings_2 = DFC_KEY_TYPE_DES_2K3DES | 2;
     munit_assert_true(dfc_credential_keys_resize(&credential, app, 2, 8));
-    uint8_t* non_master_key = dfc_credential_key(&credential, app, 1);
-    munit_assert_not_null(non_master_key);
-    memset(non_master_key, 0x11, 8);
+    uint8_t non_master_key[8];
+    memset(non_master_key, 0x11, sizeof(non_master_key));
+    munit_assert_true(
+        dfc_credential_set_key(&credential, app, 1, non_master_key, sizeof(non_master_key)));
     app->key_settings_1 &= (uint8_t)~DFC_KS1_FREE_DIRECTORY_ACCESS;
     uint8_t get_settings[] = {0x90, DFC_CMD_GET_FILE_SETTINGS, 0x00, 0x00, 0x01, 0x01, 0x00};
     assert_status(session, get_settings, sizeof(get_settings), DFC_STATUS_AUTHENTICATION_ERR);

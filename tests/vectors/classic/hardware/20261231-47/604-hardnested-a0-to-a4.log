@@ -1,0 +1,36 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231235215.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf mf hardnested --blk 0 -a -k FFFFFFFFFFFF --tblk 4 --ta --tk FFFFFFFFFFFF; trace save -f /tmp/dfc-mini-20261231-47/604-hardnested-a0-to-a4
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf mf hardnested --blk 0 -a -k FFFFFFFFFFFF --tblk 4 --ta --tk FFFFFFFFFFFF
+[=] Target block no   4 target key type: A known target key: ffffffffffff
+[=] File action: none Slow: No Tests: 0
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]          |         |                                                         | Expected to bruteforce    |
+[=]  Time    | #nonces | Activity                                                | #states                   | Estimated
+[=] ---------+---------+---------------------------------------------------------+---------------------------+---------------
+[=]        0 |       0 | Start using 16 threads and NEON SIMD core               |                           |               
+[=]        0 |       0 | Brute force benchmark: 879 million (2^29.7) keys/s      |           140737488355328 |            2d 
+[=]        1 |       0 | Loaded 0 RAW / 351 LZ4 / 0 BZ2 in  704 ms               |           140737488355328 |            2d 
+[=]        1 |       0 | Using 239 precalculated bitflip state tables            |           140737488355328 |            2d 
+[=]        2 |     132 | Apply bit flip properties                               |             9722074759168 |            3h 
+[=]        4 |     256 | Apply bit flip properties                               |             8420068950016 |            3h 
+[=]        5 |     360 | Apply bit flip properties                               |             8378623459328 |            3h 
+[=]        6 |     460 | Apply bit flip properties                               |             8378623459328 |            3h 
+[=]        7 |     543 | Apply bit flip properties                               |             8378623459328 |            3h 
+[=]        9 |     621 | Apply bit flip properties                               |             8378623459328 |            3h 
+[=]       10 |     692 | Apply bit flip properties                               |             8378623459328 |            3h 
+[=]       11 |     762 | Apply bit flip properties                               |             8378623459328 |            3h 
+[=]       13 |     830 | Apply Sum property. Sum(a0) = 0                         |             1184036945920 |         22min 
+[=]       14 |     885 | Apply bit flip properties                               |             1184036945920 |         22min 
+[=]       15 |     929 | Apply bit flip properties                               |             1184036945920 |         22min 
+[=]       16 |     978 | Apply bit flip properties                               |             1184036945920 |         22min 
+[=]       17 |     978 | (1. guess: Sum(a8) = 256)                               |             1184036945920 |         22min 
+[=]       19 |     978 | Apply Sum(a8) and all bytes bitflip properties          |             1184037339136 |         22min 
+[=]       19 |     978 | (Test: Key found)                                       |                         0 |            0s 

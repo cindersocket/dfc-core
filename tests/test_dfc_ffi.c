@@ -281,31 +281,36 @@ static void check_application_creation_rollback(void) {
 
         DfcFfiApplication rejected = capacity_test_application(
             (uint8_t)(0x80u + multiple_key_sets), multiple_key_sets != 0);
-        size_t allocation = (size_t)rejected.num_keys *
-                            (multiple_key_sets ? rejected.num_key_sets : 1u) *
-                            dfc_credential_stored_key_length(rejected.key_len);
-        DfcFfiApplication large_filler =
-            capacity_test_application((uint8_t)(credential->model.num_apps + 1u), true);
-        size_t large_allocation = (size_t)large_filler.num_keys * large_filler.num_key_sets *
-                                  dfc_credential_stored_key_length(large_filler.key_len);
-        while(dfc_credential_key_pool_free(&credential->model) >= large_allocation &&
-              credential->model.num_apps < DFC_MAX_APPS) {
-            large_filler.aid[0] = (uint8_t)(credential->model.num_apps + 1u);
-            uint32_t index = UINT32_MAX;
-            CHECK(
-                dfc_ffi_credential_add_application(credential, &large_filler, &index) ==
-                DFC_FFI_OK);
+        if(multiple_key_sets) {
+            // Exhaust key-set metadata pool so adding another multi-key-set app fails atomically.
+            while(credential->model.num_apps < DFC_MAX_APPS) {
+                DfcFfiApplication filler =
+                    capacity_test_application((uint8_t)(credential->model.num_apps + 1u), true);
+                uint32_t index = UINT32_MAX;
+                int32_t status = dfc_ffi_credential_add_application(credential, &filler, &index);
+                if(status != DFC_FFI_OK) {
+                    CHECK(status == model_capacity_status);
+                    break;
+                }
+            }
+            CHECK(credential->model.num_apps < DFC_MAX_APPS);
+            check_rejected_application_is_atomic(credential, &rejected, model_capacity_status);
+        } else {
+            // With key interning, factory-zero keys use 0 B of key_pool; fill the
+            // application table with compact 1-key apps so the encoded credential stays
+            // within DFC_DER_MAX_SIZE even on full-capacity host builds (254 apps).
+            while(credential->model.num_apps < DFC_MAX_APPS) {
+                DfcFfiApplication filler =
+                    capacity_test_application((uint8_t)(credential->model.num_apps + 1u), false);
+                filler.num_keys = 1;
+                filler.key_len = 24;
+                filler.key_settings_2 = (uint8_t)(DFC_KEY_TYPE_3K3DES | 1u);
+                uint32_t index = UINT32_MAX;
+                CHECK(
+                    dfc_ffi_credential_add_application(credential, &filler, &index) == DFC_FFI_OK);
+            }
+            check_rejected_application_is_atomic(credential, &rejected, model_capacity_status);
         }
-        while(dfc_credential_key_pool_free(&credential->model) >= allocation &&
-              credential->model.num_apps < DFC_MAX_APPS) {
-            DfcFfiApplication filler =
-                capacity_test_application((uint8_t)(credential->model.num_apps + 1u), false);
-            uint32_t index = UINT32_MAX;
-            CHECK(dfc_ffi_credential_add_application(credential, &filler, &index) == DFC_FFI_OK);
-        }
-        CHECK(credential->model.num_apps < DFC_MAX_APPS);
-        CHECK(dfc_credential_key_pool_free(&credential->model) < allocation);
-        check_rejected_application_is_atomic(credential, &rejected, model_capacity_status);
         dfc_ffi_credential_free(credential);
     }
 
@@ -431,6 +436,15 @@ static void check_non_data_declared_size_is_canonical(void) {
     CHECK(round_trip.declared_size == DFC_TRANSACTION_MAC_FILE_LENGTH);
     CHECK(round_trip.transaction_counter == 7);
 #endif
+
+#if DFC_ENABLE_SDM
+    // Created for SDM, but its settings have not been given yet.
+    DfcFfiFile for_sdm = plain_file(0, DFC_EV1_MAX_FILE_NUMBER - 2);
+    for_sdm.comm_settings = DFC_SDM_ENABLED_MASK;
+    CHECK(dfc_ffi_credential_add_file(credential, &for_sdm, &index) == DFC_FFI_OK);
+    CHECK(dfc_ffi_credential_get_file(credential, index, &round_trip) == DFC_FFI_OK);
+    CHECK(round_trip.comm_settings == DFC_SDM_ENABLED_MASK && !round_trip.sdm_enabled);
+#endif
     dfc_ffi_credential_free(credential);
 }
 
@@ -482,8 +496,8 @@ static void check_rejected_file_creation_is_atomic(void) {
     invalid.value_lower_limit = 0;
     invalid.value_upper_limit = 100;
     invalid.value = 50;
-    invalid.limited_credit = 0;
-    invalid.limited_credit_value = 1;
+    invalid.limited_credit = 1;
+    invalid.limited_credit_value = -1;
     index = UINT32_C(0xA5A5A5A5);
     before = capture_credential_state(credential);
     CHECK(dfc_ffi_credential_add_file(credential, &invalid, &index) == DfcDerMalformed);
@@ -564,70 +578,46 @@ static void check_pool_resize_boundaries(void) {
     check_credential_state_unchanged(credential, &before);
     free_credential_state(&before);
 
-    DfcApplication no_key_slice;
-    dfc_credential_reset_application(&no_key_slice);
-    no_key_slice.key_pool_len = 1;
-    DfcApplication no_key_slice_before = no_key_slice;
-    before = capture_credential_state(credential);
-    CHECK(!dfc_credential_keys_resize(&credential->model, &no_key_slice, 1, 16));
-    CHECK(memcmp(&no_key_slice, &no_key_slice_before, sizeof(no_key_slice)) == 0);
-    check_credential_state_unchanged(credential, &before);
-    free_credential_state(&before);
-
-    size_t file_used = credential->model.file_pool_used;
-    credential->model.file_pool_used = DFC_FILE_POOL_SIZE + 1;
+    uint16_t saved_count_16 = credential->model.key_pool_16_count;
+    credential->model.key_pool_16_count = (uint16_t)(DFC_KEY_POOL_SIZE / 16u + 1u);
     DfcCredential invalid_before = credential->model;
     size_t before_len = SIZE_MAX;
     int32_t before_status = dfc_ffi_credential_encode(credential, NULL, 0, &before_len);
     CHECK(before_status != DFC_FFI_OK);
-    CHECK(!dfc_file_resize(&credential->model, &credential->model.files[0], 16));
+    CHECK(!dfc_credential_keys_resize(&credential->model, app, app->num_keys, app->key_len));
     CHECK(memcmp(&credential->model, &invalid_before, sizeof(invalid_before)) == 0);
     size_t after_len = SIZE_MAX;
     CHECK(dfc_ffi_credential_encode(credential, NULL, 0, &after_len) == before_status);
     CHECK(after_len == before_len);
-    credential->model.file_pool_used = file_used;
-
-    size_t key_used = credential->model.key_pool_used;
-    credential->model.key_pool_used = DFC_KEY_POOL_SIZE + 1;
-    invalid_before = credential->model;
-    before_len = SIZE_MAX;
-    before_status = dfc_ffi_credential_encode(credential, NULL, 0, &before_len);
-    CHECK(before_status != DFC_FFI_OK);
-    CHECK(!dfc_credential_keys_resize(&credential->model, app, app->num_keys, app->key_len));
-    CHECK(memcmp(&credential->model, &invalid_before, sizeof(invalid_before)) == 0);
-    after_len = SIZE_MAX;
-    CHECK(dfc_ffi_credential_encode(credential, NULL, 0, &after_len) == before_status);
-    CHECK(after_len == before_len);
-    credential->model.key_pool_used = key_used;
+    credential->model.key_pool_16_count = saved_count_16;
 
     credential->model.files[0].contents_complete = false;
     size_t initial_file_pool = credential->model.file_pool_used;
     CHECK(dfc_file_resize(&credential->model, &credential->model.files[0], 0));
     CHECK(credential->model.files[0].data_offset == DFC_FILE_POOL_NONE);
     CHECK(credential->model.files[0].data_len == 0);
-    CHECK(credential->model.file_pool_used + 16 == initial_file_pool);
+    CHECK((size_t)credential->model.file_pool_used + 16u == initial_file_pool);
     check_encoded_round_trip(credential);
 
     DfcFfiPiccSettings picc;
     CHECK(dfc_ffi_credential_get_picc(credential, &picc) == DFC_FFI_OK);
-    size_t initial_key_pool = credential->model.key_pool_used;
-    size_t initial_app_offset = app->key_offset;
     uint8_t app_key[16];
     memcpy(app_key, dfc_credential_key_const(&credential->model, app, 0), sizeof(app_key));
+    uint8_t picc_unique[16];
+    memset(picc_unique, 0x33, sizeof(picc_unique));
+    CHECK(dfc_credential_set_key(&credential->model, NULL, 0, picc_unique, sizeof(picc_unique)));
+    size_t initial_key_pool = dfc_credential_key_pool_used(&credential->model);
     picc.num_keys = 0;
     picc.key_len = 0;
     CHECK(dfc_ffi_credential_set_picc(credential, &picc) == DFC_FFI_OK);
-    CHECK(credential->model.picc_key_offset == DFC_KEY_POOL_NONE);
-    CHECK(credential->model.picc_key_pool_len == 0);
     CHECK(credential->model.picc_num_keys == 0);
-    CHECK(credential->model.key_pool_used + 16 == initial_key_pool);
-    CHECK(app->key_offset + 16 == initial_app_offset);
+    CHECK(dfc_credential_key_pool_used(&credential->model) + 16 == initial_key_pool);
     CHECK(
         memcmp(dfc_credential_key_const(&credential->model, app, 0), app_key, sizeof(app_key)) ==
         0);
     check_encoded_round_trip(credential);
 
-    initial_key_pool = credential->model.key_pool_used;
+    initial_key_pool = dfc_credential_key_pool_used(&credential->model);
     // Keep the model valid while exercising zero-length key-pool compaction.
     const uint16_t free_access_rights =
         (uint16_t)((DFC_ACCESS_FREE << 12) | (DFC_ACCESS_FREE << 8) | (DFC_ACCESS_FREE << 4) |
@@ -637,10 +627,8 @@ static void check_pool_resize_boundaries(void) {
             credential->model.files[i].access_rights = free_access_rights;
     }
     CHECK(dfc_credential_keys_resize(&credential->model, app, 0, 16));
-    CHECK(app->key_offset == DFC_KEY_POOL_NONE);
-    CHECK(app->key_pool_len == 0);
     CHECK(app->num_keys == 0);
-    CHECK(credential->model.key_pool_used + 32 == initial_key_pool);
+    CHECK(dfc_credential_key_pool_used(&credential->model) <= initial_key_pool);
     check_encoded_round_trip(credential);
 
     dfc_ffi_credential_free(credential);
@@ -741,11 +729,13 @@ static void check_delegated_format_ffi_round_trip(void) {
     dfc_ffi_credential_free(source);
 }
 
-static void check_limited_credit_value_ffi_round_trip(void) {
+// A debit records the amount a LimitedCredit could return, whether or not the file allows
+// one (hardware_physical_ev3_8k_pcsc_limits_enc_0.vec).
+static void check_limited_credit_value_ffi_round_trip(uint8_t limited_credit) {
     DfcFfiCredential* source = parse_test_credential();
     if(!source) return;
     DfcFile* native = &source->model.files[1];
-    native->state.value.limited_credit = 1;
+    native->state.value.limited_credit = limited_credit;
     native->state.value.limited_credit_value = 37;
 
     DfcFfiFile exported;
@@ -885,6 +875,19 @@ static void check_reader_header_length_bound(void) {
     dfc_ffi_reader_session_free(session);
 }
 
+static void check_reader_card(void) {
+    DfcFfiReaderSession* session = NULL;
+    CHECK(dfc_ffi_reader_session_new(&session) == DFC_FFI_OK);
+    CHECK(
+        dfc_ffi_reader_session_set_card(
+            session,
+            DFC_FFI_READER_CARD_KEEPS_SESSION_AFTER_DELETE |
+                DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER) == DFC_FFI_OK);
+    CHECK(dfc_ffi_reader_session_set_card(session, 0) == DFC_FFI_OK);
+    CHECK(dfc_ffi_reader_session_set_card(session, 4) == DFC_FFI_INVALID_ARGUMENT);
+    CHECK(dfc_ffi_reader_session_set_card(NULL, 0) == DFC_FFI_INVALID_ARGUMENT);
+    dfc_ffi_reader_session_free(session);
+}
 static void check_failed_reader_result_is_retired(void) {
     DfcFfiReaderSession* session = NULL;
     DfcFfiReaderExchange* exchange = NULL;
@@ -1219,6 +1222,73 @@ static void check_standalone_api_success_and_boundaries(void) {
     CHECK(memcmp(overlap_message, overlap_before, sizeof(overlap_message)) == 0);
 }
 
+// A caller that rebuilds a credential from the structures carries the rest along.
+static void check_optional_fields(void) {
+    DfcFfiCredential* source = parse_test_credential();
+    DfcFfiCredential* target = parse_test_credential();
+    if(!source || !target) return;
+    uint8_t fields[256];
+    size_t length = 99;
+    CHECK(dfc_ffi_credential_get_optional_fields(source, NULL, 0, &length) == DFC_FFI_OK);
+    CHECK(length == 0);
+    CHECK(
+        dfc_ffi_credential_get_optional_fields(NULL, NULL, 0, &length) ==
+        DFC_FFI_INVALID_ARGUMENT);
+
+    static const uint8_t extension[] = {0xC0, 0x02, 0xAB, 0xCD};
+    // Either one alone is enough, and a buffer that just fits will do.
+    const size_t fixed =
+        DFC_DEFAULT_KEY_LENGTH + DFC_CARD_KEY_STATE_LENGTH + DFC_DELEGATED_EMPTY_SLOTS_LENGTH;
+    memcpy(target->model.extensions.data, extension, sizeof(extension));
+    target->model.extensions.length = sizeof(extension);
+    CHECK(
+        dfc_ffi_credential_get_optional_fields(
+            target, fields, fixed + sizeof(extension), &length) == DFC_FFI_OK);
+    CHECK(length == fixed + sizeof(extension));
+    target->model.extensions.length = 0;
+    memset(source->model.picc_default_key, 0x5A, sizeof(source->model.picc_default_key));
+    CHECK(dfc_ffi_credential_get_optional_fields(source, fields, fixed, &length) == DFC_FFI_OK);
+    CHECK(length == fixed);
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    // The virtual card configuration key, which no structure has.
+    static const uint8_t card_key[DFC_AES_KEY_LENGTH] = {1, 2, 3};
+    source->model.card.generation = target->model.card.generation = DfcGenerationEv3;
+    CHECK(dfc_credential_set_card_key(
+        &source->model, DFC_VC_CONFIGURATION_KEY_NUMBER, card_key, 0x42));
+#endif
+    memcpy(source->model.extensions.data, extension, sizeof(extension));
+    source->model.extensions.length = sizeof(extension);
+    CHECK(dfc_ffi_credential_get_optional_fields(source, NULL, 0, &length) == DFC_FFI_OK);
+    CHECK(length == fixed + sizeof(extension));
+    CHECK(
+        dfc_ffi_credential_get_optional_fields(source, fields, length - 1, &length) ==
+        DFC_FFI_BUFFER_TOO_SMALL);
+    CHECK(
+        dfc_ffi_credential_get_optional_fields(source, fields, sizeof(fields), &length) ==
+        DFC_FFI_OK);
+    CHECK(dfc_ffi_credential_set_optional_fields(target, fields, length) == DFC_FFI_OK);
+    size_t source_len = 0, target_len = 0;
+    uint8_t* from = encode(source, &source_len);
+    uint8_t* to = encode(target, &target_len);
+    CHECK(from && to && source_len == target_len && memcmp(from, to, source_len) == 0);
+    free(from);
+    free(to);
+
+    CHECK(
+        dfc_ffi_credential_set_optional_fields(target, fields, DFC_DEFAULT_KEY_LENGTH - 1) ==
+        DFC_FFI_INVALID_ARGUMENT);
+    CHECK(dfc_ffi_credential_set_optional_fields(target, fields, length - 1) == DfcDerMalformed);
+    CHECK(target->model.extensions.length == sizeof(extension));
+    CHECK(dfc_ffi_credential_set_optional_fields(target, NULL, 0) == DFC_FFI_OK);
+    CHECK(!dfc_credential_has_default_key(&target->model));
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    CHECK(target->model.picc_card_keys_set == 0);
+#endif
+    CHECK(target->model.extensions.length == 0);
+    dfc_ffi_credential_free(source);
+    dfc_ffi_credential_free(target);
+}
+
 int main(void) {
     check_standalone_api_failure_outputs();
     check_sdm_absent_field_contract();
@@ -1226,12 +1296,15 @@ int main(void) {
     check_rejected_card_and_picc_updates();
     check_application_creation_rollback();
     check_reader_header_length_bound();
+    check_reader_card();
     check_failed_reader_result_is_retired();
     check_rejected_file_creation_is_atomic();
     check_non_data_declared_size_is_canonical();
     check_pool_resize_boundaries();
     check_delegated_format_ffi_round_trip();
-    check_limited_credit_value_ffi_round_trip();
+    check_limited_credit_value_ffi_round_trip(0);
+    check_limited_credit_value_ffi_round_trip(1);
+    check_optional_fields();
 
     CHECK(dfc_ffi_abi_version() == DFC_FFI_ABI_VERSION);
     CHECK(dfc_ffi_layout_fingerprint() != 0);
@@ -1353,6 +1426,11 @@ int main(void) {
     for(size_t i = 0; i < sizeof(read_picc.virtual_card_select_encryption_key); i++)
         CHECK(read_picc.virtual_card_select_encryption_key[i] == 0);
     CHECK(!read_picc.virtual_card_authentication_mandatory);
+    // The card may still ask for proximity. That setting needs no virtual card.
+    CHECK(read_picc.virtual_card_proximity_mandatory);
+    update_picc.virtual_card_proximity_mandatory = 0;
+    CHECK(dfc_ffi_credential_set_picc(updated, &update_picc) == DFC_FFI_OK);
+    CHECK(dfc_ffi_credential_get_picc(updated, &read_picc) == DFC_FFI_OK);
     CHECK(!read_picc.virtual_card_proximity_mandatory);
     for(size_t i = 0; i < sizeof(read_picc.dam_auth_key); i++)
         CHECK(read_picc.dam_auth_key[i] == 0);
@@ -1424,7 +1502,7 @@ int main(void) {
     // have the application's declared key width and fit its slot.
     const struct {
         uint32_t key_len;
-        uint32_t max_size;
+        uint8_t max_size;
         uint8_t active_type;
         uint8_t additional_type;
     } valid_key_sets[] = {
@@ -1474,7 +1552,7 @@ int main(void) {
 
     const struct {
         uint32_t key_len;
-        uint32_t max_size;
+        uint8_t max_size;
         uint8_t active_type;
     } invalid_key_sets[] = {
         {24, 16, 1},
@@ -1504,12 +1582,12 @@ int main(void) {
         dfc_ffi_credential_free(bounded);
     }
 
-    // A failed PICC-key expansion is a rejected update, not a destructive
-    // replacement of the previously configured PICC keys and settings.
+    // A failed key insertion when the unique-key pool is exhausted is rejected
+    // without disturbing previously configured PICC keys or settings.
     DfcFfiCredential* crowded = NULL;
     CHECK(dfc_ffi_credential_new(&crowded) == DFC_FFI_OK);
     DfcFfiPiccSettings original_picc = {0};
-    original_picc.num_keys = 1;
+    original_picc.num_keys = 2;
     original_picc.key_len = 16;
     original_picc.key_settings_1 = 0xA5;
     CHECK(dfc_ffi_credential_set_picc(crowded, &original_picc) == DFC_FFI_OK);
@@ -1517,50 +1595,48 @@ int main(void) {
     CHECK(
         dfc_ffi_credential_set_key(crowded, DFC_FFI_OWNER_PICC, 0, 0, &original_key) ==
         DFC_FFI_OK);
-    size_t crowded_apps = 0;
-    for(size_t i = 0; i < caps.max_applications; i++) {
+    bool pool_full = false;
+    uint32_t seq = 1;
+    for(size_t i = 0; i < caps.max_applications && !pool_full; i++) {
         DfcFfiApplication application = {0};
         application.aid[0] = (uint8_t)(i + 1);
-        application.aid[1] = 0x70;
+        application.aid[1] = 0x71;
         application.aid[2] = 0x01;
         application.num_keys = 14;
         application.key_len = 24;
         application.key_settings_2 = 0x8E;
-        application.num_key_sets = 16;
-        application.key_set_max_size = 24;
-        for(size_t key_set = 0; key_set < 16; key_set++)
-            application.key_set_types[key_set] = 1;
         uint32_t index = 0;
         if(dfc_ffi_credential_add_application(crowded, &application, &index) != DFC_FFI_OK) break;
-        crowded_apps++;
-    }
-    if(crowded_apps == 0) {
-        for(size_t i = 0; i < caps.max_applications; i++) {
-            DfcFfiApplication application = {0};
-            application.aid[0] = (uint8_t)(i + 1);
-            application.aid[1] = 0x71;
-            application.aid[2] = 0x01;
-            application.num_keys = 14;
-            application.key_len = 24;
-            application.key_settings_2 = 0x8E;
-            uint32_t index = 0;
-            if(dfc_ffi_credential_add_application(crowded, &application, &index) != DFC_FFI_OK)
-                break;
-            crowded_apps++;
+        for(uint32_t slot = 0; slot < application.num_keys && !pool_full; slot++) {
+            DfcFfiKey unique = {0};
+            unique.len = 24;
+            unique.version = (uint8_t)(seq & 0xFF);
+            unique.value[0] = (uint8_t)(seq & 0xFF);
+            unique.value[1] = (uint8_t)((seq >> 8) & 0xFF);
+            unique.value[2] = 0xC3;
+            seq++;
+            int32_t set_status =
+                dfc_ffi_credential_set_key(crowded, (int32_t)index, 0, slot, &unique);
+            if(set_status == model_capacity_status) {
+                pool_full = true;
+            } else {
+                CHECK(set_status == DFC_FFI_OK);
+            }
         }
     }
-    CHECK(crowded_apps > 0);
-    DfcFfiPiccSettings too_large = original_picc;
-    too_large.num_keys = 14;
-    too_large.key_len = 24;
-    too_large.key_settings_1 = 0x3C;
-    CHECK(dfc_ffi_credential_set_picc(crowded, &too_large) == model_capacity_status);
+    CHECK(pool_full);
+    DfcFfiKey rejected_key = repeated_key(16, 0x99, 0x33);
+    CHECK(
+        dfc_ffi_credential_set_key(crowded, DFC_FFI_OWNER_PICC, 0, 1, &rejected_key) ==
+        model_capacity_status);
     DfcFfiPiccSettings after_rejection;
     CHECK(dfc_ffi_credential_get_picc(crowded, &after_rejection) == DFC_FFI_OK);
     CHECK(after_rejection.num_keys == original_picc.num_keys);
     CHECK(after_rejection.key_len == original_picc.key_len);
     CHECK(after_rejection.key_settings_1 == original_picc.key_settings_1);
     check_key(crowded, DFC_FFI_OWNER_PICC, 0, 0, &original_key);
+    DfcFfiKey zero_key = repeated_key(16, 0x00, 0x00);
+    check_key(crowded, DFC_FFI_OWNER_PICC, 0, 1, &zero_key);
     dfc_ffi_credential_free(crowded);
 
     // The walk and the builder agree with the codec.

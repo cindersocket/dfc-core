@@ -1,0 +1,768 @@
+hf 14a raw -skc 0004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-00
+hf 14a raw -skc 0104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-01
+hf 14a raw -skc 0204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-02
+hf 14a raw -skc 0304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-03
+hf 14a raw -skc 0404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-04
+hf 14a raw -skc 0504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-05
+hf 14a raw -skc 0604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-06
+hf 14a raw -skc 0704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-07
+hf 14a raw -skc 0804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-08
+hf 14a raw -skc 0904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-09
+hf 14a raw -skc 0A04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-0a
+hf 14a raw -skc 0B04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-0b
+hf 14a raw -skc 0C04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-0c
+hf 14a raw -skc 0D04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-0d
+hf 14a raw -skc 0E04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-0e
+hf 14a raw -skc 0F04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-0f
+hf 14a raw -skc 1004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-10
+hf 14a raw -skc 1104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-11
+hf 14a raw -skc 1204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-12
+hf 14a raw -skc 1304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-13
+hf 14a raw -skc 1404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-14
+hf 14a raw -skc 1504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-15
+hf 14a raw -skc 1604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-16
+hf 14a raw -skc 1704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-17
+hf 14a raw -skc 1804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-18
+hf 14a raw -skc 1904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-19
+hf 14a raw -skc 1A04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-1a
+hf 14a raw -skc 1B04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-1b
+hf 14a raw -skc 1C04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-1c
+hf 14a raw -skc 1D04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-1d
+hf 14a raw -skc 1E04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-1e
+hf 14a raw -skc 1F04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-1f
+hf 14a raw -skc 2004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-20
+hf 14a raw -skc 2104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-21
+hf 14a raw -skc 2204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-22
+hf 14a raw -skc 2304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-23
+hf 14a raw -skc 2404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-24
+hf 14a raw -skc 2504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-25
+hf 14a raw -skc 2604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-26
+hf 14a raw -skc 2704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-27
+hf 14a raw -skc 2804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-28
+hf 14a raw -skc 2904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-29
+hf 14a raw -skc 2A04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-2a
+hf 14a raw -skc 2B04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-2b
+hf 14a raw -skc 2C04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-2c
+hf 14a raw -skc 2D04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-2d
+hf 14a raw -skc 2E04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-2e
+hf 14a raw -skc 2F04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-2f
+hf 14a raw -skc 3004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-30
+hf 14a raw -skc 3104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-31
+hf 14a raw -skc 3204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-32
+hf 14a raw -skc 3304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-33
+hf 14a raw -skc 3404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-34
+hf 14a raw -skc 3504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-35
+hf 14a raw -skc 3604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-36
+hf 14a raw -skc 3704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-37
+hf 14a raw -skc 3804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-38
+hf 14a raw -skc 3904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-39
+hf 14a raw -skc 3A04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-3a
+hf 14a raw -skc 3B04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-3b
+hf 14a raw -skc 3C04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-3c
+hf 14a raw -skc 3D04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-3d
+hf 14a raw -skc 3E04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-3e
+hf 14a raw -skc 3F04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-3f
+hf 14a raw -skc 4004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-40
+hf 14a raw -skc 4104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-41
+hf 14a raw -skc 4204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-42
+hf 14a raw -skc 4304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-43
+hf 14a raw -skc 4404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-44
+hf 14a raw -skc 4504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-45
+hf 14a raw -skc 4604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-46
+hf 14a raw -skc 4704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-47
+hf 14a raw -skc 4804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-48
+hf 14a raw -skc 4904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-49
+hf 14a raw -skc 4A04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-4a
+hf 14a raw -skc 4B04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-4b
+hf 14a raw -skc 4C04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-4c
+hf 14a raw -skc 4D04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-4d
+hf 14a raw -skc 4E04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-4e
+hf 14a raw -skc 4F04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-4f
+hf 14a raw -skc 5004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-50
+hf 14a raw -skc 5104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-51
+hf 14a raw -skc 5204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-52
+hf 14a raw -skc 5304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-53
+hf 14a raw -skc 5404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-54
+hf 14a raw -skc 5504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-55
+hf 14a raw -skc 5604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-56
+hf 14a raw -skc 5704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-57
+hf 14a raw -skc 5804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-58
+hf 14a raw -skc 5904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-59
+hf 14a raw -skc 5A04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-5a
+hf 14a raw -skc 5B04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-5b
+hf 14a raw -skc 5C04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-5c
+hf 14a raw -skc 5D04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-5d
+hf 14a raw -skc 5E04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-5e
+hf 14a raw -skc 5F04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-5f
+hf 14a raw -skc 6004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-60
+hf 14a raw -skc 6104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-61
+hf 14a raw -skc 6204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-62
+hf 14a raw -skc 6304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-63
+hf 14a raw -skc 6404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-64
+hf 14a raw -skc 6504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-65
+hf 14a raw -skc 6604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-66
+hf 14a raw -skc 6704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-67
+hf 14a raw -skc 6804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-68
+hf 14a raw -skc 6904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-69
+hf 14a raw -skc 6A04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-6a
+hf 14a raw -skc 6B04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-6b
+hf 14a raw -skc 6C04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-6c
+hf 14a raw -skc 6D04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-6d
+hf 14a raw -skc 6E04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-6e
+hf 14a raw -skc 6F04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-6f
+hf 14a raw -skc 7004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-70
+hf 14a raw -skc 7104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-71
+hf 14a raw -skc 7204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-72
+hf 14a raw -skc 7304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-73
+hf 14a raw -skc 7404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-74
+hf 14a raw -skc 7504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-75
+hf 14a raw -skc 7604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-76
+hf 14a raw -skc 7704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-77
+hf 14a raw -skc 7804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-78
+hf 14a raw -skc 7904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-79
+hf 14a raw -skc 7A04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-7a
+hf 14a raw -skc 7B04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-7b
+hf 14a raw -skc 7C04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-7c
+hf 14a raw -skc 7D04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-7d
+hf 14a raw -skc 7E04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-7e
+hf 14a raw -skc 7F04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-7f
+hf 14a raw -skc 8004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-80
+hf 14a raw -skc 8104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-81
+hf 14a raw -skc 8204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-82
+hf 14a raw -skc 8304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-83
+hf 14a raw -skc 8404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-84
+hf 14a raw -skc 8504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-85
+hf 14a raw -skc 8604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-86
+hf 14a raw -skc 8704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-87
+hf 14a raw -skc 8804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-88
+hf 14a raw -skc 8904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-89
+hf 14a raw -skc 8A04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-8a
+hf 14a raw -skc 8B04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-8b
+hf 14a raw -skc 8C04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-8c
+hf 14a raw -skc 8D04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-8d
+hf 14a raw -skc 8E04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-8e
+hf 14a raw -skc 8F04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-8f
+hf 14a raw -skc 9004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-90
+hf 14a raw -skc 9104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-91
+hf 14a raw -skc 9204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-92
+hf 14a raw -skc 9304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-93
+hf 14a raw -skc 9404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-94
+hf 14a raw -skc 9504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-95
+hf 14a raw -skc 9604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-96
+hf 14a raw -skc 9704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-97
+hf 14a raw -skc 9804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-98
+hf 14a raw -skc 9904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-99
+hf 14a raw -skc 9A04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-9a
+hf 14a raw -skc 9B04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-9b
+hf 14a raw -skc 9C04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-9c
+hf 14a raw -skc 9D04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-9d
+hf 14a raw -skc 9E04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-9e
+hf 14a raw -skc 9F04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-9f
+hf 14a raw -skc A004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-a0
+hf 14a raw -skc A104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-a1
+hf 14a raw -skc A204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-a2
+hf 14a raw -skc A304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-a3
+hf 14a raw -skc A404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-a4
+hf 14a raw -skc A504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-a5
+hf 14a raw -skc A604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-a6
+hf 14a raw -skc A704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-a7
+hf 14a raw -skc A804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-a8
+hf 14a raw -skc A904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-a9
+hf 14a raw -skc AA04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-aa
+hf 14a raw -skc AB04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ab
+hf 14a raw -skc AC04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ac
+hf 14a raw -skc AD04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ad
+hf 14a raw -skc AE04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ae
+hf 14a raw -skc AF04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-af
+hf 14a raw -skc B004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-b0
+hf 14a raw -skc B104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-b1
+hf 14a raw -skc B204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-b2
+hf 14a raw -skc B304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-b3
+hf 14a raw -skc B404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-b4
+hf 14a raw -skc B504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-b5
+hf 14a raw -skc B604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-b6
+hf 14a raw -skc B704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-b7
+hf 14a raw -skc B804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-b8
+hf 14a raw -skc B904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-b9
+hf 14a raw -skc BA04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ba
+hf 14a raw -skc BB04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-bb
+hf 14a raw -skc BC04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-bc
+hf 14a raw -skc BD04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-bd
+hf 14a raw -skc BE04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-be
+hf 14a raw -skc BF04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-bf
+hf 14a raw -skc C004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-c0
+hf 14a raw -skc C104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-c1
+hf 14a raw -skc C204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-c2
+hf 14a raw -skc C304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-c3
+hf 14a raw -skc C404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-c4
+hf 14a raw -skc C504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-c5
+hf 14a raw -skc C604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-c6
+hf 14a raw -skc C704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-c7
+hf 14a raw -skc C804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-c8
+hf 14a raw -skc C904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-c9
+hf 14a raw -skc CA04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ca
+hf 14a raw -skc CB04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-cb
+hf 14a raw -skc CC04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-cc
+hf 14a raw -skc CD04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-cd
+hf 14a raw -skc CE04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ce
+hf 14a raw -skc CF04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-cf
+hf 14a raw -skc D004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-d0
+hf 14a raw -skc D104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-d1
+hf 14a raw -skc D204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-d2
+hf 14a raw -skc D304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-d3
+hf 14a raw -skc D404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-d4
+hf 14a raw -skc D504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-d5
+hf 14a raw -skc D604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-d6
+hf 14a raw -skc D704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-d7
+hf 14a raw -skc D804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-d8
+hf 14a raw -skc D904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-d9
+hf 14a raw -skc DA04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-da
+hf 14a raw -skc DB04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-db
+hf 14a raw -skc DC04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-dc
+hf 14a raw -skc DD04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-dd
+hf 14a raw -skc DE04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-de
+hf 14a raw -skc DF04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-df
+hf 14a raw -skc E004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-e0
+hf 14a raw -skc E104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-e1
+hf 14a raw -skc E204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-e2
+hf 14a raw -skc E304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-e3
+hf 14a raw -skc E404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-e4
+hf 14a raw -skc E504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-e5
+hf 14a raw -skc E604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-e6
+hf 14a raw -skc E704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-e7
+hf 14a raw -skc E804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-e8
+hf 14a raw -skc E904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-e9
+hf 14a raw -skc EA04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ea
+hf 14a raw -skc EB04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-eb
+hf 14a raw -skc EC04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ec
+hf 14a raw -skc ED04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ed
+hf 14a raw -skc EE04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ee
+hf 14a raw -skc EF04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ef
+hf 14a raw -skc F004
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-f0
+hf 14a raw -skc F104
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-f1
+hf 14a raw -skc F204
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-f2
+hf 14a raw -skc F304
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-f3
+hf 14a raw -skc F404
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-f4
+hf 14a raw -skc F504
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-f5
+hf 14a raw -skc F604
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-f6
+hf 14a raw -skc F704
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-f7
+hf 14a raw -skc F804
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-f8
+hf 14a raw -skc F904
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-f9
+hf 14a raw -skc FA04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-fa
+hf 14a raw -skc FB04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-fb
+hf 14a raw -skc FC04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-fc
+hf 14a raw -skc FD04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-fd
+hf 14a raw -skc FE04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-fe
+hf 14a raw -skc FF04
+hf 14a raw -c 3004
+trace save -f raw-opcode-no-login-ff

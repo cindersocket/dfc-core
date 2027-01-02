@@ -1,0 +1,522 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228230707.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[+] executing commands from file: raw-write-length.commands
+
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a1-1
+[+] Saved 181 bytes to binary file `raw-write-length-a1-1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a1-1-after
+[+] Saved 175 bytes to binary file `raw-write-length-a1-1-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a1-2
+[+] Saved 182 bytes to binary file `raw-write-length-a1-2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a1-2-after
+[+] Saved 175 bytes to binary file `raw-write-length-a1-2-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a1-4
+[+] Saved 184 bytes to binary file `raw-write-length-a1-4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a1-4-after
+[+] Saved 175 bytes to binary file `raw-write-length-a1-4-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a1-8
+[+] Saved 189 bytes to binary file `raw-write-length-a1-8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a1-8-after
+[+] Saved 175 bytes to binary file `raw-write-length-a1-8-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a1-12
+[+] Saved 193 bytes to binary file `raw-write-length-a1-12.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a1-12-after
+[+] Saved 175 bytes to binary file `raw-write-length-a1-12-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a1-15
+[+] Saved 197 bytes to binary file `raw-write-length-a1-15.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a1-15-after
+[+] Saved 175 bytes to binary file `raw-write-length-a1-15-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a1-16
+[+] Saved 198 bytes to binary file `raw-write-length-a1-16.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a1-16-after
+[+] Saved 175 bytes to binary file `raw-write-length-a1-16-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a1-17
+[+] Saved 199 bytes to binary file `raw-write-length-a1-17.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a1-17-after
+[+] Saved 175 bytes to binary file `raw-write-length-a1-17-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a1-18
+[+] Saved 200 bytes to binary file `raw-write-length-a1-18.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a1-18-after
+[+] Saved 175 bytes to binary file `raw-write-length-a1-18-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a2-1
+[+] Saved 181 bytes to binary file `raw-write-length-a2-1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a2-1-after
+[+] Saved 175 bytes to binary file `raw-write-length-a2-1-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a2-2
+[+] Saved 182 bytes to binary file `raw-write-length-a2-2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a2-2-after
+[+] Saved 175 bytes to binary file `raw-write-length-a2-2-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a2-4
+[+] Saved 184 bytes to binary file `raw-write-length-a2-4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a2-4-after
+[+] Saved 175 bytes to binary file `raw-write-length-a2-4-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a2-8
+[+] Saved 189 bytes to binary file `raw-write-length-a2-8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a2-8-after
+[+] Saved 175 bytes to binary file `raw-write-length-a2-8-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a2-12
+[+] Saved 193 bytes to binary file `raw-write-length-a2-12.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a2-12-after
+[+] Saved 175 bytes to binary file `raw-write-length-a2-12-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a2-15
+[+] Saved 197 bytes to binary file `raw-write-length-a2-15.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a2-15-after
+[+] Saved 175 bytes to binary file `raw-write-length-a2-15-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a2-16
+[+] Saved 198 bytes to binary file `raw-write-length-a2-16.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a2-16-after
+[+] Saved 175 bytes to binary file `raw-write-length-a2-16-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a2-17
+[+] Saved 199 bytes to binary file `raw-write-length-a2-17.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a2-17-after
+[+] Saved 175 bytes to binary file `raw-write-length-a2-17-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A204
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a2-18
+[+] Saved 200 bytes to binary file `raw-write-length-a2-18.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a2-18-after
+[+] Saved 175 bytes to binary file `raw-write-length-a2-18-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A804
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a8-1
+[+] Saved 181 bytes to binary file `raw-write-length-a8-1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a8-1-after
+[+] Saved 175 bytes to binary file `raw-write-length-a8-1-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A804
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a8-2
+[+] Saved 182 bytes to binary file `raw-write-length-a8-2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a8-2-after
+[+] Saved 175 bytes to binary file `raw-write-length-a8-2-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A804
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a8-4
+[+] Saved 184 bytes to binary file `raw-write-length-a8-4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a8-4-after
+[+] Saved 175 bytes to binary file `raw-write-length-a8-4-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A804
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a8-8
+[+] Saved 189 bytes to binary file `raw-write-length-a8-8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a8-8-after
+[+] Saved 175 bytes to binary file `raw-write-length-a8-8-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A804
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a8-12
+[+] Saved 193 bytes to binary file `raw-write-length-a8-12.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a8-12-after
+[+] Saved 175 bytes to binary file `raw-write-length-a8-12-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A804
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a8-15
+[+] Saved 197 bytes to binary file `raw-write-length-a8-15.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a8-15-after
+[+] Saved 175 bytes to binary file `raw-write-length-a8-15-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A804
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a8-16
+[+] Saved 198 bytes to binary file `raw-write-length-a8-16.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a8-16-after
+[+] Saved 175 bytes to binary file `raw-write-length-a8-16-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A804
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a8-17
+[+] Saved 199 bytes to binary file `raw-write-length-a8-17.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a8-17-after
+[+] Saved 175 bytes to binary file `raw-write-length-a8-17-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A804
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-a8-18
+[+] Saved 200 bytes to binary file `raw-write-length-a8-18.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-a8-18-after
+[+] Saved 175 bytes to binary file `raw-write-length-a8-18-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-af-1
+[+] Saved 181 bytes to binary file `raw-write-length-af-1.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-af-1-after
+[+] Saved 175 bytes to binary file `raw-write-length-af-1-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-af-2
+[+] Saved 182 bytes to binary file `raw-write-length-af-2.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-af-2-after
+[+] Saved 175 bytes to binary file `raw-write-length-af-2-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-af-4
+[+] Saved 184 bytes to binary file `raw-write-length-af-4.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-af-4-after
+[+] Saved 175 bytes to binary file `raw-write-length-af-4-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-af-8
+[+] Saved 189 bytes to binary file `raw-write-length-af-8.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-af-8-after
+[+] Saved 175 bytes to binary file `raw-write-length-af-8-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-af-12
+[+] Saved 193 bytes to binary file `raw-write-length-af-12.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-af-12-after
+[+] Saved 175 bytes to binary file `raw-write-length-af-12-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-af-15
+[+] Saved 197 bytes to binary file `raw-write-length-af-15.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-af-15-after
+[+] Saved 175 bytes to binary file `raw-write-length-af-15-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-af-16
+[+] Saved 198 bytes to binary file `raw-write-length-af-16.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-af-16-after
+[+] Saved 175 bytes to binary file `raw-write-length-af-16-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-af-17
+[+] Saved 199 bytes to binary file `raw-write-length-af-17.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-af-17-after
+[+] Saved 175 bytes to binary file `raw-write-length-af-17-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc AF04
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[usb|script] pm3 --> trace save -f raw-write-length-af-18
+[+] Saved 200 bytes to binary file `raw-write-length-af-18.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-af-18-after
+[+] Saved 175 bytes to binary file `raw-write-length-af-18-after.trace`
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc A004
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 00000000000000000000000000000000
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -c 3004
+[+] 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [ 37 49 ]
+[usb|script] pm3 --> trace save -f raw-write-length-restore
+[+] Saved 237 bytes to binary file `raw-write-length-restore.trace`

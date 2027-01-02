@@ -7,6 +7,7 @@
 #include "dfc_emulator_i.h"
 #include "dfc_emulator_commands_i.h"
 #include "dfc_sdm_i.h"
+#include "dfc_sdm_test_cache.h"
 
 #include <string.h>
 
@@ -144,7 +145,7 @@ static DfcVirtualPiccSession* open_file_policy(
     file->comm_settings = comm_settings;
     file->access_rights = access_rights;
     munit_assert_size(data_len, <=, DFC_MAX_FILE_DATA);
-    munit_assert_true(dfc_file_resize(credential, file, data_len));
+    munit_assert_true(dfc_file_set_data_size(credential, file, (uint32_t)data_len));
     if(data_len > 0) {
         uint8_t* bytes = dfc_file_data(credential, file);
         munit_assert_not_null(bytes);
@@ -597,7 +598,7 @@ static DfcVirtualPiccSession* open_rights_file_over_the_air(
         DFC_COMM_PLAIN,
         rights_wire_low,
         rights_wire_high,
-        0x04,
+        0x80,
         0x00,
         0x00,
         0x00};
@@ -901,12 +902,8 @@ static void assert_change_file_settings_rejected_atomically(
     uint8_t file_before[sizeof(*file)];
     memcpy(file_before, file, sizeof(file_before));
 #if DFC_ENABLE_SDM
-    session->emulator->sdm_read_cache_valid = true;
-    session->emulator->sdm_read_cache_file_number = file->number;
-    session->emulator->sdm_read_cache_len = 23;
-    memset(session->emulator->sdm_read_cache, 0xA5, sizeof(session->emulator->sdm_read_cache));
-    uint8_t cache_before[DFC_SDM_READ_CACHE_SIZE];
-    memcpy(cache_before, session->emulator->sdm_read_cache, sizeof(cache_before));
+    dfc_emulator_retire_sdm_read_cache(session->emulator);
+    fill_sdm_read_cache(session->emulator, file->number, 0, 0xA5, 23);
 #endif
     dfc_credential_clear_dirty(credential);
 
@@ -918,9 +915,7 @@ static void assert_change_file_settings_rejected_atomically(
 #if DFC_ENABLE_SDM
     munit_assert_true(session->emulator->sdm_read_cache_valid);
     munit_assert_uint8(session->emulator->sdm_read_cache_file_number, ==, file->number);
-    munit_assert_size(session->emulator->sdm_read_cache_len, ==, 23);
-    munit_assert_memory_equal(
-        sizeof(cache_before), cache_before, session->emulator->sdm_read_cache);
+    assert_sdm_read_cache_holds(session->emulator, 0xA5, 23);
 #endif
 }
 
@@ -1170,9 +1165,20 @@ static MunitResult
                 }
             }
 
-            assert_status(session, command, command_len, DFC_STATUS_INTEGRITY_ERROR);
+            // An EV1 looks at the length first.
+            const bool wrong_length = failures[failure_index] == ProtectedFailurePlaintext ||
+                                      failures[failure_index] == ProtectedFailureTruncated;
+            assert_status(
+                session,
+                command,
+                command_len,
+                wrong_length ? DFC_STATUS_LENGTH_ERROR : DFC_STATUS_INTEGRITY_ERROR);
             munit_assert_memory_equal(sizeof(before), &before, &credential.files[0]);
-            munit_assert_false(dfc_emulator_native_authentication_active(session->emulator));
+            // A D40 login outlives a wrong length, the others do not.
+            const bool survives = wrong_length &&
+                                  ciphers[cipher_index] == DFC_CMD_AUTHENTICATE_LEGACY;
+            munit_assert_int(
+                dfc_emulator_native_authentication_active(session->emulator), ==, survives);
             dfc_virtual_picc_session_free(session);
         }
     }
@@ -1198,10 +1204,11 @@ static void assert_sdm_mac_covers_final_rendered_bytes(bool encrypted_range_over
     DfcApplication* app = &credential.apps[0];
     app->key_settings_2 = DFC_KEY_TYPE_AES | 1;
     munit_assert_true(dfc_credential_keys_resize(&credential, app, 1, DFC_AES_KEY_LENGTH));
-    uint8_t* file_read_key = dfc_credential_key(&credential, app, 0);
-    munit_assert_not_null(file_read_key);
+    uint8_t file_read_key[DFC_AES_KEY_LENGTH];
     for(size_t i = 0; i < DFC_AES_KEY_LENGTH; i++)
         file_read_key[i] = (uint8_t)(0x10 + i);
+    munit_assert_true(
+        dfc_credential_set_key(&credential, app, 0, file_read_key, sizeof(file_read_key)));
 
     DfcFile* file = dfc_credential_find_file_in_app(&credential, 0, 1);
     munit_assert_not_null(file);
@@ -1278,6 +1285,9 @@ static MunitResult
 }
 
 static void set_sdm_settings_sentinels(DfcVirtualPiccSession* session, DfcFile* file) {
+    // Only a file with an ISO file id may have SDM.
+    file->has_iso_file_id = true;
+    file->iso_file_id = 0x0001;
     file->comm_settings = DFC_SDM_ENABLED_MASK | DFC_COMM_PLAIN;
     file->access_rights = 0xEEEE;
     dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
@@ -1302,10 +1312,8 @@ static void set_sdm_settings_sentinels(DfcVirtualPiccSession* session, DfcFile* 
     file->state.data.sdm.counter_limit = 0x654321;
     file->state.data.sdm_read_counter = 0x123456;
 
-    session->emulator->sdm_read_cache_valid = true;
-    session->emulator->sdm_read_cache_file_number = file->number;
-    session->emulator->sdm_read_cache_len = 23;
-    memset(session->emulator->sdm_read_cache, 0xA5, sizeof(session->emulator->sdm_read_cache));
+    dfc_emulator_retire_sdm_read_cache(session->emulator);
+    fill_sdm_read_cache(session->emulator, file->number, 0, 0xA5, 23);
     dfc_credential_clear_dirty(session->credential);
 }
 
@@ -1316,10 +1324,9 @@ static void assert_rejected_change_is_atomic(
     size_t native_len,
     uint8_t expected_status) {
     uint8_t before[sizeof(*file)];
-    uint8_t cache_before[DFC_SDM_READ_CACHE_SIZE];
     memcpy(before, file, sizeof(before));
     uint32_t counter_before = file->state.data.sdm_read_counter;
-    memcpy(cache_before, session->emulator->sdm_read_cache, sizeof(cache_before));
+    const uint8_t* cache_before = session->emulator->sdm_read_cache;
     bool cache_valid_before = session->emulator->sdm_read_cache_valid;
     uint8_t cache_file_before = session->emulator->sdm_read_cache_file_number;
     size_t cache_len_before = session->emulator->sdm_read_cache_len;
@@ -1339,8 +1346,8 @@ static void assert_rejected_change_is_atomic(
     munit_assert_int(session->emulator->sdm_read_cache_valid, ==, cache_valid_before);
     munit_assert_uint8(session->emulator->sdm_read_cache_file_number, ==, cache_file_before);
     munit_assert_size(session->emulator->sdm_read_cache_len, ==, cache_len_before);
-    munit_assert_memory_equal(
-        sizeof(cache_before), cache_before, session->emulator->sdm_read_cache);
+    munit_assert_ptr_equal(session->emulator->sdm_read_cache, cache_before);
+    if(cache_before) assert_sdm_read_cache_holds(session->emulator, 0xA5, cache_len_before);
 }
 
 static MunitResult
@@ -1388,9 +1395,17 @@ static MunitResult
          DFC_STATUS_PARAMETER_ERROR},
         {(const uint8_t[]){0x5F, 0x01, 0x40, 0xCD, 0xAB, 0x01, 0xFF, 0xFF, 0x00},
          9,
+         DFC_STATUS_LENGTH_ERROR},
+        // PICC data without a mirror, then under a key that does not exist, for which the card
+        // expects no offset.
+        {(const uint8_t[]){0x5F, 0x01, 0x40, 0xEE, 0xEE, 0x01, 0xFF, 0x0F, 0x00, 0x00, 0x00},
+         11,
          DFC_STATUS_PARAMETER_ERROR},
         {(const uint8_t[]){0x5F, 0x01, 0x40, 0xEE, 0xEE, 0x01, 0xFF, 0x1F, 0x00, 0x00, 0x00},
          11,
+         DFC_STATUS_LENGTH_ERROR},
+        {(const uint8_t[]){0x5F, 0x01, 0x40, 0xEE, 0xEE, 0x01, 0xFF, 0x1F},
+         8,
          DFC_STATUS_PARAMETER_ERROR},
         {(const uint8_t[]){
              0x5F, 0x01, 0x40, 0xEE, 0xEE, 0x01, 0xFF, 0xE1, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00},
@@ -1476,6 +1491,8 @@ static MunitResult test_change_file_settings_validates_sdm_meta_mirroring(
             if(meta == DFC_SDM_FREE_ACCESS) {
                 if(mirrors[i] & DFC_SDM_UID_MIRROR_MASK) length += 3;
                 if(mirrors[i] & DFC_SDM_COUNTER_MIRROR_MASK) length += 3;
+                // The two mirrors may not overlap.
+                if(length == 14) native[11] = 0x40;
             }
             set_sdm_settings_sentinels(session, file);
             assert_rejected_change_is_atomic(
@@ -1484,6 +1501,13 @@ static MunitResult test_change_file_settings_validates_sdm_meta_mirroring(
                 (meta < 4 || meta >= DFC_SDM_FREE_ACCESS) &&
                 (mirrors[i] != 0 || meta == DFC_SDM_DENIED_ACCESS) &&
                 (meta != DFC_SDM_DENIED_ACCESS || (mirrors[i] & DFC_SDM_UID_MIRROR_MASK) == 0);
+            const bool no_such_key = meta >= 4 && meta < DFC_SDM_FREE_ACCESS;
+            if(no_such_key) {
+                // The card expects no PICC data offset for a key the application lacks.
+                assert_rejected_change_is_atomic(
+                    session, file, native, length, DFC_STATUS_LENGTH_ERROR);
+                length -= 3;
+            }
             if(!valid) {
                 assert_rejected_change_is_atomic(
                     session, file, native, length, DFC_STATUS_PARAMETER_ERROR);
@@ -1585,7 +1609,7 @@ static MunitResult test_change_file_settings_success_replaces_sdm_settings(
     (void)data;
 
     DfcCredential credential;
-    uint8_t contents[128] = {0};
+    uint8_t contents[1024] = {0};
     DfcVirtualPiccSession* session =
         open_file_policy(&credential, 0x0F, 0xEEEE, DFC_COMM_PLAIN, contents, sizeof(contents));
     credential.card.generation = DfcGenerationEv3;
@@ -1626,22 +1650,22 @@ static MunitResult test_change_file_settings_success_replaces_sdm_settings(
     set_sdm_settings_sentinels(session, file);
     const uint8_t all_sdm_fields[] = {
         0x90, 0x5F, 0x00, 0x00, 0x1C, 0x01, 0x40, 0xEE, 0xEE, 0xF1, 0xFE, 0xE0,
-        0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C,
-        0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x00,
+        0x01, 0x01, 0x00, 0x10, 0x01, 0x00, 0x18, 0x01, 0x00, 0x20, 0x01, 0x00,
+        0x20, 0x01, 0x00, 0x41, 0x02, 0x00, 0x13, 0x14, 0x15, 0x00,
     };
     assert_status(session, all_sdm_fields, sizeof(all_sdm_fields), DFC_STATUS_OK);
     munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagUidOffset));
-    munit_assert_uint32(file->state.data.sdm.uid_offset, ==, 0x030201);
+    munit_assert_uint32(file->state.data.sdm.uid_offset, ==, 0x0101);
     munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterOffset));
-    munit_assert_uint32(file->state.data.sdm.counter_offset, ==, 0x060504);
+    munit_assert_uint32(file->state.data.sdm.counter_offset, ==, 0x0110);
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagPiccDataOffset));
     munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagMacInputOffset));
-    munit_assert_uint32(file->state.data.sdm.mac_input_offset, ==, 0x090807);
+    munit_assert_uint32(file->state.data.sdm.mac_input_offset, ==, 0x0118);
     munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEncryptedFile));
-    munit_assert_uint32(file->state.data.sdm.encrypted_file_offset, ==, 0x0C0B0A);
-    munit_assert_uint32(file->state.data.sdm.encrypted_file_length, ==, 0x0F0E0D);
+    munit_assert_uint32(file->state.data.sdm.encrypted_file_offset, ==, 0x0120);
+    munit_assert_uint32(file->state.data.sdm.encrypted_file_length, ==, 0x0120);
     munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagMacOffset));
-    munit_assert_uint32(file->state.data.sdm.mac_offset, ==, 0x121110);
+    munit_assert_uint32(file->state.data.sdm.mac_offset, ==, 0x0241);
     munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterLimit));
     munit_assert_uint32(file->state.data.sdm.counter_limit, ==, 0x151413);
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0x123456);
@@ -1649,15 +1673,15 @@ static MunitResult test_change_file_settings_success_replaces_sdm_settings(
     set_sdm_settings_sentinels(session, file);
     const uint8_t hidden_counter[] = {
         0x90, 0x5F, 0x00, 0x00, 0x10, 0x01, 0x40, 0xEE, 0xEE, 0xE1, 0xFF,
-        0xEF, 0x01, 0x02, 0x03, 0xFF, 0xFF, 0xFF, 0x07, 0x08, 0x09, 0x00,
+        0xEF, 0x01, 0x01, 0x00, 0xFF, 0xFF, 0xFF, 0x07, 0x08, 0x19, 0x00,
     };
     assert_status(session, hidden_counter, sizeof(hidden_counter), DFC_STATUS_OK);
     munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagUidOffset));
-    munit_assert_uint32(file->state.data.sdm.uid_offset, ==, 0x030201);
+    munit_assert_uint32(file->state.data.sdm.uid_offset, ==, 0x0101);
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterOffset));
     munit_assert_uint32(file->state.data.sdm.counter_offset, ==, DFC_SDM_HIDDEN_COUNTER_OFFSET);
     munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterLimit));
-    munit_assert_uint32(file->state.data.sdm.counter_limit, ==, 0x090807);
+    munit_assert_uint32(file->state.data.sdm.counter_limit, ==, 0x190807);
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0x123456);
 
     set_sdm_settings_sentinels(session, file);
@@ -1675,15 +1699,15 @@ static MunitResult test_change_file_settings_success_replaces_sdm_settings(
         0xFF,
         0x0F,
         0x21,
-        0x22,
-        0x23,
+        0x01,
+        0x00,
         0x00,
     };
     assert_status(session, keyed_picc_data, sizeof(keyed_picc_data), DFC_STATUS_OK);
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagUidOffset));
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagCounterOffset));
     munit_assert_true(dfc_file_sdm_flag_is_set(file, DfcSdmFlagPiccDataOffset));
-    munit_assert_uint32(file->state.data.sdm.picc_data_offset, ==, 0x232221);
+    munit_assert_uint32(file->state.data.sdm.picc_data_offset, ==, 0x0121);
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagMacInputOffset));
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEncryptedFile));
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagMacOffset));
@@ -1709,6 +1733,8 @@ static MunitResult test_change_file_settings_preserves_sdm_read_counter(
     assert_status(session, select, sizeof(select), DFC_STATUS_OK);
     DfcFile* file = dfc_credential_find_file_in_app(&credential, 0, 1);
     munit_assert_not_null(file);
+    file->has_iso_file_id = true;
+    file->iso_file_id = 0x0001;
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled));
 
     const uint8_t change[] = {
@@ -1719,7 +1745,16 @@ static MunitResult test_change_file_settings_preserves_sdm_read_counter(
     munit_assert_false(dfc_file_sdm_flag_is_set(file, DfcSdmFlagEnabled));
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, counters[0]);
 
+    // Only a file created for SDM takes it, whoever asks.
     reselect_and_authenticate(session, 0x00);
+    assert_status(session, change, sizeof(change), DFC_STATUS_PERMISSION_DENIED);
+    munit_assert_uint32(file->state.data.sdm_read_counter, ==, counters[0]);
+
+    // Switching SDM on starts the count again; changing its settings does not.
+    file->comm_settings |= DFC_SDM_ENABLED_MASK;
+    reselect_and_authenticate(session, 0x00);
+    assert_status(session, change, sizeof(change), DFC_STATUS_OK);
+    munit_assert_uint32(file->state.data.sdm_read_counter, ==, 0);
     for(size_t i = 0; i < sizeof(counters) / sizeof(counters[0]); i++) {
         file->state.data.sdm_read_counter = counters[i];
         assert_status(session, change, sizeof(change), DFC_STATUS_OK);

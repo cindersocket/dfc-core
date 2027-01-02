@@ -6,6 +6,7 @@
 #include "dfc_port.h"
 #include "dfc_reader.h"
 #include "dfc_secure_messaging.h"
+#include "dfc_sdm_test_cache.h"
 #include "dfc_virtual_picc.h"
 
 #include <stdlib.h>
@@ -382,7 +383,7 @@ static void fault_link_open(
     app->has_auth_commands = true;
     app->auth_commands = dfc_credential_default_auth_commands(key_type | 1, DfcGenerationEv1);
     munit_assert_size(app->key_len, ==, key_len);
-    memcpy(dfc_credential_key(&link->credential, app, 0), key, key_len);
+    munit_assert_true(dfc_credential_set_key(&link->credential, app, 0, key, key_len));
 
     DfcFile* file = dfc_credential_create_file(&link->credential, 0, 1);
     munit_assert_not_null(file);
@@ -2131,6 +2132,7 @@ static DfcFile* configure_sdm_fault_file(FaultLink* link) {
     file->state.data.sdm.encrypted_file_offset = 96;
     file->state.data.sdm.encrypted_file_length = 32;
     file->state.data.sdm.access_rights = 0;
+    file->state.data.sdm.options = DFC_SDM_UID_MIRROR_MASK | DFC_SDM_COUNTER_MIRROR_MASK;
     file->state.data.sdm_read_counter = 41;
     return file;
 }
@@ -2145,8 +2147,7 @@ static void assert_sdm_fault_rolls_back_and_retries(size_t cmac_operation, size_
     fault_link_open(&link, DFC_CMD_AUTHENTICATE_AES, DFC_KEY_TYPE_AES, key, sizeof(key));
     DfcFile* file = configure_sdm_fault_file(&link);
     DfcEmulator* emulator = link.picc->emulator;
-    uint8_t before_cache[DFC_SDM_READ_CACHE_SIZE];
-    memcpy(before_cache, emulator->sdm_read_cache, sizeof(before_cache));
+    munit_assert_null(emulator->sdm_read_cache);
     uint32_t before_counter = file->state.data.sdm_read_counter;
 
     aes_operation = 0;
@@ -2157,7 +2158,7 @@ static void assert_sdm_fault_rolls_back_and_retries(size_t cmac_operation, size_
     munit_assert_false(dfc_emulator_render_sdm_read(emulator, file));
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, before_counter);
     munit_assert_false(emulator->sdm_read_cache_valid);
-    munit_assert_memory_equal(sizeof(before_cache), emulator->sdm_read_cache, before_cache);
+    munit_assert_null(emulator->sdm_read_cache);
 
     fail_at = 0;
     fail_aes_operation = 0;
@@ -2213,44 +2214,36 @@ static MunitResult
     return MUNIT_OK;
 }
 
-static MunitResult
-    test_sdm_cache_hit_skips_rollback_scratch(const MunitParameter params[], void* user_data) {
+static MunitResult test_sdm_cache_hit_renders_nothing(const MunitParameter params[], void* data) {
     (void)params;
-    (void)user_data;
+    (void)data;
     static FaultLink link;
     const uint8_t key[DFC_AES_KEY_LENGTH] = {0x11};
     fault_link_open(&link, DFC_CMD_AUTHENTICATE_AES, DFC_KEY_TYPE_AES, key, sizeof(key));
     DfcFile* file = configure_sdm_fault_file(&link);
     DfcEmulator* emulator = link.picc->emulator;
-    uint8_t cache_before[DFC_SDM_READ_CACHE_SIZE];
-    uint8_t scratch_before[DFC_SDM_READ_CACHE_SIZE];
-
-    emulator->sdm_read_cache_valid = true;
-    emulator->sdm_read_cache_file_number = file->number;
-    emulator->sdm_read_cache_family = DfcSdmReadFamilyNative;
-    emulator->sdm_read_cache_len = 73;
-    memset(emulator->sdm_read_cache, 0x5A, sizeof(emulator->sdm_read_cache));
-    memset(scratch_before, 0xC7, sizeof(scratch_before));
-    memcpy(
-        emulator->pending_chain + DFC_SDM_READ_CACHE_SIZE, scratch_before, sizeof(scratch_before));
-    memcpy(cache_before, emulator->sdm_read_cache, sizeof(cache_before));
+    const size_t length = file->data_len;
+    fill_sdm_read_cache(emulator, file->number, DfcSdmReadFamilyNative, 0x5A, length);
     const uint32_t counter_before = file->state.data.sdm_read_counter;
 
     munit_assert_true(dfc_emulator_render_sdm_read(emulator, file));
     munit_assert_uint32(file->state.data.sdm_read_counter, ==, counter_before);
     munit_assert_true(emulator->sdm_read_cache_valid);
     munit_assert_uint8(emulator->sdm_read_cache_file_number, ==, file->number);
-    munit_assert_size(emulator->sdm_read_cache_len, ==, 73);
-    munit_assert_memory_equal(sizeof(cache_before), emulator->sdm_read_cache, cache_before);
-    munit_assert_memory_equal(
-        sizeof(scratch_before), emulator->pending_chain + DFC_SDM_READ_CACHE_SIZE, scratch_before);
+    assert_sdm_read_cache_holds(emulator, 0x5A, length);
 
     /* A cached result must not bypass the in-flight command-chain guard. */
     emulator->command_chain_active = true;
     munit_assert_false(dfc_emulator_render_sdm_read(emulator, file));
-    munit_assert_memory_equal(sizeof(cache_before), emulator->sdm_read_cache, cache_before);
-    munit_assert_memory_equal(
-        sizeof(scratch_before), emulator->pending_chain + DFC_SDM_READ_CACHE_SIZE, scratch_before);
+    assert_sdm_read_cache_holds(emulator, 0x5A, length);
+    emulator->command_chain_active = false;
+
+    /* What was rendered for a file of another size is not this file. */
+    dfc_emulator_retire_sdm_read_cache(emulator);
+    fill_sdm_read_cache(emulator, file->number, DfcSdmReadFamilyNative, 0x5A, length - 1);
+    munit_assert_true(dfc_emulator_render_sdm_read(emulator, file));
+    munit_assert_uint32(file->state.data.sdm_read_counter, ==, counter_before + 1);
+    munit_assert_size(emulator->sdm_read_cache_len, ==, length);
 
     fault_link_close(&link);
     return MUNIT_OK;
@@ -2268,17 +2261,13 @@ static void assert_sdm_random_failure_is_atomic(bool iso_read) {
     file->access_rights = 0xEEEE;
     dfc_emulator_retire_authentication(emulator);
 
+    // What an earlier read of another file left behind.
+    fill_sdm_read_cache(emulator, 0xA5, 0x5A, 0x5A, 17);
     emulator->sdm_read_cache_valid = false;
-    emulator->sdm_read_cache_file_number = 0xA5;
-    emulator->sdm_read_cache_family = 0x5A;
-    emulator->sdm_read_cache_len = 17;
-    memset(emulator->sdm_read_cache, 0x5A, sizeof(emulator->sdm_read_cache));
     const uint32_t counter_before = file->state.data.sdm_read_counter;
     const uint8_t cache_file_before = emulator->sdm_read_cache_file_number;
     const uint8_t cache_family_before = emulator->sdm_read_cache_family;
     const size_t cache_len_before = emulator->sdm_read_cache_len;
-    uint8_t cache_before[DFC_SDM_READ_CACHE_SIZE];
-    memcpy(cache_before, emulator->sdm_read_cache, sizeof(cache_before));
     const DfcEmulatorSelectedApplication selection_before = emulator->selected_application;
     const size_t app_index_before = emulator->selected_app_index;
     const uint8_t auth_cipher_before = emulator->auth_cipher;
@@ -2312,7 +2301,7 @@ static void assert_sdm_random_failure_is_atomic(bool iso_read) {
     munit_assert_uint8(emulator->sdm_read_cache_file_number, ==, cache_file_before);
     munit_assert_uint8(emulator->sdm_read_cache_family, ==, cache_family_before);
     munit_assert_size(emulator->sdm_read_cache_len, ==, cache_len_before);
-    munit_assert_memory_equal(sizeof(cache_before), emulator->sdm_read_cache, cache_before);
+    assert_sdm_read_cache_holds(emulator, 0x5A, 17);
     munit_assert_int(emulator->selected_application, ==, selection_before);
     munit_assert_size(emulator->selected_app_index, ==, app_index_before);
     munit_assert_uint8(emulator->auth_cipher, ==, auth_cipher_before);
@@ -2526,7 +2515,7 @@ static MunitResult
     fault_link_authenticate_ev2_dam(&link);
 
     size_t app_count_before = link.credential.num_apps;
-    size_t key_pool_used_before = link.credential.key_pool_used;
+    size_t key_pool_used_before = dfc_credential_key_pool_used(&link.credential);
     bool dirty_before = link.credential.dirty;
     memcpy(key_pool_before, link.credential.key_pool, sizeof(key_pool_before));
     uint16_t counter_before = link.picc->emulator->ev2_command_counter;
@@ -2567,7 +2556,7 @@ static MunitResult
         ==,
         DfcReaderCardError);
     munit_assert_size(link.credential.num_apps, ==, app_count_before);
-    munit_assert_size(link.credential.key_pool_used, ==, key_pool_used_before);
+    munit_assert_size(dfc_credential_key_pool_used(&link.credential), ==, key_pool_used_before);
     munit_assert_memory_equal(sizeof(key_pool_before), link.credential.key_pool, key_pool_before);
     munit_assert_int(link.credential.dirty, ==, dirty_before);
     munit_assert_uint16(link.picc->emulator->ev2_command_counter, ==, counter_before);
@@ -2991,7 +2980,7 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
     {"/sdm/cache-hit-skips-rollback-scratch",
-     test_sdm_cache_hit_skips_rollback_scratch,
+     test_sdm_cache_hit_renders_nothing,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

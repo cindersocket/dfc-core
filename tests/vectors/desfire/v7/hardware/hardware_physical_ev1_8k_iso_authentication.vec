@@ -1,0 +1,35 @@
+# Every key is zero.
+name: physical EV1 8K, ISO 7816 login with every key type, parameter and mistake
+case-id: hardware-physical-ev1-8k-iso-authentication
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV1 8K, 2026-12-29
+requires: ev1,iso7816-auth,auth-iso,auth-aes
+uid: 044708821D6A80
+picc-generation: EV1
+picc-storage: 8192
+picc-hardware-version: 04010101001A05
+picc-software-version: 04010101041A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+# An excerpt: the 2 of 186 activations of this capture that show something the
+# vectors before it do not. The octets are the card's own.
+
+scan
+inject-random 971ADA153E66A9EE
+exchange native-apdu 900A0000010000 => 7CC55FC983EEC63C91AF
+exchange native-apdu 90AF0000103B967D9CCC844293F689D796FBAC34ED00 => 094B7AE52022CA5D9100
+exchange native-apdu 90CA000005F1C0010F0200 => 9100
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange native-apdu 90CD0000070103EEEE20000000 => 9100
+
+scan
+exchange native-apdu 905A000003F1C00100 => 9100
+exchange iso-apdu 008200801000000000000000000000000000000000 => 6D00
+exchange iso-apdu 0088008008000000000000000000 => 6D00
+inject-random FE092160AE6D5292
+exchange iso-apdu 0084000008 => FE092160AE6D52929000
+exchange native-apdu 9060000000 => 04010101001A0591AF
+exchange iso-apdu 008200801000000000000000000000000000000000 => 6985

@@ -6,7 +6,8 @@ if ! command -v bindgen >/dev/null 2>&1 ||
     [ "$(bindgen --version)" != "bindgen 0.73.2" ]; then
     cargo install bindgen-cli --version 0.73.2 --locked
 fi
-bindgen "$repo/ffi/dfc_ffi.h" \
+# The MIFARE header includes dfc_ffi.h, so this covers both.
+bindgen "$repo/ffi/dfc_ffi_mifare.h" \
     --allowlist-function 'dfc_.*' \
     --allowlist-type 'DfcFfi.*' \
     --allowlist-var 'DFC_FFI_.*' \

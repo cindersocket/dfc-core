@@ -14,9 +14,9 @@ static void log_detail(const DfcTextError* detail) {
     munit_logf(MUNIT_LOG_INFO, "line %u: %s", (unsigned)detail->line, detail->message);
 }
 
-static void assert_written_v7(const char* output) {
-    munit_assert_not_null(strstr(output, "Version: 7\n"));
-    munit_assert_not_null(strstr(output, "PICC Authentication Commands: D40, ISO\n"));
+static void assert_written_current(const char* output) {
+    munit_assert_not_null(strstr(output, "Version: 8\n"));
+    munit_assert_not_null(strstr(output, "PICC Authentication Commands: D40, ISO, ISO7816\n"));
     munit_assert_not_null(strstr(output, "Application 00 Authentication Commands: AES"));
     static DfcCredential decoded;
     static char again[DFC_TEXT_MAX_SIZE];
@@ -119,7 +119,7 @@ static MunitResult test_transaction_mac_round_trip(const MunitParameter params[]
     static char out[DFC_TEXT_MAX_SIZE];
     size_t out_len = 0;
     munit_assert_int(dfc_text_write(&c, out, sizeof(out), &out_len), ==, DfcTextOk);
-    assert_written_v7(out);
+    assert_written_current(out);
 
     // The model survives a trip through the binary encoding as well.
     static uint8_t der[DFC_DER_MAX_SIZE];
@@ -128,7 +128,7 @@ static MunitResult test_transaction_mac_round_trip(const MunitParameter params[]
     static DfcCredential back;
     munit_assert_int(dfc_der_decode(&back, der, der_len), ==, DfcDerOk);
     munit_assert_int(dfc_text_write(&back, out, sizeof(out), &out_len), ==, DfcTextOk);
-    assert_written_v7(out);
+    assert_written_current(out);
 
     char invalid_key_type[sizeof(TMAC)];
     memcpy(invalid_key_type, TMAC, sizeof(TMAC));
@@ -164,23 +164,23 @@ static MunitResult test_minimal_round_trip(const MunitParameter params[], void* 
     static char out[DFC_TEXT_MAX_SIZE];
     size_t out_len = 0;
     munit_assert_int(dfc_text_write(&c, out, sizeof(out), &out_len), ==, DfcTextOk);
-    assert_written_v7(out);
+    assert_written_current(out);
 
     static char v6[DFC_TEXT_MAX_SIZE];
     memcpy(v6, out, out_len + 1);
-    char* version = strstr(v6, "Version: 7\n");
+    char* version = strstr(v6, "Version: 8\n");
     munit_assert_not_null(version);
     version[strlen("Version: ")] = '6';
     static DfcCredential upgraded;
     munit_assert_int(dfc_text_parse(&upgraded, v6, out_len, &detail), ==, DfcTextOk);
     munit_assert_int(dfc_text_write(&upgraded, out, sizeof(out), &out_len), ==, DfcTextOk);
-    assert_written_v7(out);
+    assert_written_current(out);
 
     c.apps[0].delete_with_app_master = true;
     munit_assert_int(dfc_text_write(&c, out, sizeof(out), &out_len), ==, DfcTextOk);
     munit_assert_not_null(strstr(out, "Application 00 Delete With AppMaster: 1\n"));
     memcpy(v6, out, out_len + 1);
-    version = strstr(v6, "Version: 7\n");
+    version = strstr(v6, "Version: 8\n");
     munit_assert_not_null(version);
     version[strlen("Version: ")] = '6';
     munit_assert_int(dfc_text_parse(&upgraded, v6, out_len, &detail), ==, DfcTextMalformed);
@@ -224,7 +224,7 @@ static MunitResult
     munit_assert_uint32(decoded.card.nonvolatile_memory_high_water, ==, 1792);
     munit_assert_true(decoded.card.ev2_nonfirst_resets_command_counter);
 
-    char* version = strstr(output, "Version: 7\n");
+    char* version = strstr(output, "Version: 8\n");
     munit_assert_not_null(version);
     version[strlen("Version: ")] = '6';
     munit_assert_int(dfc_text_parse(&decoded, output, output_len, &detail), ==, DfcTextMalformed);
@@ -358,7 +358,7 @@ static MunitResult test_rejections(const MunitParameter params[], void* data) {
         mutate("PICC Key Count: 1", "PICC Key Count: 15", &detail), ==, DfcTextMalformed);
     munit_logf(MUNIT_LOG_INFO, "key count: line %u: %s", (unsigned)detail.line, detail.message);
 
-    // A reserved ISO file ID.
+    // An ISO file ID that newer cards reserve. This card is an EV1, which can hold it.
     munit_assert_int(
         mutate(
             "Application 00 File 00 Access Rights: EE EE\n",
@@ -366,8 +366,7 @@ static MunitResult test_rejections(const MunitParameter params[], void* data) {
             "Application 00 File 00 ISO File ID: 3F 00\n",
             &detail),
         ==,
-        DfcTextMalformed);
-    munit_logf(MUNIT_LOG_INFO, "reserved fid: line %u: %s", (unsigned)detail.line, detail.message);
+        DfcTextOk);
 
     munit_assert_int(
         mutate(
@@ -395,7 +394,7 @@ static MunitResult test_rejections(const MunitParameter params[], void* data) {
         mutate("Filetype: DFC Credential", "Filetype: Something Else", &detail),
         ==,
         DfcTextMalformed);
-    munit_assert_int(mutate("Version: 4", "Version: 8", &detail), ==, DfcTextUnsupported);
+    munit_assert_int(mutate("Version: 4", "Version: 9", &detail), ==, DfcTextUnsupported);
     munit_assert_int(
         mutate(
             "Card Storage: 2048\n",
@@ -488,7 +487,7 @@ static MunitResult test_v5_version_overrides(const MunitParameter params[], void
     static char out[DFC_TEXT_MAX_SIZE];
     size_t out_len = 0;
     munit_assert_int(dfc_text_write(&c, out, sizeof(out), &out_len), ==, DfcTextOk);
-    munit_assert_not_null(strstr(out, "Version: 7\n"));
+    munit_assert_not_null(strstr(out, "Version: 8\n"));
     munit_assert_not_null(strstr(out, "Card Hardware Version: 04 01 01 12 00 18 05\n"));
     munit_assert_not_null(strstr(out, "Card Software Version: 04 01 01 02 01 18 05\n"));
     return MUNIT_OK;
@@ -567,7 +566,7 @@ static MunitResult
     memmove(insert + sizeof(extra) - 1, insert, tail + 1);
     memcpy(insert, extra, sizeof(extra) - 1);
     text_len += sizeof(extra) - 1;
-    char* version = strstr(text, "Version: 7\n");
+    char* version = strstr(text, "Version: 8\n");
     munit_assert_not_null(version);
     version[strlen("Version: ")] = '6';
 
@@ -591,9 +590,10 @@ static MunitResult test_mixed_key_set_round_trip(const MunitParameter params[], 
     *dfc_credential_key_set_type(&src, app, 2) = DFC_KEY_SET_TYPE_AES;
     for(size_t set = 0; set < 3; set++) {
         munit_assert_true(dfc_credential_key_set_set_initialized(&src, app, set, true));
-        uint8_t* key = dfc_credential_key_in_set(&src, app, set, 0);
-        munit_assert_not_null(key);
-        memset(key, (int)(0x40 + set), set == 1 ? 24 : 16);
+        uint8_t key[DFC_MAX_KEY_LEN];
+        size_t len_k = set == 1 ? 24 : 16;
+        memset(key, (int)(0x40 + set), len_k);
+        munit_assert_true(dfc_credential_set_key_in_set(&src, app, set, 0, key, len_k));
     }
 
     static char text[DFC_TEXT_MAX_SIZE];
@@ -655,9 +655,203 @@ static MunitResult test_write_stream_matches_buffered(const MunitParameter param
     return MUNIT_OK;
 }
 
+// Two applications that each stay inside their own limit but not inside the build's.
+static MunitResult test_too_many_files(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static DfcCredential credential;
+    static char text[DFC_TEXT_MAX_SIZE];
+    for(size_t extra = 0; extra < 2; extra++) {
+        const char* counts = strstr(MINIMAL, "Application Count: 1\n");
+        munit_assert_not_null(counts);
+        size_t length = (size_t)(counts - MINIMAL);
+        memcpy(text, MINIMAL, length);
+        int written = snprintf(text + length, sizeof(text) - length, "Application Count: 2\n");
+        if(written <= 0 || (size_t)written >= sizeof(text) - length) return MUNIT_FAIL;
+        length += (size_t)written;
+        const size_t files[] = {
+            DFC_EV1_MAX_FILES_PER_APP, DFC_MAX_FILES % DFC_EV1_MAX_FILES_PER_APP + extra};
+        for(size_t app = 0; app < 2; app++) {
+            size_t remaining = sizeof(text) - length;
+            written = snprintf(
+                text + length,
+                remaining,
+                "Application %02zX AID: %02zX 00 00\n"
+                "Application %02zX Key Settings 1: 0F\n"
+                "Application %02zX Key Settings 2: 01\n"
+                "Application %02zX Authentication Mode: D40\n"
+                "Application %02zX Key Count: 1\n"
+                "Application %02zX Key 00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+                "Application %02zX Key 00 Version: 00\n"
+                "Application %02zX File Count: %zu\n",
+                app,
+                app + 1,
+                app,
+                app,
+                app,
+                app,
+                app,
+                app,
+                app,
+                files[app]);
+            if(written <= 0 || (size_t)written >= remaining) return MUNIT_FAIL;
+            length += (size_t)written;
+            for(size_t file = 0; file < files[app]; file++) {
+                remaining = sizeof(text) - length;
+                written = snprintf(
+                    text + length,
+                    remaining,
+                    "Application %02zX File %02zX Number: %02zX\n"
+                    "Application %02zX File %02zX Type: Standard Data\n"
+                    "Application %02zX File %02zX Communication Settings: 00\n"
+                    "Application %02zX File %02zX Access Rights: EE EE\n"
+                    "Application %02zX File %02zX Size: 1\n"
+                    "Application %02zX File %02zX Data: 00\n"
+                    "Application %02zX File %02zX Data Complete: 1\n",
+                    app,
+                    file,
+                    file,
+                    app,
+                    file,
+                    app,
+                    file,
+                    app,
+                    file,
+                    app,
+                    file,
+                    app,
+                    file,
+                    app,
+                    file);
+                if(written <= 0 || (size_t)written >= remaining) return MUNIT_FAIL;
+                length += (size_t)written;
+            }
+        }
+        DfcTextError detail = {0};
+        DfcTextStatus status = dfc_text_parse(&credential, text, length, &detail);
+        log_detail(&detail);
+        munit_assert_int(status, ==, extra ? DfcTextCapacity : DfcTextOk);
+    }
+    return MUNIT_OK;
+}
+
+typedef struct {
+    const char* text;
+    size_t len;
+    size_t offset;
+    size_t chunk_max;
+} TextStreamSource;
+
+static bool read_text_stream_chunk(void* ctx, char* out, size_t capacity, size_t* read_len) {
+    TextStreamSource* src = (TextStreamSource*)ctx;
+    size_t remaining = src->len - src->offset;
+    size_t want = remaining < capacity ? remaining : capacity;
+    if(src->chunk_max > 0 && want > src->chunk_max) want = src->chunk_max;
+    if(want > 0) {
+        memcpy(out, src->text + src->offset, want);
+        src->offset += want;
+    }
+    *read_len = want;
+    return true;
+}
+
+static MunitResult test_parse_stream_matches_buffered(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const char WITH_RECORDS[] =
+        "Filetype: DFC Credential\n"
+        "Version: 8\n"
+        "Card Generation: EV2\n"
+        "Card Storage: 4096\n"
+        "UID: 04 11 22 33 44 55 66\n"
+        "UID Provenance: Real\n"
+        "PICC Key Settings 1: 0F\n"
+        "PICC Key Settings 2: 81\n"
+        "PICC Authentication Commands: AES\n"
+        "PICC Key Count: 1\n"
+        "PICC Key 00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+        "PICC Key 00 Version: 00\n"
+        "PICC File Count: 0\n"
+        "Application Count: 1\n"
+        "Application 00 AID: 01 02 03\n"
+        "Application 00 Key Settings 1: 0F\n"
+        "Application 00 Key Settings 2: 82\n"
+        "Application 00 Authentication Commands: AES\n"
+        "Application 00 Key Count: 2\n"
+        "Application 00 Key 00: 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00\n"
+        "Application 00 Key 00 Version: 01\n"
+        "Application 00 Key 01: 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00\n"
+        "Application 00 Key 01 Version: 02\n"
+        "Application 00 File Count: 1\n"
+        "Application 00 File 00 Number: 02\n"
+        "Application 00 File 00 Type: Cyclic Record\n"
+        "Application 00 File 00 Communication Settings: 00\n"
+        "Application 00 File 00 Access Rights: EE EE\n"
+        "Application 00 File 00 Record Size: 4\n"
+        "Application 00 File 00 Max Records: 3\n"
+        "Application 00 File 00 Record Count: 2\n"
+        "Application 00 File 00 Record 00: DE AD BE EF\n"
+        "Application 00 File 00 Record 01: CA FE BA BE\n"
+        "Application 00 File 00 Record Complete: 1\n";
+
+    static DfcCredential buffered;
+    static DfcCredential streamed;
+    DfcTextError detail = {0};
+    munit_assert_int(
+        dfc_text_parse(&buffered, WITH_RECORDS, strlen(WITH_RECORDS), &detail), ==, DfcTextOk);
+
+    char window[256];
+    TextStreamSource src = {
+        .text = WITH_RECORDS,
+        .len = strlen(WITH_RECORDS),
+        .offset = 0,
+        .chunk_max = 19,
+    };
+    munit_assert_int(
+        dfc_text_parse_stream(
+            &streamed, read_text_stream_chunk, &src, window, sizeof(window), &detail),
+        ==,
+        DfcTextOk);
+    for(size_t i = 0; i < sizeof(window); i++)
+        munit_assert_uint8((uint8_t)window[i], ==, 0);
+    munit_assert_memory_equal(sizeof(buffered), &streamed, &buffered);
+    // PICC factory zero key takes 0 bytes; two identical app keys share one 16 B slot.
+    munit_assert_size(dfc_credential_key_pool_used(&streamed), ==, 16);
+
+    // A window too small for the longest line fails cleanly and wipes the credential.
+    char tiny_window[16];
+    TextStreamSource short_src = {
+        .text = WITH_RECORDS,
+        .len = strlen(WITH_RECORDS),
+        .offset = 0,
+        .chunk_max = 8,
+    };
+    munit_assert_int(
+        dfc_text_parse_stream(
+            &streamed,
+            read_text_stream_chunk,
+            &short_src,
+            tiny_window,
+            sizeof(tiny_window),
+            &detail),
+        ==,
+        DfcTextMalformed);
+    for(size_t i = 0; i < sizeof(tiny_window); i++)
+        munit_assert_uint8((uint8_t)tiny_window[i], ==, 0);
+    munit_assert_size(dfc_credential_key_pool_used(&streamed), ==, 0);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
+    {"/too-many-files", test_too_many_files, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
     {"/write-stream-matches-buffered",
      test_write_stream_matches_buffered,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/parse-stream-matches-buffered",
+     test_parse_stream_matches_buffered,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

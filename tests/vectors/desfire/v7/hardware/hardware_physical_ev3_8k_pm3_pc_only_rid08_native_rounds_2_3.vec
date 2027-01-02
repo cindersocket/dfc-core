@@ -1,0 +1,49 @@
+# Physical capture replayed with --include-nonreplayable.
+replayable: false
+name: EV3 8K Proxmark3 Random ID prefix 08 native proximity without virtual selection in rounds 3+5
+case-id: hardware-physical-ev3-8k-pm3-pc-only-rid08-native-rounds-2-3
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 042A1F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-pc-mandatory: 1
+picc-format-disabled: 1
+picc-random-id: 1
+
+field-off
+# Proxmark3 reader UID 0887AF43 ATQA 0304 SAK 20 ATS 067577810280
+inject-random 87AF43
+scan
+exchange native 6A => 0B
+inject-random C1E1B36F7EC5B971
+exchange native F0 => 9001032000
+exchange native F203000102 => C1E1B3
+exchange native F2050304050607 => 6F7EC5B971
+exchange native FD19B5FEA28ADB18DB => 90B44ABAFFD4AD6948
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 08EA7B5D ATQA 0304 SAK 20 ATS 067577810280
+inject-random EA7B5D
+scan
+inject-random 24256EB5E7B415FD
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F200000908000102030405060700 => 24256EB5E7B415FD9190
+exchange native-apdu 90FD00000823FD7981505C321400 => B452EF2597649C239190
+inject-random 024060D9530CA818D63E477C470CD4C0
+inject-random 3B0CB013
+exchange native-apdu 9071000002000000 => C96C5FBF32003D42F106E745D9AFAA6F91AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F4734467C3D04AB44D7210336507674B18F180500 => 0017862377895574BB04AEAA8C8B8CCE8B4042DA905BCE41B4212BE35D7DEB5E9100
+exchange native-apdu 9051000008A60190C3C363CE1F00 => E00F03F7BA57ABEE9B1503F9A50328EA42D55BC5FDCFE8639100
+exchange native-apdu 906A000008F59DEB47AC805DAE00 => E7F5729909D01E6D9100

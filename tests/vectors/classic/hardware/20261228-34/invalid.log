@@ -1,0 +1,257 @@
+[=] Session log /Users/OPERATOR/.proxmark3/logs/log_20261228222515.txt
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf mf csetblk --blk 11 -d FFFFFFFFFFFFFE078069FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-magic-set; hf mf cgetblk --blk 11; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-magic-read; hf mf rdbl --blk 8 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-read-a; hf mf rdbl --blk 8 -b -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-read-b; hf mf wrbl --blk 8 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-write-a; hf mf wrbl --blk 8 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-write-b; hf mf csetblk --blk 11 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-magic-repair; hf mf rdbl --blk 8 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-read-recovered; hf mf csetblk --blk 15 -d FFFFFFFFFFFFFF068069FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-magic-set; hf mf cgetblk --blk 15; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-magic-read; hf mf rdbl --blk 12 -a -k FFFFFFFFFFFF; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf mf csetblk --blk 11 -d FFFFFFFFFFFFFE078069FFFFFFFFFFFF
+[=] Writing block number:11 data:FFFFFFFFFFFFFE078069FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-magic-set
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-magic-set.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 11
+
+[=]   # | sector 02 / 0x02                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]  11 | FF FF FF FF FF FF FE 07 80 69 FF FF FF FF FF FF | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-magic-read
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-magic-read.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 8 -a -k FFFFFFFFFFFF
+[#] Block   8 Cmd 0x30 Cmd Error 05
+[#] Read block error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-read-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-read-a.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 8 -b -k FFFFFFFFFFFF
+[#] Block   8 Cmd 0x30 Cmd Error 05
+[#] Read block error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-read-b
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-read-b.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 8 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 8, key type:A - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -b ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-write-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-write-a.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 8 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 8, key type:B - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -a ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-write-b
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-normal-write-b.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 11 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[=] Writing block number:11 data:FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-magic-repair
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-magic-repair.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 8 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 02 / 0x02                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   8 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-read-recovered
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s2-fe0780-read-recovered.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 15 -d FFFFFFFFFFFFFF068069FFFFFFFFFFFF
+[=] Writing block number:15 data:FFFFFFFFFFFFFF068069FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-magic-set
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-magic-set.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 15
+
+[=]   # | sector 03 / 0x03                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]  15 | FF FF FF FF FF FF FF 06 80 69 FF FF FF FF FF FF | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-magic-read
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-magic-read.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 12 -a -k FFFFFFFFFFFF
+[#] Block  12 Cmd 0x30 Cmd Error 05
+[#] Read block error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-normal-read-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-normal-read-a.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 12 -b -k FFFFFFFFFFFF
+[#] Block  12 Cmd 0x30 Cmd Error 05
+[#] Read block error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-normal-read-b
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-normal-read-b.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 12 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 12, key type:A - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -b ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-normal-write-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-normal-write-a.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 12 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 12, key type:B - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -a ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-normal-write-b
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-normal-write-b.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 15 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[=] Writing block number:15 data:FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-magic-repair
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-magic-repair.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 12 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 03 / 0x03                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]  12 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-read-recovered
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s3-ff0680-read-recovered.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 19 -d FFFFFFFFFFFFFF078169FFFFFFFFFFFF
+[=] Writing block number:19 data:FFFFFFFFFFFFFF078169FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-magic-set
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-magic-set.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 19
+
+[=]   # | sector 04 / 0x04                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]  19 | FF FF FF FF FF FF FF 07 81 69 FF FF FF FF FF FF | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-magic-read
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-magic-read.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 16 -a -k FFFFFFFFFFFF
+[#] Block  16 Cmd 0x30 Cmd Error 05
+[#] Read block error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-normal-read-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-normal-read-a.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 16 -b -k FFFFFFFFFFFF
+[#] Block  16 Cmd 0x30 Cmd Error 05
+[#] Read block error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-normal-read-b
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-normal-read-b.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 16 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 16, key type:A - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -b ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-normal-write-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-normal-write-a.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 16 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 16, key type:B - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -a ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-normal-write-b
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-normal-write-b.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 19 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[=] Writing block number:19 data:FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-magic-repair
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-magic-repair.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 16 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 04 / 0x04                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]  16 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-read-recovered
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s4-ff0781-read-recovered.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 23 -d FFFFFFFFFFFF00000069FFFFFFFFFFFF
+[=] Writing block number:23 data:FFFFFFFFFFFF00000069FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-magic-set
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-magic-set.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 23
+
+[=]   # | sector 05 / 0x05                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]  23 | FF FF FF FF FF FF 00 00 00 69 FF FF FF FF FF FF | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-magic-read
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-magic-read.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 20 -a -k FFFFFFFFFFFF
+[#] Block  20 Cmd 0x30 Cmd Error 05
+[#] Read block error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-normal-read-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-normal-read-a.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 20 -b -k FFFFFFFFFFFF
+[#] Block  20 Cmd 0x30 Cmd Error 05
+[#] Read block error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-normal-read-b
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-normal-read-b.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 20 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 20, key type:A - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -b ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-normal-write-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-normal-write-a.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 20 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 20, key type:B - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -a ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-normal-write-b
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-normal-write-b.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 23 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[=] Writing block number:23 data:FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-magic-repair
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-magic-repair.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 20 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 05 / 0x05                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]  20 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-read-recovered
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s5-000000-read-recovered.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 27 -d FFFFFFFFFFFFFFFFFF69FFFFFFFFFFFF
+[=] Writing block number:27 data:FFFFFFFFFFFFFFFFFF69FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-magic-set
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-magic-set.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 27
+
+[=]   # | sector 06 / 0x06                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]  27 | FF FF FF FF FF FF FF FF FF 69 FF FF FF FF FF FF | .........i......
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-magic-read
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-magic-read.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 24 -a -k FFFFFFFFFFFF
+[#] Block  24 Cmd 0x30 Cmd Error 05
+[#] Read block error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-normal-read-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-normal-read-a.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 24 -b -k FFFFFFFFFFFF
+[#] Block  24 Cmd 0x30 Cmd Error 05
+[#] Read block error
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-normal-read-b
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-normal-read-b.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 24 -a -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 24, key type:A - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -b ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-normal-write-a
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-normal-write-a.trace`
+[usb|script] pm3 --> hf mf wrbl --blk 24 -b -k FFFFFFFFFFFF -d 00000000000000000000000000000000
+[=] Writing block no 24, key type:B - FFFFFFFFFFFF
+[=] data: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 
+[-] Write ( fail )
+[?] Hint: Maybe access rights? Try specify keytype `hf mf wrbl -a ...` instead
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-normal-write-b
+[+] Saved 156 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-normal-write-b.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 27 -d FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[=] Writing block number:27 data:FFFFFFFFFFFFFF078069FFFFFFFFFFFF
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-magic-repair
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-magic-repair.trace`
+[usb|script] pm3 --> hf mf rdbl --blk 24 -a -k FFFFFFFFFFFF
+
+[=]   # | sector 06 / 0x06                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]  24 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-read-recovered
+[+] Saved 188 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/invalid-s6-ffffff-read-recovered.trace`

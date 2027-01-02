@@ -1,0 +1,17 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231235401.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF; hf 14a raw --crypto1 -kc C104; hf 14a raw --crypto1 -kc 00000000; trace save -f /tmp/dfc-mini-20261231-47/724-value-raw-zero-operand
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc C104
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw --crypto1 -kc 00000000
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/724-value-raw-zero-operand
+[+] Saved 227 bytes to binary file `/tmp/dfc-mini-20261231-47/724-value-raw-zero-operand.trace`

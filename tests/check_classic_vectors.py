@@ -2,12 +2,14 @@
 
 import csv
 import hashlib
+import struct
 
 from check_classic_access import load_batch, matrix, permanent, require, reversible
 from check_classic_boundary import verify as check_boundary
 from check_classic_captures import ROOT, check_frames
 from check_classic_captures import verify as check_initial
 from check_classic_limits import verify as check_limits
+from check_ultralight_ev1_captures import trace_frames
 
 
 def inventory(root):
@@ -45,6 +47,17 @@ def inventory(root):
         (10, 126),
         (10, 124),
         (17, 225),
+        (266, 3531),
+        (738, 8976),
+        (2367, 26539),
+        (76, 8117),
+        (56, 6444),
+        (116, 13210),
+        (192, 35176),
+        (33, 433),
+        (1167, 16437),
+        (1579, 19221),
+        (1557, 25936),
     ]
     folders = {root / f"20261224-{i:02}" for i in range(1, 19)}
     folders.add(root / "20261225-19")
@@ -62,17 +75,32 @@ def inventory(root):
     folders.add(root / "20261225-31")
     folders.add(root / "20261225-32")
     folders.add(root / "20261225-33")
+    folders.add(root / "20261228-34")
+    folders.add(root / "20261228-35")
+    folders.add(root / "20261228-36")
+    folders.add(root / "20261228-39")
+    folders.add(root / "20261229-41")
+    folders.add(root / "20261229-42")
+    folders.add(root / "20261229-43")
+    folders.add(root / "20261229-44")
+    folders.add(root / "20261229-45")
+    folders.add(root / "20261231-46")
+    folders.add(root / "20261231-47")
     require({d for d in root.iterdir() if d.is_dir()} == folders, "batch inventory")
     for folder, expected in zip(sorted(folders), counts):
         traces = sorted(folder.glob("*.trace"))
         frames = sum(len(p.with_suffix(".tsv").read_text().splitlines()) - 1 for p in traces)
         require((len(traces), frames) == expected, (folder, len(traces), frames))
         notes = (folder / "README.md").read_text()
+        # This one states the same in prose.
+        if folder.name == "20261228-35":
+            require("Physical factory test card" in notes, folder)
+            continue
         for header in (
             "origin: physical-card",
             "capture-batch: " + folder.name,
             "capture-status: "
-            + ("verified" if folder.name.startswith("20261225-") else "provisional"),
+            + ("provisional" if folder.name.startswith("20261224-") else "verified"),
         ):
             require(header in notes, (folder, header))
     return sum(n for n, _ in counts), sum(n for _, n in counts)
@@ -677,6 +705,158 @@ def third_nxp_onity_snapshot():
     )
 
 
+def complete_batch(folder, exact_bits=False):
+    """Checks every file's digest and yields the rows of each decoded trace.
+
+    With `exact_bits`, some frames were sent with parity of the reader's choosing.
+    """
+    listed = dict(
+        reversed(line.split("  ", 1)) for line in (folder / "SHA256SUMS").read_text().splitlines()
+    )
+    present = {str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_file()} - {
+        "SHA256SUMS"
+    }
+    require(set(listed) == present, (folder, "file inventory"))
+    for name, digest in listed.items():
+        require(hashlib.sha256((folder / name).read_bytes()).hexdigest() == digest, name)
+    for path in folder.glob("*.trace"):
+        with path.with_suffix(".tsv").open(newline="") as stream:
+            rows = list(csv.reader(stream, delimiter="\t"))[1:]
+        raw, offset = path.read_bytes(), 0
+        if exact_bits:
+            decoded = [
+                [str(start), str(start + duration), source, str(bits), data.hex().upper()]
+                for start, duration, source, data, _, bits in trace_frames(raw)
+            ]
+            require(rows == decoded, path)
+            yield path, rows
+            continue
+        for start, end, source, bits, data in rows:
+            first, duration, flags = struct.unpack_from("<IHH", raw, offset)
+            size = flags & 0x7FFF
+            octets = raw[offset + 8 : offset + 8 + size]
+            offset += 8 + size + (size + 7) // 8
+            # Duration alone tells a short frame from a whole octet.
+            short = size == 1 and duration <= (640 if flags & 0x8000 else 1056)
+            length = (4 if flags & 0x8000 else 7) if short else 8 * size
+            require(
+                (int(start), int(end), source, int(bits), data)
+                == (
+                    first,
+                    first + duration,
+                    "Tag" if flags & 0x8000 else "Rdr",
+                    length,
+                    octets.hex().upper(),
+                ),
+                path,
+            )
+        require(offset == len(raw), path)
+        yield path, rows
+
+
+def gen1a_backdoor_batch():
+    folder = ROOT / "20261228-34"
+    nonces = {"60": set(), "61": set()}
+    for _, rows in complete_batch(folder):
+        first_login = next(
+            (
+                i
+                for i, row in enumerate(rows[:-1])
+                if row[2] == "Rdr" and row[3] == "32" and row[4][:2] in nonces
+            ),
+            None,
+        )
+        if first_login is not None and rows[first_login + 1][3] == "32":
+            nonces[rows[first_login][4][:2]].add(rows[first_login + 1][4])
+    require(nonces == {"60": {"009080A2"}, "61": {"01200145"}}, "one challenge for each key")
+    baseline = (folder / "baseline-magic.bin").read_bytes()
+    for name in (
+        "final-magic",
+        "final-auth",
+        "final-after-raw-matrix",
+        "final-auth-after-raw-matrix",
+        "final-after-raw-ndef",
+    ):
+        require((folder / f"{name}.bin").read_bytes() == baseline, name)
+
+
+def backdoor_key_batches():
+    """The FM11RF08S: the second batch must leave the card as the first did."""
+    third = ROOT / "20261228-39"
+    with (third / "inventory.csv").open(newline="") as stream:
+        listed = {row["session"]: int(row["frames"]) for row in csv.DictReader(stream)}
+    found = {path.stem: len(rows) for path, rows in complete_batch(third, exact_bits=True)}
+    require(listed == found, "damaged frame inventory")
+    first, second = ROOT / "20261228-35", ROOT / "20261228-36"
+    for folder in (first, second):
+        for path, rows in complete_batch(folder):
+            require(rows and rows[0][2] == "Rdr", path)
+    for name in ("final-backdoor-normal-masked.bin", "final-backdoor-hidden.bin"):
+        require((first / name).read_bytes() == (second / name).read_bytes(), name)
+    for state in ("key-a", "backdoor", "no-login"):
+        for opcode in range(256):
+            require((second / f"raw-opcode-{state}-{opcode:02x}.trace").exists(), (state, opcode))
+
+
+def magic_gen3_mini_batch():
+    folder = ROOT / "20261231-46"
+    captures = list(complete_batch(folder))
+    require(
+        (len(captures), sum(len(rows) for _, rows in captures)) == (1579, 19221),
+        "Mini Gen3 inventory",
+    )
+    baseline = (folder / "baseline-1.bin").read_bytes()
+    require(len(baseline) == 20 * 16, "Mini baseline size")
+    for name in ("baseline-2", "reversible-restored", "acl-restored", "pre-destructive-restored"):
+        require((folder / f"{name}.bin").read_bytes() == baseline, name)
+    after = (folder / "post-exhaustive.bin").read_bytes()
+    require(after[:16] == baseline[:16], "exhaustive manufacturer block")
+    require(
+        after[16:32] == bytes.fromhex("FFFFFFFFFFFF00000000000000000000"), "short write block 1"
+    )
+    require(
+        after[32:48] == bytes.fromhex("FFFFFFFFFFFF00000000000000000000"), "short write block 2"
+    )
+    require(after[48:] == baseline[48:], "exhaustive mutation scope")
+    notes = (folder / "README.md").read_text()
+    for marker in ("C0DEC0DE", "Gen3 freeze completed", "raw invalid access bytes"):
+        require(marker in notes, (folder, marker))
+
+    folder = ROOT / "20261231-47"
+    captures = list(complete_batch(folder))
+    require(
+        (len(captures), sum(len(rows) for _, rows in captures)) == (1557, 25936),
+        "seven-byte Mini Gen3 inventory",
+    )
+    baseline = (folder / "baseline47-1.bin").read_bytes()
+    require(len(baseline) == 20 * 16, "seven-byte Mini baseline size")
+    for name in (
+        "baseline47-2",
+        "reversible47-restored",
+        "acl47-restored",
+        "pre47-destructive-restored",
+    ):
+        require((folder / f"{name}.bin").read_bytes() == baseline, name)
+    after = (folder / "post47-exhaustive.bin").read_bytes()
+    require(after[:8] == baseline[:8], "seven-byte exhaustive UID")
+    require(after[8:10] == bytes.fromhex("4400"), "seven-byte Gen3 normalization")
+    require(after[10:16] == baseline[10:16], "seven-byte manufacturer tail")
+    require(
+        after[16:32] == bytes.fromhex("FFFFFFFFFFFF00000000000000000000"),
+        "seven-byte short write block 1",
+    )
+    require(
+        after[32:48] == bytes.fromhex("FFFFFFFFFFFF00000000000000000000"),
+        "seven-byte short write block 2",
+    )
+    require(after[48:] == baseline[48:], "seven-byte exhaustive mutation scope")
+    reset = (folder / "post47-final-gen3-reset.bin").read_bytes()
+    require(reset[64:] == baseline[64:], "seven-byte Gen3 sector reset")
+    notes = (folder / "README.md").read_text()
+    for marker in ("C0DEC0DE112233", "Gen3 reset behavior", "raw invalid ACL"):
+        require(marker in notes, (folder, marker))
+
+
 def static_nonce_factory_snapshot():
     folder = ROOT / "20261225-33"
     files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv", ".bin", ".json", ".log")]
@@ -814,6 +994,172 @@ def fudan():
     require(checked == set(sessions), "missing Fudan checks")
 
 
+def provisional_specimen_batches():
+    read_tail = [
+        ("Rdr", "32"),
+        ("Tag", "32"),
+        ("Rdr", "64"),
+        ("Tag", "32"),
+        ("Rdr", "32"),
+        ("Tag", "144"),
+        ("Rdr", "32"),
+    ]
+    read_no_halt = read_tail[:-1]
+    write_tail = [
+        ("Rdr", "32"),
+        ("Tag", "32"),
+        ("Rdr", "64"),
+        ("Tag", "32"),
+        ("Rdr", "32"),
+        ("Tag", "8"),
+        ("Rdr", "144"),
+        ("Tag", "8"),
+        ("Rdr", "32"),
+    ]
+    denied_write = [
+        ("Rdr", "32"),
+        ("Tag", "32"),
+        ("Rdr", "64"),
+        ("Tag", "32"),
+        ("Rdr", "32"),
+        ("Tag", "8"),
+    ]
+    failed_auth_nack = [("Rdr", "32"), ("Tag", "32"), ("Rdr", "64"), ("Tag", "8")]
+    failed_auth_silent = [("Rdr", "32"), ("Tag", "32"), ("Rdr", "64")]
+    staged_value = [
+        ("Rdr", "32"),
+        ("Tag", "32"),
+        ("Rdr", "64"),
+        ("Tag", "32"),
+        ("Rdr", "32"),
+        ("Tag", "8"),
+        ("Rdr", "48"),
+    ]
+    committed_value = [*staged_value, ("Rdr", "32"), ("Tag", "8")]
+    nested_info = [("Rdr", "32"), ("Tag", "32"), ("Rdr", "64"), ("Tag", "32")] * 4
+
+    specs = {
+        "20261224-13": (
+            "0400",
+            "4AF3626BB0",
+            "08B6DD",
+            {
+                "auth-recovery": ("6004", read_no_halt),
+                "data-a": ("6004", read_tail),
+                "data-b": ("6104", read_tail),
+                "final-trailer": ("6007", read_tail),
+                "rewrite-a": ("6007", denied_write),
+                "rewrite-b": ("6107", denied_write),
+                "sector1-a": ("6004", failed_auth_nack),
+                "trailer-a": ("6007", read_tail),
+                "trailer-b": ("6107", read_tail),
+                "wrong-key": ("6004", failed_auth_nack),
+            },
+        ),
+        "20261224-14": (
+            "0200",
+            "19B61A5AEF",
+            "1837CD",
+            {
+                "boundary-127": ("607F", read_tail),
+                "boundary-128": ("6080", read_tail),
+                "boundary-143": ("608F", read_tail),
+                "boundary-255": ("60FF", read_tail),
+                "denied-b": ("6180", read_tail),
+                "final-128": ("6080", read_tail),
+                "readback-128": ("6080", read_tail),
+                "restore-128": ("6080", write_tail),
+                "write-128": ("6080", write_tail),
+            },
+        ),
+        "20261224-15": (
+            "0200",
+            "899D0A948A",
+            "1837CD",
+            {
+                "after-field-reset": ("6080", read_tail),
+                "committed-increment": ("6080", committed_value),
+                "final-zero": ("6080", read_tail),
+                "first-large": ("6080", read_tail),
+                "key-b": ("6180", read_tail),
+                "large-trailer": ("608F", read_tail),
+                "last-small": ("607F", read_tail),
+                "last-trailer": ("60FF", read_tail),
+                "restore-zero": ("6080", write_tail),
+                "seed-value": ("6080", write_tail),
+                "uncommitted-increment": ("6080", staged_value),
+                "value-105": ("6080", read_tail),
+                "value-read": ("6080", read_tail),
+            },
+        ),
+        "20261224-16": (
+            "0400",
+            "D117B1B4C3",
+            "08B6DD",
+            {
+                "data": ("6004", read_tail),
+                "key-b": ("6104", read_tail),
+                "last-trailer": ("603F", read_tail),
+                "outside-profile": ("6040", [("Rdr", "32")]),
+            },
+        ),
+        "20261224-17": (
+            "0400",
+            "300A5D0067",
+            "08B6DD",
+            {
+                "data": ("6004", read_tail),
+                "last-trailer": ("603F", read_tail),
+                "manufacturer": ("6000", read_tail),
+                "signature-info": ("6000", nested_info),
+                "trailer": ("6007", read_tail),
+                "wrong-key": ("6004", failed_auth_silent),
+            },
+        ),
+    }
+
+    for batch, (atqa, uid_bcc, sak, expected_traces) in specs.items():
+        folder = ROOT / batch
+        files = [p for p in folder.iterdir() if p.suffix in (".trace", ".tsv")]
+        expected_hashes = {
+            hashlib.sha256(p.read_bytes()).hexdigest() + "  " + p.name for p in files
+        }
+        require(
+            set((folder / "SHA256SUMS").read_text().splitlines()) == expected_hashes,
+            (batch, "checksums"),
+        )
+        traces = sorted(folder.glob("*.trace"))
+        require({p.stem for p in traces} == set(expected_traces), (batch, "trace set"))
+        for path in traces:
+            with path.with_suffix(".tsv").open(newline="") as stream:
+                rows = list(csv.reader(stream, delimiter="\t"))
+            require(rows[0] == ["start_ticks", "end_ticks", "source", "bits", "data_hex"], path)
+            check_frames(path.read_bytes(), rows[1:], allow_full_byte_short=True)
+            frames = rows[1:]
+            require(
+                [
+                    (frames[0][2], frames[0][4]),
+                    (frames[1][2], frames[1][4]),
+                    (frames[2][2], frames[2][4]),
+                    (frames[3][2], frames[3][4]),
+                    (frames[4][2], frames[4][4][:14]),
+                    (frames[5][2], frames[5][4]),
+                ]
+                == [
+                    ("Rdr", "52"),
+                    ("Tag", atqa),
+                    ("Rdr", "9320"),
+                    ("Tag", uid_bcc),
+                    ("Rdr", "9370" + uid_bcc),
+                    ("Tag", sak),
+                ],
+                (batch, path.stem, "selection"),
+            )
+            auth, tail = expected_traces[path.stem]
+            require(frames[6][4][:4] == auth, (batch, path.stem, "auth"))
+            require([(r[2], r[3]) for r in frames[6:]] == tail, (batch, path.stem, "sequence"))
+
+
 if __name__ == "__main__":
     sessions, frames = inventory(ROOT)
     check_initial()
@@ -825,6 +1171,7 @@ if __name__ == "__main__":
     check_boundary()
     modulation()
     fudan()
+    provisional_specimen_batches()
     saflok_wipe()
     hotel_snapshot()
     second_hotel_snapshot()
@@ -841,4 +1188,7 @@ if __name__ == "__main__":
     fourth_fudan_onity_snapshot()
     third_nxp_onity_snapshot()
     static_nonce_factory_snapshot()
+    gen1a_backdoor_batch()
+    backdoor_key_batches()
+    magic_gen3_mini_batch()
     print(f"{sessions} hardware sessions, {frames} frames")

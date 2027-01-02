@@ -13,6 +13,12 @@ public final class DfcReader implements AutoCloseable {
   private static final int ISO_APPLICATION_KEY_REFERENCE = 0x80;
   private static final int ISO_KEY_NUMBER_MASK = 0x1f;
   private static final int ISO_KEY_NUMBER_MAX = 0x0d;
+  private static final int AES_KEY_LENGTH = 16;
+  private static final int DELEGATED_HEADER_LENGTH = 10;
+  private static final int DELEGATED_RANDOM_PREFIX_LENGTH = 7;
+  private static final int WRITE_DATA = 0x3d;
+  private static final int WRITE_RECORD = 0x3b;
+  private static final int UPDATE_RECORD = 0xdb;
 
   /** Transport framing applied to native commands. */
   public enum Framing {
@@ -71,6 +77,7 @@ public final class DfcReader implements AutoCloseable {
   private final DfcTransport transport;
   private final State state;
   private final DfcCleaner.Cleanable cleanable;
+  private boolean inTransport;
   private static final class State implements Runnable {
     private final AtomicLong handle;
     State(long handle) {
@@ -108,7 +115,23 @@ public final class DfcReader implements AutoCloseable {
   }
   /** Clears authentication and secure-messaging state while leaving the reader open. */
   public synchronized void clearSession() {
-    DfcNative.readerClear(state.require());
+    DfcNative.readerClear(open());
+  }
+  /**
+   * Tells the reader how this card differs from the EV2 and EV3 rules. The setting stays when the
+   * session is cleared or a new login starts.
+   *
+   * @param card differences of the card in the field
+   * @throws DfcException if the native reader refuses the setting
+   */
+  public synchronized void setCard(DfcReaderCard card) throws DfcException {
+    Objects.requireNonNull(card, "card");
+    int flags = 0;
+    if (card.keepsSessionAfterDelete())
+      flags |= (int) DfcLayout.DFC_FFI_READER_CARD_KEEPS_SESSION_AFTER_DELETE;
+    if (card.nonFirstResetsCommandCounter())
+      flags |= (int) DfcLayout.DFC_FFI_READER_CARD_NONFIRST_RESETS_COMMAND_COUNTER;
+    DfcNative.readerSetCard(open(), flags);
   }
   /**
    * Returns observable session state without exposing session keys.
@@ -116,7 +139,7 @@ public final class DfcReader implements AutoCloseable {
    * @throws DfcException if native state export fails
    */
   public synchronized DfcReaderSession session() throws DfcException {
-    byte[] packed = DfcNative.readerState(state.require());
+    byte[] packed = DfcNative.readerState(open());
     if (packed.length != DfcJniLayout.DFC_JNI_READER_STATE_SIZE)
       throw new DfcException("native reader returned an invalid state length", -1, 0, -1);
     java.nio.ByteBuffer data = java.nio.ByteBuffer.wrap(packed);
@@ -178,7 +201,7 @@ public final class DfcReader implements AutoCloseable {
   public synchronized DfcResponse exchange(DfcCommand command, Framing framing,
       Communication communication, int encryptedHeaderLength) throws DfcException, IOException {
     Objects.requireNonNull(command, "command");
-    long handle = state.require();
+    long handle = open();
     DfcNative.readerBegin(handle, framing.nativeValue, command.instruction(), command.data(),
         communication.nativeValue, encryptedHeaderLength);
     return complete(handle);
@@ -224,7 +247,7 @@ public final class DfcReader implements AutoCloseable {
     Objects.requireNonNull(framing, "framing");
     if ((keyNumber & ~0xff) != 0 || randomA.length != challengeLength(cipher, key.length))
       throw new IllegalArgumentException("authentication parameters");
-    long handle = state.require();
+    long handle = open();
     DfcNative.readerAuthenticate(
         handle, framing.nativeValue, cipher.nativeValue, keyNumber, key, randomA);
     complete(handle);
@@ -288,7 +311,7 @@ public final class DfcReader implements AutoCloseable {
         || randomFirst.length != algorithm.randomLength
         || randomSecond.length != algorithm.randomLength)
       throw new IllegalArgumentException("authentication parameters");
-    long handle = state.require();
+    long handle = open();
     DfcNative.readerAuthenticateIso7816(
         handle, keyReference, algorithm.nativeValue, key, randomFirst, randomSecond);
     complete(handle);
@@ -360,7 +383,7 @@ public final class DfcReader implements AutoCloseable {
       throw new IllegalArgumentException("randomA");
     if (!replay)
       RANDOM.nextBytes(randomA);
-    long handle = state.require();
+    long handle = open();
     try {
       DfcNative.readerAuthenticateEv2(
           handle, framing.nativeValue, first, keyNumber, key, randomA, capabilities);
@@ -370,6 +393,241 @@ public final class DfcReader implements AutoCloseable {
         Arrays.fill(randomA, (byte) 0);
     }
   }
+  /**
+   * Writes a standard or backup data file, in as many commands as the data needs. A backup file
+   * keeps the write only after CommitTransaction.
+   *
+   * @param fileNumber unsigned one-byte file number
+   * @param offset byte offset in the file
+   * @param data bytes to write; the caller retains ownership
+   * @param framing transport framing
+   * @param communication communication mode of the file
+   * @return the card status and response data
+   * @throws DfcException if an argument, command processing, or response verification fails
+   * @throws IOException if the transport exchange fails
+   */
+  public synchronized DfcResponse writeData(int fileNumber, int offset, byte[] data,
+      Framing framing, Communication communication) throws DfcException, IOException {
+    return write(WRITE_DATA, fileNumber, 0, offset, data, framing, communication);
+  }
+  /**
+   * Writes a new record, in as many commands as the data needs. The caller commits or aborts the
+   * transaction.
+   *
+   * @param fileNumber unsigned one-byte file number
+   * @param offset byte offset in the new record
+   * @param data bytes to write; the caller retains ownership
+   * @param framing transport framing
+   * @param communication communication mode of the file
+   * @return the card status and response data
+   * @throws DfcException if an argument, command processing, or response verification fails
+   * @throws IOException if the transport exchange fails
+   */
+  public synchronized DfcResponse writeRecord(int fileNumber, int offset, byte[] data,
+      Framing framing, Communication communication) throws DfcException, IOException {
+    return write(WRITE_RECORD, fileNumber, 0, offset, data, framing, communication);
+  }
+  /**
+   * Updates an existing record, in as many commands as the data needs. The caller commits or
+   * aborts the transaction.
+   *
+   * @param fileNumber unsigned one-byte file number
+   * @param recordNumber record to update; zero is the newest
+   * @param offset byte offset in the record
+   * @param data replacement bytes; the caller retains ownership
+   * @param framing transport framing
+   * @param communication communication mode of the file
+   * @return the card status and response data
+   * @throws DfcException if an argument, command processing, or response verification fails
+   * @throws IOException if the transport exchange fails
+   */
+  public synchronized DfcResponse updateRecord(int fileNumber, int recordNumber, int offset,
+      byte[] data, Framing framing, Communication communication) throws DfcException, IOException {
+    return write(UPDATE_RECORD, fileNumber, recordNumber, offset, data, framing, communication);
+  }
+  private DfcResponse write(int instruction, int fileNumber, int recordNumber, int offset,
+      byte[] data, Framing framing, Communication communication) throws DfcException, IOException {
+    Objects.requireNonNull(data, "data");
+    Objects.requireNonNull(framing, "framing");
+    Objects.requireNonNull(communication, "communication");
+    long handle = open();
+    DfcNative.readerWrite(handle, framing.nativeValue, instruction, fileNumber, recordNumber,
+        offset, data, communication.nativeValue);
+    return complete(handle);
+  }
+  /**
+   * Runs ChangeKey under a legacy, ISO, or AES session. Changing the key that the session was
+   * opened with ends the session.
+   *
+   * @param keyNumber unsigned one-byte key number, including any key-type bits the card expects
+   * @param newKey 8, 16, or 24 bytes; 16 for an AES key; the caller retains ownership
+   * @param currentKey value the key has now, as long as {@code newKey}; empty when changing the
+   *     key the session was opened with
+   * @param aesKey whether the new key is an AES key
+   * @param newVersion unsigned one-byte version of the new key
+   * @param framing transport framing
+   * @throws DfcException if the session cannot change the key or the card refuses
+   * @throws IllegalArgumentException if a number or key length is invalid
+   * @throws IOException if the transport exchange fails
+   */
+  public synchronized void changeKey(int keyNumber, byte[] newKey, byte[] currentKey,
+      boolean aesKey, int newVersion, Framing framing) throws DfcException, IOException {
+    Objects.requireNonNull(newKey, "newKey");
+    Objects.requireNonNull(currentKey, "currentKey");
+    Objects.requireNonNull(framing, "framing");
+    int length = newKey.length;
+    boolean validLength =
+        aesKey ? length == AES_KEY_LENGTH : length == 8 || length == 16 || length == 24;
+    if ((keyNumber & ~0xff) != 0 || (newVersion & ~0xff) != 0 || !validLength
+        || (currentKey.length != 0 && currentKey.length != length))
+      throw new IllegalArgumentException("ChangeKey parameters");
+    long handle = open();
+    DfcNative.readerChangeKey(
+        handle, framing.nativeValue, keyNumber, newKey, currentKey, aesKey, newVersion);
+    complete(handle);
+  }
+  /**
+   * Runs ChangeKeyEV2 for an AES key set under an EV2 session. Changing the key of key set 0 that
+   * the session was opened with ends the session.
+   *
+   * @param keySetNumber unsigned one-byte key-set number
+   * @param keyNumber unsigned one-byte key number
+   * @param newKey 16-byte AES key; the caller retains ownership
+   * @param currentKey 16-byte value the key has now; empty when changing the key the session was
+   *     opened with
+   * @param newVersion unsigned one-byte version of the new key
+   * @param framing transport framing
+   * @throws DfcException if the session cannot change the key or the card refuses
+   * @throws IllegalArgumentException if a number or key length is invalid
+   * @throws IOException if the transport exchange fails
+   */
+  public synchronized void changeKeyEv2(int keySetNumber, int keyNumber, byte[] newKey,
+      byte[] currentKey, int newVersion, Framing framing) throws DfcException, IOException {
+    Objects.requireNonNull(newKey, "newKey");
+    Objects.requireNonNull(currentKey, "currentKey");
+    Objects.requireNonNull(framing, "framing");
+    if ((keySetNumber & ~0xff) != 0 || (keyNumber & ~0xff) != 0 || (newVersion & ~0xff) != 0
+        || newKey.length != AES_KEY_LENGTH
+        || (currentKey.length != 0 && currentKey.length != AES_KEY_LENGTH))
+      throw new IllegalArgumentException("ChangeKeyEV2 parameters");
+    long handle = open();
+    DfcNative.readerChangeKeyEv2(
+        handle, framing.nativeValue, keySetNumber, keyNumber, newKey, currentKey, newVersion);
+    complete(handle);
+  }
+  /**
+   * Creates a delegated application under an EV2 session opened with the DAM authentication key,
+   * using fresh random padding.
+   *
+   * @param header ten bytes as sent to the card: AID (3, least significant first), slot number (2,
+   *     little-endian), slot version, quota limit (2, little-endian), key settings 1 and 2
+   * @param damEncryptionKey 16-byte DAM encryption key; the caller retains ownership
+   * @param damMacKey 16-byte DAM MAC key; the caller retains ownership
+   * @param initialKey 8, 16, or 24-byte initial application key; the caller retains ownership
+   * @param initialVersion unsigned one-byte version of the initial key
+   * @param framing transport framing
+   * @throws DfcException if the session cannot create the application or the card refuses
+   * @throws IllegalArgumentException if a length or the version is invalid
+   * @throws IOException if the transport exchange fails
+   */
+  public synchronized void createDelegatedApplication(byte[] header, byte[] damEncryptionKey,
+      byte[] damMacKey, byte[] initialKey, int initialVersion, Framing framing)
+      throws DfcException, IOException {
+    byte[] randomPrefix = new byte[DELEGATED_RANDOM_PREFIX_LENGTH];
+    RANDOM.nextBytes(randomPrefix);
+    try {
+      createDelegatedApplicationForReplay(
+          header, damEncryptionKey, damMacKey, initialKey, initialVersion, framing, randomPrefix);
+    } finally {
+      Arrays.fill(randomPrefix, (byte) 0);
+    }
+  }
+  /**
+   * Creates a delegated application with caller-supplied padding for deterministic replay.
+   *
+   * @param header ten-byte command header, as for {@link #createDelegatedApplication}
+   * @param damEncryptionKey 16-byte DAM encryption key; the caller retains ownership
+   * @param damMacKey 16-byte DAM MAC key; the caller retains ownership
+   * @param initialKey 8, 16, or 24-byte initial application key; the caller retains ownership
+   * @param initialVersion unsigned one-byte version of the initial key
+   * @param framing transport framing
+   * @param randomPrefix seven bytes that pad the key cryptogram
+   * @throws DfcException if the session cannot create the application or the card refuses
+   * @throws IllegalArgumentException if a length or the version is invalid
+   * @throws IOException if the transport exchange fails
+   */
+  public synchronized void createDelegatedApplicationForReplay(byte[] header,
+      byte[] damEncryptionKey, byte[] damMacKey, byte[] initialKey, int initialVersion,
+      Framing framing, byte[] randomPrefix) throws DfcException, IOException {
+    Objects.requireNonNull(header, "header");
+    Objects.requireNonNull(damEncryptionKey, "damEncryptionKey");
+    Objects.requireNonNull(damMacKey, "damMacKey");
+    Objects.requireNonNull(initialKey, "initialKey");
+    Objects.requireNonNull(framing, "framing");
+    Objects.requireNonNull(randomPrefix, "randomPrefix");
+    int length = initialKey.length;
+    if (header.length != DELEGATED_HEADER_LENGTH || damEncryptionKey.length != AES_KEY_LENGTH
+        || damMacKey.length != AES_KEY_LENGTH || (length != 8 && length != 16 && length != 24)
+        || (initialVersion & ~0xff) != 0 || randomPrefix.length != DELEGATED_RANDOM_PREFIX_LENGTH)
+      throw new IllegalArgumentException("delegated-application parameters");
+    long handle = open();
+    DfcNative.readerCreateDelegatedApplication(handle, framing.nativeValue, header,
+        damEncryptionKey, damMacKey, randomPrefix, initialKey, initialVersion);
+    complete(handle);
+  }
+  private long open() {
+    if (inTransport)
+      throw new IllegalStateException("reader transport callback is active");
+    return state.require();
+  }
+  /**
+   * Exchanges one ISO 7816 SELECT, READ BINARY, UPDATE BINARY, READ RECORD or APPEND RECORD
+   * APDU, sent as given.
+   * @param apdu the whole command APDU, class 00
+   * @param communication MAC when a legacy login reads a MACed file
+   * @return response data and the second status byte
+   * @throws DfcException if the card refuses the command or its answer does not verify
+   * @throws IOException if the transport exchange fails
+   */
+  public synchronized DfcResponse isoExchange(byte[] apdu, Communication communication)
+      throws DfcException, IOException {
+    Objects.requireNonNull(apdu, "apdu");
+    Objects.requireNonNull(communication, "communication");
+    long handle = open();
+    DfcNative.readerIsoExchange(handle, apdu, communication.nativeValue);
+    return complete(handle);
+  }
+  /**
+   * The status word of the last ISO 7816 exchange or login.
+   * @return SW1 SW2, or zero
+   */
+  public synchronized int statusWord() {
+    return DfcNative.readerStatusWord(open());
+  }
+  /**
+   * Builds the DeleteApplication data for a delegated application under the DAM
+   * authentication login.
+   * @param aid application identifier in card order
+   * @param damMacKey 16-byte DAM MAC key
+   * @return the AID followed by its MAC
+   * @throws DfcException if no EV2 session is active
+   */
+  public synchronized byte[] deleteDelegatedApplicationData(byte[] aid, byte[] damMacKey)
+      throws DfcException {
+    Objects.requireNonNull(aid, "aid");
+    Objects.requireNonNull(damMacKey, "damMacKey");
+    if (aid.length != 3 || damMacKey.length != AES_KEY_LENGTH)
+      throw new IllegalArgumentException("AID or DAM MAC key length");
+    return DfcNative.readerDeleteDelegatedData(open(), aid, damMacKey);
+  }
+  private byte[] transmit(byte[] command) throws IOException {
+    inTransport = true;
+    try {
+      return Objects.requireNonNull(transport.transceive(command), "transport returned null");
+    } finally {
+      inTransport = false;
+    }
+  }
   private DfcResponse complete(long handle) throws DfcException, IOException {
     byte[] answer = null;
     for (;;) {
@@ -377,7 +635,7 @@ public final class DfcReader implements AutoCloseable {
       if (command == null)
         return new DfcResponse(DfcNative.readerResult(handle), DfcNative.readerStatus(handle));
       try {
-        answer = Objects.requireNonNull(transport.transceive(command), "transport returned null");
+        answer = transmit(command);
         state.require(handle);
       } catch (IOException | RuntimeException error) {
         if (state.owns(handle))

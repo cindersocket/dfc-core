@@ -624,10 +624,16 @@ static void assert_commit_reader_id_oracle(uint8_t cipher, size_t key_length) {
     DfcByteBuf* response = dfc_bytebuf_alloc(32);
     munit_assert_not_null(response);
     dfc_emulator_command_commit_reader_id(emulator, command, 17, response);
-    munit_assert_uint8(dfc_bytebuf_get_data(response)[0], ==, DFC_STATUS_INTEGRITY_ERROR);
+    // Without its MAC the command is too short (hardware_physical_ev3_8k_tmac_older_sessions.vec).
+    munit_assert_uint8(dfc_bytebuf_get_data(response)[0], ==, DFC_STATUS_LENGTH_ERROR);
     dfc_bytebuf_reset(response);
     dfc_emulator_command_commit_reader_id(emulator, command, 17 + mac_length, response);
     munit_assert_uint8(dfc_bytebuf_get_data(response)[0], ==, DFC_STATUS_OK);
+    // The same octets again carry a MAC that is wrong by now; in D40 they do not.
+    command[17] ^= 0x01;
+    dfc_bytebuf_reset(response);
+    dfc_emulator_command_commit_reader_id(emulator, command, 17 + mac_length, response);
+    munit_assert_uint8(dfc_bytebuf_get_data(response)[0], ==, DFC_STATUS_INTEGRITY_ERROR);
 
     uint8_t expected_prefix[2 * DFC_AES_KEY_LENGTH] = {DFC_CMD_COMMIT_READER_ID};
     memcpy(expected_prefix + 1, command + 1, DFC_TRANSACTION_READER_ID_LENGTH);

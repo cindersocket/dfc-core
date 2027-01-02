@@ -1,0 +1,58 @@
+# Physical capture replayed with --include-nonreplayable.
+replayable: false
+name: EV3 8K Proxmark3 fixed lock both native proximity after mandatory ISO selection in rounds 7+1
+case-id: hardware-physical-ev3-8k-pm3-fixed-lock-both-native-rounds-2-7
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: virtual-card,proximity-check,ev2-secure-messaging,auth-aes
+uid: 040D8832A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 81
+picc-auth-mode: AES
+picc-key-len: 16
+picc-proximity-option: 01
+picc-proximity-published-response-time: 0320
+picc-proximity-bitrate: 00
+picc-proximity-key: 00000000000000000000000000000000
+vc-iid: D2760000850100
+vc-info: 04
+vc-capabilities: 000C
+vc-uid: 040D8832A02290
+vc-select-mac-key: 00000000000000000000000000000000
+vc-select-enc-key: 00000000000000000000000000000000
+vc-auth-mandatory: 1
+vc-pc-mandatory: 1
+picc-format-disabled: 1
+
+field-off
+# Proxmark3 reader UID 040D8832A02290 ATQA 0344 SAK 20 ATS 067577810280
+scan
+inject-random DC377B472C64D58160155D8BCE7AF9A6
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520DC377B472C64D58160155D8BCE7AF9A6855B09754AC205A6006742EC13E174049000
+exchange iso-apdu 00820000081B1BBBD8F549A418 => 9000
+inject-random B3C3943AF32E2F1F
+exchange native F0 => 9001032000
+exchange native F20700010203040506 => B3C3943AF32E2F
+exchange native F20107 => 1F
+exchange native FDC6B52267663DDB21 => 90B3FF107BAF0F3204
+exchange native 45 => 000F81
+field-off
+# Proxmark3 reader UID 040D8832A02290 ATQA 0344 SAK 20 ATS 067577810280
+scan
+inject-random 239839A6AB527FA3B55020C4DBF81996
+exchange iso-apdu 00A4040007D276000085010000 => 6F228520239839A6AB527FA3B55020C4DBF8199615473BA4969F741FDE765627B3971F9B9000
+exchange iso-apdu 0082000008D4E0AB6FD415BF0A => 9000
+inject-random 520580740E18F0A2
+exchange native-apdu 90F0000000 => 010320009190
+exchange native-apdu 90F200000908000102030405060700 => 520580740E18F0A29190
+exchange native-apdu 90FD000008D7C9C188D89EAE2E00 => F6359F43E993BD029190
+inject-random 290350199C415A9AC6863F74E8740C51
+inject-random 76F52CB9
+exchange native-apdu 9071000002000000 => 3A720EA1C69BE3934CBA5D3417F6D36591AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F4734468A52DCC338B1ADAB7D2E71DBBEC6B8FE00 => 542F7B73944C79A0E297BF43B09AF63C952AB85854CD93BDC17DC4A200C57CA09100
+exchange native-apdu 9051000008C826FCC2DA93B4CF00 => 0040C1815EC252A7EC183DCDFB179DFC2B0BBD623DEECF4B9100
+exchange native-apdu 906A000008EDBA9709D9978A9C00 => 590797D3A579BCD39100

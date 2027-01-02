@@ -8,7 +8,7 @@ dfc-core library.
 Install the wheel, which carries the matching native library:
 
 ```sh
-python -m pip install dfc-core==2.2.1
+python -m pip install dfc-core==2.3.0
 ```
 
 ## Install and load the native library
@@ -65,6 +65,9 @@ call. Values that do not fit raise `InvalidArgumentError` instead of wrapping.
 transport exception clears the reader's authentication state before it is
 re-raised.
 
+A card that departs from the EV2 and EV3 rules needs `Reader.set_card` with the
+matching `ReaderCard` flags.
+
 ## Credential and handle lifecycle
 
 Load binary or text credentials with `Credential.load`, or use `decode` and
@@ -72,6 +75,22 @@ Load binary or text credentials with `Credential.load`, or use `decode` and
 application, file, and key values for inspection. The card model includes its
 nonvolatile-memory high-water mark and explicit EV2 NonFirst counter behavior;
 application and file models include v7 delete and additional-access policies.
+
+`Credential.from_model` builds a credential from the same values, so a card can be
+described from nothing or changed from a loaded one:
+
+```python
+from dataclasses import replace
+
+with Credential.load(content) as credential:
+    model = credential.model()
+card = replace(model.card, uid=bytes.fromhex("04112233445566"))
+with Credential.from_model(replace(model, card=card)) as changed:
+    persisted = changed.encode()
+```
+
+A value that does not fit its field raises `InvalidArgumentError`; it is never cut
+short.
 
 `Credential`, `VirtualPicc`, and `Reader` are context managers. Close them
 promptly: finalizers are only a fallback. Creating a `VirtualPicc` consumes its
@@ -95,6 +114,8 @@ operation already in progress finishes before its native handle is released.
 
 Calls on one handle are serialized. A physical transport remains responsible for
 its own thread safety.
+`TransactionMacVerifier` calls are serialized too, so `close()` waits for a
+running one.
 
 ## Security
 
@@ -146,6 +167,14 @@ these methods.
 See [`examples/python/verify_backend.py`](https://github.com/cindersocket/dfc-core/blob/master/examples/python/verify_backend.py)
 for captured SDM verification plus an actual virtual-card transaction, decoded
 file settings, commit response parsing, and receipt verification.
+
+## MIFARE cards
+
+`MifareReader` talks to a Classic, Mini, Ultralight, Plus or Ultimate Magic Card
+through a transport of yours, and `MifareCard` is such a card in process. The
+MIFARE cards are off by default, so the wheel carries none. Build a library that
+has them with `bash scripts/build-mifare-library.sh` and point `DFC_LIBRARY_PATH` at
+it; `mifare_types()` says what a library carries.
 
 ## Verify the binding
 

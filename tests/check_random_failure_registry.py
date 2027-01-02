@@ -13,7 +13,17 @@ REGISTRY = {
         "src/dfc_virtual_picc.c",
         "virtual_card_challenge",
     ): "test_random_failures_are_atomic",
+    ("src/dfc_virtual_picc.c", "made_up_card"): "test_random_failures_are_atomic",
     ("src/dfc_virtual_picc.c", "random_uid_tail"): "test_random_failures_are_atomic",
+    ("src/dfc_gen4.c", "random"): "test_random_failure_is_silent",
+    ("src/dfc_mfc.c", "random"): "test_random_failure_sends_no_challenge",
+    ("src/dfc_mfp.c", "card->random_b"): "test_plus_random_failure_is_silent",
+    ("src/dfc_mfp.c", "card->transaction_id"): "test_plus_random_failure_is_silent",
+    ("src/dfc_mfu.c", "card->random_b"): "test_ultralight_random_failure_is_silent",
+    (
+        "src/dfc_mfu.c",
+        "card->random_id.uid + 1",
+    ): "test_ultralight_random_failure_is_silent",
     (
         "src/dfc_emulator_commands_proximity.c",
         "proximity_random",
@@ -26,6 +36,10 @@ REGISTRY = {
         "src/dfc_emulator_commands_auth.c",
         "secrets.random_material",
     ): "test_random_generation_failures_report_memory_error",
+    (
+        "src/dfc_emulator_commands_auth.c",
+        "challenge",
+    ): "test_originality_login_random_failure",
     (
         "src/dfc_emulator_commands_auth.c",
         "secrets.random_b",

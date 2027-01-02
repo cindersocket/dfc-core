@@ -1,32 +1,247 @@
 {
-  "storage_16k_32k": {
-    "python": ["bindings/python/src/dfc_core/_native.py", "storage_32k"],
-    "rust": ["bindings/rust/dfc-core/src/lib.rs", "Storage32k"],
-    "java_android": ["bindings/java/src/main/java/com/cindersocket/dfc/DfcCapabilities.java", "STORAGE_32K"],
-    "dotnet": ["bindings/dotnet/src/Dfc/DfcLibrary.cs", "Storage32K"]
+  "features": {
+    "storage_16k_32k": {
+      "python": [
+        "bindings/python/src/dfc_core/_native.py",
+        "storage_32k"
+      ],
+      "rust": [
+        "bindings/rust/dfc-core/src/lib.rs",
+        "Storage32k"
+      ],
+      "java_android": [
+        "bindings/java/src/main/java/com/cindersocket/dfc/DfcCapabilities.java",
+        "STORAGE_32K"
+      ],
+      "dotnet": [
+        "bindings/dotnet/src/Dfc/DfcLibrary.cs",
+        "Storage32K"
+      ]
+    },
+    "delete_with_app_master": {
+      "python": [
+        "bindings/python/src/dfc_core/models.py",
+        "delete_with_app_master"
+      ],
+      "rust": [
+        "bindings/rust/dfc-core/src/credential.rs",
+        "application_delete_with_master"
+      ],
+      "java_android": [
+        "bindings/java/src/main/java/com/cindersocket/dfc/DfcCredential.java",
+        "deleteWithApplicationMaster"
+      ],
+      "dotnet": [
+        "bindings/dotnet/src/Dfc/Credentials/DfcCredential.cs",
+        "DeleteWithApplicationMaster"
+      ]
+    },
+    "additional_access_rights": {
+      "python": [
+        "bindings/python/src/dfc_core/models.py",
+        "additional_access_rights"
+      ],
+      "rust": [
+        "bindings/rust/dfc-core/src/credential.rs",
+        "additional_access_rights"
+      ],
+      "java_android": [
+        "bindings/java/src/main/java/com/cindersocket/dfc/DfcCredential.java",
+        "additionalAccessRights"
+      ],
+      "dotnet": [
+        "bindings/dotnet/src/Dfc/Credentials/DfcFile.cs",
+        "AdditionalAccessRights"
+      ]
+    },
+    "nonvolatile_memory_high_water": {
+      "python": [
+        "bindings/python/src/dfc_core/models.py",
+        "nonvolatile_memory_high_water"
+      ],
+      "rust": [
+        "bindings/rust/dfc-core/src/credential.rs",
+        "nonvolatile_memory_high_water"
+      ],
+      "java_android": [
+        "bindings/java/src/main/java/com/cindersocket/dfc/DfcCardRuntimePolicy.java",
+        "nonvolatileMemoryHighWater"
+      ],
+      "dotnet": [
+        "bindings/dotnet/src/Dfc/Credentials/DfcCredential.cs",
+        "NonvolatileMemoryHighWater"
+      ]
+    },
+    "ev2_nonfirst_resets_command_counter": {
+      "python": [
+        "bindings/python/src/dfc_core/models.py",
+        "ev2_nonfirst_resets_command_counter"
+      ],
+      "rust": [
+        "bindings/rust/dfc-core/src/credential.rs",
+        "ev2_nonfirst_resets_command_counter"
+      ],
+      "java_android": [
+        "bindings/java/src/main/java/com/cindersocket/dfc/DfcCardRuntimePolicy.java",
+        "ev2NonFirstResetsCommandCounter"
+      ],
+      "dotnet": [
+        "bindings/dotnet/src/Dfc/Credentials/DfcCredential.cs",
+        "Ev2NonFirstResetsCommandCounter"
+      ]
+    }
   },
-  "delete_with_app_master": {
-    "python": ["bindings/python/src/dfc_core/models.py", "delete_with_app_master"],
-    "rust": ["bindings/rust/dfc-core/src/credential.rs", "application_delete_with_master"],
-    "java_android": ["bindings/java/src/main/java/com/cindersocket/dfc/DfcCredential.java", "deleteWithApplicationMaster"],
-    "dotnet": ["bindings/dotnet/src/Dfc/Credentials/DfcCredential.cs", "DeleteWithApplicationMaster"]
-  },
-  "additional_access_rights": {
-    "python": ["bindings/python/src/dfc_core/models.py", "additional_access_rights"],
-    "rust": ["bindings/rust/dfc-core/src/credential.rs", "additional_access_rights"],
-    "java_android": ["bindings/java/src/main/java/com/cindersocket/dfc/DfcCredential.java", "additionalAccessRights"],
-    "dotnet": ["bindings/dotnet/src/Dfc/Credentials/DfcFile.cs", "AdditionalAccessRights"]
-  },
-  "nonvolatile_memory_high_water": {
-    "python": ["bindings/python/src/dfc_core/models.py", "nonvolatile_memory_high_water"],
-    "rust": ["bindings/rust/dfc-core/src/credential.rs", "nonvolatile_memory_high_water"],
-    "java_android": ["bindings/java/src/main/java/com/cindersocket/dfc/DfcCardRuntimePolicy.java", "nonvolatileMemoryHighWater"],
-    "dotnet": ["bindings/dotnet/src/Dfc/Credentials/DfcCredential.cs", "NonvolatileMemoryHighWater"]
-  },
-  "ev2_nonfirst_resets_command_counter": {
-    "python": ["bindings/python/src/dfc_core/models.py", "ev2_nonfirst_resets_command_counter"],
-    "rust": ["bindings/rust/dfc-core/src/credential.rs", "ev2_nonfirst_resets_command_counter"],
-    "java_android": ["bindings/java/src/main/java/com/cindersocket/dfc/DfcCardRuntimePolicy.java", "ev2NonFirstResetsCommandCounter"],
-    "dotnet": ["bindings/dotnet/src/Dfc/Credentials/DfcCredential.cs", "Ev2NonFirstResetsCommandCounter"]
-  }
+  "exemptions": [
+    {
+      "bindings": [
+        "python",
+        "java_android",
+        "dotnet"
+      ],
+      "reason": "The target (card firmware) interface is bound for Rust only.",
+      "names": [
+        "dfc_target_*",
+        "DfcTarget*"
+      ]
+    },
+    {
+      "bindings": [
+        "rust"
+      ],
+      "reason": "Rust hands back the C structures themselves, so every field is reachable.",
+      "names": [
+        "DfcFfiActivation.*",
+        "DfcFfiApplication.*",
+        "DfcFfiCard.*",
+        "DfcFfiFile.*",
+        "DfcFfiPiccSettings.*",
+        "DfcTargetActivation.*"
+      ]
+    },
+    {
+      "bindings": [
+        "rust"
+      ],
+      "reason": "The bridge starts from a decoded or copied credential.",
+      "names": [
+        "dfc_target_credential_init"
+      ]
+    },
+    {
+      "bindings": [
+        "python",
+        "rust",
+        "java_android",
+        "dotnet"
+      ],
+      "reason": "No caller needs a second native copy of a credential.",
+      "names": [
+        "dfc_ffi_credential_clone"
+      ]
+    },
+    {
+      "bindings": [
+        "python",
+        "java_android",
+        "dotnet"
+      ],
+      "reason": "Superseded by dfc_ffi_picc_create_take.",
+      "names": [
+        "dfc_ffi_picc_create"
+      ]
+    },
+    {
+      "bindings": [
+        "dotnet"
+      ],
+      "reason": "Validate writes the model into a native credential, which checks it.",
+      "names": [
+        "dfc_ffi_credential_validate"
+      ]
+    },
+    {
+      "bindings": [
+        "java_android"
+      ],
+      "reason": "Loading either encoding covers decoding.",
+      "names": [
+        "dfc_ffi_credential_decode"
+      ]
+    },
+    {
+      "bindings": [
+        "java_android"
+      ],
+      "reason": "The platform has SecureRandom and MessageDigest.isEqual.",
+      "names": [
+        "dfc_ffi_random_fill",
+        "dfc_ffi_fixed_time_equal"
+      ]
+    },
+    {
+      "bindings": [
+        "java_android"
+      ],
+      "reason": "The layout fingerprint covers the structure sizes.",
+      "names": [
+        "dfc_ffi_struct_sizes"
+      ]
+    },
+    {
+      "bindings": [
+        "java_android"
+      ],
+      "reason": "The bridge's buffers hold the longest frame.",
+      "names": [
+        "dfc_ffi_mifare_frame_capacity"
+      ]
+    },
+    {
+      "bindings": [
+        "python"
+      ],
+      "reason": "Every field of the mirrored capability structure is read generically.",
+      "names": [
+        "DfcFfiCapabilities.*"
+      ]
+    },
+    {
+      "bindings": [
+        "python"
+      ],
+      "reason": "The data travels with the file, not as a length.",
+      "names": [
+        "DfcFfiFile.data_len"
+      ]
+    },
+    {
+      "bindings": [
+        "python"
+      ],
+      "reason": "The mirrored structure is filled through names built at run time.",
+      "names": [
+        "DfcFfiMifareOperation.data_length",
+        "DfcFfiMifareOperation.random_length"
+      ]
+    },
+    {
+      "bindings": [
+        "python"
+      ],
+      "reason": "The random callback needs no context.",
+      "names": [
+        "DfcFfiMifareOptions.random_context"
+      ]
+    },
+    {
+      "bindings": [
+        "java_android"
+      ],
+      "reason": "Only format versions 4 and 5 store it. A Java credential has the accepted and preferred commands of version 8 instead.",
+      "names": [
+        "DfcFfiApplication.auth_command",
+        "DfcFfiPiccSettings.auth_command"
+      ]
+    }
+  ]
 }

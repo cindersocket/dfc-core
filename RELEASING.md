@@ -52,7 +52,6 @@ artifacts from both source archives and exercises their consumer entry points:
 
 Required CI jobs (exact IDs):
 
-- `vector-provenance`
 - `format-docs`
 - `source-archives`
 - `source-archive-smoke`
@@ -65,6 +64,7 @@ Required CI jobs (exact IDs):
 - `unit`
 - `native`
 - `dotnet-macos-arm64`
+- `native-32-bit`
 - `mismatch-native`
 - `dotnet`
 - `java`

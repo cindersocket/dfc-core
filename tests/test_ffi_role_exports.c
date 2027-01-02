@@ -1,5 +1,6 @@
 #include "dfc_build_config.h"
 #include "dfc_ffi.h"
+#include "dfc_ffi_mifare.h"
 
 #include <string.h>
 
@@ -43,7 +44,8 @@ int main(void) {
     DfcFfiReaderState state;
     size_t output_len = 1;
     memset(&state, 0xA5, sizeof(state));
-    if(dfc_ffi_reader_session_new(&session) != DFC_FFI_UNSUPPORTED || session != NULL ||
+    if(dfc_ffi_reader_session_set_card(NULL, 0) != DFC_FFI_UNSUPPORTED ||
+       dfc_ffi_reader_session_new(&session) != DFC_FFI_UNSUPPORTED || session != NULL ||
        dfc_ffi_reader_exchange_new(&exchange) != DFC_FFI_UNSUPPORTED || exchange != NULL ||
        dfc_ffi_reader_session_state(NULL, &state) != DFC_FFI_UNSUPPORTED ||
        dfc_ffi_reader_step(NULL, NULL, 0, NULL, 0, &output_len) != DFC_FFI_UNSUPPORTED ||
@@ -52,5 +54,14 @@ int main(void) {
     DfcFfiReaderState empty_state = {0};
     if(memcmp(&state, &empty_state, sizeof(state)) != 0) return 1;
 #endif
+    // These roles are built without a MIFARE card, on either side.
+    DfcFfiMifareReader* mifare = (DfcFfiMifareReader*)1;
+    size_t bits = 1;
+    if(dfc_ffi_mifare_reader_types() != 0 ||
+       dfc_ffi_mifare_reader_new(0, &mifare) != DFC_FFI_UNSUPPORTED || mifare != NULL ||
+       dfc_ffi_mifare_reader_step(NULL, NULL, NULL, 0, NULL, NULL, 0, &bits) !=
+           DFC_FFI_READER_UNSUPPORTED ||
+       bits != 0)
+        return 1;
     return 0;
 }

@@ -1,0 +1,129 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231235743.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf 14a raw -sc 6000; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-60; trace clear; hf 14a raw -sc 6100; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-61; trace clear; hf 14a raw -sc 6200; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-62; trace clear; hf 14a raw -sc 6300; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-63; trace clear; hf 14a raw -sc 6400; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-64; trace clear; hf 14a raw -sc 6500; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-65; trace clear; hf 14a raw -sc 6600; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-66; trace clear; hf 14a raw -sc 6700; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-67; trace clear; hf 14a raw -sc 6800; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-68; trace clear; hf 14a raw -sc 6900; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-69; trace clear; hf 14a raw -sc 6A00; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-6A; trace clear; hf 14a raw -sc 6B00; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-6B; trace clear; hf 14a raw -sc 6C00; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-6C; trace clear; hf 14a raw -sc 6D00; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-6D; trace clear; hf 14a raw -sc 6E00; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-6E; trace clear; hf 14a raw -sc 6F00; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-6F; trace clear; hf 14a raw -sc 7000; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-70; trace clear; hf 14a raw -sc 7100; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-71; trace clear; hf 14a raw -sc 7200; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-72; trace clear; hf 14a raw -sc 7300; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-73; trace clear; hf 14a raw -sc 7400; trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-74; trace clear; hf 14a r
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6000
+[+] A1 03 [ 20 03 ]
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-60
+[+] Saved 159 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-60.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6100
+[+] 73 02 [ B2 52 ]
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-61
+[+] Saved 159 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-61.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6200
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-62
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-62.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6300
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-63
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-63.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6400
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-64
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-64.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6500
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-65
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-65.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6600
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-66
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-66.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6700
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-67
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-67.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6800
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-68
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-68.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6900
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-69
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-69.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6A00
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-6A
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-6A.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6B00
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-6B
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-6B.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6C00
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-6C
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-6C.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6D00
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-6D
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-6D.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6E00
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-6E
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-6E.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 6F00
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-6F
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-6F.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 7000
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-70
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-70.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 7100
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-71
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-71.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 7200
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-72
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-72.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 7300
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-73
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-73.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 7400
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-74
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-74.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 7500
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-75
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-75.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 7600
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-76
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-76.trace`
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a raw -sc 7700
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-47/C00-idle-opcode-77
+[+] Saved 146 bytes to binary file `/tmp/dfc-mini-20261231-47/C00-idle-opcode-77.trace`

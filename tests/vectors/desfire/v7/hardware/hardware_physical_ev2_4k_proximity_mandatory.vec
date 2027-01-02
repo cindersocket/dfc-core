@@ -1,0 +1,66 @@
+# Permanent. The card stays an AES card from here on, with its virtual card keys set.
+name: physical EV2 4K, a card that insists on a proximity check
+case-id: hardware-physical-ev2-4k-proximity-mandatory
+origin: physical-card
+source: Proxmark3 RDV4 RF capture, genuine DESFire EV2 4K, 2026-12-29
+requires: ev2-secure-messaging,auth-aes,proximity-check,static-signature
+uid: 04425D2A861690
+picc-generation: EV2
+picc-storage: 4096
+picc-hardware-version: 04010112001805
+picc-software-version: 04010102011805
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+picc-static-signature: 38CEA22A8273FC56228DFDA7AFB4A8BB67F296CD296AE63E9748EFE1DBFE9618F09610585A36F6DF1808D097A47E64FAABFBAAC35712EE5D
+
+# An excerpt: 7 of the 35 activations of this capture, the ones that show something the
+# others do not. A step that the emulator is known to answer differently is left out. The
+# octets are the card's own.
+
+scan
+inject-random E993F26B95EE0C21
+exchange native-apdu 900A0000010000 => 132FD51D2F3DAEF791AF
+exchange native-apdu 90AF0000103B967D9CCC8442933CBE4A63C2EEB0A900 => 094B7AE52022CA5D9100
+exchange native-apdu 90C400001980486B6A0C27AAFD47D880EED4A7EB853907311C0D101B18EA00 => 9100
+scan
+inject-random 121BF15A72560BBCDA1929A363C0D222
+inject-random C2D0D7A3
+exchange native-apdu 9071000002000000 => BB24D0327DC7A9216DE954C0406EFAF491AF
+exchange native-apdu 90AF000020358D5B59ADB65D04107676586F47344691B8D52D6601249205877CDE4AAD017100 => F9F17CBB54F78738C552DFABC35A5E516A7E62CEA91A1B8E101E2227B26A52E49100
+exchange native-apdu 905C00001900A88DA739A230BE3FBFC779595AF850C5E650F19A22C7616B00 => 916AE05E651086EA9100
+scan
+exchange native-apdu 9071000002000000 => 910B
+exchange native-apdu 90C400002920D8E7115DC1B8F94B1EF5B6667D3EE1F1053D31D8AE7CAF6F7F6F0F93EA615CA828C7C289BD08043B00 => 910B
+scan
+exchange native-apdu 9045000000 => 910B
+scan
+inject-random ED8C07A2610BE656
+exchange native-apdu 90F0000000 => 0106A0079190
+exchange native-apdu 90F200000908A1A2A3A4A5A6A7A800 => ED8C07A2610BE6569190
+exchange native-apdu 9045000000 => 910B
+exchange native-apdu 906A000000 => 910B
+exchange native-apdu 9060000000 => 910B
+exchange native-apdu 905A00000300000000 => 910B
+exchange native-apdu 905A000003F1C00100 => 910B
+exchange native-apdu 9071000002000000 => 910B
+exchange native-apdu 903C0000010000 => 910B
+exchange native-apdu 906E000000 => 910B
+scan
+inject-random 1BF99E5DAEFBC9E1
+exchange native-apdu 90F0000000 => 0106A0079190
+exchange native-apdu 90F200000504A1A2A3A400 => 1BF99E5D9190
+exchange native-apdu 90F200000504A5A6A7A800 => AEFBC9E19190
+exchange native-apdu 9071000002000000 => 910B
+exchange native-apdu 9045000000 => 910B
+exchange native-apdu 906A000000 => 910B
+scan
+exchange iso-apdu 00A4040007D276000085010000 => 9000
+exchange native-apdu 9045000000 => 910B
+inject-random 48AFBCBA0FB4A588
+exchange native-apdu 90F0000000 => 0106A0079190
+exchange native-apdu 90F200000908A1A2A3A4A5A6A7A800 => 48AFBCBA0FB4A5889190
+exchange native-apdu 9045000000 => 910B
+exchange iso-apdu 00A4040007D276000085010000 => 9000
+exchange native-apdu 9045000000 => 910B

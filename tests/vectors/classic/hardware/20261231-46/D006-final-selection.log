@@ -1,0 +1,29 @@
+[=] Session log <home>/.proxmark3/logs/log_20261231234414.txt
+[+] loaded `<home>/.proxmark3/preferences.json`
+[+] execute command from commandline: trace clear; hf 14a info; trace save -f /tmp/dfc-mini-20261231-46/D006-final-selection
+
+[+] Using UART port /dev/tty.usbmodem101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> trace clear
+[=] Trace buffer is already empty
+[usb|script] pm3 --> hf 14a info
+
+[=] ---------- ISO14443-A Information ----------
+[+]  UID: C0 DE C0 DE   ( ONUID, re-used )
+[+] ATQA: 00 04
+[+]  SAK: 09 [2]
+[+] Possible types:
+[+]    MIFARE Mini 0.3K
+
+[=] Proprietary non iso14443-4 card found
+[=] RATS not supported
+
+[+] Magic capabilities... Gen 3 / APDU ( possibly )
+
+[?] Hint: Use `hf mf gen3*` magic commands
+[?] Hint: Try `hf mf info`
+
+[usb|script] pm3 --> trace save -f /tmp/dfc-mini-20261231-46/D006-final-selection
+[+] Saved 120 bytes to binary file `/tmp/dfc-mini-20261231-46/D006-final-selection.trace`

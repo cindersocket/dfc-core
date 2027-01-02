@@ -1,0 +1,37 @@
+[+] loaded `/Users/OPERATOR/.proxmark3/preferences.json`
+[+] execute command from commandline: hf 14a raw -ak -b 7 40; hf 14a raw -k 43; hf 14a raw -kc A008; hf 14a raw -c 00112233445566778899AABBCCDDEE; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-fifteen-good-crc-write; hf mf cgetblk --blk 8; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-fifteen-good-crc-read; hf mf csetblk --blk 8 -d 00000000000000000000000000000000; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-fifteen-good-crc-repair; hf mf cgetblk --blk 8; trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-fifteen-good-crc-read-repaired
+
+[+] Using UART port /dev/cu.usbmodem1101
+[+] Communicating with PM3 over USB-CDC
+[+] Max frame size: 624 bytes
+[+] Emulator memory: 8192 bytes
+[usb|script] pm3 --> hf 14a raw -ak -b 7 40
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -k 43
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -kc A008
+[+] 0A 
+[usb|script] pm3 --> hf 14a raw -c 00112233445566778899AABBCCDDEE
+[+] 0A 
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-fifteen-good-crc-write
+[+] Saved 101 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-fifteen-good-crc-write.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 8
+
+[=]   # | sector 02 / 0x02                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   8 | 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE 35 | .."3DUfw.......5 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-fifteen-good-crc-read
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-fifteen-good-crc-read.trace`
+[usb|script] pm3 --> hf mf csetblk --blk 8 -d 00000000000000000000000000000000
+[=] Writing block number: 8 data:00000000000000000000000000000000
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-fifteen-good-crc-repair
+[+] Saved 115 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-fifteen-good-crc-repair.trace`
+[usb|script] pm3 --> hf mf cgetblk --blk 8
+
+[=]   # | sector 02 / 0x02                                | ascii
+[=] ----+-------------------------------------------------+-----------------
+[=]   8 | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 | ................ 
+
+[usb|script] pm3 --> trace save -f /Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-fifteen-good-crc-read-repaired
+[+] Saved 95 bytes to binary file `/Users/OPERATOR/Projects/CinderSocket/dfc-core/tests/vectors/classic/hardware/20261228-34/backdoor-crc-fifteen-good-crc-read-repaired.trace`

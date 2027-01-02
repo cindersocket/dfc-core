@@ -48,6 +48,289 @@ static MunitResult test_disabled_round_trips(const MunitParameter params[], void
     return MUNIT_OK;
 }
 
+static size_t find_bytes(const uint8_t* data, size_t length, const uint8_t* part, size_t size) {
+    for(size_t i = 0; i + size <= length; i++)
+        if(memcmp(data + i, part, size) == 0) return i;
+    return SIZE_MAX;
+}
+
+static MunitResult test_default_key_round_trips(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static DfcCredential credential, decoded;
+    static uint8_t der[DFC_DER_MAX_SIZE];
+    static char text[DFC_TEXT_MAX_SIZE];
+    size_t der_len = 0, text_len = 0;
+    dfc_credential_clear(&credential);
+    credential.uid_len = DFC_DESFIRE_UID_LEN;
+    memcpy(credential.uid, "\x04\x22\x33\x44\x55\x66\x77", credential.uid_len);
+    credential.card.generation = DfcGenerationEv1;
+    credential.card.storage = 2048;
+    credential.card.uid_provenance = DfcUidProvenanceReal;
+    credential.picc_key_settings_1 = 0x0F;
+    credential.picc_key_settings_2 = 1;
+    munit_assert_true(dfc_credential_keys_resize(&credential, NULL, 1, 16));
+
+    // The factory default is not written at all.
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    // An EV1 always takes the ISO login for its own key, also after it was saved.
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+    munit_assert_true(dfc_credential_picc_auth_commands(&decoded) & DFC_AUTH_COMMAND_ISO7816);
+    const size_t plain_len = der_len;
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    munit_assert_null(strstr(text, "Default Key"));
+
+    for(size_t i = 0; i < sizeof(credential.picc_default_key); i++)
+        credential.picc_default_key[i] = (uint8_t)(i + 1);
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    munit_assert_size(der_len, >=, plain_len + 2 + sizeof(credential.picc_default_key));
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+    munit_assert_memory_equal(
+        sizeof(decoded.picc_default_key), decoded.picc_default_key, credential.picc_default_key);
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    char* line = strstr(text, "PICC Default Key: 01 02 03");
+    munit_assert_not_null(line);
+    DfcTextError detail = {0};
+    munit_assert_int(dfc_text_parse(&decoded, text, text_len, &detail), ==, DfcTextOk);
+    munit_assert_memory_equal(
+        sizeof(decoded.picc_default_key), decoded.picc_default_key, credential.picc_default_key);
+
+    // Spelling out the factory default is refused in both encodings.
+    const size_t at =
+        find_bytes(der, der_len, credential.picc_default_key, sizeof(credential.picc_default_key));
+    munit_assert_size(at, !=, SIZE_MAX);
+    munit_assert_uint8(der[at - 2], ==, 0x91);
+    memset(der + at, 0, sizeof(credential.picc_default_key));
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+    line += strlen("PICC Default Key: ");
+    for(size_t i = 0; i < sizeof(credential.picc_default_key); i++)
+        memcpy(line + 3 * i, "00", 2);
+    munit_assert_int(dfc_text_parse(&decoded, text, text_len, &detail), !=, DfcTextOk);
+
+    // The field is new in version 8.
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    const uint8_t version[] = {0x80, 0x01, DFC_FORMAT_VERSION};
+    const size_t version_at = find_bytes(der, der_len, version, sizeof(version));
+    munit_assert_size(version_at, <, 8);
+    der[version_at + 2] = 7;
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+    return MUNIT_OK;
+}
+
+// Setting a card-level key switches on its feature, and which keys are set survives a save.
+static MunitResult test_card_keys_round_trip(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static DfcCredential credential, decoded;
+    static uint8_t der[DFC_DER_MAX_SIZE];
+    static char text[DFC_TEXT_MAX_SIZE];
+    size_t der_len = 0, text_len = 0;
+    dfc_credential_clear(&credential);
+    credential.uid_len = DFC_DESFIRE_UID_LEN;
+    memcpy(credential.uid, "\x04\x22\x33\x44\x55\x66\x77", credential.uid_len);
+    credential.card.generation = DfcGenerationEv2;
+    credential.card.storage = 4096;
+    credential.card.uid_provenance = DfcUidProvenanceReal;
+    credential.picc_key_settings_1 = 0x0F;
+    credential.picc_key_settings_2 = DFC_KEY_TYPE_AES | 1;
+    munit_assert_true(dfc_credential_keys_resize(&credential, NULL, 1, DFC_AES_KEY_LENGTH));
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    munit_assert_null(strstr(text, "Card Key State"));
+
+    static const uint8_t numbers[] = {0x10, 0x20, 0x21, 0x23};
+    uint8_t key[DFC_AES_KEY_LENGTH];
+    for(size_t i = 0; i < sizeof(numbers); i++) {
+        memset(key, 0xA0 + (int)i, sizeof(key));
+        munit_assert_false(dfc_credential_card_key_is_set(&credential, numbers[i]));
+        munit_assert_true(
+            dfc_credential_set_card_key(&credential, numbers[i], key, (uint8_t)(i + 1)));
+    }
+    munit_assert_false(dfc_credential_set_card_key(&credential, 0x13, key, 0));
+    munit_assert_true(credential.picc_has_proximity_key);
+    munit_assert_uint16(credential.picc_proximity_published_response_time, ==, 0x06A0);
+    munit_assert_true(credential.virtual_card_configured);
+
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    for(int as_text = 0; as_text < 2; as_text++) {
+        DfcTextError detail = {0};
+        if(as_text)
+            munit_assert_int(dfc_text_parse(&decoded, text, text_len, &detail), ==, DfcTextOk);
+        else
+            munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+        for(uint8_t number = 0x10; number <= 0x23; number++) {
+            const uint8_t* at = memchr(numbers, number, sizeof(numbers));
+            munit_assert_int(dfc_credential_card_key_is_set(&decoded, number), ==, at != NULL);
+            if(!at) continue;
+            memset(key, 0xA0 + (int)(at - numbers), sizeof(key));
+            munit_assert_memory_equal(sizeof(key), dfc_credential_card_key(&decoded, number), key);
+            munit_assert_uint8(
+                dfc_credential_card_key_version(&decoded, number), ==, at - numbers + 1);
+        }
+    }
+
+    // It cannot name a key whose value the file does not hold.
+    char* line = strstr(text, "PICC Card Key State: 59 ");
+    munit_assert_not_null(line);
+    memcpy(line + strlen("PICC Card Key State: "), "D9", 2);
+    DfcTextError detail = {0};
+    munit_assert_int(dfc_text_parse(&decoded, text, text_len, &detail), !=, DfcTextOk);
+
+    // The field is new in version 8.
+    const uint8_t version[] = {0x80, 0x01, DFC_FORMAT_VERSION};
+    const size_t version_at = find_bytes(der, der_len, version, sizeof(version));
+    munit_assert_size(version_at, <, 8);
+    der[version_at + 2] = 7;
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+    return MUNIT_OK;
+}
+
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+// The version and quota of a slot outlive its application, also in a saved card.
+static MunitResult
+    test_delegated_slots_round_trip(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static DfcCredential credential, decoded;
+    static uint8_t der[DFC_DER_MAX_SIZE];
+    static char text[DFC_TEXT_MAX_SIZE];
+    size_t der_len = 0, text_len = 0;
+    dfc_credential_clear(&credential);
+    credential.uid_len = DFC_DESFIRE_UID_LEN;
+    memcpy(credential.uid, "\x04\x22\x33\x44\x55\x66\x77", credential.uid_len);
+    credential.card.generation = DfcGenerationEv3;
+    credential.card.storage = 8192;
+    credential.card.uid_provenance = DfcUidProvenanceReal;
+    credential.picc_key_settings_1 = 0x0F;
+    credential.picc_key_settings_2 = DFC_KEY_TYPE_AES | 1;
+    munit_assert_true(dfc_credential_keys_resize(&credential, NULL, 1, DFC_AES_KEY_LENGTH));
+
+    DfcApplication app = {0};
+    dfc_credential_keep_delegated_slot(&credential, &app);
+    munit_assert_uint8(credential.picc_delegated_slot_count, ==, 0);
+    app.delegated = true;
+    // One more than there are places: the slot kept longest makes room.
+    for(uint16_t i = 0; i <= DFC_DELEGATED_EMPTY_SLOTS; i++) {
+        app.delegated_slot_number = (uint16_t)(0x1230 + i);
+        app.delegated_slot_version = (uint8_t)(i + 1);
+        app.delegated_quota_limit = (uint16_t)(0x0140 + i);
+        dfc_credential_keep_delegated_slot(&credential, &app);
+    }
+    munit_assert_uint8(credential.picc_delegated_slot_count, ==, DFC_DELEGATED_EMPTY_SLOTS);
+    munit_assert_null(dfc_credential_empty_delegated_slot(&credential, 0x1230));
+    munit_assert_memory_equal(
+        DFC_DELEGATED_SLOT_LENGTH,
+        dfc_credential_empty_delegated_slot(&credential, 0x1232),
+        "\x12\x32\x03\x01\x42");
+    // Keeping a slot again replaces what was known about it.
+    app.delegated_slot_number = 0x1232;
+    dfc_credential_keep_delegated_slot(&credential, &app);
+    munit_assert_uint8(credential.picc_delegated_slot_count, ==, DFC_DELEGATED_EMPTY_SLOTS);
+    dfc_credential_forget_delegated_slot(&credential, 0x1231);
+    dfc_credential_forget_delegated_slot(&credential, 0x9999);
+    munit_assert_uint8(credential.picc_delegated_slot_count, ==, DFC_DELEGATED_EMPTY_SLOTS - 1);
+
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    const size_t length = (DFC_DELEGATED_EMPTY_SLOTS - 1) * DFC_DELEGATED_SLOT_LENGTH;
+    for(int as_text = 0; as_text < 2; as_text++) {
+        DfcTextError detail = {0};
+        if(as_text)
+            munit_assert_int(dfc_text_parse(&decoded, text, text_len, &detail), ==, DfcTextOk);
+        else
+            munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+        munit_assert_uint8(
+            decoded.picc_delegated_slot_count, ==, credential.picc_delegated_slot_count);
+        munit_assert_memory_equal(
+            length, decoded.picc_delegated_slots, credential.picc_delegated_slots);
+    }
+
+    // Refused: no slot, half a slot, too many, no quota, and one slot twice.
+    static const uint8_t twice[] = {0, 1, 0, 0, 9, 0, 1, 2, 0, 9};
+    static const uint8_t no_quota[] = {0, 1, 0, 0, 0};
+    uint8_t many[DFC_DELEGATED_EMPTY_SLOTS_LENGTH + DFC_DELEGATED_SLOT_LENGTH];
+    for(size_t i = 0; i < sizeof(many); i++)
+        many[i] = (uint8_t)(i / DFC_DELEGATED_SLOT_LENGTH + 1);
+    munit_assert_false(dfc_credential_restore_delegated_slots(&decoded, twice, 0));
+    munit_assert_false(dfc_credential_restore_delegated_slots(&decoded, twice, 4));
+    munit_assert_false(dfc_credential_restore_delegated_slots(&decoded, twice, sizeof(twice)));
+    munit_assert_false(
+        dfc_credential_restore_delegated_slots(&decoded, no_quota, sizeof(no_quota)));
+    munit_assert_false(dfc_credential_restore_delegated_slots(&decoded, many, sizeof(many)));
+    munit_assert_true(
+        dfc_credential_restore_delegated_slots(&decoded, many, DFC_DELEGATED_EMPTY_SLOTS_LENGTH));
+
+    // The field is new in version 8, and formatting the card forgets every slot.
+    const uint8_t version[] = {0x80, 0x01, DFC_FORMAT_VERSION};
+    const size_t version_at = find_bytes(der, der_len, version, sizeof(version));
+    munit_assert_size(version_at, <, 8);
+    der[version_at + 2] = 7;
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+    dfc_credential_format_picc(&credential);
+    munit_assert_uint8(credential.picc_delegated_slot_count, ==, 0);
+    return MUNIT_OK;
+}
+#endif
+
+#if DFC_ENABLE_VIRTUAL_CARD
+// A card can require proximity without a virtual card, and a saved one still does.
+static MunitResult
+    test_proximity_mandatory_round_trip(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    static DfcCredential credential, decoded;
+    static uint8_t der[DFC_DER_MAX_SIZE];
+    static char text[DFC_TEXT_MAX_SIZE];
+    size_t der_len = 0, text_len = 0;
+    DfcTextError detail = {0};
+    dfc_credential_clear(&credential);
+    credential.uid_len = DFC_DESFIRE_UID_LEN;
+    memcpy(credential.uid, "\x04\x22\x33\x44\x55\x66\x77", credential.uid_len);
+    credential.card.generation = DfcGenerationEv3;
+    credential.card.storage = 8192;
+    credential.virtual_card_proximity_mandatory = true;
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    munit_assert_int(dfc_text_write(&credential, text, sizeof(text), &text_len), ==, DfcTextOk);
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+    munit_assert_true(decoded.virtual_card_proximity_mandatory);
+    munit_assert_false(decoded.virtual_card_configured);
+    munit_assert_int(dfc_text_parse(&decoded, text, text_len, &detail), ==, DfcTextOk);
+    munit_assert_true(decoded.virtual_card_proximity_mandatory);
+    munit_assert_false(decoded.virtual_card_configured);
+
+    // Never written as false, and new in version 8.
+    static const uint8_t field[] = {0x94, 0x01, 0xFF};
+    const size_t at = find_bytes(der, der_len, field, sizeof(field));
+    munit_assert_size(at, <, der_len);
+    der[at + 2] = 0;
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+    der[at + 2] = 0xFF;
+    static const uint8_t version[] = {0x80, 0x01, DFC_FORMAT_VERSION};
+    const size_t version_at = find_bytes(der, der_len, version, sizeof(version));
+    der[version_at + 2] = 7;
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerMalformed);
+
+    // An installed virtual card keeps the setting in its own body.
+    credential.virtual_card_configured = true;
+    credential.virtual_card_installation_id_len = 1;
+    credential.virtual_card_uid_len = DFC_DESFIRE_UID_LEN;
+    munit_assert_int(dfc_der_encode(&credential, der, sizeof(der), &der_len), ==, DfcDerOk);
+    munit_assert_size(find_bytes(der, der_len, field, sizeof(field)), >=, der_len);
+    munit_assert_int(dfc_der_decode(&decoded, der, der_len), ==, DfcDerOk);
+    munit_assert_true(decoded.virtual_card_proximity_mandatory);
+
+    // Authentication can be required of a virtual card only, and an EV1 has neither.
+    credential.virtual_card_configured = false;
+    credential.virtual_card_authentication_mandatory = true;
+    munit_assert_int(dfc_credential_validate_model(&credential), ==, DfcModelMalformed);
+    credential.virtual_card_authentication_mandatory = false;
+    munit_assert_int(dfc_credential_validate_model(&credential), ==, DfcModelOk);
+    credential.card.generation = DfcGenerationEv1;
+    munit_assert_int(dfc_credential_validate_model(&credential), ==, DfcModelMalformed);
+    return MUNIT_OK;
+}
+#endif
+
 static uint8_t send_configuration(Link* link, uint8_t value, uint8_t comm_mode) {
     DfcCommand command;
     DfcReaderExchange exchange;
@@ -70,7 +353,8 @@ static void open_authenticated_picc(Link* link, DfcGeneration generation) {
     link->credential.picc_auth_commands =
         dfc_credential_default_auth_commands(link->credential.picc_key_settings_2, generation);
     munit_assert_true(dfc_credential_keys_resize(&link->credential, NULL, 1, sizeof(AES_KEY_0)));
-    memcpy(dfc_credential_key(&link->credential, NULL, 0), AES_KEY_0, sizeof(AES_KEY_0));
+    munit_assert_true(
+        dfc_credential_set_key(&link->credential, NULL, 0, AES_KEY_0, sizeof(AES_KEY_0)));
     munit_assert_int(
         authenticate(link, DFC_CMD_AUTHENTICATE_AES, 0, AES_KEY_0, sizeof(AES_KEY_0)),
         ==,
@@ -137,26 +421,30 @@ static MunitResult
     return MUNIT_OK;
 }
 
-static MunitResult test_picc_configuration_requires_supporting_keys(
-    const MunitParameter params[],
-    void* user_data) {
+static MunitResult
+    test_picc_configuration_requires_virtual_card(const MunitParameter params[], void* user_data) {
     (void)params;
     (void)user_data;
-    static const uint8_t unsupported[] = {
-        DFC_CONFIGURATION_PROXIMITY_MANDATORY,
-        DFC_CONFIGURATION_AUTHENTICATION_MANDATORY,
-    };
-    for(size_t i = 0; i < sizeof(unsupported); i++) {
-        Link link;
-        open_authenticated_picc(&link, DfcGenerationEv3);
-        DfcCredential before = link.credential;
-        munit_assert_uint8(
-            send_configuration(&link, unsupported[i], DFC_COMM_ENCIPHERED),
-            ==,
-            DFC_STATUS_PERMISSION_DENIED);
-        expect_credential_unchanged(&before, &link.credential);
-        link_close(&link);
-    }
+    // Selection needs a virtual card to select. A proximity check needs no key of its own:
+    // the card takes the setting before key 0x21 is set.
+    Link link;
+    open_authenticated_picc(&link, DfcGenerationEv3);
+    DfcCredential before = link.credential;
+    munit_assert_uint8(
+        send_configuration(&link, DFC_CONFIGURATION_AUTHENTICATION_MANDATORY, DFC_COMM_ENCIPHERED),
+        ==,
+        DFC_STATUS_PERMISSION_DENIED);
+    expect_credential_unchanged(&before, &link.credential);
+    link_close(&link);
+
+    open_authenticated_picc(&link, DfcGenerationEv3);
+    munit_assert_uint8(
+        send_configuration(&link, DFC_CONFIGURATION_PROXIMITY_MANDATORY, DFC_COMM_ENCIPHERED),
+        ==,
+        DFC_STATUS_OK);
+    munit_assert_true(link.credential.virtual_card_proximity_mandatory);
+    munit_assert_false(link.credential.picc_has_proximity_key);
+    link_close(&link);
     return MUNIT_OK;
 }
 
@@ -288,7 +576,7 @@ static void
     link.credential.picc_auth_commands = dfc_credential_default_auth_commands(
         link.credential.picc_key_settings_2, link.credential.card.generation);
     munit_assert_true(dfc_credential_keys_resize(&link.credential, NULL, 1, key_len));
-    memcpy(dfc_credential_key(&link.credential, NULL, 0), key, key_len);
+    munit_assert_true(dfc_credential_set_key(&link.credential, NULL, 0, key, key_len));
 
     munit_assert_int(authenticate(&link, cipher, 0, key, key_len), ==, DfcReaderOk);
     munit_assert_uint8(
@@ -330,8 +618,10 @@ static MunitResult
     link.credential.picc_auth_commands = dfc_credential_default_auth_commands(
         link.credential.picc_key_settings_2, link.credential.card.generation);
     munit_assert_true(dfc_credential_keys_resize(&link.credential, NULL, 2, sizeof(AES_KEY_0)));
-    memcpy(dfc_credential_key(&link.credential, NULL, 0), AES_KEY_0, sizeof(AES_KEY_0));
-    memcpy(dfc_credential_key(&link.credential, NULL, 1), AES_KEY_1, sizeof(AES_KEY_1));
+    munit_assert_true(
+        dfc_credential_set_key(&link.credential, NULL, 0, AES_KEY_0, sizeof(AES_KEY_0)));
+    munit_assert_true(
+        dfc_credential_set_key(&link.credential, NULL, 1, AES_KEY_1, sizeof(AES_KEY_1)));
 
     DfcCredential before = link.credential;
     munit_assert_uint8(
@@ -462,7 +752,8 @@ static void open_authenticated_picc_ev2(Link* link) {
             link->credential.picc_key_settings_2, DfcGenerationEv3) |
         DFC_AUTH_COMMAND_EV2_FIRST | DFC_AUTH_COMMAND_EV2_NON_FIRST | DFC_AUTH_COMMAND_ISO7816;
     munit_assert_true(dfc_credential_keys_resize(&link->credential, NULL, 1, sizeof(AES_KEY_0)));
-    memcpy(dfc_credential_key(&link->credential, NULL, 0), AES_KEY_0, sizeof(AES_KEY_0));
+    munit_assert_true(
+        dfc_credential_set_key(&link->credential, NULL, 0, AES_KEY_0, sizeof(AES_KEY_0)));
     munit_assert_int(authenticate_ev2(link, true, 0, AES_KEY_0), ==, DfcReaderOk);
     munit_assert_true(link->session.selected_application_is_picc);
 }
@@ -648,6 +939,46 @@ static MunitResult test_ev3_user_ats_validation(const MunitParameter params[], v
     return MUNIT_OK;
 }
 
+// What a genuine EV1 takes, and what a new application gets from it.
+static MunitResult test_ev1_options(const MunitParameter params[], void* user_data) {
+    (void)params;
+    (void)user_data;
+    Link link;
+    open_authenticated_picc(&link, DfcGenerationEv1);
+    munit_assert_uint8(
+        send_configuration(&link, 0x04, DFC_COMM_ENCIPHERED), ==, DFC_STATUS_PARAMETER_ERROR);
+    munit_assert_false(link.credential.picc_format_disabled);
+    link_close(&link);
+
+    open_authenticated_picc(&link, DfcGenerationEv1);
+    uint8_t key[DFC_DEFAULT_KEY_LENGTH];
+    for(size_t i = 0; i < sizeof(key); i++)
+        key[i] = (uint8_t)(0x40 + i);
+    DfcCommand command;
+    DfcReaderExchange exchange;
+    munit_assert_int(
+        dfc_command_set_configuration(&command, DFC_CONFIGURATION_DEFAULT_KEY, key, sizeof(key)),
+        ==,
+        DfcCommandOk);
+    munit_assert_int(link_send(&link, &command, DFC_COMM_ENCIPHERED, &exchange), ==, DfcReaderOk);
+    munit_assert_memory_equal(sizeof(key), link.credential.picc_default_key, key);
+
+    const uint8_t aid[] = {0x07, 0x00, 0x00};
+    DfcApplication* app = dfc_credential_create_application_desfire_order(
+        &link.credential, aid, 0x0F, DFC_KEY_TYPE_AES | 2);
+    munit_assert_not_null(app);
+    dfc_credential_apply_default_key(&link.credential, app);
+    munit_assert_memory_equal(
+        DFC_AES_KEY_LENGTH, dfc_credential_key_const(&link.credential, app, 1), key);
+    munit_assert_uint8(app->key_versions[1], ==, key[DFC_MAX_KEY_LEN]);
+
+    munit_assert_uint8(send_configuration(&link, 0x03, DFC_COMM_ENCIPHERED), ==, DFC_STATUS_OK);
+    munit_assert_true(link.credential.picc_format_disabled);
+    munit_assert_true(link.credential.picc_random_id);
+    link_close(&link);
+    return MUNIT_OK;
+}
+
 static MunitTest tests[] = {
     {"/disabled-round-trips", test_disabled_round_trips, NULL, NULL, 0, NULL},
     {"/authenticated-disable", test_authenticated_disable, NULL, NULL, 0, NULL},
@@ -702,8 +1033,8 @@ static MunitTest tests[] = {
      NULL,
      0,
      NULL},
-    {"/picc-configuration-requires-supporting-keys",
-     test_picc_configuration_requires_supporting_keys,
+    {"/picc-configuration-requires-virtual-card",
+     test_picc_configuration_requires_virtual_card,
      NULL,
      NULL,
      0,
@@ -721,6 +1052,15 @@ static MunitTest tests[] = {
      NULL,
      0,
      NULL},
+    {"/default-key-round-trips", test_default_key_round_trips, NULL, NULL, 0, NULL},
+    {"/card-keys-round-trip", test_card_keys_round_trip, NULL, NULL, 0, NULL},
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    {"/delegated-slots-round-trip", test_delegated_slots_round_trip, NULL, NULL, 0, NULL},
+#endif
+#if DFC_ENABLE_VIRTUAL_CARD
+    {"/proximity-mandatory-round-trip", test_proximity_mandatory_round_trip, NULL, NULL, 0, NULL},
+#endif
+    {"/ev1-options", test_ev1_options, NULL, NULL, 0, NULL},
     {"/corrupt-full-command-is-atomic", test_corrupt_full_command_is_atomic, NULL, NULL, 0, NULL},
     {NULL, NULL, NULL, NULL, 0, NULL},
 };

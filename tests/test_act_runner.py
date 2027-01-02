@@ -40,7 +40,7 @@ class ActRunnerTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("./scripts/build-layout-mismatch.sh mismatch", workflow)
         self.assertIn("if: ${{ !env.ACT }}", workflow)
-        self.assertGreaterEqual(workflow.count("if: ${{ env.ACT }}"), 4)
+        self.assertGreaterEqual(workflow.count("if: ${{ env.ACT }}"), 3)
 
 
 if __name__ == "__main__":

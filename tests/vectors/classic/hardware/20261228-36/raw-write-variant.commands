@@ -1,0 +1,80 @@
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A004
+hf 14a raw --crypto1 -kc 50505050505050505050505050505050
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-a0
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A104
+hf 14a raw --crypto1 -kc 51515151515151515151515151515151
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-a1
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A204
+hf 14a raw --crypto1 -kc 52525252525252525252525252525252
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-a2
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A304
+hf 14a raw --crypto1 -kc 53535353535353535353535353535353
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-a3
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A404
+hf 14a raw --crypto1 -kc 54545454545454545454545454545454
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-a4
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A504
+hf 14a raw --crypto1 -kc 55555555555555555555555555555555
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-a5
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A604
+hf 14a raw --crypto1 -kc 56565656565656565656565656565656
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-a6
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A704
+hf 14a raw --crypto1 -kc 57575757575757575757575757575757
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-a7
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A804
+hf 14a raw --crypto1 -kc 58585858585858585858585858585858
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-a8
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc A904
+hf 14a raw --crypto1 -kc 59595959595959595959595959595959
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-a9
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc AA04
+hf 14a raw --crypto1 -kc 5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A5A
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-aa
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc AB04
+hf 14a raw --crypto1 -kc 5B5B5B5B5B5B5B5B5B5B5B5B5B5B5B5B
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-ab
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc AC04
+hf 14a raw --crypto1 -kc 5C5C5C5C5C5C5C5C5C5C5C5C5C5C5C5C
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-ac
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc AD04
+hf 14a raw --crypto1 -kc 5D5D5D5D5D5D5D5D5D5D5D5D5D5D5D5D
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-ad
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc AE04
+hf 14a raw --crypto1 -kc 5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-ae
+hf 14a raw --crypto1 -skc 6004FFFFFFFFFFFF
+hf 14a raw --crypto1 -kc AF04
+hf 14a raw --crypto1 -kc 5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F
+hf 14a raw --crypto1 -c 3004
+trace save -f raw-write-variant-af

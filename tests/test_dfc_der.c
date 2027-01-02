@@ -34,10 +34,12 @@ static void build_basic(DfcCredential* c) {
     app->iso_file_id = 0xA1A2;
     memcpy(app->iso_aid, "APPONE", 6);
     app->iso_aid_len = 6;
-    memcpy(
-        dfc_credential_key(c, app, 0),
-        "\x00\x11\x22\x33\x44\x55\x66\x77\x88\x99\xAA\xBB\xCC\xDD\xEE\xFF",
-        16);
+    munit_assert_true(dfc_credential_set_key(
+        c,
+        app,
+        0,
+        (const uint8_t*)"\x00\x11\x22\x33\x44\x55\x66\x77\x88\x99\xAA\xBB\xCC\xDD\xEE\xFF",
+        16));
     app->key_versions[0] = 0x01;
 }
 
@@ -85,6 +87,12 @@ static void set_encoded_version(uint8_t* encoded, size_t length, uint8_t version
     munit_error("credential version field not found");
 }
 
+// The logins of a card with a DES key: an EV1 adds the ISO one.
+static bool is_des_picc_auth(uint8_t commands) {
+    return commands == dfc_credential_default_picc_auth_commands(1, DfcGenerationEv1) ||
+           commands == dfc_credential_default_picc_auth_commands(1, DfcGenerationEv3);
+}
+
 static void downgrade_v6_auth_fields(uint8_t* encoded, size_t length, uint8_t version) {
     bool changed_version = false;
     bool changed_picc_auth = false;
@@ -96,7 +104,7 @@ static void downgrade_v6_auth_fields(uint8_t* encoded, size_t length, uint8_t ve
             changed_version = true;
         } else if(
             !changed_picc_auth && encoded[i] == 0x82 && encoded[i + 1] == 0x01 &&
-            encoded[i + 2] == (DFC_AUTH_COMMAND_D40 | DFC_AUTH_COMMAND_ISO_NATIVE)) {
+            is_des_picc_auth(encoded[i + 2])) {
             encoded[i + 2] = 0;
             changed_picc_auth = true;
         } else if(
@@ -264,7 +272,12 @@ static MunitResult test_round_trip(const MunitParameter params[], void* data) {
     munit_assert_uint32(d2->state.record.max_records, ==, 5);
     munit_assert_uint32(d2->state.record.count, ==, 2);
     munit_assert_true(d2->contents_complete);
-    munit_assert_size(d2->data_len, ==, 8);
+    // Loading makes room for every record the file may hold.
+    munit_assert_size(d2->data_len, ==, 20);
+    const uint8_t* records = dfc_file_data_const(&dst, d2);
+    munit_assert_memory_equal(8, records, dfc_file_data_const(&src, rec));
+    for(size_t i = 8; i < d2->data_len; i++)
+        munit_assert_uint8(records[i], ==, 0);
 
     // Re-encoding the decoded model reproduces the octets, which is what makes
     // the encoding canonical.
@@ -291,7 +304,7 @@ static MunitResult test_round_trip(const MunitParameter params[], void* data) {
     bool changed_app_auth = false;
     for(size_t i = 0; i + 2 < len; i++) {
         if(!changed_picc_auth && legacy[i] == 0x82 && legacy[i + 1] == 0x01 &&
-           legacy[i + 2] == (DFC_AUTH_COMMAND_D40 | DFC_AUTH_COMMAND_ISO_NATIVE)) {
+           is_des_picc_auth(legacy[i + 2])) {
             legacy[i + 2] = 0; // v4 D40 enum
             changed_picc_auth = true;
         }
@@ -376,6 +389,38 @@ static MunitResult
     set_encoded_version(encoded, encoded_len, 6);
     memset(&decoded, 0, sizeof(decoded));
     munit_assert_int(dfc_der_decode(&decoded, encoded, encoded_len), ==, DfcDerMalformed);
+    return MUNIT_OK;
+}
+
+static MunitResult
+    test_additional_access_rights_require_v7(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    DfcCredential src;
+    memset(&src, 0, sizeof(src));
+    build_basic(&src);
+    src.card.generation = DfcGenerationEv2;
+    DfcFile* file = add_data_file(&src, 0x01, 32, NULL, 0, false);
+    file->comm_settings = DFC_FILE_OPTION_ADDITIONAL_RIGHTS;
+    file->access_rights = 0x0FF0;
+    file->additional_access_rights_count = 1;
+    file->additional_access_rights[0] = 0x0FFF;
+
+    uint8_t encoded[DFC_DER_MAX_SIZE];
+    size_t encoded_len = 0;
+    munit_assert_int(dfc_der_encode(&src, encoded, sizeof(encoded), &encoded_len), ==, DfcDerOk);
+
+    for(uint8_t version = DFC_MIN_READ_FORMAT_VERSION; version < 7; version++) {
+        uint8_t legacy[DFC_DER_MAX_SIZE];
+        memcpy(legacy, encoded, encoded_len);
+        set_encoded_version(legacy, encoded_len, version);
+        DfcCredential decoded;
+        memset(&decoded, 0xA5, sizeof(decoded));
+        munit_assert_int(dfc_der_decode(&decoded, legacy, encoded_len), ==, DfcDerMalformed);
+        DfcCredential empty;
+        dfc_credential_clear(&empty);
+        munit_assert_memory_equal(sizeof(decoded), &decoded, &empty);
+    }
     return MUNIT_OK;
 }
 
@@ -536,6 +581,7 @@ static MunitResult test_reserved_iso_file_id_decode(const MunitParameter params[
     (void)data;
     DfcCredential src = {0};
     build_basic(&src);
+    src.card.generation = DfcGenerationEv3; // An EV1 can hold them
     src.apps[0].iso_file_id = 0xA1A2;
     DfcFile* file = add_data_file(&src, 0x01, 32, NULL, 0, false);
     file->has_iso_file_id = true;
@@ -737,26 +783,33 @@ static MunitResult test_model_validation(const MunitParameter params[], void* da
     munit_assert_int(dfc_der_encode(&bad_value, buf, sizeof(buf), &len), ==, DfcDerMalformed);
     v->state.value.current = 50;
     v->state.value.limited_credit = 0;
-    v->state.value.limited_credit_value = 1;
-    munit_assert_int(dfc_der_encode(&bad_value, buf, sizeof(buf), &len), ==, DfcDerMalformed);
+    v->state.value.limited_credit_value = 1; // A debit leaves it behind
+    munit_assert_int(dfc_der_encode(&bad_value, buf, sizeof(buf), &len), ==, DfcDerOk);
     v->state.value.limited_credit = 1;
     v->state.value.limited_credit_value = -1;
     munit_assert_int(dfc_der_encode(&bad_value, buf, sizeof(buf), &len), ==, DfcDerMalformed);
 
-    // A reserved ISO file ID.
+    // A reserved ISO file ID, which only an EV1 can hold.
     DfcCredential reserved;
     memset(&reserved, 0, sizeof(reserved));
     build_basic(&reserved);
     DfcFile* rf = add_data_file(&reserved, 0x01, 8, NULL, 0, false);
     rf->has_iso_file_id = true;
     rf->iso_file_id = 0x3F00;
+    reserved.card.generation = DfcGenerationEv3;
     munit_assert_int(dfc_der_encode(&reserved, buf, sizeof(buf), &len), ==, DfcDerMalformed);
+    reserved.card.generation = DfcGenerationEv1;
+    munit_assert_int(dfc_der_encode(&reserved, buf, sizeof(buf), &len), ==, DfcDerOk);
+    DfcCredential held;
+    munit_assert_int(dfc_der_decode(&held, buf, len), ==, DfcDerOk);
+    munit_assert_uint16(held.files[0].iso_file_id, ==, 0x3F00);
 
     // Application ISO file IDs use the same reserved values as file IDs.
     DfcCredential reserved_app;
     memset(&reserved_app, 0, sizeof(reserved_app));
     build_basic(&reserved_app);
     reserved_app.apps[0].iso_file_id = 0x3FFF;
+    reserved_app.card.generation = DfcGenerationEv3;
     munit_assert_int(dfc_der_encode(&reserved_app, buf, sizeof(buf), &len), ==, DfcDerMalformed);
 
 #if DFC_ENABLE_VIRTUAL_CARD
@@ -912,9 +965,10 @@ static MunitResult test_mixed_key_set_round_trip(const MunitParameter params[], 
     *dfc_credential_key_set_type(&src, app, 2) = DFC_KEY_SET_TYPE_AES;
     for(size_t set = 0; set < 3; set++) {
         munit_assert_true(dfc_credential_key_set_set_initialized(&src, app, set, true));
-        uint8_t* key = dfc_credential_key_in_set(&src, app, set, 0);
-        munit_assert_not_null(key);
-        memset(key, (int)(0x30 + set), set == 1 ? 24 : 16);
+        uint8_t key[DFC_MAX_KEY_LEN];
+        size_t len_k = set == 1 ? 24 : 16;
+        memset(key, (int)(0x30 + set), len_k);
+        munit_assert_true(dfc_credential_set_key_in_set(&src, app, set, 0, key, len_k));
     }
 
     uint8_t buf[DFC_DER_MAX_SIZE];
@@ -1024,6 +1078,12 @@ static MunitTest tests[] = {
      NULL},
     {"/additional-access-rights-round-trip",
      test_additional_access_rights_round_trip,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+    {"/additional-access-rights-require-v7",
+     test_additional_access_rights_require_v7,
      NULL,
      NULL,
      MUNIT_TEST_OPTION_NONE,

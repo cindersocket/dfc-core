@@ -8,7 +8,8 @@ enum {
     RecordFile = 0x0F,
     RecordByte = 0x5A,
     UntouchedOutputByte = 0xA5,
-    ReaderFrameSize256 = 0x80,
+    // The record fills it, and more frames follow.
+    ReaderFrameSize64 = 0x50,
     RecordBelowInlineLimit = DFC_WORKER_MAX_BUFFER_SIZE / 2,
     RecordAboveInlineLimit = DFC_WORKER_MAX_BUFFER_SIZE + 1,
     HalfFileCapacity = DFC_MAX_FILE_DATA / 2,
@@ -100,7 +101,7 @@ static void begin_response_capture(
     uint8_t cid,
     uint8_t* first_block,
     size_t* first_block_len) {
-    const uint8_t rats[] = {DFC_ISO_DEP_RATS, (uint8_t)(ReaderFrameSize256 | cid)};
+    const uint8_t rats[] = {DFC_ISO_DEP_RATS, (uint8_t)(ReaderFrameSize64 | cid)};
     uint8_t response[DFC_VIRTUAL_PICC_MAX_BLOCK_SIZE];
     size_t response_len = 0;
     munit_assert_int(

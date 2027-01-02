@@ -280,6 +280,9 @@ static MunitResult test_v7_maximal_capability_exchange(const MunitParameter para
     for(size_t i = 0; i < sizeof(credentials) / sizeof(credentials[0]); i++) {
         DfcEmulator* emulator = dfc_emulator_alloc(credentials[i]);
         munit_assert_not_null(emulator);
+        // The card insists on both before it takes any other command.
+        emulator->virtual_card_selected = true;
+        emulator->proximity_verified = true;
         authenticate_with_key(emulator, reader_caps, sizeof(reader_caps), picc_caps, picc_key);
         const uint8_t select_app[] = {DFC_CMD_SELECT_APPLICATION, 3, 2, 1};
         uint8_t response[64];

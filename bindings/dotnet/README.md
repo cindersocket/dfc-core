@@ -7,7 +7,7 @@ core; the managed layer owns resources and adapts transports.
 Install the package, which selects its native library from `runtimes/`:
 
 ```xml
-<PackageReference Include="CinderSocket.Dfc" Version="2.2.1" />
+<PackageReference Include="CinderSocket.Dfc" Version="2.3.0" />
 ```
 
 ## API map
@@ -66,6 +66,11 @@ var version = exchanged.Value;
 `DfcVirtualPicc` implements `IDfcApduExchange`. For hardware, implement that
 interface over PC/SC, NFC, or a serial bridge and pass it to `DfcReader`.
 Transport failures clear the managed reader session.
+Operations on one `DfcReader` take turns: asynchronous ones wait, and
+synchronous members such as `Session` block until the running one ends. A
+transport or random source that calls back into its reader, other than to dispose
+it, gets an `InvalidOperationException`. A card that departs from the EV2 and EV3
+rules needs `DfcReader.SetCard`.
 `DfcCommand.SelectApplication` accepts the same human-readable AID byte order
 used by `DfcApplication.Aid` and converts it to wire order.
 
@@ -89,7 +94,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 cmake --build build --parallel
 dotnet test bindings/dotnet/Dfc.sln -c Release
 dotnet run --project examples/dotnet/Dfc.TransceiveExample.csproj \
-  -- examples/credentials/v7-minimal.dfcb
+  -- examples/credentials/v8-minimal.dfcb
 ```
 
 The production project generates XML documentation and treats missing public
@@ -101,6 +106,14 @@ place the library under `runtimes/<RID>/native`; local builds copy it beside the
 test or example assembly. The assembly verifies the complete generated native
 layout fingerprint before constructing a handle.
 
+
+## MIFARE cards
+
+`Dfc.Mifare` has `DfcMifareReader`, which talks to a card through a transport of
+yours, and `DfcMifareCard`, which is one in process. The MIFARE cards are off by
+default, so the published package carries none. Build a library that has them with
+`bash scripts/build-mifare-library.sh` and set `DfcNativeDirectory` to it;
+`DfcMifare.CardTypes` says what a library carries.
 
 ## Conformance vectors
 

@@ -45,6 +45,14 @@ def signatures(types: Mapping[str, Any]) -> tuple[tuple[str, Any, tuple[tuple[st
             ),
         ),
         (
+            "dfc_ffi_reader_session_set_card",
+            C.c_int32,
+            (
+                ("session", Handle),
+                ("card", C.c_uint32),
+            ),
+        ),
+        (
             "dfc_ffi_reader_exchange_new",
             C.c_int32,
             (
@@ -115,6 +123,17 @@ def signatures(types: Mapping[str, Any]) -> tuple[tuple[str, Any, tuple[tuple[st
                 ("data_len", C.c_size_t),
                 ("comm_mode", C.c_uint8),
                 ("header_len", C.c_int32),
+            ),
+        ),
+        (
+            "dfc_ffi_reader_iso_exchange_begin",
+            C.c_int32,
+            (
+                ("exchange", Handle),
+                ("session", Handle),
+                ("apdu", P8),
+                ("apdu_len", C.c_size_t),
+                ("comm_mode", C.c_uint8),
             ),
         ),
         (
@@ -197,6 +216,13 @@ def signatures(types: Mapping[str, Any]) -> tuple[tuple[str, Any, tuple[tuple[st
             ),
         ),
         (
+            "dfc_ffi_reader_result_status_word",
+            C.c_uint32,
+            (
+                ("exchange", Handle),
+            ),
+        ),
+        (
             "dfc_ffi_reader_result_data",
             C.c_int32,
             (
@@ -232,6 +258,18 @@ def signatures(types: Mapping[str, Any]) -> tuple[tuple[str, Any, tuple[tuple[st
                 ("new_key", P8),
                 ("current_key", P8),
                 ("new_version", C.c_uint8),
+                ("out", P8),
+                ("out_cap", C.c_size_t),
+                ("out_len", C.POINTER(C.c_size_t)),
+            ),
+        ),
+        (
+            "dfc_ffi_reader_delete_delegated_application_data",
+            C.c_int32,
+            (
+                ("session", Handle),
+                ("aid", P8),
+                ("dam_mac_key", P8),
                 ("out", P8),
                 ("out_cap", C.c_size_t),
                 ("out_len", C.POINTER(C.c_size_t)),

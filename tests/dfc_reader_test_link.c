@@ -53,7 +53,7 @@ static DfcApplication*
     app->has_auth_commands = true;
     app->auth_commands = dfc_credential_default_auth_commands(ks2, c->card.generation) |
                          DFC_AUTH_COMMAND_ISO7816;
-    memcpy(dfc_credential_key(c, app, 0), key0, app->key_len);
+    munit_assert_true(dfc_credential_set_key(c, app, 0, key0, app->key_len));
     size_t index = dfc_credential_application_index(c, app);
     add_data_file(c, index, FilePlain, DFC_COMM_PLAIN, 32);
     add_data_file(c, index, FileMac, DFC_COMM_MAC, 32);
@@ -73,7 +73,7 @@ void link_open(Link* link, DfcGeneration generation, DfcReaderFraming framing) {
     c->card.generation = generation;
     DfcApplication* aes =
         add_app(c, AID_AES, DFC_KEY_TYPE_AES | 2, DFC_CMD_AUTHENTICATE_AES, AES_KEY_0);
-    memcpy(dfc_credential_key(c, aes, 1), AES_KEY_1, sizeof(AES_KEY_1));
+    munit_assert_true(dfc_credential_set_key(c, aes, 1, AES_KEY_1, sizeof(AES_KEY_1)));
     add_app(c, AID_ISO, DFC_KEY_TYPE_DES_2K3DES | 2, DFC_CMD_AUTHENTICATE_ISO, TDES_KEY_0);
     add_app(c, AID_3K, DFC_KEY_TYPE_3K3DES | 2, DFC_CMD_AUTHENTICATE_ISO, TDES3_KEY_0);
     add_app(c, AID_D40, DFC_KEY_TYPE_DES_2K3DES | 2, DFC_CMD_AUTHENTICATE_LEGACY, DES_KEY_0);

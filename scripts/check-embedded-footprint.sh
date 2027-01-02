@@ -85,7 +85,7 @@ while IFS= read -r usage; do
     stack_files[${#stack_files[@]}]=$usage
 done < <(find "$object_root" -type f -name '*.su' | sort)
 
-if ((${#core_objects[@]} == 0 || ${#tiny_objects[@]} != 12)); then
+if ((${#core_objects[@]} == 0 || ${#tiny_objects[@]} != 13)); then
     echo "CMake did not produce the expected core and tiny objects" >&2
     exit 2
 fi
@@ -234,7 +234,8 @@ check_maximum DfcCredential "$size_credential" 28512
 check_maximum DfcEmulator "$size_emulator" 3272
 check_maximum DfcFile "$size_file" 180
 check_maximum DfcSecureMessaging "$size_secure_messaging" 52
-check_maximum DfcVirtualPiccSession "$size_virtual_picc" 440
+# Dedicated retry ownership adds one pointer and one size on the 32-bit target.
+check_maximum DfcVirtualPiccSession "$size_virtual_picc" 448
 check_exact application_capacity "$capacity_apps" 28
 check_exact file_capacity "$capacity_files" 32
 check_exact key_capacity "$capacity_keys" 14

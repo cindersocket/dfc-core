@@ -1,0 +1,42 @@
+name: EV3 8K Proxmark3 factory DES master to Random ID before mandatory virtual selection
+case-id: hardware-physical-ev3-8k-pm3-ridvc-enable-random
+origin: physical-card
+source: Proxmark3 USB ISO-DEP, 2026-12-29
+requires: auth-iso
+uid: 040C6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+field-off
+# Proxmark3 reader UID 040C6F32A02290 ATQA 0344 SAK 20 ATS 067577810280
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 1E7F6A5AD1836A96
+exchange native-apdu 901A0000010000 => 38440DEAF873802C91AF
+exchange native-apdu 90AF000010F63336AA79C1EB51AB75AC493AFE64B400 => 58009AF538B16E9B9100
+exchange native-apdu 9051000000 => 4AA81B6DD9BADC1FFC110A2E82503ABF9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 80EFC2F28D78DDB0
+exchange native-apdu 901A0000010000 => 8927E4998A7C5BD491AF
+exchange native-apdu 90AF0000109563C2BB5369DA8F1EE1816F3134153000 => 642837279709391B9100
+exchange native-apdu 905C00000900AEDEB52C38281C3000 => B7BFAFFF37BB99479100
+field-off
+# Proxmark3 reader UID 08BB54F1 ATQA 0304 SAK 20 ATS 067577810280
+inject-random BB54F1
+scan
+exchange native-apdu 905A00000300000000 => 9100
+inject-random 332A725510DE96DB
+exchange native-apdu 901A0000010000 => 790CCC600F708F8B91AF
+exchange native-apdu 90AF000010C3BF6DB0212FC490FFB1988E09E7C7BC00 => BF1382EBA6F87F6B9100
+exchange native-apdu 9051000000 => 0B32F69FBF84DA0E6D43D70735FE1BCC9100
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 906A000000 => 9100
+exchange native-apdu 906E000000 => 0020009100

@@ -1,0 +1,59 @@
+name: EV3 8K PC/SC d40 authentication, value plain commit, abort and readback
+case-id: hardware-physical-ev3-8k-pcsc-d40-value
+origin: physical-card
+source: ACS ACR1552 1S CL PICC, PC/SC, 2026-12-29
+requires: auth-d40,ev1
+uid: 04BD6F32A02290
+picc-generation: EV3
+picc-storage: 8192
+picc-hardware-version: 04010133001A05
+picc-software-version: 04010103001A05
+picc-key-settings-1: 0F
+picc-key-settings-2: 01
+picc-auth-mode: D40
+picc-key-len: 16
+
+scan
+exchange native-apdu 905A00000300000000 => 9100
+exchange native-apdu 90CA000005B1C2D30F0200 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+exchange native-apdu 90CC0000110100000000000000640000000A0000000100 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+inject-random B7ED721ADD350B85
+exchange native-apdu 900A0000010000 => 2F98442315E2441591AF
+exchange native-apdu 90AF000010491E890DE9ACE932F5D50829ACF1C21F00 => B7D1DA7CE0DD986B9100
+exchange native-apdu 900C000005010300000000 => 9100
+exchange native-apdu 90DC000005010100000000 => 9100
+exchange native-apdu 901C000005010100000000 => 9100
+exchange native-apdu 90C7000000 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+inject-random 396288B575D746E0
+exchange native-apdu 900A0000010000 => 7C0AB76BB5DDAB2491AF
+exchange native-apdu 90AF000010491E890DE9ACE932D90F443CC997FF5200 => B7D1DA7CE0DD986B9100
+exchange native-apdu 906C0000010100 => 0D0000009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+inject-random 5BC152B63B87FEE2
+exchange native-apdu 900A0000010000 => 20354CDF3DD18F1791AF
+exchange native-apdu 90AF000010491E890DE9ACE9328D8CCE6094C38E9B00 => B7D1DA7CE0DD986B9100
+exchange native-apdu 900C000005010300000000 => 9100
+exchange native-apdu 90DC000005010100000000 => 9100
+exchange native-apdu 901C000005010100000000 => 9100
+exchange native-apdu 90A7000000 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+inject-random D81944C566E890E2
+exchange native-apdu 900A0000010000 => CCFEE378AB07716791AF
+exchange native-apdu 90AF000010491E890DE9ACE9325D2DCCED45AA2BC400 => B7D1DA7CE0DD986B9100
+exchange native-apdu 906C0000010100 => 0D0000009100
+exchange native-apdu 905A000003B1C2D300 => 9100
+inject-random 2ABD2F6EA99DDDD6
+exchange native-apdu 900A0000010000 => E370F6D0EEF5E0D791AF
+exchange native-apdu 90AF000010491E890DE9ACE932553BF5DB7C6E2C0800 => B7D1DA7CE0DD986B9100
+exchange native-apdu 900C000005010300000000 => 9100
+exchange native-apdu 90DC000005010100000000 => 9100
+exchange native-apdu 901C000005010100000000 => 9100
+exchange native-apdu 90C7000000 => 9100
+exchange native-apdu 905A000003B1C2D300 => 9100
+inject-random 1A2C78EBB69A7F52
+exchange native-apdu 900A0000010000 => CEF40AA7B23E70A491AF
+exchange native-apdu 90AF000010491E890DE9ACE9322A6C325A6DAC2EBF00 => B7D1DA7CE0DD986B9100
+exchange native-apdu 906C0000010100 => 100000009100

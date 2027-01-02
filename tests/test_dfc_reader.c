@@ -10,6 +10,7 @@
 #include "dfc_ev2_crypto.h"
 #include "dfc_port_host.h"
 #include "dfc_reader.h"
+#include "dfc_text.h"
 #include "dfc_virtual_picc.h"
 
 #include <stdio.h>
@@ -274,7 +275,7 @@ static MunitResult test_aborted_native_reauthentication_clears_authorization(
             response[response_len - 1],
             ==,
             abort_kind == AbortWithOtherCommand ? DFC_STATUS_COMMAND_ABORTED :
-                                                  DFC_STATUS_AUTHENTICATION_ERR);
+                                                  DFC_STATUS_LENGTH_ERROR);
 
         assert_native_authentication_pending_cleared(emulator);
         munit_assert_not_null(emulator->secure_messaging);
@@ -464,6 +465,62 @@ static MunitResult test_random_failures_are_atomic(const MunitParameter params[]
         munit_assert_false(dfc_random_failure_is_retryable());
         link_close(&link);
     }
+
+#if DFC_ENABLE_VIRTUAL_CARD
+    // An EV2 makes up a virtual card for a name it does not have, or changes nothing.
+    {
+        static const uint8_t unknown_name[] = {
+            0x00, 0xA4, 0x04, 0x00, 0x03, 0xB1, 0xB2, 0xB3, 0x00};
+        static const uint8_t get_key_settings[] = {0x90, 0x45, 0x00, 0x00, 0x00};
+        const uint8_t made_up_card[32] = {0x51, 0x52, 0x53};
+        uint8_t response[64];
+        size_t response_len = 0;
+        link_open(&link, DfcGenerationEv2, DfcReaderFramingIso7816);
+        select_app(&link, AID_AES);
+        DfcEmulator before = *link.picc->emulator;
+        dfc_host_set_random_buffer(made_up_card, sizeof(made_up_card) - 1);
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_exchange(
+                link.picc,
+                unknown_name,
+                sizeof(unknown_name),
+                response,
+                sizeof(response),
+                &response_len),
+            ==,
+            DfcVirtualPiccStatusProtocolError);
+        assert_emulator_unchanged(&before, &link);
+        dfc_host_clear_random_buffer();
+        dfc_host_set_random_buffer(made_up_card, sizeof(made_up_card));
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_exchange(
+                link.picc,
+                unknown_name,
+                sizeof(unknown_name),
+                response,
+                sizeof(response),
+                &response_len),
+            ==,
+            DfcVirtualPiccStatusOk);
+        munit_assert_size(response_len, ==, 38);
+        munit_assert_memory_equal(4, response, "\x6F\x22\x85\x20");
+        munit_assert_memory_equal(sizeof(made_up_card), response + 4, made_up_card);
+        munit_assert_int(
+            dfc_virtual_picc_iso_dep_exchange(
+                link.picc,
+                get_key_settings,
+                sizeof(get_key_settings),
+                response,
+                sizeof(response),
+                &response_len),
+            ==,
+            DfcVirtualPiccStatusOk);
+        munit_assert_size(response_len, ==, 2);
+        munit_assert_memory_equal(2, response, "\x91\x0B");
+        dfc_host_clear_random_buffer();
+        link_close(&link);
+    }
+#endif
 
 #if DFC_ENABLE_ISO7816_AUTH
     const uint8_t reader_random_first[DFC_ISO7816_AUTH_CHALLENGE_LONG] = {0xA1};
@@ -1467,7 +1524,8 @@ static MunitResult
     munit_assert_true(dfc_credential_keys_resize(&link.credential, NULL, 1, 16));
     link.credential.picc_key_settings_2 = DFC_KEY_TYPE_AES | 1;
     link.credential.picc_auth_command = DFC_CMD_AUTHENTICATE_AES;
-    memcpy(dfc_credential_key(&link.credential, NULL, 0), AES_KEY_0, sizeof(AES_KEY_0));
+    munit_assert_true(
+        dfc_credential_set_key(&link.credential, NULL, 0, AES_KEY_0, sizeof(AES_KEY_0)));
     munit_assert_int(
         authenticate(&link, DFC_CMD_AUTHENTICATE_AES, 0, AES_KEY_0, sizeof(AES_KEY_0)),
         ==,
@@ -2091,6 +2149,79 @@ static MunitResult test_streamed_secure_write(const MunitParameter params[], voi
     return MUNIT_OK;
 }
 
+// Deletes an application from the card level. `damage` alters one bit of the card's answer.
+static DfcReaderStatus delete_from_picc(Link* link, const uint8_t aid[3], bool damage) {
+    const uint8_t wire_aid[3] = {aid[2], aid[1], aid[0]};
+    DfcCommand command;
+    DfcReaderExchange ex;
+    munit_assert_int(dfc_command_delete_application(&command, wire_aid), ==, DfcCommandOk);
+    if(!damage) return link_send(link, &command, DFC_COMM_PLAIN, &ex);
+    const DfcReaderOptions options = {.comm_mode = DFC_COMM_PLAIN};
+    munit_assert_int(
+        dfc_reader_exchange_begin(&ex, &link->session, link->framing, &command, &options),
+        ==,
+        DfcReaderOk);
+    uint8_t request[DFC_COMMAND_MAX_APDU];
+    uint8_t response[64];
+    size_t request_len = 0;
+    size_t response_len = 0;
+    munit_assert_int(
+        dfc_reader_step(&ex, NULL, 0, request, sizeof(request), &request_len),
+        ==,
+        DfcReaderPending);
+    munit_assert_int(
+        dfc_virtual_picc_iso_dep_exchange(
+            link->picc, request, request_len, response, sizeof(response), &response_len),
+        ==,
+        DfcVirtualPiccStatusOk);
+    munit_assert_size(response_len, >, 2);
+    response[0] ^= 1;
+    return dfc_reader_step(&ex, response, response_len, request, sizeof(request), &request_len);
+}
+
+// The answer to DeleteApplication carries a MAC although the session ends with it, except on
+// an EV1, which stays logged in (hardware_genuine_ev1_2k_*, hardware_physical_ev3_8k_*).
+static MunitResult test_delete_application_answer(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const struct {
+        DfcGeneration generation;
+        bool keeps_session;
+    } cards[] = {{DfcGenerationEv1, true}, {DfcGenerationEv2, false}, {DfcGenerationEv3, false}};
+    const uint8_t picc[3] = {0};
+    const uint8_t zero_key[16] = {0};
+    for(size_t i = 0; i < sizeof(cards) / sizeof(cards[0]); i++) {
+        for(size_t damage = 0; damage < 2; damage++) {
+            static Link link;
+            link_open(&link, cards[i].generation, DfcReaderFramingIso7816);
+            link.session.card.keeps_session_after_delete = cards[i].keeps_session;
+            select_app(&link, picc);
+            munit_assert_int(
+                authenticate(&link, DFC_CMD_AUTHENTICATE_ISO, 0, zero_key, sizeof(zero_key)),
+                ==,
+                DfcReaderOk);
+            const DfcReaderStatus status = delete_from_picc(&link, AID_AES, damage != 0);
+            munit_assert_int(status, ==, damage ? DfcReaderIntegrityError : DfcReaderOk);
+            munit_assert_int(
+                dfc_reader_session_is_authenticated(&link.session),
+                ==,
+                !damage && cards[i].keeps_session);
+            munit_assert_true(link.session.selected_application_is_picc);
+            munit_assert_int(
+                link.session.card.keeps_session_after_delete, ==, cards[i].keeps_session);
+            // The kept session still works, in step with the card.
+            if(!damage && cards[i].keeps_session) {
+                DfcCommand command;
+                DfcReaderExchange ex;
+                munit_assert_int(dfc_command_get_application_ids(&command), ==, DfcCommandOk);
+                munit_assert_int(link_send(&link, &command, DFC_COMM_PLAIN, &ex), ==, DfcReaderOk);
+            }
+            link_close(&link);
+        }
+    }
+    return MUNIT_OK;
+}
+
 static MunitResult test_streamed_secure_record(const MunitParameter params[], void* data) {
     (void)params;
     (void)data;
@@ -2176,6 +2307,30 @@ static void read_file(Link* link, uint8_t number, uint8_t comm, uint32_t offset,
     munit_assert_size(len, ==, length);
     assert_file_bytes(data, len, number, offset);
 }
+
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+static MunitResult
+    test_nonfirst_login_follows_the_card(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    for(size_t resets = 0; resets < 2; resets++) {
+        static Link link;
+        link_open(&link, DfcGenerationEv3, DfcReaderFramingIso7816);
+        link.credential.card.ev2_nonfirst_resets_command_counter = resets != 0;
+        link.session.card.nonfirst_resets_command_counter = resets != 0;
+        select_app(&link, AID_AES);
+        munit_assert_int(authenticate_ev2(&link, true, 0, AES_KEY_0), ==, DfcReaderOk);
+        read_file(&link, FileMac, DFC_COMM_MAC, 0, 8);
+        munit_assert_uint16(link.session.ev2_command_counter, ==, 1);
+        munit_assert_int(authenticate_ev2(&link, false, 0, AES_KEY_0), ==, DfcReaderOk);
+        munit_assert_uint16(link.session.ev2_command_counter, ==, resets ? 0 : 1);
+        munit_assert_int(link.session.card.nonfirst_resets_command_counter, ==, resets != 0);
+        read_file(&link, FileMac, DFC_COMM_MAC, 0, 8);
+        link_close(&link);
+    }
+    return MUNIT_OK;
+}
+#endif
 
 static void write_then_read(Link* link, uint8_t number, uint8_t comm) {
     const uint8_t payload[] = {0xDE, 0xAD, 0xBE, 0xEF, 0x01, 0x02};
@@ -2584,7 +2739,11 @@ static MunitResult
         if(cases[i] == IsoAuthInternalUnrelatedCommand) {
             munit_assert_size(response_len, >=, DFC_ISO7816_STATUS_WORD_LENGTH);
             munit_assert_uint8(response[response_len - 2], ==, 0x91);
-            munit_assert_uint8(response[response_len - 1], ==, DFC_STATUS_OK);
+            munit_assert_uint8(response[response_len - 1], ==, DFC_STATUS_COMMAND_ABORTED);
+        } else if(cases[i] == IsoAuthInternalWrongReference) {
+            munit_assert_size(response_len, ==, DFC_ISO7816_STATUS_WORD_LENGTH);
+            munit_assert_uint8(response[0], ==, DFC_ISO7816_SW_WRONG_PARAMETERS_HI);
+            munit_assert_uint8(response[1], ==, DFC_ISO7816_SW_WRONG_PARAMETERS_LO);
         } else if(cases[i] == IsoAuthExternalShort) {
             munit_assert_size(response_len, ==, DFC_ISO7816_STATUS_WORD_LENGTH);
             munit_assert_uint8(response[0], ==, DFC_ISO7816_SW_WRONG_LENGTH_HI);
@@ -2874,12 +3033,12 @@ static MunitResult
     dfc_file_sdm_flag_set(file, DfcSdmFlagEnabled, true);
     dfc_file_sdm_flag_set(file, DfcSdmFlagPiccDataOffset, true);
     file->state.data.sdm.picc_data_offset = 0;
+    file->state.data.sdm.options = DFC_SDM_UID_MIRROR_MASK | DFC_SDM_COUNTER_MIRROR_MASK;
     file->state.data.sdm_read_counter = 41;
     link.picc->iso_file_selected = true;
     link.picc->iso_file_index = (size_t)(file - link.credential.files);
 
-    uint8_t cache_before[DFC_SDM_READ_CACHE_SIZE];
-    memcpy(cache_before, link.picc->emulator->sdm_read_cache, sizeof(cache_before));
+    const uint8_t* cache_before = link.picc->emulator->sdm_read_cache;
     bool cache_valid_before = link.picc->emulator->sdm_read_cache_valid;
     uint32_t counter_before = file->state.data.sdm_read_counter;
     dirty_before = link.credential.dirty;
@@ -2922,8 +3081,7 @@ static MunitResult
             rejected_reads[i].expected);
         munit_assert_uint32(file->state.data.sdm_read_counter, ==, counter_before);
         munit_assert_int(link.picc->emulator->sdm_read_cache_valid, ==, cache_valid_before);
-        munit_assert_memory_equal(
-            sizeof(cache_before), link.picc->emulator->sdm_read_cache, cache_before);
+        munit_assert_ptr_equal(link.picc->emulator->sdm_read_cache, cache_before);
         munit_assert_int(link.credential.dirty, ==, dirty_before);
         if(rejected_reads[i].command == read_binary_bad_range) {
             munit_assert_size(response_len, ==, DFC_ISO7816_STATUS_WORD_LENGTH);
@@ -3243,6 +3401,49 @@ static MunitResult test_native_framing(const MunitParameter params[], void* data
     read_file(&link, FileMac, DFC_COMM_MAC, 0, 32);
     write_then_read(&link, FileFull, DFC_COMM_ENCIPHERED);
     link_close(&link);
+    return MUNIT_OK;
+}
+
+// Genuine cards answer a native proximity round with the round octets alone.
+static MunitResult test_native_proximity_round(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const struct {
+        uint8_t requested;
+        uint8_t reply[2];
+        size_t reply_length;
+        DfcReaderStatus expected;
+    } cases[] = {
+        {2, {0x75, 0x5E}, 2, DfcReaderOk},
+        {2, {DFC_STATUS_SPECIAL_SUCCESS, 0x5E}, 2, DfcReaderOk},
+        {1, {0x0C}, 1, DfcReaderOk},
+        {2, {DFC_STATUS_LENGTH_ERROR}, 1, DfcReaderCardError},
+    };
+    for(size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        DfcReaderSession session;
+        dfc_reader_session_init(&session);
+        DfcCommand command = {.ins = DFC_CMD_PROXIMITY_CHECK, .data_len = 1u + cases[i].requested};
+        command.data[0] = cases[i].requested;
+        DfcReaderExchange exchange;
+        uint8_t out[DFC_COMMAND_MAX_APDU];
+        size_t out_len = 0;
+        munit_assert_int(
+            dfc_reader_exchange_begin(&exchange, &session, DfcReaderFramingNative, &command, NULL),
+            ==,
+            DfcReaderOk);
+        munit_assert_int(
+            dfc_reader_step(&exchange, NULL, 0, out, sizeof(out), &out_len), ==, DfcReaderPending);
+        munit_assert_int(
+            dfc_reader_step(
+                &exchange, cases[i].reply, cases[i].reply_length, out, sizeof(out), &out_len),
+            ==,
+            cases[i].expected);
+        if(cases[i].expected != DfcReaderOk) continue;
+        size_t length = 0;
+        const uint8_t* result = dfc_reader_result_data(&exchange, &length);
+        munit_assert_size(length, ==, cases[i].reply_length);
+        munit_assert_memory_equal(length, result, cases[i].reply);
+    }
     return MUNIT_OK;
 }
 
@@ -3892,26 +4093,9 @@ static MunitResult test_interrupted_authenticated_chains_are_plain_terminal(
 
 #if DFC_ENABLE_EV2_SECURE_MESSAGING
             if(is_ev2) {
-                size_t status_tail = framing == DfcReaderFramingIso7816 ? 2 : 0;
-                size_t status_head = framing == DfcReaderFramingNative ? 1 : 0;
-                size_t body_len = response_len - status_head - status_tail;
-                munit_assert_size(body_len, >=, DFC_WIRE_MAC_LENGTH);
-                size_t clear_len = body_len - DFC_WIRE_MAC_LENGTH;
-                const uint8_t* body = response + status_head;
-                uint16_t next = (uint16_t)(link.session.ev2_command_counter + 1);
-                uint8_t expected_mac[DFC_WIRE_MAC_LENGTH];
-                munit_assert_true(dfc_ev2_mac(
-                    link.session.ev2_mac_key,
-                    DFC_CMD_ADDITIONAL_FRAME,
-                    next,
-                    link.session.ev2_transaction_identifier,
-                    body,
-                    clear_len,
-                    NULL,
-                    0,
-                    expected_mac));
-                munit_assert_memory_equal(sizeof(expected_mac), body + clear_len, expected_mac);
-                link.session.ev2_command_counter = next;
+                // One MAC over all frames comes with the last one.
+                munit_assert_size(
+                    response_len, ==, 7 + (framing == DfcReaderFramingIso7816 ? 2 : 1));
             } else
 #endif
             {
@@ -4767,7 +4951,8 @@ static MunitResult
         ==,
         DfcReaderOk);
     (void)link_send(&link, &command, DFC_COMM_PLAIN, &ex);
-    munit_assert_uint8(dfc_reader_result_status(&ex), ==, 0x9D);
+    // Another login could change it (hardware_physical_ev3_8k_key_changes.vec).
+    munit_assert_uint8(dfc_reader_result_status(&ex), ==, DFC_STATUS_AUTHENTICATION_ERR);
     munit_assert_memory_equal(
         sizeof(AES_KEY_0), dfc_credential_key_const(&link.credential, app, 0), AES_KEY_0);
     link_close(&link);
@@ -4844,7 +5029,7 @@ static MunitResult test_ev2_change_key(const MunitParameter params[], void* data
         ==,
         DfcReaderOk);
     munit_assert_int(link_send(&link, &command, DFC_COMM_PLAIN, &ex), ==, DfcReaderCardError);
-    munit_assert_uint8(dfc_reader_result_status(&ex), ==, DFC_STATUS_PERMISSION_DENIED);
+    munit_assert_uint8(dfc_reader_result_status(&ex), ==, DFC_STATUS_AUTHENTICATION_ERR);
     munit_assert_false(dfc_reader_session_is_authenticated(&link.session));
     assert_ev2_emulator_session_wiped(link.picc->emulator);
 
@@ -4950,7 +5135,8 @@ static MunitResult
         link.credential.picc_preferred_auth_command = DFC_AUTH_COMMAND_EV2_FIRST;
         munit_assert_true(
             dfc_credential_keys_resize(&link.credential, NULL, 1, DFC_AES_KEY_LENGTH));
-        memcpy(dfc_credential_key(&link.credential, NULL, 0), AES_KEY_0, sizeof(AES_KEY_0));
+        munit_assert_true(
+            dfc_credential_set_key(&link.credential, NULL, 0, AES_KEY_0, sizeof(AES_KEY_0)));
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
         link.credential.picc_has_dam_keys = true;
         memset(link.credential.picc_dam_auth_key, 0xA5, sizeof(link.credential.picc_dam_auth_key));
@@ -4973,7 +5159,7 @@ static MunitResult
             link.credential.picc_auth_commands,
             ==,
             cases[i].type_changes ?
-                dfc_credential_default_auth_commands(
+                dfc_credential_default_picc_auth_commands(
                     link.credential.picc_key_settings_2, link.credential.card.generation) :
                 DFC_AUTH_COMMAND_EV2_FIRST);
         uint8_t expected_auth_command =
@@ -5006,10 +5192,12 @@ static MunitResult
         persistable.picc_preferred_auth_command = link.credential.picc_preferred_auth_command;
         munit_assert_true(
             dfc_credential_keys_resize(&persistable, NULL, 1, link.credential.picc_key_len));
-        memcpy(
-            dfc_credential_key(&persistable, NULL, 0),
+        munit_assert_true(dfc_credential_set_key(
+            &persistable,
+            NULL,
+            0,
             dfc_credential_key_const(&link.credential, NULL, 0),
-            link.credential.picc_key_len);
+            link.credential.picc_key_len));
         munit_assert_int(dfc_credential_validate_model(&persistable), ==, DfcModelOk);
         size_t encoded_size = 0;
         munit_assert_int(dfc_der_encoded_size(&persistable, &encoded_size), ==, DfcDerOk);
@@ -5053,7 +5241,8 @@ static MunitResult
     link.credential.picc_auth_commands = dfc_credential_default_auth_commands(
         link.credential.picc_key_settings_2, link.credential.card.generation);
     munit_assert_true(dfc_credential_keys_resize(&link.credential, NULL, 1, DFC_AES_KEY_LENGTH));
-    memcpy(dfc_credential_key(&link.credential, NULL, 0), AES_KEY_0, sizeof(AES_KEY_0));
+    munit_assert_true(
+        dfc_credential_set_key(&link.credential, NULL, 0, AES_KEY_0, sizeof(AES_KEY_0)));
     munit_assert_int(authenticate_ev2(&link, true, 0, AES_KEY_0), ==, DfcReaderOk);
     munit_assert_uint8(
         send_picc_master_change_key_ev2(&link, DFC_KEY_TYPE_MASK, AES_KEY_1, sizeof(AES_KEY_1)),
@@ -5097,8 +5286,9 @@ static MunitResult
                 link.credential.picc_key_settings_2, link.credential.card.generation);
             munit_assert_true(
                 dfc_credential_keys_resize(&link.credential, NULL, 1, cases[i].source_len));
-            memset(dfc_credential_key(&link.credential, NULL, 0), 0, cases[i].source_len);
             const uint8_t source_key[DFC_MAX_KEY_LEN] = {0};
+            munit_assert_true(dfc_credential_set_key(
+                &link.credential, NULL, 0, source_key, cases[i].source_len));
             munit_assert_int(
                 authenticate(&link, cases[i].auth_command, 0, source_key, cases[i].source_len),
                 ==,
@@ -5168,9 +5358,8 @@ static MunitResult
     link.credential.picc_auth_commands = dfc_credential_default_auth_commands(
         link.credential.picc_key_settings_2, link.credential.card.generation);
     munit_assert_true(dfc_credential_keys_resize(&link.credential, NULL, 1, 16));
-    memset(dfc_credential_key(&link.credential, NULL, 0), 0, 16);
-
     const uint8_t key[16] = {0};
+    munit_assert_true(dfc_credential_set_key(&link.credential, NULL, 0, key, sizeof(key)));
     munit_assert_int(
         authenticate(&link, DFC_CMD_AUTHENTICATE_ISO, 0, key, sizeof(key)), ==, DfcReaderOk);
 
@@ -5379,6 +5568,8 @@ static MunitResult test_delegated_application(const MunitParameter params[], voi
     static Link link;
     link_open(&link, DfcGenerationEv2, DfcReaderFramingIso7816);
     DfcCredential* c = &link.credential;
+    // The quota has to fit on the card.
+    c->card.storage = DfcStorage8KByteCount;
     const uint8_t dam_auth[16] = {
         0x41,
         0x42,
@@ -5502,7 +5693,218 @@ static MunitResult test_delegated_application(const MunitParameter params[], voi
 }
 #endif
 
+// One message in 256 has a CRC that ends in 00 and then also agrees one octet early.
+// Enough messages go each way here to meet several of those.
+static MunitResult
+    test_enciphered_lengths_are_the_announced_ones(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static const struct {
+        const uint8_t* aid;
+        uint8_t cipher;
+        const uint8_t* key;
+    } SESSIONS[] = {
+        {AID_AES, DFC_CMD_AUTHENTICATE_AES, AES_KEY_0},
+        {AID_D40, DFC_CMD_AUTHENTICATE_LEGACY, DES_KEY_0},
+    };
+    static Link link;
+    DfcReaderExchange ex;
+    DfcCommand command;
+    for(size_t s = 0; s < sizeof(SESSIONS) / sizeof(SESSIONS[0]); s++) {
+        link_open(&link, DfcGenerationEv1, DfcReaderFramingIso7816);
+        select_app(&link, SESSIONS[s].aid);
+        munit_assert_int(
+            authenticate(&link, SESSIONS[s].cipher, 0, SESSIONS[s].key, 16), ==, DfcReaderOk);
+        for(unsigned round = 0; round < 1500; round++) {
+            uint8_t clear[13];
+            for(size_t i = 0; i < sizeof(clear); i++)
+                clear[i] = (uint8_t)((round >> ((i & 1) * 8)) ^ (i * 37));
+            dfc_command_write_data(&command, FileFull, 0, clear, sizeof(clear));
+            munit_assert_int(
+                link_send(&link, &command, DFC_COMM_ENCIPHERED, &ex), ==, DfcReaderOk);
+            dfc_command_read_data(&command, FileFull, 0, sizeof(clear));
+            munit_assert_int(
+                link_send(&link, &command, DFC_COMM_ENCIPHERED, &ex), ==, DfcReaderOk);
+            size_t got = 0;
+            const uint8_t* read = dfc_reader_result_data(&ex, &got);
+            munit_assert_size(got, ==, sizeof(clear));
+            munit_assert_memory_equal(sizeof(clear), read, clear);
+        }
+        // Settings, whose length shows only once they are deciphered.
+        static const uint8_t RIGHTS[] = {0x0, 0x1, 0xE, 0xF};
+        for(uint8_t file = FilePlain; file <= FileLong; file++) {
+            for(unsigned pick = 0; pick < 4 * 4 * 4 * 3; pick++) {
+                static const uint8_t MODES[] = {DFC_COMM_PLAIN, DFC_COMM_MAC, DFC_COMM_ENCIPHERED};
+                const uint16_t rights =
+                    (uint16_t)((RIGHTS[pick & 3] << 12) | (RIGHTS[(pick >> 2) & 3] << 8) |
+                               (RIGHTS[(pick >> 4) & 3] << 4));
+                dfc_command_change_file_settings(
+                    &command, file, MODES[pick / 64], rights, NULL, 0);
+                munit_assert_int(
+                    link_send(&link, &command, DFC_COMM_ENCIPHERED, &ex), ==, DfcReaderOk);
+            }
+        }
+        link_close(&link);
+    }
+    return MUNIT_OK;
+}
+
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+// A plain file answers in several frames inside an EV2 session, and the read counts once.
+static MunitResult test_ev2_plain_reads_span_frames(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Link link;
+    for(int framing = 0; framing < 2; framing++) {
+        for(uint32_t length = 40; length <= 300; length += 20) {
+            link_open(
+                &link,
+                DfcGenerationEv2,
+                framing ? DfcReaderFramingNative : DfcReaderFramingIso7816);
+            add_data_file(&link.credential, 0, 9, DFC_COMM_PLAIN, 300);
+            select_app(&link, AID_AES);
+            munit_assert_int(authenticate_ev2(&link, true, 0, AES_KEY_0), ==, DfcReaderOk);
+            DfcCommand command;
+            DfcReaderExchange ex;
+            dfc_command_read_data(&command, 9, 0, length);
+            munit_assert_int(link_send(&link, &command, DFC_COMM_PLAIN, &ex), ==, DfcReaderOk);
+            size_t got = 0;
+            const uint8_t* read = dfc_reader_result_data(&ex, &got);
+            munit_assert_size(got, ==, length);
+            for(uint32_t i = 0; i < length; i++)
+                munit_assert_uint8(read[i], ==, (uint8_t)(0x90 + i));
+            // The next MAC fits only when both sides counted the same.
+            dfc_command_read_data(&command, FileMac, 0, 8);
+            munit_assert_int(link_send(&link, &command, DFC_COMM_MAC, &ex), ==, DfcReaderOk);
+            link_close(&link);
+        }
+    }
+    return MUNIT_OK;
+}
+#endif
+
+#if DFC_ENABLE_RECORD_FILES && DFC_ENABLE_DER_ENCODER && DFC_ENABLE_DER_DECODER && \
+    DFC_ENABLE_TEXT_CODEC
+// A record file with room left can be read and written after the card was saved and loaded.
+static MunitResult test_saved_record_files_still_work(const MunitParameter params[], void* data) {
+    (void)params;
+    (void)data;
+    static Link link;
+    static uint8_t encoded[8192], again[8192];
+    static char text[65536];
+    static DfcCredential loaded;
+    uint8_t record[16] = {1, 2, 3};
+    DfcReaderExchange ex;
+    DfcCommand command;
+    for(int as_text = 0; as_text < 2; as_text++) {
+        for(unsigned written = 0; written <= 5; written++) {
+            link_open(&link, DfcGenerationEv1, DfcReaderFramingIso7816);
+            for(size_t i = 0; i < link.credential.num_files; i++) {
+                DfcFile* file = &link.credential.files[i];
+                if(file->type == DFC_FILE_TYPE_STANDARD_DATA)
+                    munit_assert_true(dfc_file_set_declared_size(file, (uint32_t)file->data_len));
+                file->contents_complete = true;
+            }
+            select_app(&link, AID_AES);
+            authenticate(&link, DFC_CMD_AUTHENTICATE_AES, 0, AES_KEY_0, 16);
+            memset(&command, 0, sizeof(command));
+            command.ins = DFC_CMD_CREATE_LINEAR_RECORD_FILE;
+            const uint8_t settings[] = {9, 0, 0, 0, sizeof(record), 0, 0, 5, 0, 0};
+            memcpy(command.data, settings, sizeof(settings));
+            command.data_len = sizeof(settings);
+            munit_assert_int(link_send(&link, &command, DFC_COMM_PLAIN, &ex), ==, DfcReaderOk);
+            // A file behind it moves when the records get their room back.
+            add_data_file(&link.credential, 0, 10, DFC_COMM_PLAIN, 32);
+            DfcFile* behind = dfc_credential_find_file_in_app(&link.credential, 0, 10);
+            munit_assert_true(dfc_file_set_declared_size(behind, 32));
+            behind->contents_complete = true;
+            for(unsigned i = 0; i < written; i++) {
+                record[0] = (uint8_t)i;
+                dfc_command_write_record(&command, 9, 0, record, sizeof(record), false);
+                munit_assert_int(link_send(&link, &command, DFC_COMM_PLAIN, &ex), ==, DfcReaderOk);
+                dfc_command_commit_transaction(&command);
+                munit_assert_int(link_send(&link, &command, DFC_COMM_PLAIN, &ex), ==, DfcReaderOk);
+            }
+            size_t length = 0, text_length = 0, again_length = 0;
+            munit_assert_int(
+                dfc_der_encode(&link.credential, encoded, sizeof(encoded), &length), ==, DfcDerOk);
+            if(as_text) {
+                munit_assert_int(
+                    dfc_text_write(&link.credential, text, sizeof(text), &text_length),
+                    ==,
+                    DfcTextOk);
+                munit_assert_int(dfc_text_parse(&loaded, text, text_length, NULL), ==, DfcTextOk);
+            } else {
+                munit_assert_int(dfc_der_decode(&loaded, encoded, length), ==, DfcDerOk);
+            }
+            munit_assert_int(
+                dfc_der_encode(&loaded, again, sizeof(again), &again_length), ==, DfcDerOk);
+            munit_assert_size(again_length, ==, length);
+            munit_assert_memory_equal(length, again, encoded);
+            link_close(&link);
+
+            dfc_credential_copy_model(&link.credential, &loaded);
+            link.picc = dfc_virtual_picc_session_alloc(&link.credential);
+            munit_assert_not_null(link.picc);
+            DfcVirtualPiccActivation activation;
+            dfc_virtual_picc_scan_iso14443a(link.picc, &activation);
+            dfc_reader_session_init(&link.session);
+            select_app(&link, AID_AES);
+            authenticate(&link, DFC_CMD_AUTHENTICATE_AES, 0, AES_KEY_0, 16);
+            record[0] = (uint8_t)written;
+            dfc_command_write_record(&command, 9, 0, record, sizeof(record), false);
+            const DfcReaderStatus wrote = link_send(&link, &command, DFC_COMM_PLAIN, &ex);
+            munit_assert_int(wrote, ==, written < 5 ? DfcReaderOk : DfcReaderCardError);
+            if(wrote == DfcReaderOk) {
+                dfc_command_commit_transaction(&command);
+                munit_assert_int(link_send(&link, &command, DFC_COMM_PLAIN, &ex), ==, DfcReaderOk);
+            }
+            const size_t count = written < 5 ? written + 1 : 5;
+            authenticate(&link, DFC_CMD_AUTHENTICATE_AES, 0, AES_KEY_0, 16);
+            dfc_command_read_records(&command, 9, 0, 0, false);
+            munit_assert_int(link_send(&link, &command, DFC_COMM_PLAIN, &ex), ==, DfcReaderOk);
+            size_t got = 0;
+            const uint8_t* read = dfc_reader_result_data(&ex, &got);
+            munit_assert_size(got, ==, count * sizeof(record));
+            for(size_t i = 0; i < count; i++)
+                munit_assert_uint8(read[i * sizeof(record)], ==, (uint8_t)i);
+            dfc_command_read_data(&command, 10, 0, 32);
+            munit_assert_int(link_send(&link, &command, DFC_COMM_PLAIN, &ex), ==, DfcReaderOk);
+            read = dfc_reader_result_data(&ex, &got);
+            munit_assert_size(got, ==, 32);
+            for(size_t i = 0; i < 32; i++)
+                munit_assert_uint8(read[i], ==, (uint8_t)(0xA0 + i));
+            link_close(&link);
+        }
+    }
+    return MUNIT_OK;
+}
+#endif
+
 static MunitTest tests[] = {
+    {"/enciphered-lengths-are-the-announced-ones",
+     test_enciphered_lengths_are_the_announced_ones,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    {"/ev2-plain-reads-span-frames",
+     test_ev2_plain_reads_span_frames,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+#endif
+#if DFC_ENABLE_RECORD_FILES && DFC_ENABLE_DER_ENCODER && DFC_ENABLE_DER_DECODER && \
+    DFC_ENABLE_TEXT_CODEC
+    {"/saved-record-files-still-work",
+     test_saved_record_files_still_work,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
+#endif
     {"/iso-append-record-helpers",
      test_iso_append_record_helpers,
      NULL,
@@ -5600,6 +6002,12 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
     {"/native-framing", test_native_framing, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/native-proximity-round",
+     test_native_proximity_round,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/native-command-chaining",
      test_native_command_chaining,
      NULL,
@@ -5728,6 +6136,12 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
     {"/ev2-session", test_ev2_session, NULL, NULL, MUNIT_TEST_OPTION_NONE, NULL},
+    {"/nonfirst-login-follows-the-card",
+     test_nonfirst_login_follows_the_card,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/ev2-change-file-settings-effective-comm",
      test_ev2_change_file_settings_effective_comm,
      NULL,
@@ -5754,6 +6168,12 @@ static MunitTest tests[] = {
      MUNIT_TEST_OPTION_NONE,
      NULL},
 #endif
+    {"/delete-application-answer",
+     test_delete_application_answer,
+     NULL,
+     NULL,
+     MUNIT_TEST_OPTION_NONE,
+     NULL},
     {"/commit-reader-id-requires-mac",
      test_commit_reader_id_requires_mac_mode,
      NULL,

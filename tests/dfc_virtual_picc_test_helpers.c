@@ -32,7 +32,7 @@ void load_standard_credential(DfcCredential* credential) {
         0xE8,
         0xD9,
         0xFB};
-    memcpy(dfc_credential_key(credential, app, 1), key1, sizeof(key1));
+    (void)dfc_credential_set_key(credential, app, 1, key1, sizeof(key1));
 
     DfcFile* file = dfc_credential_create_file(credential, 0, 0x0F);
     munit_assert_not_null(file);
@@ -234,14 +234,25 @@ size_t build_legacy_encrypted_payload(
     const uint8_t* clear,
     size_t clear_len,
     uint8_t* out) {
+    return build_legacy_marked_payload(session_key, session_key_len, clear, clear_len, false, out);
+}
+
+size_t build_legacy_marked_payload(
+    const uint8_t* session_key,
+    size_t session_key_len,
+    const uint8_t* clear,
+    size_t clear_len,
+    bool marked,
+    uint8_t* out) {
     uint8_t padded[32];
     memset(padded, 0, sizeof(padded));
     memcpy(padded, clear, clear_len);
     uint16_t crc = test_crc16_iso14443(clear, clear_len);
     padded[clear_len] = crc & 0xFF;
     padded[clear_len + 1] = crc >> 8;
+    if(marked) padded[clear_len + 2] = 0x80;
 
-    size_t padded_len = ((clear_len + 2 + 7) / 8) * 8;
+    size_t padded_len = ((clear_len + 2 + marked + 7) / 8) * 8;
     test_d40_send_crypt(session_key, session_key_len, padded, padded_len, out);
     return padded_len;
 }

@@ -28,6 +28,8 @@ int32_t dfc_ffi_credential_get_card(const DfcFfiCredential* credential, DfcFfiCa
     memcpy(out->hardware_version, c->card.hardware_version, sizeof(out->hardware_version));
     out->has_software_version = c->card.has_software_version;
     memcpy(out->software_version, c->card.software_version, sizeof(out->software_version));
+    out->has_production_data = c->card.has_production_data;
+    memcpy(out->production_data, c->card.production_data, sizeof(out->production_data));
 #if DFC_ENABLE_STATIC_SIGNATURE
     out->has_static_signature = c->picc_has_static_signature;
     memcpy(out->static_signature, c->picc_static_signature, sizeof(out->static_signature));
@@ -270,6 +272,94 @@ int32_t dfc_ffi_credential_get_file_data(
     return DfcDerOk;
 }
 
+// The default key, the state of the card-level keys and the empty delegated slots, each all
+// zero where there is none, and then the extensions as they are in a file.
+#define DELEGATED_SLOTS_OFFSET (DFC_DEFAULT_KEY_LENGTH + DFC_CARD_KEY_STATE_LENGTH)
+#define OPTIONAL_FIELDS_LENGTH (DELEGATED_SLOTS_OFFSET + DFC_DELEGATED_EMPTY_SLOTS_LENGTH)
+
+int32_t dfc_ffi_credential_get_optional_fields(
+    const DfcFfiCredential* credential,
+    uint8_t* out,
+    size_t cap,
+    size_t* len) {
+    if(!credential || !len || (!out && cap)) return DFC_FFI_INVALID_ARGUMENT;
+    const DfcCredential* c = &credential->model;
+    if(!dfc_extensions_can_be_written(&c->extensions)) return DfcDerCapacity;
+    const size_t extensions = c->extensions.length;
+    bool present = dfc_credential_has_default_key(c) || extensions != 0;
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    present = present || c->picc_card_keys_set != 0;
+#endif
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    present = present || c->picc_delegated_slot_count != 0;
+#endif
+    *len = present ? OPTIONAL_FIELDS_LENGTH + extensions : 0;
+    if(!out) return DfcDerOk;
+    if(*len > cap) return DFC_FFI_BUFFER_TOO_SMALL;
+    if(*len == 0) return DfcDerOk;
+    memset(out, 0, OPTIONAL_FIELDS_LENGTH);
+    memcpy(out, c->picc_default_key, DFC_DEFAULT_KEY_LENGTH);
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    if(c->picc_card_keys_set) dfc_credential_card_key_state(c, out + DFC_DEFAULT_KEY_LENGTH);
+#endif
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    memcpy(
+        out + DELEGATED_SLOTS_OFFSET,
+        c->picc_delegated_slots,
+        (size_t)c->picc_delegated_slot_count * DFC_DELEGATED_SLOT_LENGTH);
+#endif
+#if DFC_EXTENSION_CAPACITY > 0
+    memcpy(out + OPTIONAL_FIELDS_LENGTH, c->extensions.data, extensions);
+#endif
+    return DfcDerOk;
+}
+
+int32_t dfc_ffi_credential_set_optional_fields(
+    DfcFfiCredential* credential,
+    const uint8_t* data,
+    size_t len) {
+    if(!credential || (!data && len) || (len && len < OPTIONAL_FIELDS_LENGTH))
+        return DFC_FFI_INVALID_ARGUMENT;
+    DfcCredential* c = &credential->model;
+    const size_t extensions = len ? len - OPTIONAL_FIELDS_LENGTH : 0;
+    if(extensions > DFC_EXTENSION_CAPACITY) return DfcDerCapacity;
+    if(extensions && !dfc_extensions_are_well_formed(data + OPTIONAL_FIELDS_LENGTH, extensions))
+        return DfcDerMalformed;
+#if DFC_ENABLE_DELEGATED_APPLICATIONS
+    size_t slots = 0;
+    while(len && slots < DFC_DELEGATED_EMPTY_SLOTS_LENGTH &&
+          dfc_read_uint16_be(data + DELEGATED_SLOTS_OFFSET + slots + 3) != 0)
+        slots += DFC_DELEGATED_SLOT_LENGTH;
+    if(slots) {
+        if(!dfc_credential_restore_delegated_slots(c, data + DELEGATED_SLOTS_OFFSET, slots))
+            return DfcDerMalformed;
+    } else {
+        c->picc_delegated_slot_count = 0;
+    }
+#endif
+    memset(c->picc_default_key, 0, sizeof(c->picc_default_key));
+    memset(&c->extensions, 0, sizeof(c->extensions));
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    c->picc_card_keys_set = 0;
+    memset(c->picc_card_key_versions, 0, sizeof(c->picc_card_key_versions));
+#endif
+    if(len == 0) return DfcDerOk;
+    memcpy(c->picc_default_key, data, DFC_DEFAULT_KEY_LENGTH);
+#if DFC_ENABLE_EV2_SECURE_MESSAGING
+    // Keys that the caller has removed from the card since leave the state too.
+    uint8_t state[DFC_CARD_KEY_STATE_LENGTH];
+    memcpy(state, data + DFC_DEFAULT_KEY_LENGTH, sizeof(state));
+    state[0] &= dfc_credential_possible_card_keys(c);
+    if(state[0]) dfc_credential_restore_card_key_state(c, state);
+    dfc_secure_wipe(state, sizeof(state));
+#endif
+    c->extensions.length = (uint16_t)extensions;
+#if DFC_EXTENSION_CAPACITY > 0
+    memcpy(c->extensions.data, data + OPTIONAL_FIELDS_LENGTH, extensions);
+#endif
+    return DfcDerOk;
+}
+
 // The owner's application, or NULL for the PICC. False for a bad index.
 static bool owner_application(const DfcCredential* c, int32_t owner, const DfcApplication** app) {
     if(owner == DFC_FFI_OWNER_PICC) {
@@ -362,6 +452,8 @@ int32_t dfc_ffi_credential_set_card(DfcFfiCredential* credential, const DfcFfiCa
     memcpy(c->card.hardware_version, card->hardware_version, sizeof(c->card.hardware_version));
     c->card.has_software_version = card->has_software_version != 0;
     memcpy(c->card.software_version, card->software_version, sizeof(c->card.software_version));
+    c->card.has_production_data = card->has_production_data != 0;
+    memcpy(c->card.production_data, card->production_data, sizeof(c->card.production_data));
 #if DFC_ENABLE_STATIC_SIGNATURE
     c->picc_has_static_signature = card->has_static_signature != 0;
     if(card->has_static_signature) {
@@ -391,7 +483,7 @@ int32_t dfc_ffi_credential_set_picc(DfcFfiCredential* credential, const DfcFfiPi
         return DFC_FFI_INVALID_ARGUMENT;
     }
 #else
-    if(p->virtual_card_configured) return DfcDerUnsupported;
+    if(p->virtual_card_configured || p->virtual_card_proximity_mandatory) return DfcDerUnsupported;
 #endif
 #if !DFC_ENABLE_DELEGATED_APPLICATIONS
     if(p->has_dam_keys) return DfcDerUnsupported;
@@ -468,7 +560,6 @@ int32_t dfc_ffi_credential_set_picc(DfcFfiCredential* credential, const DfcFfiPi
             p->virtual_card_select_encryption_key,
             sizeof(c->virtual_card_select_encryption_key));
         c->virtual_card_authentication_mandatory = p->virtual_card_authentication_mandatory != 0;
-        c->virtual_card_proximity_mandatory = p->virtual_card_proximity_mandatory != 0;
     } else {
         c->virtual_card_installation_id_len = 0;
         memset(c->virtual_card_installation_id, 0, sizeof(c->virtual_card_installation_id));
@@ -482,8 +573,9 @@ int32_t dfc_ffi_credential_set_picc(DfcFfiCredential* credential, const DfcFfiPi
             0,
             sizeof(c->virtual_card_select_encryption_key));
         c->virtual_card_authentication_mandatory = false;
-        c->virtual_card_proximity_mandatory = false;
     }
+    // A card may require proximity without a virtual card.
+    c->virtual_card_proximity_mandatory = p->virtual_card_proximity_mandatory != 0;
 #endif
 #if DFC_ENABLE_DELEGATED_APPLICATIONS
     c->picc_has_dam_keys = p->has_dam_keys != 0;
@@ -507,7 +599,8 @@ int32_t dfc_ffi_credential_add_application(
     uint32_t* index) {
     if(!credential || !a || a->df_name_len > 16 || a->num_keys > DFC_MAX_KEYS ||
        a->key_len > DFC_MAX_KEY_LEN ||
-       (a->has_iso_file_id && dfc_iso_file_id_is_reserved(a->iso_file_id))) {
+       (a->has_iso_file_id &&
+        !dfc_credential_can_hold_iso_file_id(&credential->model, a->iso_file_id))) {
         return DFC_FFI_INVALID_ARGUMENT;
     }
     if(a->num_key_sets >= DFC_KEY_SET_MINIMUM_COUNT) {
@@ -611,7 +704,9 @@ int32_t dfc_ffi_credential_add_file(
     DfcFfiCredential* credential,
     const DfcFfiFile* f,
     uint32_t* index) {
-    if(!credential || !f || (f->has_iso_file_id && dfc_iso_file_id_is_reserved(f->iso_file_id))) {
+    if(!credential || !f ||
+       (f->has_iso_file_id &&
+        !dfc_credential_can_hold_iso_file_id(&credential->model, f->iso_file_id))) {
         return DFC_FFI_INVALID_ARGUMENT;
     }
 #if !DFC_ENABLE_SDM
@@ -642,15 +737,11 @@ int32_t dfc_ffi_credential_add_file(
        f->additional_access_rights_count > DFC_MAX_ADDITIONAL_ACCESS_RIGHTS ||
        (f->additional_access_rights_count > 0 &&
         (f->comm_settings & DFC_FILE_OPTION_ADDITIONAL_RIGHTS) == 0) ||
-#if DFC_ENABLE_SDM
-       ((f->comm_settings & DFC_SDM_ENABLED_MASK) != 0 && !f->sdm_enabled) ||
-#endif
        (f->type == DFC_FILE_TYPE_TRANSACTION_MAC ?
             !dfc_transaction_mac_access_rights_are_valid(f->access_rights, key_count) :
             !dfc_access_rights_are_valid(f->access_rights, key_count)) ||
        (f->type == DFC_FILE_TYPE_VALUE &&
-        (f->limited_credit > 3 || f->limited_credit_value < 0 ||
-         ((f->limited_credit & 1) == 0 && f->limited_credit_value != 0)))) {
+        (f->limited_credit > 3 || f->limited_credit_value < 0))) {
         return DfcDerMalformed;
     }
     for(size_t rights = 0; rights < f->additional_access_rights_count; rights++) {
@@ -806,9 +897,7 @@ int32_t dfc_ffi_credential_set_key(
         }
 #endif
         if(slot >= num_keys || key->len != key_len) return DFC_FFI_INVALID_ARGUMENT;
-        uint8_t* dst = dfc_credential_key(c, app, slot);
-        if(!dst) return DfcDerCapacity;
-        memcpy(dst, key->value, key_len);
+        if(!dfc_credential_set_key(c, app, slot, key->value, key_len)) return DfcDerCapacity;
         if(app) {
             app->key_versions[slot] = key->version;
         } else {
@@ -825,10 +914,9 @@ int32_t dfc_ffi_credential_set_key(
     size_t key_len = dfc_key_set_type_length(*type);
     if(key_len == 0) return DFC_FFI_INVALID_ARGUMENT;
     if(key->len != key_len) return DFC_FFI_INVALID_ARGUMENT;
-    uint8_t* dst = dfc_credential_key_in_set(c, app, key_set, slot);
     uint8_t* version = dfc_credential_key_version_in_set(c, app, key_set, slot);
-    if(!dst || !version) return DfcDerCapacity;
-    memcpy(dst, key->value, key_len);
+    if(!version || !dfc_credential_set_key_in_set(c, app, key_set, slot, key->value, key_len))
+        return DfcDerCapacity;
     *version = key->version;
     return DfcDerOk;
 #else

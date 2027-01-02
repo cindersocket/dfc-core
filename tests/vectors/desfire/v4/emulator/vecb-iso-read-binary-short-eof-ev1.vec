@@ -3,9 +3,10 @@
 # /ev1-read-binary-reports-short-eof, in order: a read longer than the file, one
 # that starts inside it and runs past its end, one that starts at the end of the
 # file, one that ends exactly at the end, and Le 0.
-# An EV1 reports a read that runs past the end as 6282 with the octets it has.
-# An EV3 refuses a read that starts at the very end with 6985 and an empty body
-# (measured on a genuine EV3). EV2 behaves like EV1 for the octets but never reports 6282.
+# Corrected after hardware_genuine_ev1_2k_iso_read_end.vec: a genuine EV1 has no
+# 6282 warning. From the start of the file it returns what there is with 9000; from
+# further in, a read past the end is refused with 6985, like one that starts at
+# the end.
 #
 # Converted from tests/test_dfc_iso_file_access.c test /ev1-read-binary-reports-short-eof (now removed).
 # The unit test poked the file and the current-file selection into the engine;
@@ -25,8 +26,8 @@ status   905A00000301020300 => 00
 status   90CD00000901011000EEEE03000000 => 00
 status   903D00000A01000000030000A1A2A300 => 00
 exchange iso-apdu 00A4000C021001 => 9000
-exchange iso-apdu 00B0000008 => A1A2A36282
-exchange iso-apdu 00B0000204 => A36282
-exchange iso-apdu 00B0000301 => 6282
+exchange iso-apdu 00B0000008 => A1A2A39000
+exchange iso-apdu 00B0000204 => 6985
+exchange iso-apdu 00B0000301 => 6985
 exchange iso-apdu 00B0000201 => A39000
 exchange iso-apdu 00B0000200 => A39000

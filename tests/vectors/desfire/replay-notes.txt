@@ -1,0 +1,214 @@
+# What the replay of recordings from used cards has to know besides the recording.
+# See "Replay notes" in docs/conformance-vector-format.md.
+
+# The state that a card was in when the recording began: how it was made, what is left of
+# deleted applications and which of its own keys have been set.
+state v7/hardware/hardware_physical_ev1_2k_pm3_fixed_disable_format.vec picc-production-data: B90C224D903922
+state v7/hardware/hardware_physical_ev1_2k_pm3_fixed_factory.vec picc-production-data: B90C224D903922
+state v7/hardware/hardware_physical_ev1_2k_pm3_fixed_locked_recovery.vec picc-memory-used: 160
+state v7/hardware/hardware_physical_ev1_2k_pm3_fixed_locked_recovery.vec picc-production-data: B90C224D903922
+state v7/hardware/hardware_physical_ev1_2k_pm3_fixed_locked_to_random.vec picc-memory-used: 320
+state v7/hardware/hardware_physical_ev1_2k_pm3_fixed_locked_to_random.vec picc-production-data: B90C224D903922
+state v7/hardware/hardware_physical_ev1_2k_pm3_random_locked_recovery.vec picc-memory-used: 480
+state v7/hardware/hardware_physical_ev1_2k_pm3_random_locked_recovery.vec picc-production-data: B90C224D903922
+state v7/hardware/hardware_physical_ev2_4k_04456e_full.vec picc-production-data: CF8B9965401123
+state v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec picc-production-data: CF8B9965401123
+state v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec picc-production-data: CF8B9965401123
+state v7/hardware/hardware_physical_ev3_8k_application_configuration_original_session.vec picc-proximity-key: 00000000000000000000000000000000
+state v7/hardware/hardware_physical_ev3_8k_application_configuration_original_session.vec vc-capabilities: 000B
+state v7/hardware/hardware_physical_ev3_8k_application_configuration_original_session.vec vc-iid: D2760000850100
+state v7/hardware/hardware_physical_ev3_8k_application_configuration_original_session.vec vc-info: 04
+state v7/hardware/hardware_physical_ev3_8k_application_configuration_original_session.vec vc-uid: 047D689A9A1190
+state v7/hardware/hardware_physical_ev3_8k_application_configuration_original_session.vec picc-card-key-state: 700000000000000000000000000000000000000000000000
+state v7/hardware/hardware_physical_ev3_8k_ev2_login_errors_original_session.vec picc-card-key-state: 080000000000000000000000000000000000000000000000
+state v7/hardware/hardware_physical_ev3_8k_ev2_metadata_original_session.vec picc-production-data: 20293730301222
+state v7/hardware/hardware_physical_ev3_8k_ev2_picc_level_original_session.vec picc-production-data: 20293730301222
+state v7/hardware/hardware_physical_ev3_8k_key_settings_original_session.vec picc-production-data: 20293730301222
+state v7/hardware/hardware_physical_ev3_8k_native_framing_original_session.vec picc-production-data: 20293730301222
+state v7/hardware/hardware_physical_ev3_8k_pcsc_factory.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pcsc_rid_directory.vec picc-memory-used: 320
+state v7/hardware/hardware_physical_ev3_8k_pcsc_rid_quota.vec picc-delegated-empty-slots: 0000010008000101001000020100200003010040
+state v7/hardware/hardware_physical_ev3_8k_pcsc_rid_quota_reset.vec picc-delegated-empty-slots: 0000020008000102001000020200200003020040
+state v7/hardware/hardware_physical_ev3_8k_pcsc_rid_quota_standard.vec picc-delegated-empty-slots: 0000030008000103001000020300200003030040
+state v7/hardware/hardware_physical_ev3_8k_pm3_alternate_factory.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_factory.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_dual_enc.vec picc-memory-used: 5600
+state v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_dual_mac.vec picc-memory-used: 4832
+state v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_dual_plain.vec picc-memory-used: 4064
+state v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_state.vec picc-memory-used: 6368
+state v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_both_version.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_factory.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_factory.vec picc-static-signature: 927B64734D29051BC9FC8D866107D6691838A2EF33A3C8C56C8582C0BAE79FD77C8893A1776414624BACFE7A86D402073A7DDC092C174E83
+state v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_dual_enc.vec picc-memory-used: 2432
+state v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_dual_mac.vec picc-memory-used: 1664
+state v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_dual_plain.vec picc-memory-used: 864
+state v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_state.vec picc-memory-used: 3200
+state v7/hardware/hardware_physical_ev3_8k_pm3_fixed_lock_vc_version.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_format_enabled_final_version.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_factory.vec picc-production-data: 20293730301222
+state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_factory.vec picc-static-signature: D9E088884B9B3E2CDCCB66A2F74577A7F5E99A29D3714ABABA27B59CD76269B2808782DC00290144B8B8980799233F4280BD1234BB6A4ECC
+state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked08_state.vec picc-memory-used: 6208
+state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked08_version.vec picc-production-data: 20293730301222
+state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked80_state.vec picc-memory-used: 3232
+state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_locked80_version.vec picc-production-data: 20293730301222
+state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open08_cleanup.vec picc-memory-used: 2944
+state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open08_state.vec picc-memory-used: 2944
+state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open08_version.vec picc-production-data: 20293730301222
+state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open80_cleanup.vec picc-memory-used: 2944
+state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open80_state.vec picc-memory-used: 2944
+state v7/hardware/hardware_physical_ev3_8k_pm3_hw02_ridvc_open80_version.vec picc-production-data: 20293730301222
+state v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_capacity.vec picc-memory-used: 8160
+state v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_final_directory.vec picc-memory-used: 8160
+state v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_fixed_version.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_noformat_directory.vec picc-memory-used: 128
+state v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_noformat_version.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid08_directory.vec picc-memory-used: 800
+state v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid08_version.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid80_directory.vec picc-memory-used: 704
+state v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_rid80_version.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_select_keys.vec picc-card-key-state: 080000000000000000000000000000000000000000000000
+state v7/hardware/hardware_physical_ev3_8k_pm3_reuse_factory.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_reuse_factory.vec picc-static-signature: 46093B4840072CDE06451A9D980946E0E9A25EBF8ADE386F972377A8F567E59810C3FBC40C504548505469E7F16D6F5A9811A9690291DA90
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_factory.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_factory.vec picc-static-signature: 903B7D33B0B9626BFA50E7F954439B1BC9F32D853E64D2C4BB2566A3D82B947BE133659787008E8BC928F9788777AFC618DE6615A4378699
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked08_state.vec picc-memory-used: 6208
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked08_version.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked80_state.vec picc-memory-used: 3232
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_locked80_version.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_cleanup.vec picc-memory-used: 2944
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_dual_enc.vec picc-memory-used: 2176
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_dual_mac.vec picc-memory-used: 1408
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_dual_plain.vec picc-memory-used: 608
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_repeat_cleanup.vec picc-memory-used: 2368
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_state.vec picc-memory-used: 2944
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open08_version.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open80_cleanup.vec picc-memory-used: 2944
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open80_state.vec picc-memory-used: 2944
+state v7/hardware/hardware_physical_ev3_8k_pm3_ridvc_open80_version.vec picc-production-data: 21375230303425
+state v7/hardware/hardware_physical_ev3_8k_protected_transfers_original_session.vec picc-production-data: 20293730301222
+state v7/hardware/hardware_physical_ev3_8k_transaction_survival_original_session.vec picc-production-data: 20293730301222
+
+# Commands sent before the recording began, as the recording says in words.
+before v6/hardware/hardware_physical_ev3_2k_change_key_settings_ev1.vec 90CA00000583F2D10F8100
+before v6/hardware/hardware_physical_ev3_2k_change_key_settings_ev1.vec 90CA00000584F2D10F0100
+
+# Random numbers of the card that the recording shows without naming them. The number is the
+# line of the command that uses them.
+random v6/hardware/hardware_physical_ev3_4k_originality-aes.vec 24 81DC8846081487BDD36ED16BFF131A6F
+random v6/hardware/hardware_physical_ev3_4k_originality-ev2-first.vec 24 1E6102A204A7E7682B2E34CA45B48904
+random v6/hardware/hardware_physical_ev3_4k_originality-ev2-nonfirst-without-first.vec 24 4C5ADAB4385EB11685B0DF9F742E9704
+random v7/hardware/hardware_physical_ev1_2k_pm3_fixed_locked_to_random.vec 45 CF5036
+random v7/hardware/hardware_physical_ev1_2k_pm3_random_locked_recovery.vec 20 B7CCF3
+random v7/hardware/hardware_physical_ev1_2k_pm3_random_locked_recovery.vec 34 90E1B0
+random v7/hardware/hardware_physical_ev1_2k_pm3_random_locked_recovery.vec 72 CE7104
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 3921 1A9A0F
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 3940 7842BA
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 3956 E4796E
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 3972 8CFE0A
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 3989 D9E9DA
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 4008 102856
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 4025 87FE02
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 4044 F161BC
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 4061 E37F18
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 4080 95D026
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 4099 869AA3
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 4118 F97BA7
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 4137 EA821A
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 4157 BC01E9
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 4176 446BA7
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 513 1A9A0F
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 532 7842BA
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 548 E4796E
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 564 8CFE0A
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 581 D9E9DA
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 600 102856
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 617 87FE02
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 636 F161BC
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 653 E37F18
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 672 95D026
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 691 869AA3
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 710 F97BA7
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 729 EA821A
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 749 BC01E9
+random v7/hardware/hardware_physical_ev2_4k_04456e_more_terminal.vec 768 446BA7
+
+# Lines where our card gives another answer, and why. The replay goes on after them, and fails
+# when the answer is any other than this one.
+answers v7/hardware/hardware_physical_ev1_2k_pm3_reuse_backup_apps.vec 76 B1C2D3112233B4C5D69100 An EV1 gives a new application the place of a deleted one, ours goes last.
+answers v7/hardware/hardware_physical_ev1_2k_pm3_reuse_standard_apps.vec 76 B1C2D3112233B4C5D69100 An EV1 gives a new application the place of a deleted one, ours goes last.
+answers v7/hardware/hardware_physical_ev3_8k_ev2_session_errors_original_session.vec 760 917E An unknown command without a MAC in an EV2 session.
+answers v7/hardware/hardware_physical_ev3_8k_file_settings_original_session.vec 2974 917E Random octets as SDM settings. Two of 570 are refused in another order.
+answers v7/hardware/hardware_physical_ev3_8k_file_settings_original_session.vec 3040 919E Random octets as SDM settings. Two of 570 are refused in another order.
+answers v7/hardware/hardware_physical_ev3_8k_ev2_proximity_keyed_original_session.vec 45 E1A22CC5E65311DD9100 Card key 21 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_ev2_proximity_keyed_original_session.vec 51 911E Card key 21 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_ev2_proximity_keyed_original_session.vec 63 917E Card key 21 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 69 9100 The card was full of what earlier applications had left behind.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 92 001D007DC0A296D4AF2F949100 The card was full of what earlier applications had left behind.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 98 010203EB3784A0F5E1B08F9100 The card was full of what earlier applications had left behind.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 110 001D00987DB932C62741C29100 The card was full of what earlier applications had left behind.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 122 001D0026CFCD73BFF1080B9100 The card was full of what earlier applications had left behind.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 134 001D008AF9922F7DDB5F3B9100 The card was full of what earlier applications had left behind.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 152 001D007E08C65EBE637AB59100 The card was full of what earlier applications had left behind.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 164 001D00052541F7EF6D0FD39100 The card was full of what earlier applications had left behind.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 176 001D00FD41E718DC0036FF9100 The card was full of what earlier applications had left behind.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 188 001D002F11ED8FE99EA11F9100 The card was full of what earlier applications had left behind.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_first08_dual_plain.vec 200 001D00746786FF89201F8C9100 The card was full of what earlier applications had left behind.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_select_keys.vec 49 6985 Card key 22 set alone does not switch the virtual card on in this card.
+answers v7/hardware/hardware_physical_ev3_8k_pm3_pc_only_select_keys.vec 74 6985 Card key 22 set alone does not switch the virtual card on in this card.
+answers v7/hardware/hardware_physical_ev2_4k_04456e_more_fragment_cb_holes.vec 129 01030507090B0D0F1F9100 An EV2 gives a new file the place of the last deleted one, ours goes last.
+answers v7/hardware/hardware_physical_ev2_4k_04456e_more_fragment_cd_holes.vec 124 01030507090B0D0F1F9100 An EV2 gives a new file the place of the last deleted one, ours goes last.
+answers v7/hardware/hardware_physical_ev2_4k_04456e_full.vec 921 01020304059100 An EV2 gives a new file the place of the last deleted one, ours goes last.
+answers v7/hardware/hardware_physical_ev2_4k_04456e_full.vec 1156 01020304059100 An EV2 gives a new file the place of the last deleted one, ours goes last.
+answers v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 2840 01030507090B0D0F1F9100 An EV2 gives a new file the place of the last deleted one, ours goes last.
+answers v7/hardware/hardware_physical_ev2_4k_04456e_more_full.vec 3111 01030507090B0D0F1F9100 An EV2 gives a new file the place of the last deleted one, ours goes last.
+answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 47 68A6E8A0C54B4F1D91AF Application key 1 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 59 78C0C5CA71F734C491AF Application key 1 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 161 8D958AFA049C8FFB91AF Application key 1 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 716 1000B5A3317D128291AF Application key 1 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 728 FEEE02E8136057B691AF Application key 1 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 830 A0F1DA7EC359A1DB91AF Application key 1 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 1385 3DE7B1EA8AFA451DE526005EB15D331191AF Application key 1 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 1397 0648D83B5F996B4023D6E56C7213EFD091AF Application key 1 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 1499 277A56C1913F610C6CE7364D04D81ABC91AF Application key 1 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 2054 DB8D7E824DA625767BB96EDE8E82EED691AF Application key 1 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 2066 DC5CEB637C781FEF20043CD2FEDAB55891AF Application key 1 had a value that the recording does not tell.
+answers v7/hardware/hardware_physical_ev3_8k_key_changes_original_session.vec 2168 D0FEB748F172E8495E3D5D771BE2A78391AF Application key 1 had a value that the recording does not tell.
+
+# Recordings that cannot be followed beyond this line, and why.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 109 resume 113 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 116 resume 120 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 123 resume 126 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 129 resume 133 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 136 resume 140 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 143 resume 147 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 150 resume 154 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 157 resume 160 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 163 resume 167 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 170 resume 174 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 177 resume 181 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 259 resume 263 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 266 resume 270 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 273 resume 276 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 279 resume 283 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 286 resume 290 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 293 resume 297 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 300 resume 304 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 307 resume 310 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 313 resume 317 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 320 resume 324 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 327 resume 331 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 348 resume 353 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_time_extensions.vec 370 Our card is done before it would have to ask for more time.
+stops v7/hardware/hardware_genuine_ev1_2k_iso_dep_speed_change.vec 22 resume 25 Our card stays at 106 kbit/s.
+stops v7/hardware/hardware_genuine_ev1_2k_iso_dep_speed_change.vec 27 resume 30 Our card stays at 106 kbit/s.
+stops v7/hardware/hardware_genuine_ev1_2k_iso_dep_speed_change.vec 32 Our card stays at 106 kbit/s.
+stops v7/hardware/hardware_physical_ev3_8k_iso_dep_blocks_original_session.vec 1822 resume 1825 Our card stays at 106 kbit/s.
+stops v7/hardware/hardware_physical_ev3_8k_iso_dep_blocks_original_session.vec 1888 resume 1891 Our card stays at 106 kbit/s.
+stops v7/hardware/hardware_physical_ev3_8k_iso_dep_blocks_original_session.vec 1910 resume 1913 Our card stays at 106 kbit/s.
+stops v7/hardware/hardware_physical_ev3_8k_pcsc_rid_optional.vec 64 The reader had changed the speed, which PrepareProximityCheck reports and MACs.
+stops v7/hardware/hardware_physical_ev3_8k_pcsc_rid_required_pc.vec 65 The reader had changed the speed, which PrepareProximityCheck reports and MACs.
+stops v7/hardware/hardware_physical_ev3_8k_pcsc_sdm_picc.vec 36 Only a part of the enciphered PICC data was read, so its random is unknown.
+stops v7/hardware/hardware_physical_ev3_8k_pm3_hw02_pcsc_sdm_picc.vec 36 Only a part of the enciphered PICC data was read, so its random is unknown.
+stops v6/hardware/hardware_physical_ev3_2k_picc_key_type_roundtrips.vec 19 The logins before the key changes were not recorded.
+stops v6/hardware/hardware_physical_ev3_2k_user_ats_activation_persistence.vec 23 FFCA is a command to the reader, and the logins were not recorded.
+stops v5/emulator/hardware_genuine_ev1_4k_issued.vec 65 The card was issued by someone else; its CreateApplication is a guess.

@@ -10,21 +10,19 @@ replaying the vectors; nothing depends on anyone's reading of a document.
 - **A physical-card vector always wins.** If a synthetic vector, a unit test or
   the code disagrees with a capture, the capture is right and the other thing is
   changed.
-- **Genuine bytes in physical vectors never change.**
-  `scripts/check-physical-vectors-append-only.py` fails a pull request that changes
-  a genuine line of a vector with `origin: physical-card`, or deletes or renames
-  one. A wrong capture is retired by adding a corrected one and saying why.
-  **Annotation is allowed**: comment lines, blank lines, `inject-random` steps
-  (the random the card drew, recovered from the capture) and the `replayable:` and
-  `requires:` headers. These tell the replay what to do and leave every frame,
-  status, setup header and the origin exactly as captured; the gate compares the
-  old and new file with those lines removed and requires the rest to be identical.
+- **Treat physical captures as append-only by default; accuracy is the higher rule.**
+  Prefer adding a new capture rather than altering recorded wire bytes in place,
+  and never rewrite a genuine card response to make a broken emulator pass.
+  When an older capture carries an inaccurate setup command, an erroneous
+  assertion, or a superseded comment, correct it in place and document why in
+  review—keeping inaccurate notes or wrong expectations is worse than editing
+  the file. Review ownership (`CODEOWNERS`) protects physical captures instead
+  of a rigid read-only CI gate.
 - **Unmeasured behavior is labelled.** Where no capture exists, the code says so
   in a comment ("not measured") instead of presenting a guess as fact.
 - **Generation matters.** Rules measured on an EV3 are applied to EV2 and EV3
-  only when an EV1 capture does not contradict them. For example a wrapped native
-  APDU must end in an `Le` byte on EV2 and EV3, but a genuine EV1 capture shows
-  the card accepting it without one, so EV1 keeps the lenient parse.
+  only when an EV1 capture does not contradict them. The rules an EV1 has for
+  itself are in "What an EV1 does differently".
 
 ## ISO-DEP block layer
 
@@ -163,6 +161,97 @@ CreateValueFile, each with an unusual communication byte, then GetFileSettings.
 - The SDM flag (bit 6) is refused with `9E` on a backup, record or value file. On a standard
   data file it is refused with `9D` unless the file has an ISO file id, and accepted with one.
 
+## What an EV1 does differently
+
+Vectors: `tests/vectors/desfire/v7/hardware/hardware_genuine_ev1_2k_*.vec`, about
+35,000 exchanges with one genuine DESFire EV1 2K. The same 48,000 exchanges with an
+EV1 8K differed only in its size. `hardware_physical_ev1_8k_*.vec` keep the 1,000 of
+them that show something the 2K, whose card key was frozen, could not.
+
+- **Memory:** a 2K card has 2304 octets and an 8K 7936, counted in blocks of 32. FreeMem, the
+  size of each structure and the slots that deleted files leave behind are in
+  `hardware_genuine_ev1_2k_free_memory.vec`.
+- **Order of checks:** an unknown command is `1C` whatever its length. A known one
+  is checked for length (`7E`) before its parameters (`9E`).
+- **Framing:** the first command after activation decides between native and
+  wrapped commands, and the other kind is refused until the next activation. A
+  wrapped command must end in `Le` 00 (`91 7E`), and `P1` or `P2` other than zero
+  is `6A 86`. An older capture of an EV1 4K has three commands without `Le` that
+  succeed. They were written down from a PC/SC reader, so that vector is no
+  longer replayed; `ev1_issued-credential-surface.vec` has the complete commands.
+- **Length of a command:** a wrapped command carries at most 54 octets of data. A
+  longer one is `91 7E`. An unwrapped one of more than 60 octets is `67 00`.
+- **Blocks:** it ignores an I-block that does not carry the number it expects,
+  answers an empty one with `67 00`, and halts on anything but RATS after
+  selection. See the comment on the block layer in `src/dfc_virtual_picc.c`.
+- **Errors end an ISO or AES login.** A D40 login outlives most of them.
+- **Free access:** GetValue is free, and in plain, when bit 1 of the options is set.
+  Settings that anyone may change are taken in plain only.
+- **ISO login:** EXTERNAL AUTHENTICATE with a key number from the number of keys up
+  to 13 succeeds whatever it is sent, but INTERNAL AUTHENTICATE is then `6D 00`.
+- **ISO files:** READ BINARY never warns about the end of a file (`62 82`): it
+  returns what there is, and an offset past the end is `69 85`. READ RECORD on a
+  data file answers `6F 00` and the file is gone.
+- **ISO identifiers:** any value is taken for a file or an application, the
+  reserved ones included. An application can only be selected from card level, and
+  only when it may be listed.
+- **SetConfiguration:** option 0 (format and random UID), 1 (the key new
+  applications start with) and 2 (the ATS, which must end in `80`).
+- **Random UID:** it starts with `80`, the octet newer cards call the legacy one. A
+  new one is drawn when the field returns or after `HLTA`, but not after DESELECT. GetVersion
+  then reports zeros in its place, in every session; GetCardUID still tells it to
+  whoever is logged in.
+- **FormatPICC, once disabled,** is `1C` for everyone, also within an application.
+  Only a length error comes first.
+- **DeleteApplication** leaves the login with the card's key as it was, in a D40, ISO
+  or AES session. From within an application it is `9D`, logged in or not, unless the
+  card lets applications delete themselves, and then still for any other one. The
+  identifier 000000 is `9E` before anything else. The deleted application's place in the
+  directory is used again, its memory is not.
+- **Time extensions:** the card asks for more time after some blocks, and very
+  often after failed logins. `hardware_genuine_ev1_2k_time_extensions.vec` records
+  it; the emulator answers at once and never asks.
+- **Debit by zero** counts as a debit: committing it clears the limited credit.
+- **No EV2 commands:** creating a Transaction MAC file is `1C`.
+
+## What an EV3 does differently
+
+- **Memory:** an empty card has 2560, 5120 or 8192 octets. It counts blocks of 32 as an
+  EV1 does, but spends one directory block on each application, and keeps four octets
+  for each key, and twenty more, in blocks beside the keys. See
+  `hardware_physical_ev3_4k_*_application_memory_capacity.vec` and the `_reversed` one.
+- **A user ATS that claims to be longer than it is:** a genuine card stores one and then
+  never gets as far as a command again. The emulator does not copy that: it keeps
+  working whatever ATS is stored. Never send one to a real card.
+
+- **Login with the card's originality keys:** keys 1 to 4 at card level start any AES login
+  and refuse every answer (`hardware_physical_ev3_4k_originality-*.vec`). Keys 18 and 19 are
+  refused at once, and GetKeyVersion does not tell their version.
+- **EV2 login:** LenCap has to count all that follows. After a failed NonFirst login the
+  reader may try again without a First. Deleting an application at card level keeps the
+  session.
+- **Two selected applications:** a file number with the top bit set means the second one,
+  also in CreateFile, DeleteFile and GetKeyVersion, and its own master key decides. Both
+  may not have a Transaction MAC file (`..._ev2_two_applications_original_session.vec`).
+- **Order of checks at card level:** a write beyond all the memory of the card is `BE`, and
+  a file number above 1F `9E`, before the missing application is `9D`
+  (`..._iso_commands_original_session.vec`).
+- **SDM settings:** too short comes before a contradiction, and that before octets left
+  over (`..._file_settings*.vec`).
+- **ISO commands beside a Transaction MAC file:** selecting works; reading and writing do
+  not.
+
+## Known differences
+
+`tests/vectors/desfire/replay-notes.txt` lists every recorded line that the emulated card
+answers otherwise, with the reason. Those that belong to the card itself:
+
+- An EV1 lists a new application, and an EV2 a new file, in the place of the one deleted
+  last. The emulated card lists it at the end.
+- The emulated card stays at 106 kbit/s. It ignores a request for another speed, although
+  a genuine card's ATS offers more.
+- It is never slow, so it asks for no more time.
+
 ## Rules that are not measured
 
 These follow how DESFire access rights are meant to work, not a capture, and the
@@ -171,7 +260,6 @@ code and tests say so. A capture that disagrees replaces them.
 - **File creation refuses access rights that name a missing key.** Creating a
   standard, backup, record or value file whose rights name a key the application
   does not have is a parameter error, as ChangeFileSettings already does.
-- **Cyclic record numbering** (see READ RECORD above).
 - **Cyclic record numbering** (see READ RECORD above).
 - **ISO UPDATE BINARY publishes the application's open transaction.** This
   predates this change and a synthetic vector asserts it. The measured ISO APPEND
@@ -186,16 +274,6 @@ code and tests say so. A capture that disagrees replaces them.
 | `tests/check_iso_dep_block_numbers.py` | A vector, physical or synthetic, that breaks the block-number rules. It is an independent model, so the emulator and the check cannot share a bug. |
 | `tests/check_virtual_picc_staging.py` | Writes to retry or reassembly storage, or to the card block number, from outside the functions that bound or own them. |
 | `tests/test_dfc_iso_dep_frame_properties.c` | Thousands of random frames and response-buffer sizes, with the storage and block-number invariants checked after every one. Run it under ASan and UBSan. |
-| `scripts/check-physical-vectors-append-only.py` | Editing a genuine capture to make something pass. |
-
-## Superseded notes in older captures
-
-Captures are never edited, so a comment in one can outlive the understanding that
-produced it. `hardware_physical_ev3_2k_iso_dep_request_chaining.vec` says a
-repeated old-sequence fragment "is not appended twice". Its frames are genuine,
-but the comment over-read them: that trace ends in a length error whether or not
-the repeat was appended. The block-numbering vector above shows the repeat IS
-appended, and it is the authority.
 
 ## Adding a capture
 
