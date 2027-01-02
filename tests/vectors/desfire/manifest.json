@@ -3027,8 +3027,8 @@
     },
     {
       "path": "v6/synthetic/authenticated-change-file-settings-requires-protection.vec",
-      "sha256": "e7a9248eb455ee6a51e1f77cbd1028b2b0f02a38d05925c76ec1b9d8890e9882",
-      "size": 2342,
+      "sha256": "668eed34e4fc8723a5ffa4fe35597a6c407b236f444756acfb357e66c030c43f",
+      "size": 2335,
       "role": "emulator-vector",
       "metadata": {
         "name": "authenticated ChangeFileSettings requires complete protected payloads",
@@ -3181,8 +3181,8 @@
     },
     {
       "path": "v6/synthetic/ev1-terminal-command-error-rolls-back.vec",
-      "sha256": "db126e039331d0e78ebd41b61da4ee5d02518bc255d386306c2bb12550238489",
-      "size": 1718,
+      "sha256": "79dd6c3ec2935d529e290cff994ebffcdf783d9405e40bce6c6b191f865fe256",
+      "size": 1638,
       "role": "emulator-vector",
       "metadata": {
         "name": "EV1 terminal command error retires session and rolls back transaction",
@@ -3293,8 +3293,8 @@
     },
     {
       "path": "v6/synthetic/get-card-uid-ev2-full.vec",
-      "sha256": "adddc812201a93f1230053b7bbdc863487984dd262cf9fc0432053360f1f0b37",
-      "size": 1367,
+      "sha256": "c547eba5e198405a71e5f416afe9b0b32b2e627c48e20011164379be12770464",
+      "size": 1490,
       "role": "emulator-vector",
       "metadata": {
         "name": "EV2 GetCardUID uses Full response protection",
@@ -3517,8 +3517,8 @@
     },
     {
       "path": "v6/synthetic/random-failure-preserves-ev1-prepare-pc.vec",
-      "sha256": "d7c3d0ab90357ed3405f3ce13bc2c0888ddc8de4ec0c1273b4983d4f7047131b",
-      "size": 1387,
+      "sha256": "f973cb9cb5256265beeb7c6fbc36ff67fc95b5cf4101a792569754561470770f",
+      "size": 1425,
       "role": "emulator-vector",
       "metadata": {
         "name": "random failure preserves EV1 state before PreparePC",
@@ -3526,7 +3526,7 @@
         "source": "generated failure-injection regression",
         "origin": "synthetic",
         "replayable": true,
-        "steps": 15
+        "steps": 16
       }
     },
     {
@@ -7311,7 +7311,7 @@
     },
     {
       "path": "v7/hardware/hardware_physical_ev3_8k_data_ranges.vec",
-      "sha256": "107f0f1e65f7bddb9f33a0586928a517e4d61a87b2c61c2e62ef89e11e5bc732",
+      "sha256": "b8dd81446527036cb6771fa002a59f08e2e94af37dd69d409885feb1708765d4",
       "size": 21241,
       "role": "emulator-vector",
       "metadata": {
@@ -8710,6 +8710,20 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_d40_and_sdm_edge_cases.vec",
+      "sha256": "029c7cc64b2a645d5b9be0e975c5dfcab9b8459ac3023a99a67b2c165cb702b4",
+      "size": 8844,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K PC/SC D40 error session teardown and SDM ChangeFileSettings validation ordering",
+        "case-id": "hardware-physical-ev3-8k-pcsc-d40-and-sdm-edge-cases",
+        "source": "HID Global OMNIKEY 5022 Smart Card Reader, PC/SC, 2027-01-02",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 144
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_d40_backup.vec",
       "sha256": "a248ffd853f2cc73001da2d4b066cc954ceeb79403321ab08267854aa8fa9575",
       "size": 2614,
@@ -8777,6 +8791,20 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 137
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_d40_selectapp_sdm_iso.vec",
+      "sha256": "b9e5e132d84214940463120afa25d1d3fc3b5b1628d8f761281139bc2aa60988",
+      "size": 8423,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K PC/SC D40 integrity, SelectApplication, SDM and ISO boundaries",
+        "case-id": "hardware-physical-ev3-8k-pcsc-d40-selectapp-sdm-iso",
+        "source": "HID OMNIKEY 5022 PC/SC capture, genuine DESFire EV3 8K, 2027-01-02",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 128
       }
     },
     {
@@ -9085,6 +9113,20 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 23
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_ev2_and_iso_auth_regressions.vec",
+      "sha256": "d98b9c1911811bf788f705cdade2fde69ca413c6e2c014f766f36c3e0c721586",
+      "size": 11285,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "physical EV3 8K PC/SC EV2 and ISO-7816 authentication and error regressions",
+        "case-id": "hardware-physical-ev3-8k-pcsc-ev2-and-iso-auth-regressions",
+        "source": "HID OMNIKEY 5022 PC/SC capture, genuine DESFire EV3 8K, 2027-01-02",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 154
       }
     },
     {
@@ -9466,6 +9508,48 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_pc_ev2_nonfirst_and_negatives.vec",
+      "sha256": "ed2cf2911cd13064e272e90bee8a6c2bd698d5e1d6b20132015e1598f1d7addb",
+      "size": 6593,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K PC/SC non-zero proximity key, SELECT MF bad-MAC recovery, EV2 NonFirst PC, and negative commands",
+        "case-id": "hardware-physical-ev3-8k-pcsc-pc-ev2-nonfirst-and-negatives",
+        "source": "HID Global OMNIKEY 5022 Smart Card Reader, PC/SC, 2027-01-02",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 98
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_pc_mandatory_no_vc_keys.vec",
+      "sha256": "2bd893632b04ebef9aa21c6bd783b502d345a228f6d21caf135ee95cb8326ee3",
+      "size": 3856,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K PC/SC mandatory proximity without virtual card selection keys and SELECT MF reset behavior",
+        "case-id": "hardware-physical-ev3-8k-pcsc-pc-mandatory-no-vc-keys",
+        "source": "HID Global OMNIKEY 5022 Smart Card Reader, PC/SC, 2027-01-02",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 55
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_picc_change_key_high_bits.vec",
+      "sha256": "58d61bba410e27d17c19db2a41115b6c4a9bf9a63a6651151a5dd94620e1c140",
+      "size": 18876,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K PC/SC PICC ChangeKey high-bit validation matrix under master and configuration keys",
+        "case-id": "hardware-physical-ev3-8k-pcsc-picc-change-key-high-bits",
+        "source": "HID Global OMNIKEY 5022 Smart Card Reader, PC/SC, 2027-01-02",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 279
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_presence_0.vec",
       "sha256": "4283539ba82ede11a91b9bc71dc1803fe631eb0433ab25d3168ce48c5fc668d2",
       "size": 2250,
@@ -9491,6 +9575,48 @@
         "origin": "physical-card",
         "replayable": true,
         "steps": 24
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_proximity_iso_and_transactions.vec",
+      "sha256": "ba241466da9815ddecc11b0f69023b2ae783aa17ff778c23f565c72a68465403",
+      "size": 20076,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K PC/SC proximity ISO-7816 interleaving, bad-MAC lockout, and transaction survival",
+        "case-id": "hardware-physical-ev3-8k-pcsc-proximity-iso-and-transactions",
+        "source": "HID Global OMNIKEY 5022 Smart Card Reader, PC/SC, 2027-01-02",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 344
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_proximity_keyed_unauth_d40_iso.vec",
+      "sha256": "c99e5f04aec63e5cb6ebdb8b765eaf38819574133048f559fed8e4f99a4e0494",
+      "size": 14455,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K PC/SC keyed proximity check edge cases across unauthenticated, D40, and ISO 3DES sessions",
+        "case-id": "hardware-physical-ev3-8k-pcsc-proximity-keyed-unauth-d40-iso",
+        "source": "HID Global OMNIKEY 5022 Smart Card Reader, PC/SC, 2027-01-02",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 274
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_proximity_session_edge_cases.vec",
+      "sha256": "2836b464a7315a8fc15596faa37322fbfc2560a7599502410934601a2e5b292b",
+      "size": 11100,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K PC/SC session proximity edge cases, re-prepare, malformed frames, and bad-MAC retry",
+        "case-id": "hardware-physical-ev3-8k-pcsc-proximity-session-edge-cases",
+        "source": "HID Global OMNIKEY 5022 Smart Card Reader, PC/SC, 2027-01-02",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 188
       }
     },
     {
@@ -9719,15 +9845,15 @@
     },
     {
       "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_rid_optional.vec",
-      "sha256": "71029b1ce7f56e9bd7a10b2993d5058a7fe844287621c8dadc58f4ffdfa0eb21",
-      "size": 9377,
+      "sha256": "7f55cfd8257b99c360a8851ba206cc91677e862649fc5549de32ab2ec4db56eb",
+      "size": 9287,
       "role": "emulator-vector",
       "metadata": {
         "name": "EV3 8K PC/SC optional proximity rounds, interrupted rounds and ISO selection",
         "case-id": "hardware-physical-ev3-8k-pcsc-rid-optional",
         "source": "ACS ACR1552 1S CL PICC, PC/SC, 2026-12-29",
         "origin": "physical-card",
-        "replayable": false,
+        "replayable": true,
         "steps": 137
       }
     },
@@ -9775,15 +9901,15 @@
     },
     {
       "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_rid_required_pc.vec",
-      "sha256": "de4f6d70777f3266d96b872ae3b16c9fbbbc8fedbceba00b820dad4d97c8c29a",
-      "size": 7621,
+      "sha256": "afa13eb4085b2cceb0e034618a941019031f4d3316fcd9d81a36a2b4e91fc417",
+      "size": 7531,
       "role": "emulator-vector",
       "metadata": {
         "name": "EV3 8K PC/SC mandatory proximity before and after check, including fresh activation",
         "case-id": "hardware-physical-ev3-8k-pcsc-rid-required-pc",
         "source": "ACS ACR1552 1S CL PICC, PC/SC, 2026-12-29",
         "origin": "physical-card",
-        "replayable": false,
+        "replayable": true,
         "steps": 113
       }
     },
@@ -9956,6 +10082,20 @@
       }
     },
     {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_sdm_encrypted_limit.vec",
+      "sha256": "f889bf78341ee24f184f3fba9be65ee54f09ed47d1741c0ba66b23e871b2f528",
+      "size": 3323,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K PC/SC encrypted SDM PICCData full reads, chained abort, counter limit, and free-change refusal",
+        "case-id": "hardware-physical-ev3-8k-pcsc-sdm-encrypted-limit",
+        "source": "HID Global OMNIKEY 5022 Smart Card Reader, PC/SC, 2027-01-02",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 51
+      }
+    },
+    {
       "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_sdm_limit.vec",
       "sha256": "5d425039d4b037617d709306274c0381e89885d9541f4e9b0dd5401b51672c92",
       "size": 4121,
@@ -10121,6 +10261,34 @@
         "origin": "physical-card",
         "replayable": false,
         "steps": 500
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_vc_auth_and_pc_mandatory_reselect.vec",
+      "sha256": "be4d5d85dc7e542697884e25596081677771c50136b8a7b7aacb7fb3d7ba44f2",
+      "size": 5074,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K PC/SC mandatory virtual card authentication and proximity with bad-MAC re-selection",
+        "case-id": "hardware-physical-ev3-8k-pcsc-vc-auth-and-pc-mandatory-reselect",
+        "source": "HID Global OMNIKEY 5022 Smart Card Reader, PC/SC, 2027-01-02",
+        "origin": "physical-card",
+        "replayable": false,
+        "steps": 69
+      }
+    },
+    {
+      "path": "v7/hardware/hardware_physical_ev3_8k_pcsc_vc_negative_and_interrupted_pc.vec",
+      "sha256": "bc08b6c76e8f5dbd7f4df6eb09eeda42e869b9b617b3e62b2311386e0d75827f",
+      "size": 4912,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "EV3 8K PC/SC mandatory virtual card negative authentication and unknown IID during proximity check",
+        "case-id": "hardware-physical-ev3-8k-pcsc-vc-negative-and-interrupted-pc",
+        "source": "HID Global OMNIKEY 5022 Smart Card Reader, PC/SC, 2027-01-02",
+        "origin": "physical-card",
+        "replayable": true,
+        "steps": 64
       }
     },
     {
@@ -21825,6 +21993,20 @@
         "origin": "synthetic",
         "replayable": true,
         "steps": 7
+      }
+    },
+    {
+      "path": "v7/synthetic/iso_dep_raw_native_proximity_check.vec",
+      "sha256": "2e6f56440c77dc89a32eeddbca1d347239ff262b1aecfcc4c481db1adc58d35c",
+      "size": 3234,
+      "role": "emulator-vector",
+      "metadata": {
+        "name": "raw native ISO-DEP proximity check positive and negative frame exchanges",
+        "case-id": "iso-dep-raw-native-proximity-check",
+        "source": "generated raw ISO-DEP proximity regression",
+        "origin": "synthetic",
+        "replayable": true,
+        "steps": 59
       }
     }
   ]

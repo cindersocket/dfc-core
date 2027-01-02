@@ -118,11 +118,28 @@ def split(steps: list[list[str]]) -> list[list[int]]:
 
 def behavior(step: list[str], generation: str, answer: bytes, edges: int) -> Behavior:
     operation, *values = step
-    command = values[0] if operation in {"exchange", "frame"} else ""
+    command = ""
+    status = answer[-2:].hex()
     if operation == "exchange":
-        # A wrapped command is told by its instruction, an ISO one by its parameters too.
-        command = command[:4] if command.startswith("90") else command[:8]
-    return (generation, operation, command[:8], answer[-2:].hex(), f"{edges:x}")
+        raw = values[0]
+        if raw.startswith("90"):
+            # Wrapped native DESFire APDU: identified by CLA+INS, trailing SW1 SW2.
+            command = raw[:4]
+        elif raw.startswith("00"):
+            # ISO 7816 APDU: identified by CLA+INS+P1+P2, trailing SW1 SW2.
+            command = raw[:8]
+        else:
+            # Unwrapped native DESFire command: identified by INS, leading status octet.
+            command = raw[:2]
+            status = answer[:1].hex()
+    elif operation == "frame":
+        command = values[0][:8]
+        if len(answer) >= 2 and answer[-2] not in (0x67, 0x69, 0x6A, 0x6C, 0x6D, 0x90, 0x91):
+            status = answer[:2].hex()
+    elif operation == "error":
+        command = ":".join(values[:2])
+        status = values[2][:4] if len(values) > 2 else ""
+    return (generation, operation, command, status, f"{edges:x}")
 
 
 class Player:

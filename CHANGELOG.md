@@ -15,7 +15,20 @@
   raw native `ProximityCheck` over ISO-DEP frame exchange, strip `0x90` before staging
   direct-API `BufferTooSmall` retries, enforce EV3 `proximity_failed` ISO-7816 `69 85`
   lockout whenever `DFC_ENABLE_PROXIMITY_CHECK` is enabled, abort active proximity state
-  on malformed `PreparePC`, and reject mid-round proximity interruption outside EV2.
+  on malformed `PreparePC`, reject mid-round proximity interruption outside EV2, keep
+  `PreparePC` RNG retries atomic, preserve preconfigured proximity bitrate/response time
+  defaults, and clear `proximity_failed` on ISO master-file or VC re-selection.
+- Match genuine DESFire EV3 8K silicon across 12 new PC/SC conformance captures:
+  preserve D40 sessions on `91 1E` integrity errors, reset selection to PICC on
+  `SelectApplication` length errors (`91 7E`), accept EV3's optional 1-byte `GetCardUID`
+  parameter (`00` UID, `01` permission denied, `02+` parameter error), route ISO-7816
+  `EXTERNAL AUTHENTICATE` after completed VC authentication, enforce EV3 Case 4 DF-name
+  VC decoys under mandatory VC auth, set EV3 VC capabilities to `00 0C`, and tighten
+  `DfcReader` selection/VC-FCI/error-state tracking so altered-reply checks rise from
+  7,400 to 13,800+.
+- Allow version 8 DER and text credentials to encode and decode explicit proximity
+  timing/bitrate parameters without a static card proximity key (`PICC Proximity Key`),
+  restoring full replay of session-key and high-bitrate EV3 proximity captures.
 - Tighten emulator-vs-reader compile gates (`dfc_sdm_verify_ascii`, split reader and
   emulator helpers in `dfc_secure_messaging`, and emulator-only EV2 command tables),
   add `dfc_file_probe_binary()` for binary decoders, make
