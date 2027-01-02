@@ -162,9 +162,12 @@ static void move_picc(Packed* p, DfcFfiCredential* credential) {
     move_optional(p, &picc.has_sm_disable, &picc.sm_disable, 1);
     move_optional(
         p, &picc.has_ev2_capabilities, picc.ev2_capabilities, sizeof(picc.ev2_capabilities));
-    move_u8(p, &picc.has_proximity_key);
-    if(picc.has_proximity_key) {
-        move_octets(p, picc.proximity_key, sizeof(picc.proximity_key));
+    uint8_t has_proximity = picc.has_proximity_key || picc.proximity_option != 0 ||
+                            picc.proximity_published_response_time != 0 ||
+                            picc.has_proximity_bitrate;
+    move_u8(p, &has_proximity);
+    if(has_proximity) {
+        move_optional(p, &picc.has_proximity_key, picc.proximity_key, sizeof(picc.proximity_key));
         move_u8(p, &picc.proximity_option);
         move_optional(p, &picc.has_proximity_bitrate, &picc.proximity_bitrate, 1);
         move_u16(p, &picc.proximity_published_response_time);

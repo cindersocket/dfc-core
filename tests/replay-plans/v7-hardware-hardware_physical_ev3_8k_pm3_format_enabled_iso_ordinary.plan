@@ -22,6 +22,10 @@ step exchange 90CB0000090202E100EEEE40000000 9100
 step exchange 90C100000C0303E100EEEE04000002000000 9100
 step exchange 90C000000C0404E100EEEE04000002000000 9100
 step field-off
+step random-inject 18E71C
+step scan
+step exchange 00A4040C07D2760000850101 6985
+step field-off
 step random-inject CE386E
 step scan
 step random-inject FF73AC51A2E44B61

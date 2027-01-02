@@ -5,7 +5,7 @@ package com.cindersocket.dfc;
 /**
  * Settings of the proximity check.
  *
- * @param key proximity key; 16 octets
+ * @param key proximity key; 16 octets, or null for none
  * @param option option octet that PrepareProximityCheck answers; 0 through 255
  * @param bitrate bit rate that PrepareProximityCheck answers; 0 through 255, or null for none
  * @param publishedResponseTime published response time; 0 through 65535
@@ -15,14 +15,14 @@ public record
   /**
    * Checks and copies the values.
    *
-   * @param key proximity key; 16 octets
+   * @param key proximity key; 16 octets, or null for none
    * @param option option octet that PrepareProximityCheck answers; 0 through 255
    * @param bitrate bit rate that PrepareProximityCheck answers; 0 through 255, or null for none
    * @param publishedResponseTime published response time; 0 through 65535
    * @throws IllegalArgumentException if a value is out of range or has the wrong length
    */
   public DfcProximityConfiguration {
-    key = DfcModelCheck.exact(key, 16, "key");
+    key = DfcModelCheck.optional(key, 16, "key");
     option = DfcModelCheck.u8(option, "option");
     bitrate = DfcModelCheck.optionalU8(bitrate, "bitrate");
     publishedResponseTime = DfcModelCheck.u16(publishedResponseTime, "publishedResponseTime");
@@ -30,20 +30,20 @@ public record
   /**
    * Proximity key.
    *
-   * @return a copy: 16 octets
+   * @return a copy: 16 octets, or null for none
    */
   @Override
   public byte[] key() {
-    return key.clone();
+    return key == null ? null : key.clone();
   }
   void write(DfcModelWriter out) {
-    out.octets(key);
+    out.optional(key);
     out.u8(option);
     out.optionalU8(bitrate);
     out.u16(publishedResponseTime);
   }
   static DfcProximityConfiguration read(DfcModelReader in) throws DfcException {
-    return new DfcProximityConfiguration(in.octets(16), in.u8(), in.optionalU8(), in.u16());
+    return new DfcProximityConfiguration(in.optional(16), in.u8(), in.optionalU8(), in.u16());
   }
   @Override
   public boolean equals(Object other) {
